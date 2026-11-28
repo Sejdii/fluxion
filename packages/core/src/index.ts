@@ -1,4 +1,5 @@
 export { LOW_SAMPLE_THRESHOLD, isLowSample } from './low-sample.js';
+export type { FormerHost, FormerRepository, Migration, MigrationFacts } from './migration.js';
 export { DataError, UsageError } from './errors.js';
 export { InMemoryPullRequestSource, InMemoryRepositoryFinder } from './in-memory-pull-request-source.js';
 export type {
@@ -8,6 +9,7 @@ export type {
   FetchedPullRequest,
   PullRequestActivity,
   PullRequestSource,
+  ReadWindow,
   RepositoryFinder,
   RepositoryRef,
   ReviewActivity,

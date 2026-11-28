@@ -1,0 +1,47 @@
+import { UsageError, type RepositoryRef } from '@fluxion/core';
+
+export type Mapping = Record<string, unknown>;
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const REPOSITORY = /^([^/\s]+)\/([^/\s]+)\/([^/\s]+)$/;
+
+export function invalid(where: string, problem: string): UsageError {
+  return new UsageError(`${where}: ${problem}`);
+}
+
+export function mappingOf(value: unknown, where: string, allowedKeys: string[]): Mapping {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw invalid(where, 'must be a mapping');
+  const unknown = Object.keys(value).find((key) => !allowedKeys.includes(key));
+  if (unknown !== undefined) throw invalid(where, `unknown key "${unknown}"`);
+  return value as Mapping;
+}
+
+export function listOf(mapping: Mapping, key: string, where: string): unknown[] {
+  const value = mapping[key];
+  if (!Array.isArray(value)) throw invalid(where, `"${key}" must be a list`);
+  return value;
+}
+
+function isRealDate(text: string): boolean {
+  const parsed = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(text);
+}
+
+export function dateOf(mapping: Mapping, key: string, where: string): string {
+  const value = mapping[key];
+  if (typeof value !== 'string' || !DATE.test(value) || !isRealDate(value)) throw invalid(where, `"${key}" must be a date as YYYY-MM-DD`);
+  return value;
+}
+
+export function hostOf(mapping: Mapping, where: string): string {
+  const value = mapping['host'];
+  if (typeof value !== 'string' || value.trim() === '' || value.includes('/')) throw invalid(where, '"host" must be a hostname');
+  return value;
+}
+
+export function repositoryOf(mapping: Mapping, where: string): RepositoryRef {
+  const value = mapping['repository'];
+  const [, host, owner, name] = REPOSITORY.exec(typeof value === 'string' ? value : '') ?? [];
+  if (!host || !owner || !name) throw invalid(where, '"repository" must be host/owner/name');
+  return { host, owner, name };
+}

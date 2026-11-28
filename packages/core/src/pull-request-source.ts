@@ -9,6 +9,8 @@ export interface DateRange {
   until: string;
 }
 
+export type ReadWindow = Partial<DateRange>;
+
 export type Actor = { login: string; isBot: boolean } | null;
 
 export interface DraftEvent {
@@ -45,7 +47,8 @@ export interface FetchedPullRequest extends Omit<PullRequestActivity, 'mergedAt'
 export type MonthListener = (month: DateRange) => void;
 
 export interface PullRequestSource {
-  mergedPullRequests(repository: RepositoryRef, range: DateRange, onMonthFetched?: MonthListener): Promise<PullRequestActivity[]>;
+  mergedPullRequests(repository: RepositoryRef, range: DateRange, onMonthFetched?: MonthListener, window?: ReadWindow): Promise<PullRequestActivity[]>;
+  repositoryExists(repository: RepositoryRef): Promise<boolean>;
   countMergedPullRequests(repository: RepositoryRef, range: DateRange): Promise<number>;
   pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null>;
 }

@@ -2,7 +2,8 @@ const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 const HOURS_SHOWN_AS_DAYS = 48;
 const ONE_DECIMAL = 10;
-const NO_VALUE = '—';
+export const NO_VALUE = '—';
+export const PARTIAL_LABEL = 'partial (migration)';
 
 function hours(value: number): string {
   if (value < 1) return `${Math.round(value * MINUTES_PER_HOUR)}m`;

@@ -8,8 +8,8 @@ interface TooltipProps {
 }
 
 function tag(period: ChartPeriod): string {
-  if (period.inProgress) return ' · in progress';
-  return period.lowSample ? ' · low n' : '';
+  const state = period.inProgress ? ' · in progress' : period.lowSample ? ' · low n' : '';
+  return period.partial ? `${state} · partial (migration)` : state;
 }
 
 export function Tooltip({ period, format, showP90, leftPercent }: TooltipProps) {
@@ -22,7 +22,7 @@ export function Tooltip({ period, format, showP90, leftPercent }: TooltipProps) 
       </div>
       <div>{showP90 ? 'Median' : 'Total'} {format(period.median)}</div>
       {hasP90 ? <div>p90 {format(period.p90)}</div> : null}
-      <div>n {period.n}</div>
+      <div>n {period.noCountedDays ? '—' : period.n}</div>
       {period.commentTotal === undefined ? null : <div>Comments {period.commentTotal}</div>}
     </div>
   );

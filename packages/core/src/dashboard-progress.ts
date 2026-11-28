@@ -1,5 +1,7 @@
+import type { LocationRead, RepositoryHistory } from './migration.js';
 import { monthChunks } from './month-chunks.js';
-import { repositoryKey, type DateRange, type RepositoryRef } from './pull-request-source.js';
+import { repositoryKey, type DateRange } from './pull-request-source.js';
+import { overlapOf } from './read-window.js';
 
 export interface DashboardProgress {
   fetchedMonths: number;
@@ -8,21 +10,41 @@ export interface DashboardProgress {
 
 export type ProgressListener = (progress: DashboardProgress) => void;
 
-export type RepositoryMonthListener = (repository: RepositoryRef, month: DateRange) => void;
+export type ReadMonthListener = (read: LocationRead, month: DateRange) => void;
 
-export function trackMonths(ranges: DateRange[], repositories: RepositoryRef[], listener: ProgressListener): RepositoryMonthListener {
-  const totalMonths = new Set(ranges.flatMap(monthChunks).map((month) => month.since)).size;
-  const fetchedBy = new Map<string, Set<string>>();
-  const report = (): void => {
-    const fetchedMonths = [...fetchedBy.values()].filter((fetched) => fetched.size === repositories.length).length;
-    listener({ fetchedMonths, totalMonths });
-  };
+type KeysByMonth = Map<string, Set<string>>;
+
+function readKey({ location, window }: LocationRead): string {
+  return `${repositoryKey(location)}|${window.since ?? ''}..${window.until ?? ''}`;
+}
+
+function addKey(byMonth: KeysByMonth, month: DateRange, read: LocationRead): Set<string> {
+  const keys = (byMonth.get(month.since) ?? new Set<string>()).add(readKey(read));
+  byMonth.set(month.since, keys);
+  return keys;
+}
+
+function expectedReads(ranges: DateRange[], histories: RepositoryHistory[]): KeysByMonth {
+  const expected: KeysByMonth = new Map();
+  const reads = histories.flatMap((history) => history.reads);
+  ranges.forEach((range) =>
+    reads.forEach((read) => {
+      const readable = overlapOf(range, read.window);
+      if (readable) monthChunks(readable).forEach((month) => addKey(expected, month, read));
+    }),
+  );
+  return expected;
+}
+
+export function trackMonths(ranges: DateRange[], histories: RepositoryHistory[], listener: ProgressListener): ReadMonthListener {
+  const expected = expectedReads(ranges, histories);
+  const fetched: KeysByMonth = new Map();
+  const isComplete = (month: string): boolean => fetched.get(month)?.size === expected.get(month)?.size;
+  const report = (): void => listener({ fetchedMonths: [...fetched.keys()].filter(isComplete).length, totalMonths: expected.size });
   report();
-  return (repository, month) => {
-    const fetched = fetchedBy.get(month.since) ?? new Set<string>();
-    const key = repositoryKey(repository);
-    if (fetched.has(key)) return;
-    fetchedBy.set(month.since, fetched.add(key));
-    if (fetched.size === repositories.length) report();
+  return (read, month) => {
+    if (fetched.get(month.since)?.has(readKey(read))) return;
+    addKey(fetched, month, read);
+    if (isComplete(month.since)) report();
   };
 }

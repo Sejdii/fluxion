@@ -54,17 +54,46 @@ Periods: `daily`, `weekly` (ISO weeks, starting Monday and labelled by that Mond
 | `--work-days <days>` | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`) |
 | `--work-hours <hours>` | Working hours as `HH:MM-HH:MM` |
 | `--timezone <zone>` | IANA time zone the working hours are read in, e.g. `Europe/Warsaw` |
+| `--migration <path>` | File that declares [migrated repositories](#migrated-repositories) (default: `migration.yaml` in the current folder, if present) |
 
 - Default range, ending at `--until`: `daily` 30 days, `weekly` 90 days, `monthly` the last 12 months, `yearly` the last 4 years (both counting the current one), `overall` everything.
 - Pull requests are counted by UTC merge date. Both bounds are inclusive. Periods without merged PRs still appear, with `n` = 0 (and `-` instead of a value for median and p90).
 - The unfinished period is marked `(in progress)` in the table and `"inProgress": true` in JSON.
 - Repository selection: inside a git repository it is used; in a plain folder Fluxion scans downward for repositories (stopping at the first `.git`, skipping hidden folders and `node_modules`). `--repos a,b` (or a repeated flag) takes paths relative to the current folder instead.
 - A remote counts as GitHub when `gh` is logged in to its host (`gh auth status`). `origin` is used if it is one, otherwise the first other remote that is. The remote must name the real hostname, not an SSH alias, and `GH_HOST` does not change which host is called.
-- All repositories of one query must be on the same host; otherwise `metric` fails (exit `1`) and lists them by host, so narrow with `--repos`. The dashboard still starts, groups the repositories by host and selects the host with the most of them; choosing a repository on another host switches the selection to it.
+- All current repositories of one query must be on the same host; otherwise `metric` fails (exit `1`) and lists them by host, so narrow with `--repos`. The dashboard still starts, groups the repositories by host and selects the host with the most of them; choosing a repository on another host switches the selection to it.
 - Several repositories are pooled: their merged PRs are combined before statistics, so a median is over all PRs, not an average of per-repository medians. If one repository fails, the command fails (exit `2`) and names it on stderr.
 - `fluxion --help` and `fluxion pr --help` list the available metrics and statistics.
 - Results go to stdout and errors to stderr. Exit codes: `0` success, `1` usage mistake, `2` data problem (`gh` missing or not logged in, no git repositories found, no GitHub remote).
 - GitHub search returns at most 1000 pull requests per query; for larger ranges narrow `--since` and `--until`.
+
+### Migrated repositories
+
+When a repository moved to another host, owner or name, declare it in `migration.yaml` in the folder you run Fluxion in (or pass `--migration <path>`), so its history is not cut off at the move:
+
+```yaml
+migrations:
+  - host: mycompany.ghe.com            # host-wide: same owner and name on the former host
+    from: 2026-03-10                   # first day read from the current repository
+    former:
+      - host: github.mycompany.com
+        until: 2026-03-07              # last day read from the former repository
+  - repository: mycompany.ghe.com/team/web   # per repository: replaces the host-wide entry
+    from: 2026-04-02
+    former:
+      - repository: github.mycompany.com/legacy/web
+        until: 2026-04-01
+```
+
+- Dates are inclusive UTC merge dates. Pull requests of a location dated outside its days are ignored, so copied pull requests are not counted twice.
+- The days between an `until` and the `from` that follows are a migration gap, read from neither location. Use it to leave out the day a migration tool merged everything.
+- A repository that migrated more than once lists several `former` locations. Every one but the oldest needs its own `from`, and their days must not overlap.
+- `former` may be left out, for example when the former host is gone. Then everything before `from` is a gap.
+- Under a host-wide entry, a former repository that is not found is named in a notice and contributes nothing. A repository found on none of its former hosts is treated as new and read in full. GitHub answers "not found" for a missing permission too, so check these notices.
+- Under a per-repository entry, a former repository that is not found fails the query (exit `2`). So does any other failure to read a former repository. Former hosts need `gh auth login --hostname <host>` like any other.
+- A period with some gap days is marked `partial (migration)`; one with no counted days has no value. When the selected or previous range has gap days, the dashboard hides the change of PRs merged and of the total number of comments, but keeps median and p90 changes.
+- The table and `--json` (`migration`, and `partial` and `noCountedDays` on rows) say what was applied, and so does the dashboard. The dashboard reads the file at startup.
+- A missing file given by `--migration`, or an invalid file, is a usage error (exit `1`). `explain` looks only at the current repository.
 
 ### Review time metrics
 

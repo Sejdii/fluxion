@@ -2,7 +2,8 @@ import type { Dashboard, DashboardMetric } from '@fluxion/core';
 import { useState } from 'react';
 import { Chart } from './chart/index.js';
 import { DataTable } from './DataTable.js';
-import { formatValue } from './format.js';
+import { formatValue, PARTIAL_LABEL } from './format.js';
+import { MigrationNotice, migrationStatus } from './Migration.js';
 import { chartPeriodsOf, hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 import { describeSchedule } from './Settings.js';
 import { Tiles } from './Tiles.js';
@@ -21,6 +22,7 @@ function Status({ dashboard, onRefresh }: { dashboard: Dashboard; onRefresh(): v
       </span>
       <span>{dashboard.n.toLocaleString('en-US')} merged PRs</span>
       {dashboard.workSchedule ? <span>working time: {describeSchedule(dashboard.workSchedule)}</span> : null}
+      {dashboard.migration ? <span>{migrationStatus(dashboard.migration)}</span> : null}
       <span>fetched {fetched} UTC</span>
       <button className="link-button" onClick={onRefresh}>
         Refresh
@@ -48,6 +50,12 @@ function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashb
   );
 }
 
+function emptyText(metric: DashboardMetric): string {
+  const { noCountedDays, partial } = metric.tiles.current;
+  if (noCountedDays) return `No counted days in this range: ${PARTIAL_LABEL}`;
+  return partial ? `No merged PRs in this range, ${PARTIAL_LABEL}` : 'No merged PRs in this range';
+}
+
 interface DetailProps {
   dashboard: Dashboard;
   metric: DashboardMetric;
@@ -67,8 +75,9 @@ export function Detail({ dashboard, metric, notice, onRefresh }: DetailProps) {
           {notice}
         </p>
       ) : null}
+      {dashboard.migration ? <MigrationNotice migration={dashboard.migration} /> : null}
       <Status dashboard={dashboard} onRefresh={onRefresh} />
-      {dashboard.n === 0 ? <div className="empty">No merged PRs in this range</div> : <Body key={metric.id} metric={metric} dashboard={dashboard} />}
+      {dashboard.n === 0 ? <div className="empty">{emptyText(metric)}</div> : <Body key={metric.id} metric={metric} dashboard={dashboard} />}
     </main>
   );
 }

@@ -49,7 +49,9 @@ export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {
   return metric.rows.map((row: DashboardRow) => ({
     period: row.period,
     n: row.n,
-    ...(commentTotals ? { commentTotal: row.values['total'] ?? 0 } : {}),
+    ...(commentTotals && !row.noCountedDays ? { commentTotal: row.values['total'] ?? 0 } : {}),
+    ...(row.partial ? { partial: true } : {}),
+    ...(row.noCountedDays ? { noCountedDays: true } : {}),
     median: row.values[total ? 'total' : 'median'] ?? null,
     p90: row.values['p90'] ?? null,
     lowSample: row.lowSample === true,

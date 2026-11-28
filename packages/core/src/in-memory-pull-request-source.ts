@@ -14,6 +14,7 @@ export class InMemoryPullRequestSource implements PullRequestSource {
   private failure: Error | null = null;
   private searchLimit = Infinity;
   private countFailure: Error | null = null;
+  private readonly repositoryFailures = new Map<string, Error>();
   private readonly monthFailures = new Map<string, Error>();
   private readonly holds = new Map<string, Promise<void>>();
   fetches = 0;
@@ -22,6 +23,10 @@ export class InMemoryPullRequestSource implements PullRequestSource {
 
   failWith(error: Error | null): void {
     this.failure = error;
+  }
+
+  failRepository(repository: RepositoryRef, error: Error): void {
+    this.repositoryFailures.set(repositoryKey(repository), error);
   }
 
   failCountsWith(error: Error | null): void {
@@ -51,6 +56,15 @@ export class InMemoryPullRequestSource implements PullRequestSource {
     };
   }
 
+  private failureOf(repository: RepositoryRef): Error | null {
+    return this.repositoryFailures.get(repositoryKey(repository)) ?? this.failure;
+  }
+
+  repositoryExists(repository: RepositoryRef): Promise<boolean> {
+    const failure = this.failureOf(repository);
+    return failure ? Promise.reject(failure) : Promise.resolve(this.byRepository.has(repositoryKey(repository)));
+  }
+
   private mergedIn(repository: RepositoryRef, range: DateRange): PullRequestActivity[] {
     const all = this.byRepository.get(repositoryKey(repository)) ?? [];
     return all.filter((pr): pr is PullRequestActivity => {
@@ -64,7 +78,8 @@ export class InMemoryPullRequestSource implements PullRequestSource {
     this.fetches += 1;
     this.requested.push(range);
     await this.holds.get(`${repositoryKey(repository)}|${range.since.slice(0, 7)}`);
-    if (this.failure) return Promise.reject(this.failure);
+    const failure = this.failureOf(repository);
+    if (failure) return Promise.reject(failure);
     const monthFailure = this.monthFailures.get(range.since.slice(0, 7));
     if (monthFailure) return Promise.reject(monthFailure);
     const inRange = this.mergedIn(repository, range);
@@ -74,7 +89,7 @@ export class InMemoryPullRequestSource implements PullRequestSource {
 
   countMergedPullRequests(repository: RepositoryRef, range: DateRange): Promise<number> {
     this.counted.push(range);
-    const failure = this.countFailure ?? this.failure;
+    const failure = this.countFailure ?? this.failureOf(repository);
     if (failure) return Promise.reject(failure);
     return Promise.resolve(this.mergedIn(repository, range).length);
   }

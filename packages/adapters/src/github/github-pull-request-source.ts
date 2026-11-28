@@ -12,7 +12,10 @@ import {
   MERGED_PULL_REQUEST_COUNT_DOCUMENT,
   MERGED_PULL_REQUESTS_DOCUMENT,
   PULL_REQUEST_DOCUMENT,
+  REPOSITORY_DOCUMENT,
   countVariables,
+  repositoryVariables,
+  toExistence,
   pullRequestVariables,
   toPullRequest,
   searchVariables,
@@ -35,6 +38,10 @@ function rateLimitExhausted(rateLimit: RateLimit): DataError {
   );
 }
 
+function isUnresolvedRepository(error: unknown): boolean {
+  return error instanceof DataError && error.message.includes('Could not resolve to a Repository');
+}
+
 export class GitHubPullRequestSource implements PullRequestSource {
   constructor(private readonly api: GithubApi) {}
 
@@ -49,6 +56,15 @@ export class GitHubPullRequestSource implements PullRequestSource {
       if (cursor && page.rateLimit && page.rateLimit.remaining < page.rateLimit.cost) throw rateLimitExhausted(page.rateLimit);
     } while (cursor);
     return found;
+  }
+
+  async repositoryExists(repository: RepositoryRef): Promise<boolean> {
+    try {
+      return toExistence(await this.api.executeApi(repository.host, REPOSITORY_DOCUMENT, repositoryVariables(repository)));
+    } catch (error) {
+      if (isUnresolvedRepository(error)) return false;
+      throw error;
+    }
   }
 
   async countMergedPullRequests(repository: RepositoryRef, range: DateRange): Promise<number> {
