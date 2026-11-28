@@ -1,0 +1,121 @@
+import { expect, test } from 'vitest';
+import { InMemoryRepositoryFinder, queryDashboard, queryMetric, type Migration } from '../../src/index.js';
+import { api, hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './migration-fixtures.js';
+
+const onlyFrom: Migration = { repository: web, from: '2026-03-10' };
+const marchGap: Migration = { host: 'new.ghe.com', from: '2026-04-01', former: [{ host: 'old.example.com', until: '2026-02-28' }] };
+
+function history() {
+  return sourceWith([oldWeb, mergedOn('2026-02-10')], [web, mergedOn('2026-04-01')]);
+}
+
+function dashboard(migrations: Migration[], since: string, until: string, period = 'monthly') {
+  const ports = { pullRequests: history(), repositories: new InMemoryRepositoryFinder(web), migrations };
+  return queryDashboard(ports, { family: 'pr', period, since, until }, now);
+}
+
+async function metricOf(result: ReturnType<typeof dashboard>, id: string) {
+  return (await result).metrics.find((metric) => metric.id === id);
+}
+
+test('aPeriodWithSomeGapDaysIsPartial', async () => {
+  const result = await mergedPerPeriod(history(), [hostWide]);
+
+  expect(result.rows.map((row) => row.partial ?? false)).toEqual([false, true, false]);
+});
+
+test('aPeriodWithNoCountedDaysHasNoValueAndIsNotALowSample', async () => {
+  const result = await mergedPerPeriod(history(), [marchGap], { metric: 'prSize', statistic: 'median' });
+
+  expect(result.rows[1]).toEqual({ period: '2026-03', n: 0, value: null, partial: true, noCountedDays: true });
+});
+
+test('onlyTheDaysOfAPeriodInsideTheRangeDecideWhetherItIsPartial', async () => {
+  const result = await mergedPerPeriod(history(), [hostWide], { since: '2026-03-10' });
+
+  expect(result.rows[0]?.partial).toBeUndefined();
+});
+
+test('aPeriodKeepsItsValueWhenOnePooledRepositoryHasCountedDays', async () => {
+  const source = sourceWith([web, []], [api, mergedOn('2026-03-05')]);
+  const own: Migration = { repository: web, from: '2026-04-01' };
+
+  const result = await mergedPerPeriod(source, [own], {}, [web, api]);
+
+  expect(result.rows[1]).toEqual({ period: '2026-03', n: 1, value: 1, partial: true });
+});
+
+test('aFromOnlyEntryLeavesOutEverythingBeforeItEvenWithoutAFormerRepository', async () => {
+  const source = sourceWith([web, mergedOn('2026-02-10', '2026-03-09', '2026-03-10')]);
+
+  const result = await mergedPerPeriod(source, [onlyFrom]);
+
+  expect(result.rows.map((row) => row.value)).toEqual([null, 1, 0]);
+  expect(result.migration).toEqual({ repositories: ['team/web'], treatedAsNew: [], notFound: [] });
+});
+
+test('theSingleValueOverARangeIsMarkedPartial', async () => {
+  const merged = await metricOf(dashboard([marchGap], '2026-02-01', '2026-04-30'), 'prsMerged');
+
+  expect(merged?.tiles.current).toEqual({ n: 2, values: { total: 2 }, partial: true });
+});
+
+test('theSingleValueOverARangeInsideAGapHasNoValue', async () => {
+  const comments = await metricOf(dashboard([marchGap], '2026-03-01', '2026-03-31'), 'comments');
+
+  expect(comments?.tiles.current).toEqual({ n: 0, values: { median: null, p90: null, total: null }, partial: true, noCountedDays: true });
+});
+
+test('dashboardPeriodsInAGapHaveNoValue', async () => {
+  const merged = await metricOf(dashboard([marchGap], '2026-02-01', '2026-04-30'), 'prsMerged');
+
+  expect(merged?.rows[1]).toEqual({ period: '2026-03', n: 0, values: { total: null }, partial: true, noCountedDays: true });
+});
+
+test('theChangeOfTotalsIsSkippedWhenTheSelectedRangeHasGapDays', async () => {
+  const merged = await metricOf(dashboard([hostWide], '2026-03-01', '2026-04-30'), 'prsMerged');
+
+  expect(merged?.tiles.totalsChange).toEqual({ skipped: 'migrationGap' });
+});
+
+test('theChangeOfTotalsIsSkippedWhenThePreviousRangeHasGapDays', async () => {
+  const merged = await metricOf(dashboard([hostWide], '2026-04-01', '2026-04-30'), 'prsMerged');
+
+  expect(merged?.tiles.totalsChange).toEqual({ skipped: 'migrationGap' });
+});
+
+test('theChangeOfTotalsStaysWhenNeitherRangeHasGapDays', async () => {
+  const merged = await metricOf(dashboard([hostWide], '2026-05-15', '2026-05-31'), 'prsMerged');
+
+  expect(merged?.tiles.totalsChange).toBeUndefined();
+});
+
+test('theDashboardSaysThatAMigrationWasApplied', async () => {
+  const result = await dashboard([hostWide], '2026-02-01', '2026-04-30');
+
+  expect(result.migration).toEqual({ repositories: ['team/web'], treatedAsNew: [], notFound: [] });
+});
+
+test('anOverallValueOverAGapIsPartial', async () => {
+  const ports = { pullRequests: history(), repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
+
+  const result = await queryMetric(ports, { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall', since: '2026-02-01', until: '2026-04-30' }, now);
+
+  expect(result.rows).toEqual([{ period: 'overall', n: 2, value: 2, partial: true }]);
+});
+
+test('datesThatFollowOnEachOtherLeaveNoGap', async () => {
+  const seamless: Migration = { host: 'new.ghe.com', from: '2026-03-10', former: [{ host: 'old.example.com', until: '2026-03-09' }] };
+
+  const result = await mergedPerPeriod(history(), [seamless]);
+
+  expect(result.rows.filter((row) => row.partial)).toEqual([]);
+});
+
+test('aHostWideFromOnlyEntryAppliesToEveryRepositoryItCovers', async () => {
+  const source = sourceWith([web, mergedOn('2026-02-10', '2026-04-01')]);
+
+  const result = await mergedPerPeriod(source, [{ host: 'new.ghe.com', from: '2026-04-01' }]);
+
+  expect(result.rows.map((row) => row.value)).toEqual([null, null, 1]);
+});
