@@ -6,7 +6,8 @@ import { DetailSkeleton } from './Loading.js';
 import { inRailOrder } from './metrics.js';
 import { selectionKey } from './query.js';
 import { Rail } from './Rail.js';
-import { useDashboard, type DashboardActions, type DashboardState } from './useDashboard.js';
+import type { DashboardActions, DashboardState } from './load-session.js';
+import { useDashboard } from './useDashboard.js';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { applyChoice, countQueryString, defaultQuery, DEFAULT_LARGE_LOAD_THRESHOLD, startingQuery, isDayPeriodAllowed, queryKey, queryString, snapToYears, yearChoices, yearRange, yearsOf, type Query } from '../src/query.js';
+import { applyChoice, countQueryString, defaultQuery, startingQuery, isDayPeriodAllowed, queryKey, queryString, snapToYears, yearChoices, yearRange, yearsOf, type Query } from '../src/query.js';
+import { DEFAULT_LARGE_LOAD_THRESHOLD } from '../src/dashboard-settings.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const MAX_MONTHS = 12;

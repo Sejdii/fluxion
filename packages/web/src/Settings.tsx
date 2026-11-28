@@ -1,15 +1,11 @@
 import type { ComparisonMode, Weekday, WorkSchedule } from '@fluxion/core';
-import { COMPARISON_LABELS, COMPARISON_MODES, defaultSchedule, WEEKDAYS } from './query.js';
+import { COMPARISON_LABELS, COMPARISON_MODES, defaultSchedule, shownSettings, WEEKDAYS, type DashboardSettings } from './dashboard-settings.js';
 
 const DAY_LABELS: Record<Weekday, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
 
 interface SettingsProps {
-  schedule: WorkSchedule | null;
-  onScheduleChange(schedule: WorkSchedule | null): void;
-  compare: ComparisonMode;
-  onCompareChange(compare: ComparisonMode): void;
-  largeLoadThreshold: number;
-  onLargeLoadThresholdChange(threshold: number): void;
+  settings: DashboardSettings;
+  onChange(change: DashboardSettings): void;
 }
 
 export function describeSchedule(schedule: WorkSchedule): string {
@@ -83,12 +79,29 @@ function LargeLoadThreshold({ threshold, onChange }: { threshold: number; onChan
   );
 }
 
-export function Settings({ schedule, onScheduleChange, compare, onCompareChange, largeLoadThreshold, onLargeLoadThresholdChange }: SettingsProps) {
+function TimeZone({ schedule, onChange }: { schedule: WorkSchedule; onChange(schedule: WorkSchedule): void }) {
+  return (
+    <label className="field">
+      <span className="label">Time zone</span>
+      <select value={schedule.timeZone} onChange={(event) => onChange({ ...schedule, timeZone: event.target.value })}>
+        {timeZonesWith(schedule.timeZone).map((zone) => (
+          <option key={zone} value={zone}>
+            {zone}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function Settings({ settings, onChange }: SettingsProps) {
+  const { workSchedule: schedule, compare, largeLoadThreshold } = shownSettings(settings);
+  const onScheduleChange = (workSchedule: WorkSchedule | null) => onChange({ workSchedule });
   return (
     <fieldset className="field settings" aria-label="Settings">
       <legend className="label">Settings</legend>
-      <Comparison compare={compare} onChange={onCompareChange} />
-      <LargeLoadThreshold threshold={largeLoadThreshold} onChange={onLargeLoadThresholdChange} />
+      <Comparison compare={compare} onChange={(mode) => onChange({ compare: mode })} />
+      <LargeLoadThreshold threshold={largeLoadThreshold} onChange={(threshold) => onChange({ largeLoadThreshold: threshold })} />
       <label className="check">
         <input type="checkbox" checked={schedule !== null} onChange={(event) => onScheduleChange(event.target.checked ? defaultSchedule() : null)} />
         Measure in working time
@@ -97,16 +110,7 @@ export function Settings({ schedule, onScheduleChange, compare, onCompareChange,
         <>
           <Days schedule={schedule} onChange={onScheduleChange} />
           <Hours schedule={schedule} onChange={onScheduleChange} />
-          <label className="field">
-            <span className="label">Time zone</span>
-            <select value={schedule.timeZone} onChange={(event) => onScheduleChange({ ...schedule, timeZone: event.target.value })}>
-              {timeZonesWith(schedule.timeZone).map((zone) => (
-                <option key={zone} value={zone}>
-                  {zone}
-                </option>
-              ))}
-            </select>
-          </label>
+          <TimeZone schedule={schedule} onChange={onScheduleChange} />
         </>
       ) : null}
     </fieldset>

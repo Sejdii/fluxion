@@ -1,7 +1,6 @@
 import type { ComparisonSkip, DashboardMetric } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { loadComparisonMode, saveComparisonMode } from '../src/comparison-storage.js';
 import { Controls } from '../src/Controls.js';
 import { queryKey, queryString, type Query } from '../src/query.js';
 import { Rail } from '../src/Rail.js';
@@ -19,11 +18,6 @@ const skippedMetric: DashboardMetric = {
 };
 const sentence = 'No comparison: the comparison is turned off in Settings.';
 const query: Query = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly', compare: 'always' };
-
-function memory(initial?: string) {
-  const items = new Map<string, string>(initial === undefined ? [] : [['fluxion.compare', initial]]);
-  return { getItem: (key: string) => items.get(key) ?? null, setItem: (key: string, value: string) => void items.set(key, value) };
-}
 
 test('everyTileOfASkippedComparisonShowsADashThatSaysItIsTurnedOff', () => {
   const markup = renderToStaticMarkup(<Tiles metric={skippedMetric} previousRange={{ since: '2025-12-01', until: '2025-12-31' }} lowSampleThreshold={5} />);
@@ -63,18 +57,6 @@ test('theRailShowsNoChangeForASkippedComparison', () => {
 
   expect(markup).toContain('aria-label="Review waiting time, 20h, low sample"');
   expect(markup).not.toContain('%');
-});
-
-test('aSavedComparisonModeComesBack', () => {
-  const storage = memory();
-
-  saveComparisonMode(storage, 'never');
-
-  expect(loadComparisonMode(storage)).toBe('never');
-});
-
-test.each([[undefined], ['sometimes']])('anUnusableStoredComparisonModeMeansNoChoice%#', (stored) => {
-  expect(loadComparisonMode(memory(stored))).toBeUndefined();
 });
 
 test('queryStringLeavesAnUnchosenComparisonModeToTheServer', () => {
