@@ -15,6 +15,18 @@ export default {
       to: { dependencyTypes: ['core'] },
     },
     {
+      name: 'core-features-isolated',
+      severity: 'error',
+      from: { path: '^packages/core/src/features/([^/]+)/' },
+      to: { path: '^packages/core/src/features/', pathNot: '^packages/core/src/features/$1/' },
+    },
+    {
+      name: 'core-shared-never-imports-features',
+      severity: 'error',
+      from: { path: '^packages/core/src/(metrics|repositories|caching|source|calendar)/' },
+      to: { path: '^packages/core/src/features/' },
+    },
+    {
       name: 'adapters-import-only-core',
       severity: 'error',
       from: { path: '^packages/adapters/' },
