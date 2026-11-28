@@ -10,6 +10,7 @@ import { bucketsOf, checkPeriod, type PeriodBucket } from '../../calendar/period
 import { resolveRange } from '../../calendar/range.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { findMetric, listMetricsOf, type MetricDefinition } from '../../metrics/registry.js';
+import type { Statistic } from '../../metrics/statistics.js';
 import { findOnOneHost } from '../../repositories/hosts.js';
 
 export interface MetricRequest {
@@ -38,7 +39,7 @@ export interface MetricResult {
   rows: MetricRow[];
 }
 
-function definitionFor(request: MetricRequest): MetricDefinition {
+function selectionFor(request: MetricRequest): { definition: MetricDefinition; statistic: Statistic } {
   const definition = findMetric(request.family, request.metric);
   if (!definition) {
     const available = listMetricsOf(request.family)
@@ -46,17 +47,18 @@ function definitionFor(request: MetricRequest): MetricDefinition {
       .join(', ');
     throw new UsageError(`Unknown metric "${request.metric}" for family "${request.family}". Available: ${available}`);
   }
-  if (!definition.statistics.includes(request.statistic)) {
+  const statistic = definition.statistics.find((supported) => supported === request.statistic);
+  if (!statistic) {
     throw new UsageError(
       `Metric "${definition.id}" does not support statistic "${request.statistic}". Allowed: ${definition.statistics.join(', ')}`,
     );
   }
-  return definition;
+  return { definition, statistic };
 }
 
 interface Calculation {
   definition: MetricDefinition;
-  statistic: string;
+  statistic: Statistic;
   schedule: WorkSchedule | undefined;
   histories: RepositoryHistory[];
 }
@@ -72,13 +74,13 @@ function rowOf({ definition, statistic, schedule, histories }: Calculation, buck
 }
 
 export async function queryMetric(ports: MetricPorts, request: MetricRequest, now: Date): Promise<MetricResult> {
-  const definition = definitionFor(request);
+  const { definition, statistic } = selectionFor(request);
   checkPeriod(request.period);
   const range = resolveRange(request.period, request.since, request.until, now);
   const repositories = await findOnOneHost(ports.repositories, ports.migrations);
   const { histories, facts } = await resolveHistories(ports.pullRequests, repositories, ports.migrations);
   const pullRequests = await pooledPullRequests(ports.pullRequests, histories, range);
-  const calculation = { definition, statistic: request.statistic, schedule: request.workSchedule, histories };
+  const calculation = { definition, statistic, schedule: request.workSchedule, histories };
   const rows = bucketsOf(request.period, range, pullRequests, now).map((bucket) => rowOf(calculation, bucket));
   return {
     range,

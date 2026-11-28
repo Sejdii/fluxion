@@ -3,6 +3,8 @@ import { isLowSample } from './low-sample.js';
 const P90_RANK = 0.9;
 const DECIMALS = 100;
 
+export type Statistic = 'median' | 'p90' | 'total';
+
 function meanOf(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
@@ -20,7 +22,7 @@ function p90(sorted: number[]): number {
   return meanOf(sorted.slice(rank - 1, rank));
 }
 
-export function summarize(values: number[], statistic: string): number | null {
+export function summarize(values: number[], statistic: Statistic): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   if (statistic === 'p90') return isLowSample(values.length) ? null : rounded(p90(sorted));

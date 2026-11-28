@@ -1,6 +1,8 @@
+import { changesOf, type Change, type ChangeStatistic } from './change.js';
 import { comparisonSkipOf, type ComparisonMode, type ComparisonSkip } from './comparison.js';
 import { countMergedAcross, pooledPullRequests } from '../../repositories/pooled-reads.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
+import type { DashboardSummary } from './dashboard-summary.js';
 import { isLowSample, LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
 import { coverageOf, type Coverage } from '../../repositories/migration-coverage.js';
 import { resolveHistories, type MigrationFacts, type RepositoryHistory } from '../../repositories/migration.js';
@@ -12,6 +14,7 @@ import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, previousRangeOf, resolveRange } from '../../calendar/range.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
+import type { Statistic } from '../../metrics/statistics.js';
 import { findOnOneHost } from '../../repositories/hosts.js';
 
 export interface DashboardRequest {
@@ -24,12 +27,6 @@ export interface DashboardRequest {
   largeLoadThreshold?: number | undefined;
 }
 
-export interface DashboardSummary extends Coverage {
-  n: number;
-  values: Record<string, number | null>;
-  lowSample?: true;
-}
-
 export interface DashboardRow extends DashboardSummary {
   period: string;
   inProgress?: true;
@@ -39,7 +36,7 @@ export interface DashboardMetric {
   id: string;
   unit?: string;
   rows: DashboardRow[];
-  tiles: { current: DashboardSummary; previous: DashboardSummary | ComparisonSkip; totalsChange?: { skipped: 'migrationGap' } };
+  tiles: { current: DashboardSummary; previous: DashboardSummary | ComparisonSkip; changes: Partial<Record<ChangeStatistic, Change>> };
 }
 
 export interface Dashboard {
@@ -62,7 +59,7 @@ interface Sample {
 
 function summaryOf(definition: MetricDefinition, { pullRequests, coverage }: Sample, schedule: WorkSchedule | undefined): DashboardSummary {
   const n = pullRequests.length;
-  const valueOf = (statistic: string): number | null => (coverage.noCountedDays ? null : definition.calculate(pullRequests, statistic, schedule));
+  const valueOf = (statistic: Statistic): number | null => (coverage.noCountedDays ? null : definition.calculate(pullRequests, statistic, schedule));
   const values = Object.fromEntries(definition.statistics.map((statistic) => [statistic, valueOf(statistic)]));
   const lowSample = definition.perPullRequest && isLowSample(n) && !coverage.noCountedDays;
   return { n, values, ...(lowSample ? { lowSample: true as const } : {}), ...coverage };
@@ -80,8 +77,9 @@ interface Pools {
 
 function tilesOf(definition: MetricDefinition, pools: Pools): DashboardMetric['tiles'] {
   const previous = 'pullRequests' in pools.previous ? summaryOf(definition, pools.previous, pools.workSchedule) : pools.previous;
-  const totalsChange = pools.gapInComparison ? { totalsChange: { skipped: 'migrationGap' as const } } : {};
-  return { current: summaryOf(definition, pools.current, pools.workSchedule), previous, ...totalsChange };
+  const current = summaryOf(definition, pools.current, pools.workSchedule);
+  const changes = changesOf(definition.statistics, { current, previous, gapDays: pools.gapInComparison });
+  return { current, previous, changes };
 }
 
 function metricOf(definition: MetricDefinition, pools: Pools, now: Date): DashboardMetric {

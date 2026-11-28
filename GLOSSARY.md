@@ -115,5 +115,5 @@ A selected range that holds more merged PRs than the large load threshold (500 u
 _Avoid_: Big repository (the size is that of the range, not of a repository)
 
 **Change**:
-The percent difference of a statistic between the selected range and the previous range. It is not shown when the previous range is skipped, either range is a low sample or the previous value is zero.
+The percent difference of a statistic, or of the number of merged PRs, between the selected range and the previous range. It is not shown when the previous range is skipped or has no merged PRs, or when the previous value is zero. A statistic of a per-PR measure has none when either range is a low sample, but the number of merged PRs is still compared. Totals and the number of merged PRs have none when either range includes migration gap days, and nothing has one when either range falls entirely in a migration gap.
 _Avoid_: Trend, delta, growth

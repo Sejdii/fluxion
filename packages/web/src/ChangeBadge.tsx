@@ -1,10 +1,9 @@
-import type { Change } from './change.js';
+import type { ChangeView } from './change.js';
 
-export function ChangeBadge({ change }: { change: Change }) {
-  const tone = change.available ? change.tone : 'none';
+export function ChangeBadge({ change }: { change: ChangeView }) {
   return (
-    <button type="button" className={`change change-${tone}`} aria-label={change.sentence}>
-      <span aria-hidden="true">{change.available ? change.text : '—'}</span>
+    <button type="button" className={`change change-${change.tone}`} aria-label={change.sentence}>
+      <span aria-hidden="true">{change.text}</span>
       <span className="change-tip" aria-hidden="true">
         {change.sentence}
       </span>

@@ -128,6 +128,7 @@ test('tilesHoldTheWholeRangeAndThePreviousRange', async () => {
   expect(overview.metrics[3]?.tiles).toEqual({
     current: { n: 2, values: { median: 15, p90: null }, lowSample: true },
     previous: { n: 1, values: { median: 40, p90: null }, lowSample: true },
+    changes: { median: { skipped: 'previousLowSample' }, p90: { skipped: 'previousLowSample' }, n: { percent: 100, current: 2, previous: 1 } },
   });
 });
 
