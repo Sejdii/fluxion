@@ -1,5 +1,5 @@
-import type { DashboardMetric, DateRange } from '@fluxion/core';
-import { changeViewOf, type ChangeContext, type Statistic } from './change.js';
+import type { ChangeStatistic, DashboardMetric, DateRange } from '@fluxion/core';
+import { changeViewOf, type ChangeContext } from './change.js';
 import { ChangeBadge } from './ChangeBadge.js';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
 import { hasTotalAlongside, isTotal } from './metrics.js';
@@ -7,7 +7,7 @@ import { hasTotalAlongside, isTotal } from './metrics.js';
 interface TileProps {
   label: string;
   value: string;
-  statistic: Statistic;
+  statistic: ChangeStatistic;
   context: ChangeContext;
   note?: string | null;
 }

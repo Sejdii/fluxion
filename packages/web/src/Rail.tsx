@@ -3,7 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useRef } from 'react';
 import { RailSkeleton } from './Loading.js';
 import { Sparkline } from './chart/index.js';
-import { headlineMovementOf } from './change.js';
+import { headlineLabelOf } from './change.js';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { chartPeriodsOf, headlineOf, isTotal, nameOf } from './metrics.js';
 
@@ -27,7 +27,7 @@ function headlineValue(metric: DashboardMetric): string {
 }
 
 function headlineChange(metric: DashboardMetric) {
-  return headlineMovementOf(isTotal(metric) ? 'total' : 'median', metric);
+  return headlineLabelOf(isTotal(metric) ? 'total' : 'median', metric);
 }
 
 function lowSampleNote(metric: DashboardMetric): string | null {

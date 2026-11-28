@@ -40,7 +40,7 @@ async function changesOf(metricId: string, pullRequests: PullRequestActivity[], 
 test('everyStatisticAndTheMergedCountCarryTheirPercentChange', async () => {
   const changes = await changesOf('prSize', [...merged(selectedDay, 6, 15), ...merged(previousDay, 5, 10)]);
 
-  expect(changes).toEqual({ median: { percent: 50 }, p90: { percent: 50 }, n: { percent: 20 } });
+  expect(changes).toEqual({ median: { percent: 50, current: 15, previous: 10 }, p90: { percent: 50, current: 15, previous: 10 }, n: { percent: 20, current: 6, previous: 5 } });
 });
 
 test('aSkippedComparisonIsTheReasonOfEveryChange', async () => {
@@ -58,13 +58,13 @@ test('aPreviousRangeWithoutMergedPullRequestsGivesNoChange', async () => {
 test('aLowSamplePreviousRangeStillComparesTheMergedCount', async () => {
   const changes = await changesOf('prSize', [...merged(selectedDay, 12, 1), ...merged(previousDay, 3, 1)]);
 
-  expect(changes).toEqual({ median: { skipped: 'previousLowSample' }, p90: { skipped: 'previousLowSample' }, n: { percent: 300 } });
+  expect(changes).toEqual({ median: { skipped: 'previousLowSample' }, p90: { skipped: 'previousLowSample' }, n: { percent: 300, current: 12, previous: 3 } });
 });
 
 test('aLowSampleSelectedRangeStillComparesTheMergedCount', async () => {
   const changes = await changesOf('prSize', [...merged(selectedDay, 3, 1), ...merged(previousDay, 6, 1)]);
 
-  expect(changes).toEqual({ median: { skipped: 'selectedLowSample' }, p90: { skipped: 'selectedLowSample' }, n: { percent: -50 } });
+  expect(changes).toEqual({ median: { skipped: 'selectedLowSample' }, p90: { skipped: 'selectedLowSample' }, n: { percent: -50, current: 3, previous: 6 } });
 });
 
 test('thePreviousRangeIsNamedFirstWhenBothRangesAreLowSamples', async () => {
@@ -76,7 +76,7 @@ test('thePreviousRangeIsNamedFirstWhenBothRangesAreLowSamples', async () => {
 test('aCountMetricIsComparedHoweverFewPullRequestsThereAre', async () => {
   const changes = await changesOf('prsMerged', [...merged(selectedDay, 3, 1), ...merged(previousDay, 2, 1)]);
 
-  expect(changes).toEqual({ total: { percent: 50 }, n: { percent: 50 } });
+  expect(changes).toEqual({ total: { percent: 50, current: 3, previous: 2 }, n: { percent: 50, current: 3, previous: 2 } });
 });
 
 test('aPreviousValueOfZeroGivesNoChange', async () => {
@@ -88,5 +88,5 @@ test('aPreviousValueOfZeroGivesNoChange', async () => {
 test('thePercentIsRoundedToAWholeNumber', async () => {
   const changes = await changesOf('prsMerged', [...merged(selectedDay, 7, 1), ...merged(previousDay, 6, 1)]);
 
-  expect(changes?.['total']).toEqual({ percent: 17 });
+  expect(changes?.['total']).toEqual({ percent: 17, current: 7, previous: 6 });
 });

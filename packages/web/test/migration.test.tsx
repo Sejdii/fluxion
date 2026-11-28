@@ -18,7 +18,7 @@ const comments: DashboardMetric = {
   tiles: {
     current: { n: 10, values: { median: 2, p90: 4, total: 20 }, partial: true },
     previous: { n: 10, values: { median: 1, p90: 2, total: 10 } },
-    changes: { median: { percent: 100 }, p90: { percent: 100 }, total: { skipped: 'gapDaysInTotals' }, n: { skipped: 'gapDaysInTotals' } },
+    changes: { median: { percent: 100, current: 2, previous: 1 }, p90: { percent: 100, current: 4, previous: 2 }, total: { skipped: 'gapDaysInTotals' }, n: { skipped: 'gapDaysInTotals' } },
   },
 };
 

@@ -1,9 +1,13 @@
+import type { Statistic } from '../../metrics/statistics.js';
 import type { ComparisonSkip } from './comparison.js';
 import type { DashboardSummary } from './dashboard-summary.js';
 
 const PERCENT = 100;
 const MERGED_COUNT = 'n';
-const TOTAL_STATISTICS: readonly string[] = ['total', MERGED_COUNT];
+
+export type ChangeStatistic = Statistic | typeof MERGED_COUNT;
+
+const TOTAL_STATISTICS: readonly ChangeStatistic[] = ['total', MERGED_COUNT];
 
 export type ChangeSkip =
   | ComparisonSkip
@@ -11,7 +15,13 @@ export type ChangeSkip =
       skipped: 'gapDaysInTotals' | 'previousRangeInGap' | 'selectedRangeInGap' | 'noPreviousPullRequests' | 'previousLowSample' | 'selectedLowSample' | 'previousZero';
     };
 
-export type Change = { percent: number } | ChangeSkip;
+export interface PercentChange {
+  percent: number;
+  current: number;
+  previous: number;
+}
+
+export type Change = PercentChange | ChangeSkip;
 
 export interface Comparison {
   current: DashboardSummary;
@@ -34,18 +44,18 @@ function lowSampleSkipOf({ current, previous }: Ranges): ChangeSkip | null {
   return current.lowSample ? { skipped: 'selectedLowSample' } : null;
 }
 
-function valueOf(summary: DashboardSummary, statistic: string): number | null | undefined {
+function valueOf(summary: DashboardSummary, statistic: ChangeStatistic): number | null | undefined {
   return statistic === MERGED_COUNT ? summary.n : summary.values[statistic];
 }
 
-function percentChangeOf(statistic: string, { current, previous }: Ranges): Change {
-  const before = valueOf(previous, statistic);
-  if (!before) return { skipped: 'previousZero' };
-  const now = valueOf(current, statistic) as number;
-  return { percent: Math.round(((now - before) / before) * PERCENT) };
+function percentChangeOf(statistic: ChangeStatistic, ranges: Ranges): Change {
+  const previous = valueOf(ranges.previous, statistic);
+  if (!previous) return { skipped: 'previousZero' };
+  const current = valueOf(ranges.current, statistic) as number;
+  return { percent: Math.round(((current - previous) / previous) * PERCENT), current, previous };
 }
 
-function changeBetween(statistic: string, ranges: Ranges): Change {
+function changeBetween(statistic: ChangeStatistic, ranges: Ranges): Change {
   const gapSkip = gapSkipOf(ranges);
   if (gapSkip) return gapSkip;
   if (ranges.previous.n === 0) return { skipped: 'noPreviousPullRequests' };
@@ -53,12 +63,12 @@ function changeBetween(statistic: string, ranges: Ranges): Change {
   return lowSampleSkip ?? percentChangeOf(statistic, ranges);
 }
 
-function changeOf(statistic: string, { current, previous, gapDays }: Comparison): Change {
+function changeOf(statistic: ChangeStatistic, { current, previous, gapDays }: Comparison): Change {
   if ('skipped' in previous) return previous;
   if (gapDays && TOTAL_STATISTICS.includes(statistic)) return { skipped: 'gapDaysInTotals' };
   return changeBetween(statistic, { current, previous });
 }
 
-export function changesOf(statistics: readonly string[], comparison: Comparison): Record<string, Change> {
-  return Object.fromEntries([...statistics, MERGED_COUNT].map((statistic) => [statistic, changeOf(statistic, comparison)]));
+export function changesOf(statistics: readonly Statistic[], comparison: Comparison): Partial<Record<ChangeStatistic, Change>> {
+  return Object.fromEntries(([...statistics, MERGED_COUNT] satisfies ChangeStatistic[]).map((statistic) => [statistic, changeOf(statistic, comparison)]));
 }

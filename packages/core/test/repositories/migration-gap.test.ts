@@ -89,7 +89,7 @@ test('theChangeOfTotalsStaysWhenNeitherRangeHasGapDays', async () => {
 
   const merged = await metricOf(dashboard([hostWide], '2026-05-15', '2026-05-31', source), 'prsMerged');
 
-  expect(merged?.tiles.changes['total']).toEqual({ percent: 0 });
+  expect(merged?.tiles.changes['total']).toEqual({ percent: 0, current: 1, previous: 1 });
 });
 
 test('onlyTheTotalsLoseTheirChangeWhenARangeHasSomeGapDays', async () => {
@@ -98,7 +98,7 @@ test('onlyTheTotalsLoseTheirChangeWhenARangeHasSomeGapDays', async () => {
 
   const size = await metricOf(dashboard([hostWide], '2026-04-01', '2026-04-30', source), 'prSize');
 
-  expect(size?.tiles.changes).toEqual({ median: { percent: 0 }, p90: { percent: 0 }, n: { skipped: 'gapDaysInTotals' } });
+  expect(size?.tiles.changes).toEqual({ median: { percent: 0, current: 1, previous: 1 }, p90: { percent: 0, current: 1, previous: 1 }, n: { skipped: 'gapDaysInTotals' } });
 });
 
 test('theDashboardSaysThatAMigrationWasApplied', async () => {

@@ -23,13 +23,13 @@ function rail(metric: DashboardMetric): string {
 }
 
 const waiting = perPr('reviewWaitingTime', summary(40, { median: 20, p90: 40 }), summary(50, { median: 40, p90: 50 }), {
-  median: { percent: -50 },
-  p90: { percent: -20 },
-  n: { percent: -20 },
+  median: { percent: -50, current: 20, previous: 40 },
+  p90: { percent: -20, current: 40, previous: 50 },
+  n: { percent: -20, current: 40, previous: 50 },
 });
 
 function medianOnly(id: string, current: number, previous: number, percent: number): DashboardMetric {
-  return perPr(id, summary(40, { median: current, p90: 1 }), summary(50, { median: previous, p90: 1 }), { median: { percent }, p90: { percent: 0 }, n: { percent: -20 } });
+  return perPr(id, summary(40, { median: current, p90: 1 }), summary(50, { median: previous, p90: 1 }), { median: { percent, current, previous }, p90: { percent: 0, current: 1, previous: 1 }, n: { percent: -20, current: 40, previous: 50 } });
 }
 
 function skipped(skip: ChangeSkip): DashboardMetric {
@@ -42,7 +42,7 @@ function lowSampleSelected(): DashboardMetric {
 }
 
 function totalOnly(id: string, current: number, previous: number, percent: number): DashboardMetric {
-  return { id, rows: [], tiles: { current: summary(60, { total: current }), previous: summary(50, { total: previous }), changes: { total: { percent }, n: { percent: 20 } } } };
+  return { id, rows: [], tiles: { current: summary(60, { total: current }), previous: summary(50, { total: previous }), changes: { total: { percent, current, previous }, n: { percent: 20, current: 60, previous: 50 } } } };
 }
 
 test('everyPerPrTileShowsItsOwnChange', () => {

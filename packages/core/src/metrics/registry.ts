@@ -2,16 +2,16 @@ import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { commentCount, prSize, reviewerCount } from './discussion.js';
 import { reviewWaitingHours, totalReviewHours } from './review-time.js';
 import type { WorkSchedule } from './work-schedule.js';
-import { summarize } from './statistics.js';
+import { summarize, type Statistic } from './statistics.js';
 
 export interface MetricDefinition {
   id: string;
   family: string;
   description: string;
-  statistics: readonly [string, ...string[]];
+  statistics: readonly [Statistic, ...Statistic[]];
   unit?: string;
   perPullRequest: boolean;
-  calculate(pullRequests: PullRequestActivity[], statistic: string, schedule?: WorkSchedule): number | null;
+  calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
 }
 
 export interface MetricSummary {

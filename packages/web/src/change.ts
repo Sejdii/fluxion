@@ -1,10 +1,9 @@
-import type { Change, ChangeSkip, DashboardMetric, DashboardSummary, DateRange } from '@fluxion/core';
+import type { Change, ChangeSkip, ChangeStatistic, DashboardMetric, DateRange, PercentChange } from '@fluxion/core';
 import { formatValue } from './format.js';
 import { preferenceOf, type Preference } from './metrics.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export type Statistic = 'median' | 'p90' | 'total' | 'n';
 export type Tone = 'good' | 'bad' | 'neutral';
 
 export interface ChangeContext {
@@ -13,7 +12,7 @@ export interface ChangeContext {
   lowSampleThreshold: number;
 }
 
-export interface Movement {
+export interface ChangeLabel {
   tone: Tone;
   text: string;
   short: string;
@@ -25,7 +24,7 @@ export interface ChangeView {
   sentence: string;
 }
 
-const STATISTIC_LABELS: Record<Statistic, string> = { median: 'Median', p90: 'p90', total: 'Total', n: 'Merged PRs' };
+const STATISTIC_LABELS: Record<ChangeStatistic, string> = { median: 'Median', p90: 'p90', total: 'Total', n: 'Merged PRs' };
 
 type PlainSkip = Exclude<ChangeSkip['skipped'], 'largeLoad' | 'previousLowSample' | 'selectedLowSample'>;
 
@@ -67,29 +66,27 @@ function toneOf(percent: number, preference: Preference): Tone {
   return (percent > 0) === (preference === 'higher') ? 'good' : 'bad';
 }
 
-function movementOf(percent: number, statistic: Statistic, metric: DashboardMetric): Movement {
+function changeLabelOf(percent: number, statistic: ChangeStatistic, metric: DashboardMetric): ChangeLabel {
   const arrow = percent === 0 ? '●' : percent > 0 ? '▲' : '▼';
   const preference = statistic === 'n' && metric.id !== 'prsMerged' ? 'neutral' : preferenceOf(metric);
   const direction = percent === 0 ? 'unchanged' : `${percent > 0 ? 'up' : 'down'} ${Math.abs(percent)}%`;
   return { tone: toneOf(percent, preference), text: `${arrow} ${Math.abs(percent)}%`, short: `${direction} vs previous range` };
 }
 
-export function headlineMovementOf(statistic: Statistic, metric: DashboardMetric): Movement | null {
+export function headlineLabelOf(statistic: ChangeStatistic, metric: DashboardMetric): ChangeLabel | null {
   const change = metric.tiles.changes[statistic];
-  return change && 'percent' in change ? movementOf(change.percent, statistic, metric) : null;
+  return change && 'percent' in change ? changeLabelOf(change.percent, statistic, metric) : null;
 }
 
-function comparedSentence(percent: number, statistic: Statistic, { metric, previousRange }: ChangeContext): string {
-  const valueIn = (summary: DashboardSummary): string =>
-    statistic === 'n' ? summary.n.toLocaleString('en-US') : formatValue(metric.unit, summary.values[statistic]);
-  const { current, previous } = metric.tiles;
+function comparedSentence({ percent, current, previous }: PercentChange, statistic: ChangeStatistic, { metric, previousRange }: ChangeContext): string {
+  const format = (value: number): string => (statistic === 'n' ? value.toLocaleString('en-US') : formatValue(metric.unit, value));
   const dates = `${day(previousRange.since)} – ${day(previousRange.until)}`;
-  return `${STATISTIC_LABELS[statistic]} ${valueIn(current)} vs ${valueIn(previous as DashboardSummary)} in the previous range (${dates}). Change: ${signed(percent)}.`;
+  return `${STATISTIC_LABELS[statistic]} ${format(current)} vs ${format(previous)} in the previous range (${dates}). Change: ${signed(percent)}.`;
 }
 
-export function changeViewOf(statistic: Statistic, context: ChangeContext): ChangeView {
+export function changeViewOf(statistic: ChangeStatistic, context: ChangeContext): ChangeView {
   const change = context.metric.tiles.changes[statistic] as Change;
   if ('skipped' in change) return { tone: 'none', text: '—', sentence: `No comparison: ${reasonOf(change, context.lowSampleThreshold)}.` };
-  const { tone, text } = movementOf(change.percent, statistic, context.metric);
-  return { tone, text, sentence: comparedSentence(change.percent, statistic, context) };
+  const { tone, text } = changeLabelOf(change.percent, statistic, context.metric);
+  return { tone, text, sentence: comparedSentence(change, statistic, context) };
 }
