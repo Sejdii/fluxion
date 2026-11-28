@@ -18,7 +18,7 @@ export { parseComparisonMode, parseLargeLoadThreshold } from './features/dashboa
 export type { ComparisonMode, ComparisonSkip } from './features/dashboard/comparison.js';
 export { PERIODS } from './calendar/range.js';
 export { queryMetric } from './features/query-metric/query-metric.js';
-export type { MetricPorts } from './repositories/ports.js';
+export type { MetricPorts } from './metric-ports.js';
 export type { MetricRequest, MetricResult, MetricRow } from './features/query-metric/query-metric.js';
 export { listFamilies, listMetrics, listMetricsOf } from './metrics/registry.js';
 export type { MetricSummary, MetricValue } from './metrics/registry.js';

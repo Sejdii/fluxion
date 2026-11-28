@@ -1,5 +1,5 @@
 import { pooledPullRequests } from '../../repositories/pooled-reads.js';
-import type { MetricPorts } from '../../repositories/ports.js';
+import type { MetricPorts } from '../../metric-ports.js';
 import { coverageOf, type Coverage } from '../../repositories/migration-coverage.js';
 import { resolveHistories, type MigrationFacts, type RepositoryHistory } from '../../repositories/migration.js';
 import { isLowSample } from '../../metrics/low-sample.js';
@@ -77,7 +77,7 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   const range = resolveRange(request.period, request.since, request.until, now);
   const repositories = await findOnOneHost(ports.repositories, ports.migrations);
   const { histories, facts } = await resolveHistories(ports.pullRequests, repositories, ports.migrations);
-  const pullRequests = await pooledPullRequests({ source: ports.pullRequests, histories }, range);
+  const pullRequests = await pooledPullRequests(ports.pullRequests, histories, range);
   const calculation = { definition, statistic: request.statistic, schedule: request.workSchedule, histories };
   const rows = bucketsOf(request.period, range, pullRequests, now).map((bucket) => rowOf(calculation, bucket));
   return {

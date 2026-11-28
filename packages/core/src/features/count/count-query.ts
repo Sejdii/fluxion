@@ -1,7 +1,7 @@
 import { countMergedAcross } from '../../repositories/pooled-reads.js';
 import { resolveHistories } from '../../repositories/migration.js';
 import type { DateRange } from '../../calendar/date-range.js';
-import type { MetricPorts } from '../../repositories/ports.js';
+import type { MetricPorts } from '../../metric-ports.js';
 import { resolveRange } from '../../calendar/range.js';
 import { findOnOneHost } from '../../repositories/hosts.js';
 

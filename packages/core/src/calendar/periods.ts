@@ -12,11 +12,11 @@ export function checkPeriod(period: string): void {
 
 export const OVERALL_LABEL = 'overall';
 
-interface Merged {
+interface HasMergeDate {
   mergedAt: string;
 }
 
-export interface PeriodBucket<T extends Merged> {
+export interface PeriodBucket<T extends HasMergeDate> {
   label: string;
   pullRequests: T[];
   span: DateRange;
@@ -56,7 +56,7 @@ function labelOf(calendar: Calendar, start: Date): string {
   return calendar === 'monthly' ? iso.slice(0, 7) : iso.slice(0, 10);
 }
 
-function calendarBuckets<T extends Merged>(calendar: Calendar, range: DateRange, pullRequests: T[], today: Date): PeriodBucket<T>[] {
+function calendarBuckets<T extends HasMergeDate>(calendar: Calendar, range: DateRange, pullRequests: T[], today: Date): PeriodBucket<T>[] {
   const buckets: PeriodBucket<T>[] = [];
   const last = utcDay(range.until);
   for (let start = startOf(calendar, utcDay(range.since)); start <= last; start = nextStart(calendar, start)) {
@@ -69,7 +69,7 @@ function calendarBuckets<T extends Merged>(calendar: Calendar, range: DateRange,
   return buckets;
 }
 
-export function bucketsOf<T extends Merged>(period: string, range: DateRange, pullRequests: T[], now: Date): PeriodBucket<T>[] {
+export function bucketsOf<T extends HasMergeDate>(period: string, range: DateRange, pullRequests: T[], now: Date): PeriodBucket<T>[] {
   if (period === OVERALL_LABEL) return [{ label: OVERALL_LABEL, pullRequests, span: range, inProgress: false }];
   return calendarBuckets(period as Calendar, range, pullRequests, utcDay(now.toISOString()));
 }

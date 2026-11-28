@@ -8,7 +8,7 @@ import { UsageError } from '../../errors.js';
 import { bucketsOf, checkPeriod } from '../../calendar/periods.js';
 import { displayName, type PullRequestActivity, type PullRequestSource } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
-import type { MetricPorts } from '../../repositories/ports.js';
+import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, previousRangeOf, resolveRange } from '../../calendar/range.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
@@ -105,7 +105,7 @@ async function loadPools(source: PullRequestSource, { request, range, previousRa
   const skip = await comparisonSkipOf(request.compare ?? 'auto', () => countMergedAcross(source, histories, range), request.largeLoadThreshold);
   const onMonthFetched = trackMonths(skip ? [range] : [range, previousRange], histories, onProgress);
   const sampleOf = async (dates: DateRange): Promise<Sample> => ({
-    pullRequests: await pooledPullRequests({ source, histories }, dates, onMonthFetched),
+    pullRequests: await pooledPullRequests(source, histories, dates, onMonthFetched),
     coverage: coverageOf(histories, dates),
   });
   const current = await sampleOf(range);
