@@ -1,6 +1,6 @@
 import type { Statistic } from '../../metrics/statistics.js';
 import type { ComparisonSkip } from './comparison.js';
-import type { DashboardSummary } from './dashboard-summary.js';
+import type { SampleSummary } from '../../metrics/sample-summary.js';
 
 const PERCENT = 100;
 const MERGED_COUNT = 'n';
@@ -24,14 +24,14 @@ export interface PercentChange {
 export type Change = PercentChange | ChangeSkip;
 
 export interface Comparison {
-  current: DashboardSummary;
-  previous: DashboardSummary | ComparisonSkip;
+  current: SampleSummary;
+  previous: SampleSummary | ComparisonSkip;
   gapDays: boolean;
 }
 
 interface Ranges {
-  current: DashboardSummary;
-  previous: DashboardSummary;
+  current: SampleSummary;
+  previous: SampleSummary;
 }
 
 function gapSkipOf({ current, previous }: Ranges): ChangeSkip | null {
@@ -44,7 +44,7 @@ function lowSampleSkipOf({ current, previous }: Ranges): ChangeSkip | null {
   return current.lowSample ? { skipped: 'selectedLowSample' } : null;
 }
 
-function valueOf(summary: DashboardSummary, statistic: ChangeStatistic): number | null | undefined {
+function valueOf(summary: SampleSummary, statistic: ChangeStatistic): number | null | undefined {
   return statistic === MERGED_COUNT ? summary.n : summary.values[statistic];
 }
 
