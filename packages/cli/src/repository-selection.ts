@@ -2,13 +2,13 @@ import { isAbsolute, relative, resolve } from 'node:path';
 import type { LocatedRepository } from '@fluxion/adapters';
 import { UsageError, displayName, type RepositoryFinder, type RepositoryOption } from '@fluxion/core';
 
-export interface RepositoryLocation {
+export interface RepositoryLocator {
   directory: string;
   locate(paths?: string[]): Promise<LocatedRepository[]>;
 }
 
-export function commandLineRepositories(location: RepositoryLocation, paths: string[] | undefined): RepositoryFinder {
-  return { find: async () => (await location.locate(paths)).map((located) => located.repository) };
+export function locatedRepositories(locator: RepositoryLocator, paths: string[] | undefined): RepositoryFinder {
+  return { find: async () => (await locator.locate(paths)).map((located) => located.repository) };
 }
 
 function isInside(directory: string, path: string): boolean {
@@ -27,12 +27,12 @@ export interface DashboardRepositories {
   requested(paths: string[] | undefined): RepositoryFinder;
 }
 
-export function dashboardRepositories(location: RepositoryLocation, starting: string[] | undefined): DashboardRepositories {
+export function dashboardRepositories(locator: RepositoryLocator, starting: string[] | undefined): DashboardRepositories {
   return {
-    options: async () => (await location.locate(starting)).map(({ path, repository }) => ({ path, name: displayName(repository), host: repository.host })),
+    options: async () => (await locator.locate(starting)).map(({ path, repository }) => ({ path, name: displayName(repository), host: repository.host })),
     requested: (paths) => {
-      checkRequested(location.directory, paths ?? [], starting ?? []);
-      return commandLineRepositories(location, paths ?? starting);
+      checkRequested(locator.directory, paths ?? [], starting ?? []);
+      return locatedRepositories(locator, paths ?? starting);
     },
   };
 }
