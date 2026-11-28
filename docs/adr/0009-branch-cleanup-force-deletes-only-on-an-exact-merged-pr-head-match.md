@@ -1,0 +1,3 @@
+# Branch cleanup force-deletes a squash-merged branch only on an exact merged PR head match
+
+`scripts/cleanup-branches.sh` deletes local branches only. Git does not see a squash-merged or rebase-merged branch as merged, so removing one needs `git branch -D`, which skips git's own safety check. The script does this only when a merged pull request exists whose head branch name and head commit both match the local branch exactly. A branch with extra local commits after the pull request head is therefore kept. We rejected matching by branch name alone, because it would delete those commits. The match does not check which branch the pull request was merged into, so a branch merged into a branch other than the base is deleted too.
