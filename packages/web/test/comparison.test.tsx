@@ -7,11 +7,15 @@ import { queryKey, queryString, type Query } from '../src/query.js';
 import { Rail } from '../src/Rail.js';
 import { Tiles } from '../src/Tiles.js';
 
+function skippedChanges(skip: ComparisonSkip): DashboardMetric['tiles']['changes'] {
+  return { median: skip, p90: skip, n: skip };
+}
+
 const skippedMetric: DashboardMetric = {
   id: 'reviewWaitingTime',
   unit: 'hours',
   rows: [],
-  tiles: { current: { n: 3, values: { median: 20, p90: 40 }, lowSample: true }, previous: { skipped: 'turnedOff' } },
+  tiles: { current: { n: 3, values: { median: 20, p90: 40 }, lowSample: true }, previous: { skipped: 'turnedOff' }, changes: skippedChanges({ skipped: 'turnedOff' }) },
 };
 const sentence = 'No comparison: the comparison is turned off in Settings.';
 const query: Query = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly', compare: 'always' };
@@ -30,7 +34,7 @@ test('everyTileOfASkippedComparisonShowsADashThatSaysItIsTurnedOff', () => {
 });
 
 function tilesSkippedFor(previous: ComparisonSkip): string {
-  const metric = { ...skippedMetric, tiles: { ...skippedMetric.tiles, previous } };
+  const metric = { ...skippedMetric, tiles: { ...skippedMetric.tiles, previous, changes: skippedChanges(previous) } };
   return renderToStaticMarkup(<Tiles metric={metric} previousRange={{ since: '2025-12-01', until: '2025-12-31' }} lowSampleThreshold={5} />);
 }
 

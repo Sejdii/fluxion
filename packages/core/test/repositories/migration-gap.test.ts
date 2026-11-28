@@ -75,19 +75,19 @@ test('dashboardPeriodsInAGapHaveNoValue', async () => {
 test('theChangeOfTotalsIsSkippedWhenTheSelectedRangeHasGapDays', async () => {
   const merged = await metricOf(dashboard([hostWide], '2026-03-01', '2026-04-30'), 'prsMerged');
 
-  expect(merged?.tiles.totalsChange).toEqual({ skipped: 'migrationGap' });
+  expect(merged?.tiles.changes['total']).toEqual({ skipped: 'gapDaysInTotals' });
 });
 
 test('theChangeOfTotalsIsSkippedWhenThePreviousRangeHasGapDays', async () => {
   const merged = await metricOf(dashboard([hostWide], '2026-04-01', '2026-04-30'), 'prsMerged');
 
-  expect(merged?.tiles.totalsChange).toEqual({ skipped: 'migrationGap' });
+  expect(merged?.tiles.changes['total']).toEqual({ skipped: 'gapDaysInTotals' });
 });
 
 test('theChangeOfTotalsStaysWhenNeitherRangeHasGapDays', async () => {
   const merged = await metricOf(dashboard([hostWide], '2026-05-15', '2026-05-31'), 'prsMerged');
 
-  expect(merged?.tiles.totalsChange).toBeUndefined();
+  expect(merged?.tiles.changes['total']).not.toEqual({ skipped: 'gapDaysInTotals' });
 });
 
 test('theDashboardSaysThatAMigrationWasApplied', async () => {
@@ -118,4 +118,16 @@ test('aHostWideFromOnlyEntryAppliesToEveryRepositoryItCovers', async () => {
   const result = await mergedPerPeriod(source, [{ host: 'new.ghe.com', from: '2026-04-01' }]);
 
   expect(result.rows.map((row) => row.value)).toEqual([null, null, 1]);
+});
+
+test('theChangeIsSkippedWhenThePreviousRangeFallsEntirelyInAGap', async () => {
+  const comments = await metricOf(dashboard([marchGap], '2026-04-01', '2026-04-30'), 'comments');
+
+  expect(comments?.tiles.changes['median']).toEqual({ skipped: 'previousRangeInGap' });
+});
+
+test('theChangeIsSkippedWhenTheSelectedRangeFallsEntirelyInAGap', async () => {
+  const comments = await metricOf(dashboard([marchGap], '2026-03-01', '2026-03-31'), 'comments');
+
+  expect(comments?.tiles.changes['median']).toEqual({ skipped: 'selectedRangeInGap' });
 });

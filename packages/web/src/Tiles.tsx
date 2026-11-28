@@ -1,5 +1,5 @@
 import type { DashboardMetric, DateRange } from '@fluxion/core';
-import { changeOf, type ChangeContext, type Statistic } from './change.js';
+import { changeViewOf, type ChangeContext, type Statistic } from './change.js';
 import { ChangeBadge } from './ChangeBadge.js';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
 import { hasTotalAlongside, isTotal } from './metrics.js';
@@ -19,7 +19,7 @@ function Tile({ label, value, statistic, context, note }: TileProps) {
       <div className="label">{label}</div>
       <div className="tile-value">{value}</div>
       <div className="tile-change">
-        <ChangeBadge change={changeOf(statistic, context)} />
+        <ChangeBadge change={changeViewOf(statistic, context)} />
         {notes ? <span className="muted">{notes}</span> : null}
       </div>
     </div>

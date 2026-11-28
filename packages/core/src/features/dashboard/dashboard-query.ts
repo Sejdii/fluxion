@@ -1,6 +1,8 @@
+import { changesOf, type Change } from './change.js';
 import { comparisonSkipOf, type ComparisonMode, type ComparisonSkip } from './comparison.js';
 import { countMergedAcross, pooledPullRequests } from '../../repositories/pooled-reads.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
+import type { DashboardSummary } from './dashboard-summary.js';
 import { isLowSample, LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
 import { coverageOf, type Coverage } from '../../repositories/migration-coverage.js';
 import { resolveHistories, type MigrationFacts, type RepositoryHistory } from '../../repositories/migration.js';
@@ -24,12 +26,6 @@ export interface DashboardRequest {
   largeLoadThreshold?: number | undefined;
 }
 
-export interface DashboardSummary extends Coverage {
-  n: number;
-  values: Record<string, number | null>;
-  lowSample?: true;
-}
-
 export interface DashboardRow extends DashboardSummary {
   period: string;
   inProgress?: true;
@@ -39,7 +35,7 @@ export interface DashboardMetric {
   id: string;
   unit?: string;
   rows: DashboardRow[];
-  tiles: { current: DashboardSummary; previous: DashboardSummary | ComparisonSkip; totalsChange?: { skipped: 'migrationGap' } };
+  tiles: { current: DashboardSummary; previous: DashboardSummary | ComparisonSkip; changes: Record<string, Change> };
 }
 
 export interface Dashboard {
@@ -80,8 +76,9 @@ interface Pools {
 
 function tilesOf(definition: MetricDefinition, pools: Pools): DashboardMetric['tiles'] {
   const previous = 'pullRequests' in pools.previous ? summaryOf(definition, pools.previous, pools.workSchedule) : pools.previous;
-  const totalsChange = pools.gapInComparison ? { totalsChange: { skipped: 'migrationGap' as const } } : {};
-  return { current: summaryOf(definition, pools.current, pools.workSchedule), previous, ...totalsChange };
+  const current = summaryOf(definition, pools.current, pools.workSchedule);
+  const changes = changesOf(definition.statistics, { current, previous, gapDays: pools.gapInComparison });
+  return { current, previous, changes };
 }
 
 function metricOf(definition: MetricDefinition, pools: Pools, now: Date): DashboardMetric {
