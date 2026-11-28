@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { startInMemoryDashboard, type InMemoryDashboard } from '../packages/cli/src/index.js';
-import { InMemoryRepositoryFinder, type RepositoryRef } from '../packages/core/src/index.js';
+import type { RepositoryRef } from '../packages/core/src/index.js';
+import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
 import { metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
 
 const web: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'web' };
@@ -13,18 +13,17 @@ function daysAgo(days: number): string {
 
 let dashboard: InMemoryDashboard;
 let url: string;
-let close: () => Promise<void>;
 
 test.beforeAll(async () => {
   const migration = { host: 'new.ghe.com', from: daysAgo(10), former: [{ host: 'old.example.com', until: daysAgo(20) }] };
-  dashboard = startInMemoryDashboard(new InMemoryRepositoryFinder(web, brandNew), () => new Date(), [migration]);
+  dashboard = await startInMemoryDashboard([web, brandNew], [migration]);
   dashboard.source.set(web, recentPullRequests([10, 20, 30, 40, 50]));
   dashboard.source.set(oldWeb, []);
-  ({ url, close } = await dashboard.server);
+  url = dashboard.url;
 });
 
 test.afterAll(async () => {
-  await close();
+  await dashboard.close();
 });
 
 test.use({
