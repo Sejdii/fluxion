@@ -84,3 +84,9 @@ test('aPreviousValueOfZeroGivesNoChange', async () => {
 
   expect(changes?.['total']).toEqual({ skipped: 'previousZero' });
 });
+
+test('thePercentIsRoundedToAWholeNumber', async () => {
+  const changes = await changesOf('prsMerged', [...merged(selectedDay, 7, 1), ...merged(previousDay, 6, 1)]);
+
+  expect(changes?.['total']).toEqual({ percent: 17 });
+});

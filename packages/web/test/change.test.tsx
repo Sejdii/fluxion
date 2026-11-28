@@ -36,6 +36,11 @@ function skipped(skip: ChangeSkip): DashboardMetric {
   return perPr('reviewWaitingTime', summary(40, { median: 1, p90: 1 }), summary(40, { median: 1, p90: 1 }), { median: skip, p90: skip, n: skip });
 }
 
+function lowSampleSelected(): DashboardMetric {
+  const metric = skipped({ skipped: 'selectedLowSample' });
+  return { ...metric, tiles: { ...metric.tiles, current: summary(3, { median: 1, p90: 1 }, true) } };
+}
+
 function totalOnly(id: string, current: number, previous: number, percent: number): DashboardMetric {
   return { id, rows: [], tiles: { current: summary(60, { total: current }), previous: summary(50, { total: previous }), changes: { total: { percent }, n: { percent: 20 } } } };
 }
@@ -99,9 +104,7 @@ test.each<[ChangeSkip, string]>([
 });
 
 test('theP90TileKeepsItsLowSampleNote', () => {
-  const metric = skipped({ skipped: 'selectedLowSample' });
-  const low = { ...metric, tiles: { ...metric.tiles, current: summary(3, { median: 1, p90: 1 }, true) } };
-  expect(tiles(low)).toContain('<span class="muted">low sample</span>');
+  expect(tiles(lowSampleSelected())).toContain('<span class="muted">low sample</span>');
 });
 
 test('theRailRowShowsACompactColouredChangeAndShortLabel', () => {
@@ -117,7 +120,5 @@ test('theRailShowsNothingForAMissingChange', () => {
 });
 
 test('theRailKeepsTheCurrentLowSampleNote', () => {
-  const metric = skipped({ skipped: 'selectedLowSample' });
-  const low = { ...metric, tiles: { ...metric.tiles, current: summary(3, { median: 1, p90: 1 }, true) } };
-  expect(rail(low)).toContain('low sample');
+  expect(rail(lowSampleSelected())).toContain('low sample');
 });
