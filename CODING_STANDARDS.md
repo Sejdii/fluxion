@@ -1,11 +1,3 @@
-# Code
-
-## Comments
-
-- Code shouldn't have comments. This includes doc comments (`/** */`) and line comments.
-- Fix: make the code readable enough that a comment isn't needed. Rename the variable, function or type, extract a function with a name that states the intent, or replace a magic value with a named constant.
-- Tooling directives (for example, `eslint-disable`) are not comments in this sense, but each one needs a reason that cannot be solved in the code.
-
 # Testing
 
 ## Scope and Terms
