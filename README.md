@@ -69,7 +69,7 @@ Periods: `daily`, `weekly` (ISO weeks, starting Monday and labelled by that Mond
 
 ### Migrated repositories
 
-When a repository moved to another host, owner or name, declare it in `migration.yaml` in the folder you run Fluxion in (or pass `--migration <path>`), so its history is not cut off at the move:
+When a repository migrated to another host, owner or name, declare it in `migration.yaml` in the folder you run Fluxion in (or pass `--migration <path>`), so its history is not cut off at the migration:
 
 ```yaml
 migrations:

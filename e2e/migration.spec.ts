@@ -19,7 +19,7 @@ test.beforeAll(async () => {
   const migration = { host: 'new.ghe.com', from: daysAgo(10), former: [{ host: 'old.example.com', until: daysAgo(20) }] };
   dashboard = startInMemoryDashboard(new InMemoryRepositoryFinder(web, brandNew), () => new Date(), [migration]);
   dashboard.source.set(web, recentPullRequests([10, 20, 30, 40, 50]));
-    dashboard.source.set(oldWeb, []);
+  dashboard.source.set(oldWeb, []);
   ({ url, close } = await dashboard.server);
 });
 

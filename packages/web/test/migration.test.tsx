@@ -75,11 +75,22 @@ test('theDetailSaysThatAMigrationWasApplied', () => {
   expect(markup).toContain('migration applied: team/web');
 });
 
-test('repositoriesTreatedAsNewAndMissingFormerOnesAreNamedInANotice', () => {
-  const markup = detail({ migration: { repositories: [], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] } });
+test('repositoriesTreatedAsNewAreNamedInANotice', () => {
+  const markup = detail({ migration: { repositories: [], treatedAsNew: ['team/api'], notFound: [] } });
 
   expect(markup).toContain('Treated as new, because not found on any former host: team/api');
+});
+
+test('formerRepositoriesThatWereNotFoundAreNamedInANotice', () => {
+  const markup = detail({ migration: { repositories: ['team/web'], treatedAsNew: [], notFound: ['github.com/team/web'] } });
+
   expect(markup).toContain('Former repositories not found: github.com/team/web');
+});
+
+test('noMigrationIsClaimedWhenEveryRepositoryIsNew', () => {
+  const markup = detail({ migration: { repositories: [], treatedAsNew: ['team/api'], notFound: [] } });
+
+  expect(markup).not.toContain('migration applied');
 });
 
 test('withoutAMigrationNothingIsSaidAboutOne', () => {

@@ -1,7 +1,7 @@
 import type { MigrationFacts } from '@fluxion/core';
 
-export function migrationStatus({ repositories }: MigrationFacts): string {
-  return repositories.length > 0 ? `migration applied: ${repositories.join(', ')}` : 'migration applied';
+export function migrationStatus({ repositories }: MigrationFacts): string | null {
+  return repositories.length > 0 ? `migration applied: ${repositories.join(', ')}` : null;
 }
 
 export function MigrationNotice({ migration }: { migration: MigrationFacts }) {

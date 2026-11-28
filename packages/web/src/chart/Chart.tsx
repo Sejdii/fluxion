@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PARTIAL_LABEL } from '../format.js';
 import { Bars } from './Bars.js';
 import { maxOf, xOf, yOf, type Frame } from './geometry.js';
 import { Lines } from './Lines.js';
@@ -73,7 +74,7 @@ export function Chart({ kind, periods, label, barsLabel, format }: ChartProps) {
         <Hover periods={periods} onHover={setHovered} />
       </svg>
       {barsLabel ? <div className="chart-caption">{barsLabel}</div> : null}
-      {periods.some((period) => period.partial) ? <div className="chart-caption">Shaded: partial (migration)</div> : null}
+      {periods.some((period) => period.partial) ? <div className="chart-caption">Shaded: {PARTIAL_LABEL}</div> : null}
       {active && hovered !== null ? <Tooltip period={active} format={format} showP90={kind === 'line'} leftPercent={(xOf(FRAME, periods.length, hovered) / FRAME.width) * 100} /> : null}
     </div>
   );

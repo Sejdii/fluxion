@@ -105,3 +105,11 @@ test('anInvalidFileStopsTheDashboardAtStartup', async () => {
 
   await expect(result).rejects.toThrow('"migrations" must be a list');
 });
+
+test('theTableDoesNotClaimAnAppliedMigrationWhenEveryRepositoryIsNew', async () => {
+  const allNew = { ...migrated, migration: { repositories: [], treatedAsNew: ['team/api'], notFound: [] } };
+
+  const outcome = await run(query, () => Promise.resolve(allNew));
+
+  expect(outcome.stdout.startsWith('treated as new (not found on any former host): team/api\nperiod')).toBe(true);
+});

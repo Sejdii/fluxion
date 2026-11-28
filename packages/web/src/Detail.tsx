@@ -13,6 +13,7 @@ function repositoriesNote(repositories: string[]): string {
 }
 
 function Status({ dashboard, onRefresh }: { dashboard: Dashboard; onRefresh(): void }) {
+  const applied = dashboard.migration ? migrationStatus(dashboard.migration) : null;
   const fetched = new Date(dashboard.fetchedAt).toLocaleTimeString('en-GB', { timeZone: 'UTC' });
   return (
     <div className="status">
@@ -22,7 +23,7 @@ function Status({ dashboard, onRefresh }: { dashboard: Dashboard; onRefresh(): v
       </span>
       <span>{dashboard.n.toLocaleString('en-US')} merged PRs</span>
       {dashboard.workSchedule ? <span>working time: {describeSchedule(dashboard.workSchedule)}</span> : null}
-      {dashboard.migration ? <span>{migrationStatus(dashboard.migration)}</span> : null}
+      {applied ? <span>{applied}</span> : null}
       <span>fetched {fetched} UTC</span>
       <button className="link-button" onClick={onRefresh}>
         Refresh
