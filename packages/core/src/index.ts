@@ -34,7 +34,7 @@ export type { CountRequest, PullRequestCount } from './features/count/count-quer
 export { queryDashboard } from './features/dashboard/dashboard-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
 export type { Dashboard, DashboardMetric, DashboardRequest, DashboardRow, RepositoryOption } from './features/dashboard/dashboard-query.js';
-export type { DashboardSummary } from './features/dashboard/dashboard-summary.js';
+export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
 export type { Change, ChangeSkip, ChangeStatistic, PercentChange } from './features/dashboard/change.js';
 export { parseWorkSchedule } from './metrics/work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';

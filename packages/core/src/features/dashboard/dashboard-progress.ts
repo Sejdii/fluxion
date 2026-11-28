@@ -1,5 +1,5 @@
 import type { ReadMonthListener } from '../../repositories/pooled-reads.js';
-import type { LocationRead, RepositoryHistory } from '../../repositories/migration.js';
+import type { LocationRead } from '../../repositories/migration.js';
 import { monthChunks } from '../../calendar/month-chunks.js';
 import { repositoryKey } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
@@ -24,9 +24,8 @@ function addKey(byMonth: KeysByMonth, month: DateRange, read: LocationRead): Set
   return keys;
 }
 
-function expectedReads(ranges: DateRange[], histories: RepositoryHistory[]): KeysByMonth {
+function expectedReads(ranges: DateRange[], reads: LocationRead[]): KeysByMonth {
   const expected: KeysByMonth = new Map();
-  const reads = histories.flatMap((history) => history.reads);
   ranges.forEach((range) =>
     reads.forEach((read) => {
       const readable = overlapOf(range, read.window);
@@ -36,8 +35,8 @@ function expectedReads(ranges: DateRange[], histories: RepositoryHistory[]): Key
   return expected;
 }
 
-export function trackMonths(ranges: DateRange[], histories: RepositoryHistory[], listener: ProgressListener): ReadMonthListener {
-  const expected = expectedReads(ranges, histories);
+export function trackMonths(ranges: DateRange[], reads: LocationRead[], listener: ProgressListener): ReadMonthListener {
+  const expected = expectedReads(ranges, reads);
   const fetched: KeysByMonth = new Map();
   const isComplete = (month: string): boolean => fetched.get(month)?.size === expected.get(month)?.size;
   const report = (): void => listener({ fetchedMonths: [...fetched.keys()].filter(isComplete).length, totalMonths: expected.size });
