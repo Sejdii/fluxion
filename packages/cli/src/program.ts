@@ -11,6 +11,7 @@ export interface CliIo {
 
 export interface CliMetricRequest extends MetricRequest {
   repos?: string[];
+  migration?: string;
 }
 
 export type RunMetric = (request: CliMetricRequest) => Promise<MetricResult>;
@@ -28,6 +29,7 @@ export interface ServeRequest {
   open: boolean;
   repos?: string[];
   workSchedule?: WorkSchedule;
+  migration?: string;
 }
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
@@ -41,6 +43,7 @@ export interface Runners {
 const WORK_DAYS_HELP = 'measure review times in working time on these days, e.g. mon-fri or mon,wed,fri (default with any work flag: mon-fri)';
 const WORK_HOURS_HELP = 'working hours as HH:MM-HH:MM (default with any work flag: 09:00-17:00)';
 const TIMEZONE_HELP = 'IANA time zone of the working hours (default with any work flag: this machine)';
+const MIGRATION_HELP = 'file declaring migrated repositories (default: migration.yaml in this folder, if present)';
 const MAX_PORT = 65535;
 export const EXIT_OK = 0;
 export const EXIT_USAGE = 1;
@@ -87,6 +90,10 @@ function workScheduleOf(options: { workDays?: string | undefined; workHours?: st
   return parseWorkSchedule({ days: workDays, hours: workHours, timeZone: timezone });
 }
 
+function migrationOf({ migration }: { migration?: string | undefined }): { migration?: string } {
+  return migration === undefined ? {} : { migration };
+}
+
 function addDashboard(program: Command, run: RunServe, io: CliIo): void {
   program
     .option('--port <n>', 'port for the dashboard (default: any free port)')
@@ -95,9 +102,15 @@ function addDashboard(program: Command, run: RunServe, io: CliIo): void {
     .option('--work-days <days>', WORK_DAYS_HELP)
     .option('--work-hours <hours>', WORK_HOURS_HELP)
     .option('--timezone <zone>', TIMEZONE_HELP)
+    .option('--migration <path>', MIGRATION_HELP)
     .action(async (options) => {
       const workSchedule = workScheduleOf(options);
-      const request = { open: options.open, ...(options.port === undefined ? {} : { port: parsePort(options.port) }), ...(workSchedule ? { workSchedule } : {}) };
+      const request = {
+        open: options.open,
+        ...(options.port === undefined ? {} : { port: parsePort(options.port) }),
+        ...(workSchedule ? { workSchedule } : {}),
+        ...migrationOf(options),
+      };
       const url = await run(withRepos(request, options.repos));
       io.stdout(`Fluxion dashboard: ${url}\n`);
     });
@@ -136,11 +149,13 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     .option('--work-days <days>', WORK_DAYS_HELP)
     .option('--work-hours <hours>', WORK_HOURS_HELP)
     .option('--timezone <zone>', TIMEZONE_HELP)
+    .option('--migration <path>', MIGRATION_HELP)
     .action(async (metric, statistic, period, options) => {
       const workSchedule = workScheduleOf(options);
-      const request = { family, metric, statistic, period, since: options.since, until: options.until, ...(workSchedule ? { workSchedule } : {}) };
+      const query = { family, metric, statistic, period, since: options.since, until: options.until };
+      const request = { ...query, ...(workSchedule ? { workSchedule } : {}), ...migrationOf(options) };
       const result = await runners.metric(withRepos(request, options.repos));
-      io.stdout(options.json ? formatJson({ metric, statistic, period }, result) : formatTable(metric, result.rows, result.unit, result.workSchedule));
+      io.stdout(options.json ? formatJson({ metric, statistic, period }, result) : formatTable(metric, result));
     });
   if (family === 'pr') addExplain(command, runners.explain, io);
 }

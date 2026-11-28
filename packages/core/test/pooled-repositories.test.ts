@@ -55,6 +55,7 @@ test('failingRepositoryFailsTheQueryAndIsNamed', async () => {
   const failing: PullRequestSource = {
     mergedPullRequests: (repository) => (repository === api ? Promise.reject(new DataError('rate limit')) : Promise.resolve([])),
     countMergedPullRequests: () => Promise.resolve(0),
+    repositoryExists: () => Promise.resolve(true),
     pullRequest: () => Promise.resolve(null),
   };
   const ports = { pullRequests: failing, repositories: new InMemoryRepositoryFinder(app, api) };
@@ -68,6 +69,7 @@ test('unexpectedFailureOfARepositoryIsNotWrappedAsADataError', async () => {
   const crashing: PullRequestSource = {
     mergedPullRequests: () => Promise.reject(new TypeError('boom')),
     countMergedPullRequests: () => Promise.resolve(0),
+    repositoryExists: () => Promise.resolve(true),
     pullRequest: () => Promise.resolve(null),
   };
   const ports = { pullRequests: crashing, repositories: new InMemoryRepositoryFinder(app) };

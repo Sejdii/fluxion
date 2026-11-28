@@ -2,9 +2,11 @@ import { comparisonSkipOf, type ComparisonMode, type ComparisonSkip } from './co
 import { countMergedAcross } from './count-query.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
 import { isLowSample, LOW_SAMPLE_THRESHOLD } from './low-sample.js';
+import { coverageOf, type Coverage } from './migration-coverage.js';
+import { resolveHistories, type MigrationFacts, type RepositoryHistory } from './migration.js';
 import { UsageError } from './errors.js';
 import { bucketsOf } from './periods.js';
-import { displayName, type DateRange, type PullRequestActivity } from './pull-request-source.js';
+import { displayName, type DateRange, type PullRequestActivity, type PullRequestSource } from './pull-request-source.js';
 import { checkPeriod, pooledPullRequests, type MetricPorts } from './query-metric.js';
 import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, previousRangeOf, resolveRange } from './range.js';
 import type { WorkSchedule } from './work-schedule.js';
@@ -21,7 +23,7 @@ export interface DashboardRequest {
   largeLoadThreshold?: number | undefined;
 }
 
-export interface DashboardSummary {
+export interface DashboardSummary extends Coverage {
   n: number;
   values: Record<string, number | null>;
   lowSample?: true;
@@ -36,7 +38,7 @@ export interface DashboardMetric {
   id: string;
   unit?: string;
   rows: DashboardRow[];
-  tiles: { current: DashboardSummary; previous: DashboardSummary | ComparisonSkip };
+  tiles: { current: DashboardSummary; previous: DashboardSummary | ComparisonSkip; totalsChange?: { skipped: 'migrationGap' } };
 }
 
 export interface Dashboard {
@@ -48,31 +50,67 @@ export interface Dashboard {
   dayPeriodMaxMonths: number;
   repositories: string[];
   workSchedule?: WorkSchedule;
+  migration?: MigrationFacts;
   metrics: DashboardMetric[];
 }
 
-function summaryOf(definition: MetricDefinition, pullRequests: PullRequestActivity[], schedule: WorkSchedule | undefined): DashboardSummary {
+interface Sample {
+  pullRequests: PullRequestActivity[];
+  coverage: Coverage;
+}
+
+function summaryOf(definition: MetricDefinition, { pullRequests, coverage }: Sample, schedule: WorkSchedule | undefined): DashboardSummary {
   const n = pullRequests.length;
-  const values = Object.fromEntries(definition.statistics.map((statistic) => [statistic, definition.calculate(pullRequests, statistic, schedule)]));
-  return definition.perPullRequest && isLowSample(n) ? { n, values, lowSample: true } : { n, values };
+  const valueOf = (statistic: string): number | null => (coverage.noCountedDays ? null : definition.calculate(pullRequests, statistic, schedule));
+  const values = Object.fromEntries(definition.statistics.map((statistic) => [statistic, valueOf(statistic)]));
+  const lowSample = definition.perPullRequest && isLowSample(n) && !coverage.noCountedDays;
+  return { n, values, ...(lowSample ? { lowSample: true as const } : {}), ...coverage };
 }
 
 interface Pools {
   period: string;
   range: DateRange;
-  current: PullRequestActivity[];
-  previous: PullRequestActivity[] | ComparisonSkip;
+  histories: RepositoryHistory[];
+  current: Sample;
+  previous: Sample | ComparisonSkip;
+  gapInComparison: boolean;
   workSchedule: WorkSchedule | undefined;
 }
 
+function tilesOf(definition: MetricDefinition, pools: Pools): DashboardMetric['tiles'] {
+  const previous = 'pullRequests' in pools.previous ? summaryOf(definition, pools.previous, pools.workSchedule) : pools.previous;
+  const totalsChange = pools.gapInComparison ? { totalsChange: { skipped: 'migrationGap' as const } } : {};
+  return { current: summaryOf(definition, pools.current, pools.workSchedule), previous, ...totalsChange };
+}
+
 function metricOf(definition: MetricDefinition, pools: Pools, now: Date): DashboardMetric {
-  const rows = bucketsOf(pools.period, pools.range, pools.current, now).map((bucket) => {
-    const row: DashboardRow = { period: bucket.label, ...summaryOf(definition, bucket.pullRequests, pools.workSchedule) };
+  const rows = bucketsOf(pools.period, pools.range, pools.current.pullRequests, now).map((bucket) => {
+    const sample = { pullRequests: bucket.pullRequests, coverage: coverageOf(pools.histories, bucket.span) };
+    const row: DashboardRow = { period: bucket.label, ...summaryOf(definition, sample, pools.workSchedule) };
     return bucket.inProgress ? { ...row, inProgress: true as const } : row;
   });
-  const previous = Array.isArray(pools.previous) ? summaryOf(definition, pools.previous, pools.workSchedule) : pools.previous;
-  const tiles = { current: summaryOf(definition, pools.current, pools.workSchedule), previous };
+  const tiles = tilesOf(definition, pools);
   return definition.unit ? { id: definition.id, unit: definition.unit, rows, tiles } : { id: definition.id, rows, tiles };
+}
+
+interface LoadPlan {
+  request: DashboardRequest;
+  range: DateRange;
+  previousRange: DateRange;
+  histories: RepositoryHistory[];
+}
+
+async function loadPools(source: PullRequestSource, { request, range, previousRange, histories }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
+  const skip = await comparisonSkipOf(request.compare ?? 'auto', () => countMergedAcross(source, histories, range), request.largeLoadThreshold);
+  const onMonthFetched = trackMonths(skip ? [range] : [range, previousRange], histories, onProgress);
+  const sampleOf = async (dates: DateRange): Promise<Sample> => ({
+    pullRequests: await pooledPullRequests({ source, histories }, dates, onMonthFetched),
+    coverage: coverageOf(histories, dates),
+  });
+  const current = await sampleOf(range);
+  const previous = skip ?? (await sampleOf(previousRange));
+  const gapInComparison = [range, previousRange].some((dates) => coverageOf(histories, dates).partial);
+  return { period: request.period, range, histories, current, previous, gapInComparison, workSchedule: request.workSchedule };
 }
 
 export async function queryDashboard(ports: MetricPorts, request: DashboardRequest, now: Date, onProgress: ProgressListener = () => undefined): Promise<Dashboard> {
@@ -84,21 +122,20 @@ export async function queryDashboard(ports: MetricPorts, request: DashboardReque
     throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
   }
   const previousRange = previousRangeOf(range);
-  const repositories = await findOnOneHost(ports.repositories);
-  const skip = await comparisonSkipOf(request.compare ?? 'auto', () => countMergedAcross(ports.pullRequests, repositories, range), request.largeLoadThreshold);
-  const onMonthFetched = trackMonths(skip ? [range] : [range, previousRange], repositories, onProgress);
-  const current = await pooledPullRequests(ports.pullRequests, repositories, range, onMonthFetched);
-  const previous = skip ?? (await pooledPullRequests(ports.pullRequests, repositories, previousRange, onMonthFetched));
-  const metrics = definitions.map((definition) => metricOf(definition, { period: request.period, range, current, previous, workSchedule: request.workSchedule }, now));
+  const repositories = await findOnOneHost(ports.repositories, ports.migrations);
+  const { histories, facts } = await resolveHistories(ports.pullRequests, repositories, ports.migrations);
+  const pools = await loadPools(ports.pullRequests, { request, range, previousRange, histories }, onProgress);
+  const metrics = definitions.map((definition) => metricOf(definition, pools, now));
   return {
     range,
     previousRange,
-    n: current.length,
+    n: pools.current.pullRequests.length,
     fetchedAt: now.toISOString(),
     lowSampleThreshold: LOW_SAMPLE_THRESHOLD,
     dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: repositories.map(displayName),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
+    ...(facts ? { migration: facts } : {}),
     metrics,
   };
 }

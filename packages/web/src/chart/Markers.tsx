@@ -29,6 +29,19 @@ export function Markers({ periods, frame, max }: MarkersProps) {
   );
 }
 
+export function PartialShades({ periods, frame }: Omit<MarkersProps, 'max'>) {
+  const band = (frame.width - frame.left - frame.right) / periods.length;
+  return (
+    <>
+      {periods.map((period, index) =>
+        period.partial ? (
+          <rect key={period.period} className="partial-period" x={xOf(frame, periods.length, index) - band / 2} y={frame.top} width={band} height={frame.height - frame.top - frame.bottom} fill="var(--line)" fillOpacity={0.5} />
+        ) : null,
+      )}
+    </>
+  );
+}
+
 export function LowSampleTags({ periods, frame, max }: MarkersProps) {
   return (
     <>

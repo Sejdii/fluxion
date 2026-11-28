@@ -48,6 +48,13 @@ query($searchQuery: String!) {
   }
 }`;
 
+export const REPOSITORY_DOCUMENT = `
+query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    id
+  }
+}`;
+
 export const PULL_REQUEST_DOCUMENT = `
 query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
@@ -156,6 +163,14 @@ export function toPullRequest(raw: unknown): FetchedPullRequest | null {
   const { repository } = raw as { repository: { pullRequest: PullRequestNode | null } | null };
   const node = repository?.pullRequest;
   return node ? toFetched(node) : null;
+}
+
+export function repositoryVariables(repository: RepositoryRef): GraphqlVariables {
+  return { owner: repository.owner, name: repository.name };
+}
+
+export function toExistence(raw: unknown): boolean {
+  return (raw as { repository: object | null }).repository !== null;
 }
 
 export function pullRequestVariables(repository: RepositoryRef, number: number): GraphqlVariables {

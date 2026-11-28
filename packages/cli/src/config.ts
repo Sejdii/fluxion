@@ -1,6 +1,6 @@
 import { isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GithubCliExecutor, GitHubPullRequestSource, findRepositories, locateRepositories, loggedInHosts } from '@fluxion/adapters';
+import { GithubCliExecutor, GitHubPullRequestSource, findRepositories, locateRepositories, loggedInHosts, readMigrations } from '@fluxion/adapters';
 import {
   CachingPullRequestSource,
   InMemoryCache,
@@ -16,11 +16,12 @@ import {
   UsageError,
   type RepositoryFinder,
   type WorkSchedule,
+  type Migration,
 } from '@fluxion/core';
 import { createDashboardApp, type DashboardUseCase } from './http/dashboard-app.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
 import type { Runners } from './program.js';
-import { rememberedHosts } from './remembered-hosts.js';
+import { rememberedHosts, type RememberedHosts } from './remembered-hosts.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 const FREE_PORT = 0;
@@ -34,13 +35,14 @@ interface RepositorySelection {
   options(): Promise<RepositoryOption[]>;
 }
 
-function dashboardUseCase(pullRequests: CachingPullRequestSource, selection: RepositorySelection, now: () => Date, starting: { repos?: string[] | undefined; workSchedule?: WorkSchedule | undefined }): DashboardUseCase {
+function dashboardUseCase(pullRequests: CachingPullRequestSource, selection: RepositorySelection, now: () => Date, starting: { repos?: string[] | undefined; workSchedule?: WorkSchedule | undefined; migrations: Migration[] }): DashboardUseCase {
+  const portsFor = (repos: string[] | undefined): MetricPorts => ({ pullRequests, repositories: selection.finder(repos ?? starting.repos), migrations: starting.migrations });
   return {
     repositories: selection.options,
-    count: ({ repos, ...query }) => queryPullRequestCount({ pullRequests, repositories: selection.finder(repos ?? starting.repos) }, query, now()),
+    count: ({ repos, ...query }) => queryPullRequestCount(portsFor(repos), query, now()),
     query: ({ repos, workSchedule, ...query }, onProgress) => {
       const schedule = workSchedule === undefined ? starting.workSchedule : workSchedule;
-      return queryDashboard({ pullRequests, repositories: selection.finder(repos ?? starting.repos) }, { family: 'pr', ...query, ...(schedule ? { workSchedule: schedule } : {}) }, now(), onProgress);
+      return queryDashboard(portsFor(repos), { family: 'pr', ...query, ...(schedule ? { workSchedule: schedule } : {}) }, now(), onProgress);
     },
     refresh: () => pullRequests.clear(),
   };
@@ -52,13 +54,13 @@ export interface InMemoryDashboard {
   refresh(): Promise<void>;
 }
 
-export function startInMemoryDashboard(finder: RepositoryFinder, now: () => Date): InMemoryDashboard {
+export function startInMemoryDashboard(finder: RepositoryFinder, now: () => Date, migrations: Migration[] = []): InMemoryDashboard {
   const source = new InMemoryPullRequestSource();
   const options = async (): Promise<RepositoryOption[]> => (await finder.find()).map((repository) => ({ path: repository.name, name: displayName(repository), host: repository.host }));
   const selecting = (selected: string[] | undefined): RepositoryFinder => ({
     find: async () => (await finder.find()).filter((repository) => !selected || selected.includes(repository.name)),
   });
-  const useCase = dashboardUseCase(cachingSource(source), { finder: selecting, options }, now, {});
+  const useCase = dashboardUseCase(cachingSource(source), { finder: selecting, options }, now, { migrations });
   return { source, server: startServer(createDashboardApp(useCase, WEB_ROOT), FREE_PORT), refresh: () => useCase.refresh() };
 }
 
@@ -70,22 +72,38 @@ function withinDirectory(directory: string, repos: string[] | undefined): string
   return repos;
 }
 
+interface Workspace {
+  directory: string;
+  now: () => Date;
+  pullRequests: CachingPullRequestSource;
+  hosts: RememberedHosts;
+}
+
+function finderFor({ directory, hosts }: Workspace, repos: string[] | undefined): RepositoryFinder {
+  return { find: () => hosts.using((loadHosts) => findRepositories(directory, loadHosts, repos)) };
+}
+
+function serveDashboard(workspace: Workspace): Runners['serve'] {
+  const { directory, now, pullRequests, hosts } = workspace;
+  return async ({ port, open, repos, workSchedule, migration }) => {
+    const migrations = await readMigrations(directory, migration);
+    const options = async (): Promise<RepositoryOption[]> =>
+      (await hosts.using((loadHosts) => locateRepositories(directory, loadHosts, repos))).map(({ path, repository }) => ({ path, name: displayName(repository), host: repository.host }));
+    const finder = (selected: string[] | undefined): RepositoryFinder => finderFor(workspace, withinDirectory(directory, selected));
+    const app = createDashboardApp(dashboardUseCase(pullRequests, { finder, options }, now, { repos, workSchedule, migrations }), WEB_ROOT);
+    const { url } = await startServer(app, port ?? FREE_PORT);
+    if (open) openBrowser(url);
+    return url;
+  };
+}
+
 export function createRunners(directory: string, now: () => Date): Runners {
   const pullRequests = cachingSource(new GitHubPullRequestSource(new GithubCliExecutor()));
-  const hosts = rememberedHosts(loggedInHosts);
-  const finderFor = (repos: string[] | undefined): RepositoryFinder => ({ find: () => hosts.using((loadHosts) => findRepositories(directory, loadHosts, repos)) });
-  const portsFor = (repos: string[] | undefined): MetricPorts => ({ pullRequests, repositories: finderFor(repos) });
+  const workspace: Workspace = { directory, now, pullRequests, hosts: rememberedHosts(loggedInHosts) };
+  const portsFor = (repos: string[] | undefined): MetricPorts => ({ pullRequests, repositories: finderFor(workspace, repos) });
   return {
-    metric: ({ repos, ...request }) => queryMetric(portsFor(repos), request, now()),
+    metric: async ({ repos, migration, ...request }) => queryMetric({ ...portsFor(repos), migrations: await readMigrations(directory, migration) }, request, now()),
     explain: ({ repos, ...request }) => explainPullRequest(portsFor(repos), request),
-    serve: async ({ port, open, repos, workSchedule }) => {
-      const options = async (): Promise<RepositoryOption[]> =>
-        (await hosts.using((loadHosts) => locateRepositories(directory, loadHosts, repos))).map(({ path, repository }) => ({ path, name: displayName(repository), host: repository.host }));
-      const finder = (selected: string[] | undefined): RepositoryFinder => finderFor(withinDirectory(directory, selected));
-      const app = createDashboardApp(dashboardUseCase(pullRequests, { finder, options }, now, { repos, workSchedule }), WEB_ROOT);
-      const { url } = await startServer(app, port ?? FREE_PORT);
-      if (open) openBrowser(url);
-      return url;
-    },
+    serve: serveDashboard(workspace),
   };
 }

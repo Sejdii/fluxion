@@ -5,8 +5,28 @@ Fluxion measures whether a software team is getting faster, by showing trends in
 ## Repositories
 
 **Host**:
-The server a repository lives on, named by the hostname in its remote, such as `github.com` or a GitHub Enterprise hostname. All repositories pooled in one query are on the same host.
+The server a repository lives on, named by the hostname in its remote, such as `github.com` or a GitHub Enterprise hostname. All current repositories pooled in one query are on the same host; a former repository may be on another.
 _Avoid_: Server, instance, provider
+
+**Migration**:
+A repository moving from one location (host, owner and name) to another, taking its work with it.
+_Avoid_: Transfer, move
+
+**Current repository**:
+The location of a repository today, the one its remote points to.
+_Avoid_: New repository, target
+
+**Former repository**:
+A location a repository had before a migration.
+_Avoid_: Previous repository, previous host (previous range is something else), old repository, source
+
+**Migration gap**:
+The days of a migration whose merged PRs are counted from neither the former nor the current repository, such as the day a migration tool merged everything at once.
+_Avoid_: Skipped days, excluded dates, blackout
+
+**Export**:
+A saved copy of a former repository's pull request activity, read instead of the former repository so that its history outlives its host.
+_Avoid_: Backup, dump, snapshot
 
 ## Pull request lifecycle
 

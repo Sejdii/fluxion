@@ -1,0 +1,38 @@
+import { DataError, type Dashboard } from '@fluxion/core';
+import { expect, test } from 'vitest';
+import { createDashboardApp, type DashboardUseCase } from '../src/http/dashboard-app.js';
+
+const facts = { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] };
+
+const migrated: Dashboard = {
+  range: { since: '2026-02-01', until: '2026-04-30' },
+  previousRange: { since: '2025-11-04', until: '2026-01-31' },
+  n: 0,
+  fetchedAt: '2026-05-01T00:00:00Z',
+  lowSampleThreshold: 5,
+  dayPeriodMaxMonths: 12,
+  repositories: ['team/web'],
+  migration: facts,
+  metrics: [],
+};
+
+function appAnswering(query: DashboardUseCase['query']) {
+  const unused = () => Promise.reject(new Error('not used'));
+  return createDashboardApp({ query, count: unused, refresh: unused, repositories: unused }, '/nowhere');
+}
+
+test('theDashboardApiCarriesTheMigrationFacts', async () => {
+  const app = appAnswering(() => Promise.resolve(migrated));
+
+  const response = await app.request('/api/pr?period=monthly');
+
+  expect(await response.json()).toMatchObject({ migration: facts });
+});
+
+test('anUnreadableFormerRepositoryIsAnsweredAsADataProblem', async () => {
+  const app = appAnswering(() => Promise.reject(new DataError('team/web: former repository a/b/c was not found')));
+
+  const response = await app.request('/api/pr?period=monthly');
+
+  expect([response.status, await response.json()]).toEqual([502, { error: 'team/web: former repository a/b/c was not found' }]);
+});

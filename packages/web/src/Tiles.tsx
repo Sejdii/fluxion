@@ -1,8 +1,7 @@
 import type { DashboardMetric, DateRange } from '@fluxion/core';
-import type { ReactNode } from 'react';
 import { changeOf, type ChangeContext, type Statistic } from './change.js';
 import { ChangeBadge } from './ChangeBadge.js';
-import { formatValue } from './format.js';
+import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
 import { hasTotalAlongside, isTotal } from './metrics.js';
 
 interface TileProps {
@@ -10,17 +9,18 @@ interface TileProps {
   value: string;
   statistic: Statistic;
   context: ChangeContext;
-  note?: ReactNode;
+  note?: string | null;
 }
 
 function Tile({ label, value, statistic, context, note }: TileProps) {
+  const notes = [note, context.metric.tiles.current.partial ? PARTIAL_LABEL : null].filter(Boolean).join(', ');
   return (
     <div role="group" aria-label={label} className="tile">
       <div className="label">{label}</div>
       <div className="tile-value">{value}</div>
       <div className="tile-change">
         <ChangeBadge change={changeOf(statistic, context)} />
-        {note ? <span className="muted">{note}</span> : null}
+        {notes ? <span className="muted">{notes}</span> : null}
       </div>
     </div>
   );
@@ -32,13 +32,13 @@ function TotalTiles({ metric, context }: { metric: DashboardMetric; context: Cha
 }
 
 function DistributionTiles({ metric, context }: { metric: DashboardMetric; context: ChangeContext }) {
-  const { n, values, lowSample } = metric.tiles.current;
+  const { n, values, lowSample, noCountedDays } = metric.tiles.current;
   return (
     <>
       <Tile label="Median" value={formatValue(metric.unit, values['median'])} statistic="median" context={context} />
       <Tile label="p90" value={formatValue(metric.unit, values['p90'])} statistic="p90" context={context} note={lowSample ? 'low sample' : null} />
       {hasTotalAlongside(metric) ? <Tile label="Total" value={formatValue(metric.unit, values['total'])} statistic="total" context={context} /> : null}
-      <Tile label="Merged PRs (n)" value={n.toLocaleString('en-US')} statistic="n" context={context} />
+      <Tile label="Merged PRs (n)" value={noCountedDays ? NO_VALUE : n.toLocaleString('en-US')} statistic="n" context={context} />
     </>
   );
 }

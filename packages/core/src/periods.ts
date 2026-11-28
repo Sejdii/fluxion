@@ -1,11 +1,14 @@
 import { PERIODS } from './range.js';
+import { dayBefore, isoDate } from './dates.js';
 import type { DateRange, PullRequestActivity } from './pull-request-source.js';
+import { overlapOf } from './read-window.js';
 
 export const OVERALL_LABEL = 'overall';
 
 export interface PeriodBucket {
   label: string;
   pullRequests: PullRequestActivity[];
+  span: DateRange;
   inProgress: boolean;
 }
 
@@ -48,12 +51,14 @@ function calendarBuckets(calendar: Calendar, range: DateRange, pullRequests: Pul
   for (let start = startOf(calendar, utcDay(range.since)); start <= last; start = nextStart(calendar, start)) {
     const label = labelOf(calendar, start);
     const inPeriod = pullRequests.filter((pr) => labelOf(calendar, startOf(calendar, utcDay(pr.mergedAt))) === label);
-    buckets.push({ label, pullRequests: inPeriod, inProgress: nextStart(calendar, start) > today });
+    const end = nextStart(calendar, start);
+    const span = overlapOf(range, { since: isoDate(start), until: dayBefore(isoDate(end)) }) as DateRange;
+    buckets.push({ label, pullRequests: inPeriod, span, inProgress: end > today });
   }
   return buckets;
 }
 
 export function bucketsOf(period: string, range: DateRange, pullRequests: PullRequestActivity[], now: Date): PeriodBucket[] {
-  if (period === OVERALL_LABEL) return [{ label: OVERALL_LABEL, pullRequests, inProgress: false }];
+  if (period === OVERALL_LABEL) return [{ label: OVERALL_LABEL, pullRequests, span: range, inProgress: false }];
   return calendarBuckets(period as Calendar, range, pullRequests, utcDay(now.toISOString()));
 }

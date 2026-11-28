@@ -45,6 +45,18 @@ function signed(percent: number): string {
   return percent < 0 ? `−${Math.abs(percent)}%` : '0%';
 }
 
+const TOTAL_STATISTICS: readonly Statistic[] = ['total', 'n'];
+const TOTALS_SKIPPED_REASON = 'the ranges include migration gap days, so their totals cover different numbers of days';
+
+function totalsReason(statistic: Statistic, metric: DashboardMetric): string | null {
+  return metric.tiles.totalsChange && TOTAL_STATISTICS.includes(statistic) ? TOTALS_SKIPPED_REASON : null;
+}
+
+function gapReason(current: DashboardSummary, previous: DashboardSummary): string | null {
+  if (previous.noCountedDays) return 'the previous range falls entirely in a migration gap';
+  return current.noCountedDays ? 'the selected range falls entirely in a migration gap' : null;
+}
+
 function unavailableReason(statistic: Statistic, current: DashboardSummary, previous: DashboardSummary, threshold: number): string | null {
   if (previous.n === 0) return 'the previous range had no merged PRs';
   if (statistic === 'n') return null;
@@ -64,11 +76,16 @@ function unavailable(reason: string): Change {
   return { available: false, reason, sentence: `No comparison: ${reason}.` };
 }
 
+function reasonFor(statistic: Statistic, { metric, lowSampleThreshold }: ChangeContext, previous: DashboardSummary): string | null {
+  const { current } = metric.tiles;
+  return totalsReason(statistic, metric) ?? gapReason(current, previous) ?? unavailableReason(statistic, current, previous, lowSampleThreshold);
+}
+
 export function changeOf(statistic: Statistic, context: ChangeContext): Change {
-  const { metric, previousRange, lowSampleThreshold } = context;
+  const { metric, previousRange } = context;
   const { current, previous } = metric.tiles;
   if ('skipped' in previous) return unavailable(skipReasonOf(previous));
-  const reason = unavailableReason(statistic, current, previous, lowSampleThreshold);
+  const reason = reasonFor(statistic, context, previous);
   if (reason !== null) return unavailable(reason);
   const now = valueOf(current, statistic) as number;
   const before = valueOf(previous, statistic) as number;

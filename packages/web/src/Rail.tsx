@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { RailSkeleton } from './Loading.js';
 import { Sparkline } from './chart/index.js';
 import { changeOf } from './change.js';
-import { formatValue } from './format.js';
+import { formatValue, PARTIAL_LABEL } from './format.js';
 import { chartPeriodsOf, headlineOf, isTotal, nameOf } from './metrics.js';
 
 interface RailProps {
@@ -31,16 +31,32 @@ function headlineChange(metric: DashboardMetric) {
   return change.available ? change : null;
 }
 
+function lowSampleNote(metric: DashboardMetric): string | null {
+  return metric.tiles.current.lowSample ? 'low sample' : null;
+}
+
+function partialNote(metric: DashboardMetric): string | null {
+  return metric.tiles.current.partial ? PARTIAL_LABEL : null;
+}
+
 function accessibleName(metric: DashboardMetric): string {
   const change = headlineChange(metric);
-  const note = change ? change.short : metric.tiles.current.lowSample ? 'low sample' : null;
-  return [nameOf(metric), headlineValue(metric), note].filter(Boolean).join(', ');
+  const note = change ? change.short : lowSampleNote(metric);
+  return [nameOf(metric), headlineValue(metric), note, partialNote(metric)].filter(Boolean).join(', ');
 }
 
 function RowChange({ metric }: { metric: DashboardMetric }) {
   const change = headlineChange(metric);
-  if (change) return <span className={`muted change-${change.tone}`}>{change.text}</span>;
-  return <span className="muted">{metric.tiles.current.lowSample ? 'low sample' : null}</span>;
+  const partial = partialNote(metric);
+  if (change) {
+    return (
+      <span className={`muted change-${change.tone}`}>
+        {change.text}
+        {partial ? <span className="muted"> {partial}</span> : null}
+      </span>
+    );
+  }
+  return <span className="muted">{[lowSampleNote(metric), partial].filter(Boolean).join(', ')}</span>;
 }
 
 function RailRow({ metric, selected, onSelect, setRef }: RowProps) {

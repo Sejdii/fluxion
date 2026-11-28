@@ -25,6 +25,10 @@ class GatedSource implements PullRequestSource {
     return [];
   }
 
+  repositoryExists(): Promise<boolean> {
+    return Promise.resolve(true);
+  }
+
   countMergedPullRequests(): Promise<number> {
     return Promise.resolve(0);
   }

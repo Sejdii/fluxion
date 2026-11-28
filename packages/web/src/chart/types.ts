@@ -6,6 +6,8 @@ export interface ChartPeriod {
   p90: number | null;
   lowSample: boolean;
   inProgress: boolean;
+  partial?: boolean;
+  noCountedDays?: boolean;
 }
 
 export type ChartKind = 'line' | 'bars';

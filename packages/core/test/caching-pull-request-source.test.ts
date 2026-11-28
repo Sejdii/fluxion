@@ -49,6 +49,10 @@ class CountingSource implements PullRequestSource {
     return this.inner.mergedPullRequests(repo, requested);
   }
 
+  repositoryExists(repo: RepositoryRef): Promise<boolean> {
+    return this.inner.repositoryExists(repo);
+  }
+
   countMergedPullRequests(repo: RepositoryRef, requested: DateRange): Promise<number> {
     return this.inner.countMergedPullRequests(repo, requested);
   }

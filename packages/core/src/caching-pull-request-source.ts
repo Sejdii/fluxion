@@ -2,6 +2,7 @@ import type { Cache } from './cache.js';
 import { mapWithConcurrency } from './concurrency.js';
 import { isoDate } from './dates.js';
 import { monthChunks } from './month-chunks.js';
+import { overlapOf } from './read-window.js';
 import {
   repositoryKey,
   type DateRange,
@@ -9,13 +10,13 @@ import {
   type MonthListener,
   type PullRequestActivity,
   type PullRequestSource,
+  type ReadWindow,
   type RepositoryRef,
 } from './pull-request-source.js';
 
 export const IN_PROGRESS_TTL_MINUTES = 30;
 const MAX_CONCURRENT_MONTHS = 3;
 const MINUTE_MS = 60 * 1000;
-const MONTH_LABEL_LENGTH = 7;
 const DATE_LENGTH = 10;
 
 interface CachedMonth {
@@ -24,7 +25,7 @@ interface CachedMonth {
 }
 
 function cacheKey(repository: RepositoryRef, month: DateRange): string {
-  return `${repositoryKey(repository)}|${month.since.slice(0, MONTH_LABEL_LENGTH)}`;
+  return `${repositoryKey(repository)}|${month.since}..${month.until}`;
 }
 
 function mergedWithin(range: DateRange): (pullRequest: PullRequestActivity) => boolean {
@@ -44,13 +45,18 @@ export class CachingPullRequestSource implements PullRequestSource {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async mergedPullRequests(repository: RepositoryRef, range: DateRange, onMonthFetched?: MonthListener): Promise<PullRequestActivity[]> {
+  async mergedPullRequests(repository: RepositoryRef, range: DateRange, onMonthFetched?: MonthListener, window: ReadWindow = {}): Promise<PullRequestActivity[]> {
     const months = await mapWithConcurrency(monthChunks(range), MAX_CONCURRENT_MONTHS, async (month) => {
-      const pullRequests = await this.cachedMonth(repository, month);
+      const readable = overlapOf(month, window);
+      const pullRequests = readable ? await this.cachedMonth(repository, readable) : [];
       onMonthFetched?.(month);
       return pullRequests;
     });
     return months.flat().filter(mergedWithin(range));
+  }
+
+  repositoryExists(repository: RepositoryRef): Promise<boolean> {
+    return this.source.repositoryExists(repository);
   }
 
   countMergedPullRequests(repository: RepositoryRef, range: DateRange): Promise<number> {

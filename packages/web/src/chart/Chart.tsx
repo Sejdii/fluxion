@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { PARTIAL_LABEL } from '../format.js';
 import { Bars } from './Bars.js';
 import { maxOf, xOf, yOf, type Frame } from './geometry.js';
 import { Lines } from './Lines.js';
-import { LowSampleTags, Markers } from './Markers.js';
+import { LowSampleTags, Markers, PartialShades } from './Markers.js';
 import { Tooltip } from './Tooltip.js';
 import type { ChartPeriod, ChartProps } from './types.js';
 
@@ -67,11 +68,13 @@ export function Chart({ kind, periods, label, barsLabel, format }: ChartProps) {
   return (
     <div className="chart">
       <svg viewBox={`0 0 ${FRAME.width} ${FRAME.height}`} role="img" aria-label={label}>
+        <PartialShades periods={periods} frame={FRAME} />
         <Grid max={max} format={format} />
         <Plot kind={kind} periods={periods} max={max} />
         <Hover periods={periods} onHover={setHovered} />
       </svg>
       {barsLabel ? <div className="chart-caption">{barsLabel}</div> : null}
+      {periods.some((period) => period.partial) ? <div className="chart-caption">Shaded: {PARTIAL_LABEL}</div> : null}
       {active && hovered !== null ? <Tooltip period={active} format={format} showP90={kind === 'line'} leftPercent={(xOf(FRAME, periods.length, hovered) / FRAME.width) * 100} /> : null}
     </div>
   );
