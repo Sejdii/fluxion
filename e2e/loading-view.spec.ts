@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { DataError } from '../packages/core/src/index.js';
 import { expect, test } from './fixtures.js';
 import { metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
-import { DEFAULT_LARGE_LOAD_THRESHOLD } from '../packages/web/src/query.js';
+import { DEFAULT_LARGE_LOAD_THRESHOLD } from '../packages/web/src/dashboard-settings.js';
 
 const API = '**/api/pr/jobs?*';
 const PROGRESS = /\d+ of \d+ months fetched/;

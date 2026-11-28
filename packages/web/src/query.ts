@@ -1,44 +1,15 @@
-import type { ComparisonMode, Weekday, WorkSchedule } from '@fluxion/core';
+import { DEFAULT_LARGE_LOAD_THRESHOLD, settingsKey, settingsParams, type DashboardSettings } from './dashboard-settings.js';
 
 export type Period = 'daily' | 'weekly' | 'monthly' | 'yearly';
-
-export type ScheduleChoice = WorkSchedule | null | undefined;
 
 export interface Range {
   since: string;
   until: string;
 }
 
-export interface Query extends Range {
+export interface Query extends Range, DashboardSettings {
   repos: string[];
   period: Period;
-  workSchedule?: ScheduleChoice;
-  compare?: ComparisonMode | undefined;
-  largeLoadThreshold?: number | undefined;
-}
-
-export const COMPARISON_LABELS: Record<ComparisonMode, string> = { auto: 'Auto', always: 'Always', never: 'Never' };
-export const COMPARISON_MODES = Object.keys(COMPARISON_LABELS) as ComparisonMode[];
-export const DEFAULT_COMPARISON: ComparisonMode = 'auto';
-
-export const DEFAULT_LARGE_LOAD_THRESHOLD = 500;
-
-export function isValidThreshold(threshold: number): boolean {
-  return Number.isSafeInteger(threshold) && threshold >= 1;
-}
-
-export const WEEKDAYS: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-
-export function defaultSchedule(): WorkSchedule {
-  return { days: WEEKDAYS.slice(0, 5), start: '09:00', end: '17:00', timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone };
-}
-
-export function isValidSchedule(schedule: ScheduleChoice): boolean {
-  return !schedule || (schedule.days.length > 0 && schedule.start !== '' && schedule.end !== '' && schedule.start < schedule.end && schedule.timeZone !== '');
-}
-
-export function scheduleKey(schedule: ScheduleChoice): string {
-  return schedule === undefined ? 'server' : schedule === null ? 'off' : [schedule.days.join(','), schedule.start, schedule.end, schedule.timeZone].join(' ');
 }
 
 const DEFAULT_MONTHS = 12;
@@ -71,7 +42,7 @@ export function countQueryString(query: Query): string {
 }
 
 export function queryKey(query: Query): string {
-  return [[...query.repos].sort().join(','), query.since, query.until, query.period, scheduleKey(query.workSchedule), query.compare ?? DEFAULT_COMPARISON, query.largeLoadThreshold ?? DEFAULT_LARGE_LOAD_THRESHOLD].join('|');
+  return [[...query.repos].sort().join(','), query.since, query.until, query.period, settingsKey(query)].join('|');
 }
 
 export function selectionKey(query: Query): string {
@@ -79,16 +50,7 @@ export function selectionKey(query: Query): string {
 }
 
 export function queryString(query: Query, refresh: boolean): string {
-  const params = new URLSearchParams({ repos: query.repos.join(','), since: query.since, until: query.until, period: query.period });
-  const schedule = query.workSchedule;
-  if (schedule === null) params.set('workSchedule', 'off');
-  if (schedule) {
-    params.set('workDays', schedule.days.join(','));
-    params.set('workHours', `${schedule.start}-${schedule.end}`);
-    params.set('timezone', schedule.timeZone);
-  }
-  if (query.compare) params.set('compare', query.compare);
-  if (query.largeLoadThreshold !== undefined) params.set('largeLoadThreshold', String(query.largeLoadThreshold));
+  const params = new URLSearchParams({ repos: query.repos.join(','), since: query.since, until: query.until, period: query.period, ...settingsParams(query) });
   if (refresh) params.set('refresh', 'true');
   return params.toString();
 }
