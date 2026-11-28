@@ -1,4 +1,4 @@
-import { isAbsolute, relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { LocatedRepository } from '@fluxion/adapters';
 import { UsageError, displayName, type RepositoryFinder, type RepositoryOption } from '@fluxion/core';
 
@@ -13,7 +13,8 @@ export function locatedRepositories(locator: RepositoryLocator, paths: string[] 
 
 function isInside(directory: string, path: string): boolean {
   const fromDirectory = relative(directory, resolve(directory, path));
-  return !fromDirectory.startsWith('..') && !isAbsolute(fromDirectory);
+  const leaves = fromDirectory === '..' || fromDirectory.startsWith(`..${sep}`);
+  return !leaves && !isAbsolute(fromDirectory);
 }
 
 function checkRequested(directory: string, paths: string[], trusted: string[]): void {

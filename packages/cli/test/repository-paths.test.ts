@@ -7,6 +7,7 @@ const sibling: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'sibli
 
 const checkouts = new Map([
   ['.', app],
+  ['..tools', sibling],
   ['/work/sibling', sibling],
   ['../sibling', sibling],
 ]);
@@ -69,4 +70,20 @@ test('aCommandLineMetricReadsARepositoryOutsideTheFolder', async () => {
   const result = await runners.metric({ family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall', repos: ['../sibling'] });
 
   expect(result.rows).toMatchObject([{ n: 0 }]);
+});
+
+test('theDashboardCountsAnInsideRepositoryWhoseNameStartsWithTwoDots', async () => {
+  const dashboard = await composeDashboard(adapters(), {});
+
+  const count = await dashboard.count({ repos: ['..tools'] });
+
+  expect(count.count).toBe(0);
+});
+
+test('theDashboardRefusesToCountTheParentFolder', async () => {
+  const dashboard = await composeDashboard(adapters(), {});
+
+  const result = dashboard.count({ repos: ['..'] });
+
+  await expect(result).rejects.toThrow(new UsageError('Repository ".." is outside /work/app'));
 });
