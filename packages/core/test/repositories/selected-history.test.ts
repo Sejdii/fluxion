@@ -46,10 +46,15 @@ test('aSpanWithGapDaysIsPartial', async () => {
   expect(coverage).toEqual({ partial: true });
 });
 
-test('theHistoryNamesItsRepositoriesAndTheAppliedMigration', async () => {
+test('theHistoryNamesTheSelectedRepositories', async () => {
   const history = await historyOf(migrated(), [hostWide]);
 
   expect(history.repositories).toEqual([web]);
+});
+
+test('theHistorySaysWhichMigrationWasApplied', async () => {
+  const history = await historyOf(migrated(), [hostWide]);
+
   expect(history.migration).toEqual({ repositories: ['team/web'], treatedAsNew: [], notFound: [] });
 });
 
