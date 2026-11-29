@@ -98,9 +98,8 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - A test shouldn't verify a call when a result assertion already fails if the call does not occur.
 - Fix: verify the observable result: a returned value or a changed state.
 
-### Conditional Logic
+### Parameterized Tests
 
-- Test code shouldn't contain `if`, `switch`, or loops.
 - A parameterized test shouldn't be used when each parameter needs a different assertion.
 - Fix: write one test for each case.
 

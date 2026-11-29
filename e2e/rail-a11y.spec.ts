@@ -111,10 +111,12 @@ test('tabOrderIsHeaderLinkThenControlsThenRailThenDetailPane', async ({ page, da
   await expect(page.getByRole('option', { selected: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Refresh' })).toBeFocused();
-  for (const tile of ['Median', 'p90', 'Merged PRs (n)']) {
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('group', { name: tile }).getByRole('button')).toBeFocused();
-  }
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('group', { name: 'Median' }).getByRole('button')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('group', { name: 'p90' }).getByRole('button')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('group', { name: 'Merged PRs (n)' }).getByRole('button')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'View data' })).toBeFocused();
 });

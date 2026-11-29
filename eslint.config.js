@@ -18,7 +18,34 @@ const NO_DELAY = 'Fixed delays are banned in tests. Wait for a condition with a 
 const NO_WILDCARD = 'Wildcards hide wrong arguments. Use the exact expected values.';
 const NO_CALL_CHECK = 'Verify the returned value or changed state. If the call is the observable result, disable this line with that reason.';
 
+const NO_BRANCH = 'Conditions and loops are banned inside a test. Write one test for each case, or move the logic into a helper. If neither works, disable this line with the reason.';
+
+const TEST_NAME = '/^(test|it)$/';
+const TEST_MODIFIER = '/^(only|skip|fixme|fail|fails|concurrent|sequential|shuffle)$/';
+const TEST_FACTORY = '/^(each|for|skipIf|runIf)$/';
+const testCallees = [
+  `[callee.name=${TEST_NAME}]`,
+  `[callee.object.name=${TEST_NAME}][callee.property.name=${TEST_MODIFIER}]`,
+  `[callee.object.object.name=${TEST_NAME}][callee.object.property.name=${TEST_MODIFIER}][callee.property.name=${TEST_MODIFIER}]`,
+  `[callee.callee.object.name=${TEST_NAME}][callee.callee.property.name=${TEST_FACTORY}]`,
+  `[callee.callee.object.object.name=${TEST_NAME}][callee.callee.property.name=${TEST_FACTORY}]`,
+  `[callee.tag.object.name=${TEST_NAME}][callee.tag.property.name=/^(each|for)$/]`,
+];
+const branches = [
+  'IfStatement',
+  'SwitchStatement',
+  'ConditionalExpression',
+  'ForStatement',
+  'ForInStatement',
+  'ForOfStatement',
+  'WhileStatement',
+  'DoWhileStatement',
+  "CallExpression[callee.property.name='forEach']",
+];
+const insideTest = `CallExpression[arguments.0.type!=/Function/]:matches(${testCallees.join(', ')}) > :function`;
+
 const bannedInTests = [
+  { selector: `${insideTest} :matches(${branches.join(', ')})`, message: NO_BRANCH },
   { selector: 'CallExpression[callee.name=/^(setTimeout|setInterval)$/]', message: NO_DELAY },
   { selector: 'CallExpression[callee.object.name=/^(globalThis|window)$/][callee.property.name=/^(setTimeout|setInterval)$/]', message: NO_DELAY },
   { selector: "CallExpression[callee.property.name='waitForTimeout']", message: NO_DELAY },

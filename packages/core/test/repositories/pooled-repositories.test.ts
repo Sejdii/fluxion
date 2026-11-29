@@ -42,6 +42,15 @@ function sourceWith(app_: PullRequestActivity[], api_: PullRequestActivity[]): I
   return source;
 }
 
+function sourceFailingFor(failed: RepositoryRef): PullRequestSource {
+  return {
+    mergedPullRequests: (repository) => (repository === failed ? Promise.reject(new DataError('rate limit')) : Promise.resolve([])),
+    countMergedPullRequests: () => Promise.resolve(0),
+    repositoryExists: () => Promise.resolve(true),
+    pullRequest: () => Promise.resolve(null),
+  };
+}
+
 test('pooledRepositoriesAreComputedOverTheCombinedPullRequests', async () => {
   const source = sourceWith([withSize(10, 1), withSize(20, 2), withSize(30, 3)], [withSize(1000, 1)]);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(app, api) };
@@ -52,13 +61,7 @@ test('pooledRepositoriesAreComputedOverTheCombinedPullRequests', async () => {
 });
 
 test('failingRepositoryFailsTheQueryAndIsNamed', async () => {
-  const failing: PullRequestSource = {
-    mergedPullRequests: (repository) => (repository === api ? Promise.reject(new DataError('rate limit')) : Promise.resolve([])),
-    countMergedPullRequests: () => Promise.resolve(0),
-    repositoryExists: () => Promise.resolve(true),
-    pullRequest: () => Promise.resolve(null),
-  };
-  const ports = { pullRequests: failing, repositories: new InMemoryRepositoryFinder(app, api) };
+  const ports = { pullRequests: sourceFailingFor(api), repositories: new InMemoryRepositoryFinder(app, api) };
 
   const result = queryMetric(ports, request(), now);
 
