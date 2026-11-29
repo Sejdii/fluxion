@@ -12,6 +12,47 @@ const limits = {
   complexity: ['error', 10],
 };
 
+const testCode = ['packages/*/test/**/*.{ts,tsx}', 'e2e/**/*.ts'];
+
+const NO_DELAY = 'Fixed delays are banned in tests. Wait for a condition with a timeout.';
+const NO_WILDCARD = 'Wildcards hide wrong arguments. Use the exact expected values.';
+const NO_CALL_CHECK = 'Verify the returned value or changed state. If the call is the observable result, disable this line with that reason.';
+
+const bannedInTests = [
+  { selector: 'CallExpression[callee.name=/^(setTimeout|setInterval)$/]', message: NO_DELAY },
+  { selector: 'CallExpression[callee.object.name=/^(globalThis|window)$/][callee.property.name=/^(setTimeout|setInterval)$/]', message: NO_DELAY },
+  { selector: "CallExpression[callee.property.name='waitForTimeout']", message: NO_DELAY },
+  { selector: 'ImportDeclaration[source.value=/^(node:)?timers/]', message: NO_DELAY },
+  {
+    selector: "CallExpression[callee.property.name=/CalledWith$|CalledExactlyOnceWith$|^lastCalledWith$|^nthCalledWith$/] CallExpression[callee.object.name='expect'][callee.property.name=/^(any|anything)$/]",
+    message: NO_WILDCARD,
+  },
+];
+
+const callMatchers = [
+  'toHaveBeenCalled',
+  'toHaveBeenCalledTimes',
+  'toHaveBeenCalledWith',
+  'toHaveBeenCalledOnce',
+  'toHaveBeenCalledExactlyOnceWith',
+  'toHaveBeenLastCalledWith',
+  'toHaveBeenNthCalledWith',
+  'toHaveBeenCalledBefore',
+  'toHaveBeenCalledAfter',
+  'toBeCalled',
+  'toBeCalledTimes',
+  'toBeCalledWith',
+  'lastCalledWith',
+  'nthCalledWith',
+];
+
+const bannedTestProperties = [
+  ...callMatchers.map((property) => ({ property, message: NO_CALL_CHECK })),
+  ...['mock', 'doMock'].map((property) => ({ object: 'vi', property, message: 'Pass a real implementation or an in-memory substitute. If only a module mock works, disable this line with the reason.' })),
+];
+
+const misplacedTests = ['packages/*/src/**/*.{test,spec}.{ts,tsx}', 'packages/*/test/**/*.spec.{ts,tsx}', 'packages/**/__tests__/**/*.{ts,tsx}'];
+
 export default defineConfig(
   { ignores: ['**/dist/**', 'coverage/**', 'test-results/**', '.claude/**'] },
   js.configs.recommended,
@@ -26,6 +67,19 @@ export default defineConfig(
     files: ['**/*.{ts,tsx}'],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: { '@typescript-eslint/no-deprecated': 'error' },
+  },
+  {
+    files: testCode,
+    rules: {
+      'no-restricted-syntax': ['error', ...bannedInTests],
+      'no-restricted-properties': ['error', ...bannedTestProperties],
+    },
+  },
+  {
+    files: misplacedTests,
+    rules: {
+      'no-restricted-syntax': ['error', { selector: 'Program', message: 'Tests live in packages/<name>/test and are named <behavior>.test.ts or .test.tsx.' }],
+    },
   },
   { files: ['**/*.cjs'], languageOptions: { globals: globals.node } },
   {

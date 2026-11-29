@@ -1,5 +1,7 @@
 # Testing
 
+This file is for review. A rule that the gate enforces through the lint, dependency, compiler or test runner configuration is not repeated here.
+
 ## Scope and Terms
 
 These rules apply to all automated tests.
@@ -12,12 +14,11 @@ These rules apply to all automated tests.
 
 ## Unit Tests
 
-### Required Properties (F.I.R.S.T.)
+### Required Properties
 
 - A unit test should be fast.
 - A unit test should be independent. It shouldn't depend on other tests or on test order.
 - A unit test should be repeatable. It should give the same result in each environment.
-- A unit test should be self-validating. It shouldn't need manual inspection.
 
 ### Preferred Style: Sociable
 
@@ -54,8 +55,8 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 
 ### Test Location
 
-- Tests shouldn't be mixed with production code. Each package keeps its tests in a `test` folder next to `src`.
-- Test files are named `<behavior>.test.ts` and import production code from `../src`.
+- A test file is named after the behavior it covers.
+- Tests import production code from `../src`.
 
 ### What Not to Unit Test
 
@@ -90,18 +91,12 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - The test should use the same type of database and message broker as production, or a close substitute.
 - Test data (for example, the database state) should be prepared explicitly in each test or test class, not inherited from other tests.
 - Code that sends requests and checks results should be in small helper methods, so the test stays readable.
-- Asynchronous processes should be tested with a wait for a condition, not with a fixed delay.
 
 ## Practices to Avoid
 
-### Waiting
-
-- A test shouldn't use fixed delays (`sleep`).
-- Fix: wait for a condition with a timeout.
-
 ### Interaction Verification
 
-- A test shouldn't verify calls on mocks, unless the call is the observable result (for example, a "fire and forget" message).
+- A test shouldn't verify calls on mocks or fakes, unless the call is the observable result (for example, a "fire and forget" message). This also applies to a lint suppression for a mock call matcher.
 - A test shouldn't verify a call when a result assertion already fails if the call does not occur.
 - Fix: verify the observable result: a returned value or a changed state.
 
@@ -110,11 +105,6 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - Test code shouldn't contain `if`, `switch`, or loops.
 - A parameterized test shouldn't be used when each parameter needs a different assertion.
 - Fix: write one test for each case.
-
-### Wildcard Matchers
-
-- A test shouldn't use wildcard matchers (`any()`, `_ as Type`) for arguments of mocked calls. A wildcard hides wrong arguments.
-- Fix: use the exact expected values.
 
 ### Lenient and Unused Mocks
 
