@@ -83,7 +83,7 @@ _Avoid_: Participants
 ## Reading metrics
 
 **Period**:
-A UTC calendar bucket (day, ISO week, month or year) that a merged PR belongs to by its merge date.
+A UTC calendar bucket (day, ISO week, month or year) that a merged PR belongs to by its merge date. When a work schedule is set, there are no day periods for non-working days: a PR merged on one belongs to the closest working day before it, or to the first working day of the range when the range has none before it. Weeks, months and years are not affected.
 _Avoid_: Interval, window
 
 **Range**:

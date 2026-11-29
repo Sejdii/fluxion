@@ -6,7 +6,7 @@ import { summaryOf, type Sample, type SampleSummary } from '../../metrics/sample
 import { LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
 import type { MigrationFacts } from '../../repositories/migration.js';
 import { UsageError } from '../../errors.js';
-import { bucketsOf, checkPeriod } from '../../calendar/periods.js';
+import { bucketsOf, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
 import { displayName } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import type { MetricPorts } from '../../metric-ports.js';
@@ -71,7 +71,7 @@ function tilesOf(definition: MetricDefinition, pools: Pools): DashboardMetric['t
 }
 
 function metricOf(definition: MetricDefinition, pools: Pools, now: Date): DashboardMetric {
-  const rows = bucketsOf(pools.period, pools.range, pools.current.pullRequests, now).map((bucket) => {
+  const rows = bucketsOf(pools, pools.current.pullRequests, now).map((bucket) => {
     const sample = { pullRequests: bucket.pullRequests, coverage: pools.history.coverageOf(bucket.span) };
     const row: DashboardRow = { period: bucket.label, ...dashboardSummaryOf(definition, sample, pools) };
     return bucket.inProgress ? { ...row, inProgress: true as const } : row;
@@ -108,6 +108,7 @@ export async function queryDashboard(ports: MetricPorts, request: DashboardReque
   if (request.period === 'daily' && exceedsDayPeriodLimit(range)) {
     throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
   }
+  checkWorkingDays({ period: request.period, range, workSchedule: request.workSchedule });
   const previousRange = previousRangeOf(range);
   const history = await selectedHistoryOf(ports);
   const pools = await loadPools({ request, range, previousRange, history }, onProgress);

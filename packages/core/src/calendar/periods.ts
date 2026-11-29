@@ -3,6 +3,7 @@ import { PERIODS } from './range.js';
 import { dayBefore, isoDate } from './dates.js';
 import type { DateRange } from './date-range.js';
 import { overlapOf } from './read-window.js';
+import { isWorkingWeekday, type WorkSchedule } from '../metrics/work-schedule.js';
 
 export function checkPeriod(period: string): void {
   if (!(PERIODS as readonly string[]).includes(period)) {
@@ -14,6 +15,12 @@ export const OVERALL_LABEL = 'overall';
 
 interface HasMergeDate {
   mergedAt: string;
+}
+
+export interface Bucketing {
+  period: string;
+  range: DateRange;
+  workSchedule?: WorkSchedule | undefined;
 }
 
 export interface PeriodBucket<T extends HasMergeDate> {
@@ -56,20 +63,39 @@ function labelOf(calendar: Calendar, start: Date): string {
   return calendar === 'monthly' ? iso.slice(0, 7) : iso.slice(0, 10);
 }
 
-function calendarBuckets<T extends HasMergeDate>(calendar: Calendar, range: DateRange, pullRequests: T[], today: Date): PeriodBucket<T>[] {
-  const buckets: PeriodBucket<T>[] = [];
+function startsOf(calendar: Calendar, range: DateRange): Date[] {
+  const starts: Date[] = [];
   const last = utcDay(range.until);
-  for (let start = startOf(calendar, utcDay(range.since)); start <= last; start = nextStart(calendar, start)) {
-    const label = labelOf(calendar, start);
-    const inPeriod = pullRequests.filter((pr) => labelOf(calendar, startOf(calendar, utcDay(pr.mergedAt))) === label);
-    const end = nextStart(calendar, start);
-    const span = overlapOf(range, { since: isoDate(start), until: dayBefore(isoDate(end)) }) as DateRange;
-    buckets.push({ label, pullRequests: inPeriod, span, inProgress: end > today });
-  }
-  return buckets;
+  for (let start = startOf(calendar, utcDay(range.since)); start <= last; start = nextStart(calendar, start)) starts.push(start);
+  return starts;
 }
 
-export function bucketsOf<T extends HasMergeDate>(period: string, range: DateRange, pullRequests: T[], now: Date): PeriodBucket<T>[] {
-  if (period === OVERALL_LABEL) return [{ label: OVERALL_LABEL, pullRequests, span: range, inProgress: false }];
-  return calendarBuckets(period as Calendar, range, pullRequests, utcDay(now.toISOString()));
+function rowStartsOf({ period, range, workSchedule }: Bucketing): Date[] {
+  const starts = startsOf(period as Calendar, range);
+  if (period !== 'daily' || !workSchedule) return starts;
+  return starts.filter((day) => isWorkingWeekday(workSchedule, day));
+}
+
+export function checkWorkingDays(bucketing: Bucketing): void {
+  if (bucketing.period !== OVERALL_LABEL && rowStartsOf(bucketing).length === 0) {
+    throw new UsageError('The day period needs a range with at least one working day');
+  }
+}
+
+function calendarBuckets<T extends HasMergeDate>(bucketing: Bucketing, pullRequests: T[], today: Date): PeriodBucket<T>[] {
+  const calendar = bucketing.period as Calendar;
+  const starts = rowStartsOf(bucketing);
+  const rowStartOf = (pr: T): Date | undefined => starts.findLast((start) => start <= utcDay(pr.mergedAt)) ?? starts[0];
+  const assigned = pullRequests.map((pr) => ({ pr, rowStart: rowStartOf(pr) }));
+  return starts.map((start) => {
+    const inPeriod = assigned.filter(({ rowStart }) => rowStart === start).map(({ pr }) => pr);
+    const end = nextStart(calendar, start);
+    const span = overlapOf(bucketing.range, { since: isoDate(start), until: dayBefore(isoDate(end)) }) as DateRange;
+    return { label: labelOf(calendar, start), pullRequests: inPeriod, span, inProgress: end > today };
+  });
+}
+
+export function bucketsOf<T extends HasMergeDate>(bucketing: Bucketing, pullRequests: T[], now: Date): PeriodBucket<T>[] {
+  if (bucketing.period === OVERALL_LABEL) return [{ label: OVERALL_LABEL, pullRequests, span: bucketing.range, inProgress: false }];
+  return calendarBuckets(bucketing, pullRequests, utcDay(now.toISOString()));
 }
