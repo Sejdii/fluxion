@@ -21,7 +21,7 @@ These rules apply to all automated tests.
 ### Preferred Style: Sociable
 
 - Unit tests should be sociable. A solitary unit test is acceptable only when a sociable test is not practical.
-- A sociable unit test should call the public API of the unit. It shouldn't call internal classes directly.
+- A sociable unit test should call the public API of the unit. It shouldn't call internal classes directly. In `web`, `cli` and `adapters`, what counts as the public API is a matter of judgment.
 - The unit should be tested as a group of classes. There shouldn't be one test class for each production class.
 - Collaborators that are inside the unit should be real implementations.
 - An external system that the test needs as state (for example, a repository) should be replaced by a simple in-memory substitute. The substitute should be updated when the real adapter changes.
@@ -54,7 +54,7 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 ### Test Location
 
 - A test file is named after the behavior it covers.
-- Tests import production code from `../src`.
+- In `web`, `cli` and `adapters`, tests import the production code of their own package from `../src`.
 
 ### What Not to Unit Test
 

@@ -8,6 +8,12 @@ export default {
       to: { path: '^packages/[^/]+/test/' },
     },
     {
+      name: 'core-tests-only-via-index',
+      severity: 'error',
+      from: { path: '^packages/core/test/' },
+      to: { path: '^packages/core/src/', pathNot: '^packages/core/src/index\\.ts$' },
+    },
+    {
       name: 'core-imports-nothing-outward',
       severity: 'error',
       from: { path: '^packages/core/' },
