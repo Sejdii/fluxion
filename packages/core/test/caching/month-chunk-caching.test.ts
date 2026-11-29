@@ -43,6 +43,30 @@ test('shouldFetchEachWholeCalendarMonthTheRangeTouches', async () => {
   expect(source.requested).toEqual([monthOf('2026-01', '31'), monthOf('2026-02', '28'), monthOf('2026-03', '31')]);
 });
 
+test('shouldFetchTheWholeMonthForARangeInsideOneMonth', async () => {
+  const source = new InMemoryPullRequestSource();
+
+  await decorate(source).mergedPullRequests(repository, { since: '2026-03-05', until: '2026-03-20' });
+
+  expect(source.requested).toEqual([monthOf('2026-03', '31')]);
+});
+
+test('shouldFetchFebruaryUpToTheTwentyNinthInALeapYear', async () => {
+  const source = new InMemoryPullRequestSource();
+
+  await decorate(source).mergedPullRequests(repository, { since: '2028-02-10', until: '2028-02-10' });
+
+  expect(source.requested).toEqual([monthOf('2028-02', '29')]);
+});
+
+test('shouldSplitTheFetchAtTheYearBoundary', async () => {
+  const source = new InMemoryPullRequestSource();
+
+  await decorate(source).mergedPullRequests(repository, { since: '2025-12-31', until: '2026-01-01' });
+
+  expect(source.requested).toEqual([monthOf('2025-12', '31'), monthOf('2026-01', '31')]);
+});
+
 test('shouldReturnOnlyPullRequestsMergedInsideTheRange', async () => {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [

@@ -30,6 +30,14 @@ test('aPeriodWithNoCountedDaysHasNoValueAndIsNotALowSample', async () => {
   expect(result.rows[1]).toEqual({ period: '2026-03', n: 0, value: null, partial: true, noCountedDays: true });
 });
 
+test('aPartialPeriodKeepsItsValueAndItsLowSampleFlag', async () => {
+  const source = sourceWith([oldWeb, []], [web, mergedOn('2026-03-15')]);
+
+  const result = await mergedPerPeriod(source, [hostWide], { metric: 'prSize', statistic: 'median' });
+
+  expect(result.rows[1]).toEqual({ period: '2026-03', n: 1, value: 1, partial: true, lowSample: true });
+});
+
 test('onlyTheDaysOfAPeriodInsideTheRangeDecideWhetherItIsPartial', async () => {
   const result = await mergedPerPeriod(history(), [hostWide], { since: '2026-03-10' });
 
@@ -105,6 +113,12 @@ test('theDashboardSaysThatAMigrationWasApplied', async () => {
   const result = await dashboard([hostWide], '2026-02-01', '2026-04-30');
 
   expect(result.migration).toEqual({ repositories: ['team/web'], treatedAsNew: [], notFound: [] });
+});
+
+test('aMigratedDashboardNamesOnlyTheSelectedRepositories', async () => {
+  const result = await dashboard([hostWide], '2026-02-01', '2026-04-30');
+
+  expect(result.repositories).toEqual(['team/web']);
 });
 
 test('anOverallValueOverAGapIsPartial', async () => {
