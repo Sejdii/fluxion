@@ -5,7 +5,7 @@ import { mergedWithin } from '../calendar/merged-within.js';
 import { monthChunks } from '../calendar/month-chunks.js';
 import { overlapOf } from '../calendar/read-window.js';
 import { repositoryKey, type FetchedPullRequest, type MonthListener, type PullRequestActivity, type PullRequestSource, type RepositoryRef } from '../source/pull-request-source.js';
-import type { DateRange, ReadWindow } from '../calendar/date-range.js';
+import type { DateRange, InstantRange, ReadWindow } from '../calendar/date-range.js';
 
 export const IN_PROGRESS_TTL_MINUTES = 30;
 const MAX_CONCURRENT_MONTHS = 3;
@@ -44,8 +44,8 @@ export class CachingPullRequestSource implements PullRequestSource {
     return this.source.repositoryExists(repository);
   }
 
-  countMergedPullRequests(repository: RepositoryRef, range: DateRange): Promise<number> {
-    return this.source.countMergedPullRequests(repository, range);
+  countMergedPullRequests(repository: RepositoryRef, span: InstantRange): Promise<number> {
+    return this.source.countMergedPullRequests(repository, span);
   }
 
   pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {

@@ -1,4 +1,4 @@
-import type { Actor, DateRange, DraftEvent, FetchedPullRequest, PullRequestActivity, RepositoryRef, ReviewActivity, ReviewSubmission } from '@fluxion/core';
+import type { Actor, DateRange, DraftEvent, FetchedPullRequest, InstantRange, PullRequestActivity, RepositoryRef, ReviewActivity, ReviewSubmission } from '@fluxion/core';
 import type { GraphqlVariables } from './github-api.js';
 
 const PAGE_SIZE = 50;
@@ -104,12 +104,12 @@ interface SearchData {
   };
 }
 
-function searchQueryOf(repository: RepositoryRef, range: DateRange): string {
-  return `repo:${repository.owner}/${repository.name} is:pr is:merged merged:${range.since}..${range.until}`;
+function searchQueryOf(repository: RepositoryRef, from: string, to: string): string {
+  return `repo:${repository.owner}/${repository.name} is:pr is:merged merged:${from}..${to}`;
 }
 
-export function countVariables(repository: RepositoryRef, range: DateRange): GraphqlVariables {
-  return { searchQuery: searchQueryOf(repository, range) };
+export function countVariables(repository: RepositoryRef, { first, last }: InstantRange): GraphqlVariables {
+  return { searchQuery: searchQueryOf(repository, first, last) };
 }
 
 export function toCount(raw: unknown): number {
@@ -117,7 +117,7 @@ export function toCount(raw: unknown): number {
 }
 
 export function searchVariables(repository: RepositoryRef, range: DateRange, cursor: string | null): GraphqlVariables {
-  const searchQuery = searchQueryOf(repository, range);
+  const searchQuery = searchQueryOf(repository, range.since, range.until);
   return cursor ? { searchQuery, cursor } : { searchQuery };
 }
 

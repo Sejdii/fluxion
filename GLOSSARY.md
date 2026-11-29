@@ -21,7 +21,7 @@ A location a repository had before a migration.
 _Avoid_: Previous repository, previous host (previous range is something else), old repository, source
 
 **Migration gap**:
-The days of a migration whose merged PRs are counted from neither the former nor the current repository, such as the day a migration tool merged everything at once.
+The UTC days of a migration whose merged PRs are counted from neither the former nor the current repository, such as the day a migration tool merged everything at once.
 _Avoid_: Skipped days, excluded dates, blackout
 
 **Export**:
@@ -57,7 +57,7 @@ The time from ready for review to the merge of a merged PR.
 _Avoid_: Cycle time, lead time
 
 **Work schedule**:
-The working weekdays, the daily working hours and the time zone they are read in. It is optional: without one, review durations count every hour of the clock. It applies to every pooled repository of a query. It is set by flags on the `metric`, `explain` and dashboard commands; the dashboard API can override the one the dashboard started with per request.
+The working weekdays, the daily working hours and the time zone they are read in, which also sets the calendar dates. It is optional: without one, review durations count every hour of the clock. It applies to every pooled repository of a query. It is set by flags on the `metric`, `explain` and dashboard commands; the dashboard API can override the one the dashboard started with per request.
 _Avoid_: Business hours, office hours, calendar
 
 **Working time**:
@@ -82,12 +82,16 @@ _Avoid_: Participants
 
 ## Reading metrics
 
+**Calendar date**:
+The date that a moment falls on in the work schedule time zone, or in UTC without a work schedule. Periods, ranges and today are made of calendar dates. Migration dates are the exception: they are always UTC.
+_Avoid_: Local date (without a work schedule it is not local)
+
 **Period**:
-A UTC calendar bucket (day, ISO week, month or year) that a merged PR belongs to by its merge date. When a work schedule is set, there are no day periods for non-working days: a PR merged on one belongs to the closest working day before it, or to the first working day of the range when the range has none before it. Weeks, months and years are not affected.
+A calendar bucket (day, ISO week, month or year) that a merged PR belongs to by the calendar date of its merge. When a work schedule is set, there are no day periods for non-working days: a PR merged on one belongs to the closest working day before it, or to the first working day of the range when the range has none before it. Weeks, months and years are not affected.
 _Avoid_: Interval, window
 
 **Range**:
-The span of dates, from a first day to a last day inclusive, that the dashboard analyses. A range can be chosen as whole calendar years, in which case a current year that has not ended runs only to today.
+The span of calendar dates, from a first day to a last day inclusive, that the dashboard analyses. A range can be chosen as whole calendar years, in which case a current year that has not ended runs only to today.
 _Avoid_: Window, date filter
 
 **Low sample**:

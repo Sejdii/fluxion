@@ -2,6 +2,7 @@ import {
   DataError,
   type DateRange,
   type FetchedPullRequest,
+  type InstantRange,
   type PullRequestActivity,
   type PullRequestSource,
   type RepositoryRef,
@@ -67,8 +68,8 @@ export class GitHubPullRequestSource implements PullRequestSource {
     }
   }
 
-  async countMergedPullRequests(repository: RepositoryRef, range: DateRange): Promise<number> {
-    return toCount(await this.api.executeApi(repository.host, MERGED_PULL_REQUEST_COUNT_DOCUMENT, countVariables(repository, range)));
+  async countMergedPullRequests(repository: RepositoryRef, span: InstantRange): Promise<number> {
+    return toCount(await this.api.executeApi(repository.host, MERGED_PULL_REQUEST_COUNT_DOCUMENT, countVariables(repository, span)));
   }
 
   async pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {

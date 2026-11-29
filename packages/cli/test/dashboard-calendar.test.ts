@@ -1,0 +1,57 @@
+import { InMemoryExportStore, InMemoryPullRequestSource, parseWorkSchedule, type FetchedPullRequest, type RepositoryRef } from '@fluxion/core';
+import { expect, test } from 'vitest';
+import { composeDashboard, type Adapters, type DashboardStart } from '../src/composition.js';
+
+const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
+const warsaw = parseWorkSchedule({ timeZone: 'Europe/Warsaw' });
+const range = { since: '2026-06-01', until: '2026-06-01' };
+
+const justAfterWarsawMidnight: FetchedPullRequest = {
+  number: 1,
+  author: null,
+  createdAt: '2026-05-01T00:00:00Z',
+  mergedAt: '2026-05-31T22:30:00Z',
+  additions: 1,
+  deletions: 0,
+  draftEvents: [],
+  comments: [],
+  reviewComments: [],
+  reviews: [],
+};
+
+function dashboardStarted(start: DashboardStart) {
+  const source = new InMemoryPullRequestSource();
+  source.set(repository, [justAfterWarsawMidnight]);
+  const adapters: Adapters = {
+    pullRequests: source,
+    repositories: { directory: '/work', locate: async () => [{ path: 'app', repository }] },
+    readMigrations: async () => [],
+    exportStore: () => new InMemoryExportStore(),
+    now: () => new Date('2026-06-20T10:00:00Z'),
+  };
+  return composeDashboard(adapters, start);
+}
+
+test('aCountWithoutAScheduleOfItsOwnUsesTheStartSchedule', async () => {
+  const dashboard = await dashboardStarted({ workSchedule: warsaw });
+
+  expect((await dashboard.count(range)).count).toBe(1);
+});
+
+test('aCountWithTheScheduleTurnedOffCountsUtcDates', async () => {
+  const dashboard = await dashboardStarted({ workSchedule: warsaw });
+
+  expect((await dashboard.count({ ...range, workSchedule: null })).count).toBe(0);
+});
+
+test('theDashboardKnowsTheTimeZoneItWasStartedWith', async () => {
+  const dashboard = await dashboardStarted({ workSchedule: warsaw });
+
+  expect(dashboard.timeZone).toBe('Europe/Warsaw');
+});
+
+test('aDashboardStartedWithoutAScheduleHasNoTimeZone', async () => {
+  const dashboard = await dashboardStarted({});
+
+  expect(dashboard.timeZone).toBeNull();
+});

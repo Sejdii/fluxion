@@ -2,6 +2,8 @@ import { expect, test } from 'vitest';
 import { applyChoice, countQueryString, defaultQuery, startingQuery, isDayPeriodAllowed, queryKey, queryString, snapToYears, yearChoices, yearRange, yearsOf, type Query } from '../src/query.js';
 import { DEFAULT_LARGE_LOAD_THRESHOLD } from '../src/dashboard-settings.js';
 
+import { calendarToday } from '../src/calendar-today.js';
+
 const today = new Date('2026-11-22T15:00:00Z');
 const MAX_MONTHS = 12;
 
@@ -44,13 +46,13 @@ test('dayPeriodIsNotAllowedOverTwelveMonths', () => {
 });
 
 test('applyingALongRangeFallsBackFromDayToWeek', () => {
-  const applied = applyChoice(query({ period: 'daily', since: '2024-01-01' }), MAX_MONTHS);
+  const applied = applyChoice(query({ period: 'daily', since: '2024-01-01' }), MAX_MONTHS, today);
 
   expect(applied.period).toBe('weekly');
 });
 
 test('applyingAShortRangeKeepsTheDayPeriod', () => {
-  expect(applyChoice(query({ period: 'daily' }), MAX_MONTHS).period).toBe('daily');
+  expect(applyChoice(query({ period: 'daily' }), MAX_MONTHS, today).period).toBe('daily');
 });
 
 test('queryKeyIgnoresTheOrderOfRepositories', () => {
@@ -122,4 +124,34 @@ test('queryStringSendsTheLargeLoadThreshold', () => {
 
 test('queryKeyDiffersByLargeLoadThreshold', () => {
   expect(queryKey(query({ largeLoadThreshold: 1500 }))).not.toBe(queryKey(query()));
+});
+
+test('countQueryStringSendsTheWorkSchedule', () => {
+  const workSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'Europe/Warsaw' };
+
+  const params = new URLSearchParams(countQueryString(query({ workSchedule, compare: 'never' })));
+
+  expect([params.get('timezone'), params.get('workDays'), params.get('compare')]).toEqual(['Europe/Warsaw', 'mon', null]);
+});
+
+test('countQueryStringSendsATurnedOffWorkSchedule', () => {
+  expect(new URLSearchParams(countQueryString(query({ workSchedule: null }))).get('workSchedule')).toBe('off');
+});
+
+test('applyingAYearPeriodEndsTheCurrentYearOnToday', () => {
+  const applied = applyChoice(query({ period: 'yearly', since: '2025-01-01', until: '2026-11-21' }), MAX_MONTHS, today);
+
+  expect(applied).toMatchObject({ since: '2025-01-01', until: '2026-11-22' });
+});
+
+const newYearInWarsaw = new Date('2026-12-31T23:30:00Z');
+
+test('yearChoicesFollowTodayInTheCalendarTimeZone', () => {
+  expect(yearChoices(calendarToday(newYearInWarsaw, 'Europe/Warsaw')).at(-1)).toBe(2027);
+});
+
+test('theCurrentYearRunsToTodayInTheCalendarTimeZone', () => {
+  const day = calendarToday(newYearInWarsaw, 'Europe/Warsaw');
+
+  expect(yearRange(2027, 2027, day)).toEqual({ since: '2027-01-01', until: '2027-01-01' });
 });

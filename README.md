@@ -53,11 +53,11 @@ Periods: `daily`, `weekly` (ISO weeks, starting Monday and labelled by that Mond
 | `--json` | Print JSON with the same rows as the table (never selected automatically, even when piped) |
 | `--work-days <days>` | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`) |
 | `--work-hours <hours>` | Working hours as `HH:MM-HH:MM` |
-| `--timezone <zone>` | IANA time zone the working hours are read in, e.g. `Europe/Warsaw` |
+| `--timezone <zone>` | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw` |
 | `--migration <path>` | File that declares [migrated repositories](#migrated-repositories) (default: `migration.yaml` in the current folder, if present) |
 
 - Default range, ending at `--until`: `daily` 30 days, `weekly` 90 days, `monthly` the last 12 months, `yearly` the last 4 years (both counting the current one), `overall` everything.
-- Pull requests are counted by UTC merge date. Both bounds are inclusive. Periods without merged PRs still appear, with `n` = 0 (and `-` instead of a value for median and p90).
+- Pull requests are counted by the calendar date of their merge: the date in the time zone of the [work schedule](#working-time), or in UTC without one. `--since`, `--until`, periods, the previous range and today are all such dates. Both bounds are inclusive. Periods without merged PRs still appear, with `n` = 0 (and `-` instead of a value for median and p90).
 - The unfinished period is marked `(in progress)` in the table and `"inProgress": true` in JSON.
 - Repository selection: inside a git repository it is used; in a plain folder Fluxion scans downward for repositories (stopping at the first `.git`, skipping hidden folders and `node_modules`). `--repos a,b` (or a repeated flag) takes paths relative to the current folder instead.
 - A remote counts as GitHub when `gh` is logged in to its host (`gh auth status`). `origin` is used if it is one, otherwise the first other remote that is. The remote must name the real hostname, not an SSH alias, and `GH_HOST` does not change which host is called.
@@ -85,7 +85,7 @@ migrations:
         until: 2026-04-01
 ```
 
-- Dates are inclusive UTC merge dates. Pull requests of a location dated outside its days are ignored, so copied pull requests are not counted twice.
+- Dates are inclusive UTC merge dates, whatever time zone the work schedule has. Pull requests of a location dated outside its days are ignored, so copied pull requests are not counted twice.
 - The days between an `until` and the `from` that follows are a migration gap, read from neither location. Use it to leave out the day a migration tool merged everything.
 - A repository that migrated more than once lists several `former` locations. Every one but the oldest needs its own `from`, and their days must not overlap.
 - `former` may be left out, for example when the former host is gone. Then everything before `from` is a gap.
@@ -163,13 +163,15 @@ fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:
 - An activity outside working time counts as happening at the end of the last working hours before it. A PR that becomes ready outside working time starts counting at the next start of working hours.
 - A duration with no working time is `0` and stays in the statistics.
 - Hours are read in local wall-clock time, so a daylight-saving day can be an hour shorter or longer.
+- The time zone also sets the [calendar dates](#usage), so a merge on Monday just after local midnight counts on Monday. Turning working time on can therefore move PRs between periods. Passing only `--work-days` or `--work-hours` selects this machine's time zone. Timestamps shown by `explain` and the dashboard's "fetched at" time stay in UTC.
 - The table starts with a `working time:` line and `--json` includes `workSchedule`, only when a schedule is set. Size, comments, reviewers and PRs merged are not measured differently.
-- The `daily` period (on `metric` and the dashboard) has no days for non-working days. A PR merged on one counts on the closest working day before it, or on the first working day of the range when there is none before it. The weekday is that of the UTC merge date. A `daily` range with no working day is a usage error. Other periods are unchanged.
+- The `daily` period (on `metric` and the dashboard) has no days for non-working days. A PR merged on one counts on the closest working day before it, or on the first working day of the range when there is none before it. The weekday is that of the calendar date of the merge. A `daily` range with no working day is a usage error. Other periods are unchanged.
 - Invalid input (hours that do not start before they end, an unknown time zone, an empty day list, a malformed time) is a usage error (exit `1`).
 - `fluxion pr explain <number>` takes the same three flags (same defaults and validation). It then labels the first-response wait and the review-time values `(working time)`, adds a `working time:` line, and still shows the raw timestamps; `--json` includes `workSchedule` and `firstResponseWorkingHours` only when a schedule is set.
-- `fluxion` (the dashboard) takes the same three flags (same defaults and validation, checked at startup) as the schedule it starts with. `/api/pr` accepts `workDays`, `workHours` and `timezone` query parameters that override it, applies the schedule to the selected and the previous range alike, answers an invalid value with a `400`, and echoes `workSchedule` only when one is set.
+- `fluxion` (the dashboard) takes the same three flags (same defaults and validation, checked at startup) as the schedule it starts with. `/api/pr` accepts `workDays`, `workHours` and `timezone` query parameters that override it, applies the schedule to the selected and the previous range alike, accepts `workSchedule=off`, answers an invalid value with a `400`, and echoes `workSchedule` only when one is set.
 - The dashboard compares the selected range with the previous range, the range of the same length just before it. **Compare with previous range** in the Settings panel is `Auto` (default), `Always` or `Never`, takes effect on Apply and is remembered in the browser. With `Auto` the previous range is not fetched when the selected range, summed over the selected repositories, holds more merged PRs than the large load threshold, or when that count cannot be checked. With `Never` it is never fetched. A skipped previous range makes the load faster, the progress counts only the selected range, and each change figure says why there is no comparison.
 - **Large load threshold** in the Settings panel is "more than N merged PRs" (default 500, a whole number of at least 1). It takes effect on Apply and is remembered in the browser. It decides the `Auto` comparison above and, on page load in all three modes, whether the dashboard opens on the last 3 months instead of the last 12. Changing it does not reshape the range already on screen.
+- `/api/pr/count` takes the same work schedule parameters, and `/api/calendar` answers `{ timeZone }`: the time zone of the schedule the dashboard started with, or `null`.
 - `repos` in an API request may name repositories inside the current folder, and the ones given to `--repos`, even outside it. Any other path is answered with a `400`.
 - `/api/pr` and `POST /api/pr/jobs` accept `largeLoadThreshold=<N>` (default 500) and answer anything but a whole number of at least 1 with a `400`.
 - `/api/pr` and `POST /api/pr/jobs` accept `compare=auto|always|never` (default `auto`) and answer any other value with a `400`. When the previous range is skipped, each metric's `tiles.previous` is `{ "skipped": "turnedOff" }`, `{ "skipped": "largeLoad", "threshold": <N> }` or `{ "skipped": "countUnavailable" }` instead of the previous range's values.

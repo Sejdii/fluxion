@@ -76,6 +76,10 @@ export async function fetchPullRequestCount(query: Query): Promise<number> {
   return (await bodyOf<{ count: number }>(await fetch(`/api/pr/count?${countQueryString(query)}`))).count;
 }
 
+export async function fetchServerTimeZone(): Promise<string | null> {
+  return (await bodyOf<{ timeZone: string | null }>(await fetch('/api/calendar'))).timeZone;
+}
+
 export async function fetchRepositories(): Promise<RepositoryOption[]> {
   return (await bodyOf<{ repositories: RepositoryOption[] }>(await fetch('/api/repositories'))).repositories;
 }

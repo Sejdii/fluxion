@@ -12,6 +12,7 @@ import {
   type Migration,
   type PullRequestSource,
   type RepositoryFinder,
+  type WorkSchedule,
 } from '@fluxion/core';
 import { createDashboardApp, type DashboardUseCase } from './http/dashboard-app.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
@@ -39,13 +40,16 @@ function dashboardUseCase(adapters: Adapters, pullRequests: CachingPullRequestSo
   const { now } = adapters;
   const selection = dashboardRepositories(adapters.repositories, start.repos);
   const portsFor = (repositories: RepositoryFinder): MetricPorts => ({ pullRequests, repositories, migrations, exports: adapters.exportStore(start.migration) });
+  const scheduleOf = (requested: WorkSchedule | null | undefined): { workSchedule?: WorkSchedule } => {
+    const schedule = requested === undefined ? start.workSchedule : requested;
+    return schedule ? { workSchedule: schedule } : {};
+  };
   return {
+    timeZone: start.workSchedule?.timeZone ?? null,
     repositories: selection.options,
-    count: async ({ repos, ...query }) => queryPullRequestCount(portsFor(selection.requested(repos)), query, now()),
-    query: async ({ repos, workSchedule, ...query }, onProgress) => {
-      const schedule = workSchedule === undefined ? start.workSchedule : workSchedule;
-      return queryDashboard(portsFor(selection.requested(repos)), { family: 'pr', ...query, ...(schedule ? { workSchedule: schedule } : {}) }, now(), onProgress);
-    },
+    count: async ({ repos, workSchedule, ...query }) => queryPullRequestCount(portsFor(selection.requested(repos)), { ...query, ...scheduleOf(workSchedule) }, now()),
+    query: async ({ repos, workSchedule, ...query }, onProgress) =>
+      queryDashboard(portsFor(selection.requested(repos)), { family: 'pr', ...query, ...scheduleOf(workSchedule) }, now(), onProgress),
     refresh: () => pullRequests.clear(),
   };
 }

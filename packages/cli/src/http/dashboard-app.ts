@@ -18,9 +18,11 @@ export interface CountQuery {
   since?: string;
   until?: string;
   repos?: string[];
+  workSchedule?: WorkSchedule | null;
 }
 
 export interface DashboardUseCase {
+  timeZone: string | null;
   count(query: CountQuery): Promise<PullRequestCount>;
   query(query: DashboardQuery, onProgress?: ProgressListener): Promise<Dashboard>;
   refresh(): Promise<void>;
@@ -72,6 +74,8 @@ function queryOf(params: URLSearchParams): DashboardQuery {
 
 function countQueryOf(params: URLSearchParams): CountQuery {
   const query: CountQuery = {};
+  const workSchedule = workScheduleOf(params);
+  if (workSchedule !== undefined) query.workSchedule = workSchedule;
   const since = params.get('since');
   const until = params.get('until');
   const repos = splitRepos(params.get('repos') ?? undefined);
@@ -118,6 +122,7 @@ export function createDashboardApp(useCase: DashboardUseCase, staticRoot: string
   });
   addJobRoutes(app, useCase, quickAnswerMs);
   app.get('/api/pr/count', async (context) => context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))));
+  app.get('/api/calendar', (context) => context.json({ timeZone: useCase.timeZone }));
   app.get('/api/repositories', async (context) => context.json({ repositories: await useCase.repositories() }));
   app.onError((error, context) => {
     if (error instanceof UsageError) return context.json({ error: error.message }, HTTP_BAD_REQUEST);

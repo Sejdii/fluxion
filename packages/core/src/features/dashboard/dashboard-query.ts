@@ -11,6 +11,7 @@ import { displayName } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, previousRangeOf, resolveRange } from '../../calendar/range.js';
+import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
 
@@ -89,7 +90,7 @@ interface LoadPlan {
 
 async function loadPools({ request, range, previousRange, history }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
   const skip = await comparisonSkipOf(request.compare ?? 'auto', () => history.countIn(range), request.largeLoadThreshold);
-  const onMonthFetched = trackMonths(skip ? [range] : [range, previousRange], history.reads, onProgress);
+  const onMonthFetched = trackMonths((skip ? [range] : [range, previousRange]).map(history.utcDatesOf), history.reads, onProgress);
   const sampleOf = async (dates: DateRange): Promise<Sample> => ({
     pullRequests: await history.pullRequestsIn(dates, onMonthFetched),
     coverage: history.coverageOf(dates),
@@ -104,13 +105,14 @@ export async function queryDashboard(ports: MetricPorts, request: DashboardReque
   const definitions = definitionsOf(request.family);
   if (definitions.length === 0) throw new UsageError(`Unknown family "${request.family}"`);
   checkPeriod(request.period);
-  const range = resolveRange(request.period, request.since, request.until, now);
+  const timeZone = calendarZoneOf(request.workSchedule);
+  const range = resolveRange(request.period, request.since, request.until, calendarDateOf(now, timeZone));
   if (request.period === 'daily' && exceedsDayPeriodLimit(range)) {
     throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
   }
   checkWorkingDays({ period: request.period, range, workSchedule: request.workSchedule });
   const previousRange = previousRangeOf(range);
-  const history = await selectedHistoryOf(ports);
+  const history = await selectedHistoryOf(ports, timeZone);
   const pools = await loadPools({ request, range, previousRange, history }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
   return {
