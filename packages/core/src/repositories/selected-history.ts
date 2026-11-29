@@ -1,5 +1,6 @@
 import type { DateRange } from '../calendar/date-range.js';
 import type { MetricPorts } from '../metric-ports.js';
+import { NO_EXPORT_READER } from './export-store.js';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
 import { findOnOneHost } from './hosts.js';
 import { coverageOf, type Coverage } from './migration-coverage.js';
@@ -15,9 +16,9 @@ export interface SelectedHistory {
   coverageOf(span: DateRange): Coverage;
 }
 
-export async function selectedHistoryOf({ pullRequests: source, repositories: finder, migrations }: MetricPorts): Promise<SelectedHistory> {
+export async function selectedHistoryOf({ pullRequests: source, repositories: finder, migrations, exports = NO_EXPORT_READER }: MetricPorts): Promise<SelectedHistory> {
   const repositories = await findOnOneHost(finder, migrations);
-  const { histories, facts } = await resolveHistories(source, repositories, migrations);
+  const { histories, facts } = await resolveHistories({ source, exports }, repositories, migrations);
   return {
     repositories,
     reads: histories.flatMap((history) => history.reads),

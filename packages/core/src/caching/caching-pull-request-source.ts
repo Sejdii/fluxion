@@ -1,6 +1,7 @@
 import type { Cache } from './cache.js';
 import { mapWithConcurrency } from './concurrency.js';
 import { isoDate } from '../calendar/dates.js';
+import { mergedWithin } from '../calendar/merged-within.js';
 import { monthChunks } from '../calendar/month-chunks.js';
 import { overlapOf } from '../calendar/read-window.js';
 import { repositoryKey, type FetchedPullRequest, type MonthListener, type PullRequestActivity, type PullRequestSource, type RepositoryRef } from '../source/pull-request-source.js';
@@ -9,7 +10,6 @@ import type { DateRange, ReadWindow } from '../calendar/date-range.js';
 export const IN_PROGRESS_TTL_MINUTES = 30;
 const MAX_CONCURRENT_MONTHS = 3;
 const MINUTE_MS = 60 * 1000;
-const DATE_LENGTH = 10;
 
 interface CachedMonth {
   fetchedAt: number;
@@ -18,13 +18,6 @@ interface CachedMonth {
 
 function cacheKey(repository: RepositoryRef, month: DateRange): string {
   return `${repositoryKey(repository)}|${month.since}..${month.until}`;
-}
-
-function mergedWithin(range: DateRange): (pullRequest: PullRequestActivity) => boolean {
-  return ({ mergedAt }) => {
-    const mergeDate = mergedAt.slice(0, DATE_LENGTH);
-    return mergeDate >= range.since && mergeDate <= range.until;
-  };
 }
 
 export class CachingPullRequestSource implements PullRequestSource {

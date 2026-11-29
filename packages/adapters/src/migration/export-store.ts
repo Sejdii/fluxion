@@ -1,0 +1,37 @@
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { DataError, type ExportStore, type RepositoryExport } from '@fluxion/core';
+import { exportOf, exportText } from './export-format.js';
+import { DEFAULT_MIGRATION_FILE } from './read-migrations.js';
+import { recordFile, recordNotFound } from './record-export.js';
+import { writeAtomically } from './write-atomically.js';
+
+const EXPORT_FOLDER = 'exports';
+
+function pathOf({ repository: { host, owner, name } }: RepositoryExport): string {
+  return `${EXPORT_FOLDER}/${host}/${owner}/${name}.json`.toLowerCase();
+}
+
+async function textOf(file: string): Promise<string> {
+  try {
+    return await readFile(file, 'utf8');
+  } catch (error) {
+    const missing = error instanceof Error && 'code' in error && error.code === 'ENOENT';
+    throw new DataError(missing ? `Export ${file} was not found` : `Export ${file} cannot be read: ${(error as Error).message}`, { cause: error });
+  }
+}
+
+export function exportStore(directory: string, migrationPath?: string): ExportStore {
+  const migrationFile = resolve(directory, migrationPath ?? DEFAULT_MIGRATION_FILE);
+  const inFolder = (file: string): string => resolve(dirname(migrationFile), file);
+  return {
+    load: async (file) => exportOf(await textOf(inFolder(file)), inFolder(file)),
+    save: async (exported) => {
+      const file = pathOf(exported);
+      await writeAtomically(inFolder(file), exportText(exported));
+      return file;
+    },
+    recordFile: (slot, file) => recordFile(migrationFile, slot, file),
+    recordNotFound: (slot) => recordNotFound(migrationFile, slot),
+  };
+}

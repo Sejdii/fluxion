@@ -13,6 +13,7 @@ async function run(args: string[]): Promise<Outcome> {
   const runners = {
     metric: () => Promise.reject(new Error('not used')),
     explain: () => Promise.reject(new Error('not used')),
+    exportHistory: () => Promise.reject(new Error('not used')),
     serve: (request: ServeRequest) => {
       outcome.served.push(request);
       return Promise.resolve('http://127.0.0.1:4567');

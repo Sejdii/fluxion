@@ -1,5 +1,5 @@
 import { composeDashboard, startDashboard } from '../packages/cli/src/index.js';
-import { InMemoryPullRequestSource, type Migration, type RepositoryRef } from '../packages/core/src/index.js';
+import { InMemoryExportStore, InMemoryPullRequestSource, type Migration, type RepositoryRef } from '../packages/core/src/index.js';
 
 export interface InMemoryDashboard {
   url: string;
@@ -18,6 +18,7 @@ export async function startInMemoryDashboard(repositories: RepositoryRef[], migr
         locate: async (paths) => repositories.map((repository) => ({ path: repository.name, repository })).filter(({ path }) => !paths || paths.includes(path)),
       },
       readMigrations: async () => migrations,
+      exportStore: () => new InMemoryExportStore(),
       now: () => new Date(),
     },
     {},
