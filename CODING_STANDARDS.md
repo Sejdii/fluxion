@@ -1,7 +1,5 @@
 # Testing
 
-This file is for review. A rule that the gate enforces through the lint, dependency, compiler or test runner configuration is not repeated here.
-
 ## Scope and Terms
 
 These rules apply to all automated tests.
