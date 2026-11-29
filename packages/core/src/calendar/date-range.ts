@@ -3,4 +3,9 @@ export interface DateRange {
   until: string;
 }
 
+export interface InstantRange {
+  first: string;
+  last: string;
+}
+
 export type ReadWindow = Partial<DateRange>;

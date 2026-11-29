@@ -38,7 +38,7 @@ export function startingQuery(repos: string[], today: Date, count: number | null
 }
 
 export function countQueryString(query: Query): string {
-  return new URLSearchParams({ repos: query.repos.join(','), since: query.since, until: query.until }).toString();
+  return new URLSearchParams({ repos: query.repos.join(','), since: query.since, until: query.until, ...settingsParams({ workSchedule: query.workSchedule }) }).toString();
 }
 
 export function queryKey(query: Query): string {
@@ -61,7 +61,8 @@ export function isDayPeriodAllowed(range: Range, maxMonths: number): boolean {
   return isoDate(limit) > range.until;
 }
 
-export function applyChoice(query: Query, maxMonths: number): Query {
+export function applyChoice(query: Query, maxMonths: number, today: Date): Query {
+  if (query.period === 'yearly') return { ...query, ...snapToYears(query, today) };
   return query.period === 'daily' && !isDayPeriodAllowed(query, maxMonths) ? { ...query, period: 'weekly' } : query;
 }
 

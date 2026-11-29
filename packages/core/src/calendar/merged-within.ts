@@ -1,10 +1,17 @@
-import type { DateRange } from './date-range.js';
+import type { DateRange, InstantRange } from './date-range.js';
+import { calendarDateOf, UTC } from './time-zone.js';
 
-const DATE_LENGTH = 10;
-
-export function mergedWithin(range: DateRange): (pullRequest: { mergedAt: string }) => boolean {
+export function mergedWithin(range: DateRange, timeZone = UTC): (pullRequest: { mergedAt: string }) => boolean {
   return ({ mergedAt }) => {
-    const mergeDate = mergedAt.slice(0, DATE_LENGTH);
+    const mergeDate = calendarDateOf(mergedAt, timeZone);
     return mergeDate >= range.since && mergeDate <= range.until;
+  };
+}
+
+export function mergedBetween({ first, last }: InstantRange): (pullRequest: { mergedAt: string }) => boolean {
+  const [from, to] = [Date.parse(first), Date.parse(last)];
+  return ({ mergedAt }) => {
+    const merged = Date.parse(mergedAt);
+    return merged >= from && merged <= to;
   };
 }

@@ -63,3 +63,12 @@ test('repositoriesOnSeveralHostsAreGroupedUnderTheirHost', () => {
 test('repositoriesOnOneHostShowNoHost', () => {
   expect(repositories('github.corp.example', 'github.corp.example')).not.toContain('github.corp.example');
 });
+
+test('yearChoicesFollowTodayInTheServerTimeZone', () => {
+  const applied: Query = { repos: ['app'], since: '2025-01-01', until: '2026-11-22', period: 'yearly' };
+  const newYearInWarsaw = new Date('2026-12-31T23:30:00Z');
+
+  const markup = renderToStaticMarkup(<Controls options={[]} applied={applied} dayPeriodMaxMonths={12} today={newYearInWarsaw} serverTimeZone="Europe/Warsaw" onApply={() => undefined} disabled={false} />);
+
+  expect(markup).toContain('<option value="2027">2027</option>');
+});

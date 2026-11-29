@@ -2,6 +2,7 @@ import { mapWithConcurrency } from '../../caching/concurrency.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import { monthChunks } from '../../calendar/month-chunks.js';
 import { EARLIEST_DATE } from '../../calendar/range.js';
+import { instantsCovering, UTC } from '../../calendar/time-zone.js';
 import type { PullRequestActivity, PullRequestSource, RepositoryRef } from '../../source/pull-request-source.js';
 
 const MAX_CONCURRENT_MONTHS = 3;
@@ -19,7 +20,7 @@ function yearsThrough(until: string): DateRange[] {
 
 async function monthsWithHistory(source: PullRequestSource, repository: RepositoryRef, until: string): Promise<DateRange[]> {
   const years = yearsThrough(until);
-  const counts = await mapWithConcurrency(years, MAX_CONCURRENT_MONTHS, (year) => source.countMergedPullRequests(repository, year));
+  const counts = await mapWithConcurrency(years, MAX_CONCURRENT_MONTHS, (year) => source.countMergedPullRequests(repository, instantsCovering(year, UTC)));
   return years.filter((_, index) => counts[index] !== 0).flatMap((year) => monthChunks(year).map((month) => notAfter(month, year.until)));
 }
 

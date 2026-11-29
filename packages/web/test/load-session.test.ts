@@ -22,6 +22,7 @@ function fakeSource(count = 5) {
   const source: DashboardSource = {
     repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
     count: async () => count,
+    timeZone: async () => null,
     dashboard: (query, refresh, { signal, onProgress } = {}) =>
       new Promise((resolve, reject) => {
         loads.push({ query, refresh, signal, progress: (progress) => onProgress?.(progress), resolve: (dashboard = {}) => resolve(dashboard as Dashboard), reject });

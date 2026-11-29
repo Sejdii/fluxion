@@ -49,7 +49,7 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   if (state.dashboard || state.error) seen.current = true;
   if (!state.query || !seen.current) return null;
   const maxMonths = state.dashboard?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
-  return <Controls key={selectionKey(state.query)} options={state.options} applied={state.query} dayPeriodMaxMonths={maxMonths} today={new Date()} onApply={state.apply} disabled={state.loading} />;
+  return <Controls key={selectionKey(state.query)} options={state.options} applied={state.query} dayPeriodMaxMonths={maxMonths} today={new Date()} serverTimeZone={state.serverTimeZone} onApply={state.apply} disabled={state.loading} />;
 }
 
 export function App() {

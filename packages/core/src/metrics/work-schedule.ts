@@ -1,7 +1,7 @@
+import { instantOf, datePartsAt, type DateParts } from '../calendar/time-zone.js';
 import { UsageError } from '../errors.js';
 
-const MS_PER_MINUTE = 60 * 1000;
-const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+const MS_PER_HOUR = 60 * 60 * 1000;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
 const MINUTES_PER_HOUR = 60;
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
@@ -83,87 +83,11 @@ export function parseWorkSchedule(input: WorkScheduleInput): WorkSchedule {
   };
 }
 
-interface LocalDate {
-  year: number;
-  month: number;
-  day: number;
-}
-
-const formatters = new Map<string, Intl.DateTimeFormat>();
-
-function formatterOf(timeZone: string): Intl.DateTimeFormat {
-  const known = formatters.get(timeZone);
-  if (known) return known;
-  const created = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-  });
-  formatters.set(timeZone, created);
-  return created;
-}
-
-type LocalField = 'year' | 'month' | 'day' | 'hour' | 'minute' | 'second';
-
-function localFieldsAt(instant: number, timeZone: string): Record<LocalField, number> {
-  const parts = formatterOf(timeZone).formatToParts(new Date(instant));
-  return Object.fromEntries(parts.map((part) => [part.type, Number(part.value)])) as Record<LocalField, number>;
-}
-
-function localDateAt(instant: number, timeZone: string): LocalDate {
-  const { year, month, day } = localFieldsAt(instant, timeZone);
-  return { year, month, day };
-}
-
-function offsetAt(instant: number, timeZone: string): number {
-  const { year, month, day, hour, minute, second } = localFieldsAt(instant, timeZone);
-  const wallClockAsUtc = Date.UTC(year, month - 1, day, hour, minute, second);
-  return wallClockAsUtc - Math.floor(instant / 1000) * 1000;
-}
-
-const MS_PER_SECOND = 1000;
-
-function transitionBetween(earlier: number, later: number, timeZone: string): number {
-  const offsetAfter = offsetAt(later, timeZone);
-  let [before, after] = [earlier, later];
-  while (after - before > MS_PER_SECOND) {
-    const middle = Math.floor((before + after) / 2);
-    if (offsetAt(middle, timeZone) === offsetAfter) after = middle;
-    else before = middle;
-  }
-  return after;
-}
-
-function computeInstantOf(date: LocalDate, minutes: number, timeZone: string): number {
-  const wallClockAsUtc = Date.UTC(date.year, date.month - 1, date.day, 0, minutes);
-  const firstOffset = offsetAt(wallClockAsUtc, timeZone);
-  const guess = wallClockAsUtc - firstOffset;
-  const secondOffset = offsetAt(guess, timeZone);
-  if (secondOffset === firstOffset) return guess;
-  return transitionBetween(Math.min(guess, wallClockAsUtc - secondOffset), Math.max(guess, wallClockAsUtc - secondOffset), timeZone);
-}
-
-const instants = new Map<string, number>();
-
-function instantOf(date: LocalDate, minutes: number, timeZone: string): number {
-  const key = `${timeZone}|${date.year}-${date.month}-${date.day}|${minutes}`;
-  const known = instants.get(key);
-  if (known !== undefined) return known;
-  const computed = computeInstantOf(date, minutes, timeZone);
-  instants.set(key, computed);
-  return computed;
-}
-
 function utcWeekdayOf(day: Date): Weekday {
   return WEEKDAYS[day.getUTCDay()] as Weekday;
 }
 
-function weekdayOf(date: LocalDate): Weekday {
+function weekdayOf(date: DateParts): Weekday {
   return utcWeekdayOf(new Date(Date.UTC(date.year, date.month - 1, date.day)));
 }
 
@@ -171,12 +95,12 @@ export function isWorkingWeekday(schedule: WorkSchedule, day: Date): boolean {
   return schedule.days.includes(utcWeekdayOf(day));
 }
 
-function nextDate(date: LocalDate): LocalDate {
+function nextDate(date: DateParts): DateParts {
   const next = new Date(Date.UTC(date.year, date.month - 1, date.day) + MS_PER_DAY);
   return { year: next.getUTCFullYear(), month: next.getUTCMonth() + 1, day: next.getUTCDate() };
 }
 
-function sameDate(a: LocalDate, b: LocalDate): boolean {
+function sameDate(a: DateParts, b: DateParts): boolean {
   return a.year === b.year && a.month === b.month && a.day === b.day;
 }
 
@@ -186,9 +110,9 @@ export function workingHoursBetween(schedule: WorkSchedule, start: string, end: 
   if (to <= from) return 0;
   const opens = minutesOf(schedule.start);
   const closes = minutesOf(schedule.end);
-  const lastDate = localDateAt(to, schedule.timeZone);
+  const lastDate = datePartsAt(to, schedule.timeZone);
   let total = 0;
-  for (let date = localDateAt(from, schedule.timeZone); ; date = nextDate(date)) {
+  for (let date = datePartsAt(from, schedule.timeZone); ; date = nextDate(date)) {
     if (schedule.days.includes(weekdayOf(date))) {
       const overlapStart = Math.max(from, instantOf(date, opens, schedule.timeZone));
       const overlapEnd = Math.min(to, instantOf(date, closes, schedule.timeZone));

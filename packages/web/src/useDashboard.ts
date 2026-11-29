@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { fetchDashboard, fetchPullRequestCount, fetchRepositories } from './api.js';
+import { fetchDashboard, fetchPullRequestCount, fetchRepositories, fetchServerTimeZone } from './api.js';
 import { createLoadSession, type DashboardActions, type DashboardState } from './load-session.js';
 
-const SOURCE = { repositories: fetchRepositories, count: fetchPullRequestCount, dashboard: fetchDashboard };
+const SOURCE = { repositories: fetchRepositories, timeZone: fetchServerTimeZone, count: fetchPullRequestCount, dashboard: fetchDashboard };
 
 function browserStorage(): Storage | undefined {
   return typeof localStorage === 'undefined' ? undefined : localStorage;

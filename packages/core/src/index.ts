@@ -18,7 +18,7 @@ export type {
   ReviewActivity,
   ReviewSubmission,
 } from './source/pull-request-source.js';
-export type { DateRange, ReadWindow } from './calendar/date-range.js';
+export type { DateRange, InstantRange, ReadWindow } from './calendar/date-range.js';
 export { parseComparisonMode, parseLargeLoadThreshold } from './features/dashboard/comparison.js';
 export type { ComparisonMode, ComparisonSkip } from './features/dashboard/comparison.js';
 export { PERIODS } from './calendar/range.js';

@@ -18,7 +18,7 @@ const migrated: Dashboard = {
 
 function appAnswering(query: DashboardUseCase['query']) {
   const unused = () => Promise.reject(new Error('not used'));
-  return createDashboardApp({ query, count: unused, refresh: unused, repositories: unused }, '/nowhere');
+  return createDashboardApp({ query, count: unused, refresh: unused, repositories: unused, timeZone: null }, '/nowhere');
 }
 
 test('theDashboardApiCarriesTheMigrationFacts', async () => {

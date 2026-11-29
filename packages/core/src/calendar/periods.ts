@@ -1,9 +1,10 @@
 import { UsageError } from '../errors.js';
 import { PERIODS } from './range.js';
-import { dayBefore, isoDate } from './dates.js';
+import { dayBefore, isoDate, utcDay } from './dates.js';
 import type { DateRange } from './date-range.js';
 import { overlapOf } from './read-window.js';
 import { isWorkingWeekday, type WorkSchedule } from '../metrics/work-schedule.js';
+import { calendarDateOf, calendarZoneOf } from './time-zone.js';
 
 export function checkPeriod(period: string): void {
   if (!(PERIODS as readonly string[]).includes(period)) {
@@ -35,10 +36,6 @@ type Calendar = Exclude<(typeof PERIODS)[number], typeof OVERALL_LABEL>;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_PER_WEEK = 7;
 const MONDAY_OFFSET = 6;
-
-function utcDay(date: string): Date {
-  return new Date(`${date.slice(0, 10)}T00:00:00Z`);
-}
 
 function startOf(calendar: Calendar, day: Date): Date {
   const year = day.getUTCFullYear();
@@ -82,10 +79,16 @@ export function checkWorkingDays(bucketing: Bucketing): void {
   }
 }
 
-function calendarBuckets<T extends HasMergeDate>(bucketing: Bucketing, pullRequests: T[], today: Date): PeriodBucket<T>[] {
+function calendarBuckets<T extends HasMergeDate>(bucketing: Bucketing, pullRequests: T[], now: Date): PeriodBucket<T>[] {
+  const timeZone = calendarZoneOf(bucketing.workSchedule);
+  const dayOf = (instant: string | Date): Date => utcDay(calendarDateOf(instant, timeZone));
+  const today = dayOf(now);
   const calendar = bucketing.period as Calendar;
   const starts = rowStartsOf(bucketing);
-  const rowStartOf = (pr: T): Date | undefined => starts.findLast((start) => start <= utcDay(pr.mergedAt)) ?? starts[0];
+  const rowStartOf = (pr: T): Date | undefined => {
+    const merged = dayOf(pr.mergedAt);
+    return starts.findLast((start) => start <= merged) ?? starts[0];
+  };
   const assigned = pullRequests.map((pr) => ({ pr, rowStart: rowStartOf(pr) }));
   return starts.map((start) => {
     const inPeriod = assigned.filter(({ rowStart }) => rowStart === start).map(({ pr }) => pr);
@@ -97,5 +100,5 @@ function calendarBuckets<T extends HasMergeDate>(bucketing: Bucketing, pullReque
 
 export function bucketsOf<T extends HasMergeDate>(bucketing: Bucketing, pullRequests: T[], now: Date): PeriodBucket<T>[] {
   if (bucketing.period === OVERALL_LABEL) return [{ label: OVERALL_LABEL, pullRequests, span: bucketing.range, inProgress: false }];
-  return calendarBuckets(bucketing, pullRequests, utcDay(now.toISOString()));
+  return calendarBuckets(bucketing, pullRequests, now);
 }

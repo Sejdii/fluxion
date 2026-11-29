@@ -41,6 +41,7 @@ function harness(query: DashboardUseCase['query'] = () => Promise.resolve(dashbo
       return Promise.resolve();
     },
     repositories: () => Promise.resolve(options),
+    timeZone: 'Europe/Warsaw',
   };
   const app = createDashboardApp(useCase, staticRoot);
   return Object.assign(state, { request: (path: string) => Promise.resolve(app.request(path)) });
@@ -244,4 +245,28 @@ test('apiPrInvalidLargeLoadThresholdIsABadRequestWithoutQuerying', async () => {
   const response = await api.request('/api/pr?period=monthly&largeLoadThreshold=0');
 
   expect([response.status, await response.json(), api.queries]).toEqual([400, { error: 'Invalid large load threshold "0". Use a whole number of at least 1' }, []]);
+});
+
+test('apiPrCountPassesTheWorkScheduleToTheUseCase', async () => {
+  const api = harness();
+
+  await api.request('/api/pr/count?workDays=mon&workHours=07:00-18:00&timezone=Europe/Warsaw');
+
+  expect(api.counts).toEqual([{ workSchedule: { days: ['mon'], start: '07:00', end: '18:00', timeZone: 'Europe/Warsaw' } }]);
+});
+
+test('apiPrCountPassesATurnedOffWorkScheduleToTheUseCase', async () => {
+  const api = harness();
+
+  await api.request('/api/pr/count?workSchedule=off');
+
+  expect(api.counts).toEqual([{ workSchedule: null }]);
+});
+
+test('apiCalendarReturnsTheTimeZoneOfTheServerSchedule', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/calendar');
+
+  expect([response.status, await response.json()]).toEqual([200, { timeZone: 'Europe/Warsaw' }]);
 });

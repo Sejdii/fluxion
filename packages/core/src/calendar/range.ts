@@ -29,8 +29,8 @@ function defaultStart(period: string, end: string): string {
   return isoDate(new Date(last.getTime() - (days - 1) * DAY_MS));
 }
 
-export function resolveRange(period: string, since: string | undefined, until: string | undefined, now: Date): DateRange {
-  const end = validDate(until ?? isoDate(now));
+export function resolveRange(period: string, since: string | undefined, until: string | undefined, today: string): DateRange {
+  const end = validDate(until ?? today);
   const start = validDate(since ?? defaultStart(period, end));
   if (start > end) throw new UsageError(`--since ${start} is after --until ${end}`);
   return { since: start, until: end };

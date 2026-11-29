@@ -5,6 +5,7 @@ import {
   InMemoryCache,
   InMemoryPullRequestSource,
   type DateRange,
+  type InstantRange,
   type FetchedPullRequest,
   type PullRequestActivity,
   type PullRequestSource,
@@ -13,6 +14,7 @@ import {
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const range: DateRange = { since: '2026-01-01', until: '2026-01-31' };
+const wholeRange: InstantRange = { first: `${range.since}T00:00:00Z`, last: `${range.until}T23:59:59Z` };
 
 function pullRequest(number: number): PullRequestActivity {
   return {
@@ -53,8 +55,8 @@ class CountingSource implements PullRequestSource {
     return this.inner.repositoryExists(repo);
   }
 
-  countMergedPullRequests(repo: RepositoryRef, requested: DateRange): Promise<number> {
-    return this.inner.countMergedPullRequests(repo, requested);
+  countMergedPullRequests(repo: RepositoryRef, span: InstantRange): Promise<number> {
+    return this.inner.countMergedPullRequests(repo, span);
   }
 
   pullRequest(repo: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {
@@ -174,14 +176,14 @@ test('inMemorySourceCountsTheFetchesItServes', async () => {
 test('countingReturnsTheSourcesCount', async () => {
   const caching = new CachingPullRequestSource(new CountingSource(), new InMemoryCache());
 
-  expect(await caching.countMergedPullRequests(repository, range)).toBe(1);
+  expect(await caching.countMergedPullRequests(repository, wholeRange)).toBe(1);
 });
 
 test('countingFetchesNoMonths', async () => {
   const inner = new CountingSource();
   const caching = new CachingPullRequestSource(inner, new InMemoryCache());
 
-  await caching.countMergedPullRequests(repository, range);
+  await caching.countMergedPullRequests(repository, wholeRange);
 
   expect(inner.calls).toBe(0);
 });

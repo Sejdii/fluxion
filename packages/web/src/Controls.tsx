@@ -1,5 +1,6 @@
 import type { RepositoryOption } from '@fluxion/core';
 import { useState } from 'react';
+import { calendarToday, calendarZone } from './calendar-today.js';
 import { Settings } from './Settings.js';
 import { groupByHost, toggledRepositories } from './repositories.js';
 import { areSettingsValid, settingsKey } from './dashboard-settings.js';
@@ -17,6 +18,7 @@ interface ControlsProps {
   applied: Query;
   dayPeriodMaxMonths: number;
   today: Date;
+  serverTimeZone?: string | null;
   onApply(query: Query): void;
   disabled: boolean;
 }
@@ -114,14 +116,15 @@ function isApplicable(draft: Query, applied: Query): boolean {
   return changed && draft.repos.length > 0 && draft.since !== '' && draft.until !== '' && draft.since <= draft.until && areSettingsValid(draft);
 }
 
-export function Controls({ options, applied, dayPeriodMaxMonths, today, onApply, disabled }: ControlsProps) {
+export function Controls({ options, applied, dayPeriodMaxMonths, today, serverTimeZone = null, onApply, disabled }: ControlsProps) {
   const [draft, setDraft] = useState<Query>(applied);
   const change = (partial: Partial<Query>) => setDraft((previous) => ({ ...previous, ...partial }));
   const dayAllowed = isDayPeriodAllowed(draft, dayPeriodMaxMonths) && isDayPeriodAllowed(applied, dayPeriodMaxMonths);
-  const apply = () => onApply(applyChoice({ ...draft, period: applied.period }, dayPeriodMaxMonths));
+  const todayFor = ({ workSchedule }: Query) => calendarToday(today, calendarZone(workSchedule, serverTimeZone));
+  const apply = () => onApply(applyChoice({ ...draft, period: applied.period }, dayPeriodMaxMonths, todayFor(draft)));
   const pickPeriod = (period: Period) => {
     if (period === 'yearly') {
-      const snapped = snapToYears(applied, today);
+      const snapped = snapToYears(applied, todayFor(applied));
       change(snapped);
       onApply({ ...applied, ...snapped, period });
     } else {
@@ -132,7 +135,7 @@ export function Controls({ options, applied, dayPeriodMaxMonths, today, onApply,
     <section className="controls" aria-label="Controls">
       <fieldset className="controls-body" disabled={disabled}>
         <Repositories options={options} repos={draft.repos} onChange={(repos) => change({ repos })} />
-        {applied.period === 'yearly' ? <Years draft={draft} today={today} onChange={change} /> : <Dates draft={draft} onChange={change} />}
+        {applied.period === 'yearly' ? <Years draft={draft} today={todayFor(draft)} onChange={change} /> : <Dates draft={draft} onChange={change} />}
         <Settings settings={draft} onChange={change} />
         <button className="apply" disabled={!isApplicable(draft, applied)} onClick={apply}>
           Apply
