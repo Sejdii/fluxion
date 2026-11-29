@@ -2,11 +2,14 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    expect: { requireAssertions: true },
+    sequence: { shuffle: true },
+    unstubGlobals: true,
     projects: [
-      { test: { name: 'core', include: ['packages/core/test/**/*.test.ts'] } },
-      { test: { name: 'adapters', include: ['packages/adapters/test/**/*.test.ts'] } },
-      { test: { name: 'web', include: ['packages/web/test/**/*.test.{ts,tsx}'] } },
-      { test: { name: 'cli', include: ['packages/cli/test/**/*.test.ts'] } },
+      { extends: true, test: { name: 'core', include: ['packages/core/test/**/*.test.{ts,tsx}'] } },
+      { extends: true, test: { name: 'adapters', include: ['packages/adapters/test/**/*.test.{ts,tsx}'] } },
+      { extends: true, test: { name: 'web', include: ['packages/web/test/**/*.test.{ts,tsx}'] } },
+      { extends: true, test: { name: 'cli', include: ['packages/cli/test/**/*.test.{ts,tsx}'] } },
     ],
     coverage: {
       provider: 'v8',

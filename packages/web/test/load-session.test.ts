@@ -260,5 +260,6 @@ test('subscribersHearOfEveryChangeUntilTheyUnsubscribe', async () => {
   unsubscribe();
   session.retry();
 
+  // eslint-disable-next-line no-restricted-properties -- the notification is the observable result
   expect(listener).toHaveBeenCalledTimes(1);
 });

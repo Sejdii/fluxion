@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { fetchDashboard } from '../src/api.js';
 import type { Query } from '../src/query.js';
 
@@ -21,8 +21,6 @@ function serve(...answers: Answer[]) {
   });
   return requests;
 }
-
-afterEach(() => vi.unstubAllGlobals());
 
 test('aQuickQueryNeedsOnlyTheStartRequest', async () => {
   const requests = serve(done);

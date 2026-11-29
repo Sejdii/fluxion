@@ -2,6 +2,12 @@ export default {
   forbidden: [
     { name: 'no-cycles', severity: 'error', from: {}, to: { circular: true } },
     {
+      name: 'src-never-imports-tests',
+      severity: 'error',
+      from: { path: '^packages/[^/]+/src/' },
+      to: { path: '^packages/[^/]+/test/' },
+    },
+    {
       name: 'core-imports-nothing-outward',
       severity: 'error',
       from: { path: '^packages/core/' },
