@@ -21,7 +21,7 @@ const NO_CALL_CHECK = 'Verify the returned value or changed state. If the call i
 const NO_BRANCH = 'Conditions and loops are banned inside a test. Write one test for each case, or move the logic into a helper. If neither works, disable this line with the reason.';
 
 const TEST_NAME = '/^(test|it)$/';
-const TEST_MODIFIER = '/^(only|skip|fixme|fail|fails|concurrent|sequential)$/';
+const TEST_MODIFIER = '/^(only|skip|fixme|fail|fails|concurrent|sequential|shuffle)$/';
 const TEST_FACTORY = '/^(each|for|skipIf|runIf)$/';
 const testCallees = [
   `[callee.name=${TEST_NAME}]`,
@@ -29,7 +29,7 @@ const testCallees = [
   `[callee.object.object.name=${TEST_NAME}][callee.object.property.name=${TEST_MODIFIER}][callee.property.name=${TEST_MODIFIER}]`,
   `[callee.callee.object.name=${TEST_NAME}][callee.callee.property.name=${TEST_FACTORY}]`,
   `[callee.callee.object.object.name=${TEST_NAME}][callee.callee.property.name=${TEST_FACTORY}]`,
-  `[callee.tag.object.name=${TEST_NAME}][callee.tag.property.name='each']`,
+  `[callee.tag.object.name=${TEST_NAME}][callee.tag.property.name=/^(each|for)$/]`,
 ];
 const branches = [
   'IfStatement',
@@ -42,7 +42,7 @@ const branches = [
   'DoWhileStatement',
   "CallExpression[callee.property.name='forEach']",
 ];
-const insideTest = `CallExpression:matches(${testCallees.join(', ')}) > :function`;
+const insideTest = `CallExpression[arguments.0.type!=/Function/]:matches(${testCallees.join(', ')}) > :function`;
 
 const bannedInTests = [
   { selector: `${insideTest} :matches(${branches.join(', ')})`, message: NO_BRANCH },
