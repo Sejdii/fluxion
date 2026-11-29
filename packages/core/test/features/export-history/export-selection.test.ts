@@ -46,17 +46,20 @@ test('aLocationDeclaredForTwoSpansIsSavedOnceThroughTheLaterOne', async () => {
   ]);
 });
 
-test('onlySelectedRepositoriesAreExportedAndOneWithoutAFormerRepositoryIsSaidSo', async () => {
-  const own: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
+const own: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
+
+test('onlySelectedRepositoriesAreExported', async () => {
   const unselected: Migration = { repository: { ...web, name: 'other' }, from: '2026-03-10', former: [{ repository: { ...oldWeb, name: 'other' }, until: '2026-03-07' }] };
-  const source = sourceWith([oldWeb, []], [api, []]);
 
-  const outcomes = await exported({ source, store: new InMemoryExportStore(), migrations: [own, unselected], repositories: [api, web] });
+  const outcomes = await exported({ source: sourceWith([oldWeb, []]), store: new InMemoryExportStore(), migrations: [own, unselected] });
 
-  expect(outcomes).toMatchObject([
-    { status: 'noFormerRepository', repository: 'team/api' },
-    { status: 'saved', repository: 'team/web' },
-  ]);
+  expect(outcomes).toMatchObject([{ status: 'saved', repository: 'team/web' }]);
+});
+
+test('aSelectedRepositoryWithoutAFormerRepositoryIsSaidSo', async () => {
+  const outcomes = await exported({ source: sourceWith(), store: new InMemoryExportStore(), migrations: [own], repositories: [api] });
+
+  expect(outcomes).toEqual([{ status: 'noFormerRepository', repository: 'team/api' }]);
 });
 
 test('anEntryWithoutFormerRepositoriesHasNothingToExport', async () => {
@@ -94,4 +97,27 @@ test('eachOutcomeIsReportedAsItFinishes', async () => {
   const outcomes = await exportFormerHistory(ports, {}, now, (outcome) => reported.push(outcome));
 
   expect(reported).toEqual(outcomes);
+});
+
+test('exportingOneRepositoryKeepsTheDaysAnUnselectedOneNeedsFromTheSameFormerRepository', async () => {
+  const sharedBy = (repository: typeof web, until: string): Migration => ({ repository, from: '2026-05-01', former: [{ repository: oldWeb, until }] });
+  const store = new InMemoryExportStore();
+
+  await exported({ source: sourceWith([oldWeb, []]), store, migrations: [sharedBy(web, '2026-02-28'), sharedBy(api, '2026-04-30')], repositories: [web] });
+
+  expect((await store.load('exports/old.example.com/team/web.json')).until).toBe('2026-04-30');
+});
+
+test('theInMemoryStoreNamesFilesAsTheFileStoreDoes', async () => {
+  const saved = await new InMemoryExportStore().save({ repository: { host: 'Old.example.com', owner: 'Team', name: 'Web' }, until: '2026-03-07', pullRequests: [] });
+
+  expect(saved).toBe('exports/old.example.com/team/web.json');
+});
+
+test('aHostWideUntilDoesNotApplyToARepositoryWithItsOwnEntry', async () => {
+  const replaced: Migration = { host: 'new.ghe.com', from: '2026-05-01', former: [{ host: 'old.example.com', until: '2026-04-30' }] };
+
+  const outcomes = await exported({ source: sourceWith([oldWeb, []]), store: new InMemoryExportStore(), migrations: [replaced, own] });
+
+  expect(outcomes).toMatchObject([{ until: '2026-03-07' }]);
 });

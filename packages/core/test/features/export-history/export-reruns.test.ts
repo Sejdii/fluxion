@@ -106,12 +106,18 @@ test('aLocationWhoseUntilHasNotPassedIsNotExported', async () => {
   expect(outcomes).toMatchObject([{ status: 'failed', reason: 'cannot be exported before 2026-06-20, its last day, has passed' }]);
 });
 
-test('recordsLeaveEntriesWithoutFormerRepositoriesAndNamedNotFoundOnesAsTheyWere', async () => {
+test('anEntryWithoutFormerRepositoriesIsLeftAsItWas', async () => {
   const bare: Migration = { repository: api, from: '2026-03-10' };
-  const store = new InMemoryExportStore();
-  await store.recordNotFound({ current: web, former: oldWeb, until: '2026-03-07', scope: 'repository' });
 
-  expect(store.declared([bare, named])).toEqual([bare, named]);
+  expect(new InMemoryExportStore().declared([bare])).toEqual([bare]);
+});
+
+test('aNamedFormerRepositoryIsNeverRecordedAsNotFound', async () => {
+  const store = new InMemoryExportStore();
+
+  await exported({ source: sourceWith(), store, migrations: [named] });
+
+  expect(store.declared([named])).toEqual([named]);
 });
 
 test('aRecordOfANamedFormerRepositoryIsWrittenToItsFile', async () => {
@@ -128,4 +134,12 @@ test('aRecordBelongsOnlyToTheSpanWithItsUntil', async () => {
   await store.recordFile({ current: web, former: oldWeb, until: '2026-02-28', scope: 'repository' }, file);
 
   expect(store.declared([twice])).toMatchObject([{ former: [{ file }, { until: '2026-04-30' }] }]);
+});
+
+test('aNotFoundRecordDoesNotChangeANamedEntry', async () => {
+  const store = new InMemoryExportStore();
+
+  await store.recordNotFound({ current: web, former: oldWeb, until: '2026-03-07', scope: 'repository' });
+
+  expect(store.declared([named])).toEqual([named]);
 });

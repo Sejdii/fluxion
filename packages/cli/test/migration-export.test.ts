@@ -12,14 +12,10 @@ function world() {
   const source = new InMemoryPullRequestSource();
   source.set(oldWeb, []);
   const store = new InMemoryExportStore();
-  const readPaths: (string | undefined)[] = [];
   const runners = composeRunners({
     pullRequests: source,
     repositories: { directory: '/work', locate: (paths = []) => Promise.resolve(paths.map((path) => ({ path, repository: path === 'api' ? api : web }))) },
-    readMigrations: (path) => {
-      readPaths.push(path);
-      return Promise.resolve(store.declared([migration]));
-    },
+    readMigrations: (path) => Promise.resolve(path === 'config/moves.yaml' ? [] : store.declared([migration])),
     exportStore: () => store,
     now: () => new Date('2026-06-20T10:00:00Z'),
   });
@@ -28,7 +24,7 @@ function world() {
     outcome.code = await runCli(['migration', 'export', ...args], runners, { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) });
     return outcome;
   };
-  return { source, run, readPaths };
+  return { source, run };
 }
 
 test('exportSaysWhatItSavedAndDidNotFind', async () => {
@@ -44,14 +40,21 @@ test('exportSaysWhatItSavedAndDidNotFind', async () => {
   });
 });
 
-test('aRerunSaysWhatItSkippedAndForceExportsAgain', async () => {
+test('aRerunSaysWhatItSkipped', async () => {
   const { run } = world();
   await run('--repos', 'web');
 
   const rerun = await run('--repos', 'web');
-  const forced = await run('--repos', 'web', '--force');
 
   expect(rerun.stdout).toBe('team/web: skipped old.example.com/team/web, already recorded (--force exports it again)\nSaved 0, skipped 1, not found 0, failed 0\n');
+});
+
+test('forceExportsAgain', async () => {
+  const { run } = world();
+  await run('--repos', 'web');
+
+  const forced = await run('--repos', 'web', '--force');
+
   expect(forced.stdout).toContain('Saved 1, skipped 0');
 });
 
@@ -78,11 +81,9 @@ test('severalFailuresAreCounted', async () => {
 });
 
 test('theMigrationFlagNamesTheFile', async () => {
-  const { run, readPaths } = world();
+  const outcome = await world().run('--repos', 'web', '--migration', 'config/moves.yaml');
 
-  await run('--repos', 'web', '--migration', 'config/moves.yaml');
-
-  expect(readPaths).toEqual(['config/moves.yaml']);
+  expect(outcome.stderr).toContain('No migration is declared');
 });
 
 test.each([[[]], [['--repos', ',']]])('exportWithoutRepositoriesIsAUsageError %#', async (args) => {

@@ -54,7 +54,7 @@ export class InMemoryExportStore implements ExportStore {
   save(exported: RepositoryExport): Promise<string> {
     if (this.saveFailure) return Promise.reject(this.saveFailure);
     const { host, owner, name } = exported.repository;
-    const file = `exports/${host}/${owner}/${name}.json`;
+    const file = `exports/${host}/${owner}/${name}.json`.toLowerCase();
     this.files.set(file, exported);
     return Promise.resolve(file);
   }

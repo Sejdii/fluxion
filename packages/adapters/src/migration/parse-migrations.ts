@@ -32,7 +32,7 @@ function formerItems<T extends Dates>(entry: Mapping, currentFrom: string, where
   return { former };
 }
 
-function recordedOnHost(item: Mapping, where: string): { files?: Record<string, string>; notFound?: string[] } {
+function recordKeysOf(item: Mapping, where: string): { files?: Record<string, string>; notFound?: string[] } {
   return {
     ...(item['files'] === undefined ? {} : { files: filesOf(item['files'], `${where}, files`) }),
     ...(item['notFound'] === undefined ? {} : { notFound: listOf(item, 'notFound', where).map((name) => nameOf(name, `${where}, notFound`)) }),
@@ -41,7 +41,7 @@ function recordedOnHost(item: Mapping, where: string): { files?: Record<string, 
 
 function formerHost(value: unknown, where: string) {
   const item = mappingOf(value, where, ['host', 'from', 'until', 'files', 'notFound']);
-  return { host: hostOf(item, where), ...datesOf(item, where), ...recordedOnHost(item, where) };
+  return { host: hostOf(item, where), ...datesOf(item, where), ...recordKeysOf(item, where) };
 }
 
 function formerRepository(value: unknown, where: string) {

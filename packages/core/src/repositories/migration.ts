@@ -50,6 +50,7 @@ export interface ResolvedHistories {
 }
 
 const BEGINNING_OF_TIME = '0000-01-01';
+const DATE_LENGTH = 10;
 
 export interface FormerLocation {
   location: RepositoryRef;
@@ -100,6 +101,19 @@ export function formerLocationsOf(repository: RepositoryRef, entry: Migration): 
   });
 }
 
+function currentOf(location: RepositoryRef, migration: Migration): RepositoryRef {
+  return 'repository' in migration ? migration.repository : { ...location, host: migration.host };
+}
+
+export function latestDeclaredUntil(location: RepositoryRef, migrations: Migration[]): string {
+  const untils = migrations.flatMap((migration) => {
+    const current = currentOf(location, migration);
+    if (entryFor(current, migrations) !== migration) return [];
+    return formerLocationsOf(current, migration).filter((former) => sameLocation(former.location, location)).map((former) => former.until);
+  });
+  return untils.sort().reverse().join(' ').slice(0, DATE_LENGTH);
+}
+
 export function isFormerLocation(repository: RepositoryRef, migrations: Migration[]): boolean {
   return migrations.some((migration) => formerLocationsOf(repository, migration).some(({ location }) => sameLocation(location, repository)));
 }
@@ -139,23 +153,23 @@ export function namingFailures<T>(history: RepositoryHistory, read: LocationRead
   return namingLocation(history.current, read.former ? read.location : null, task);
 }
 
-interface Origins {
+interface HistorySources {
   source: PullRequestSource;
   exports: ExportReader;
 }
 
-async function foundAt({ source, exports }: Origins, former: FormerLocation): Promise<FoundLocation | null> {
+async function foundAt({ source, exports }: HistorySources, former: FormerLocation): Promise<FoundLocation | null> {
   const { location, file, until, knownMissing } = former;
   if (file !== undefined) return { ...former, exported: await exportedPullRequests(exports, file, location, until) };
   if (knownMissing) return null;
   return (await source.repositoryExists(location)) ? former : null;
 }
 
-async function resolveOne(origins: Origins, current: RepositoryRef, entry: Migration): Promise<Resolved> {
+async function resolveOne(sources: HistorySources, current: RepositoryRef, entry: Migration): Promise<Resolved> {
   const former = formerLocationsOf(current, entry);
-  const looked = await Promise.all(former.map((one) => namingLocation(current, one.location, () => foundAt(origins, one))));
-  const found = looked.filter((one) => one !== null);
-  const missing = former.filter((_, index) => looked[index] === null).map(({ location }) => locationName(location));
+  const lookups = await Promise.all(former.map((one) => namingLocation(current, one.location, () => foundAt(sources, one))));
+  const found = lookups.filter((one) => one !== null);
+  const missing = former.filter((_, index) => lookups[index] === null).map(({ location }) => locationName(location));
   if ('repository' in entry && missing.length > 0) {
     throw new DataError(`${displayName(current)}: former repository ${missing.join(', ')} was not found`);
   }
@@ -174,11 +188,11 @@ function factsOf(resolved: Resolved[]): MigrationFacts | null {
   };
 }
 
-export async function resolveHistories(origins: Origins, repositories: RepositoryRef[], migrations: Migration[] = []): Promise<ResolvedHistories> {
+export async function resolveHistories(sources: HistorySources, repositories: RepositoryRef[], migrations: Migration[] = []): Promise<ResolvedHistories> {
   const resolved = await Promise.all(
     repositories.map(async (repository) => {
       const entry = entryFor(repository, migrations);
-      return entry ? resolveOne(origins, repository, entry) : { history: unmigrated(repository), hasEntry: false, isNew: false, notFound: [] };
+      return entry ? resolveOne(sources, repository, entry) : { history: unmigrated(repository), hasEntry: false, isNew: false, notFound: [] };
     }),
   );
   return { histories: resolved.map((one) => one.history), facts: factsOf(resolved) };
