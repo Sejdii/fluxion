@@ -44,7 +44,7 @@ period   prsMerged  n
 
 Grammar: `fluxion <family> <metric> <statistic> <period>`
 
-Periods: `daily`, `weekly` (ISO weeks, starting Monday and labelled by that Monday), `monthly`, `yearly` and `overall` (a single value over the whole range).
+Periods: `daily`, `weekly` (ISO weeks, starting Monday and labelled by that Monday), `monthly`, `yearly` and `overall` (a single value over the whole range). With a work schedule, `daily` has no rows for non-working days (see [Review time metrics](#review-time-metrics)).
 
 | Option | Meaning |
 |--------|---------|
@@ -163,7 +163,8 @@ fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:
 - An activity outside working time counts as happening at the end of the last working hours before it. A PR that becomes ready outside working time starts counting at the next start of working hours.
 - A duration with no working time is `0` and stays in the statistics.
 - Hours are read in local wall-clock time, so a daylight-saving day can be an hour shorter or longer.
-- The table starts with a `working time:` line and `--json` includes `workSchedule`, only when a schedule is set. Size, comments, reviewers and PRs merged are unaffected.
+- The table starts with a `working time:` line and `--json` includes `workSchedule`, only when a schedule is set. Size, comments, reviewers and PRs merged are not measured differently.
+- The `daily` period (on `metric` and the dashboard) has no days for non-working days. A PR merged on one counts on the closest working day before it, or on the first working day of the range when there is none before it. The weekday is that of the UTC merge date. A `daily` range with no working day is a usage error. Other periods are unchanged.
 - Invalid input (hours that do not start before they end, an unknown time zone, an empty day list, a malformed time) is a usage error (exit `1`).
 - `fluxion pr explain <number>` takes the same three flags (same defaults and validation). It then labels the first-response wait and the review-time values `(working time)`, adds a `working time:` line, and still shows the raw timestamps; `--json` includes `workSchedule` and `firstResponseWorkingHours` only when a schedule is set.
 - `fluxion` (the dashboard) takes the same three flags (same defaults and validation, checked at startup) as the schedule it starts with. `/api/pr` accepts `workDays`, `workHours` and `timezone` query parameters that override it, applies the schedule to the selected and the previous range alike, answers an invalid value with a `400`, and echoes `workSchedule` only when one is set.

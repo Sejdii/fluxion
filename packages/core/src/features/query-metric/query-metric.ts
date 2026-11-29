@@ -6,7 +6,7 @@ import { summaryOf } from '../../metrics/sample-summary.js';
 import { UsageError } from '../../errors.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
-import { bucketsOf, checkPeriod, type PeriodBucket } from '../../calendar/periods.js';
+import { bucketsOf, checkPeriod, checkWorkingDays, type PeriodBucket } from '../../calendar/periods.js';
 import { resolveRange } from '../../calendar/range.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { findMetric, listMetricsOf, type MetricDefinition } from '../../metrics/registry.js';
@@ -73,10 +73,12 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   const { definition, statistic } = selectionFor(request);
   checkPeriod(request.period);
   const range = resolveRange(request.period, request.since, request.until, now);
+  const bucketing = { period: request.period, range, workSchedule: request.workSchedule };
+  checkWorkingDays(bucketing);
   const history = await selectedHistoryOf(ports);
   const pullRequests = await history.pullRequestsIn(range);
   const calculation = { definition, statistic, schedule: request.workSchedule, history };
-  const rows = bucketsOf(request.period, range, pullRequests, now).map((bucket) => rowOf(calculation, bucket));
+  const rows = bucketsOf(bucketing, pullRequests, now).map((bucket) => rowOf(calculation, bucket));
   return {
     range,
     ...(definition.unit ? { unit: definition.unit } : {}),

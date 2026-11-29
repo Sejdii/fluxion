@@ -159,8 +159,16 @@ function instantOf(date: LocalDate, minutes: number, timeZone: string): number {
   return computed;
 }
 
+function utcWeekdayOf(day: Date): Weekday {
+  return WEEKDAYS[day.getUTCDay()] as Weekday;
+}
+
 function weekdayOf(date: LocalDate): Weekday {
-  return WEEKDAYS[new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay()] as Weekday;
+  return utcWeekdayOf(new Date(Date.UTC(date.year, date.month - 1, date.day)));
+}
+
+export function isWorkingWeekday(schedule: WorkSchedule, day: Date): boolean {
+  return schedule.days.includes(utcWeekdayOf(day));
 }
 
 function nextDate(date: LocalDate): LocalDate {
