@@ -103,3 +103,32 @@ test.each([
   expect(error).toBeInstanceOf(UsageError);
   expect((error as Error).message).toContain(message);
 });
+
+test('recordedExportsAreRead', async () => {
+  await written(
+    'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        until: 2026-03-01\n        files:\n          team/api: exports/api.json\n        notFound:\n          - team/new\n' +
+      '  - repository: a.com/team/web\n    from: 2026-05-01\n    former:\n      - repository: b.com/legacy/web\n        until: 2026-03-01\n        file: exports/web.json\n',
+  );
+
+  expect(await readMigrations(directory)).toMatchObject([
+    { former: [{ files: { 'team/api': 'exports/api.json' }, notFound: ['team/new'] }] },
+    { former: [{ file: 'exports/web.json' }] },
+  ]);
+});
+
+const hostItem = 'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        until: 2026-03-01\n';
+const repositoryItem = 'migrations:\n  - repository: a.com/t/w\n    from: 2026-05-01\n    former:\n      - repository: b.com/t/w\n        until: 2026-03-01\n';
+
+test.each([
+  ['files that are not a mapping', `${hostItem}        files: 3`, 'must be a mapping'],
+  ['a files key that is not owner/name', `${hostItem}        files:\n          web: a.json`, '"web" must be owner/name'],
+  ['a files value that is not a path', `${hostItem}        files:\n          t/w: 3`, 'must be a file path'],
+  ['notFound that is not a list', `${hostItem}        notFound: t/w`, '"notFound" must be a list'],
+  ['a notFound item that is not owner/name', `${hostItem}        notFound: [web]`, 'must be owner/name'],
+  ['an empty file path', `${repositoryItem}        file: ''`, 'must be a file path'],
+  ['notFound under a repository entry', `${repositoryItem}        notFound: [t/w]`, 'unknown key "notFound"'],
+])('rejects %s', async (_name, text, message) => {
+  const error = await rejectionOf(text);
+
+  expect((error as Error).message).toContain(message);
+});

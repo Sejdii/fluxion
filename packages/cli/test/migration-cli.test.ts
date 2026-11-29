@@ -26,6 +26,7 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(mi
       return useCase(request);
     },
     explain: () => Promise.reject(new Error('not used')),
+    exportHistory: () => Promise.reject(new Error('not used')),
     serve: (request: ServeRequest) => {
       outcome.served.push(request);
       return Promise.resolve('http://127.0.0.1:4567');

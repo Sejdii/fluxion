@@ -20,6 +20,7 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
         return useCase(request);
       },
       explain: () => Promise.reject(new Error('unused')),
+      exportHistory: () => Promise.reject(new Error('not used')),
       serve: () => Promise.resolve(''),
     },
     { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) },
@@ -77,6 +78,7 @@ async function explain(args: string[], useCase: RunExplain = () => Promise.resol
         outcome.requests.push(request);
         return useCase(request);
       },
+      exportHistory: () => Promise.reject(new Error('not used')),
       serve: () => Promise.resolve(''),
     },
     { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) },

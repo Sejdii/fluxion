@@ -3,9 +3,11 @@ import {
   CachingPullRequestSource,
   InMemoryCache,
   explainPullRequest,
+  exportFormerHistory,
   queryDashboard,
   queryMetric,
   queryPullRequestCount,
+  type ExportStore,
   type MetricPorts,
   type Migration,
   type PullRequestSource,
@@ -23,6 +25,7 @@ export interface Adapters {
   pullRequests: PullRequestSource;
   repositories: RepositoryLocator;
   readMigrations(path?: string): Promise<Migration[]>;
+  exportStore(migrationPath?: string): ExportStore;
   now(): Date;
 }
 
@@ -35,7 +38,7 @@ function cachingSource(source: PullRequestSource): CachingPullRequestSource {
 function dashboardUseCase(adapters: Adapters, pullRequests: CachingPullRequestSource, start: DashboardStart, migrations: Migration[]): DashboardUseCase {
   const { now } = adapters;
   const selection = dashboardRepositories(adapters.repositories, start.repos);
-  const portsFor = (repositories: RepositoryFinder): MetricPorts => ({ pullRequests, repositories, migrations });
+  const portsFor = (repositories: RepositoryFinder): MetricPorts => ({ pullRequests, repositories, migrations, exports: adapters.exportStore(start.migration) });
   return {
     repositories: selection.options,
     count: async ({ repos, ...query }) => queryPullRequestCount(portsFor(selection.requested(repos)), query, now()),
@@ -64,8 +67,13 @@ export function composeRunners(adapters: Adapters): Runners {
   const pullRequests = cachingSource(adapters.pullRequests);
   const portsFor = (repos: string[] | undefined): MetricPorts => ({ pullRequests, repositories: locatedRepositories(repositories, repos) });
   return {
-    metric: async ({ repos, migration, ...request }) => queryMetric({ ...portsFor(repos), migrations: await readMigrations(migration) }, request, now()),
+    metric: async ({ repos, migration, ...request }) =>
+      queryMetric({ ...portsFor(repos), migrations: await readMigrations(migration), exports: adapters.exportStore(migration) }, request, now()),
     explain: ({ repos, ...request }) => explainPullRequest(portsFor(repos), request),
+    exportHistory: async ({ repos, migration, force }, report) => {
+      const ports = { ...portsFor(repos), pullRequests: adapters.pullRequests, migrations: await readMigrations(migration), exports: adapters.exportStore(migration) };
+      return exportFormerHistory(ports, { force }, now(), report);
+    },
     serve: async ({ port, open, ...start }) => {
       const { url } = await startDashboard(await loadDashboard(adapters, pullRequests, start), port);
       if (open) openBrowser(url);

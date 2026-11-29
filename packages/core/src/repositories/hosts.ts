@@ -1,5 +1,6 @@
 import { UsageError } from '../errors.js';
-import { isFormerLocation, locationName, type Migration } from './migration.js';
+import { locationName } from './location.js';
+import { isFormerLocation, type Migration } from './migration.js';
 import { displayName, type RepositoryFinder, type RepositoryRef } from '../source/pull-request-source.js';
 
 function namesByHost(repositories: RepositoryRef[]): Map<string, string[]> {

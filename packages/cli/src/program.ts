@@ -1,13 +1,14 @@
 import { Command, CommanderError } from '@commander-js/extra-typings';
 import { DataError, UsageError, listFamilies, parseWorkSchedule, listMetricsOf, type Explanation, type MetricRequest, type MetricResult, type WorkSchedule } from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
+import { addMigration, type RunExportHistory } from './migration-command.js';
+import { repositoryPaths } from './repository-paths.js';
+import type { CliIo } from './cli-io.js';
 import { formatJson } from './format-json.js';
 import { formatTable } from './format-table.js';
 
-export interface CliIo {
-  stdout(text: string): void;
-  stderr(text: string): void;
-}
+export type { CliIo } from './cli-io.js';
+export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
 
 export interface CliMetricRequest extends MetricRequest {
   repos?: string[];
@@ -35,6 +36,7 @@ export interface ServeRequest {
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
 export interface Runners {
+  exportHistory: RunExportHistory;
   metric: RunMetric;
   explain: RunExplain;
   serve: RunServe;
@@ -61,10 +63,6 @@ function allMetricsHelp(): string {
 function parsePullRequestNumber(text: string): number {
   if (!/^[1-9]\d*$/.test(text)) throw new UsageError(`Invalid pull request number "${text}"`);
   return Number(text);
-}
-
-function repositoryPaths(repos: string[] | undefined): string[] {
-  return (repos ?? []).flatMap((value) => value.split(',')).map((path) => path.trim()).filter((path) => path !== '');
 }
 
 function withRepos<T extends object>(request: T, repos: string[] | undefined): T & { repos?: string[] } {
@@ -169,6 +167,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
     .addHelpText('after', allMetricsHelp());
   addDashboard(program, runners.serve, io);
   listFamilies().forEach((family) => addFamily(program, family, runners, io));
+  addMigration(program, runners.exportHistory, io);
   return program;
 }
 

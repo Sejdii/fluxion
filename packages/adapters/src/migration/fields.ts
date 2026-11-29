@@ -3,6 +3,7 @@ import { UsageError, type RepositoryRef } from '@fluxion/core';
 export type Mapping = Record<string, unknown>;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const OWNER_AND_NAME = /^[^/\s]+\/[^/\s]+$/;
 const REPOSITORY = /^([^/\s]+)\/([^/\s]+)\/([^/\s]+)$/;
 
 export function invalid(where: string, problem: string): UsageError {
@@ -44,4 +45,19 @@ export function repositoryOf(mapping: Mapping, where: string): RepositoryRef {
   const [, host, owner, name] = REPOSITORY.exec(typeof value === 'string' ? value : '') ?? [];
   if (!host || !owner || !name) throw invalid(where, '"repository" must be host/owner/name');
   return { host, owner, name };
+}
+
+export function fileOf(value: unknown, where: string): string {
+  if (typeof value !== 'string' || value.trim() === '') throw invalid(where, 'must be a file path');
+  return value;
+}
+
+export function nameOf(value: unknown, where: string): string {
+  if (typeof value !== 'string' || !OWNER_AND_NAME.test(value)) throw invalid(where, `"${String(value)}" must be owner/name`);
+  return value;
+}
+
+export function filesOf(value: unknown, where: string): Record<string, string> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw invalid(where, 'must be a mapping');
+  return Object.fromEntries(Object.entries(value).map(([name, file]) => [nameOf(name, where), fileOf(file, `${where}, ${name}`)]));
 }

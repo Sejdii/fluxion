@@ -1,5 +1,5 @@
 import type { Migration } from '@fluxion/core';
-import { dateOf, hostOf, invalid, listOf, mappingOf, repositoryOf, type Mapping } from './fields.js';
+import { dateOf, fileOf, filesOf, hostOf, invalid, listOf, mappingOf, nameOf, repositoryOf, type Mapping } from './fields.js';
 
 interface Dates {
   from?: string;
@@ -32,14 +32,22 @@ function formerItems<T extends Dates>(entry: Mapping, currentFrom: string, where
   return { former };
 }
 
+function recordKeysOf(item: Mapping, where: string): { files?: Record<string, string>; notFound?: string[] } {
+  return {
+    ...(item['files'] === undefined ? {} : { files: filesOf(item['files'], `${where}, files`) }),
+    ...(item['notFound'] === undefined ? {} : { notFound: listOf(item, 'notFound', where).map((name) => nameOf(name, `${where}, notFound`)) }),
+  };
+}
+
 function formerHost(value: unknown, where: string) {
-  const item = mappingOf(value, where, ['host', 'from', 'until']);
-  return { host: hostOf(item, where), ...datesOf(item, where) };
+  const item = mappingOf(value, where, ['host', 'from', 'until', 'files', 'notFound']);
+  return { host: hostOf(item, where), ...datesOf(item, where), ...recordKeysOf(item, where) };
 }
 
 function formerRepository(value: unknown, where: string) {
-  const item = mappingOf(value, where, ['repository', 'from', 'until']);
-  return { repository: repositoryOf(item, where), ...datesOf(item, where) };
+  const item = mappingOf(value, where, ['repository', 'from', 'until', 'file']);
+  const file = item['file'] === undefined ? {} : { file: fileOf(item['file'], `${where}, file`) };
+  return { repository: repositoryOf(item, where), ...datesOf(item, where), ...file };
 }
 
 function entryOf(value: unknown, where: string): Migration {

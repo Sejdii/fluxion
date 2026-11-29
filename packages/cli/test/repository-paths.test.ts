@@ -1,4 +1,4 @@
-import { InMemoryPullRequestSource, UsageError, type RepositoryRef } from '@fluxion/core';
+import { InMemoryExportStore, InMemoryPullRequestSource, UsageError, type RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeDashboard, composeRunners, type Adapters } from '../src/composition.js';
 
@@ -20,6 +20,7 @@ function adapters(): Adapters {
       locate: (paths = ['.']) => Promise.resolve(paths.map((path) => ({ path, repository: checkouts.get(path)! }))),
     },
     readMigrations: () => Promise.resolve([]),
+    exportStore: () => new InMemoryExportStore(),
     now: () => new Date('2026-03-20T10:00:00Z'),
   };
 }

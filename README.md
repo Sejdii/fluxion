@@ -95,6 +95,41 @@ migrations:
 - The table and `--json` (`migration`, and `partial` and `noCountedDays` on rows) say what was applied, and so does the dashboard. The dashboard reads the file at startup.
 - A missing file given by `--migration`, or an invalid file, is a usage error (exit `1`). `explain` looks only at the current repository.
 
+### Exporting former history
+
+A former host can be removed at any time. Save the history of former repositories to disk while it is still there:
+
+```sh
+fluxion migration export --repos web,api
+```
+
+| Option | Meaning |
+|---|---|
+| `--repos <paths...>` | Required. Repositories whose former repositories to export |
+| `--migration <path>` | The file that declares them (default: `migration.yaml` in the current folder) |
+| `--force` | Export again what is already recorded |
+
+- Every former location of each selected repository is saved, from the first merged PR up to its `until`, which must have passed. Current repositories are never exported.
+- The files are written under `exports/` next to `migration.yaml`, and recorded in it. Your comments are kept, and paths are relative to the file.
+- A host-wide entry records `files` per `owner/name`, and `notFound` for repositories that do not exist on the former host. A per-repository entry records `file`, and a repository that is not found fails.
+
+```yaml
+migrations:
+  - host: mycompany.ghe.com
+    from: 2026-03-10
+    former:
+      - host: github.mycompany.com
+        until: 2026-03-07
+        files:
+          team/api: exports/github.mycompany.com/team/api.json
+        notFound:
+          - team/new-service
+```
+
+- From then on a recorded export is read instead of the former host, with the same results and without logging in to it. A repository under `notFound` is treated as new for that location. A missing or broken export, or one that ends before `until`, fails the query (exit `2`).
+- Each repository is recorded as it finishes, so running the command again continues where it stopped. A failure exits `2`, leaves no partial file and keeps an existing export.
+- An export holds no titles, code or comment text. It does hold user logins. It may become the only copy of that history, so keep it somewhere safe.
+
 ### Review time metrics
 
 `reviewWaitingTime` and `totalReviewTime` are measured in **hours** (shown in the column header, rounded to 2 decimals) and support `median` and `p90`:
