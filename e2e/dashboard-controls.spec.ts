@@ -123,20 +123,25 @@ test('repositoryTogglesStartCheckedAndApplyNeedsAtLeastOne', async ({ page, data
   await expect(page.getByRole('button', { name: 'Apply' })).toBeDisabled();
 });
 
+async function firstYearOfTheRange(page: Page): Promise<string> {
+  await openSettings(page);
+  return (await page.getByLabel('From').inputValue()).slice(0, 4);
+}
+
 test('enteringYearSnapsTheRangeToWholeYearsAndAppliesImmediately', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
-  const year = new Date().getUTCFullYear();
+  const firstYear = await firstYearOfTheRange(page);
 
-  const request = page.waitForRequest((candidate) => candidate.url().includes(`since=${year - 1}-01-01`));
+  const request = page.waitForRequest((candidate) => candidate.url().includes(`since=${firstYear}-01-01`) && candidate.url().includes('period=yearly'));
   await period(page, 'Year').click();
   await request;
 
   await expect(period(page, 'Year')).toHaveAttribute('aria-pressed', 'true');
   await openSettings(page);
   await expect(page.locator('input[type="date"]')).toHaveCount(0);
-  await expect(page.getByRole('combobox', { name: 'From' })).toHaveValue(`${year - 1}`);
-  await expect(page.getByRole('combobox', { name: 'To' })).toHaveValue(`${year}`);
+  await expect(page.getByRole('combobox', { name: 'From' })).toHaveValue(firstYear);
+  await expect(page.getByRole('combobox', { name: 'To' })).toHaveValue(`${new Date().getUTCFullYear()}`);
 });
 
 test('yearPickerApplyIsDisabledUntilTheYearsChange', async ({ page, data }) => {
@@ -166,26 +171,26 @@ test('yearPickerApplyIsDisabledWhenFromIsAfterTo', async ({ page, data }) => {
 test('enteringYearDiscardsUnappliedDateEditsAndShowsTheSnappedYears', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
-  await openSettings(page);
+  const firstYear = await firstYearOfTheRange(page);
   await page.getByLabel('From').fill('2020-05-05');
 
   await period(page, 'Year').click();
   await openSettings(page);
 
-  await expect(page.getByRole('combobox', { name: 'From' })).toHaveValue(`${new Date().getUTCFullYear() - 1}`);
+  await expect(page.getByRole('combobox', { name: 'From' })).toHaveValue(firstYear);
   await expect(page.getByRole('button', { name: 'Apply' })).toBeDisabled();
 });
 
 test('leavingYearKeepsTheRangeAndBringsBackTheDateInputs', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
+  const firstYear = await firstYearOfTheRange(page);
   await period(page, 'Year').click();
-  const year = new Date().getUTCFullYear();
 
   await period(page, 'Month').click();
   await openSettings(page);
 
-  await expect(page.getByLabel('From')).toHaveValue(`${year - 1}-01-01`);
+  await expect(page.getByLabel('From')).toHaveValue(`${firstYear}-01-01`);
   await expect(page.locator('input[type="date"]').nth(1)).toHaveValue(new Date().toISOString().slice(0, 10));
 });
 
