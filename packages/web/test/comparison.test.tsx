@@ -6,6 +6,8 @@ import { queryKey, queryString, type Query } from '../src/query.js';
 import { Rail } from '../src/Rail.js';
 import { Strip } from '../src/Strip.js';
 
+const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
+
 function skippedChanges(skip: ComparisonSkip): DashboardMetric['tiles']['changes'] {
   return { median: skip, p90: skip, n: skip };
 }
@@ -14,6 +16,7 @@ const skippedMetric: DashboardMetric = {
   id: 'reviewWaitingTime',
   unit: 'hours',
   rows: [],
+  trend: noTrend,
   tiles: { current: { n: 3, values: { median: 20, p90: 40 }, lowSample: true }, previous: { skipped: 'turnedOff' }, changes: skippedChanges({ skipped: 'turnedOff' }) },
 };
 const sentence = 'No comparison: the comparison is turned off in Settings.';
@@ -55,7 +58,7 @@ test('settingsSelectAutoWhenNoComparisonModeIsChosen', () => {
 test('theRailShowsNoChangeForASkippedComparison', () => {
   const markup = renderToStaticMarkup(<Rail metrics={[skippedMetric]} selectedId="reviewWaitingTime" onSelect={() => undefined} loading={false} />);
 
-  expect(markup).toContain('aria-label="Review waiting time, 20h, low sample"');
+  expect(markup).toContain('aria-label="Review waiting time, 20h, trend · not enough periods, low sample"');
   expect(markup).not.toContain('%');
 });
 

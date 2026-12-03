@@ -26,6 +26,11 @@ export function recentPullRequests(sizes: number[]): FetchedPullRequest[] {
   return sizes.map((lines, index) => pullRequest(index + 1, HOUR_MS, lines));
 }
 
+export function monthlyPullRequests(sizesOldestFirst: number[]): FetchedPullRequest[] {
+  const months = sizesOldestFirst.length;
+  return sizesOldestFirst.flatMap((lines, month) => Array.from({ length: 5 }, (_, index) => pullRequest(month * 10 + index + 1, (months - month) * 30 * DAY_MS, lines)));
+}
+
 export function earlierPullRequests(sizes: number[]): FetchedPullRequest[] {
   return sizes.map((lines, index) => pullRequest(100 + index, EARLIER_RANGE_AGO_MS, lines));
 }

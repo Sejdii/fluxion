@@ -3,12 +3,20 @@ import type { ChartKind, Layers } from './types.js';
 interface ToolbarProps {
   kind: ChartKind;
   commentTotals: boolean;
+  trend: boolean;
   layers: Layers;
   onChange(layers: Layers): void;
   onReplay(): void;
 }
 
-function togglesOf(kind: ChartKind, commentTotals: boolean): [keyof Layers, string][] {
+const TREND_TOGGLES: [keyof Layers, string][] = [
+  ['ends', 'Start → end'],
+  ['arrow', 'Direction arrow'],
+  ['smoothed', 'Smoothed line'],
+  ['steps', 'Quarter steps'],
+];
+
+function seriesTogglesOf(kind: ChartKind, commentTotals: boolean): [keyof Layers, string][] {
   if (kind === 'bars') return [];
   const always: [keyof Layers, string][] = [
     ['p90', 'p90 band'],
@@ -17,8 +25,12 @@ function togglesOf(kind: ChartKind, commentTotals: boolean): [keyof Layers, stri
   return commentTotals ? [...always, ['commentTotals', 'Comment total bars']] : always;
 }
 
-export function Toolbar({ kind, commentTotals, layers, onChange, onReplay }: ToolbarProps) {
-  const toggles = togglesOf(kind, commentTotals);
+function togglesOf(kind: ChartKind, commentTotals: boolean, trend: boolean): [keyof Layers, string][] {
+  return [...(trend ? TREND_TOGGLES : []), ...seriesTogglesOf(kind, commentTotals)];
+}
+
+export function Toolbar({ kind, commentTotals, trend, layers, onChange, onReplay }: ToolbarProps) {
+  const toggles = togglesOf(kind, commentTotals, trend);
   return (
     <div className="tools" role="group" aria-label="Chart layers">
       {toggles.length > 0 ? <span className="muted">Show</span> : null}

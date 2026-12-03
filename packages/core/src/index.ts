@@ -41,5 +41,6 @@ export type { DashboardProgress, ProgressListener } from './features/dashboard/d
 export type { Dashboard, DashboardMetric, DashboardRequest, DashboardRow, RepositoryOption } from './features/dashboard/dashboard-query.js';
 export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
 export type { Change, ChangeSkip, ChangeStatistic, PercentChange } from './features/dashboard/change.js';
+export type { NotEnoughPeriods, Trend, TrendEnd, TrendFigure, TrendFit, TrendLayers, TrendPoint, TrendVerdict } from './features/dashboard/trend.js';
 export { parseWorkSchedule } from './metrics/work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';

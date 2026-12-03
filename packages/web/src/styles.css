@@ -85,6 +85,13 @@ input[type='date'], input[type='time'], input[type='number'], select { backgroun
 .big { font-size: clamp(44px, 5.6vw, 128px); font-weight: 850; letter-spacing: -0.045em; line-height: 1; color: var(--accent); filter: drop-shadow(0 0 30px color-mix(in srgb, var(--accent) 50%, transparent)); text-align: right; animation: fade 0.8s ease-out both; }
 .hero-change, .stat-change { position: relative; background: none; border: 0; padding: 0 2px; border-radius: 4px; cursor: help; font-variant-numeric: tabular-nums; }
 .hero-change { font-size: 1em; }
+.tone-good { --accent: var(--better); }
+.tone-bad { --accent: var(--worse); }
+.from-to { color: var(--muted); font-size: 1.05em; text-align: right; }
+.from-to b { color: var(--text); }
+.trend-note { font-size: 0.85em; max-width: 26em; text-align: right; }
+.hero-range { margin-top: 0.3em; font-size: 0.9em; text-align: right; }
+.range-value { font-weight: 800; }
 .change-tip { display: none; position: absolute; right: 0; top: 100%; z-index: 20; margin-top: 4px; width: max-content; max-width: 22em; text-align: left; white-space: normal; background: #000e; border: 1px solid #3a465c; border-radius: 0.7em; padding: 0.5em 0.8em; color: var(--text); font-size: 0.85rem; }
 .stat-change .change-tip { left: 0; right: auto; }
 .hero-change:hover .change-tip, .hero-change:focus .change-tip, .stat-change:hover .change-tip, .stat-change:focus .change-tip { display: block; }
@@ -105,6 +112,22 @@ input[type='date'], input[type='time'], input[type='number'], select { backgroun
 .plot .comment-bar:not([fill='none']) { fill: var(--accent); fill-opacity: 0.5; }
 .plot .tag { font-size: calc(var(--u) * 0.65); }
 .plot .hover:hover { fill: #ffffff0d; }
+.plot .trend-zone-area { fill: #8b9ab5; opacity: 0.09; }
+.plot .trend-zone.strong .trend-zone-area { fill: var(--accent); }
+.plot .trend-zone-label { font-size: calc(var(--u) * 0.7); letter-spacing: 0.06em; text-transform: uppercase; }
+.plot .trend-zone-value { fill: var(--text); font-size: calc(var(--u) * 1.3); font-weight: 800; }
+.plot .trend-zone.strong .trend-zone-value { fill: var(--accent); }
+.plot .trend-zone-level { stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
+.plot .trend-zone.strong .trend-zone-level { stroke: var(--accent); }
+.plot .trend-arrow { filter: drop-shadow(0 0 6px #000); }
+.plot .trend-arrow-shaft { stroke: #fff; stroke-width: 5; fill: none; stroke-linecap: round; }
+.plot .trend-arrow-head { fill: #fff; }
+.plot .smoothed { stroke: var(--accent); filter: drop-shadow(0 0 12px var(--accent)); }
+.plot .smoothing.behind { opacity: 0.6; }
+.plot .smoothed-on .median { opacity: 0.35; filter: none; }
+.plot .step-area { fill: var(--accent); opacity: 0.1; }
+.plot .step-level { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; }
+.plot .step-value { fill: var(--text); font-weight: 700; }
 .chart-caption { display: flex; flex-wrap: wrap; gap: 0.2em 1.2em; font-size: 0.75em; color: var(--muted); }
 .chart-tooltip { position: absolute; z-index: 25; top: 0; transform: translateX(-50%); pointer-events: none; white-space: nowrap; background: #000e; border: 1px solid #3a465c; border-radius: 0.7em; padding: 0.5em 0.8em; font-size: 0.85em; font-variant-numeric: tabular-nums; }
 .chart-tooltip .label { text-transform: none; letter-spacing: 0; color: var(--text); font-weight: 700; }

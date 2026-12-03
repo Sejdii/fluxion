@@ -5,6 +5,7 @@ import { createDashboardApp, type DashboardUseCase } from '../src/http/dashboard
 const facts = { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] };
 
 const migrated: Dashboard = {
+  period: 'monthly',
   range: { since: '2026-02-01', until: '2026-04-30' },
   previousRange: { since: '2025-11-04', until: '2026-01-31' },
   n: 0,

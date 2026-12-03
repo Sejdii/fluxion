@@ -186,6 +186,15 @@ fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:
 - `reviewers`: distinct humans other than the author who commented or submitted a review. People who were only asked to review do not count.
 - Only the first 100 comments and reviews, and the first 20 inline review threads (20 comments each), of a PR are read.
 
+### Trend
+
+The dashboard leads with the trend of each metric across the periods of the range, such as `↘ 38% faster`, `→ steady` or `~ no clear trend`. It compares the median of the first periods with the median of the last ones; each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years. Periods in progress and low samples are left out, and so are partial periods of PRs merged.
+
+- A difference under 10% is `steady`. Otherwise a Mann-Kendall test at 95% has to agree with the direction, or the trend is `no clear trend`. With fewer than 6 usable periods it is `not enough periods`.
+- Review durations read faster or slower, PR size larger or smaller, and the counts more or fewer. Only review durations and PRs merged colour a trend as better or worse.
+- The chart shows the two ends as zones, a direction arrow (a Theil-Sen fit, only for a clear trend) and a smoothed line (a rolling median over 3 months, 7 weeks, 7 days or 3 years). Quarter steps, the median of each calendar quarter, are off by default. Each layer can be toggled under **Show**.
+- `/api/pr` returns each metric's `trend`: `verdict` (`rising`, `falling`, `steady`, `noClearTrend` or `notEnoughPeriods`), `percent`, the `first` and `last` ends, `fit` for a clear trend, `smoothed` and `steps`. The response also names its `period`.
+
 ### Explaining one pull request
 
 `fluxion pr explain <number>` prints every metric's value for one pull request, with the facts behind them, so you can check a number by hand:

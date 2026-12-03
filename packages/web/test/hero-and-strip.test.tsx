@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
 
+const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
+
 const previousRange = { since: '2026-09-23', until: '2026-10-22' };
 
 function summary(n: number, values: Record<string, number | null>): DashboardSummary {
@@ -13,6 +15,7 @@ const waiting: DashboardMetric = {
   id: 'reviewWaitingTime',
   unit: 'hours',
   rows: [{ period: '2026-10', n: 40, values: { median: 20, p90: 40 } }],
+  trend: noTrend,
   tiles: {
     current: summary(40, { median: 20, p90: 40 }),
     previous: summary(50, { median: 40, p90: 50 }),
@@ -23,6 +26,7 @@ const waiting: DashboardMetric = {
 const comments: DashboardMetric = {
   id: 'comments',
   rows: [{ period: '2026-10', n: 10, values: { median: 2, p90: 4, total: 20 } }],
+  trend: noTrend,
   tiles: {
     current: summary(10, { median: 2, p90: 4, total: 20 }),
     previous: summary(10, { median: 1, p90: 2, total: 10 }),
@@ -31,16 +35,16 @@ const comments: DashboardMetric = {
 };
 
 function skippedTotal(skip: ChangeSkip): DashboardMetric {
-  return { id: 'prsMerged', rows: [{ period: '2026-10', n: 6, values: { total: 6 } }], tiles: { current: summary(6, { total: 6 }), previous: summary(5, { total: 5 }), changes: { total: skip, n: skip } } };
+  return { id: 'prsMerged', rows: [{ period: '2026-10', n: 6, values: { total: 6 } }], trend: noTrend, tiles: { current: summary(6, { total: 6 }), previous: summary(5, { total: 5 }), changes: { total: skip, n: skip } } };
 }
 
 function detail(metric: DashboardMetric, overrides: Partial<Dashboard> = {}): string {
-  const dashboard: Dashboard = { range: { since: '2026-10-23', until: '2026-11-22' }, previousRange, n: 40, fetchedAt: '2026-11-22T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [metric], ...overrides };
+  const dashboard: Dashboard = { period: 'monthly', range: { since: '2026-10-23', until: '2026-11-22' }, previousRange, n: 40, fetchedAt: '2026-11-22T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [metric], ...overrides };
   return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} notice={null} />);
 }
 
-test('theHeroShowsTheHeadlineValueInLargeType', () => {
-  expect(detail(waiting)).toContain('<div class="big num">20h</div>');
+test('theHeroShowsTheHeadlineValueOfTheRange', () => {
+  expect(detail(waiting)).toContain('<span class="range-value num">20h</span>');
 });
 
 test('theHeroShowsTheHelpLineOfTheMetric', () => {

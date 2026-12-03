@@ -1,0 +1,145 @@
+import { mannKendallScore, theilSenLine } from '../../metrics/trend-statistics.js';
+import { rounded, summarize, type Statistic } from '../../metrics/statistics.js';
+import type { SampleSummary } from '../../metrics/sample-summary.js';
+
+const PERCENT = 100;
+const STEADY_PERCENT = 10;
+const SIGNIFICANT_SCORE = 1.96;
+const ENDS_SHARE = 3;
+const MIN_END_PERIODS = 2;
+
+const MAX_END_PERIODS: Record<string, number> = { daily: 10, weekly: 8, monthly: 3, yearly: 2 };
+const MONTHS_PER_QUARTER = 3;
+const SMOOTHING_PERIODS: Record<string, number> = { daily: 7, weekly: 7, monthly: 3, yearly: 3 };
+
+export interface TrendRow extends SampleSummary {
+  period: string;
+  inProgress?: true;
+}
+
+export interface TrendEnd {
+  periods: string[];
+  value: number;
+}
+
+export type TrendVerdict = 'rising' | 'falling' | 'steady' | 'noClearTrend';
+
+export interface TrendPoint {
+  period: string;
+  value: number;
+}
+
+export interface TrendFit {
+  from: TrendPoint;
+  to: TrendPoint;
+}
+
+export interface TrendFigure {
+  verdict: TrendVerdict;
+  percent: number | null;
+  first: TrendEnd;
+  last: TrendEnd;
+  fit?: TrendFit;
+}
+
+export interface NotEnoughPeriods {
+  verdict: 'notEnoughPeriods';
+  usable: number;
+  needed: number;
+}
+
+export interface TrendLayers {
+  smoothed: (number | null)[];
+  steps: TrendEnd[];
+}
+
+export type Trend = (TrendFigure | NotEnoughPeriods) & TrendLayers;
+
+interface UsablePeriod extends TrendPoint {
+  index: number;
+}
+
+function valueOf(row: TrendRow, statistic: Statistic): number | null {
+  if (row.inProgress || row.lowSample || (row.partial && statistic === 'total')) return null;
+  return row.values[statistic] ?? null;
+}
+
+function usablePeriodsOf(rows: TrendRow[], statistic: Statistic): UsablePeriod[] {
+  return rows.flatMap((row, index) => {
+    const value = valueOf(row, statistic);
+    return value === null ? [] : [{ period: row.period, value, index }];
+  });
+}
+
+function endOf(periods: UsablePeriod[]): TrendEnd {
+  return { periods: periods.map(({ period }) => period), value: summarize(periods.map(({ value }) => value), 'median') as number };
+}
+
+function percentOf(first: TrendEnd, last: TrendEnd): number | null {
+  return first.value === 0 ? null : Math.round(((last.value - first.value) / first.value) * PERCENT);
+}
+
+function isSteady(first: TrendEnd, last: TrendEnd): boolean {
+  if (first.value === 0) return last.value === 0;
+  return Math.abs((last.value - first.value) / first.value) * PERCENT < STEADY_PERCENT;
+}
+
+function verdictOf(first: TrendEnd, last: TrendEnd, values: number[]): TrendVerdict {
+  if (isSteady(first, last)) return 'steady';
+  const rising = last.value > first.value;
+  const score = mannKendallScore(values);
+  if (Math.abs(score) < SIGNIFICANT_SCORE || score > 0 !== rising) return 'noClearTrend';
+  return rising ? 'rising' : 'falling';
+}
+
+function fitOf(usable: UsablePeriod[]): TrendFit {
+  const line = theilSenLine(usable.map(({ index, value }) => ({ x: index, y: value })));
+  const pointAt = ({ period, index }: UsablePeriod): TrendPoint => ({ period, value: rounded(Math.max(0, line(index))) });
+  return { from: pointAt(usable[0] as UsablePeriod), to: pointAt(usable[usable.length - 1] as UsablePeriod) };
+}
+
+function figureOf(usable: UsablePeriod[], size: number): TrendFigure {
+  const first = endOf(usable.slice(0, size));
+  const last = endOf(usable.slice(-size));
+  const verdict = verdictOf(first, last, usable.map(({ value }) => value));
+  const figure = { verdict, percent: percentOf(first, last), first, last };
+  return verdict === 'rising' || verdict === 'falling' ? { ...figure, fit: fitOf(usable) } : figure;
+}
+
+function smoothedOf(rows: TrendRow[], statistic: Statistic, period: string): (number | null)[] {
+  const reach = Math.floor((SMOOTHING_PERIODS[period] ?? 1) / 2);
+  const values = rows.map((row) => valueOf(row, statistic));
+  return rows.map((row, index) => {
+    const near = values.slice(Math.max(0, index - reach), index + reach + 1).filter((value): value is number => value !== null);
+    return row.inProgress ? null : summarize(near, 'median');
+  });
+}
+
+function quarterOf(period: string): string | null {
+  const month = /^(\d{4})-(\d{2})/.exec(period);
+  return month ? `${month[1]}-Q${Math.ceil(Number(month[2]) / MONTHS_PER_QUARTER)}` : null;
+}
+
+function stepsOf(rows: TrendRow[], statistic: Statistic): TrendEnd[] {
+  const quarters = new Map<string, TrendRow[]>();
+  rows.forEach((row) => {
+    const quarter = quarterOf(row.period);
+    if (quarter) quarters.set(quarter, [...(quarters.get(quarter) ?? []), row]);
+  });
+  return [...quarters.values()].flatMap((quarter) => {
+    const value = summarize(quarter.flatMap((row) => valueOf(row, statistic) ?? []), 'median');
+    return value === null ? [] : [{ periods: quarter.map((row) => row.period), value }];
+  });
+}
+
+function verdictPartOf(rows: TrendRow[], statistic: Statistic, period: string): TrendFigure | NotEnoughPeriods {
+  const usable = usablePeriodsOf(rows, statistic);
+  const size = Math.min(MAX_END_PERIODS[period] ?? 0, Math.floor(usable.length / ENDS_SHARE));
+  if (size < MIN_END_PERIODS) return { verdict: 'notEnoughPeriods', usable: usable.length, needed: MIN_END_PERIODS * ENDS_SHARE };
+  return figureOf(usable, size);
+}
+
+
+export function trendOf(rows: TrendRow[], statistic: Statistic, period: string): Trend {
+  return { ...verdictPartOf(rows, statistic, period), smoothed: smoothedOf(rows, statistic, period), steps: stepsOf(rows, statistic) };
+}

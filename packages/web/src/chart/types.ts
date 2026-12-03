@@ -12,6 +12,29 @@ export interface ChartPeriod {
 
 export type ChartKind = 'line' | 'bars';
 
+export interface ChartSpan {
+  from: number;
+  to: number;
+  value: number;
+}
+
+export interface ChartTrendEnd extends ChartSpan {
+  label: string;
+}
+
+export interface ChartFitPoint {
+  index: number;
+  value: number;
+}
+
+export interface ChartTrend {
+  smoothed: (number | null)[];
+  steps: ChartSpan[];
+  first?: ChartTrendEnd | undefined;
+  last?: ChartTrendEnd | undefined;
+  fit?: { from: ChartFitPoint; to: ChartFitPoint } | undefined;
+}
+
 export interface ChartProps {
   kind: ChartKind;
   periods: ChartPeriod[];
@@ -19,6 +42,7 @@ export interface ChartProps {
   format(value: number | null): string;
   unit?: string | undefined;
   commentTotals?: boolean;
+  trend?: ChartTrend | undefined;
 }
 
 export interface SparklineProps {
@@ -27,6 +51,10 @@ export interface SparklineProps {
 }
 
 export interface Layers {
+  ends: boolean;
+  arrow: boolean;
+  smoothed: boolean;
+  steps: boolean;
   p90: boolean;
   counts: boolean;
   commentTotals: boolean;

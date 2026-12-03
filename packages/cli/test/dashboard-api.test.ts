@@ -6,6 +6,7 @@ import { DataError, UsageError, type Dashboard, type RepositoryOption } from '@f
 import { createDashboardApp, type CountQuery, type DashboardQuery, type DashboardUseCase } from '../src/http/dashboard-app.js';
 
 const dashboard: Dashboard = {
+  period: 'monthly',
   range: { since: '2026-02-01', until: '2026-03-20' },
   previousRange: { since: '2025-12-15', until: '2026-01-31' },
   n: 0,

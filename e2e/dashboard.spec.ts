@@ -58,10 +58,10 @@ async function selectPrSizeOfFivePullRequests(page: Page, data: { setPullRequest
   await metricRow(page, 'PR size').click();
 }
 
-test('heroShowsTheMedianInLargeType', async ({ page, data }) => {
+test('heroShowsTheMedianOfTheRange', async ({ page, data }) => {
   await selectPrSizeOfFivePullRequests(page, data);
 
-  await expect(hero(page).locator('.big')).toHaveText('30');
+  await expect(hero(page).locator('.range-value')).toHaveText('30');
 });
 
 test('stripShowsTheNinetiethPercentile', async ({ page, data }) => {
@@ -82,7 +82,7 @@ test('heroShowsTheTotalForPrsMerged', async ({ page, data }) => {
 
   await metricRow(page, 'PRs merged').click();
 
-  await expect(hero(page).locator('.big')).toHaveText('5');
+  await expect(hero(page).locator('.range-value')).toHaveText('5');
 });
 
 test('viewDataShowsExactValuesPerPeriod', async ({ page, data }) => {

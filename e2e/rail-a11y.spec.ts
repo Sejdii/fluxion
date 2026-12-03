@@ -3,8 +3,6 @@ import type { FetchedPullRequest } from '../packages/core/src/index.js';
 import { expect, test } from './fixtures.js';
 
 const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
-const EARLIER_RANGE_AGO_MS = 400 * DAY_MS;
 
 function pullRequest(number: number, mergedAgoMs: number, lines: number): FetchedPullRequest {
   const mergedAt = new Date(Date.now() - mergedAgoMs);
@@ -24,10 +22,6 @@ function pullRequest(number: number, mergedAgoMs: number, lines: number): Fetche
 
 function recentPullRequests(sizes: number[]): FetchedPullRequest[] {
   return sizes.map((lines, index) => pullRequest(index + 1, HOUR_MS, lines));
-}
-
-function earlierPullRequests(sizes: number[]): FetchedPullRequest[] {
-  return sizes.map((lines, index) => pullRequest(100 + index, EARLIER_RANGE_AGO_MS, lines));
 }
 
 async function openDashboard(page: Page): Promise<void> {
@@ -120,12 +114,12 @@ test('tabOrderIsTopBarThenRailThenStage', async ({ page, data }) => {
   await expect(page.getByRole('button', { name: 'View data' })).toBeFocused();
 });
 
-test('rowAccessibleNameCarriesMetricValueAndChange', async ({ page, data }) => {
-  await data.setPullRequests([...recentPullRequests([30, 30, 30, 30, 30]), ...earlierPullRequests([20, 20, 20, 20, 20])]);
+test('rowAccessibleNameCarriesMetricValueAndTrend', async ({ page, data }) => {
+  await data.setPullRequests(recentPullRequests([30, 30, 30, 30, 30]));
 
   await openDashboard(page);
 
-  await expect(page.getByRole('option', { name: 'PR size, 30, 50% larger than the previous range' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'PR size, 30, trend · not enough periods' })).toBeVisible();
 });
 
 test('rowAccessibleNameSaysLowSampleWhenItApplies', async ({ page, data }) => {
@@ -133,5 +127,5 @@ test('rowAccessibleNameSaysLowSampleWhenItApplies', async ({ page, data }) => {
 
   await openDashboard(page);
 
-  await expect(page.getByRole('option', { name: 'PR size, 20, low sample' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'PR size, 20, trend · not enough periods, low sample' })).toBeVisible();
 });

@@ -1,0 +1,94 @@
+import type { DashboardMetric, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
+import type { ChartTrend } from './chart/index.js';
+import type { Tone } from './change.js';
+import { formatValue } from './format.js';
+import { preferenceOf, wordsOf } from './metrics.js';
+
+interface TrendEnds {
+  first: string;
+  firstValue: string;
+  last: string;
+  lastValue: string;
+}
+
+export interface TrendView {
+  tone: Tone | 'none';
+  text: string;
+  ends: TrendEnds | null;
+  note: string | null;
+}
+
+const PERIOD_UNITS: Record<string, string> = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
+
+const NOTES: Record<string, string> = {
+  steady: 'The ends differ by less than 10%.',
+  noClearTrend: 'The periods in between move too unevenly to call it a trend.',
+};
+
+const LEFT_OUT = 'Periods in progress, low samples and partial totals are left out.';
+
+function toneOf(figure: TrendFigure, metric: DashboardMetric): Tone {
+  const preference = preferenceOf(metric);
+  if (figure.verdict === 'steady' || figure.verdict === 'noClearTrend' || preference === 'neutral') return 'neutral';
+  return (figure.verdict === 'rising') === (preference === 'higher') ? 'good' : 'bad';
+}
+
+function movingText(figure: TrendFigure, metric: DashboardMetric): string {
+  const [rise, fall] = wordsOf(metric, 'median');
+  const rising = figure.verdict === 'rising';
+  const word = rising ? rise : fall;
+  return `${rising ? '↗' : '↘'} ${figure.percent === null ? `${word}, up from 0` : `${Math.abs(figure.percent)}% ${word}`}`;
+}
+
+function textOf(figure: TrendFigure, metric: DashboardMetric): string {
+  if (figure.verdict === 'steady') return '→ steady';
+  if (figure.verdict === 'noClearTrend') return '~ no clear trend';
+  return movingText(figure, metric);
+}
+
+function indexOf(metric: DashboardMetric, period: string | undefined): number {
+  return metric.rows.findIndex((row) => row.period === period);
+}
+
+function endLabel(end: TrendEnd, metric: DashboardMetric, unit: string): string {
+  const positions = end.periods.map((period) => indexOf(metric, period));
+  const spread = (positions[positions.length - 1] ?? 0) - (positions[0] ?? 0) + 1;
+  return `${end.periods.length} ${spread > end.periods.length ? 'counted ' : ''}${unit}s`;
+}
+
+function endsOf(figure: TrendFigure, metric: DashboardMetric, period: string): TrendEnds {
+  const unit = PERIOD_UNITS[period] ?? 'period';
+  const format = (value: number): string => formatValue(metric.unit, value);
+  return { first: `first ${endLabel(figure.first, metric, unit)}`, firstValue: format(figure.first.value), last: `last ${endLabel(figure.last, metric, unit)}`, lastValue: format(figure.last.value) };
+}
+
+function spanOf(metric: DashboardMetric, end: TrendEnd): { from: number; to: number; value: number } {
+  return { from: indexOf(metric, end.periods[0]), to: indexOf(metric, end.periods[end.periods.length - 1]), value: end.value };
+}
+
+function chartEndsOf(metric: DashboardMetric, period: string): Pick<ChartTrend, 'first' | 'last' | 'fit'> {
+  const { trend } = metric;
+  if (trend.verdict === 'notEnoughPeriods') return {};
+  const ends = endsOf(trend, metric, period);
+  const point = ({ period: at, value }: TrendPoint) => ({ index: indexOf(metric, at), value });
+  const fit = trend.fit ? { fit: { from: point(trend.fit.from), to: point(trend.fit.to) } } : {};
+  return { first: { ...spanOf(metric, trend.first), label: ends.first }, last: { ...spanOf(metric, trend.last), label: ends.last }, ...fit };
+}
+
+export function chartTrendOf(metric: DashboardMetric, period: string): ChartTrend {
+  const steps = metric.trend.steps.map((step) => spanOf(metric, step));
+  return { smoothed: metric.trend.smoothed, steps, ...chartEndsOf(metric, period) };
+}
+
+export function trendLabelOf(metric: DashboardMetric): Pick<TrendView, 'tone' | 'text'> {
+  const { trend } = metric;
+  if (trend.verdict === 'notEnoughPeriods') return { tone: 'none', text: '· not enough periods' };
+  return { tone: toneOf(trend, metric), text: textOf(trend, metric) };
+}
+
+export function trendViewOf(metric: DashboardMetric, period: string): TrendView {
+  const { trend } = metric;
+  const label = trendLabelOf(metric);
+  if (trend.verdict === 'notEnoughPeriods') return { ...label, ends: null, note: `A trend needs at least ${trend.needed} usable periods; this range has ${trend.usable}. ${LEFT_OUT}` };
+  return { ...label, ends: endsOf(trend, metric, period), note: NOTES[trend.verdict] ?? null };
+}
