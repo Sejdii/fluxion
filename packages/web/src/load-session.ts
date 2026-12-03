@@ -2,7 +2,7 @@ import type { Dashboard, DashboardProgress, RepositoryOption } from '@fluxion/co
 import type { LoadOptions } from './api.js';
 import { calendarToday, calendarZone } from './calendar-today.js';
 import { loadSettings, rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';
-import { defaultQuery, queryKey, startingQuery, type Query } from './query.js';
+import { defaultQuery, queryKey, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
 
 export interface DashboardState {
@@ -12,7 +12,6 @@ export interface DashboardState {
   dashboard: Dashboard | null;
   error: string | null;
   loading: boolean;
-  notice: string | null;
   pullRequestCount: number | null;
   progress: DashboardProgress | null;
 }
@@ -43,7 +42,7 @@ interface Environment {
   today(): Date;
 }
 
-const INITIAL: DashboardState = { options: [], serverTimeZone: null, query: null, dashboard: null, error: null, loading: true, notice: null, pullRequestCount: null, progress: null };
+const INITIAL: DashboardState = { options: [], serverTimeZone: null, query: null, dashboard: null, error: null, loading: true, pullRequestCount: null, progress: null };
 const CANCELLED_MESSAGE = 'Loading cancelled.';
 
 function createStore() {
@@ -120,13 +119,11 @@ function load(context: Context, query: Query, refresh: boolean): void {
   );
 }
 
-async function firstQuery({ source, storage, today }: Context, options: RepositoryOption[], serverTimeZone: string | null) {
+function firstQuery({ storage, today }: Context, options: RepositoryOption[], serverTimeZone: string | null) {
   const settings = loadSettings(storage);
   const day = calendarToday(today(), calendarZone(settings.workSchedule, serverTimeZone));
   const repos = preselectedRepositories(options);
-  const count = await source.count({ ...defaultQuery(repos, day), ...settings }).catch(() => null);
-  const { query, notice } = startingQuery(repos, day, count, settings.largeLoadThreshold);
-  return { query: { ...query, ...settings }, notice };
+  return { ...defaultQuery(repos, day), ...settings };
 }
 
 async function start(context: Context): Promise<void> {
@@ -134,9 +131,9 @@ async function start(context: Context): Promise<void> {
   const ticket = context.tickets.next();
   try {
     const [options, serverTimeZone] = await Promise.all([context.source.repositories(), context.source.timeZone()]);
-    const { query, notice } = await firstQuery(context, options, serverTimeZone);
+    const query = firstQuery(context, options, serverTimeZone);
     if (!ticket.isCurrent()) return;
-    ticket.apply({ options, serverTimeZone, notice });
+    ticket.apply({ options, serverTimeZone });
     load(context, query, false);
   } catch (error) {
     ticket.apply({ loading: false, error: (error as Error).message });
@@ -151,7 +148,6 @@ export function createLoadSession(environment: Environment): LoadSession {
     subscribe: store.subscribe,
     start: () => void start(context),
     apply(query) {
-      store.update({ notice: null });
       load(context, query, false);
     },
     refresh() {

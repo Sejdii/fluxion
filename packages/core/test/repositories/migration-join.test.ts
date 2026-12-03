@@ -86,15 +86,14 @@ test('entriesOfRepositoriesThatAreNotSelectedCauseNoFailure', async () => {
   expect(result.rows[0]?.value).toBe(1);
 });
 
-test('theDashboardReadsHistoryForTheSelectedAndThePreviousRange', async () => {
+test('theDashboardReadsHistoryForTheSelectedRange', async () => {
   const source = sourceWith([oldWeb, mergedOn('2026-01-10', '2026-02-10')], [web, mergedOn('2026-01-11', '2026-04-01')]);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
 
   const result = await queryDashboard(ports, { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' }, now);
 
   const merged = result.metrics.find((metric) => metric.id === 'prsMerged');
-  expect(merged?.tiles.current.values['total']).toBe(2);
-  expect(merged?.tiles.previous).toMatchObject({ values: { total: 1 } });
+  expect(merged?.summary.values['total']).toBe(2);
 });
 
 test('theCountCoversTheLocationsAndDatesActuallyRead', async () => {
@@ -111,7 +110,7 @@ test('theProgressCoversOnlyTheMonthsThatAreRead', async () => {
   const cached = new CachingPullRequestSource(sourceWith([oldWeb, []], [web, []]), new InMemoryCache(), () => now);
   const ports = { pullRequests: cached, repositories: new InMemoryRepositoryFinder(web), migrations: [gapOverMarch] };
   const reported: DashboardProgress[] = [];
-  const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30', compare: 'never' as const };
+  const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' };
 
   await queryDashboard(ports, request, now, (progress) => reported.push(progress));
 

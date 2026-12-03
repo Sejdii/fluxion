@@ -22,13 +22,16 @@ function setup(...repositories: RepositoryRef[]) {
   return { source, reported, run };
 }
 
-test('shouldReportEveryMonthOfTheRangeAndThePreviousRangeOnce', async () => {
+test('shouldReportEveryMonthOfTheSelectedRangeOnly', async () => {
   const { reported, run } = setup(app);
 
   await run();
 
-  expect(reported.map((progress) => progress.fetchedMonths)).toEqual([0, 1, 2, 3, 4]);
-  expect(reported.at(-1)).toEqual({ fetchedMonths: 4, totalMonths: 4 });
+  expect(reported).toEqual([
+    { fetchedMonths: 0, totalMonths: 2 },
+    { fetchedMonths: 1, totalMonths: 2 },
+    { fetchedMonths: 2, totalMonths: 2 },
+  ]);
 });
 
 test('shouldReportMonthsServedFromTheCache', async () => {
@@ -38,7 +41,7 @@ test('shouldReportMonthsServedFromTheCache', async () => {
 
   await run();
 
-  expect(reported.at(-1)).toEqual({ fetchedMonths: 4, totalMonths: 4 });
+  expect(reported.at(-1)).toEqual({ fetchedMonths: 2, totalMonths: 2 });
 });
 
 test('shouldCountAMonthOnlyOnceEveryRepositoryHasFetchedIt', async () => {
@@ -46,20 +49,9 @@ test('shouldCountAMonthOnlyOnceEveryRepositoryHasFetchedIt', async () => {
   const release = source.holdMonth(web, '2026-03');
 
   const pending = run();
-  await vi.waitFor(() => expect(reported.at(-1)).toEqual({ fetchedMonths: 1, totalMonths: 4 }));
+  await vi.waitFor(() => expect(reported.at(-1)).toEqual({ fetchedMonths: 1, totalMonths: 2 }));
   release();
   await pending;
 
-  expect(reported.at(-1)).toEqual({ fetchedMonths: 4, totalMonths: 4 });
-});
-
-test('shouldCountAMonthSharedByBothRangesOnce', async () => {
-  const { reported, run } = setup(app);
-
-  await run('2026-03-11');
-
-  expect(reported).toEqual([
-    { fetchedMonths: 0, totalMonths: 1 },
-    { fetchedMonths: 1, totalMonths: 1 },
-  ]);
+  expect(reported.at(-1)).toEqual({ fetchedMonths: 2, totalMonths: 2 });
 });

@@ -58,11 +58,11 @@ test('overviewCarriesRangeStatusFactsAndLowSampleThreshold', async () => {
 
   expect(overview).toMatchObject({
     range: { since: '2026-02-01', until: '2026-03-20' },
-    previousRange: { since: '2025-12-15', until: '2026-01-31' },
     n: 1,
     fetchedAt: '2026-03-20T10:00:00.000Z',
     lowSampleThreshold: LOW_SAMPLE_THRESHOLD,
   });
+  expect('previousRange' in overview).toBe(false);
 });
 
 test('prsMergedRowsCarryTheTotalWithN', async () => {
@@ -95,7 +95,7 @@ test('commentsRowsCarryTheTotalOfHumanCommentsIncludingAuthorRepliesAndExcluding
   const comments = (await queryDashboard(ports, request(), now)).metrics[4];
 
   expect(comments?.rows[0]).toMatchObject({ period: '2026-02', n: 2, values: { median: 3.5, total: 7 } });
-  expect(comments?.tiles.current.values['total']).toBe(7);
+  expect(comments?.summary.values['total']).toBe(7);
 });
 
 test('commentsTotalIsZeroForAPeriodWithoutMergedPullRequests', async () => {
@@ -116,7 +116,7 @@ test('unfinishedPeriodIsMarkedInProgress', async () => {
   expect(overview.metrics[0]?.rows[1]?.inProgress).toBe(true);
 });
 
-test('tilesHoldTheWholeRangeAndThePreviousRange', async () => {
+test('theSingleValueCoversTheWholeRange', async () => {
   const ports = portsWith(
     mergedAt('2026-03-01T10:00:00Z', 1, 10),
     mergedAt('2026-03-02T10:00:00Z', 2, 20),
@@ -125,11 +125,27 @@ test('tilesHoldTheWholeRangeAndThePreviousRange', async () => {
 
   const overview = await queryDashboard(ports, request(), now);
 
-  expect(overview.metrics[3]?.tiles).toEqual({
-    current: { n: 2, values: { median: 15, p90: null }, lowSample: true },
-    previous: { n: 1, values: { median: 40, p90: null }, lowSample: true },
-    changes: { median: { skipped: 'previousLowSample' }, p90: { skipped: 'previousLowSample' }, n: { percent: 100, current: 2, previous: 1 } },
-  });
+  expect(overview.metrics[3]?.summary).toEqual({ n: 2, values: { median: 15, p90: null }, lowSample: true });
+  expect('tiles' in (overview.metrics[3] ?? {})).toBe(false);
+});
+
+async function loadedSource(): Promise<InMemoryPullRequestSource> {
+  const source = new InMemoryPullRequestSource();
+  source.set(repository, [mergedAt('2026-03-01T10:00:00Z', 1)]);
+  await queryDashboard({ pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) }, request(), now);
+  return source;
+}
+
+test('aLoadFetchesOnlyTheSelectedRange', async () => {
+  const source = await loadedSource();
+
+  expect(source.requested).toEqual([{ since: '2026-02-01', until: '2026-03-20' }]);
+});
+
+test('aLoadDoesNotCountMergedPullRequests', async () => {
+  const source = await loadedSource();
+
+  expect(source.counted).toEqual([]);
 });
 
 test('metricsDeclareTheirUnit', async () => {
@@ -181,20 +197,16 @@ function reviewedOn(readyAt: string, commentedAt: string, mergedOn: string, numb
   return { ...mergedAt(mergedOn, number), createdAt: readyAt, comments: [{ actor: { login: 'bob', isBot: false }, at: commentedAt }] };
 }
 
-test('workScheduleIsAppliedToTilesAndRowsOfTheCurrentAndPreviousRange', async () => {
+test('workScheduleIsAppliedToTheSingleValueAndRows', async () => {
   const schedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
-  const ports = portsWith(
-    reviewedOn('2026-03-06T17:00:00Z', '2026-03-09T10:00:00Z', '2026-03-10T10:00:00Z', 1),
-    reviewedOn('2026-01-09T17:00:00Z', '2026-01-12T11:00:00Z', '2026-01-13T10:00:00Z', 2),
-  );
+  const ports = portsWith(reviewedOn('2026-03-06T17:00:00Z', '2026-03-09T10:00:00Z', '2026-03-10T10:00:00Z', 1));
 
   const plain = await queryDashboard(ports, request(), now);
   const working = await queryDashboard(ports, request({ workSchedule: schedule }), now);
   const waiting = (dashboard: typeof plain) => dashboard.metrics.find((metric) => metric.id === 'reviewWaitingTime');
 
-  expect(waiting(plain)?.tiles.current.values.median).toBe(65);
-  expect(waiting(working)?.tiles.current.values.median).toBe(1);
-  expect(waiting(working)?.tiles.previous).toMatchObject({ values: { median: 2 } });
+  expect(waiting(plain)?.summary.values.median).toBe(65);
+  expect(waiting(working)?.summary.values.median).toBe(1);
   expect(waiting(working)?.rows.at(-1)?.values.median).toBe(1);
   expect(working.workSchedule).toEqual(schedule);
 });

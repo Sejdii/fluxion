@@ -36,7 +36,7 @@ async function trendOf(metricId: string, pullRequests: PullRequestActivity[], ov
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository), migrations };
-  const request = { family: 'pr', period: 'monthly', since: '2025-01-01', until: '2025-12-31', compare: 'never' as const, ...overrides };
+  const request = { family: 'pr', period: 'monthly', since: '2025-01-01', until: '2025-12-31', ...overrides };
   const dashboard = await queryDashboard(ports, request, at);
   return dashboard.metrics.find((metric) => metric.id === metricId)?.trend;
 }
@@ -200,7 +200,7 @@ test('theDashboardNamesThePeriodItsTrendsAreCountedIn', async () => {
   const source = new InMemoryPullRequestSource();
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
 
-  const dashboard = await queryDashboard(ports, { family: 'pr', period: 'weekly', since: '2025-01-06', until: '2025-04-06', compare: 'never' }, now);
+  const dashboard = await queryDashboard(ports, { family: 'pr', period: 'weekly', since: '2025-01-06', until: '2025-04-06' }, now);
 
   expect(dashboard.period).toBe('weekly');
 });

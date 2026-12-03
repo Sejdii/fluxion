@@ -142,11 +142,11 @@ test('aWorkingDayIsSummarisedOverEveryPrCountedOnIt', async () => {
   ]);
 });
 
-test('regroupingDaysLeavesTilesAndNUnchanged', async () => {
+test('regroupingDaysLeavesTheSingleValueAndNUnchanged', async () => {
   const ports = portsWith(mergedAt('2026-03-03T10:00:00Z', 1), mergedAt('2026-03-07T10:00:00Z', 2), mergedAt('2026-03-08T10:00:00Z', 3));
 
   const grouped = await queryDashboard(ports, request(), now);
   const everyDay = await queryDashboard(ports, request({ workSchedule: undefined }), now);
 
-  expect({ n: grouped.n, tiles: grouped.metrics[0]?.tiles }).toEqual({ n: everyDay.n, tiles: everyDay.metrics[0]?.tiles });
+  expect({ n: grouped.n, summary: grouped.metrics[0]?.summary }).toEqual({ n: everyDay.n, summary: everyDay.metrics[0]?.summary });
 });

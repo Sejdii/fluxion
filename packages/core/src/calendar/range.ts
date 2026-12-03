@@ -36,12 +36,6 @@ export function resolveRange(period: string, since: string | undefined, until: s
   return { since: start, until: end };
 }
 
-export function previousRangeOf(range: DateRange): DateRange {
-  const since = new Date(`${range.since}T00:00:00Z`).getTime();
-  const days = (new Date(`${range.until}T00:00:00Z`).getTime() - since) / DAY_MS + 1;
-  return { since: isoDate(new Date(since - days * DAY_MS)), until: isoDate(new Date(since - DAY_MS)) };
-}
-
 export function exceedsDayPeriodLimit(range: DateRange): boolean {
   const start = new Date(`${range.since}T00:00:00Z`);
   const limit = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + DAY_PERIOD_MAX_MONTHS, start.getUTCDate()));

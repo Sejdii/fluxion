@@ -6,7 +6,7 @@ import { memoryStorage } from './memory-storage.js';
 const schedule = { days: ['mon' as const, 'fri' as const], start: '08:00', end: '16:30', timeZone: 'UTC' };
 const query: Query = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' };
 
-test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: null }, { compare: 'never' }, { largeLoadThreshold: 1500 }])('aRememberedSettingComesBack%#', (settings) => {
+test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: null }])('aRememberedSettingComesBack%#', (settings) => {
   const storage = memoryStorage();
 
   rememberSettings(storage, settings);
@@ -14,31 +14,16 @@ test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: null }
   expect(loadSettings(storage)).toEqual(settings);
 });
 
-test('rememberingKeepsTheSettingsThatWereNotChosenThisTime', () => {
-  const storage = memoryStorage();
-  rememberSettings(storage, { compare: 'never' });
-
-  rememberSettings(storage, { largeLoadThreshold: 1500 });
-
-  expect(loadSettings(storage)).toEqual({ compare: 'never', largeLoadThreshold: 1500 });
-});
-
-test('settingsRememberedByEarlierVersionsAreStillRead', () => {
+test('theFormerComparisonSettingsAreIgnoredWhenRead', () => {
   const storage = memoryStorage({ 'fluxion.workSchedule': 'null', 'fluxion.compare': 'always', 'fluxion.largeLoadThreshold': '700' });
 
-  expect(loadSettings(storage)).toEqual({ workSchedule: null, compare: 'always', largeLoadThreshold: 700 });
+  expect(loadSettings(storage)).toEqual({ workSchedule: null });
 });
 
 test.each([
   ['fluxion.workSchedule', 'not json'],
   ['fluxion.workSchedule', '{"days":[]}'],
   ['fluxion.workSchedule', JSON.stringify({ ...schedule, end: '07:00' })],
-  ['fluxion.compare', 'sometimes'],
-  ['fluxion.largeLoadThreshold', ''],
-  ['fluxion.largeLoadThreshold', '0'],
-  ['fluxion.largeLoadThreshold', '-5'],
-  ['fluxion.largeLoadThreshold', '2.5'],
-  ['fluxion.largeLoadThreshold', 'many'],
 ])('anUnusableStoredValueMeansNoChoice%#', (key, stored) => {
   expect(loadSettings(memoryStorage({ [key]: stored }))).toEqual({});
 });
@@ -53,16 +38,16 @@ test('storageThatRefusesAccessMeansNoChoiceAndNoFailure', () => {
   };
   const storage = { getItem: refuse, setItem: refuse };
 
-  rememberSettings(storage, { compare: 'never' });
+  rememberSettings(storage, { workSchedule: null });
 
   expect(loadSettings(storage)).toEqual({});
 });
 
-test.each<DashboardSettings>([{}, { workSchedule: null }, { workSchedule: schedule, compare: 'auto', largeLoadThreshold: 1 }])('usableSettingsAreValid%#', (settings) => {
+test.each<DashboardSettings>([{}, { workSchedule: null }, { workSchedule: schedule }])('usableSettingsAreValid%#', (settings) => {
   expect(areSettingsValid(settings)).toBe(true);
 });
 
-test.each<DashboardSettings>([{ workSchedule: { ...schedule, days: [] } }, { workSchedule: { ...schedule, start: '' } }, { workSchedule: { ...schedule, end: '08:00' } }, { largeLoadThreshold: 0 }, { largeLoadThreshold: Number.NaN }])('unusableSettingsAreInvalid%#', (settings) => {
+test.each<DashboardSettings>([{ workSchedule: { ...schedule, days: [] } }, { workSchedule: { ...schedule, start: '' } }, { workSchedule: { ...schedule, end: '08:00' } }])('unusableSettingsAreInvalid%#', (settings) => {
   expect(areSettingsValid(settings)).toBe(false);
 });
 

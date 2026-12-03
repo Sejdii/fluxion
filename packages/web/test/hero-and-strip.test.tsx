@@ -1,14 +1,13 @@
-import type { ChangeSkip, Dashboard, DashboardMetric, DashboardSummary } from '@fluxion/core';
+import type { Dashboard, DashboardMetric, DashboardSummary } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
+import { Rail } from '../src/Rail.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
-const previousRange = { since: '2026-09-23', until: '2026-10-22' };
-
-function summary(n: number, values: Record<string, number | null>): DashboardSummary {
-  return { n, values };
+function summary(n: number, values: Record<string, number | null>, lowSample = false): DashboardSummary {
+  return lowSample ? { n, values, lowSample: true } : { n, values };
 }
 
 const waiting: DashboardMetric = {
@@ -16,31 +15,25 @@ const waiting: DashboardMetric = {
   unit: 'hours',
   rows: [{ period: '2026-10', n: 40, values: { median: 20, p90: 40 } }],
   trend: noTrend,
-  tiles: {
-    current: summary(40, { median: 20, p90: 40 }),
-    previous: summary(50, { median: 40, p90: 50 }),
-    changes: { median: { percent: -50, current: 20, previous: 40 }, p90: { percent: 12, current: 40, previous: 50 }, n: { percent: -20, current: 40, previous: 50 } },
-  },
+  summary: summary(40, { median: 20, p90: 40 }),
 };
 
 const comments: DashboardMetric = {
   id: 'comments',
   rows: [{ period: '2026-10', n: 10, values: { median: 2, p90: 4, total: 20 } }],
   trend: noTrend,
-  tiles: {
-    current: summary(10, { median: 2, p90: 4, total: 20 }),
-    previous: summary(10, { median: 1, p90: 2, total: 10 }),
-    changes: { median: { percent: 100, current: 2, previous: 1 }, p90: { percent: 100, current: 4, previous: 2 }, total: { percent: 100, current: 20, previous: 10 }, n: { percent: 0, current: 10, previous: 10 } },
-  },
+  summary: summary(10, { median: 2, p90: 4, total: 20 }),
 };
 
-function skippedTotal(skip: ChangeSkip): DashboardMetric {
-  return { id: 'prsMerged', rows: [{ period: '2026-10', n: 6, values: { total: 6 } }], trend: noTrend, tiles: { current: summary(6, { total: 6 }), previous: summary(5, { total: 5 }), changes: { total: skip, n: skip } } };
-}
+const lowSampleWaiting: DashboardMetric = { ...waiting, summary: summary(3, { median: 1, p90: 1 }, true) };
 
 function detail(metric: DashboardMetric, overrides: Partial<Dashboard> = {}): string {
-  const dashboard: Dashboard = { period: 'monthly', range: { since: '2026-10-23', until: '2026-11-22' }, previousRange, n: 40, fetchedAt: '2026-11-22T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [metric], ...overrides };
-  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} notice={null} />);
+  const dashboard: Dashboard = { period: 'monthly', range: { since: '2026-10-23', until: '2026-11-22' }, n: 40, fetchedAt: '2026-11-22T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [metric], ...overrides };
+  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} />);
+}
+
+function rail(metric: DashboardMetric): string {
+  return renderToStaticMarkup(<Rail metrics={[metric]} selectedId={metric.id} onSelect={() => undefined} loading={false} />);
 }
 
 test('theHeroShowsTheHeadlineValueOfTheRange', () => {
@@ -51,8 +44,11 @@ test('theHeroShowsTheHelpLineOfTheMetric', () => {
   expect(detail(waiting)).toContain('median, ready for review → first response');
 });
 
-test('theHeroWordsTheChangeAgainstThePreviousRange', () => {
-  expect(detail(waiting)).toMatch(/class="hero-change change-good"[^>]*>50% faster than the previous range</);
+test('theHeroComparesNothingWithAPreviousRange', () => {
+  const markup = detail(waiting);
+
+  expect(markup).not.toContain('previous range');
+  expect(markup).not.toContain('hero-change');
 });
 
 test('theHeroSaysWorkingHoursWhenAWorkScheduleIsSet', () => {
@@ -65,21 +61,26 @@ test('theStripDoesNotRepeatTheMedian', () => {
   expect(detail(waiting)).not.toContain('aria-label="Median"');
 });
 
-test('theStripShowsP90WithAWordedChange', () => {
-  expect(detail(waiting)).toMatch(/aria-label="p90".*40h.*12% slower/);
+test('theStripShowsP90AsAPlainValue', () => {
+  expect(detail(waiting)).toMatch(/<div role="group" aria-label="p90" class="stat"><span class="stat-label">p90<\/span><span class="stat-value num">40h<\/span><\/div>/);
 });
 
-test('theStripShowsMergedPrsWithAWordedChange', () => {
-  expect(detail(waiting)).toMatch(/aria-label="Merged PRs \(n\)".*40.*20% fewer/);
+test('theStripShowsMergedPrsAsAPlainValue', () => {
+  expect(detail(waiting)).toMatch(/<div role="group" aria-label="Merged PRs \(n\)" class="stat"><span class="stat-label">Merged PRs \(n\)<\/span><span class="stat-value num">40<\/span><\/div>/);
 });
 
-test('theStripShowsTheCommentTotal', () => {
-  expect(detail(comments)).toMatch(/aria-label="Total".*20.*100% more/);
+test('theStripShowsTheCommentTotalAsAPlainValue', () => {
+  expect(detail(comments)).toMatch(/<div role="group" aria-label="Total" class="stat"><span class="stat-label">Total<\/span><span class="stat-value num">20<\/span><\/div>/);
 });
 
-test('aSkippedHeadlineChangeIsNotWordedButKeepsItsReason', () => {
-  const markup = detail(skippedTotal({ skipped: 'previousLowSample' }));
+test('theP90StatisticKeepsItsLowSampleNote', () => {
+  expect(detail(lowSampleWaiting)).toMatch(/aria-label="p90".*<span class="stat-note">low sample<\/span>/);
+});
 
-  expect(markup).not.toContain('than the previous range');
-  expect(markup).toContain('aria-label="No comparison: the previous range had fewer than 5 merged PRs."');
+test('theRailKeepsTheLowSampleNote', () => {
+  expect(rail(lowSampleWaiting)).toContain('<span class="card-note">low sample</span>');
+});
+
+test('theRailShowsNoNoteForAnOrdinarySample', () => {
+  expect(rail(waiting)).not.toContain('card-note');
 });

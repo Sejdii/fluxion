@@ -25,13 +25,13 @@ function ErrorPane({ message, onRetry }: { message: string; onRetry(): void }) {
   );
 }
 
-function DetailPane({ dashboard, selectedId, loading, error, notice, pullRequestCount, progress, onRetry, onCancel }: { progress: DashboardProgress | null; onCancel(): void; pullRequestCount: number | null; dashboard: Dashboard | null; selectedId: string | undefined; loading: boolean; error: string | null; notice: string | null; onRetry(): void }) {
+function DetailPane({ dashboard, selectedId, loading, error, pullRequestCount, progress, onRetry, onCancel }: { progress: DashboardProgress | null; onCancel(): void; pullRequestCount: number | null; dashboard: Dashboard | null; selectedId: string | undefined; loading: boolean; error: string | null; onRetry(): void }) {
   if (loading) return <DetailSkeleton pullRequestCount={pullRequestCount} progress={progress} onCancel={onCancel} />;
   if (error) return <ErrorPane message={error} onRetry={onRetry} />;
   const metrics = dashboard ? inRailOrder(dashboard.metrics) : [];
   const selected = metrics.find((metric) => metric.id === selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
-  return <Detail dashboard={dashboard} metric={selected} notice={notice} />;
+  return <Detail dashboard={dashboard} metric={selected} />;
 }
 
 function AppControls({ state }: { state: DashboardState & DashboardActions }) {
@@ -52,7 +52,7 @@ export function App() {
       <TopBar dashboard={showing} controls={<AppControls state={state} />} onRefresh={state.refresh} />
       <div className="layout">
         <Rail metrics={metrics} selectedId={selectedId ?? metrics[0]?.id ?? ''} onSelect={setSelectedId} loading={state.loading} />
-        <DetailPane dashboard={state.dashboard} selectedId={selectedId} loading={state.loading} error={state.error} notice={state.notice} pullRequestCount={state.pullRequestCount} progress={state.progress} onCancel={state.cancel} onRetry={state.retry} />
+        <DetailPane dashboard={state.dashboard} selectedId={selectedId} loading={state.loading} error={state.error} pullRequestCount={state.pullRequestCount} progress={state.progress} onCancel={state.cancel} onRetry={state.retry} />
       </div>
     </div>
   );

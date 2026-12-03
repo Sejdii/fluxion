@@ -8,7 +8,6 @@ import { createDashboardApp, type CountQuery, type DashboardQuery, type Dashboar
 const dashboard: Dashboard = {
   period: 'monthly',
   range: { since: '2026-02-01', until: '2026-03-20' },
-  previousRange: { since: '2025-12-15', until: '2026-01-31' },
   n: 0,
   fetchedAt: '2026-03-20T10:00:00.000Z',
   lowSampleThreshold: 5,
@@ -200,52 +199,12 @@ test('apiPrCountReturnsTheCountAndMapsQueryParameters', async () => {
   ]);
 });
 
-test('apiPrPassesTheComparisonModeToTheUseCase', async () => {
+test.each(['compare=never', 'compare=sometimes', 'compare=', 'largeLoadThreshold=1500', 'largeLoadThreshold=0'])('apiPrIgnoresTheFormerComparisonParameter %s', async (parameter) => {
   const api = harness();
 
-  await api.request('/api/pr?period=monthly&compare=never');
+  const response = await api.request(`/api/pr?period=monthly&${parameter}`);
 
-  expect(api.queries).toEqual([{ period: 'monthly', compare: 'never' }]);
-});
-
-test('apiPrPassesTheAutomaticComparisonModeToTheUseCase', async () => {
-  const api = harness();
-
-  await api.request('/api/pr?period=monthly&compare=auto');
-
-  expect(api.queries).toEqual([{ period: 'monthly', compare: 'auto' }]);
-});
-
-test('apiPrUnknownComparisonModeIsABadRequestWithoutQuerying', async () => {
-  const api = harness();
-
-  const response = await api.request('/api/pr?period=monthly&compare=sometimes');
-
-  expect([response.status, await response.json(), api.queries]).toEqual([400, { error: 'Unknown comparison mode "sometimes". Use auto, always, never' }, []]);
-});
-
-test('apiPrEmptyComparisonModeIsABadRequest', async () => {
-  const api = harness();
-
-  const response = await api.request('/api/pr?period=monthly&compare=');
-
-  expect(response.status).toBe(400);
-});
-
-test('apiPrPassesTheLargeLoadThresholdToTheUseCase', async () => {
-  const api = harness();
-
-  await api.request('/api/pr?period=monthly&largeLoadThreshold=1500');
-
-  expect(api.queries).toEqual([{ period: 'monthly', largeLoadThreshold: 1500 }]);
-});
-
-test('apiPrInvalidLargeLoadThresholdIsABadRequestWithoutQuerying', async () => {
-  const api = harness();
-
-  const response = await api.request('/api/pr?period=monthly&largeLoadThreshold=0');
-
-  expect([response.status, await response.json(), api.queries]).toEqual([400, { error: 'Invalid large load threshold "0". Use a whole number of at least 1' }, []]);
+  expect([response.status, api.queries]).toEqual([200, [{ period: 'monthly' }]]);
 });
 
 test('apiPrCountPassesTheWorkScheduleToTheUseCase', async () => {

@@ -19,8 +19,6 @@ export type {
   ReviewSubmission,
 } from './source/pull-request-source.js';
 export type { DateRange, InstantRange, ReadWindow } from './calendar/date-range.js';
-export { parseComparisonMode, parseLargeLoadThreshold } from './features/dashboard/comparison.js';
-export type { ComparisonMode, ComparisonSkip } from './features/dashboard/comparison.js';
 export { PERIODS } from './calendar/range.js';
 export { queryMetric } from './features/query-metric/query-metric.js';
 export type { MetricPorts } from './metric-ports.js';
@@ -40,7 +38,6 @@ export { queryDashboard } from './features/dashboard/dashboard-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
 export type { Dashboard, DashboardMetric, DashboardRequest, DashboardRow, RepositoryOption } from './features/dashboard/dashboard-query.js';
 export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
-export type { Change, ChangeSkip, ChangeStatistic, PercentChange } from './features/dashboard/change.js';
 export type { NotEnoughPeriods, Trend, TrendEnd, TrendFigure, TrendFit, TrendLayers, TrendPoint, TrendVerdict } from './features/dashboard/trend.js';
 export { parseWorkSchedule } from './metrics/work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';

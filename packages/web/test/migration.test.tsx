@@ -9,8 +9,6 @@ import { Strip } from '../src/Strip.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
-const previousRange = { since: '2026-01-01', until: '2026-01-31' };
-const skipReason = 'No comparison: the ranges include migration gap days, so their totals cover different numbers of days.';
 
 const comments: DashboardMetric = {
   id: 'comments',
@@ -19,22 +17,17 @@ const comments: DashboardMetric = {
     { period: '2026-03', n: 0, values: { median: null, p90: null, total: null }, partial: true, noCountedDays: true },
   ],
   trend: noTrend,
-  tiles: {
-    current: { n: 10, values: { median: 2, p90: 4, total: 20 }, partial: true },
-    previous: { n: 10, values: { median: 1, p90: 2, total: 10 } },
-    changes: { median: { percent: 100, current: 2, previous: 1 }, p90: { percent: 100, current: 4, previous: 2 }, total: { skipped: 'gapDaysInTotals' }, n: { skipped: 'gapDaysInTotals' } },
-  },
+  summary: { n: 10, values: { median: 2, p90: 4, total: 20 }, partial: true },
 };
 
 function strip(metric: DashboardMetric): string {
-  return renderToStaticMarkup(<Strip metric={metric} previousRange={previousRange} lowSampleThreshold={5} />);
+  return renderToStaticMarkup(<Strip metric={metric} />);
 }
 
 function dashboardWith(overrides: Partial<Dashboard>): Dashboard {
   return {
     period: 'monthly',
     range: { since: '2026-02-01', until: '2026-03-31' },
-    previousRange,
     n: 10,
     fetchedAt: '2026-04-01T00:00:00Z',
     lowSampleThreshold: 5,
@@ -46,24 +39,12 @@ function dashboardWith(overrides: Partial<Dashboard>): Dashboard {
 }
 
 function detail(overrides: Partial<Dashboard>): string {
-  return renderToStaticMarkup(<Detail dashboard={dashboardWith(overrides)} metric={comments} notice={null} />);
+  return renderToStaticMarkup(<Detail dashboard={dashboardWith(overrides)} metric={comments} />);
 }
 
 function topBar(overrides: Partial<Dashboard>): string {
   return renderToStaticMarkup(<TopBar dashboard={dashboardWith(overrides)} controls={null} onRefresh={() => undefined} />);
 }
-
-test('theChangeOfTotalsIsHiddenWithItsReason', () => {
-  const markup = strip(comments);
-
-  expect(markup.match(new RegExp(`aria-label="${skipReason}"`, 'g'))).toHaveLength(2);
-});
-
-test('theP90ChangeStaysAcrossAGap', () => {
-  const markup = strip(comments);
-
-  expect(markup).toContain('>100% more<span');
-});
 
 test('everyStatisticOfAPartialRangeSaysSo', () => {
   expect(strip(comments).match(/partial \(migration\)/g)).toHaveLength(3);

@@ -39,12 +39,6 @@ test('valuesAffectedByTheGapAreMarkedPartial', async ({ page }) => {
   await expect(metricRow(page, 'PRs merged')).toContainText('partial (migration)');
 });
 
-test('theChangeOfPrsMergedIsHiddenWithItsReason', async ({ page }) => {
-  await metricRow(page, 'PRs merged').click();
-
-  await expect(page.getByRole('button', { name: /^No comparison: the ranges include migration gap days/ })).toBeVisible();
-});
-
 test('aRepositoryTreatedAsNewIsNamedInANotice', async ({ page }) => {
   await expect(page.getByRole('note')).toContainText('Treated as new, because not found on any former host: team/api');
 });

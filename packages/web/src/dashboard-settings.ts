@@ -1,18 +1,10 @@
-import type { ComparisonMode, Dashboard, Weekday, WorkSchedule } from '@fluxion/core';
+import type { Dashboard, Weekday, WorkSchedule } from '@fluxion/core';
 
 export type ScheduleChoice = WorkSchedule | null | undefined;
 
 export interface DashboardSettings {
   workSchedule?: ScheduleChoice;
-  compare?: ComparisonMode | undefined;
-  largeLoadThreshold?: number | undefined;
 }
-
-export const COMPARISON_LABELS: Record<ComparisonMode, string> = { auto: 'Auto', always: 'Always', never: 'Never' };
-export const COMPARISON_MODES = Object.keys(COMPARISON_LABELS) as ComparisonMode[];
-export const DEFAULT_COMPARISON: ComparisonMode = 'auto';
-
-export const DEFAULT_LARGE_LOAD_THRESHOLD = 500;
 
 export const WEEKDAYS: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -57,27 +49,7 @@ const workSchedule: Setting<WorkSchedule | null> = {
   fromServer: (dashboard) => dashboard.workSchedule ?? null,
 };
 
-const compare: Setting<ComparisonMode> = {
-  shownWhenUnchosen: DEFAULT_COMPARISON,
-  isValid: (value) => COMPARISON_MODES.includes(value as ComparisonMode),
-  key: (chosen = DEFAULT_COMPARISON) => chosen,
-  params: (chosen) => ({ compare: chosen }),
-  storageKey: 'fluxion.compare',
-  serialize: (chosen) => chosen,
-  deserialize: (text) => text,
-};
-
-const largeLoadThreshold: Setting<number> = {
-  shownWhenUnchosen: DEFAULT_LARGE_LOAD_THRESHOLD,
-  isValid: (value) => Number.isSafeInteger(value) && (value as number) >= 1,
-  key: (chosen = DEFAULT_LARGE_LOAD_THRESHOLD) => String(chosen),
-  params: (chosen) => ({ largeLoadThreshold: String(chosen) }),
-  storageKey: 'fluxion.largeLoadThreshold',
-  serialize: (chosen) => String(chosen),
-  deserialize: (text) => Number(text),
-};
-
-const SETTINGS: { [Name in keyof Required<DashboardSettings>]: Setting<Chosen<Name>> } = { workSchedule, compare, largeLoadThreshold };
+const SETTINGS: { [Name in keyof Required<DashboardSettings>]: Setting<Chosen<Name>> } = { workSchedule };
 
 function eachSetting<Result>(visit: (setting: Setting<unknown>, name: keyof DashboardSettings) => Result): Result[] {
   return (Object.keys(SETTINGS) as (keyof DashboardSettings)[]).map((name) => visit(SETTINGS[name] as Setting<unknown>, name));

@@ -1,8 +1,9 @@
 import type { DashboardMetric, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
 import type { ChartTrend } from './chart/index.js';
-import type { Tone } from './change.js';
 import { formatValue } from './format.js';
 import { preferenceOf, wordsOf } from './metrics.js';
+
+export type Tone = 'good' | 'bad' | 'neutral';
 
 interface TrendEnds {
   first: string;
@@ -34,7 +35,7 @@ function toneOf(figure: TrendFigure, metric: DashboardMetric): Tone {
 }
 
 function movingText(figure: TrendFigure, metric: DashboardMetric): string {
-  const [rise, fall] = wordsOf(metric, 'median');
+  const [rise, fall] = wordsOf(metric);
   const rising = figure.verdict === 'rising';
   const word = rising ? rise : fall;
   return `${rising ? '↗' : '↘'} ${figure.percent === null ? `${word}, up from 0` : `${Math.abs(figure.percent)}% ${word}`}`;

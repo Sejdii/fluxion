@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
-import { applyChoice, countQueryString, defaultQuery, startingQuery, isDayPeriodAllowed, queryKey, queryString, snapToYears, yearChoices, yearRange, yearsOf, type Query } from '../src/query.js';
-import { DEFAULT_LARGE_LOAD_THRESHOLD } from '../src/dashboard-settings.js';
+import { applyChoice, countQueryString, defaultQuery, isDayPeriodAllowed, queryKey, queryString, snapToYears, yearChoices, yearRange, yearsOf, type Query } from '../src/query.js';
 
 import { calendarToday } from '../src/calendar-today.js';
 
@@ -22,7 +21,7 @@ test('defaultRangeIsTheSameWhateverThePeriodLaterBecomes', () => {
 });
 
 test('queryKeyIncludesRepositoriesRangeAndPeriod', () => {
-  expect(queryKey(query())).toBe('app|2026-01-01|2026-03-20|monthly|server|auto|500');
+  expect(queryKey(query())).toBe('app|2026-01-01|2026-03-20|monthly|server');
 });
 
 test('queryKeyDiffersWhenOnlyThePeriodDiffers', () => {
@@ -91,47 +90,16 @@ test('yearsOfReadsTheYearsOfAnyRange', () => {
   expect(yearsOf({ since: '2025-12-01', until: '2026-11-22' })).toEqual({ from: 2025, to: 2026 });
 });
 
-test('aRepositoryAtOrBelowTheLargeLoadThresholdStartsWithTheDefaultRangeAndNoNotice', () => {
-  expect(startingQuery(['app'], today, DEFAULT_LARGE_LOAD_THRESHOLD)).toEqual({ query: defaultQuery(['app'], today), notice: null });
-});
-
-test('anUnknownCountStartsWithTheDefaultRangeAndNoNotice', () => {
-  expect(startingQuery(['app'], today, null)).toEqual({ query: defaultQuery(['app'], today), notice: null });
-});
-
-test('aRepositoryAboveTheLargeLoadThresholdStartsWithTheLastThreeMonthsAndANoticeWithTheCount', () => {
-  const starting = startingQuery(['app'], today, DEFAULT_LARGE_LOAD_THRESHOLD + 1);
-
-  expect(starting.query).toEqual({ repos: ['app'], since: '2026-09-01', until: '2026-11-22', period: 'monthly' });
-  expect(starting.notice).toContain(`${(DEFAULT_LARGE_LOAD_THRESHOLD + 1).toLocaleString('en-US')} merged PRs`);
-});
-
 test('countQueryStringSendsOnlyRepositoriesAndRange', () => {
   expect(countQueryString(query({ repos: ['a', 'b'] }))).toBe('repos=a%2Cb&since=2026-01-01&until=2026-03-20');
-});
-
-test('aCountAboveACustomThresholdStartsWithTheShorterRange', () => {
-  expect(startingQuery(['app'], today, 11, 10).query).toEqual(defaultQuery(['app'], today, 3));
-});
-
-test('aCountWithinACustomThresholdStartsWithTheDefaultRange', () => {
-  expect(startingQuery(['app'], today, 600, 600)).toEqual({ query: defaultQuery(['app'], today), notice: null });
-});
-
-test('queryStringSendsTheLargeLoadThreshold', () => {
-  expect(new URLSearchParams(queryString(query({ largeLoadThreshold: 1500 }), false)).get('largeLoadThreshold')).toBe('1500');
-});
-
-test('queryKeyDiffersByLargeLoadThreshold', () => {
-  expect(queryKey(query({ largeLoadThreshold: 1500 }))).not.toBe(queryKey(query()));
 });
 
 test('countQueryStringSendsTheWorkSchedule', () => {
   const workSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'Europe/Warsaw' };
 
-  const params = new URLSearchParams(countQueryString(query({ workSchedule, compare: 'never' })));
+  const params = new URLSearchParams(countQueryString(query({ workSchedule })));
 
-  expect([params.get('timezone'), params.get('workDays'), params.get('compare')]).toEqual(['Europe/Warsaw', 'mon', null]);
+  expect([params.get('timezone'), params.get('workDays')]).toEqual(['Europe/Warsaw', 'mon']);
 });
 
 test('countQueryStringSendsATurnedOffWorkSchedule', () => {
