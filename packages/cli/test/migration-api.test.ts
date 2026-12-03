@@ -7,7 +7,6 @@ const facts = { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound
 const migrated: Dashboard = {
   period: 'monthly',
   range: { since: '2026-02-01', until: '2026-04-30' },
-  previousRange: { since: '2025-11-04', until: '2026-01-31' },
   n: 0,
   fetchedAt: '2026-05-01T00:00:00Z',
   lowSampleThreshold: 5,

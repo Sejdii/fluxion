@@ -67,13 +67,13 @@ test('heroShowsTheMedianOfTheRange', async ({ page, data }) => {
 test('stripShowsTheNinetiethPercentile', async ({ page, data }) => {
   await selectPrSizeOfFivePullRequests(page, data);
 
-  await expect(stat(page, 'p90')).toContainText('50');
+  await expect(stat(page, 'p90')).toHaveText('p9050');
 });
 
 test('stripShowsTheNumberOfMergedPrs', async ({ page, data }) => {
   await selectPrSizeOfFivePullRequests(page, data);
 
-  await expect(stat(page, 'Merged PRs (n)')).toContainText('5');
+  await expect(stat(page, 'Merged PRs (n)')).toHaveText('Merged PRs (n)5');
 });
 
 test('heroShowsTheTotalForPrsMerged', async ({ page, data }) => {
@@ -117,22 +117,14 @@ test('viewDataTogglesBackToTheDetailPane', async ({ page, data }) => {
   await expect(page.getByRole('table')).toBeHidden();
 });
 
-test('theHeroWordsTheChangeAgainstThePreviousRange', async ({ page, data }) => {
+test('theHeroAndStripCompareNothingWithAPreviousRange', async ({ page, data }) => {
   await data.setPullRequests([...recentPullRequests([30, 30, 30, 30, 30]), ...earlierPullRequests([20, 20, 20, 20, 20])]);
   await openDashboard(page);
 
   await metricRow(page, 'PR size').click();
 
-  await expect(hero(page)).toContainText('50% larger than the previous range');
-});
-
-test('changeIsHiddenWhenTheCurrentRangeIsALowSample', async ({ page, data }) => {
-  await data.setPullRequests([...recentPullRequests([30, 30, 30]), ...earlierPullRequests([20, 20, 20, 20, 20])]);
-  await openDashboard(page);
-
-  await metricRow(page, 'PR size').click();
-
-  await expect(hero(page)).not.toContainText('%');
+  await expect(hero(page)).not.toContainText('previous range');
+  await expect(page.locator('.strip')).not.toContainText('%');
 });
 
 test('p90IsHiddenAndTaggedForALowSample', async ({ page, data }) => {

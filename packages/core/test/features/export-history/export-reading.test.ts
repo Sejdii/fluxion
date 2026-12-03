@@ -78,7 +78,7 @@ test('theDashboardProgressCompletesWhenHistoryComesFromAnExport', async () => {
   const ports = portsWith(storeWith('2026-03-07'));
   const cached = new CachingPullRequestSource(ports.pullRequests, new InMemoryCache(), () => now);
   const reported: DashboardProgress[] = [];
-  const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30', compare: 'never' as const };
+  const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' };
 
   await queryDashboard({ ...ports, pullRequests: cached }, request, now, (progress) => reported.push(progress));
 

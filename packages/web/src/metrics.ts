@@ -1,4 +1,4 @@
-import type { ChangeStatistic, DashboardMetric, DashboardRow, DashboardSummary } from '@fluxion/core';
+import type { DashboardMetric, DashboardRow, DashboardSummary } from '@fluxion/core';
 import type { ChartPeriod } from './chart/index.js';
 
 export const METRIC_NAMES: Record<string, string> = {
@@ -39,8 +39,8 @@ export function helpOf(metric: DashboardMetric): string {
   return HELP[metric.id] ?? '';
 }
 
-export function wordsOf(metric: DashboardMetric, statistic: ChangeStatistic): [string, string] {
-  return statistic === 'n' ? MORE_FEWER : (WORDS[metric.id] ?? MORE_FEWER);
+export function wordsOf(metric: DashboardMetric): [string, string] {
+  return WORDS[metric.id] ?? MORE_FEWER;
 }
 
 export function preferenceOf(metric: DashboardMetric): Preference {
@@ -52,15 +52,15 @@ export function nameOf(metric: DashboardMetric): string {
 }
 
 export function isTotal(metric: DashboardMetric): boolean {
-  return metric.tiles.current.values['median'] === undefined && metric.tiles.current.values['total'] !== undefined;
+  return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
 
 export function hasTotalAlongside(metric: DashboardMetric): boolean {
-  return metric.tiles.current.values['median'] !== undefined && metric.tiles.current.values['total'] !== undefined;
+  return metric.singleValue.values['median'] !== undefined && metric.singleValue.values['total'] !== undefined;
 }
 
-export function headlineOf(metric: DashboardMetric, summary: DashboardSummary): number | null {
-  return summary.values[isTotal(metric) ? 'total' : 'median'] ?? null;
+export function headlineOf(metric: DashboardMetric, singleValue: DashboardSummary): number | null {
+  return singleValue.values[isTotal(metric) ? 'total' : 'median'] ?? null;
 }
 
 export function inRailOrder(metrics: DashboardMetric[]): DashboardMetric[] {

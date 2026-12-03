@@ -44,6 +44,14 @@ test('settingsWithAScheduleShowDaysHoursAndTimeZone', () => {
   expect(markup.match(/type="checkbox" checked=""/g)).toHaveLength(1 + 1 + 5);
 });
 
+test('settingsOfferNoComparisonWithThePreviousRangeAndNoLargeLoadThreshold', () => {
+  const markup = controls({ workSchedule: null });
+  expect(markup).not.toContain('Compare with previous range');
+  expect(markup).not.toContain('Large load threshold');
+  expect(markup).not.toContain('type="radio"');
+  expect(markup).not.toContain('type="number"');
+});
+
 test('applyIsDisabledUntilTheScheduleChanges', () => {
   expect(controls({ workSchedule: schedule })).toContain('class="apply" disabled=""');
 });

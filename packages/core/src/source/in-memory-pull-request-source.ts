@@ -7,7 +7,6 @@ export class InMemoryPullRequestSource implements PullRequestSource {
   private readonly byRepository = new Map<string, FetchedPullRequest[]>();
   private failure: Error | null = null;
   private searchLimit = Infinity;
-  private countFailure: Error | null = null;
   private readonly repositoryFailures = new Map<string, Error>();
   private readonly monthFailures = new Map<string, Error>();
   private readonly holds = new Map<string, Promise<void>>();
@@ -21,10 +20,6 @@ export class InMemoryPullRequestSource implements PullRequestSource {
 
   failRepository(repository: RepositoryRef, error: Error): void {
     this.repositoryFailures.set(repositoryKey(repository), error);
-  }
-
-  failCountsWith(error: Error | null): void {
-    this.countFailure = error;
   }
 
   failMonth(month: string, error: Error | null): void {
@@ -79,7 +74,7 @@ export class InMemoryPullRequestSource implements PullRequestSource {
 
   countMergedPullRequests(repository: RepositoryRef, span: InstantRange): Promise<number> {
     this.counted.push(span);
-    const failure = this.countFailure ?? this.failureOf(repository);
+    const failure = this.failureOf(repository);
     if (failure) return Promise.reject(failure);
     return Promise.resolve(this.mergedOf(repository).filter(mergedBetween(span)).length);
   }

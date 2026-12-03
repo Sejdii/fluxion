@@ -54,8 +54,6 @@ h1, p { margin: 0; }
 .field legend { padding: 0; margin-bottom: 0.3em; }
 .label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .check { display: flex; gap: 0.5em; align-items: center; }
-.threshold { display: flex; gap: 0.5em; align-items: center; }
-.threshold input { width: 6em; }
 .dates { flex-direction: row; gap: 0.6em; }
 .dates label { display: flex; flex-direction: column; gap: 0.3em; flex: 1; min-width: 0; }
 .days { flex-direction: row; flex-wrap: wrap; gap: 0.3em 0.8em; }
@@ -83,8 +81,6 @@ input[type='date'], input[type='time'], input[type='number'], select { backgroun
 .hero h1 { font-size: 2em; letter-spacing: -0.025em; }
 .hero-figure { display: flex; flex-direction: column; align-items: flex-end; }
 .big { font-size: clamp(44px, 5.6vw, 128px); font-weight: 850; letter-spacing: -0.045em; line-height: 1; color: var(--accent); filter: drop-shadow(0 0 30px color-mix(in srgb, var(--accent) 50%, transparent)); text-align: right; animation: fade 0.8s ease-out both; }
-.hero-change, .stat-change { position: relative; background: none; border: 0; padding: 0 2px; border-radius: 4px; cursor: help; font-variant-numeric: tabular-nums; }
-.hero-change { font-size: 1em; }
 .tone-good { --accent: var(--better); }
 .tone-bad { --accent: var(--worse); }
 .from-to { color: var(--muted); font-size: 1.05em; text-align: right; }
@@ -92,9 +88,6 @@ input[type='date'], input[type='time'], input[type='number'], select { backgroun
 .trend-note { font-size: 0.85em; max-width: 26em; text-align: right; }
 .hero-range { margin-top: 0.3em; font-size: 0.9em; text-align: right; }
 .range-value { font-weight: 800; }
-.change-tip { display: none; position: absolute; right: 0; top: 100%; z-index: 20; margin-top: 4px; width: max-content; max-width: 22em; text-align: left; white-space: normal; background: #000e; border: 1px solid #3a465c; border-radius: 0.7em; padding: 0.5em 0.8em; color: var(--text); font-size: 0.85rem; }
-.stat-change .change-tip { left: 0; right: auto; }
-.hero-change:hover .change-tip, .hero-change:focus .change-tip, .stat-change:hover .change-tip, .stat-change:focus .change-tip { display: block; }
 
 .chart { flex: 1; min-height: 340px; display: flex; flex-direction: column; gap: 0.4em; }
 .tools { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; font-size: 0.85em; }
@@ -136,7 +129,7 @@ input[type='date'], input[type='time'], input[type='number'], select { backgroun
 .stat { flex: 1 1 10em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 0.7em; border: 1px solid var(--line); border-radius: 0.8em; padding: 0.5em 0.9em; background: color-mix(in srgb, var(--panel) 70%, transparent); }
 .stat-label { width: 100%; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .stat-value { font-size: 1.3em; font-weight: 800; }
-.stat-change, .stat-note { font-size: 0.8em; }
+.stat-note { font-size: 0.8em; }
 .stat-note { color: var(--muted); }
 
 table.data { width: 100%; border-collapse: collapse; font-size: 0.85em; font-variant-numeric: tabular-nums; }
@@ -202,7 +195,6 @@ table.data th { color: var(--muted); font-weight: 500; }
   .hero-figure { align-items: flex-start; }
   .big { text-align: left; }
   .settings-panel { left: 0; right: 0; width: auto; }
-  .change-tip { left: 0; right: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

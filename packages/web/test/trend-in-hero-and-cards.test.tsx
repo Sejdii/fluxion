@@ -10,16 +10,13 @@ const lastMonths = { periods: ['2026-10', '2026-11', '2026-12'], value: 8.7 };
 
 const faster: Trend = { verdict: 'falling', percent: -38, first: firstMonths, last: lastMonths, ...layers };
 
-const off = { skipped: 'turnedOff' as const };
-
 function metric(id: string, trend: Trend): DashboardMetric {
-  const current = { n: 40, values: { median: 20, p90: 40 } };
-  return { id, unit: 'hours', rows: [], trend, tiles: { current, previous: { skipped: 'turnedOff' }, changes: { median: off, p90: off, n: off } } };
+  return { id, unit: 'hours', rows: [], trend, singleValue: { n: 40, values: { median: 20, p90: 40 } } };
 }
 
 function detail(shown: DashboardMetric, period = 'monthly'): string {
-  const dashboard: Dashboard = { period, range: { since: '2026-01-01', until: '2026-12-31' }, previousRange: { since: '2025-01-01', until: '2025-12-31' }, n: 40, fetchedAt: '2026-12-31T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [shown] };
-  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={shown} notice={null} />);
+  const dashboard: Dashboard = { period, range: { since: '2026-01-01', until: '2026-12-31' }, n: 40, fetchedAt: '2026-12-31T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [shown] };
+  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={shown} />);
 }
 
 function card(shown: DashboardMetric): string {

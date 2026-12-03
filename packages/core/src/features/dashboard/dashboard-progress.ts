@@ -24,25 +24,22 @@ function addKey(byMonth: KeysByMonth, month: DateRange, read: LocationRead): Set
   return keys;
 }
 
-function expectedReads(ranges: DateRange[], reads: LocationRead[]): KeysByMonth {
+function expectedReads(range: DateRange, reads: LocationRead[]): KeysByMonth {
   const expected: KeysByMonth = new Map();
-  ranges.forEach((range) =>
-    reads.forEach((read) => {
-      const readable = overlapOf(range, read.window);
-      if (readable) monthChunks(readable).forEach((month) => addKey(expected, month, read));
-    }),
-  );
+  reads.forEach((read) => {
+    const readable = overlapOf(range, read.window);
+    if (readable) monthChunks(readable).forEach((month) => addKey(expected, month, read));
+  });
   return expected;
 }
 
-export function trackMonths(ranges: DateRange[], reads: LocationRead[], listener: ProgressListener): ReadMonthListener {
-  const expected = expectedReads(ranges, reads);
+export function trackMonths(range: DateRange, reads: LocationRead[], listener: ProgressListener): ReadMonthListener {
+  const expected = expectedReads(range, reads);
   const fetched: KeysByMonth = new Map();
   const isComplete = (month: string): boolean => fetched.get(month)?.size === expected.get(month)?.size;
   const report = (): void => listener({ fetchedMonths: [...fetched.keys()].filter(isComplete).length, totalMonths: expected.size });
   report();
   return (read, month) => {
-    if (fetched.get(month.since)?.has(readKey(read))) return;
     addKey(fetched, month, read);
     if (isComplete(month.since)) report();
   };

@@ -15,7 +15,7 @@ async function startedLate({ server = null as string | null, stored = {} as Reco
   const source: DashboardSource = {
     repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
     timeZone: async () => server,
-    count: async (query) => (query.workSchedule?.timeZone === 'Europe/Warsaw' ? 501 : 5),
+    count: async () => 5000,
     dashboard: (query) => (loads.push(query), new Promise<Dashboard>(() => undefined)),
   };
   const session = createLoadSession({ source, storage: memoryStorage(stored), today: () => lateInTheMonth });
@@ -52,12 +52,6 @@ test('aStoredScheduleWithAnUnknownTimeZoneStartsOnTheUtcDate', async () => {
   const { first } = await startedLate({ stored: { 'fluxion.workSchedule': JSON.stringify({ ...utcSchedule, timeZone: 'Nowhere/Town' }) } });
 
   expect(first.until).toBe('2026-11-30');
-});
-
-test('theStartingCountIsAskedWithTheStoredSchedule', async () => {
-  const { first } = await startedLate({ stored: { 'fluxion.workSchedule': JSON.stringify(warsawSchedule) } });
-
-  expect(first.since).toBe('2026-10-01');
 });
 
 test('theServerTimeZoneIsKeptForTheControls', async () => {

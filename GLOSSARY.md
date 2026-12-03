@@ -18,7 +18,7 @@ _Avoid_: New repository, target
 
 **Former repository**:
 A location a repository had before a migration.
-_Avoid_: Previous repository, previous host (previous range is something else), old repository, source
+_Avoid_: Previous repository, previous host, old repository, source
 
 **Migration gap**:
 The UTC days of a migration whose merged PRs are counted from neither the former nor the current repository, such as the day a migration tool merged everything at once.
@@ -110,21 +110,9 @@ _Avoid_: Average, mean
 The value that 90% of merged PRs stay at or below. It shows the slow tail that the median hides.
 _Avoid_: Worst case, maximum
 
-**Previous range**:
-The range of the same length that ends the day before the selected range starts. It is the baseline that the change is measured against. It is not always fetched: the comparison can be turned off, and by default it is skipped for a large load or when the count of merged PRs cannot be checked.
-_Avoid_: Previous period (a period is a day, week, month or year bucket), prior window
-
-**Large load**:
-A selected range that holds more merged PRs than the large load threshold (500 unless the user sets another), summed over the selected repositories.
-_Avoid_: Big repository (the size is that of the range, not of a repository)
-
-**Change**:
-The percent difference of a statistic, or of the number of merged PRs, between the selected range and the previous range. It is not shown when the previous range is skipped or has no merged PRs, or when the previous value is zero. A statistic of a per-PR measure has none when either range is a low sample, but the number of merged PRs is still compared. Totals and the number of merged PRs have none when either range includes migration gap days, and nothing has one when either range falls entirely in a migration gap.
-_Avoid_: Trend (that is the direction across the periods of the range), delta, growth
-
 **Trend**:
 The direction of a metric across the usable periods of the range, read on its headline statistic (the median, or the total for PRs merged): the median of its first periods against the median of its last periods. Each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years, so a trend needs at least 6 usable periods. A period is usable unless it is in progress or a low sample, or, for a total, partial. When the first periods are left out, the ends can span more periods than they count.
-_Avoid_: Change (that is against the previous range), slope
+_Avoid_: Slope
 
 **Trend verdict**:
 What a trend says. **Rising** or **falling** when the ends differ by 10% or more and a Mann-Kendall test over the usable periods agrees at 95%; **steady** when they differ by less than 10%; **no clear trend** when the test does not agree; **not enough periods** when there are fewer than 6 usable periods. When the first end is zero there is no percent, and only the test decides. The test is not corrected for checking six metrics at once, and it treats periods as independent.

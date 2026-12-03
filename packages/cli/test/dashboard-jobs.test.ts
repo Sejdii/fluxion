@@ -1,11 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import { DataError, type Dashboard, type ProgressListener } from '@fluxion/core';
-import { createDashboardApp, type DashboardUseCase } from '../src/http/dashboard-app.js';
+import { createDashboardApp, type DashboardQuery, type DashboardUseCase } from '../src/http/dashboard-app.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
   range: { since: '2026-02-01', until: '2026-03-20' },
-  previousRange: { since: '2025-12-15', until: '2026-01-31' },
   n: 0,
   fetchedAt: '2026-03-20T10:00:00.000Z',
   lowSampleThreshold: 5,
@@ -15,6 +14,7 @@ const dashboard: Dashboard = {
 };
 
 interface PendingQuery {
+  query: DashboardQuery;
   progress: ProgressListener;
   succeed(): Promise<void>;
   fail(error: Error): Promise<void>;
@@ -35,11 +35,11 @@ function harness({ quickAnswerMs = 0 } = {}) {
       state.refreshes += 1;
       return Promise.resolve();
     },
-    query: (_query, onProgress = () => undefined) =>
+    query: (query, onProgress = () => undefined) =>
       new Promise<Dashboard>((resolve, reject) => {
         const succeed = () => (resolve(dashboard), jobsSettled());
         const fail = (error: Error) => (reject(error), jobsSettled());
-        queries.push({ progress: onProgress, succeed, fail });
+        queries.push({ query, progress: onProgress, succeed, fail });
       }),
   };
   const app = createDashboardApp(useCase, '/srv/web', quickAnswerMs);
@@ -132,14 +132,10 @@ test('theResultThatFinishedFirstIsForgottenOnceTooManyAreKept', async () => {
   expect([(await api.poll(started[0]?.body.jobId ?? '')).status, (await api.poll(started[1]?.body.jobId ?? '')).status]).toEqual([200, 404]);
 });
 
-test('startingAJobWithAnUnknownComparisonModeIsABadRequest', async () => {
+test('startingAJobIgnoresTheFormerComparisonParameters', async () => {
   const api = harness();
 
-  expect(await api.start('period=monthly&compare=sometimes')).toEqual({ status: 400, body: { error: 'Unknown comparison mode "sometimes". Use auto, always, never' } });
-});
+  const started = await api.start('period=monthly&compare=sometimes&largeLoadThreshold=1.5');
 
-test('anInvalidLargeLoadThresholdIsABadRequestForAJob', async () => {
-  const api = harness();
-
-  expect(await api.start('period=monthly&largeLoadThreshold=1.5')).toEqual({ status: 400, body: { error: 'Invalid large load threshold "1.5". Use a whole number of at least 1' } });
+  expect([started.status, api.queries.map((pending) => pending.query)]).toEqual([202, [{ period: 'monthly' }]]);
 });

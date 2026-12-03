@@ -1,5 +1,5 @@
-import type { ComparisonMode, Weekday, WorkSchedule } from '@fluxion/core';
-import { COMPARISON_LABELS, COMPARISON_MODES, defaultSchedule, shownSettings, WEEKDAYS, type DashboardSettings } from './dashboard-settings.js';
+import type { Weekday, WorkSchedule } from '@fluxion/core';
+import { defaultSchedule, shownSettings, WEEKDAYS, type DashboardSettings } from './dashboard-settings.js';
 
 const DAY_LABELS: Record<Weekday, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
 
@@ -52,33 +52,6 @@ function Hours({ schedule, onChange }: { schedule: WorkSchedule; onChange(schedu
   );
 }
 
-function Comparison({ compare, onChange }: { compare: ComparisonMode; onChange(compare: ComparisonMode): void }) {
-  return (
-    <fieldset className="field">
-      <legend className="label">Compare with previous range</legend>
-      {COMPARISON_MODES.map((mode) => (
-        <label key={mode} className="check">
-          <input type="radio" name="compare" checked={compare === mode} onChange={() => onChange(mode)} />
-          {COMPARISON_LABELS[mode]}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
-function LargeLoadThreshold({ threshold, onChange }: { threshold: number; onChange(threshold: number): void }) {
-  return (
-    <label className="field">
-      <span className="label">Large load threshold</span>
-      <span className="threshold">
-        more than
-        <input type="number" min={1} step={1} value={Number.isNaN(threshold) ? '' : threshold} onChange={(event) => onChange(event.target.valueAsNumber)} />
-        merged PRs
-      </span>
-    </label>
-  );
-}
-
 function TimeZone({ schedule, onChange }: { schedule: WorkSchedule; onChange(schedule: WorkSchedule): void }) {
   return (
     <label className="field">
@@ -95,13 +68,11 @@ function TimeZone({ schedule, onChange }: { schedule: WorkSchedule; onChange(sch
 }
 
 export function Settings({ settings, onChange }: SettingsProps) {
-  const { workSchedule: schedule, compare, largeLoadThreshold } = shownSettings(settings);
+  const { workSchedule: schedule } = shownSettings(settings);
   const onScheduleChange = (workSchedule: WorkSchedule | null) => onChange({ workSchedule });
   return (
     <fieldset className="field settings" aria-label="Settings">
       <legend className="label">Settings</legend>
-      <Comparison compare={compare} onChange={(mode) => onChange({ compare: mode })} />
-      <LargeLoadThreshold threshold={largeLoadThreshold} onChange={(threshold) => onChange({ largeLoadThreshold: threshold })} />
       <label className="check">
         <input type="checkbox" checked={schedule !== null} onChange={(event) => onScheduleChange(event.target.checked ? defaultSchedule() : null)} />
         Measure in working time

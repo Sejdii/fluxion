@@ -7,6 +7,7 @@ import { memoryStorage } from './memory-storage.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const serverSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
+const tuesdays = { ...serverSchedule, days: ['tue' as const] };
 
 interface Pending {
   query: Query;
@@ -66,9 +67,15 @@ test('aStartingLoadShowsTheCountOfItsPullRequests', async () => {
 });
 
 test('startingAppliesTheRememberedSettings', async () => {
+  const { load } = await started(5, memoryStorage({ 'fluxion.workSchedule': JSON.stringify(tuesdays) }));
+
+  expect(load(0).query).toMatchObject({ since: '2025-12-01', workSchedule: tuesdays });
+});
+
+test('startingIgnoresTheFormerComparisonSettings', async () => {
   const { load } = await started(5, memoryStorage({ 'fluxion.compare': 'never', 'fluxion.largeLoadThreshold': '4' }));
 
-  expect(load(0).query).toMatchObject({ since: '2026-09-01', compare: 'never', largeLoadThreshold: 4 });
+  expect(load(0).query).toEqual({ repos: ['app'], since: '2025-12-01', until: '2026-11-22', period: 'monthly' });
 });
 
 test('aFinishedLoadShowsTheDashboardWithTheScheduleTheServerUsed', async () => {
@@ -86,11 +93,11 @@ test('aLoadOfUnchosenSettingsRemembersNothing', async () => {
 test('aSuccessfulLoadRemembersTheChosenSettings', async () => {
   const { session, storage, load } = await loaded();
 
-  session.apply(changedQuery(session, { compare: 'never' }));
+  session.apply(changedQuery(session, { workSchedule: tuesdays }));
   load(1).resolve();
   await settle();
 
-  expect(loadSettings(storage)).toEqual({ compare: 'never', workSchedule: serverSchedule });
+  expect(loadSettings(storage)).toEqual({ workSchedule: tuesdays });
 });
 
 test('aFailedLoadShowsTheError', async () => {
@@ -105,7 +112,7 @@ test('aFailedLoadShowsTheError', async () => {
 test('aFailedLoadRemembersNothing', async () => {
   const { session, storage, load } = await started();
 
-  session.apply(changedQuery(session, { compare: 'never' }));
+  session.apply(changedQuery(session, { workSchedule: tuesdays }));
   load(1).reject(new Error('boom'));
   await settle();
 
@@ -114,8 +121,8 @@ test('aFailedLoadRemembersNothing', async () => {
 
 async function superseded() {
   const context = await started();
-  context.session.apply(changedQuery(context.session, { compare: 'never' }));
-  context.session.apply(changedQuery(context.session, { compare: 'always' }));
+  context.session.apply(changedQuery(context.session, { workSchedule: null }));
+  context.session.apply(changedQuery(context.session, { workSchedule: tuesdays }));
   context.load(2).resolve({ repos: ['newer'] } as Partial<Dashboard>);
   await settle();
   return context;
@@ -137,13 +144,13 @@ test('aSupersededLoadIsNotRemembered', async () => {
   load(1).resolve();
   await settle();
 
-  expect(loadSettings(storage).compare).toBe('always');
+  expect(loadSettings(storage).workSchedule).toEqual(tuesdays);
 });
 
 test('aNewLoadAbortsTheOneItSupersedes', async () => {
   const { session, load } = await started();
 
-  session.apply(changedQuery(session, { compare: 'never' }));
+  session.apply(changedQuery(session, { workSchedule: tuesdays }));
 
   expect(load(0).signal?.aborted).toBe(true);
 });
@@ -238,18 +245,11 @@ test('retryingAFailedStartStartsAgain', async () => {
   expect(loads).toHaveLength(1);
 });
 
-test('startingAboveTheLargeLoadThresholdShowsANotice', async () => {
-  const { session } = await loaded(501);
+test('aBusyRepositoryStillStartsOnTheLastTwelveMonthsWithoutANotice', async () => {
+  const { session, load } = await loaded(5000);
 
-  expect(session.getState().notice).toContain('501 merged PRs');
-});
-
-test('applyingDropsTheStartingNotice', async () => {
-  const { session } = await loaded(501);
-
-  session.apply(changedQuery(session, { period: 'weekly' }));
-
-  expect(session.getState().notice).toBeNull();
+  expect(load(0).query.since).toBe('2025-12-01');
+  expect(session.getState()).not.toHaveProperty('notice');
 });
 
 test('subscribersHearOfEveryChangeUntilTheyUnsubscribe', async () => {

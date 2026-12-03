@@ -3,7 +3,6 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   parseWorkSchedule,
-  queryDashboard,
   queryMetric,
   queryPullRequestCount,
   type Migration,
@@ -165,23 +164,6 @@ test('aPeriodUnfinishedInTheScheduleTimeZoneIsInProgress', async () => {
   const result = await queryMetric(portsOf(sourceWith()), request({ workSchedule: newYork, period: 'monthly', since: '2026-06-01', until: '2026-06-30' }), stillJune);
 
   expect(result.rows[0]?.inProgress).toBe(true);
-});
-
-test('thePreviousRangeIsMadeOfTheSameZonedDates', async () => {
-  const source = sourceWith('2026-05-30T21:59:59Z', '2026-05-30T22:00:00Z', '2026-05-31T22:00:00Z');
-
-  const dashboard = await queryDashboard(portsOf(source), request({ since: '2026-06-01', until: '2026-06-01' }), now);
-
-  expect(dashboard.previousRange).toEqual({ since: '2026-05-31', until: '2026-05-31' });
-  expect(dashboard.metrics.find((metric) => metric.id === 'prsMerged')?.tiles.previous).toMatchObject({ n: 1 });
-});
-
-test('theLargeLoadCountFollowsTheZonedRange', async () => {
-  const source = sourceWith('2026-05-31T22:00:00Z', '2026-05-31T22:30:00Z');
-
-  const dashboard = await queryDashboard(portsOf(source), { ...request({ since: '2026-06-01', until: '2026-06-01' }), largeLoadThreshold: 1 }, now);
-
-  expect(dashboard.metrics[0]?.tiles.previous).toEqual({ skipped: 'largeLoad', threshold: 1 });
 });
 
 test('aDaylightSavingDayStartsAndEndsAtLocalMidnight', async () => {

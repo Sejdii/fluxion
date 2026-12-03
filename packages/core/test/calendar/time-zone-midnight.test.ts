@@ -71,13 +71,12 @@ test('aZoneBehindUtcCountsTheMergesOfItsCalendarDates', async () => {
   expect(result.count).toBe(2);
 });
 
-test('aZoneBehindUtcComparesWithThePreviousCalendarDate', async () => {
+test('theDashboardOfAZoneBehindUtcLoadsTheMergesOfItsCalendarDates', async () => {
   const request = { family: 'pr', period: 'daily', ...juneFirstInNewYork };
 
   const dashboard = await queryDashboard(portsOf(sourceWith(...aroundJuneFirstInNewYork)), request, now);
 
   expect(dashboard.n).toBe(2);
-  expect(dashboard.metrics.find((metric) => metric.id === 'prsMerged')?.tiles.previous).toMatchObject({ n: 1 });
 });
 
 test('exportedHistoryFollowsTheZonedBoundaries', async () => {
@@ -92,7 +91,7 @@ test('exportedHistoryFollowsTheZonedBoundaries', async () => {
 
 test('progressCountsTheUtcMonthsActuallyRead', async () => {
   const reported: DashboardProgress[] = [];
-  const request = { family: 'pr', period: 'monthly', since: '2026-06-01', until: '2026-06-30', workSchedule: scheduleIn('Europe/Warsaw'), compare: 'never' as const };
+  const request = { family: 'pr', period: 'monthly', since: '2026-06-01', until: '2026-06-30', workSchedule: scheduleIn('Europe/Warsaw') };
 
   await queryDashboard(portsOf(sourceWith()), request, now, (progress) => reported.push(progress));
 
