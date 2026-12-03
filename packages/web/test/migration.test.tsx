@@ -7,6 +7,8 @@ import { TopBar } from '../src/TopBar.js';
 import { Rail } from '../src/Rail.js';
 import { Strip } from '../src/Strip.js';
 
+const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
+
 const previousRange = { since: '2026-01-01', until: '2026-01-31' };
 const skipReason = 'No comparison: the ranges include migration gap days, so their totals cover different numbers of days.';
 
@@ -16,6 +18,7 @@ const comments: DashboardMetric = {
     { period: '2026-02', n: 10, values: { median: 2, p90: 4, total: 20 } },
     { period: '2026-03', n: 0, values: { median: null, p90: null, total: null }, partial: true, noCountedDays: true },
   ],
+  trend: noTrend,
   tiles: {
     current: { n: 10, values: { median: 2, p90: 4, total: 20 }, partial: true },
     previous: { n: 10, values: { median: 1, p90: 2, total: 10 } },
@@ -29,6 +32,7 @@ function strip(metric: DashboardMetric): string {
 
 function dashboardWith(overrides: Partial<Dashboard>): Dashboard {
   return {
+    period: 'monthly',
     range: { since: '2026-02-01', until: '2026-03-31' },
     previousRange,
     n: 10,
@@ -68,7 +72,7 @@ test('everyStatisticOfAPartialRangeSaysSo', () => {
 test('theRailSaysThatAValueIsPartial', () => {
   const markup = renderToStaticMarkup(<Rail metrics={[comments]} selectedId="comments" onSelect={() => undefined} loading={false} />);
 
-  expect(markup).toContain('aria-label="Comments, 2, 100% more than the previous range, partial (migration)"');
+  expect(markup).toContain('aria-label="Comments, 2, trend · not enough periods, partial (migration)"');
 });
 
 test('aPeriodWithNoCountedDaysShowsNoNumbersInTheDataTable', () => {

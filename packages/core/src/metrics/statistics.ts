@@ -17,6 +17,10 @@ function median(sorted: number[]): number {
   return meanOf(sorted.slice(Math.ceil(sorted.length / 2) - 1, Math.floor(sorted.length / 2) + 1));
 }
 
+export function medianOf(values: number[]): number {
+  return median([...values].sort((a, b) => a - b));
+}
+
 function p90(sorted: number[]): number {
   const rank = Math.ceil(P90_RANK * sorted.length);
   return meanOf(sorted.slice(rank - 1, rank));

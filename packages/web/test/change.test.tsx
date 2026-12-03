@@ -4,6 +4,8 @@ import { expect, test } from 'vitest';
 import { Rail } from '../src/Rail.js';
 import { Strip } from '../src/Strip.js';
 
+const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
+
 const previousRange = { since: '2026-09-23', until: '2026-10-22' };
 
 function summary(n: number, values: Record<string, number | null>, lowSample = false): DashboardSummary {
@@ -11,7 +13,7 @@ function summary(n: number, values: Record<string, number | null>, lowSample = f
 }
 
 function perPr(id: string, current: DashboardSummary, previous: DashboardSummary, changes: DashboardMetric['tiles']['changes']): DashboardMetric {
-  return { id, unit: 'hours', rows: [], tiles: { current, previous, changes } };
+  return { id, unit: 'hours', rows: [], trend: noTrend, tiles: { current, previous, changes } };
 }
 
 function strip(metric: DashboardMetric): string {
@@ -41,10 +43,6 @@ function lowSampleSelected(): DashboardMetric {
   return { ...metric, tiles: { ...metric.tiles, current: summary(3, { median: 1, p90: 1 }, true) } };
 }
 
-function totalOnly(id: string, current: number, previous: number, percent: number): DashboardMetric {
-  return { id, rows: [], tiles: { current: summary(60, { total: current }), previous: summary(50, { total: previous }), changes: { total: { percent, current, previous }, n: { percent: 20, current: 60, previous: 50 } } } };
-}
-
 test('everyStatisticOfTheStripShowsItsOwnChange', () => {
   const markup = strip(waiting);
   expect(markup).toContain('>20% faster<span');
@@ -59,15 +57,10 @@ test('theChangeIsFocusableAndLabelledWithTheTooltipSentence', () => {
   expect(markup).toContain(`>${sentence}</span>`);
 });
 
-test('aRiseOfPrsMergedIsWordedAsMoreAndGood', () => {
-  expect(rail(totalOnly('prsMerged', 60, 50, 20))).toContain('<span class="card-change change-good">20% more</span>');
-});
-
 test('neutralMetricsStayNeutral', () => {
   const size = strip(medianOnly('prSize', 200, 100, 100));
   expect(size).toContain('change-neutral');
   expect(size).not.toMatch(/change-(good|bad)/);
-  expect(rail(totalOnly('comments', 90, 50, 80))).not.toMatch(/change-(good|bad)/);
 });
 
 test('theMergedPrsStatisticIsNeutralOutsidePrsMerged', () => {

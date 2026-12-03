@@ -1,4 +1,5 @@
 import { changesOf, type Change, type ChangeStatistic } from './change.js';
+import { trendOf, type Trend } from './trend.js';
 import { comparisonSkipOf, type ComparisonMode, type ComparisonSkip } from './comparison.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
@@ -35,9 +36,11 @@ export interface DashboardMetric {
   unit?: string;
   rows: DashboardRow[];
   tiles: { current: SampleSummary; previous: SampleSummary | ComparisonSkip; changes: Partial<Record<ChangeStatistic, Change>> };
+  trend: Trend;
 }
 
 export interface Dashboard {
+  period: string;
   range: DateRange;
   previousRange: DateRange;
   n: number;
@@ -78,7 +81,8 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
     return bucket.inProgress ? { ...row, inProgress: true as const } : row;
   });
   const tiles = tilesOf(definition, pools);
-  return definition.unit ? { id: definition.id, unit: definition.unit, rows, tiles } : { id: definition.id, rows, tiles };
+  const trend = trendOf(rows, definition.statistics[0], pools.period);
+  return definition.unit ? { id: definition.id, unit: definition.unit, rows, tiles, trend } : { id: definition.id, rows, tiles, trend };
 }
 
 interface LoadPlan {
@@ -116,6 +120,7 @@ export async function queryDashboard(ports: MetricPorts, request: DashboardReque
   const pools = await loadPools({ request, range, previousRange, history }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
   return {
+    period: request.period,
     range,
     previousRange,
     n: pools.current.pullRequests.length,

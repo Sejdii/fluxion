@@ -12,7 +12,7 @@ export interface ChangeContext {
   lowSampleThreshold: number;
 }
 
-export interface ChangeLabel {
+interface ChangeLabel {
   tone: Tone;
   text: string;
   short: string;
@@ -79,11 +79,6 @@ function changeLabelOf(percent: number, statistic: ChangeStatistic, metric: Dash
   const preference = statistic === 'n' && metric.id !== 'prsMerged' ? 'neutral' : preferenceOf(metric);
   const text = wordOf(percent, statistic, metric);
   return { tone: toneOf(percent, preference), text, short: percent === 0 ? 'unchanged from the previous range' : `${text} ${AGAINST}` };
-}
-
-export function headlineLabelOf(statistic: ChangeStatistic, metric: DashboardMetric): ChangeLabel | null {
-  const change = metric.tiles.changes[statistic];
-  return change && 'percent' in change ? changeLabelOf(change.percent, statistic, metric) : null;
 }
 
 function comparedSentence({ percent, current, previous }: PercentChange, statistic: ChangeStatistic, { metric, previousRange }: ChangeContext): string {

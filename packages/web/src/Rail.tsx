@@ -3,9 +3,9 @@ import type { KeyboardEvent } from 'react';
 import { useRef } from 'react';
 import { RailSkeleton } from './Loading.js';
 import { Sparkline } from './chart/index.js';
-import { headlineLabelOf } from './change.js';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { chartPeriodsOf, headlineOf, isTotal, nameOf } from './metrics.js';
+import { trendLabelOf } from './trend.js';
 
 interface RailProps {
   metrics: DashboardMetric[];
@@ -25,10 +25,6 @@ function headlineValue(metric: DashboardMetric): string {
   return formatValue(metric.unit, headlineOf(metric, metric.tiles.current));
 }
 
-function headlineChange(metric: DashboardMetric) {
-  return headlineLabelOf(isTotal(metric) ? 'total' : 'median', metric);
-}
-
 function lowSampleNote(metric: DashboardMetric): string | null {
   return metric.tiles.current.lowSample ? 'low sample' : null;
 }
@@ -38,17 +34,15 @@ function partialNote(metric: DashboardMetric): string | null {
 }
 
 function accessibleName(metric: DashboardMetric): string {
-  const change = headlineChange(metric);
-  const note = change ? change.short : lowSampleNote(metric);
-  return [nameOf(metric), headlineValue(metric), note, partialNote(metric)].filter(Boolean).join(', ');
+  return [nameOf(metric), headlineValue(metric), `trend ${trendLabelOf(metric).text}`, lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
 }
 
-function CardChange({ metric }: { metric: DashboardMetric }) {
-  const change = headlineChange(metric);
-  const notes = [change ? null : lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
+function CardTrend({ metric }: { metric: DashboardMetric }) {
+  const trend = trendLabelOf(metric);
+  const notes = [lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
   return (
     <span className="card-foot">
-      {change ? <span className={`card-change change-${change.tone}`}>{change.text}</span> : null}
+      <span className={`card-trend change-${trend.tone}`}>{trend.text}</span>
       {notes ? <span className="card-note">{notes}</span> : null}
     </span>
   );
@@ -56,10 +50,10 @@ function CardChange({ metric }: { metric: DashboardMetric }) {
 
 function RailRow({ metric, selected, onSelect, setRef }: RowProps) {
   return (
-    <div ref={setRef} role="option" aria-selected={selected} aria-label={accessibleName(metric)} tabIndex={selected ? 0 : -1} className={selected ? 'card selected' : 'card'} onClick={onSelect}>
+    <div ref={setRef} role="option" aria-selected={selected} aria-label={accessibleName(metric)} tabIndex={selected ? 0 : -1} className={`${selected ? 'card selected' : 'card'} tone-${trendLabelOf(metric).tone}`} onClick={onSelect}>
       <span className="card-name">{nameOf(metric)}</span>
       <span className="card-value num">{headlineValue(metric)}</span>
-      <CardChange metric={metric} />
+      <CardTrend metric={metric} />
       <Sparkline kind={isTotal(metric) ? 'bars' : 'line'} periods={chartPeriodsOf(metric)} />
     </div>
   );
