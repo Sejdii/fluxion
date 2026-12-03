@@ -5,12 +5,10 @@ import { hasTotalAlongside, isTotal } from './metrics.js';
 interface StatProps {
   label: string;
   value: string;
-  partial: boolean;
-  note?: string | null;
+  notes: string;
 }
 
-function Stat({ label, value, partial, note }: StatProps) {
-  const notes = [note, partial ? PARTIAL_LABEL : null].filter(Boolean).join(', ');
+function Stat({ label, value, notes }: StatProps) {
   return (
     <div role="group" aria-label={label} className="stat">
       <span className="stat-label">{label}</span>
@@ -22,12 +20,13 @@ function Stat({ label, value, partial, note }: StatProps) {
 
 export function Strip({ metric }: { metric: DashboardMetric }) {
   if (isTotal(metric)) return null;
-  const { n, values, lowSample, noCountedDays, partial = false } = metric.summary;
+  const { n, values, lowSample, noCountedDays, partial } = metric.singleValue;
+  const notesWith = (note: string | null = null): string => [note, partial ? PARTIAL_LABEL : null].filter(Boolean).join(', ');
   return (
     <div className="strip">
-      <Stat label="p90" value={formatValue(metric.unit, values['p90'])} partial={partial} note={lowSample ? 'low sample' : null} />
-      {hasTotalAlongside(metric) ? <Stat label="Total" value={formatValue(metric.unit, values['total'])} partial={partial} /> : null}
-      <Stat label="Merged PRs (n)" value={noCountedDays ? NO_VALUE : n.toLocaleString('en-US')} partial={partial} />
+      <Stat label="p90" value={formatValue(metric.unit, values['p90'])} notes={notesWith(lowSample ? 'low sample' : null)} />
+      {hasTotalAlongside(metric) ? <Stat label="Total" value={formatValue(metric.unit, values['total'])} notes={notesWith()} /> : null}
+      <Stat label="Merged PRs (n)" value={noCountedDays ? NO_VALUE : n.toLocaleString('en-US')} notes={notesWith()} />
     </div>
   );
 }

@@ -25,85 +25,57 @@ function isSchedule(value: unknown): value is WorkSchedule {
   return validDays && isTime(start) && isTime(end) && start < end && typeof timeZone === 'string' && timeZone !== '';
 }
 
-interface Setting<Value> {
-  shownWhenUnchosen: Value;
-  isValid(value: unknown): boolean;
-  key(chosen: Value | undefined): string;
-  params(chosen: Value): Record<string, string>;
-  storageKey: string;
-  serialize(chosen: Value): string;
-  deserialize(text: string): unknown;
-  fromServer?(dashboard: Dashboard): Value;
+const STORAGE_KEY = 'fluxion.workSchedule';
+
+function isValidChoice(value: unknown): value is WorkSchedule | null {
+  return value === null || isSchedule(value);
 }
 
-type Chosen<Name extends keyof DashboardSettings> = Exclude<DashboardSettings[Name], undefined>;
-
-const workSchedule: Setting<WorkSchedule | null> = {
-  shownWhenUnchosen: null,
-  isValid: (value) => value === null || isSchedule(value),
-  key: (chosen) => (chosen === undefined ? 'server' : chosen === null ? 'off' : [chosen.days.join(','), chosen.start, chosen.end, chosen.timeZone].join(' ')),
-  params: (chosen): Record<string, string> => (chosen === null ? { workSchedule: 'off' } : { workDays: chosen.days.join(','), workHours: `${chosen.start}-${chosen.end}`, timezone: chosen.timeZone }),
-  storageKey: 'fluxion.workSchedule',
-  serialize: (chosen) => JSON.stringify(chosen),
-  deserialize: (text) => JSON.parse(text),
-  fromServer: (dashboard) => dashboard.workSchedule ?? null,
-};
-
-const SETTINGS: { [Name in keyof Required<DashboardSettings>]: Setting<Chosen<Name>> } = { workSchedule };
-
-function eachSetting<Result>(visit: (setting: Setting<unknown>, name: keyof DashboardSettings) => Result): Result[] {
-  return (Object.keys(SETTINGS) as (keyof DashboardSettings)[]).map((name) => visit(SETTINGS[name] as Setting<unknown>, name));
-}
-
-export function shownSettings(settings: DashboardSettings): { [Name in keyof Required<DashboardSettings>]: Chosen<Name> } {
-  return Object.fromEntries(eachSetting((setting, name) => [name, settings[name] === undefined ? setting.shownWhenUnchosen : settings[name]])) as ReturnType<typeof shownSettings>;
+export function shownSettings(settings: DashboardSettings): { workSchedule: WorkSchedule | null } {
+  return { workSchedule: settings.workSchedule ?? null };
 }
 
 export function areSettingsValid(settings: DashboardSettings): boolean {
-  return eachSetting((setting, name) => settings[name] === undefined || setting.isValid(settings[name])).every(Boolean);
+  return settings.workSchedule === undefined || isValidChoice(settings.workSchedule);
 }
 
-export function settingsKey(settings: DashboardSettings): string {
-  return eachSetting((setting, name) => setting.key(settings[name])).join('|');
+export function settingsKey({ workSchedule }: DashboardSettings): string {
+  if (workSchedule === undefined) return 'server';
+  return workSchedule === null ? 'off' : [workSchedule.days.join(','), workSchedule.start, workSchedule.end, workSchedule.timeZone].join(' ');
 }
 
-export function settingsParams(settings: DashboardSettings): Record<string, string> {
-  return Object.assign({}, ...eachSetting((setting, name) => (settings[name] === undefined ? {} : setting.params(settings[name]))));
+export function settingsParams({ workSchedule }: DashboardSettings): Record<string, string> {
+  if (workSchedule === undefined) return {};
+  return workSchedule === null ? { workSchedule: 'off' } : { workDays: workSchedule.days.join(','), workHours: `${workSchedule.start}-${workSchedule.end}`, timezone: workSchedule.timeZone };
 }
 
 export function withServerSettings<Settings extends DashboardSettings>(settings: Settings, dashboard: Dashboard): Settings {
-  const resolved = eachSetting((setting, name) => (settings[name] === undefined && setting.fromServer ? { [name]: setting.fromServer(dashboard) } : {}));
-  return Object.assign({}, settings, ...resolved);
+  return settings.workSchedule === undefined ? { ...settings, workSchedule: dashboard.workSchedule ?? null } : settings;
 }
 
 export type SettingsStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-function readStored(setting: Setting<unknown>, storage: SettingsStorage | undefined): unknown {
+function readStored(storage: SettingsStorage | undefined): WorkSchedule | null | undefined {
   try {
-    const text = storage?.getItem(setting.storageKey);
+    const text = storage?.getItem(STORAGE_KEY);
     if (text === null || text === undefined) return undefined;
-    const value = setting.deserialize(text);
-    return setting.isValid(value) ? value : undefined;
+    const value: unknown = JSON.parse(text);
+    return isValidChoice(value) ? value : undefined;
   } catch {
     return undefined;
   }
 }
 
 export function loadSettings(storage: SettingsStorage | undefined): DashboardSettings {
-  const found = eachSetting((setting, name) => {
-    const value = readStored(setting, storage);
-    return value === undefined ? {} : { [name]: value };
-  });
-  return Object.assign({}, ...found);
+  const workSchedule = readStored(storage);
+  return workSchedule === undefined ? {} : { workSchedule };
 }
 
-export function rememberSettings(storage: SettingsStorage | undefined, settings: DashboardSettings): void {
-  eachSetting((setting, name) => {
-    if (settings[name] === undefined) return;
-    try {
-      storage?.setItem(setting.storageKey, setting.serialize(settings[name]));
-    } catch {
-      return;
-    }
-  });
+export function rememberSettings(storage: SettingsStorage | undefined, { workSchedule }: DashboardSettings): void {
+  if (workSchedule === undefined) return;
+  try {
+    storage?.setItem(STORAGE_KEY, JSON.stringify(workSchedule));
+  } catch {
+    return;
+  }
 }

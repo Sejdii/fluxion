@@ -37,7 +37,7 @@ function Hero({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashb
       <div className="hero-figure">
         <HeroTrend metric={metric} dashboard={dashboard} />
         <div className="hero-range">
-          <span className="range-value num">{formatValue(metric.unit, headlineOf(metric, metric.summary))}</span>
+          <span className="range-value num">{formatValue(metric.unit, headlineOf(metric, metric.singleValue))}</span>
           <span className="muted"> over the range</span>
         </div>
       </div>
@@ -60,7 +60,7 @@ function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashb
 }
 
 function emptyText(metric: DashboardMetric): string {
-  const { noCountedDays, partial } = metric.summary;
+  const { noCountedDays, partial } = metric.singleValue;
   if (noCountedDays) return `No counted days in this range: ${PARTIAL_LABEL}`;
   return partial ? `No merged PRs in this range, ${PARTIAL_LABEL}` : 'No merged PRs in this range';
 }

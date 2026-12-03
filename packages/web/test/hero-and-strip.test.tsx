@@ -15,21 +15,26 @@ const waiting: DashboardMetric = {
   unit: 'hours',
   rows: [{ period: '2026-10', n: 40, values: { median: 20, p90: 40 } }],
   trend: noTrend,
-  summary: summary(40, { median: 20, p90: 40 }),
+  singleValue: summary(40, { median: 20, p90: 40 }),
 };
 
 const comments: DashboardMetric = {
   id: 'comments',
   rows: [{ period: '2026-10', n: 10, values: { median: 2, p90: 4, total: 20 } }],
   trend: noTrend,
-  summary: summary(10, { median: 2, p90: 4, total: 20 }),
+  singleValue: summary(10, { median: 2, p90: 4, total: 20 }),
 };
 
-const lowSampleWaiting: DashboardMetric = { ...waiting, summary: summary(3, { median: 1, p90: 1 }, true) };
+const lowSampleWaiting: DashboardMetric = { ...waiting, singleValue: summary(3, { median: 1, p90: 1 }, true) };
 
 function detail(metric: DashboardMetric, overrides: Partial<Dashboard> = {}): string {
   const dashboard: Dashboard = { period: 'monthly', range: { since: '2026-10-23', until: '2026-11-22' }, n: 40, fetchedAt: '2026-11-22T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [metric], ...overrides };
   return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} />);
+}
+
+function statText(markup: string, label: string): string {
+  const group = new RegExp(`<div role="group" aria-label="${label.replace(/[()]/g, '\\$&')}"[^>]*>(.*?)</div>`).exec(markup)?.[1] ?? '';
+  return group.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function rail(metric: DashboardMetric): string {
@@ -48,7 +53,7 @@ test('theHeroComparesNothingWithAPreviousRange', () => {
   const markup = detail(waiting);
 
   expect(markup).not.toContain('previous range');
-  expect(markup).not.toContain('hero-change');
+  expect(markup).not.toContain('%');
 });
 
 test('theHeroSaysWorkingHoursWhenAWorkScheduleIsSet', () => {
@@ -62,19 +67,19 @@ test('theStripDoesNotRepeatTheMedian', () => {
 });
 
 test('theStripShowsP90AsAPlainValue', () => {
-  expect(detail(waiting)).toMatch(/<div role="group" aria-label="p90" class="stat"><span class="stat-label">p90<\/span><span class="stat-value num">40h<\/span><\/div>/);
+  expect(statText(detail(waiting), 'p90')).toBe('p90 40h');
 });
 
 test('theStripShowsMergedPrsAsAPlainValue', () => {
-  expect(detail(waiting)).toMatch(/<div role="group" aria-label="Merged PRs \(n\)" class="stat"><span class="stat-label">Merged PRs \(n\)<\/span><span class="stat-value num">40<\/span><\/div>/);
+  expect(statText(detail(waiting), 'Merged PRs (n)')).toBe('Merged PRs (n) 40');
 });
 
 test('theStripShowsTheCommentTotalAsAPlainValue', () => {
-  expect(detail(comments)).toMatch(/<div role="group" aria-label="Total" class="stat"><span class="stat-label">Total<\/span><span class="stat-value num">20<\/span><\/div>/);
+  expect(statText(detail(comments), 'Total')).toBe('Total 20');
 });
 
 test('theP90StatisticKeepsItsLowSampleNote', () => {
-  expect(detail(lowSampleWaiting)).toMatch(/aria-label="p90".*<span class="stat-note">low sample<\/span>/);
+  expect(statText(detail(lowSampleWaiting), 'p90')).toBe('p90 1.0h low sample');
 });
 
 test('theRailKeepsTheLowSampleNote', () => {

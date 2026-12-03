@@ -52,15 +52,15 @@ export function nameOf(metric: DashboardMetric): string {
 }
 
 export function isTotal(metric: DashboardMetric): boolean {
-  return metric.summary.values['median'] === undefined && metric.summary.values['total'] !== undefined;
+  return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
 
 export function hasTotalAlongside(metric: DashboardMetric): boolean {
-  return metric.summary.values['median'] !== undefined && metric.summary.values['total'] !== undefined;
+  return metric.singleValue.values['median'] !== undefined && metric.singleValue.values['total'] !== undefined;
 }
 
-export function headlineOf(metric: DashboardMetric, summary: DashboardSummary): number | null {
-  return summary.values[isTotal(metric) ? 'total' : 'median'] ?? null;
+export function headlineOf(metric: DashboardMetric, singleValue: DashboardSummary): number | null {
+  return singleValue.values[isTotal(metric) ? 'total' : 'median'] ?? null;
 }
 
 export function inRailOrder(metrics: DashboardMetric[]): DashboardMetric[] {

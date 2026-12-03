@@ -11,7 +11,7 @@ const lastMonths = { periods: ['2026-10', '2026-11', '2026-12'], value: 8.7 };
 const faster: Trend = { verdict: 'falling', percent: -38, first: firstMonths, last: lastMonths, ...layers };
 
 function metric(id: string, trend: Trend): DashboardMetric {
-  return { id, unit: 'hours', rows: [], trend, summary: { n: 40, values: { median: 20, p90: 40 } } };
+  return { id, unit: 'hours', rows: [], trend, singleValue: { n: 40, values: { median: 20, p90: 40 } } };
 }
 
 function detail(shown: DashboardMetric, period = 'monthly'): string {

@@ -22,15 +22,15 @@ interface RowProps {
 }
 
 function headlineValue(metric: DashboardMetric): string {
-  return formatValue(metric.unit, headlineOf(metric, metric.summary));
+  return formatValue(metric.unit, headlineOf(metric, metric.singleValue));
 }
 
 function lowSampleNote(metric: DashboardMetric): string | null {
-  return metric.summary.lowSample ? 'low sample' : null;
+  return metric.singleValue.lowSample ? 'low sample' : null;
 }
 
 function partialNote(metric: DashboardMetric): string | null {
-  return metric.summary.partial ? PARTIAL_LABEL : null;
+  return metric.singleValue.partial ? PARTIAL_LABEL : null;
 }
 
 function accessibleName(metric: DashboardMetric): string {

@@ -93,7 +93,7 @@ test('theDashboardReadsHistoryForTheSelectedRange', async () => {
   const result = await queryDashboard(ports, { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' }, now);
 
   const merged = result.metrics.find((metric) => metric.id === 'prsMerged');
-  expect(merged?.summary.values['total']).toBe(2);
+  expect(merged?.singleValue.values['total']).toBe(2);
 });
 
 test('theCountCoversTheLocationsAndDatesActuallyRead', async () => {

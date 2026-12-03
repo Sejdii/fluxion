@@ -62,7 +62,12 @@ test('overviewCarriesRangeStatusFactsAndLowSampleThreshold', async () => {
     fetchedAt: '2026-03-20T10:00:00.000Z',
     lowSampleThreshold: LOW_SAMPLE_THRESHOLD,
   });
-  expect('previousRange' in overview).toBe(false);
+});
+
+test('overviewHasNoPreviousRange', async () => {
+  const overview = await queryDashboard(portsWith(), request(), now);
+
+  expect(overview).not.toHaveProperty('previousRange');
 });
 
 test('prsMergedRowsCarryTheTotalWithN', async () => {
@@ -95,7 +100,7 @@ test('commentsRowsCarryTheTotalOfHumanCommentsIncludingAuthorRepliesAndExcluding
   const comments = (await queryDashboard(ports, request(), now)).metrics[4];
 
   expect(comments?.rows[0]).toMatchObject({ period: '2026-02', n: 2, values: { median: 3.5, total: 7 } });
-  expect(comments?.summary.values['total']).toBe(7);
+  expect(comments?.singleValue.values['total']).toBe(7);
 });
 
 test('commentsTotalIsZeroForAPeriodWithoutMergedPullRequests', async () => {
@@ -125,8 +130,13 @@ test('theSingleValueCoversTheWholeRange', async () => {
 
   const overview = await queryDashboard(ports, request(), now);
 
-  expect(overview.metrics[3]?.summary).toEqual({ n: 2, values: { median: 15, p90: null }, lowSample: true });
-  expect('tiles' in (overview.metrics[3] ?? {})).toBe(false);
+  expect(overview.metrics[3]?.singleValue).toEqual({ n: 2, values: { median: 15, p90: null }, lowSample: true });
+});
+
+test('metricsCarryNoChangeAgainstAPreviousRange', async () => {
+  const overview = await queryDashboard(portsWith(), request(), now);
+
+  expect(overview.metrics.filter((metric) => 'tiles' in metric)).toEqual([]);
 });
 
 async function loadedSource(): Promise<InMemoryPullRequestSource> {
@@ -205,8 +215,8 @@ test('workScheduleIsAppliedToTheSingleValueAndRows', async () => {
   const working = await queryDashboard(ports, request({ workSchedule: schedule }), now);
   const waiting = (dashboard: typeof plain) => dashboard.metrics.find((metric) => metric.id === 'reviewWaitingTime');
 
-  expect(waiting(plain)?.summary.values.median).toBe(65);
-  expect(waiting(working)?.summary.values.median).toBe(1);
+  expect(waiting(plain)?.singleValue.values.median).toBe(65);
+  expect(waiting(working)?.singleValue.values.median).toBe(1);
   expect(waiting(working)?.rows.at(-1)?.values.median).toBe(1);
   expect(working.workSchedule).toEqual(schedule);
 });

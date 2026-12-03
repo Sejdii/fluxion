@@ -148,5 +148,5 @@ test('regroupingDaysLeavesTheSingleValueAndNUnchanged', async () => {
   const grouped = await queryDashboard(ports, request(), now);
   const everyDay = await queryDashboard(ports, request({ workSchedule: undefined }), now);
 
-  expect({ n: grouped.n, summary: grouped.metrics[0]?.summary }).toEqual({ n: everyDay.n, summary: everyDay.metrics[0]?.summary });
+  expect({ n: grouped.n, singleValue: grouped.metrics[0]?.singleValue }).toEqual({ n: everyDay.n, singleValue: everyDay.metrics[0]?.singleValue });
 });

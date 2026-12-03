@@ -71,7 +71,7 @@ test('aZoneBehindUtcCountsTheMergesOfItsCalendarDates', async () => {
   expect(result.count).toBe(2);
 });
 
-test('aZoneBehindUtcLoadsTheMergesOfItsCalendarDates', async () => {
+test('theDashboardOfAZoneBehindUtcLoadsTheMergesOfItsCalendarDates', async () => {
   const request = { family: 'pr', period: 'daily', ...juneFirstInNewYork };
 
   const dashboard = await queryDashboard(portsOf(sourceWith(...aroundJuneFirstInNewYork)), request, now);

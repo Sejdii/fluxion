@@ -31,7 +31,7 @@ export interface DashboardMetric {
   id: string;
   unit?: string;
   rows: DashboardRow[];
-  summary: SampleSummary;
+  singleValue: SampleSummary;
   trend: Trend;
 }
 
@@ -66,9 +66,9 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
     const row: DashboardRow = { period: bucket.label, ...dashboardSummaryOf(definition, sample, pools) };
     return bucket.inProgress ? { ...row, inProgress: true as const } : row;
   });
-  const summary = dashboardSummaryOf(definition, pools.selected, pools);
+  const singleValue = dashboardSummaryOf(definition, pools.selected, pools);
   const trend = trendOf(rows, definition.statistics[0], pools.period);
-  return definition.unit ? { id: definition.id, unit: definition.unit, rows, summary, trend } : { id: definition.id, rows, summary, trend };
+  return definition.unit ? { id: definition.id, unit: definition.unit, rows, singleValue, trend } : { id: definition.id, rows, singleValue, trend };
 }
 
 interface LoadPlan {
