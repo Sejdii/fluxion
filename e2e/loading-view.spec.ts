@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DataError } from '../packages/core/src/index.js';
 import { expect, test } from './fixtures.js';
-import { metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
+import { metricRow, openDashboard, openSettings, recentPullRequests } from './pull-requests.js';
 import { DEFAULT_LARGE_LOAD_THRESHOLD } from '../packages/web/src/dashboard-settings.js';
 
 const API = '**/api/pr/jobs?*';
@@ -28,6 +28,7 @@ async function holdLoads(page: Page): Promise<() => Promise<void>> {
 test('refreshingClearsOldRowsAndChartsAndDisablesTheControlsUntilTheLoadEnds', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
+  await openSettings(page);
   const release = await holdLoads(page);
 
   await page.getByRole('button', { name: 'Refresh' }).click();
@@ -42,14 +43,14 @@ test('refreshingClearsOldRowsAndChartsAndDisablesTheControlsUntilTheLoadEnds', a
   await expect(period(page, 'Month')).toBeEnabled();
 });
 
-test('theFirstLoadShowsTheSkeletonWithoutControls', async ({ page, data }) => {
+test('theFirstLoadShowsTheSkeletonWithoutSettings', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   const release = await holdLoads(page);
 
   await page.goto('/');
 
   await expect(page.getByRole('status')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Controls' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toHaveCount(0);
   await release();
   await expect(page.getByRole('option').first()).toBeVisible();
 });
@@ -124,6 +125,7 @@ test('aStoredThresholdDecidesTheStartingRange', async ({ page, data }) => {
 test('anInvalidThresholdCannotBeApplied', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
+  await openSettings(page);
 
   await page.getByRole('spinbutton', { name: /Large load threshold/ }).fill('0');
 
@@ -133,12 +135,14 @@ test('anInvalidThresholdCannotBeApplied', async ({ page, data }) => {
 test('applyingAThresholdKeepsTheRangeOnScreen', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
+  await openSettings(page);
   const since = await page.getByLabel('From').inputValue();
 
   await page.getByRole('spinbutton', { name: /Large load threshold/ }).fill('4');
   await page.getByRole('button', { name: 'Apply' }).click();
 
   await expect(metricRow(page, 'PR size')).toContainText('30');
+  await openSettings(page);
   await expect(page.getByLabel('From')).toHaveValue(since);
   await expect(page.getByRole('note')).toHaveCount(0);
 });
@@ -146,6 +150,7 @@ test('applyingAThresholdKeepsTheRangeOnScreen', async ({ page, data }) => {
 test('anAppliedThresholdSurvivesAReload', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
+  await openSettings(page);
   await page.getByRole('spinbutton', { name: /Large load threshold/ }).fill('4');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(metricRow(page, 'PR size')).toContainText('30');

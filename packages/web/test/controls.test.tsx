@@ -8,7 +8,7 @@ const today = new Date('2026-11-22T15:00:00Z');
 
 function controls(overrides: Partial<Query>): string {
   const applied: Query = { repos: ['app'], since: '2025-01-01', until: '2026-11-22', period: 'monthly', ...overrides };
-  return renderToStaticMarkup(<Controls options={[{ path: 'app', name: 'app', host: 'github.com' }]} applied={applied} dayPeriodMaxMonths={12} today={today} onApply={() => undefined} disabled={false} />);
+  return renderToStaticMarkup(<Controls options={[{ path: 'app', name: 'app', host: 'github.com' }]} applied={applied} dayPeriodMaxMonths={12} today={today} onApply={() => undefined} disabled={false} initiallyOpen />);
 }
 
 test('yearPeriodShowsTwoYearSelectsInsteadOfDateInputs', () => {
@@ -51,7 +51,7 @@ test('applyIsDisabledUntilTheScheduleChanges', () => {
 function repositories(...hosts: string[]): string {
   const options = hosts.map((host, index) => ({ path: `repo${index}`, name: `acme/repo${index}`, host }));
   const applied: Query = { repos: ['repo0'], since: '2025-01-01', until: '2026-11-22', period: 'monthly' };
-  return renderToStaticMarkup(<Controls options={options} applied={applied} dayPeriodMaxMonths={12} today={today} onApply={() => undefined} disabled={false} />);
+  return renderToStaticMarkup(<Controls options={options} applied={applied} dayPeriodMaxMonths={12} today={today} onApply={() => undefined} disabled={false} initiallyOpen />);
 }
 
 test('repositoriesOnSeveralHostsAreGroupedUnderTheirHost', () => {
@@ -68,7 +68,7 @@ test('yearChoicesFollowTodayInTheServerTimeZone', () => {
   const applied: Query = { repos: ['app'], since: '2025-01-01', until: '2026-11-22', period: 'yearly' };
   const newYearInWarsaw = new Date('2026-12-31T23:30:00Z');
 
-  const markup = renderToStaticMarkup(<Controls options={[]} applied={applied} dayPeriodMaxMonths={12} today={newYearInWarsaw} serverTimeZone="Europe/Warsaw" onApply={() => undefined} disabled={false} />);
+  const markup = renderToStaticMarkup(<Controls options={[]} applied={applied} dayPeriodMaxMonths={12} today={newYearInWarsaw} serverTimeZone="Europe/Warsaw" onApply={() => undefined} disabled={false} initiallyOpen />);
 
   expect(markup).toContain('<option value="2027">2027</option>');
 });

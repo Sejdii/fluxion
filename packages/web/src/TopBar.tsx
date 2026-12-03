@@ -1,0 +1,52 @@
+import type { Dashboard } from '@fluxion/core';
+import type { ReactNode } from 'react';
+import { migrationStatus } from './Migration.js';
+import { describeSchedule } from './Settings.js';
+
+const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
+
+function repositoriesNote(repositories: string[]): string {
+  return repositories.length > 1 ? `pooled from ${repositories.length} repositories` : (repositories[0] ?? '');
+}
+
+function Chips({ dashboard, onRefresh }: { dashboard: Dashboard; onRefresh(): void }) {
+  const applied = dashboard.migration ? migrationStatus(dashboard.migration) : null;
+  const fetched = new Date(dashboard.fetchedAt).toLocaleTimeString('en-GB', { timeZone: 'UTC' });
+  return (
+    <>
+      <span className="chip">{repositoriesNote(dashboard.repositories)}</span>
+      <span className="chip num">
+        {dashboard.range.since} to {dashboard.range.until}
+      </span>
+      <span className="chip num">{dashboard.n.toLocaleString('en-US')} merged PRs</span>
+      {dashboard.workSchedule ? <span className="chip">working time: {describeSchedule(dashboard.workSchedule)}</span> : null}
+      {applied ? <span className="chip">{applied}</span> : null}
+      <span className="chip chip-quiet num">
+        fetched {fetched} UTC
+        <button type="button" className="link-button" onClick={onRefresh}>
+          Refresh
+        </button>
+      </span>
+    </>
+  );
+}
+
+interface TopBarProps {
+  dashboard: Dashboard | null;
+  controls: ReactNode;
+  onRefresh(): void;
+}
+
+export function TopBar({ dashboard, controls, onRefresh }: TopBarProps) {
+  return (
+    <header className="topbar">
+      <span className="brand">fluxion</span>
+      {dashboard ? <Chips dashboard={dashboard} onRefresh={onRefresh} /> : null}
+      <span className="spacer" />
+      {controls}
+      <a className="goodhart" href={GOODHARTS_LAW_URL} target="_blank" rel="noopener">
+        Goodhart’s law
+      </a>
+    </header>
+  );
+}

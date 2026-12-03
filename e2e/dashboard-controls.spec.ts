@@ -1,6 +1,6 @@
 import { DataError } from '../packages/core/src/index.js';
 import { expect, test } from './fixtures.js';
-import { openDashboard, recentPullRequests } from './pull-requests.js';
+import { openDashboard, openSettings, recentPullRequests } from './pull-requests.js';
 import type { Page } from '@playwright/test';
 
 const RATE_LIMIT_REASON = 'GitHub rate limit is too low to fetch the next page (3 remaining). It resets at 2026-03-20T11:00:00Z';
@@ -18,6 +18,7 @@ test('rateLimitOnFirstLoadShowsTheMessageWithTheResetTime', async ({ page, data 
   await page.goto('/');
 
   await expect(page.getByRole('alert')).toHaveText(RATE_LIMIT_MESSAGE);
+  await openSettings(page);
   await expect(page.getByLabel('From')).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
 });
@@ -67,6 +68,7 @@ test('changingThePeriodDoesNotFetchFromTheSourceAgain', async ({ page, data }) =
 test('dayPeriodIsDisabledWithAHintOverTwelveMonths', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
+  await openSettings(page);
 
   await page.getByLabel('From').fill(LONG_RANGE_START);
 
@@ -79,6 +81,7 @@ test('applyingALongRangeFallsBackFromDayToWeek', async ({ page, data }) => {
   await openDashboard(page);
   await period(page, 'Day').click();
   await expect(period(page, 'Day')).toHaveAttribute('aria-pressed', 'true');
+  await openSettings(page);
 
   await page.getByLabel('From').fill(LONG_RANGE_START);
   await page.getByRole('button', { name: 'Apply' }).click();
@@ -90,6 +93,7 @@ test('rangeChangesNeedApplyBeforeFetching', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
   const fetchesAfterLoad = data.fetches();
+  await openSettings(page);
 
   await page.getByLabel('From').fill(LONG_RANGE_START);
 
@@ -110,6 +114,7 @@ test('refreshFetchesFreshDataFromTheSource', async ({ page, data }) => {
 test('repositoryTogglesStartCheckedAndApplyNeedsAtLeastOne', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
+  await openSettings(page);
   const toggle = page.getByRole('checkbox', { name: 'acme/app' });
   await expect(toggle).toBeChecked();
 
@@ -128,6 +133,7 @@ test('enteringYearSnapsTheRangeToWholeYearsAndAppliesImmediately', async ({ page
   await request;
 
   await expect(period(page, 'Year')).toHaveAttribute('aria-pressed', 'true');
+  await openSettings(page);
   await expect(page.locator('input[type="date"]')).toHaveCount(0);
   await expect(page.getByRole('combobox', { name: 'From' })).toHaveValue(`${year - 1}`);
   await expect(page.getByRole('combobox', { name: 'To' })).toHaveValue(`${year}`);
@@ -137,6 +143,7 @@ test('yearPickerApplyIsDisabledUntilTheYearsChange', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
   await period(page, 'Year').click();
+  await openSettings(page);
   const apply = page.getByRole('button', { name: 'Apply' });
   await expect(apply).toBeDisabled();
 
@@ -149,6 +156,7 @@ test('yearPickerApplyIsDisabledWhenFromIsAfterTo', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
   await period(page, 'Year').click();
+  await openSettings(page);
 
   await page.getByRole('combobox', { name: 'To' }).selectOption('2019');
 
@@ -158,9 +166,11 @@ test('yearPickerApplyIsDisabledWhenFromIsAfterTo', async ({ page, data }) => {
 test('enteringYearDiscardsUnappliedDateEditsAndShowsTheSnappedYears', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
+  await openSettings(page);
   await page.getByLabel('From').fill('2020-05-05');
 
   await period(page, 'Year').click();
+  await openSettings(page);
 
   await expect(page.getByRole('combobox', { name: 'From' })).toHaveValue(`${new Date().getUTCFullYear() - 1}`);
   await expect(page.getByRole('button', { name: 'Apply' })).toBeDisabled();
@@ -173,6 +183,7 @@ test('leavingYearKeepsTheRangeAndBringsBackTheDateInputs', async ({ page, data }
   const year = new Date().getUTCFullYear();
 
   await period(page, 'Month').click();
+  await openSettings(page);
 
   await expect(page.getByLabel('From')).toHaveValue(`${year - 1}-01-01`);
   await expect(page.locator('input[type="date"]').nth(1)).toHaveValue(new Date().toISOString().slice(0, 10));
@@ -183,6 +194,7 @@ test('turningTheComparisonOffSaysSoAndSurvivesAReload', async ({ page, data }) =
   await openDashboard(page);
   const reason = page.getByRole('button', { name: 'No comparison: the comparison is turned off in Settings.' });
   await expect(reason).toHaveCount(0);
+  await openSettings(page);
 
   await page.getByRole('radio', { name: 'Never' }).check();
   await page.getByRole('button', { name: 'Apply' }).click();
@@ -190,6 +202,7 @@ test('turningTheComparisonOffSaysSoAndSurvivesAReload', async ({ page, data }) =
   await expect(reason.first()).toBeVisible();
   await page.reload();
   await expect(reason.first()).toBeVisible();
+  await openSettings(page);
   await expect(page.getByRole('radio', { name: 'Never' })).toBeChecked();
 });
 
@@ -197,6 +210,7 @@ test('openingTheDashboardRemembersNoComparisonChoice', async ({ page, data }) =>
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
 
   await openDashboard(page);
+  await openSettings(page);
 
   await expect(page.getByRole('radio', { name: 'Auto' })).toBeChecked();
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
@@ -206,6 +220,7 @@ test('workScheduleSettingsApplyAndSurviveAReload', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
   await expect(page.getByText(/working time:/)).toHaveCount(0);
+  await openSettings(page);
 
   await page.getByRole('checkbox', { name: 'Measure in working time' }).check();
   await page.getByLabel('Start').fill('08:00');
@@ -215,5 +230,28 @@ test('workScheduleSettingsApplyAndSurviveAReload', async ({ page, data }) => {
   await expect(page.getByText(/working time: Mon–Sat 08:00–17:00/)).toBeVisible();
   await page.reload();
   await expect(page.getByText(/working time: Mon–Sat 08:00–17:00/)).toBeVisible();
+  await openSettings(page);
   await expect(page.getByRole('checkbox', { name: 'Measure in working time' })).toBeChecked();
+});
+
+test('applyClosesTheSettingsPanel', async ({ page, data }) => {
+  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
+  await openDashboard(page);
+  await openSettings(page);
+
+  await page.getByLabel('From').fill(LONG_RANGE_START);
+  await page.getByRole('button', { name: 'Apply' }).click();
+
+  await expect(page.getByRole('region', { name: 'Settings' })).toHaveCount(0);
+});
+
+test('escapeClosesTheSettingsPanel', async ({ page, data }) => {
+  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
+  await openDashboard(page);
+  await openSettings(page);
+
+  await page.getByLabel('From').press('Escape');
+
+  await expect(page.getByRole('region', { name: 'Settings' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toHaveAttribute('aria-expanded', 'false');
 });

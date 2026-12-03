@@ -1,4 +1,4 @@
-import type { DashboardMetric, DashboardRow, DashboardSummary } from '@fluxion/core';
+import type { ChangeStatistic, DashboardMetric, DashboardRow, DashboardSummary } from '@fluxion/core';
 import type { ChartPeriod } from './chart/index.js';
 
 export const METRIC_NAMES: Record<string, string> = {
@@ -17,6 +17,31 @@ const PREFERENCES: Record<string, Preference> = {
   totalReviewTime: 'lower',
   prsMerged: 'higher',
 };
+
+const HELP: Record<string, string> = {
+  reviewWaitingTime: 'median, ready for review → first response',
+  totalReviewTime: 'median, ready for review → merge',
+  prsMerged: 'merged in the range',
+  prSize: 'median lines changed',
+  comments: 'median per merged PR',
+  reviewers: 'median per merged PR',
+};
+
+const MORE_FEWER: [string, string] = ['more', 'fewer'];
+
+const WORDS: Record<string, [string, string]> = {
+  reviewWaitingTime: ['slower', 'faster'],
+  totalReviewTime: ['slower', 'faster'],
+  prSize: ['larger', 'smaller'],
+};
+
+export function helpOf(metric: DashboardMetric): string {
+  return HELP[metric.id] ?? '';
+}
+
+export function wordsOf(metric: DashboardMetric, statistic: ChangeStatistic): [string, string] {
+  return statistic === 'n' ? MORE_FEWER : (WORDS[metric.id] ?? MORE_FEWER);
+}
 
 export function preferenceOf(metric: DashboardMetric): Preference {
   return PREFERENCES[metric.id] ?? 'neutral';

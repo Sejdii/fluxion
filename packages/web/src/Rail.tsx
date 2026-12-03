@@ -1,5 +1,5 @@
 import type { DashboardMetric } from '@fluxion/core';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useRef } from 'react';
 import { RailSkeleton } from './Loading.js';
 import { Sparkline } from './chart/index.js';
@@ -11,7 +11,6 @@ interface RailProps {
   metrics: DashboardMetric[];
   selectedId: string;
   onSelect(id: string): void;
-  controls: ReactNode;
   loading: boolean;
 }
 
@@ -44,36 +43,23 @@ function accessibleName(metric: DashboardMetric): string {
   return [nameOf(metric), headlineValue(metric), note, partialNote(metric)].filter(Boolean).join(', ');
 }
 
-function RowChange({ metric }: { metric: DashboardMetric }) {
+function CardChange({ metric }: { metric: DashboardMetric }) {
   const change = headlineChange(metric);
-  const partial = partialNote(metric);
-  if (change) {
-    return (
-      <span className={`muted change-${change.tone}`}>
-        {change.text}
-        {partial ? <span className="muted"> {partial}</span> : null}
-      </span>
-    );
-  }
-  return <span className="muted">{[lowSampleNote(metric), partial].filter(Boolean).join(', ')}</span>;
+  const notes = [change ? null : lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
+  return (
+    <span className="card-foot">
+      {change ? <span className={`card-change change-${change.tone}`}>{change.text}</span> : null}
+      {notes ? <span className="card-note">{notes}</span> : null}
+    </span>
+  );
 }
 
 function RailRow({ metric, selected, onSelect, setRef }: RowProps) {
   return (
-    <div
-      ref={setRef}
-      role="option"
-      aria-selected={selected}
-      aria-label={accessibleName(metric)}
-      tabIndex={selected ? 0 : -1}
-      className={selected ? 'row selected' : 'row'}
-      onClick={onSelect}
-    >
-      <span className="row-top">
-        <span>{nameOf(metric)}</span>
-        <span className="value">{headlineValue(metric)}</span>
-      </span>
-      <RowChange metric={metric} />
+    <div ref={setRef} role="option" aria-selected={selected} aria-label={accessibleName(metric)} tabIndex={selected ? 0 : -1} className={selected ? 'card selected' : 'card'} onClick={onSelect}>
+      <span className="card-name">{nameOf(metric)}</span>
+      <span className="card-value num">{headlineValue(metric)}</span>
+      <CardChange metric={metric} />
       <Sparkline kind={isTotal(metric) ? 'bars' : 'line'} periods={chartPeriodsOf(metric)} />
     </div>
   );
@@ -101,13 +87,11 @@ function keyHandler(props: RailProps, rows: { current: (HTMLDivElement | null)[]
 }
 
 export function Rail(props: RailProps) {
-  const { metrics, selectedId, onSelect, controls, loading } = props;
+  const { metrics, selectedId, onSelect, loading } = props;
   const rows = useRef<(HTMLDivElement | null)[]>([]);
   const onKeyDown = keyHandler(props, rows);
   return (
     <aside className="rail">
-      <div className="brand">fluxion</div>
-      {controls}
       {loading ? <RailSkeleton /> : null}
       {loading || metrics.length === 0 ? null : (
         <div role="listbox" aria-label="Metrics" className="metric-list" onKeyDown={onKeyDown}>

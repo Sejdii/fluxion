@@ -35,6 +35,12 @@ function P90Run({ run, ...props }: { run: number[] } & LinesProps) {
   );
 }
 
+export function P90Bands(props: Omit<LinesProps, 'withP90'>) {
+  return runs(props.periods, hasP90)
+    .filter((run) => run.length > 1)
+    .map((run) => <P90Run key={`p90-${run[0]}`} run={run} {...props} withP90 />);
+}
+
 export function Lines(props: LinesProps) {
   const { periods, withP90 } = props;
   return (

@@ -43,8 +43,12 @@ export function yOf(frame: Frame, max: number, value: number): number {
   return frame.height - frame.bottom - (max === 0 ? 0 : (value / max) * plotHeight);
 }
 
-export function maxOf(periods: ChartPeriod[]): number {
-  return Math.max(0, ...periods.map((period) => Math.max(period.median ?? 0, period.p90 ?? 0)));
+export function maxOf(periods: ChartPeriod[], withP90 = false): number {
+  return Math.max(0, ...periods.map((period) => Math.max(period.median ?? 0, withP90 ? (period.p90 ?? 0) : 0)));
+}
+
+export function bandOf(frame: Frame, count: number): number {
+  return (frame.width - frame.left - frame.right) / count;
 }
 
 export function linePath(points: Point[]): string {

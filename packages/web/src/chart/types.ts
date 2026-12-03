@@ -16,11 +16,18 @@ export interface ChartProps {
   kind: ChartKind;
   periods: ChartPeriod[];
   label: string;
-  barsLabel?: string;
   format(value: number | null): string;
+  unit?: string | undefined;
+  commentTotals?: boolean;
 }
 
 export interface SparklineProps {
   kind: ChartKind;
   periods: ChartPeriod[];
+}
+
+export interface Layers {
+  p90: boolean;
+  counts: boolean;
+  commentTotals: boolean;
 }

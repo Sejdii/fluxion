@@ -8,8 +8,7 @@ function messagesFor(pullRequestCount: number | null): string[] {
   return ['Loading all six metrics…', fetching, 'Computing medians…', 'Building charts…'];
 }
 const SIX = [0, 1, 2, 3, 4, 5];
-const FOUR = [0, 1, 2, 3];
-const TABLE_ROWS = [0, 1, 2, 3, 4];
+const THREE = [0, 1, 2];
 const LAYER_STYLE = { '--delay': `${SKELETON_DELAY_MS}ms` } as CSSProperties;
 
 function useCyclingMessage(pullRequestCount: number | null): string {
@@ -26,13 +25,10 @@ export function RailSkeleton() {
   return (
     <div className="metric-list loading-layer" style={LAYER_STYLE} aria-hidden="true">
       {SIX.map((slot) => (
-        <div key={slot} className="row skel">
-          <span className="row-top">
-            <span className="sk t sk-name" />
-            <span className="sk v sk-value" />
-          </span>
+        <div key={slot} className="card skel">
+          <span className="sk t sk-name" />
+          <span className="sk sk-value" />
           <span className="sk t sk-change" />
-          <span className="sk sk-spark" />
         </div>
       ))}
     </div>
@@ -43,7 +39,7 @@ function StatusLine({ pullRequestCount }: { pullRequestCount: number | null }) {
   const message = useCyclingMessage(pullRequestCount);
   return (
     <div className="loading-status" role="status" aria-live="polite">
-      <span className="dot" aria-hidden="true" />
+      <span className="pulse" aria-hidden="true" />
       <span key={message} className="msg">
         {message}
       </span>
@@ -64,31 +60,31 @@ function JobProgress({ progress: { fetchedMonths, totalMonths }, onCancel }: { p
   );
 }
 
+function StageSkeleton() {
+  return (
+    <div className="skeleton-body" aria-hidden="true">
+      <div className="hero">
+        <span className="sk sk-title" />
+        <span className="sk sk-big" />
+      </div>
+      <div className="plot skel" />
+      <div className="strip">
+        {THREE.map((slot) => (
+          <span key={slot} className="sk sk-stat" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function DetailSkeleton({ pullRequestCount, progress, onCancel }: { pullRequestCount: number | null; progress: DashboardProgress | null; onCancel(): void }) {
   return (
-    <main className="detail" aria-busy="true">
+    <main className="stage" aria-busy="true">
       <div className="progress-bar loading-layer" style={LAYER_STYLE} aria-hidden="true" />
-      <div className="loading-layer" style={LAYER_STYLE} data-testid="loading-layer">
+      <div className="loading-layer stage-skeleton" style={LAYER_STYLE} data-testid="loading-layer">
         <StatusLine pullRequestCount={pullRequestCount} />
         {progress ? <JobProgress progress={progress} onCancel={onCancel} /> : null}
-        <div className="skeleton-body" aria-hidden="true">
-          <span className="sk sk-title" />
-          <div className="tiles">
-            {FOUR.map((slot) => (
-              <div key={slot} className="tile skel">
-                <span className="sk t sk-tile-label" />
-                <span className="sk sk-tile-value" />
-                <span className="sk t sk-tile-change" />
-              </div>
-            ))}
-          </div>
-          <div className="chart skel" />
-          <div className="table-skel">
-            {TABLE_ROWS.map((slot) => (
-              <span key={slot} className="sk sk-table-row" />
-            ))}
-          </div>
-        </div>
+        <StageSkeleton />
       </div>
     </main>
   );

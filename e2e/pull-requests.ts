@@ -42,3 +42,9 @@ export async function openDashboard(page: Page): Promise<void> {
 export function commentedPullRequests(commentCounts: number[]): FetchedPullRequest[] {
   return commentCounts.map((count, index) => pullRequest(index + 1, HOUR_MS, 10, count));
 }
+
+export async function openSettings(page: Page): Promise<void> {
+  const button = page.getByRole('button', { name: 'Settings', exact: true });
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(page.getByRole('region', { name: 'Settings' })).toBeVisible();
+}

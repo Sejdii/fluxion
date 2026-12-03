@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { Controls } from '../src/Controls.js';
 import { queryKey, queryString, type Query } from '../src/query.js';
 import { Rail } from '../src/Rail.js';
-import { Tiles } from '../src/Tiles.js';
+import { Strip } from '../src/Strip.js';
 
 function skippedChanges(skip: ComparisonSkip): DashboardMetric['tiles']['changes'] {
   return { median: skip, p90: skip, n: skip };
@@ -19,17 +19,17 @@ const skippedMetric: DashboardMetric = {
 const sentence = 'No comparison: the comparison is turned off in Settings.';
 const query: Query = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly', compare: 'always' };
 
-test('everyTileOfASkippedComparisonShowsADashThatSaysItIsTurnedOff', () => {
-  const markup = renderToStaticMarkup(<Tiles metric={skippedMetric} previousRange={{ since: '2025-12-01', until: '2025-12-31' }} lowSampleThreshold={5} />);
+test('everyStatisticOfASkippedComparisonShowsADashThatSaysItIsTurnedOff', () => {
+  const markup = renderToStaticMarkup(<Strip metric={skippedMetric} previousRange={{ since: '2025-12-01', until: '2025-12-31' }} lowSampleThreshold={5} />);
 
-  expect(markup.match(new RegExp(`class="change change-none" aria-label="${sentence}"`, 'g'))).toHaveLength(3);
-  expect(markup.match(/>—<\/span>/g)).toHaveLength(3);
+  expect(markup.match(new RegExp(`class="stat-change change-none" aria-label="${sentence}"`, 'g'))).toHaveLength(2);
+  expect(markup.match(/>—<span class="change-tip"/g)).toHaveLength(2);
   expect(markup).toContain(`>${sentence}</span>`);
 });
 
 function tilesSkippedFor(previous: ComparisonSkip): string {
   const metric = { ...skippedMetric, tiles: { ...skippedMetric.tiles, previous, changes: skippedChanges(previous) } };
-  return renderToStaticMarkup(<Tiles metric={metric} previousRange={{ since: '2025-12-01', until: '2025-12-31' }} lowSampleThreshold={5} />);
+  return renderToStaticMarkup(<Strip metric={metric} previousRange={{ since: '2025-12-01', until: '2025-12-31' }} lowSampleThreshold={5} />);
 }
 
 test('aLargeLoadSkipNamesTheNumberAndSaysAlwaysComparesAnyway', () => {
@@ -46,14 +46,14 @@ test('anUnavailableCountSkipSuggestsRefreshOrAlways', () => {
 
 test('settingsSelectAutoWhenNoComparisonModeIsChosen', () => {
   const markup = renderToStaticMarkup(
-    <Controls options={[{ path: 'app', name: 'app', host: 'github.com' }]} applied={{ repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' }} dayPeriodMaxMonths={12} today={new Date('2026-03-20T10:00:00Z')} onApply={() => undefined} disabled={false} />,
+    <Controls options={[{ path: 'app', name: 'app', host: 'github.com' }]} applied={{ repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' }} dayPeriodMaxMonths={12} today={new Date('2026-03-20T10:00:00Z')} onApply={() => undefined} disabled={false} initiallyOpen />,
   );
 
   expect(markup).toMatch(/<input type="radio"[^>]*checked=""[^>]*\/>Auto/);
 });
 
 test('theRailShowsNoChangeForASkippedComparison', () => {
-  const markup = renderToStaticMarkup(<Rail metrics={[skippedMetric]} selectedId="reviewWaitingTime" onSelect={() => undefined} controls={null} loading={false} />);
+  const markup = renderToStaticMarkup(<Rail metrics={[skippedMetric]} selectedId="reviewWaitingTime" onSelect={() => undefined} loading={false} />);
 
   expect(markup).toContain('aria-label="Review waiting time, 20h, low sample"');
   expect(markup).not.toContain('%');
@@ -73,7 +73,7 @@ test('queryKeyDiffersByComparisonMode', () => {
 
 test('settingsOfferTheComparisonChoicesWithTheAppliedOneSelected', () => {
   const markup = renderToStaticMarkup(
-    <Controls options={[{ path: 'app', name: 'app', host: 'github.com' }]} applied={{ ...query, compare: 'never' }} dayPeriodMaxMonths={12} today={new Date('2026-03-20T10:00:00Z')} onApply={() => undefined} disabled={false} />,
+    <Controls options={[{ path: 'app', name: 'app', host: 'github.com' }]} applied={{ ...query, compare: 'never' }} dayPeriodMaxMonths={12} today={new Date('2026-03-20T10:00:00Z')} onApply={() => undefined} disabled={false} initiallyOpen />,
   );
 
   expect(markup).toContain('Compare with previous range');
@@ -82,7 +82,7 @@ test('settingsOfferTheComparisonChoicesWithTheAppliedOneSelected', () => {
 });
 
 function controlsWith(applied: Query): string {
-  return renderToStaticMarkup(<Controls options={[{ path: 'app', name: 'app', host: 'github.com' }]} applied={applied} dayPeriodMaxMonths={12} today={new Date('2026-03-20T10:00:00Z')} onApply={() => undefined} disabled={false} />);
+  return renderToStaticMarkup(<Controls options={[{ path: 'app', name: 'app', host: 'github.com' }]} applied={applied} dayPeriodMaxMonths={12} today={new Date('2026-03-20T10:00:00Z')} onApply={() => undefined} disabled={false} initiallyOpen />);
 }
 
 test('settingsShowTheDefaultLargeLoadThresholdWhenNoneIsChosen', () => {
