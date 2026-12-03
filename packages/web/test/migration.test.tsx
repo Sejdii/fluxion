@@ -3,8 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { DataTable } from '../src/DataTable.js';
 import { Detail } from '../src/Detail.js';
+import { TopBar } from '../src/TopBar.js';
 import { Rail } from '../src/Rail.js';
-import { Tiles } from '../src/Tiles.js';
+import { Strip } from '../src/Strip.js';
 
 const previousRange = { since: '2026-01-01', until: '2026-01-31' };
 const skipReason = 'No comparison: the ranges include migration gap days, so their totals cover different numbers of days.';
@@ -22,12 +23,12 @@ const comments: DashboardMetric = {
   },
 };
 
-function tiles(metric: DashboardMetric): string {
-  return renderToStaticMarkup(<Tiles metric={metric} previousRange={previousRange} lowSampleThreshold={5} />);
+function strip(metric: DashboardMetric): string {
+  return renderToStaticMarkup(<Strip metric={metric} previousRange={previousRange} lowSampleThreshold={5} />);
 }
 
-function detail(overrides: Partial<Dashboard>): string {
-  const dashboard: Dashboard = {
+function dashboardWith(overrides: Partial<Dashboard>): Dashboard {
+  return {
     range: { since: '2026-02-01', until: '2026-03-31' },
     previousRange,
     n: 10,
@@ -38,29 +39,36 @@ function detail(overrides: Partial<Dashboard>): string {
     metrics: [comments],
     ...overrides,
   };
-  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={comments} notice={null} onRefresh={() => undefined} />);
+}
+
+function detail(overrides: Partial<Dashboard>): string {
+  return renderToStaticMarkup(<Detail dashboard={dashboardWith(overrides)} metric={comments} notice={null} />);
+}
+
+function topBar(overrides: Partial<Dashboard>): string {
+  return renderToStaticMarkup(<TopBar dashboard={dashboardWith(overrides)} controls={null} onRefresh={() => undefined} />);
 }
 
 test('theChangeOfTotalsIsHiddenWithItsReason', () => {
-  const markup = tiles(comments);
+  const markup = strip(comments);
 
   expect(markup.match(new RegExp(`aria-label="${skipReason}"`, 'g'))).toHaveLength(2);
 });
 
-test('medianAndP90ChangesStayAcrossAGap', () => {
-  const markup = tiles(comments);
+test('theP90ChangeStaysAcrossAGap', () => {
+  const markup = strip(comments);
 
-  expect(markup.match(/▲ 100%/g)).toHaveLength(2);
+  expect(markup).toContain('>100% more<span');
 });
 
-test('everyTileOfAPartialRangeSaysSo', () => {
-  expect(tiles(comments).match(/partial \(migration\)/g)).toHaveLength(4);
+test('everyStatisticOfAPartialRangeSaysSo', () => {
+  expect(strip(comments).match(/partial \(migration\)/g)).toHaveLength(3);
 });
 
 test('theRailSaysThatAValueIsPartial', () => {
-  const markup = renderToStaticMarkup(<Rail metrics={[comments]} selectedId="comments" onSelect={() => undefined} controls={null} loading={false} />);
+  const markup = renderToStaticMarkup(<Rail metrics={[comments]} selectedId="comments" onSelect={() => undefined} loading={false} />);
 
-  expect(markup).toContain('aria-label="Comments, 2, up 100% vs previous range, partial (migration)"');
+  expect(markup).toContain('aria-label="Comments, 2, 100% more than the previous range, partial (migration)"');
 });
 
 test('aPeriodWithNoCountedDaysShowsNoNumbersInTheDataTable', () => {
@@ -69,8 +77,8 @@ test('aPeriodWithNoCountedDaysShowsNoNumbersInTheDataTable', () => {
   expect(markup).toContain('<tr><td>2026-03 partial (migration)</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>');
 });
 
-test('theDetailSaysThatAMigrationWasApplied', () => {
-  const markup = detail({ migration: { repositories: ['team/web'], treatedAsNew: [], notFound: [] } });
+test('theTopBarSaysThatAMigrationWasApplied', () => {
+  const markup = topBar({ migration: { repositories: ['team/web'], treatedAsNew: [], notFound: [] } });
 
   expect(markup).toContain('migration applied: team/web');
 });
@@ -88,11 +96,11 @@ test('formerRepositoriesThatWereNotFoundAreNamedInANotice', () => {
 });
 
 test('noMigrationIsClaimedWhenEveryRepositoryIsNew', () => {
-  const markup = detail({ migration: { repositories: [], treatedAsNew: ['team/api'], notFound: [] } });
+  const markup = topBar({ migration: { repositories: [], treatedAsNew: ['team/api'], notFound: [] } });
 
   expect(markup).not.toContain('migration applied');
 });
 
 test('withoutAMigrationNothingIsSaidAboutOne', () => {
-  expect(detail({})).not.toContain('migration applied');
+  expect(topBar({})).not.toContain('migration applied');
 });

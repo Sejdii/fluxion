@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { xOf, yOf, type Frame } from './geometry.js';
 import type { ChartPeriod } from './types.js';
 
@@ -7,20 +8,21 @@ interface BarsProps {
   max: number;
   pick(period: ChartPeriod): number;
   className: string;
+  ratio?: number;
 }
 
 const BAR_FILL = 0.6;
 
-export function Bars({ periods, frame, max, pick, className }: BarsProps) {
-  const width = ((frame.width - frame.left - frame.right) / periods.length) * BAR_FILL;
+export function Bars({ periods, frame, max, pick, className, ratio = BAR_FILL }: BarsProps) {
+  const width = ((frame.width - frame.left - frame.right) / periods.length) * ratio;
   const baseline = frame.height - frame.bottom;
   return (
     <>
       {periods.map((period, index) => {
         const top = yOf(frame, max, pick(period));
         if (baseline - top <= 0) return null;
-        const style = period.inProgress ? { fill: 'none', stroke: 'var(--accent)', strokeDasharray: '3 2' } : { fill: 'var(--bar)' };
-        return <rect key={period.period} className={className} x={xOf(frame, periods.length, index) - width / 2} y={top} width={width} height={baseline - top} rx={2} {...style} />;
+        const style = period.inProgress ? { fill: 'none', stroke: 'var(--accent)', strokeDasharray: '4 3' } : { fill: 'var(--bar)' };
+        return <rect key={period.period} className={className} style={{ '--d': `${(index / periods.length) * 0.6}s` } as CSSProperties} x={xOf(frame, periods.length, index) - width / 2} y={top} width={width} height={baseline - top} rx={Math.min(6, width / 6)} {...style} />;
       })}
     </>
   );

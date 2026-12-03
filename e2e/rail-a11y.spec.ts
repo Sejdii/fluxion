@@ -98,21 +98,20 @@ test('railIsASingleTabStop', async ({ page, data }) => {
   await expect(page.locator('[role="option"][tabindex="-1"]')).toHaveCount(5);
 });
 
-test('tabOrderIsHeaderLinkThenControlsThenRailThenDetailPane', async ({ page, data }) => {
+test('tabOrderIsTopBarThenRailThenStage', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
 
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Goodhart’s law' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('checkbox', { name: 'acme/app' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Refresh' })).toBeFocused();
   await page.getByRole('group', { name: 'Period' }).getByRole('button', { name: 'Year' }).focus();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Goodhart’s law' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('option', { selected: true })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Refresh' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('group', { name: 'Median' }).getByRole('button')).toBeFocused();
+  await page.getByRole('button', { name: '↻ Replay' }).focus();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('group', { name: 'p90' }).getByRole('button')).toBeFocused();
   await page.keyboard.press('Tab');
@@ -126,7 +125,7 @@ test('rowAccessibleNameCarriesMetricValueAndChange', async ({ page, data }) => {
 
   await openDashboard(page);
 
-  await expect(page.getByRole('option', { name: 'PR size, 30, up 50% vs previous range' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'PR size, 30, 50% larger than the previous range' })).toBeVisible();
 });
 
 test('rowAccessibleNameSaysLowSampleWhenItApplies', async ({ page, data }) => {

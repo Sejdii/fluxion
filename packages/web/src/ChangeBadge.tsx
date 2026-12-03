@@ -1,9 +1,15 @@
 import type { ChangeView } from './change.js';
 
-export function ChangeBadge({ change }: { change: ChangeView }) {
+interface ChangeBadgeProps {
+  change: ChangeView;
+  className: string;
+  text: string;
+}
+
+export function ChangeBadge({ change, className, text }: ChangeBadgeProps) {
   return (
-    <button type="button" className={`change change-${change.tone}`} aria-label={change.sentence}>
-      <span aria-hidden="true">{change.text}</span>
+    <button type="button" className={`${className} change-${change.tone}`} aria-label={change.sentence}>
+      {text}
       <span className="change-tip" aria-hidden="true">
         {change.sentence}
       </span>

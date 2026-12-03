@@ -1,13 +1,21 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Chart, Sparkline, type ChartPeriod } from '../src/chart/index.js';
+import { Chart, Sparkline, type ChartPeriod, type ChartProps } from '../src/chart/index.js';
 
 function period(name: string, median: number | null, overrides: Partial<ChartPeriod> = {}): ChartPeriod {
   return { period: name, n: median === null ? 0 : 10, median, p90: median === null ? null : median * 2, lowSample: false, inProgress: false, ...overrides };
 }
 
-function draw(periods: ChartPeriod[], kind: 'line' | 'bars' = 'line'): string {
-  return renderToStaticMarkup(<Chart kind={kind} periods={periods} label="Median per period" format={String} />);
+function months(...medians: (number | null)[]): ChartPeriod[] {
+  return medians.map((median, index) => period(`2026-${String(index + 1).padStart(2, '0')}`, median));
+}
+
+function draw(periods: ChartPeriod[], overrides: Partial<ChartProps> = {}): string {
+  return renderToStaticMarkup(<Chart kind="line" periods={periods} label="Median per period" format={String} {...overrides} />);
+}
+
+function texts(markup: string, className: string): string[] {
+  return [...markup.matchAll(new RegExp(`class="${className}"[^>]*>([^<]*)<`, 'g'))].map((match) => match[1] ?? '');
 }
 
 function count(markup: string, pattern: RegExp): number {
@@ -15,117 +23,118 @@ function count(markup: string, pattern: RegExp): number {
 }
 
 test('aGapSplitsTheMedianLineIntoTwoPaths', () => {
-  const markup = draw([period('a', 1), period('b', 2), period('c', null), period('d', 3), period('e', 4)]);
-
-  expect(count(markup, /class="median"/g)).toBe(2);
+  expect(count(draw(months(1, 2, null, 3, 4)), /class="median draw"/g)).toBe(2);
 });
 
 test('aGapIsNeverBridgedByAnyLine', () => {
-  const markup = draw([period('a', 1), period('b', null), period('c', 3)]);
-
-  expect(count(markup, /class="median"/g)).toBe(0);
+  expect(count(draw(months(1, null, 3)), /class="median draw"/g)).toBe(0);
 });
 
-test('aSingleIsolatedPeriodIsDrawnAsAMarkerOnly', () => {
-  const markup = draw([period('a', 1), period('b', null), period('c', 3)]);
-
-  expect(count(markup, /class="marker"/g)).toBe(2);
+test('everyPeriodWithAValueGetsADot', () => {
+  expect(count(draw(months(1, null, 3)), /class="dot pop"/g)).toBe(2);
 });
 
 test('theInProgressPeriodIsJoinedByADashedSegment', () => {
-  const markup = draw([period('a', 1), period('b', 2), period('c', 3, { inProgress: true })]);
+  const markup = draw([...months(1, 2), period('2026-03', 3, { inProgress: true })]);
 
   expect(markup).toMatch(/class="in-progress"[^>]*stroke-dasharray="4 3"/);
 });
 
 test('theInProgressPeriodIsNotPartOfTheSolidLine', () => {
-  const markup = draw([period('a', 1), period('b', 2), period('c', 3, { inProgress: true })]);
-
-  expect(count(markup, /class="median"/g)).toBe(1);
+  expect(count(draw([...months(1, 2), period('2026-03', 3, { inProgress: true })]), /class="median draw"/g)).toBe(1);
 });
 
-test('theInProgressPeriodIsLabelledInTheTooltipSource', () => {
-  const markup = draw([period('a', 1), period('b', 2, { inProgress: true })]);
+test('inProgressAndLowSampleDotsAreHollow', () => {
+  const markup = draw([period('2026-01', 1, { lowSample: true }), period('2026-02', 2), period('2026-03', 3, { inProgress: true })]);
 
-  expect(markup).toContain('in-progress');
+  expect(count(markup, /class="dot hollow pop"/g)).toBe(2);
 });
 
-test('aLowSamplePointIsFadedAndTaggedLowN', () => {
-  const markup = draw([period('a', 1), period('b', 2, { lowSample: true })]);
+test('hoursTicksAreRoundValues', () => {
+  const markup = draw(months(7.4, 22), { unit: 'hours' });
 
-  expect(markup).toMatch(/class="marker low-n"[^>]*stroke-opacity="0.45"/);
-  expect(markup).toContain('>low n<');
+  expect(texts(markup, 'axis y')).toEqual(['0', '6h', '12h', '18h', '24h']);
 });
 
-test('aLowSamplePeriodHasNoP90', () => {
-  const markup = draw([period('a', 1, { lowSample: true }), period('b', 2, { lowSample: true })]);
+test('countTicksAreRoundValues', () => {
+  const markup = draw(months(6.5, 19.5));
 
-  expect(count(markup, /class="p90"/g)).toBe(0);
+  expect(texts(markup, 'axis y')).toEqual(['0', '5', '10', '15', '20', '25']);
 });
 
-test('p90IsDrawnWithABandWhenSamplesAreEnough', () => {
-  const markup = draw([period('a', 1), period('b', 2)]);
-
-  expect(count(markup, /class="(p90|band)"/g)).toBe(2);
+test('countTicksNeverStepByLessThanOne', () => {
+  expect(texts(draw(months(1, 2)), 'axis y')).toEqual(['0', '1', '2', '3']);
 });
 
-test('p90DiffersFromTheMedianByStyleAndWeight', () => {
-  const markup = draw([period('a', 1), period('b', 2)]);
-
-  expect(markup).toMatch(/class="median"[^>]*stroke-width="2.5"/);
-  expect(markup).toMatch(/class="p90"[^>]*stroke-width="1.5"[^>]*stroke-dasharray="1 4"/);
+test('aLowSampleDotIsTaggedLowN', () => {
+  expect(draw([period('2026-01', 1), period('2026-02', 2, { lowSample: true })])).toContain('>low n<');
 });
 
-test('sampleSizeIsDrawnAsBarsUnderTheLines', () => {
-  const markup = draw([period('a', 1), period('b', 2), period('c', null)]);
+test('monthsAreLabelledOnTheXAxisWithTheYearAtTheStartAndInJanuary', () => {
+  const markup = draw([period('2025-12', 1), period('2026-01', 2), period('2026-02', 3)]);
 
-  expect(count(markup, /class="n-bar"/g)).toBe(2);
+  expect(texts(markup, 'axis x')).toEqual(['Dec 2025', 'Jan 2026', 'Feb']);
+});
+
+test('weeksAreLabelledByTheirFirstDay', () => {
+  expect(draw([period('2026-03-02', 1)])).toContain('>2 Mar<');
+});
+
+test('monthPeriodsCarryValueLabels', () => {
+  expect(count(draw(months(1, null, 3)), /class="value-label fade"/g)).toBe(2);
+});
+
+test('weekPeriodsCarryNoValueLabels', () => {
+  expect(count(draw([period('2026-03-02', 1), period('2026-03-09', 2)]), /class="value-label/g)).toBe(0);
+});
+
+test('theP90BandIsNotDrawnByDefault', () => {
+  expect(count(draw(months(1, 2)), /class="(band|p90)/g)).toBe(0);
+});
+
+test('theCountBarsAreNotDrawnByDefault', () => {
+  expect(count(draw(months(1, 2)), /class="n-bar/g)).toBe(0);
+});
+
+test('theLayerTogglesStartOff', () => {
+  expect(count(draw(months(1, 2)), /aria-pressed="false"/g)).toBe(2);
+});
+
+test('commentTotalsCanBeShownOnlyWhereTheMetricHasThem', () => {
+  expect(draw(months(1, 2))).not.toContain('Comment total bars');
+  expect(draw(months(1, 2), { commentTotals: true })).toMatch(/aria-pressed="false"[^>]*>Comment total bars</);
 });
 
 test('barsKindDrawsOneBarPerNonEmptyPeriod', () => {
-  const markup = draw([period('a', 4), period('b', null), period('c', 6)], 'bars');
-
-  expect(count(markup, /class="count-bar"/g)).toBe(2);
+  expect(count(draw(months(4, null, 6), { kind: 'bars' }), /class="count-bar grow"/g)).toBe(2);
 });
 
-test('barsKindDrawsNoLines', () => {
-  const markup = draw([period('a', 4), period('b', 5)], 'bars');
-
-  expect(count(markup, /class="median"/g)).toBe(0);
+test('barsKindDrawsNoLine', () => {
+  expect(count(draw(months(4, 5), { kind: 'bars' }), /class="median/g)).toBe(0);
 });
 
 test('theChartIsLabelledForAssistiveTechnology', () => {
-  const markup = draw([period('a', 1)]);
+  expect(draw(months(1))).toContain('role="img" aria-label="Median per period"');
+});
 
-  expect(markup).toContain('role="img" aria-label="Median per period"');
+test('replayIsOffered', () => {
+  expect(draw(months(1))).toContain('>↻ Replay</button>');
 });
 
 test('sparklineIsHiddenFromAssistiveTechnology', () => {
-  const markup = renderToStaticMarkup(<Sparkline kind="line" periods={[period('a', 1), period('b', 2)]} />);
-
-  expect(markup).toContain('aria-hidden="true"');
+  expect(renderToStaticMarkup(<Sparkline kind="line" periods={months(1, 2)} />)).toContain('aria-hidden="true"');
 });
 
 test('sparklineBreaksAtGapsToo', () => {
-  const markup = renderToStaticMarkup(<Sparkline kind="line" periods={[period('a', 1), period('b', 2), period('c', null), period('d', 3), period('e', 4)]} />);
-
-  expect(count(markup, /class="median"/g)).toBe(2);
+  expect(count(renderToStaticMarkup(<Sparkline kind="line" periods={months(1, 2, null, 3, 4)} />), /class="median"/g)).toBe(2);
 });
 
-test('sparklineOmitsP90', () => {
-  const markup = renderToStaticMarkup(<Sparkline kind="line" periods={[period('a', 1), period('b', 2)]} />);
+test('sparklineIsScaledToTheLineItDrawsNotToP90', () => {
+  const markup = renderToStaticMarkup(<Sparkline kind="line" periods={[period('2026-01', 10, { p90: 100 }), period('2026-02', 5, { p90: 100 })]} />);
 
-  expect(count(markup, /class="p90"/g)).toBe(0);
+  expect(markup).toMatch(/class="median"[^>]* d="M[\d.]+ 4\.0 /);
 });
 
 test('sparklineShowsAnIsolatedPeriodAsADot', () => {
-  const markup = renderToStaticMarkup(<Sparkline kind="line" periods={[period('a', 1), period('b', null), period('c', 3)]} />);
-
-  expect(count(markup, /class="spark-dot"/g)).toBe(2);
-});
-
-test('chartWithOnlyEmptyPeriodsHasDistinctAxisLabels', () => {
-  const markup = draw([period('a', null), period('b', null)]);
-
-  expect(count(markup, /class="axis"/g)).toBe(5);
+  expect(count(renderToStaticMarkup(<Sparkline kind="line" periods={months(1, null, 3)} />), /class="spark-dot"/g)).toBe(2);
 });

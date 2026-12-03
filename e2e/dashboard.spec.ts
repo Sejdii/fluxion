@@ -6,8 +6,16 @@ import { commentedPullRequests, earlierPullRequests, metricRow, openDashboard, r
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
 const IN_PROGRESS_PERIOD = /^\d{4}-\d{2} \(in progress\)$/;
 
-function tile(page: Page, label: string) {
+function stat(page: Page, label: string) {
   return page.getByRole('group', { name: label });
+}
+
+function hero(page: Page) {
+  return page.locator('.hero');
+}
+
+function layer(page: Page, name: string) {
+  return page.getByRole('group', { name: 'Chart layers' }).getByRole('button', { name });
 }
 
 test('railListsAllSixMetrics', async ({ page, data }) => {
@@ -50,31 +58,31 @@ async function selectPrSizeOfFivePullRequests(page: Page, data: { setPullRequest
   await metricRow(page, 'PR size').click();
 }
 
-test('medianTileShowsTheMedian', async ({ page, data }) => {
+test('heroShowsTheMedianInLargeType', async ({ page, data }) => {
   await selectPrSizeOfFivePullRequests(page, data);
 
-  await expect(tile(page, 'Median')).toContainText('30');
+  await expect(hero(page).locator('.big')).toHaveText('30');
 });
 
-test('p90TileShowsTheNinetiethPercentile', async ({ page, data }) => {
+test('stripShowsTheNinetiethPercentile', async ({ page, data }) => {
   await selectPrSizeOfFivePullRequests(page, data);
 
-  await expect(tile(page, 'p90')).toContainText('50');
+  await expect(stat(page, 'p90')).toContainText('50');
 });
 
-test('sampleSizeTileShowsTheNumberOfMergedPrs', async ({ page, data }) => {
+test('stripShowsTheNumberOfMergedPrs', async ({ page, data }) => {
   await selectPrSizeOfFivePullRequests(page, data);
 
-  await expect(tile(page, 'Merged PRs (n)')).toContainText('5');
+  await expect(stat(page, 'Merged PRs (n)')).toContainText('5');
 });
 
-test('tilesShowTheTotalForPrsMerged', async ({ page, data }) => {
+test('heroShowsTheTotalForPrsMerged', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
 
   await metricRow(page, 'PRs merged').click();
 
-  await expect(tile(page, 'Total')).toContainText('5');
+  await expect(hero(page).locator('.big')).toHaveText('5');
 });
 
 test('viewDataShowsExactValuesPerPeriod', async ({ page, data }) => {
@@ -109,13 +117,13 @@ test('viewDataTogglesBackToTheDetailPane', async ({ page, data }) => {
   await expect(page.getByRole('table')).toBeHidden();
 });
 
-test('changeIsSignedAndNeutralAgainstThePreviousRange', async ({ page, data }) => {
+test('theHeroWordsTheChangeAgainstThePreviousRange', async ({ page, data }) => {
   await data.setPullRequests([...recentPullRequests([30, 30, 30, 30, 30]), ...earlierPullRequests([20, 20, 20, 20, 20])]);
   await openDashboard(page);
 
   await metricRow(page, 'PR size').click();
 
-  await expect(tile(page, 'Median')).toContainText('▲ 50%');
+  await expect(hero(page)).toContainText('50% larger than the previous range');
 });
 
 test('changeIsHiddenWhenTheCurrentRangeIsALowSample', async ({ page, data }) => {
@@ -124,7 +132,7 @@ test('changeIsHiddenWhenTheCurrentRangeIsALowSample', async ({ page, data }) => 
 
   await metricRow(page, 'PR size').click();
 
-  await expect(tile(page, 'Median')).not.toContainText('%');
+  await expect(hero(page)).not.toContainText('%');
 });
 
 test('p90IsHiddenAndTaggedForALowSample', async ({ page, data }) => {
@@ -133,7 +141,7 @@ test('p90IsHiddenAndTaggedForALowSample', async ({ page, data }) => {
 
   await metricRow(page, 'PR size').click();
 
-  await expect(tile(page, 'p90')).toContainText('low sample');
+  await expect(stat(page, 'p90')).toContainText('low sample');
 });
 
 test('emptyRangeSaysThereAreNoMergedPrs', async ({ page, data }) => {
@@ -188,11 +196,12 @@ test('railRowsCarryDecorativeSparklines', async ({ page, data }) => {
   await expect(page.locator('[role="option"] svg[aria-hidden="true"]')).toHaveCount(6);
 });
 
-test('commentsBarsShowTotalCommentsAndTooltipShowsBothNAndTheTotal', async ({ page, data }) => {
+test('mergedPrsBarsAppearWhenShownAndTooltipShowsBothNAndTheCommentTotal', async ({ page, data }) => {
   await data.setPullRequests(commentedPullRequests([1, 2, 3, 4, 5]));
   await openDashboard(page);
-
   await metricRow(page, 'Comments').click();
+
+  await layer(page, 'Merged PRs bars').click();
 
   await expect(page.locator('.chart .n-bar')).toHaveCount(1);
   await page.locator('.chart svg rect[fill="transparent"]').last().hover();
@@ -222,12 +231,67 @@ test('otherMetricsKeepPrCountBarsAndNoCommentTotal', async ({ page, data }) => {
   await expect(page.getByRole('tooltip')).not.toContainText('Comments');
 });
 
-test('commentsShowsATotalTileAndLabelsItsBars', async ({ page, data }) => {
+test('commentsShowsATotalStatisticAndLabelsItsBars', async ({ page, data }) => {
   await data.setPullRequests(commentedPullRequests([1, 2, 3, 4, 5]));
   await openDashboard(page);
-
   await metricRow(page, 'Comments').click();
 
-  await expect(tile(page, 'Total')).toContainText('15');
+  await layer(page, 'Comment total bars').click();
+
+  await expect(stat(page, 'Total')).toContainText('15');
+  await expect(page.locator('.chart .comment-bar')).toHaveCount(1);
   await expect(page.getByText('Bars: total comments')).toBeVisible();
+});
+
+test('chartLayersAreOffByDefault', async ({ page, data }) => {
+  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
+
+  await openDashboard(page);
+
+  await expect(layer(page, 'p90 band')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.chart .band')).toHaveCount(0);
+});
+
+test('showingTheP90BandSaysSoUnderTheChart', async ({ page, data }) => {
+  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
+  await openDashboard(page);
+
+  await layer(page, 'p90 band').click();
+
+  await expect(layer(page, 'p90 band')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Band: median to p90')).toBeVisible();
+});
+
+function renderedScale(element: SVGGraphicsElement): number {
+  return element.getBoundingClientRect().height / element.getBBox().height;
+}
+
+test('theChartTextIsNotScaledWithTheChart', async ({ page, data }) => {
+  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
+  await openDashboard(page);
+
+  await page.setViewportSize({ width: 500, height: 800 });
+
+  await expect.poll(() => page.locator('.chart .axis.y').last().evaluate(renderedScale)).toBeCloseTo(1, 1);
+});
+
+test('theTopBarShowsTheRepositoryRangeAndCount', async ({ page, data }) => {
+  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
+
+  await openDashboard(page);
+
+  await expect(page.getByRole('banner')).toContainText('acme/app');
+  await expect(page.getByRole('banner')).toContainText('5 merged PRs');
+});
+
+test('atPhoneWidthTheCardsSitUnderTheChartAndNothingScrollsSideways', async ({ page, data }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
+
+  await openDashboard(page);
+
+  const chart = await page.locator('.chart').boundingBox();
+  const card = await page.getByRole('option').first().boundingBox();
+  expect(card?.y).toBeGreaterThan((chart?.y ?? 0) + (chart?.height ?? 0));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

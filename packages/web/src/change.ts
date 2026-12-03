@@ -1,6 +1,6 @@
 import type { Change, ChangeSkip, ChangeStatistic, DashboardMetric, DateRange, PercentChange } from '@fluxion/core';
 import { formatValue } from './format.js';
-import { preferenceOf, type Preference } from './metrics.js';
+import { preferenceOf, wordsOf, type Preference } from './metrics.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -21,6 +21,7 @@ export interface ChangeLabel {
 export interface ChangeView {
   tone: Tone | 'none';
   text: string;
+  short: string | null;
   sentence: string;
 }
 
@@ -66,11 +67,18 @@ function toneOf(percent: number, preference: Preference): Tone {
   return (percent > 0) === (preference === 'higher') ? 'good' : 'bad';
 }
 
+const AGAINST = 'than the previous range';
+
+function wordOf(percent: number, statistic: ChangeStatistic, metric: DashboardMetric): string {
+  if (percent === 0) return 'unchanged';
+  const [rise, fall] = wordsOf(metric, statistic);
+  return `${Math.abs(percent)}% ${percent > 0 ? rise : fall}`;
+}
+
 function changeLabelOf(percent: number, statistic: ChangeStatistic, metric: DashboardMetric): ChangeLabel {
-  const arrow = percent === 0 ? '●' : percent > 0 ? '▲' : '▼';
   const preference = statistic === 'n' && metric.id !== 'prsMerged' ? 'neutral' : preferenceOf(metric);
-  const direction = percent === 0 ? 'unchanged' : `${percent > 0 ? 'up' : 'down'} ${Math.abs(percent)}%`;
-  return { tone: toneOf(percent, preference), text: `${arrow} ${Math.abs(percent)}%`, short: `${direction} vs previous range` };
+  const text = wordOf(percent, statistic, metric);
+  return { tone: toneOf(percent, preference), text, short: percent === 0 ? 'unchanged from the previous range' : `${text} ${AGAINST}` };
 }
 
 export function headlineLabelOf(statistic: ChangeStatistic, metric: DashboardMetric): ChangeLabel | null {
@@ -86,7 +94,7 @@ function comparedSentence({ percent, current, previous }: PercentChange, statist
 
 export function changeViewOf(statistic: ChangeStatistic, context: ChangeContext): ChangeView {
   const change = context.metric.tiles.changes[statistic] as Change;
-  if ('skipped' in change) return { tone: 'none', text: '—', sentence: `No comparison: ${reasonOf(change, context.lowSampleThreshold)}.` };
-  const { tone, text } = changeLabelOf(change.percent, statistic, context.metric);
-  return { tone, text, sentence: comparedSentence(change, statistic, context) };
+  if ('skipped' in change) return { tone: 'none', text: '—', short: null, sentence: `No comparison: ${reasonOf(change, context.lowSampleThreshold)}.` };
+  const { tone, text, short } = changeLabelOf(change.percent, statistic, context.metric);
+  return { tone, text, short, sentence: comparedSentence(change, statistic, context) };
 }
