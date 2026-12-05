@@ -2,34 +2,42 @@ import type { Actor, DateRange, DraftEvent, FetchedPullRequest, InstantRange, Pu
 import type { GraphqlVariables } from './github-api.js';
 
 const PAGE_SIZE = 50;
-const NESTED_PAGE_SIZE = 100;
+export const NESTED_PAGE_SIZE = 100;
 const THREAD_PAGE_SIZE = 20;
 
 export const GITHUB_SEARCH_RESULT_LIMIT = 1000;
 
+export const RATE_LIMIT = 'rateLimit { cost remaining resetAt }';
+export const PAGE_INFO = 'pageInfo { hasNextPage endCursor }';
+export const COMMENT_NODES = 'nodes { createdAt author { login __typename } }';
+export const REVIEW_NODES = 'nodes { submittedAt body author { login __typename } }';
+export const THREAD_NODES = `nodes { id comments(first: ${NESTED_PAGE_SIZE}) { ${PAGE_INFO} ${COMMENT_NODES} } }`;
+export const DRAFT_EVENT_TYPES = 'itemTypes: [READY_FOR_REVIEW_EVENT, CONVERT_TO_DRAFT_EVENT]';
+export const DRAFT_EVENT_NODES = `nodes {
+            __typename
+            ... on ReadyForReviewEvent { createdAt }
+            ... on ConvertToDraftEvent { createdAt }
+          }`;
+
 const PULL_REQUEST_FIELDS = `
+        id
         number
         createdAt
         mergedAt
         additions
         deletions
         author { login __typename }
-        timelineItems(first: ${NESTED_PAGE_SIZE}, itemTypes: [READY_FOR_REVIEW_EVENT, CONVERT_TO_DRAFT_EVENT]) {
-          nodes {
-            __typename
-            ... on ReadyForReviewEvent { createdAt }
-            ... on ConvertToDraftEvent { createdAt }
-          }
+        timelineItems(first: ${NESTED_PAGE_SIZE}, ${DRAFT_EVENT_TYPES}) {
+          ${PAGE_INFO}
+          ${DRAFT_EVENT_NODES}
         }
-        comments(first: ${NESTED_PAGE_SIZE}) { nodes { createdAt author { login __typename } } }
-        reviews(first: ${NESTED_PAGE_SIZE}) { nodes { submittedAt body author { login __typename } } }
-        reviewThreads(first: ${THREAD_PAGE_SIZE}) {
-          nodes { comments(first: ${NESTED_PAGE_SIZE}) { nodes { createdAt author { login __typename } } } }
-        }`;
+        comments(first: ${NESTED_PAGE_SIZE}) { ${PAGE_INFO} ${COMMENT_NODES} }
+        reviews(first: ${NESTED_PAGE_SIZE}) { ${PAGE_INFO} ${REVIEW_NODES} }
+        reviewThreads(first: ${THREAD_PAGE_SIZE}) { ${PAGE_INFO} ${THREAD_NODES} }`;
 
 export const MERGED_PULL_REQUESTS_DOCUMENT = `
 query($searchQuery: String!, $cursor: String) {
-  rateLimit { cost remaining resetAt }
+  ${RATE_LIMIT}
   search(query: $searchQuery, type: ISSUE, first: ${PAGE_SIZE}, after: $cursor) {
     issueCount
     pageInfo { hasNextPage endCursor }
@@ -56,6 +64,7 @@ query($owner: String!, $name: String!) {
 
 export const PULL_REQUEST_DOCUMENT = `
 query($owner: String!, $name: String!, $number: Int!) {
+  ${RATE_LIMIT}
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {${PULL_REQUEST_FIELDS}
     }
@@ -67,20 +76,52 @@ interface ActorNode {
   __typename: string;
 }
 
-interface PullRequestNode {
+export interface PageInfo {
+  hasNextPage: boolean;
+  endCursor: string | null;
+}
+
+export interface Connection<T> {
+  pageInfo: PageInfo;
+  nodes: T[];
+}
+
+export interface CommentNode {
+  createdAt: string;
+  author: ActorNode | null;
+}
+
+export interface DraftEventNode {
+  __typename: string;
+  createdAt: string;
+}
+
+export interface ReviewNode {
+  submittedAt: string | null;
+  body: string;
+  author: ActorNode | null;
+}
+
+export interface ThreadNode {
+  id: string;
+  comments: Connection<CommentNode>;
+}
+
+export interface PullRequestNode {
+  id: string;
   number: number;
   createdAt: string;
   mergedAt: string | null;
   additions: number;
   deletions: number;
   author: ActorNode | null;
-  timelineItems: { nodes: { __typename: string; createdAt: string }[] };
-  comments: { nodes: { createdAt: string; author: ActorNode | null }[] };
-  reviews: { nodes: { submittedAt: string | null; body: string; author: ActorNode | null }[] };
-  reviewThreads: { nodes: { comments: { nodes: { createdAt: string; author: ActorNode | null }[] } }[] };
+  timelineItems: Connection<DraftEventNode>;
+  comments: Connection<CommentNode>;
+  reviews: Connection<ReviewNode>;
+  reviewThreads: Connection<ThreadNode>;
 }
 
-type SearchNode = PullRequestNode & { mergedAt: string };
+export type SearchNode = PullRequestNode & { mergedAt: string };
 
 export interface RateLimit {
   cost: number;
@@ -92,7 +133,12 @@ export interface MergedPullRequestsPage {
   rateLimit: RateLimit | null;
   issueCount: number;
   nextCursor: string | null;
-  pullRequests: PullRequestActivity[];
+  pullRequests: SearchNode[];
+}
+
+export interface PullRequestResponse {
+  rateLimit: RateLimit | null;
+  pullRequest: PullRequestNode | null;
 }
 
 interface SearchData {
@@ -125,21 +171,21 @@ function toActor(author: ActorNode | null): Actor {
   return author && { login: author.login, isBot: author.__typename === 'Bot' };
 }
 
-function toDraftEvent(node: { __typename: string; createdAt: string }): DraftEvent {
+function toDraftEvent(node: DraftEventNode): DraftEvent {
   return { kind: node.__typename === 'ReadyForReviewEvent' ? 'ready_for_review' : 'converted_to_draft', at: node.createdAt };
 }
 
-function toReviews(nodes: PullRequestNode['reviews']['nodes']): ReviewSubmission[] {
+function toReviews(nodes: ReviewNode[]): ReviewSubmission[] {
   return nodes.flatMap((node) =>
     node.submittedAt ? [{ actor: toActor(node.author), at: node.submittedAt, hasBody: node.body.trim() !== '' }] : [],
   );
 }
 
-function toReviewComments(threads: PullRequestNode['reviewThreads']['nodes']): ReviewActivity[] {
+function toReviewComments(threads: ThreadNode[]): ReviewActivity[] {
   return threads.flatMap((thread) => thread.comments.nodes.map((comment) => ({ actor: toActor(comment.author), at: comment.createdAt })));
 }
 
-function toFetched(node: PullRequestNode): FetchedPullRequest {
+export function toFetched(node: PullRequestNode): FetchedPullRequest {
   return {
     number: node.number,
     author: toActor(node.author),
@@ -154,14 +200,13 @@ function toFetched(node: PullRequestNode): FetchedPullRequest {
   };
 }
 
-function toActivity(node: SearchNode): PullRequestActivity {
+export function toActivity(node: SearchNode): PullRequestActivity {
   return { ...toFetched(node), mergedAt: node.mergedAt };
 }
 
-export function toPullRequest(raw: unknown): FetchedPullRequest | null {
-  const { repository } = raw as { repository: { pullRequest: PullRequestNode | null } | null };
-  const node = repository?.pullRequest;
-  return node ? toFetched(node) : null;
+export function toPullRequestResponse(raw: unknown): PullRequestResponse {
+  const { rateLimit, repository } = raw as { rateLimit: RateLimit | null; repository: { pullRequest: PullRequestNode | null } | null };
+  return { rateLimit, pullRequest: repository?.pullRequest ?? null };
 }
 
 export function repositoryVariables(repository: RepositoryRef): GraphqlVariables {
@@ -183,6 +228,6 @@ export function toPage(raw: unknown): MergedPullRequestsPage {
     rateLimit: data.rateLimit,
     issueCount: search.issueCount,
     nextCursor: search.pageInfo.hasNextPage ? search.pageInfo.endCursor : null,
-    pullRequests: search.nodes.map(toActivity),
+    pullRequests: search.nodes,
   };
 }
