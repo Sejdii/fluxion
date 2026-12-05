@@ -133,18 +133,24 @@ test('recordingAgainReplacesThePathAndRepeatsNothing', async () => {
 });
 
 test('anEntryWrittenInFlowStyleIsStillRecorded', async () => {
-  await declared('migrations:\n  - host: new.ghe.com\n    from: 2026-03-10\n    former: [{ host: old.example.com, until: 2026-03-07 }]\n');
+  await declared(
+    'migrations:\n  - host: new.ghe.com\n    from: 2026-03-10\n    former: [{ host: old.example.com, until: 2026-03-07 }]\n',
+  );
   const store = exportStore(directory);
 
   await store.recordNotFound(hostSlot('api'));
   await store.recordFile(hostSlot('web'), 'exports/web.json');
   await store.recordFile(hostSlot('api'), 'exports/api.json');
 
-  expect(await readMigrations(directory)).toMatchObject([{ former: [{ files: { 'team/web': 'exports/web.json', 'team/api': 'exports/api.json' } }] }]);
+  expect(await readMigrations(directory)).toMatchObject([
+    { former: [{ files: { 'team/web': 'exports/web.json', 'team/api': 'exports/api.json' } }] },
+  ]);
 });
 
 test('windowsLineEndingsAndAMissingFinalNewlineAreKept', async () => {
-  await declared('migrations:\r\n  - repository: new.ghe.com/team/site\r\n    from: 2026-04-02\r\n    former:\r\n      - repository: old.example.com/legacy/site\r\n        until: 2026-04-01');
+  await declared(
+    'migrations:\r\n  - repository: new.ghe.com/team/site\r\n    from: 2026-04-02\r\n    former:\r\n      - repository: old.example.com/legacy/site\r\n        until: 2026-04-01',
+  );
 
   await exportStore(directory).recordFile(repositorySlot, 'exports/site.json');
 

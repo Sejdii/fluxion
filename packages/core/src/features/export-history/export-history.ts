@@ -2,8 +2,19 @@ import { isoDate } from '../../calendar/dates.js';
 import { DataError, UsageError } from '../../errors.js';
 import type { ExportSlot, ExportStore } from '../../repositories/export-store.js';
 import { locationName } from '../../repositories/location.js';
-import { entryFor, formerLocationsOf, latestDeclaredUntil, type FormerLocation, type Migration } from '../../repositories/migration.js';
-import { displayName, type PullRequestSource, type RepositoryFinder, type RepositoryRef } from '../../source/pull-request-source.js';
+import {
+  entryFor,
+  formerLocationsOf,
+  latestDeclaredUntil,
+  type FormerLocation,
+  type Migration,
+} from '../../repositories/migration.js';
+import {
+  displayName,
+  type PullRequestSource,
+  type RepositoryFinder,
+  type RepositoryRef,
+} from '../../source/pull-request-source.js';
 import { wholeHistory } from './fetch-history.js';
 
 export interface ExportPorts {
@@ -84,12 +95,25 @@ async function attempt(run: Run, target: Target): Promise<ExportOutcome> {
     return await exportOne(run, target);
   } catch (error) {
     if (!(error instanceof DataError)) throw error;
-    return { status: 'failed', repository: displayName(target.current), former: locationName(target.location), reason: error.message };
+    return {
+      status: 'failed',
+      repository: displayName(target.current),
+      former: locationName(target.location),
+      reason: error.message,
+    };
   }
 }
 
-export async function exportFormerHistory(ports: ExportPorts, request: ExportRequest, now: Date, onOutcome: (outcome: ExportOutcome) => void = () => undefined): Promise<ExportOutcome[]> {
-  if (ports.migrations.length === 0) throw new UsageError('No migration is declared, so there is nothing to export. Declare former repositories in migration.yaml');
+export async function exportFormerHistory(
+  ports: ExportPorts,
+  request: ExportRequest,
+  now: Date,
+  onOutcome: (outcome: ExportOutcome) => void = () => undefined,
+): Promise<ExportOutcome[]> {
+  if (ports.migrations.length === 0)
+    throw new UsageError(
+      'No migration is declared, so there is nothing to export. Declare former repositories in migration.yaml',
+    );
   const repositories = await ports.repositories.find();
   const targets = repositories.flatMap((repository) => targetsOf(repository, ports.migrations));
   const run: Run = { ports, force: request.force ?? false, today: isoDate(now), saved: new Map() };

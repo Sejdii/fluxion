@@ -131,7 +131,10 @@ test('unknownPullRequestNumberIsADataError', async () => {
 });
 
 test('repositoryWithoutDataIsADataError', async () => {
-  const ports = { pullRequests: new InMemoryPullRequestSource(), repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: new InMemoryPullRequestSource(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
 
   await expect(explainPullRequest(ports, { number: 7 })).rejects.toThrow(DataError);
 });
@@ -141,7 +144,11 @@ test('showsADeletedAccountAsTheFirstResponder', async () => {
 
   const explanation = await explain(7, pr);
 
-  expect(explanation.facts.firstResponse).toEqual({ kind: 'human', by: '(deleted account)', at: '2026-01-05T10:00:00Z' });
+  expect(explanation.facts.firstResponse).toEqual({
+    kind: 'human',
+    by: '(deleted account)',
+    at: '2026-01-05T10:00:00Z',
+  });
 });
 
 const schedule = { days: ['mon' as const, 'tue' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };

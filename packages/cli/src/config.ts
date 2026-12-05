@@ -1,4 +1,11 @@
-import { exportStore, GithubCliExecutor, GitHubPullRequestSource, locateRepositories, loggedInHosts, readMigrations } from '@fluxion/adapters';
+import {
+  exportStore,
+  GithubCliExecutor,
+  GitHubPullRequestSource,
+  locateRepositories,
+  loggedInHosts,
+  readMigrations,
+} from '@fluxion/adapters';
 import { composeRunners } from './composition.js';
 import type { Runners } from './program.js';
 import { rememberedHosts } from './remembered-hosts.js';
@@ -7,7 +14,10 @@ export function createRunners(directory: string, now: () => Date): Runners {
   const hosts = rememberedHosts(loggedInHosts);
   return composeRunners({
     pullRequests: new GitHubPullRequestSource(new GithubCliExecutor()),
-    repositories: { directory, locate: (paths) => hosts.using((loadHosts) => locateRepositories(directory, loadHosts, paths)) },
+    repositories: {
+      directory,
+      locate: (paths) => hosts.using((loadHosts) => locateRepositories(directory, loadHosts, paths)),
+    },
     readMigrations: (path) => readMigrations(directory, path),
     exportStore: (migrationPath) => exportStore(directory, migrationPath),
     now,

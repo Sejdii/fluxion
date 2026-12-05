@@ -35,12 +35,22 @@ async function measure(metric: string, pr: PullRequestActivity, workSchedule?: W
   const source = new InMemoryPullRequestSource();
   source.set(repository, [pr]);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
-  const request = { family: 'pr', metric, statistic: 'median', period: 'overall', since: '2026-01-01', until: '2026-11-20', workSchedule };
+  const request = {
+    family: 'pr',
+    metric,
+    statistic: 'median',
+    period: 'overall',
+    since: '2026-01-01',
+    until: '2026-11-20',
+    workSchedule,
+  };
   return queryMetric(ports, request, now);
 }
 
-const waiting = async (pr: PullRequestActivity, schedule?: WorkSchedule) => (await measure('reviewWaitingTime', pr, schedule)).rows[0]?.value;
-const totalTime = async (pr: PullRequestActivity, schedule?: WorkSchedule) => (await measure('totalReviewTime', pr, schedule)).rows[0]?.value;
+const waiting = async (pr: PullRequestActivity, schedule?: WorkSchedule) =>
+  (await measure('reviewWaitingTime', pr, schedule)).rows[0]?.value;
+const totalTime = async (pr: PullRequestActivity, schedule?: WorkSchedule) =>
+  (await measure('totalReviewTime', pr, schedule)).rows[0]?.value;
 
 test('withoutAScheduleDurationsStayWallClock', async () => {
   const pr = pullRequest('2026-01-05T17:00:00Z', '2026-01-06T07:00:00Z', '2026-01-06T09:00:00Z');
@@ -101,25 +111,33 @@ test('customWorkingDaysAreRespected', async () => {
 test('aSpringForwardDayIsAnHourShorter', async () => {
   const pr = pullRequest('2026-03-28T23:00:00Z', null, '2026-03-29T12:00:00Z');
 
-  expect(await totalTime(pr, parseWorkSchedule({ days: 'sun', hours: '00:00-08:00', timeZone: 'Europe/Warsaw' }))).toBe(7);
+  expect(await totalTime(pr, parseWorkSchedule({ days: 'sun', hours: '00:00-08:00', timeZone: 'Europe/Warsaw' }))).toBe(
+    7,
+  );
 });
 
 test('aWindowEndingInTheSkippedHourEndsWhenTheClockJumps', async () => {
   const pr = pullRequest('2026-03-28T23:00:00Z', null, '2026-03-29T12:00:00Z');
 
-  expect(await totalTime(pr, parseWorkSchedule({ days: 'sun', hours: '00:00-02:30', timeZone: 'Europe/Warsaw' }))).toBe(2);
+  expect(await totalTime(pr, parseWorkSchedule({ days: 'sun', hours: '00:00-02:30', timeZone: 'Europe/Warsaw' }))).toBe(
+    2,
+  );
 });
 
 test('aWindowStartingInTheSkippedHourStartsWhenTheClockJumps', async () => {
   const pr = pullRequest('2026-03-28T23:00:00Z', null, '2026-03-29T12:00:00Z');
 
-  expect(await totalTime(pr, parseWorkSchedule({ days: 'sun', hours: '02:30-08:00', timeZone: 'Europe/Warsaw' }))).toBe(5);
+  expect(await totalTime(pr, parseWorkSchedule({ days: 'sun', hours: '02:30-08:00', timeZone: 'Europe/Warsaw' }))).toBe(
+    5,
+  );
 });
 
 test('aFallBackDayIsAnHourLonger', async () => {
   const pr = pullRequest('2026-10-24T22:00:00Z', null, '2026-10-25T12:00:00Z');
 
-  expect(await totalTime(pr, parseWorkSchedule({ days: 'sun', hours: '00:00-08:00', timeZone: 'Europe/Warsaw' }))).toBe(9);
+  expect(await totalTime(pr, parseWorkSchedule({ days: 'sun', hours: '00:00-08:00', timeZone: 'Europe/Warsaw' }))).toBe(
+    9,
+  );
 });
 
 test('theResultEchoesTheScheduleOnlyWhenOneIsSet', async () => {
@@ -128,7 +146,10 @@ test('theResultEchoesTheScheduleOnlyWhenOneIsSet', async () => {
   const withSchedule = await measure('totalReviewTime', pr, warsawDays);
   const without = await measure('totalReviewTime', pr);
 
-  expect({ with: withSchedule.workSchedule, without: 'workSchedule' in without }).toEqual({ with: warsawDays, without: false });
+  expect({ with: withSchedule.workSchedule, without: 'workSchedule' in without }).toEqual({
+    with: warsawDays,
+    without: false,
+  });
 });
 
 test('prSizeIsUnaffectedByTheSchedule', async () => {

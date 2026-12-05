@@ -94,7 +94,8 @@ export class NestedConnectionPages {
   private async threads(id: string, firstPage: Connection<ThreadNode>): Promise<Connection<ThreadNode>> {
     const all = await this.allPages(id, REVIEW_THREADS, firstPage);
     const nodes: ThreadNode[] = [];
-    for (const thread of all.nodes) nodes.push({ ...thread, comments: await this.allPages(thread.id, THREAD_COMMENTS, thread.comments) });
+    for (const thread of all.nodes)
+      nodes.push({ ...thread, comments: await this.allPages(thread.id, THREAD_COMMENTS, thread.comments) });
     return { ...all, nodes };
   }
 
@@ -104,7 +105,10 @@ export class NestedConnectionPages {
     while (pageInfo.hasNextPage) {
       if (!pageInfo.endCursor) throw missingCursor(id, followUp.field);
       this.guard.beforeNextRequest();
-      const data = (await this.api.executeApi(this.host, followUp.document, { id, cursor: pageInfo.endCursor })) as FollowUpData;
+      const data = (await this.api.executeApi(this.host, followUp.document, {
+        id,
+        cursor: pageInfo.endCursor,
+      })) as FollowUpData;
       this.guard.observe(data.rateLimit);
       const page = data.node?.[followUp.field] as Connection<T> | undefined;
       if (!page) throw new DataError(`GitHub no longer returns ${followUp.field} of ${id}`);

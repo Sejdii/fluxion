@@ -3,7 +3,11 @@ import { InMemoryRepositoryFinder, queryDashboard, queryMetric, type Migration }
 import { api, hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './migration-fixtures.js';
 
 const onlyFrom: Migration = { repository: web, from: '2026-03-10' };
-const marchGap: Migration = { host: 'new.ghe.com', from: '2026-04-01', former: [{ host: 'old.example.com', until: '2026-02-28' }] };
+const marchGap: Migration = {
+  host: 'new.ghe.com',
+  from: '2026-04-01',
+  former: [{ host: 'old.example.com', until: '2026-02-28' }],
+};
 
 function history() {
   return sourceWith([oldWeb, mergedOn('2026-02-10')], [web, mergedOn('2026-04-01')]);
@@ -71,7 +75,12 @@ test('theSingleValueOverARangeIsMarkedPartial', async () => {
 test('theSingleValueOverARangeInsideAGapHasNoValue', async () => {
   const comments = await metricOf(dashboard([marchGap], '2026-03-01', '2026-03-31'), 'comments');
 
-  expect(comments?.singleValue).toEqual({ n: 0, values: { median: null, p90: null, total: null }, partial: true, noCountedDays: true });
+  expect(comments?.singleValue).toEqual({
+    n: 0,
+    values: { median: null, p90: null, total: null },
+    partial: true,
+    noCountedDays: true,
+  });
 });
 
 test('theDistributionOverARangeAcrossGapDaysIsMarkedPartial', async () => {
@@ -83,7 +92,13 @@ test('theDistributionOverARangeAcrossGapDaysIsMarkedPartial', async () => {
 test('dashboardPeriodsInAGapHaveNoValue', async () => {
   const merged = await metricOf(dashboard([marchGap], '2026-02-01', '2026-04-30'), 'prsMerged');
 
-  expect(merged?.rows[1]).toEqual({ period: '2026-03', n: 0, values: { total: null }, partial: true, noCountedDays: true });
+  expect(merged?.rows[1]).toEqual({
+    period: '2026-03',
+    n: 0,
+    values: { total: null },
+    partial: true,
+    noCountedDays: true,
+  });
 });
 
 test('theDashboardSaysThatAMigrationWasApplied', async () => {
@@ -101,13 +116,28 @@ test('aMigratedDashboardNamesOnlyTheSelectedRepositories', async () => {
 test('anOverallValueOverAGapIsPartial', async () => {
   const ports = { pullRequests: history(), repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
 
-  const result = await queryMetric(ports, { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall', since: '2026-02-01', until: '2026-04-30' }, now);
+  const result = await queryMetric(
+    ports,
+    {
+      family: 'pr',
+      metric: 'prsMerged',
+      statistic: 'total',
+      period: 'overall',
+      since: '2026-02-01',
+      until: '2026-04-30',
+    },
+    now,
+  );
 
   expect(result.rows).toEqual([{ period: 'overall', n: 2, value: 2, partial: true }]);
 });
 
 test('datesThatFollowOnEachOtherLeaveNoGap', async () => {
-  const seamless: Migration = { host: 'new.ghe.com', from: '2026-03-10', former: [{ host: 'old.example.com', until: '2026-03-09' }] };
+  const seamless: Migration = {
+    host: 'new.ghe.com',
+    from: '2026-03-10',
+    former: [{ host: 'old.example.com', until: '2026-03-09' }],
+  };
 
   const result = await mergedPerPeriod(history(), [seamless]);
 

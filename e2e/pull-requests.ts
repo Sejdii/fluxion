@@ -16,7 +16,10 @@ function pullRequest(number: number, mergedAgoMs: number, lines: number, comment
     additions: lines,
     deletions: 0,
     draftEvents: [],
-    comments: Array.from({ length: commentCount }, () => ({ actor: { login: 'bob', isBot: false }, at: mergedAt.toISOString() })),
+    comments: Array.from({ length: commentCount }, () => ({
+      actor: { login: 'bob', isBot: false },
+      at: mergedAt.toISOString(),
+    })),
     reviewComments: [],
     reviews: [],
   };
@@ -35,7 +38,9 @@ export function waitingPullRequests(waitingHours: number[]): FetchedPullRequest[
 
 export function monthlyPullRequests(sizesOldestFirst: number[]): FetchedPullRequest[] {
   const months = sizesOldestFirst.length;
-  return sizesOldestFirst.flatMap((lines, month) => Array.from({ length: 5 }, (_, index) => pullRequest(month * 10 + index + 1, (months - month) * 30 * DAY_MS, lines)));
+  return sizesOldestFirst.flatMap((lines, month) =>
+    Array.from({ length: 5 }, (_, index) => pullRequest(month * 10 + index + 1, (months - month) * 30 * DAY_MS, lines)),
+  );
 }
 
 export function earlierPullRequests(sizes: number[]): FetchedPullRequest[] {

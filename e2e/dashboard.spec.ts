@@ -1,7 +1,13 @@
 import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '../packages/core/src/index.js';
 import { expect, test } from './fixtures.js';
-import { commentedPullRequests, earlierPullRequests, metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
+import {
+  commentedPullRequests,
+  earlierPullRequests,
+  metricRow,
+  openDashboard,
+  recentPullRequests,
+} from './pull-requests.js';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
 const IN_PROGRESS_PERIOD = /^\d{4}-\d{2} \(in progress\)$/;
@@ -23,7 +29,14 @@ test('railListsAllSixMetrics', async ({ page, data }) => {
 
   await openDashboard(page);
 
-  await expect(page.getByRole('option')).toHaveText([/Review waiting time/, /Total review time/, /PRs merged/, /PR size/, /Comments/, /Reviewers/]);
+  await expect(page.getByRole('option')).toHaveText([
+    /Review waiting time/,
+    /Total review time/,
+    /PRs merged/,
+    /PR size/,
+    /Comments/,
+    /Reviewers/,
+  ]);
 });
 
 test('firstMetricIsSelectedByDefault', async ({ page, data }) => {
@@ -52,7 +65,10 @@ test('selectingAMetricShowsItsDetailPane', async ({ page, data }) => {
   await expect(page.getByRole('option', { selected: true })).toHaveText(/PR size/);
 });
 
-async function selectPrSizeOfFivePullRequests(page: Page, data: { setPullRequests(pullRequests: FetchedPullRequest[]): Promise<void> }): Promise<void> {
+async function selectPrSizeOfFivePullRequests(
+  page: Page,
+  data: { setPullRequests(pullRequests: FetchedPullRequest[]): Promise<void> },
+): Promise<void> {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
   await metricRow(page, 'PR size').click();
@@ -118,7 +134,10 @@ test('viewDataTogglesBackToTheDetailPane', async ({ page, data }) => {
 });
 
 test('theHeroAndStripCompareNothingWithAPreviousRange', async ({ page, data }) => {
-  await data.setPullRequests([...recentPullRequests([30, 30, 30, 30, 30]), ...earlierPullRequests([20, 20, 20, 20, 20])]);
+  await data.setPullRequests([
+    ...recentPullRequests([30, 30, 30, 30, 30]),
+    ...earlierPullRequests([20, 20, 20, 20, 20]),
+  ]);
   await openDashboard(page);
 
   await metricRow(page, 'PR size').click();

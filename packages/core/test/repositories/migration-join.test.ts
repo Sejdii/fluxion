@@ -1,5 +1,14 @@
 import { expect, test } from 'vitest';
-import { CachingPullRequestSource, InMemoryCache, InMemoryRepositoryFinder, queryDashboard, queryMetric, queryPullRequestCount, type DashboardProgress, type Migration } from '../../src/index.js';
+import {
+  CachingPullRequestSource,
+  InMemoryCache,
+  InMemoryRepositoryFinder,
+  queryDashboard,
+  queryMetric,
+  queryPullRequestCount,
+  type DashboardProgress,
+  type Migration,
+} from '../../src/index.js';
 import { hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './migration-fixtures.js';
 
 const totals = (rows: { period: string; value: number | null }[]) => rows.map((row) => [row.period, row.value]);
@@ -9,7 +18,11 @@ test('historyIsReadFromTheFormerRepositoryBeforeTheMigrationAndFromTheCurrentOne
 
   const result = await mergedPerPeriod(source, [hostWide]);
 
-  expect(totals(result.rows)).toEqual([['2026-02', 2], ['2026-03', 0], ['2026-04', 1]]);
+  expect(totals(result.rows)).toEqual([
+    ['2026-02', 2],
+    ['2026-03', 0],
+    ['2026-04', 1],
+  ]);
 });
 
 test('untilAndFromAreInclusiveAndEverythingElseOfEachLocationIsIgnored', async () => {
@@ -18,17 +31,36 @@ test('untilAndFromAreInclusiveAndEverythingElseOfEachLocationIsIgnored', async (
     [web, mergedOn('2026-02-01', '2026-03-09', '2026-03-10')],
   );
 
-  const result = await mergedPerPeriod(source, [hostWide], { period: 'daily', since: '2026-03-07', until: '2026-03-10' });
+  const result = await mergedPerPeriod(source, [hostWide], {
+    period: 'daily',
+    since: '2026-03-07',
+    until: '2026-03-10',
+  });
 
-  expect(totals(result.rows)).toEqual([['2026-03-07', 1], ['2026-03-08', null], ['2026-03-09', null], ['2026-03-10', 1]]);
+  expect(totals(result.rows)).toEqual([
+    ['2026-03-07', 1],
+    ['2026-03-08', null],
+    ['2026-03-09', null],
+    ['2026-03-10', 1],
+  ]);
 });
 
 test('aBoundaryThatSplitsAMonthHoldsThroughTheMonthCache', async () => {
-  const source = sourceWith([oldWeb, mergedOn('2026-03-07', '2026-03-20')], [web, mergedOn('2026-03-09', '2026-03-10')]);
+  const source = sourceWith(
+    [oldWeb, mergedOn('2026-03-07', '2026-03-20')],
+    [web, mergedOn('2026-03-09', '2026-03-10')],
+  );
   source.limitSearchTo(1);
   const cached = new CachingPullRequestSource(source, new InMemoryCache(), () => now);
   const ports = { pullRequests: cached, repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
-  const march = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', since: '2026-03-01', until: '2026-03-31' };
+  const march = {
+    family: 'pr',
+    metric: 'prsMerged',
+    statistic: 'total',
+    period: 'monthly',
+    since: '2026-03-01',
+    until: '2026-03-31',
+  };
 
   const first = await queryMetric(ports, march, now);
   const second = await queryMetric(ports, march, now);
@@ -54,21 +86,41 @@ test('aChainOfFormerRepositoriesIsReadWholeEachWithItsOwnDates', async () => {
 
   const result = await mergedPerPeriod(source, [migration]);
 
-  expect(totals(result.rows)).toEqual([['2026-02', 1], ['2026-03', 2], ['2026-04', 3]]);
+  expect(totals(result.rows)).toEqual([
+    ['2026-02', 1],
+    ['2026-03', 2],
+    ['2026-04', 3],
+  ]);
 });
 
 test('aPerRepositoryEntryReplacesTheHostWideOne', async () => {
   const renamed = { host: 'old.example.com', owner: 'legacy', name: 'site' };
-  const own: Migration = { repository: web, from: '2026-04-01', former: [{ repository: renamed, until: '2026-03-31' }] };
-  const source = sourceWith([oldWeb, mergedOn('2026-02-01')], [renamed, mergedOn('2026-03-20', '2026-03-21')], [web, []]);
+  const own: Migration = {
+    repository: web,
+    from: '2026-04-01',
+    former: [{ repository: renamed, until: '2026-03-31' }],
+  };
+  const source = sourceWith(
+    [oldWeb, mergedOn('2026-02-01')],
+    [renamed, mergedOn('2026-03-20', '2026-03-21')],
+    [web, []],
+  );
 
   const result = await mergedPerPeriod(source, [hostWide, own]);
 
-  expect(totals(result.rows)).toEqual([['2026-02', 0], ['2026-03', 2], ['2026-04', 0]]);
+  expect(totals(result.rows)).toEqual([
+    ['2026-02', 0],
+    ['2026-03', 2],
+    ['2026-04', 0],
+  ]);
 });
 
 test('entriesMatchRegardlessOfLetterCase', async () => {
-  const shouted: Migration = { repository: { host: 'NEW.ghe.com', owner: 'Team', name: 'WEB' }, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
+  const shouted: Migration = {
+    repository: { host: 'NEW.ghe.com', owner: 'Team', name: 'WEB' },
+    from: '2026-03-10',
+    former: [{ repository: oldWeb, until: '2026-03-07' }],
+  };
   const source = sourceWith([oldWeb, mergedOn('2026-02-10')], [web, []]);
 
   const result = await mergedPerPeriod(source, [shouted]);
@@ -77,7 +129,11 @@ test('entriesMatchRegardlessOfLetterCase', async () => {
 });
 
 test('entriesOfRepositoriesThatAreNotSelectedCauseNoFailure', async () => {
-  const unrelated: Migration = { repository: { host: 'new.ghe.com', owner: 'team', name: 'other' }, from: '2026-03-10', former: [{ repository: { host: 'gone.example.com', owner: 'a', name: 'b' }, until: '2026-03-07' }] };
+  const unrelated: Migration = {
+    repository: { host: 'new.ghe.com', owner: 'team', name: 'other' },
+    from: '2026-03-10',
+    former: [{ repository: { host: 'gone.example.com', owner: 'a', name: 'b' }, until: '2026-03-07' }],
+  };
   const source = sourceWith([web, mergedOn('2026-02-10')]);
 
   const result = await mergedPerPeriod(source, [unrelated]);
@@ -87,17 +143,27 @@ test('entriesOfRepositoriesThatAreNotSelectedCauseNoFailure', async () => {
 });
 
 test('theDashboardReadsHistoryForTheSelectedRange', async () => {
-  const source = sourceWith([oldWeb, mergedOn('2026-01-10', '2026-02-10')], [web, mergedOn('2026-01-11', '2026-04-01')]);
+  const source = sourceWith(
+    [oldWeb, mergedOn('2026-01-10', '2026-02-10')],
+    [web, mergedOn('2026-01-11', '2026-04-01')],
+  );
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
 
-  const result = await queryDashboard(ports, { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' }, now);
+  const result = await queryDashboard(
+    ports,
+    { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' },
+    now,
+  );
 
   const merged = result.metrics.find((metric) => metric.id === 'prsMerged');
   expect(merged?.singleValue.values['total']).toBe(2);
 });
 
 test('theCountCoversTheLocationsAndDatesActuallyRead', async () => {
-  const source = sourceWith([oldWeb, mergedOn('2026-02-10', '2026-03-08')], [web, mergedOn('2026-02-11', '2026-04-01')]);
+  const source = sourceWith(
+    [oldWeb, mergedOn('2026-02-10', '2026-03-08')],
+    [web, mergedOn('2026-02-11', '2026-04-01')],
+  );
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
 
   const result = await queryPullRequestCount(ports, { since: '2026-02-01', until: '2026-04-30' }, now);
@@ -106,7 +172,11 @@ test('theCountCoversTheLocationsAndDatesActuallyRead', async () => {
 });
 
 test('theProgressCoversOnlyTheMonthsThatAreRead', async () => {
-  const gapOverMarch: Migration = { host: 'new.ghe.com', from: '2026-04-01', former: [{ host: 'old.example.com', until: '2026-02-28' }] };
+  const gapOverMarch: Migration = {
+    host: 'new.ghe.com',
+    from: '2026-04-01',
+    former: [{ host: 'old.example.com', until: '2026-02-28' }],
+  };
   const cached = new CachingPullRequestSource(sourceWith([oldWeb, []], [web, []]), new InMemoryCache(), () => now);
   const ports = { pullRequests: cached, repositories: new InMemoryRepositoryFinder(web), migrations: [gapOverMarch] };
   const reported: DashboardProgress[] = [];
@@ -114,23 +184,47 @@ test('theProgressCoversOnlyTheMonthsThatAreRead', async () => {
 
   await queryDashboard(ports, request, now, (progress) => reported.push(progress));
 
-  expect([reported[0], reported.at(-1)]).toEqual([{ fetchedMonths: 0, totalMonths: 2 }, { fetchedMonths: 2, totalMonths: 2 }]);
+  expect([reported[0], reported.at(-1)]).toEqual([
+    { fetchedMonths: 0, totalMonths: 2 },
+    { fetchedMonths: 2, totalMonths: 2 },
+  ]);
 });
 
 test('aMiddleLocationWithoutFromStartsWhereTheOlderOneEnds', async () => {
   const oldest = { host: 'github.com', owner: 'team', name: 'web' };
-  const chain: Migration = { host: 'new.ghe.com', from: '2026-04-01', former: [{ host: 'old.example.com', until: '2026-03-31' }, { host: 'github.com', until: '2026-02-28' }] };
-  const source = sourceWith([oldest, mergedOn('2026-02-10')], [oldWeb, mergedOn('2026-02-10', '2026-03-05')], [web, []]);
+  const chain: Migration = {
+    host: 'new.ghe.com',
+    from: '2026-04-01',
+    former: [
+      { host: 'old.example.com', until: '2026-03-31' },
+      { host: 'github.com', until: '2026-02-28' },
+    ],
+  };
+  const source = sourceWith(
+    [oldest, mergedOn('2026-02-10')],
+    [oldWeb, mergedOn('2026-02-10', '2026-03-05')],
+    [web, []],
+  );
 
   const result = await mergedPerPeriod(source, [chain]);
 
-  expect(totals(result.rows)).toEqual([['2026-02', 1], ['2026-03', 1], ['2026-04', 0]]);
+  expect(totals(result.rows)).toEqual([
+    ['2026-02', 1],
+    ['2026-03', 1],
+    ['2026-04', 0],
+  ]);
 });
 
 test('theMonthCacheReadsNothingOutsideTheWindow', async () => {
-  const cached = new CachingPullRequestSource(sourceWith([web, mergedOn('2026-02-10', '2026-03-10')]), new InMemoryCache(), () => now);
+  const cached = new CachingPullRequestSource(
+    sourceWith([web, mergedOn('2026-02-10', '2026-03-10')]),
+    new InMemoryCache(),
+    () => now,
+  );
 
-  const result = await cached.mergedPullRequests(web, { since: '2026-02-01', until: '2026-03-31' }, undefined, { since: '2026-03-01' });
+  const result = await cached.mergedPullRequests(web, { since: '2026-02-01', until: '2026-03-31' }, undefined, {
+    since: '2026-03-01',
+  });
 
   expect(result.map((pullRequest) => pullRequest.mergedAt)).toEqual(['2026-03-10T10:00:00Z']);
 });

@@ -62,11 +62,14 @@ test.each([
   expect(result).toEqual({ host: 'github.corp.example', owner: 'acme', name: 'app' });
 });
 
-test.each(['https://notgithub.com/acme/app', '/mirrors/github.com/acme/app', 'https://github.com/acme'])('ignoresARemoteThatIsNotARepositoryOnAKnownHost %s', (url) => {
-  const result = parseRemote(url, HOSTS);
+test.each(['https://notgithub.com/acme/app', '/mirrors/github.com/acme/app', 'https://github.com/acme'])(
+  'ignoresARemoteThatIsNotARepositoryOnAKnownHost %s',
+  (url) => {
+    const result = parseRemote(url, HOSTS);
 
-  expect(result).toBeUndefined();
-});
+    expect(result).toBeUndefined();
+  },
+);
 
 test('originWinsOverARemoteThatSortsBeforeIt', async () => {
   git('init', '-q');
@@ -108,11 +111,12 @@ test('malformedRemoteOnAKnownHostDoesNotSuggestLoggingIn', async () => {
   await expect(result).rejects.toThrow(new DataError(`${workDir} has no GitHub remote`));
 });
 
-test.each(['git@ssh.github.com:acme/app.git', 'ssh://git@ssh.github.com:443/acme/app.git', 'https://www.github.com/acme/app'])(
-  'treatsAnAlternativeGitHubHostnameAsGitHubDotCom %s',
-  (url) => {
-    const result = parseRemote(url, HOSTS);
+test.each([
+  'git@ssh.github.com:acme/app.git',
+  'ssh://git@ssh.github.com:443/acme/app.git',
+  'https://www.github.com/acme/app',
+])('treatsAnAlternativeGitHubHostnameAsGitHubDotCom %s', (url) => {
+  const result = parseRemote(url, HOSTS);
 
-    expect(result).toEqual({ host: 'github.com', owner: 'acme', name: 'app' });
-  },
-);
+  expect(result).toEqual({ host: 'github.com', owner: 'acme', name: 'app' });
+});

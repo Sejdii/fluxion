@@ -4,14 +4,14 @@
 
 All metrics belong to the `pr` family and count **merged** pull requests. Terms are defined in [GLOSSARY.md](../../GLOSSARY.md).
 
-| Metric | Unit | Statistics | What it measures |
-|--------|------|------------|------------------|
-| `prsMerged` | count | `total` | How many PRs were merged |
+| Metric              | Unit  | Statistics                      | What it measures                                         |
+| ------------------- | ----- | ------------------------------- | -------------------------------------------------------- |
+| `prsMerged`         | count | `total`                         | How many PRs were merged                                 |
 | `reviewWaitingTime` | hours | `median`, `p90`, `distribution` | Time from "ready for review" to the first human response |
-| `totalReviewTime` | hours | `median`, `p90` | Time from "ready for review" to merge |
-| `prSize` | lines | `median`, `p90` | Additions plus deletions |
-| `comments` | count | `median`, `p90` | Human comments on the PR |
-| `reviewers` | count | `median`, `p90` | Distinct human reviewers |
+| `totalReviewTime`   | hours | `median`, `p90`                 | Time from "ready for review" to merge                    |
+| `prSize`            | lines | `median`, `p90`                 | Additions plus deletions                                 |
+| `comments`          | count | `median`, `p90`                 | Human comments on the PR                                 |
+| `reviewers`         | count | `median`, `p90`                 | Distinct human reviewers                                 |
 
 ## Low sample
 

@@ -3,7 +3,14 @@ import { expect, test } from 'vitest';
 import { Chart, type ChartPeriod, type ChartProps, type ChartTrend } from '../src/chart/index.js';
 
 function months(...medians: number[]): ChartPeriod[] {
-  return medians.map((median, index) => ({ period: `2026-${String(index + 1).padStart(2, '0')}`, n: 10, median, p90: median * 2, lowSample: false, inProgress: false }));
+  return medians.map((median, index) => ({
+    period: `2026-${String(index + 1).padStart(2, '0')}`,
+    n: 10,
+    median,
+    p90: median * 2,
+    lowSample: false,
+    inProgress: false,
+  }));
 }
 
 const periods = months(14, 13, 15, 12, 11, 12, 10, 9, 10, 8, 9, 8);
@@ -20,7 +27,9 @@ const falling: ChartTrend = {
 };
 
 function draw(overrides: Partial<ChartProps> = {}): string {
-  return renderToStaticMarkup(<Chart kind="line" periods={periods} label="Median per period" format={String} trend={falling} {...overrides} />);
+  return renderToStaticMarkup(
+    <Chart kind="line" periods={periods} label="Median per period" format={String} trend={falling} {...overrides} />,
+  );
 }
 
 const ARROW_AND_SMOOTHED_ON = { initialLayers: { arrow: true, smoothed: true } };
@@ -30,7 +39,9 @@ function count(markup: string, pattern: RegExp): number {
 }
 
 test('theTrendLayersAreOfferedWithOnlyStartToEndOn', () => {
-  expect(draw()).toMatch(/aria-pressed="true"[^>]*>Start → end<.*aria-pressed="false"[^>]*>Direction arrow<.*aria-pressed="false"[^>]*>Smoothed line<.*aria-pressed="false"[^>]*>Quarter steps</);
+  expect(draw()).toMatch(
+    /aria-pressed="true"[^>]*>Start → end<.*aria-pressed="false"[^>]*>Direction arrow<.*aria-pressed="false"[^>]*>Smoothed line<.*aria-pressed="false"[^>]*>Quarter steps</,
+  );
 });
 
 test('noArrowAndNoSmoothedLineAreDrawnAtFirst', () => {
@@ -44,7 +55,9 @@ test('noTrendLayersAreOfferedWithoutATrend', () => {
 });
 
 test('bothEndsAreDrawnAsZonesWithTheirValue', () => {
-  expect(draw()).toMatch(/class="trend-zone-label"[^>]*>first 3 months<.*class="trend-zone-value"[^>]*>14<.*class="trend-zone-label"[^>]*>last 3 months<.*class="trend-zone-value"[^>]*>8</);
+  expect(draw()).toMatch(
+    /class="trend-zone-label"[^>]*>first 3 months<.*class="trend-zone-value"[^>]*>14<.*class="trend-zone-label"[^>]*>last 3 months<.*class="trend-zone-value"[^>]*>8</,
+  );
 });
 
 test('theDirectionArrowIsDrawnForAClearTrend', () => {
@@ -52,7 +65,9 @@ test('theDirectionArrowIsDrawnForAClearTrend', () => {
 });
 
 test('noArrowIsDrawnWithoutAFittedLine', () => {
-  expect(count(draw({ ...ARROW_AND_SMOOTHED_ON, trend: { ...falling, fit: undefined } }), /class="trend-arrow[ "]/g)).toBe(0);
+  expect(
+    count(draw({ ...ARROW_AND_SMOOTHED_ON, trend: { ...falling, fit: undefined } }), /class="trend-arrow[ "]/g),
+  ).toBe(0);
 });
 
 test('noZonesAreDrawnWithoutEnds', () => {
@@ -78,5 +93,7 @@ test('theCaptionLeavesOutTheLayersThatAreOff', () => {
 });
 
 test('theCaptionExplainsTheShownTrendLayers', () => {
-  expect(draw(ARROW_AND_SMOOTHED_ON)).toMatch(/Zones: the ends the trend compares.*Arrow: direction over the range, drawn only for a clear trend.*Soft line: rolling median/);
+  expect(draw(ARROW_AND_SMOOTHED_ON)).toMatch(
+    /Zones: the ends the trend compares.*Arrow: direction over the range, drawn only for a clear trend.*Soft line: rolling median/,
+  );
 });

@@ -28,17 +28,34 @@ const comments: DashboardMetric = {
 const lowSampleWaiting: DashboardMetric = { ...waiting, singleValue: summary(3, { median: 1, p90: 1 }, true) };
 
 function detail(metric: DashboardMetric, overrides: Partial<Dashboard> = {}): string {
-  const dashboard: Dashboard = { period: 'monthly', range: { since: '2026-10-23', until: '2026-11-22' }, n: 40, fetchedAt: '2026-11-22T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [metric], ...overrides };
+  const dashboard: Dashboard = {
+    period: 'monthly',
+    range: { since: '2026-10-23', until: '2026-11-22' },
+    n: 40,
+    fetchedAt: '2026-11-22T10:00:00Z',
+    lowSampleThreshold: 5,
+    dayPeriodMaxMonths: 12,
+    repositories: ['acme/app'],
+    metrics: [metric],
+    ...overrides,
+  };
   return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} />);
 }
 
 function statText(markup: string, label: string): string {
-  const group = new RegExp(`<div role="group" aria-label="${label.replace(/[()]/g, '\\$&')}"[^>]*>(.*?)</div>`).exec(markup)?.[1] ?? '';
-  return group.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const group =
+    new RegExp(`<div role="group" aria-label="${label.replace(/[()]/g, '\\$&')}"[^>]*>(.*?)</div>`).exec(markup)?.[1] ??
+    '';
+  return group
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function rail(metric: DashboardMetric): string {
-  return renderToStaticMarkup(<Rail metrics={[metric]} selectedId={metric.id} onSelect={() => undefined} loading={false} />);
+  return renderToStaticMarkup(
+    <Rail metrics={[metric]} selectedId={metric.id} onSelect={() => undefined} loading={false} />,
+  );
 }
 
 test('theHeroShowsTheHeadlineValueOfTheRange', () => {

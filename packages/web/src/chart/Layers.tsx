@@ -31,8 +31,19 @@ export function Behind({ periods, frame, max, layers }: BehindProps) {
   const counts = countsFrame(frame);
   return (
     <>
-      {layers.counts ? <Bars periods={periods} frame={counts} max={biggest(periods, countOf)} pick={countOf} className="n-bar grow" /> : null}
-      {layers.commentTotals ? <Bars periods={periods} frame={counts} max={biggest(periods, commentTotalOf)} pick={commentTotalOf} className="comment-bar grow" ratio={COMMENT_BAR_FILL} /> : null}
+      {layers.counts ? (
+        <Bars periods={periods} frame={counts} max={biggest(periods, countOf)} pick={countOf} className="n-bar grow" />
+      ) : null}
+      {layers.commentTotals ? (
+        <Bars
+          periods={periods}
+          frame={counts}
+          max={biggest(periods, commentTotalOf)}
+          pick={commentTotalOf}
+          className="comment-bar grow"
+          ratio={COMMENT_BAR_FILL}
+        />
+      ) : null}
       {layers.p90 ? <P90Bands periods={periods} frame={frame} max={max} weight={P90_WEIGHT} /> : null}
     </>
   );

@@ -7,13 +7,19 @@ const CORE = {
 };
 
 test('aCoreTestImportingTheIndexIsAllowed', async () => {
-  const found = await violations({ ...CORE, 'packages/core/test/draw.test.ts': "import { draw } from '../src/index.js';\nexport const x = draw;" });
+  const found = await violations({
+    ...CORE,
+    'packages/core/test/draw.test.ts': "import { draw } from '../src/index.js';\nexport const x = draw;",
+  });
 
   expect(found).toEqual([]);
 });
 
 test('aCoreTestImportingPastTheIndexFailsTheDependencyRule', async () => {
-  const found = await violations({ ...CORE, 'packages/core/test/draw.test.ts': "import { draw } from '../src/draw.js';\nexport const x = draw;" });
+  const found = await violations({
+    ...CORE,
+    'packages/core/test/draw.test.ts': "import { draw } from '../src/draw.js';\nexport const x = draw;",
+  });
 
   expect(found).toEqual(['core-tests-only-via-index']);
 });

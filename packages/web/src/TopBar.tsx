@@ -19,7 +19,9 @@ function Chips({ dashboard, onRefresh }: { dashboard: Dashboard; onRefresh(): vo
         {dashboard.range.since} to {dashboard.range.until}
       </span>
       <span className="chip num">{dashboard.n.toLocaleString('en-US')} merged PRs</span>
-      {dashboard.workSchedule ? <span className="chip">working time: {describeSchedule(dashboard.workSchedule)}</span> : null}
+      {dashboard.workSchedule ? (
+        <span className="chip">working time: {describeSchedule(dashboard.workSchedule)}</span>
+      ) : null}
       {applied ? <span className="chip">{applied}</span> : null}
       <span className="chip chip-quiet num">
         fetched {fetched} UTC

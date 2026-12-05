@@ -76,7 +76,9 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
     rows,
     singleValue,
     trend,
-    ...(definition.distribution ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, pools.workSchedule) } : {}),
+    ...(definition.distribution
+      ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, pools.workSchedule) }
+      : {}),
   };
 }
 
@@ -88,11 +90,19 @@ interface LoadPlan {
 
 async function loadPools({ request, range, history }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
   const onMonthFetched = trackMonths(history.utcDatesOf(range), history.reads, onProgress);
-  const selected = { pullRequests: await history.pullRequestsIn(range, onMonthFetched), coverage: history.coverageOf(range) };
+  const selected = {
+    pullRequests: await history.pullRequestsIn(range, onMonthFetched),
+    coverage: history.coverageOf(range),
+  };
   return { period: request.period, range, history, selected, workSchedule: request.workSchedule };
 }
 
-export async function queryDashboard(ports: MetricPorts, request: DashboardRequest, now: Date, onProgress: ProgressListener = () => undefined): Promise<Dashboard> {
+export async function queryDashboard(
+  ports: MetricPorts,
+  request: DashboardRequest,
+  now: Date,
+  onProgress: ProgressListener = () => undefined,
+): Promise<Dashboard> {
   const definitions = definitionsOf(request.family);
   if (definitions.length === 0) throw new UsageError(`Unknown family "${request.family}"`);
   checkPeriod(request.period);

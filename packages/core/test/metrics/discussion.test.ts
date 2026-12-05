@@ -49,7 +49,9 @@ test('prSizeIsAdditionsPlusDeletions', async () => {
 });
 
 test('prSizeHasMedianAndP90', async () => {
-  const prs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100].map((additions, i) => pullRequest({ number: i, additions, deletions: 0 }));
+  const prs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100].map((additions, i) =>
+    pullRequest({ number: i, additions, deletions: 0 }),
+  );
 
   expect((await january('prSize', 'median', ...prs))?.value).toBe(5.5);
   expect((await january('prSize', 'p90', ...prs))?.value).toBe(9);
@@ -58,7 +60,10 @@ test('prSizeHasMedianAndP90', async () => {
 test('commentsCountIssueCommentsAndInlineReviewComments', async () => {
   const pr = pullRequest({
     comments: [{ actor: bob, at }],
-    reviewComments: [{ actor: bob, at }, { actor: carol, at }],
+    reviewComments: [
+      { actor: bob, at },
+      { actor: carol, at },
+    ],
   });
 
   expect((await comments(pr))?.value).toBe(3);
@@ -97,7 +102,10 @@ test('commentsFromDeletedAccountsCountAsHuman', async () => {
 
 test('reviewersAreDistinctHumansWhoRespondedByAnyRoute', async () => {
   const pr = pullRequest({
-    comments: [{ actor: bob, at }, { actor: bob, at }],
+    comments: [
+      { actor: bob, at },
+      { actor: bob, at },
+    ],
     reviewComments: [{ actor: carol, at }],
     reviews: [{ actor: bob, at, hasBody: false }],
   });
@@ -106,7 +114,12 @@ test('reviewersAreDistinctHumansWhoRespondedByAnyRoute', async () => {
 });
 
 test('reviewersExcludeTheAuthor', async () => {
-  const pr = pullRequest({ comments: [{ actor: author, at }, { actor: bob, at }] });
+  const pr = pullRequest({
+    comments: [
+      { actor: author, at },
+      { actor: bob, at },
+    ],
+  });
 
   expect((await reviewers(pr))?.value).toBe(1);
 });
@@ -129,13 +142,23 @@ test('requestedButSilentPeopleAreNotReviewers', async () => {
 });
 
 test('reviewersHaveP90', async () => {
-  const prs = Array.from({ length: 10 }, (_, i) => pullRequest({ number: i, comments: Array.from({ length: i + 1 }, (_, j) => ({ actor: { login: `u${j}`, isBot: false }, at })) }));
+  const prs = Array.from({ length: 10 }, (_, i) =>
+    pullRequest({
+      number: i,
+      comments: Array.from({ length: i + 1 }, (_, j) => ({ actor: { login: `u${j}`, isBot: false }, at })),
+    }),
+  );
 
   expect((await january('reviewers', 'p90', ...prs))?.value).toBe(9);
 });
 
 test('deletedAccountsCountAsOneReviewer', async () => {
-  const pr = pullRequest({ comments: [{ actor: null, at }, { actor: null, at }] });
+  const pr = pullRequest({
+    comments: [
+      { actor: null, at },
+      { actor: null, at },
+    ],
+  });
 
   expect((await reviewers(pr))?.value).toBe(1);
 });

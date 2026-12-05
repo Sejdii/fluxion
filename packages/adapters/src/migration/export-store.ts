@@ -17,7 +17,10 @@ async function textOf(file: string): Promise<string> {
     return await readFile(file, 'utf8');
   } catch (error) {
     const missing = error instanceof Error && 'code' in error && error.code === 'ENOENT';
-    throw new DataError(missing ? `Export ${file} was not found` : `Export ${file} cannot be read: ${(error as Error).message}`, { cause: error });
+    throw new DataError(
+      missing ? `Export ${file} was not found` : `Export ${file} cannot be read: ${(error as Error).message}`,
+      { cause: error },
+    );
   }
 }
 

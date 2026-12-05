@@ -32,7 +32,12 @@ function monthly(sizes: number[], day = '10'): PullRequestActivity[] {
   return sizes.flatMap((size, index) => merged(`2025-${String(index + 1).padStart(2, '0')}-${day}`, 5, size));
 }
 
-async function trendOf(metricId: string, pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}, { at = now, migrations = [] }: { at?: Date; migrations?: Migration[] } = {}) {
+async function trendOf(
+  metricId: string,
+  pullRequests: PullRequestActivity[],
+  overrides: Partial<DashboardRequest> = {},
+  { at = now, migrations = [] }: { at?: Date; migrations?: Migration[] } = {},
+) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository), migrations };
@@ -44,11 +49,21 @@ async function trendOf(metricId: string, pullRequests: PullRequestActivity[], ov
 test('aSteadyRiseReadsAsRisingByThePercentBetweenTheEnds', async () => {
   const trend = await trendOf('prSize', monthly([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]));
 
-  expect(trend).toMatchObject({ verdict: 'rising', percent: 82, first: { periods: ['2025-01', '2025-02', '2025-03'], value: 11 }, last: { periods: ['2025-10', '2025-11', '2025-12'], value: 20 } });
+  expect(trend).toMatchObject({
+    verdict: 'rising',
+    percent: 82,
+    first: { periods: ['2025-01', '2025-02', '2025-03'], value: 11 },
+    last: { periods: ['2025-10', '2025-11', '2025-12'], value: 20 },
+  });
 });
 
 test('aFallInMergedPullRequestsReadsAsFalling', async () => {
-  const trend = await trendOf('prsMerged', [12, 12, 11, 11, 10, 10, 9, 9, 8, 8, 7, 6].flatMap((count, index) => merged(`2025-${String(index + 1).padStart(2, '0')}-10`, count, 1)));
+  const trend = await trendOf(
+    'prsMerged',
+    [12, 12, 11, 11, 10, 10, 9, 9, 8, 8, 7, 6].flatMap((count, index) =>
+      merged(`2025-${String(index + 1).padStart(2, '0')}-10`, count, 1),
+    ),
+  );
 
   expect(trend).toMatchObject({ verdict: 'falling', percent: -42, first: { value: 12 }, last: { value: 7 } });
 });
@@ -80,7 +95,9 @@ test('thePeriodInProgressIsLeftOut', async () => {
 });
 
 test('lowSamplePeriodsAreLeftOut', async () => {
-  const pullRequests = monthly([10, 100, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]).filter((_, index) => index < 5 || index > 6);
+  const pullRequests = monthly([10, 100, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]).filter(
+    (_, index) => index < 5 || index > 6,
+  );
 
   const trend = await trendOf('prSize', pullRequests);
 
@@ -88,19 +105,31 @@ test('lowSamplePeriodsAreLeftOut', async () => {
 });
 
 test('aPeriodWithMigrationGapDaysIsLeftOutOfATotal', async () => {
-  const trend = await trendOf('prsMerged', monthly([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), {}, { migrations: [fromMidFebruary] });
+  const trend = await trendOf(
+    'prsMerged',
+    monthly([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
+    {},
+    { migrations: [fromMidFebruary] },
+  );
 
   expect(trend).toMatchObject({ first: { periods: ['2025-03', '2025-04', '2025-05'] } });
 });
 
 test('aPeriodWithMigrationGapDaysStillCountsForAMedian', async () => {
-  const trend = await trendOf('prSize', monthly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], '20'), {}, { migrations: [fromMidFebruary] });
+  const trend = await trendOf(
+    'prSize',
+    monthly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], '20'),
+    {},
+    { migrations: [fromMidFebruary] },
+  );
 
   expect(trend).toMatchObject({ first: { periods: ['2025-02', '2025-03', '2025-04'] } });
 });
 
 function weekly(weeks: number): PullRequestActivity[] {
-  return Array.from({ length: weeks }, (_, index) => merged(new Date(Date.UTC(2025, 0, 7 + index * 7)).toISOString().slice(0, 10), 5, 10 + index)).flat();
+  return Array.from({ length: weeks }, (_, index) =>
+    merged(new Date(Date.UTC(2025, 0, 7 + index * 7)).toISOString().slice(0, 10), 5, 10 + index),
+  ).flat();
 }
 
 test('eachEndIsAThirdOfTheUsablePeriods', async () => {
@@ -112,11 +141,26 @@ test('eachEndIsAThirdOfTheUsablePeriods', async () => {
 test('eachEndIsAtMostEightWeeks', async () => {
   const trend = await trendOf('prSize', weekly(30), { period: 'weekly', since: '2025-01-06', until: '2025-08-03' });
 
-  expect(trend).toMatchObject({ last: { periods: ['2025-06-09', '2025-06-16', '2025-06-23', '2025-06-30', '2025-07-07', '2025-07-14', '2025-07-21', '2025-07-28'] } });
+  expect(trend).toMatchObject({
+    last: {
+      periods: [
+        '2025-06-09',
+        '2025-06-16',
+        '2025-06-23',
+        '2025-06-30',
+        '2025-07-07',
+        '2025-07-14',
+        '2025-07-21',
+        '2025-07-28',
+      ],
+    },
+  });
 });
 
 test('anOverallPeriodHasNotEnoughPeriodsForATrend', async () => {
-  const trend = await trendOf('prSize', monthly([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]), { period: 'overall' });
+  const trend = await trendOf('prSize', monthly([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]), {
+    period: 'overall',
+  });
 
   expect(trend).toMatchObject({ verdict: 'notEnoughPeriods', usable: 1, needed: 6 });
 });
@@ -140,7 +184,9 @@ test('aRiseFromZeroIsDecidedByTheTestAlone', async () => {
 test('aClearTrendCarriesALineFittedFromTheFirstToTheLastUsablePeriod', async () => {
   const trend = await trendOf('prSize', monthly([10, 11, 12, 13, 40, 15, 16, 17, 18, 19, 20, 21]));
 
-  expect(trend).toMatchObject({ fit: { from: { period: '2025-01', value: 10 }, to: { period: '2025-12', value: 21 } } });
+  expect(trend).toMatchObject({
+    fit: { from: { period: '2025-01', value: 10 }, to: { period: '2025-12', value: 21 } },
+  });
 });
 
 test('aTrendThatIsNotClearCarriesNoFittedLine', async () => {
@@ -162,7 +208,12 @@ test('theSmoothedLineIsAMedianOverThreeMonthsAroundEachPeriod', async () => {
 });
 
 test('theSmoothedLineSkipsThePeriodInProgress', async () => {
-  const trend = await trendOf('prSize', monthly([10, 11, 12]), { until: '2025-03-31' }, { at: new Date('2025-03-20T10:00:00Z') });
+  const trend = await trendOf(
+    'prSize',
+    monthly([10, 11, 12]),
+    { until: '2025-03-31' },
+    { at: new Date('2025-03-20T10:00:00Z') },
+  );
 
   expect(trend?.smoothed).toEqual([10.5, 10.5, null]);
 });
@@ -179,7 +230,12 @@ test('eachCalendarQuarterIsAStepAtTheMedianOfItsPeriods', async () => {
 });
 
 test('aQuarterWithoutUsablePeriodsHasNoStep', async () => {
-  const trend = await trendOf('prSize', monthly([10, 11, 12, 13]), { until: '2025-04-30' }, { at: new Date('2025-04-20T10:00:00Z') });
+  const trend = await trendOf(
+    'prSize',
+    monthly([10, 11, 12, 13]),
+    { until: '2025-04-30' },
+    { at: new Date('2025-04-20T10:00:00Z') },
+  );
 
   expect(trend?.steps).toEqual([{ periods: ['2025-01', '2025-02', '2025-03'], value: 11 }]);
 });
@@ -191,7 +247,11 @@ test('weeksBelongToTheQuarterTheyStartIn', async () => {
 });
 
 test('yearsHaveNoQuarterSteps', async () => {
-  const trend = await trendOf('prsMerged', mergedPerMonth([1, 2]), { period: 'yearly', since: '2023-01-01', until: '2025-12-31' });
+  const trend = await trendOf('prsMerged', mergedPerMonth([1, 2]), {
+    period: 'yearly',
+    since: '2023-01-01',
+    until: '2025-12-31',
+  });
 
   expect(trend?.steps).toEqual([]);
 });
@@ -200,7 +260,11 @@ test('theDashboardNamesThePeriodItsTrendsAreCountedIn', async () => {
   const source = new InMemoryPullRequestSource();
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
 
-  const dashboard = await queryDashboard(ports, { family: 'pr', period: 'weekly', since: '2025-01-06', until: '2025-04-06' }, now);
+  const dashboard = await queryDashboard(
+    ports,
+    { family: 'pr', period: 'weekly', since: '2025-01-06', until: '2025-04-06' },
+    now,
+  );
 
   expect(dashboard.period).toBe('weekly');
 });

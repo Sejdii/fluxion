@@ -60,11 +60,20 @@ function endLabel(end: TrendEnd, metric: DashboardMetric, unit: string): string 
 function endsOf(figure: TrendFigure, metric: DashboardMetric, period: string): TrendEnds {
   const unit = PERIOD_UNITS[period] ?? 'period';
   const format = (value: number): string => formatValue(metric.unit, value);
-  return { first: `first ${endLabel(figure.first, metric, unit)}`, firstValue: format(figure.first.value), last: `last ${endLabel(figure.last, metric, unit)}`, lastValue: format(figure.last.value) };
+  return {
+    first: `first ${endLabel(figure.first, metric, unit)}`,
+    firstValue: format(figure.first.value),
+    last: `last ${endLabel(figure.last, metric, unit)}`,
+    lastValue: format(figure.last.value),
+  };
 }
 
 function spanOf(metric: DashboardMetric, end: TrendEnd): { from: number; to: number; value: number } {
-  return { from: indexOf(metric, end.periods[0]), to: indexOf(metric, end.periods[end.periods.length - 1]), value: end.value };
+  return {
+    from: indexOf(metric, end.periods[0]),
+    to: indexOf(metric, end.periods[end.periods.length - 1]),
+    value: end.value,
+  };
 }
 
 function chartEndsOf(metric: DashboardMetric, period: string): Pick<ChartTrend, 'first' | 'last' | 'fit'> {
@@ -73,7 +82,11 @@ function chartEndsOf(metric: DashboardMetric, period: string): Pick<ChartTrend, 
   const ends = endsOf(trend, metric, period);
   const point = ({ period: at, value }: TrendPoint) => ({ index: indexOf(metric, at), value });
   const fit = trend.fit ? { fit: { from: point(trend.fit.from), to: point(trend.fit.to) } } : {};
-  return { first: { ...spanOf(metric, trend.first), label: ends.first }, last: { ...spanOf(metric, trend.last), label: ends.last }, ...fit };
+  return {
+    first: { ...spanOf(metric, trend.first), label: ends.first },
+    last: { ...spanOf(metric, trend.last), label: ends.last },
+    ...fit,
+  };
 }
 
 export function chartTrendOf(metric: DashboardMetric, period: string): ChartTrend {
@@ -90,6 +103,11 @@ export function trendLabelOf(metric: DashboardMetric): Pick<TrendView, 'tone' | 
 export function trendViewOf(metric: DashboardMetric, period: string): TrendView {
   const { trend } = metric;
   const label = trendLabelOf(metric);
-  if (trend.verdict === 'notEnoughPeriods') return { ...label, ends: null, note: `A trend needs at least ${trend.needed} usable periods; this range has ${trend.usable}. ${LEFT_OUT}` };
+  if (trend.verdict === 'notEnoughPeriods')
+    return {
+      ...label,
+      ends: null,
+      note: `A trend needs at least ${trend.needed} usable periods; this range has ${trend.usable}. ${LEFT_OUT}`,
+    };
   return { ...label, ends: endsOf(trend, metric, period), note: NOTES[trend.verdict] ?? null };
 }

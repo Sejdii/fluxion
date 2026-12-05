@@ -16,9 +16,11 @@ const testCode = ['packages/*/test/**/*.{ts,tsx}', 'e2e/**/*.ts'];
 
 const NO_DELAY = 'Fixed delays are banned in tests. Wait for a condition with a timeout.';
 const NO_WILDCARD = 'Wildcards hide wrong arguments. Use the exact expected values.';
-const NO_CALL_CHECK = 'Verify the returned value or changed state. If the call is the observable result, disable this line with that reason.';
+const NO_CALL_CHECK =
+  'Verify the returned value or changed state. If the call is the observable result, disable this line with that reason.';
 
-const NO_BRANCH = 'Conditions and loops are banned inside a test. Write one test for each case, or move the logic into a helper. If neither works, disable this line with the reason.';
+const NO_BRANCH =
+  'Conditions and loops are banned inside a test. Write one test for each case, or move the logic into a helper. If neither works, disable this line with the reason.';
 
 const TEST_NAME = '/^(test|it)$/';
 const TEST_MODIFIER = '/^(only|skip|fixme|fail|fails|concurrent|sequential|shuffle)$/';
@@ -47,11 +49,16 @@ const insideTest = `CallExpression[arguments.0.type!=/Function/]:matches(${testC
 const bannedInTests = [
   { selector: `${insideTest} :matches(${branches.join(', ')})`, message: NO_BRANCH },
   { selector: 'CallExpression[callee.name=/^(setTimeout|setInterval)$/]', message: NO_DELAY },
-  { selector: 'CallExpression[callee.object.name=/^(globalThis|window)$/][callee.property.name=/^(setTimeout|setInterval)$/]', message: NO_DELAY },
+  {
+    selector:
+      'CallExpression[callee.object.name=/^(globalThis|window)$/][callee.property.name=/^(setTimeout|setInterval)$/]',
+    message: NO_DELAY,
+  },
   { selector: "CallExpression[callee.property.name='waitForTimeout']", message: NO_DELAY },
   { selector: 'ImportDeclaration[source.value=/^(node:)?timers/]', message: NO_DELAY },
   {
-    selector: "CallExpression[callee.property.name=/CalledWith$|CalledExactlyOnceWith$|^lastCalledWith$|^nthCalledWith$/] CallExpression[callee.object.name='expect'][callee.property.name=/^(any|anything)$/]",
+    selector:
+      "CallExpression[callee.property.name=/CalledWith$|CalledExactlyOnceWith$|^lastCalledWith$|^nthCalledWith$/] CallExpression[callee.object.name='expect'][callee.property.name=/^(any|anything)$/]",
     message: NO_WILDCARD,
   },
 ];
@@ -75,10 +82,19 @@ const callMatchers = [
 
 const bannedTestProperties = [
   ...callMatchers.map((property) => ({ property, message: NO_CALL_CHECK })),
-  ...['mock', 'doMock'].map((property) => ({ object: 'vi', property, message: 'Pass a real implementation or an in-memory substitute. If only a module mock works, disable this line with the reason.' })),
+  ...['mock', 'doMock'].map((property) => ({
+    object: 'vi',
+    property,
+    message:
+      'Pass a real implementation or an in-memory substitute. If only a module mock works, disable this line with the reason.',
+  })),
 ];
 
-const misplacedTests = ['packages/*/src/**/*.{test,spec}.{ts,tsx}', 'packages/*/test/**/*.spec.{ts,tsx}', 'packages/**/__tests__/**/*.{ts,tsx}'];
+const misplacedTests = [
+  'packages/*/src/**/*.{test,spec}.{ts,tsx}',
+  'packages/*/test/**/*.spec.{ts,tsx}',
+  'packages/**/__tests__/**/*.{ts,tsx}',
+];
 
 export default defineConfig(
   { ignores: ['**/dist/**', 'coverage/**', 'test-results/**', '.claude/**', '.gate-logs/**'] },
@@ -105,7 +121,13 @@ export default defineConfig(
   {
     files: misplacedTests,
     rules: {
-      'no-restricted-syntax': ['error', { selector: 'Program', message: 'Tests live in packages/<name>/test and are named <behavior>.test.ts or .test.tsx.' }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message: 'Tests live in packages/<name>/test and are named <behavior>.test.ts or .test.tsx.',
+        },
+      ],
     },
   },
   { files: ['**/*.cjs'], languageOptions: { globals: globals.node } },

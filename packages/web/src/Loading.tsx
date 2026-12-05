@@ -4,7 +4,10 @@ import { useEffect, useState, type CSSProperties } from 'react';
 export const SKELETON_DELAY_MS = 150;
 const MESSAGE_INTERVAL_MS = 1800;
 function messagesFor(pullRequestCount: number | null): string[] {
-  const fetching = pullRequestCount === null ? 'Fetching pull requests…' : `Fetching ${pullRequestCount.toLocaleString('en-US')} merged pull requests…`;
+  const fetching =
+    pullRequestCount === null
+      ? 'Fetching pull requests…'
+      : `Fetching ${pullRequestCount.toLocaleString('en-US')} merged pull requests…`;
   return ['Loading all six metrics…', fetching, 'Computing medians…', 'Building charts…'];
 }
 const SIX = [0, 1, 2, 3, 4, 5];
@@ -47,7 +50,13 @@ function StatusLine({ pullRequestCount }: { pullRequestCount: number | null }) {
   );
 }
 
-function JobProgress({ progress: { fetchedMonths, totalMonths }, onCancel }: { progress: DashboardProgress; onCancel(): void }) {
+function JobProgress({
+  progress: { fetchedMonths, totalMonths },
+  onCancel,
+}: {
+  progress: DashboardProgress;
+  onCancel(): void;
+}) {
   const label = `${fetchedMonths} of ${totalMonths} months fetched`;
   return (
     <div className="job-progress">
@@ -77,7 +86,15 @@ function StageSkeleton() {
   );
 }
 
-export function DetailSkeleton({ pullRequestCount, progress, onCancel }: { pullRequestCount: number | null; progress: DashboardProgress | null; onCancel(): void }) {
+export function DetailSkeleton({
+  pullRequestCount,
+  progress,
+  onCancel,
+}: {
+  pullRequestCount: number | null;
+  progress: DashboardProgress | null;
+  onCancel(): void;
+}) {
   return (
     <main className="stage" aria-busy="true">
       <div className="progress-bar loading-layer" style={LAYER_STYLE} aria-hidden="true" />

@@ -4,11 +4,11 @@
 
 These rules apply to all automated tests.
 
-| Term | Meaning |
-|------|---------|
-| Sociable unit test | A unit test that uses real implementations of collaborators. It uses in-memory substitutes for external systems. |
-| Solitary unit test | A unit test that replaces all collaborators with mocks. |
-| Module test | A test of a complete use case through an incoming adapter. It includes real business logic and real outgoing adapters. |
+| Term               | Meaning                                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Sociable unit test | A unit test that uses real implementations of collaborators. It uses in-memory substitutes for external systems.       |
+| Solitary unit test | A unit test that replaces all collaborators with mocks.                                                                |
+| Module test        | A test of a complete use case through an incoming adapter. It includes real business logic and real outgoing adapters. |
 
 ## Unit Tests
 
@@ -82,10 +82,10 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - Module tests shouldn't cover edge cases. Unit tests should cover them.
 - Module tests shouldn't be the only test type. They are slower than unit tests, couple the tests to the adapters, and make edge cases hard to test.
 - A module test should verify all results of the use case:
-    - the response (status, headers, body)
-    - the persisted state
-    - the published messages
-    - other side effects (for example, files or calls to external APIs)
+  - the response (status, headers, body)
+  - the persisted state
+  - the published messages
+  - other side effects (for example, files or calls to external APIs)
 - The test should use the same type of database and message broker as production, or a close substitute.
 - Test data (for example, the database state) should be prepared explicitly in each test or test class, not inherited from other tests.
 - Code that sends requests and checks results should be in small helper methods, so the test stays readable.

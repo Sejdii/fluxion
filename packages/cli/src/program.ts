@@ -1,5 +1,15 @@
 import { Command, CommanderError } from '@commander-js/extra-typings';
-import { DataError, UsageError, listFamilies, parseWorkSchedule, listMetricsOf, type Explanation, type MetricRequest, type MetricResult, type WorkSchedule } from '@fluxion/core';
+import {
+  DataError,
+  UsageError,
+  listFamilies,
+  parseWorkSchedule,
+  listMetricsOf,
+  type Explanation,
+  type MetricRequest,
+  type MetricResult,
+  type WorkSchedule,
+} from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
 import { addMigration, type RunExportHistory } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
@@ -44,7 +54,8 @@ export interface Runners {
   serve: RunServe;
 }
 
-const WORK_DAYS_HELP = 'measure review times in working time on these days, e.g. mon-fri or mon,wed,fri (default with any work flag: mon-fri)';
+const WORK_DAYS_HELP =
+  'measure review times in working time on these days, e.g. mon-fri or mon,wed,fri (default with any work flag: mon-fri)';
 const WORK_HOURS_HELP = 'working hours as HH:MM-HH:MM (default with any work flag: 09:00-17:00)';
 const TIMEZONE_HELP = 'IANA time zone of the working hours (default with any work flag: this machine)';
 const MIGRATION_HELP = 'file declaring migrated repositories (default: migration.yaml in this folder, if present)';
@@ -54,12 +65,16 @@ export const EXIT_USAGE = 1;
 export const EXIT_DATA = 2;
 
 function familyHelp(family: string): string {
-  const lines = listMetricsOf(family).map((metric) => `  ${metric.id.padEnd(14)} ${metric.description} (statistics: ${metric.statistics.join(', ')})`);
+  const lines = listMetricsOf(family).map(
+    (metric) => `  ${metric.id.padEnd(14)} ${metric.description} (statistics: ${metric.statistics.join(', ')})`,
+  );
   return `\nMetrics:\n${lines.join('\n')}\n`;
 }
 
 function allMetricsHelp(): string {
-  return listFamilies().map((family) => `\nFamily "${family}":${familyHelp(family)}`).join('');
+  return listFamilies()
+    .map((family) => `\nFamily "${family}":${familyHelp(family)}`)
+    .join('');
 }
 
 function parsePullRequestNumber(text: string): number {
@@ -74,17 +89,23 @@ function withRepos<T extends object>(request: T, repos: string[] | undefined): T
 
 function singleRepository(repos: string[] | undefined): string[] | undefined {
   const paths = repositoryPaths(repos);
-  if (paths.length > 1) throw new UsageError(`explain works on exactly one repository, got ${paths.length}: ${paths.join(', ')}`);
+  if (paths.length > 1)
+    throw new UsageError(`explain works on exactly one repository, got ${paths.length}: ${paths.join(', ')}`);
   return paths;
 }
 
 function parsePort(text: string): number {
   const port = Number(text);
-  if (!/^\d+$/.test(text) || port > MAX_PORT) throw new UsageError(`Invalid port "${text}". Use a number from 0 to ${MAX_PORT}`);
+  if (!/^\d+$/.test(text) || port > MAX_PORT)
+    throw new UsageError(`Invalid port "${text}". Use a number from 0 to ${MAX_PORT}`);
   return port;
 }
 
-function workScheduleOf(options: { workDays?: string | undefined; workHours?: string | undefined; timezone?: string | undefined }): WorkSchedule | undefined {
+function workScheduleOf(options: {
+  workDays?: string | undefined;
+  workHours?: string | undefined;
+  timezone?: string | undefined;
+}): WorkSchedule | undefined {
   const { workDays, workHours, timezone } = options;
   if (workDays === undefined && workHours === undefined && timezone === undefined) return undefined;
   return parseWorkSchedule({ days: workDays, hours: workHours, timeZone: timezone });
@@ -98,7 +119,10 @@ function addDashboard(program: Command, run: RunServe, io: CliIo): void {
   program
     .option('--port <n>', 'port for the dashboard (default: any free port)')
     .option('--no-open', 'do not open the browser')
-    .option('--repos <paths...>', 'repositories to show, as comma-separated relative paths (default: this repository, or all found below)')
+    .option(
+      '--repos <paths...>',
+      'repositories to show, as comma-separated relative paths (default: this repository, or all found below)',
+    )
     .option('--work-days <days>', WORK_DAYS_HELP)
     .option('--work-hours <hours>', WORK_HOURS_HELP)
     .option('--timezone <zone>', TIMEZONE_HELP)
@@ -150,7 +174,10 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     .option('--since <date>', 'first merge date, YYYY-MM-DD (default depends on the period)')
     .option('--json', 'print JSON instead of a table')
     .option('--until <date>', 'last merge date, YYYY-MM-DD (default: today)')
-    .option('--repos <paths...>', 'repositories to pool, as comma-separated relative paths (default: this repository, or all found below)')
+    .option(
+      '--repos <paths...>',
+      'repositories to pool, as comma-separated relative paths (default: this repository, or all found below)',
+    )
     .option('--work-days <days>', WORK_DAYS_HELP)
     .option('--work-hours <hours>', WORK_HOURS_HELP)
     .option('--timezone <zone>', TIMEZONE_HELP)

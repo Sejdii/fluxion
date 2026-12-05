@@ -14,7 +14,8 @@ function loginCommand(host: string | undefined): string {
 }
 
 function failureOf(message: string, host: string | undefined): DataError {
-  if (/unknown flag: --json/.test(message)) return new DataError('This gh CLI is too old to list its hosts. Upgrade gh');
+  if (/unknown flag: --json/.test(message))
+    return new DataError('This gh CLI is too old to list its hosts. Upgrade gh');
   if (!/gh auth login/.test(message)) return new DataError(`gh failed: ${message}`);
   return new DataError(`gh is not logged in${host ? ` to ${host}` : ''}. Run \`${loginCommand(host)}\``);
 }
@@ -24,7 +25,9 @@ function runGh(args: string[], host?: string): Promise<string> {
     execFile('gh', args, { maxBuffer: MAX_OUTPUT_BYTES }, (error, stdout, stderr) => {
       if (!error) return resolve(stdout);
       if ('code' in error && error.code === 'ENOENT') {
-        return reject(new DataError('The gh CLI was not found. Install it from https://cli.github.com and run `gh auth login`'));
+        return reject(
+          new DataError('The gh CLI was not found. Install it from https://cli.github.com and run `gh auth login`'),
+        );
       }
       reject(failureOf(stderr.trim() || error.message, host));
     });
@@ -40,7 +43,10 @@ function parseResponse<T>(output: string): T {
 }
 
 function toArguments(host: string, document: string, variables: GraphqlVariables): string[] {
-  const fields = Object.entries(variables).flatMap(([name, value]) => [typeof value === 'number' ? '-F' : '-f', `${name}=${value}`]);
+  const fields = Object.entries(variables).flatMap(([name, value]) => [
+    typeof value === 'number' ? '-F' : '-f',
+    `${name}=${value}`,
+  ]);
   return ['api', 'graphql', '--hostname', host, '-f', `query=${document}`, ...fields];
 }
 

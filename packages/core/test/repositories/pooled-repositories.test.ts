@@ -32,7 +32,15 @@ function withSize(size: number, number: number): PullRequestActivity {
 }
 
 function request(overrides: Partial<MetricRequest> = {}): MetricRequest {
-  return { family: 'pr', metric: 'prSize', statistic: 'median', period: 'overall', since: '2026-03-01', until: '2026-03-20', ...overrides };
+  return {
+    family: 'pr',
+    metric: 'prSize',
+    statistic: 'median',
+    period: 'overall',
+    since: '2026-03-01',
+    until: '2026-03-20',
+    ...overrides,
+  };
 }
 
 function sourceWith(app_: PullRequestActivity[], api_: PullRequestActivity[]): InMemoryPullRequestSource {
@@ -44,7 +52,8 @@ function sourceWith(app_: PullRequestActivity[], api_: PullRequestActivity[]): I
 
 function sourceFailingFor(failed: RepositoryRef): PullRequestSource {
   return {
-    mergedPullRequests: (repository) => (repository === failed ? Promise.reject(new DataError('rate limit')) : Promise.resolve([])),
+    mergedPullRequests: (repository) =>
+      repository === failed ? Promise.reject(new DataError('rate limit')) : Promise.resolve([]),
     countMergedPullRequests: () => Promise.resolve(0),
     repositoryExists: () => Promise.resolve(true),
     pullRequest: () => Promise.resolve(null),
@@ -83,7 +92,10 @@ test('unexpectedFailureOfARepositoryIsNotWrappedAsADataError', async () => {
 });
 
 test('failureToFindRepositoriesIsNotRenamed', async () => {
-  const ports = { pullRequests: sourceWith([], []), repositories: { find: () => Promise.reject(new DataError('web: no GitHub remote')) } };
+  const ports = {
+    pullRequests: sourceWith([], []),
+    repositories: { find: () => Promise.reject(new DataError('web: no GitHub remote')) },
+  };
 
   const result = queryMetric(ports, request(), now);
 
@@ -95,5 +107,7 @@ test('explainWithSeveralRepositoriesIsAUsageError', async () => {
 
   const result = explainPullRequest(ports, { number: 1 });
 
-  await expect(result).rejects.toThrow(new UsageError('explain works on exactly one repository, found 2: acme/app, acme/api'));
+  await expect(result).rejects.toThrow(
+    new UsageError('explain works on exactly one repository, found 2: acme/app, acme/api'),
+  );
 });

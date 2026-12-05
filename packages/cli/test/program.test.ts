@@ -53,10 +53,19 @@ async function run(
     outcome.explained.push(request);
     return explainCase(request);
   };
-  outcome.code = await runCli(args, { metric: recording, explain: explaining, serve: () => Promise.resolve(''), exportHistory: () => Promise.reject(new Error('not used')) }, {
-    stdout: (text) => (outcome.stdout += text),
-    stderr: (text) => (outcome.stderr += text),
-  });
+  outcome.code = await runCli(
+    args,
+    {
+      metric: recording,
+      explain: explaining,
+      serve: () => Promise.resolve(''),
+      exportHistory: () => Promise.reject(new Error('not used')),
+    },
+    {
+      stdout: (text) => (outcome.stdout += text),
+      stderr: (text) => (outcome.stderr += text),
+    },
+  );
   return outcome;
 }
 
@@ -71,7 +80,11 @@ test('printsTheTableOnStdoutWithExitCode0', async () => {
 });
 
 test('flagsALowSampleMedianInTheTable', async () => {
-  const lowSample = { range: result.range, unit: 'hours', rows: [{ period: '2026-01', n: 3, value: 4.5, lowSample: true as const }] };
+  const lowSample = {
+    range: result.range,
+    unit: 'hours',
+    rows: [{ period: '2026-01', n: 3, value: 4.5, lowSample: true as const }],
+  };
 
   const outcome = await run(['pr', 'reviewWaitingTime', 'median', 'monthly'], () => Promise.resolve(lowSample));
 
@@ -82,7 +95,14 @@ test('passesTheGrammarAndRangeToTheUseCase', async () => {
   const outcome = await run(['pr', 'prsMerged', 'total', 'monthly', '--since', '2026-01-01', '--until', '2026-02-28']);
 
   expect(outcome.requests).toEqual([
-    { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', since: '2026-01-01', until: '2026-02-28' },
+    {
+      family: 'pr',
+      metric: 'prsMerged',
+      statistic: 'total',
+      period: 'monthly',
+      since: '2026-01-01',
+      until: '2026-02-28',
+    },
   ]);
 });
 
@@ -111,13 +131,17 @@ test('missingArgumentsExitWith1AndMessageOnStderr', async () => {
 });
 
 test('usageErrorFromTheUseCaseExitsWith1', async () => {
-  const outcome = await run(['pr', 'nope', 'total', 'monthly'], () => Promise.reject(new UsageError('Unknown metric "nope"')));
+  const outcome = await run(['pr', 'nope', 'total', 'monthly'], () =>
+    Promise.reject(new UsageError('Unknown metric "nope"')),
+  );
 
   expect(outcome).toMatchObject({ code: 1, stdout: '', stderr: 'error: Unknown metric "nope"\n' });
 });
 
 test('dataErrorFromTheUseCaseExitsWith2', async () => {
-  const outcome = await run(['pr', 'prsMerged', 'total', 'monthly'], () => Promise.reject(new DataError('The git repository has no GitHub remote')));
+  const outcome = await run(['pr', 'prsMerged', 'total', 'monthly'], () =>
+    Promise.reject(new DataError('The git repository has no GitHub remote')),
+  );
 
   expect(outcome).toMatchObject({ code: 2, stdout: '', stderr: 'error: The git repository has no GitHub remote\n' });
 });
@@ -141,7 +165,11 @@ test('jsonFlagPrintsTheSameRowsAsJsonOnStdout', async () => {
 });
 
 test('jsonIncludesTheUnitAndFlagsOfRows', async () => {
-  const flagged = { range: result.range, unit: 'hours', rows: [{ period: '2026-03', n: 3, value: 4.5, lowSample: true as const, inProgress: true as const }] };
+  const flagged = {
+    range: result.range,
+    unit: 'hours',
+    rows: [{ period: '2026-03', n: 3, value: 4.5, lowSample: true as const, inProgress: true as const }],
+  };
 
   const outcome = await run(['pr', 'reviewWaitingTime', 'median', 'monthly', '--json'], () => Promise.resolve(flagged));
 
@@ -257,13 +285,21 @@ test('explainRejectsANumberThatIsNotAPositiveInteger', async () => {
 });
 
 test('explainDataErrorExitsWith2', async () => {
-  const outcome = await run(['pr', 'explain', '7'], undefined, () => Promise.reject(new DataError('Pull request #7 was not found in acme/app')));
+  const outcome = await run(['pr', 'explain', '7'], undefined, () =>
+    Promise.reject(new DataError('Pull request #7 was not found in acme/app')),
+  );
 
   expect(outcome).toMatchObject({ code: 2, stderr: 'error: Pull request #7 was not found in acme/app\n' });
 });
 
 test('explainNamesADeletedAccountAsTheFirstResponder', async () => {
-  const deleted: Explanation = { ...mergedExplanation, facts: { ...mergedExplanation.facts, firstResponse: { kind: 'human', by: '(deleted account)', at: '2026-01-05T10:00:00Z' } } };
+  const deleted: Explanation = {
+    ...mergedExplanation,
+    facts: {
+      ...mergedExplanation.facts,
+      firstResponse: { kind: 'human', by: '(deleted account)', at: '2026-01-05T10:00:00Z' },
+    },
+  };
 
   const outcome = await run(['pr', 'explain', '7'], undefined, () => Promise.resolve(deleted));
 
@@ -271,7 +307,10 @@ test('explainNamesADeletedAccountAsTheFirstResponder', async () => {
 });
 
 test('explainNamesTheMergeAsTheFirstResponseWhenNobodyResponded', async () => {
-  const merge: Explanation = { ...mergedExplanation, facts: { ...mergedExplanation.facts, firstResponse: { kind: 'merge', at: '2026-01-05T18:00:00Z' } } };
+  const merge: Explanation = {
+    ...mergedExplanation,
+    facts: { ...mergedExplanation.facts, firstResponse: { kind: 'merge', at: '2026-01-05T18:00:00Z' } },
+  };
 
   const outcome = await run(['pr', 'explain', '7'], undefined, () => Promise.resolve(merge));
 

@@ -2,14 +2,21 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { fetchDashboard, fetchPullRequestCount, fetchRepositories, fetchServerTimeZone } from './api.js';
 import { createLoadSession, type DashboardActions, type DashboardState } from './load-session.js';
 
-const SOURCE = { repositories: fetchRepositories, timeZone: fetchServerTimeZone, count: fetchPullRequestCount, dashboard: fetchDashboard };
+const SOURCE = {
+  repositories: fetchRepositories,
+  timeZone: fetchServerTimeZone,
+  count: fetchPullRequestCount,
+  dashboard: fetchDashboard,
+};
 
 function browserStorage(): Storage | undefined {
   return typeof localStorage === 'undefined' ? undefined : localStorage;
 }
 
 export function useDashboard(): DashboardState & DashboardActions {
-  const [session] = useState(() => createLoadSession({ source: SOURCE, storage: browserStorage(), today: () => new Date() }));
+  const [session] = useState(() =>
+    createLoadSession({ source: SOURCE, storage: browserStorage(), today: () => new Date() }),
+  );
   const state = useSyncExternalStore(session.subscribe, session.getState);
   useEffect(() => session.start(), [session]);
   const { apply, refresh, retry, cancel } = session;

@@ -29,7 +29,10 @@ export async function selectedHistoryOf(ports: MetricPorts, timeZone: string): P
     utcDatesOf,
     reads: histories.flatMap((history) => history.reads),
     migration: facts,
-    pullRequestsIn: async (range, onMonthFetched) => (await pooledPullRequests(source, histories, utcDatesOf(range), onMonthFetched)).filter(mergedWithin(range, timeZone)),
+    pullRequestsIn: async (range, onMonthFetched) =>
+      (await pooledPullRequests(source, histories, utcDatesOf(range), onMonthFetched)).filter(
+        mergedWithin(range, timeZone),
+      ),
     countIn: (range) => countMergedAcross(source, histories, instantsCovering(range, timeZone)),
     coverageOf: (span) => coverageOf(histories, span),
   };

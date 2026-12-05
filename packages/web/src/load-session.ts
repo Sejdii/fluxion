@@ -42,7 +42,16 @@ interface Environment {
   today(): Date;
 }
 
-const INITIAL: DashboardState = { options: [], serverTimeZone: null, query: null, dashboard: null, error: null, loading: true, pullRequestCount: null, progress: null };
+const INITIAL: DashboardState = {
+  options: [],
+  serverTimeZone: null,
+  query: null,
+  dashboard: null,
+  error: null,
+  loading: true,
+  pullRequestCount: null,
+  progress: null,
+};
 const CANCELLED_MESSAGE = 'Loading cancelled.';
 
 function createStore() {
@@ -92,7 +101,12 @@ interface Context extends Environment {
   cache: Map<string, Dashboard>;
 }
 
-async function resolveDashboard({ source, cache }: Context, query: Query, refresh: boolean, options: LoadOptions): Promise<Dashboard> {
+async function resolveDashboard(
+  { source, cache }: Context,
+  query: Query,
+  refresh: boolean,
+  options: LoadOptions,
+): Promise<Dashboard> {
   const key = queryKey(query);
   const cached = refresh ? undefined : cache.get(key);
   if (cached) return cached;

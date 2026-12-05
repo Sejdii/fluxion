@@ -16,7 +16,10 @@ function mergedPullRequest(number: number, mergedAt: string) {
 }
 
 test('apiPrReturnsTheDataSetForThisTest', async ({ request, data }) => {
-  await data.setPullRequests([mergedPullRequest(1, '2026-03-01T10:00:00Z'), mergedPullRequest(2, '2026-03-02T10:00:00Z')]);
+  await data.setPullRequests([
+    mergedPullRequest(1, '2026-03-01T10:00:00Z'),
+    mergedPullRequest(2, '2026-03-02T10:00:00Z'),
+  ]);
 
   const response = await request.get('/api/pr?period=monthly&since=2026-03-01&until=2026-03-31');
   const body = await response.json();
@@ -25,7 +28,10 @@ test('apiPrReturnsTheDataSetForThisTest', async ({ request, data }) => {
 });
 
 test('apiPrReturnsTheDistributionOfReviewWaitingTime', async ({ request, data }) => {
-  await data.setPullRequests([mergedPullRequest(1, '2026-03-01T10:00:00Z'), mergedPullRequest(2, '2026-03-02T10:00:00Z')]);
+  await data.setPullRequests([
+    mergedPullRequest(1, '2026-03-01T10:00:00Z'),
+    mergedPullRequest(2, '2026-03-02T10:00:00Z'),
+  ]);
 
   const response = await request.get('/api/pr?period=monthly&since=2026-03-01&until=2026-03-31');
   const waiting = (await response.json()).metrics[1];
@@ -46,4 +52,3 @@ test('apiPrWithoutPeriodIsABadRequest', async ({ request }) => {
 
   expect(response.status()).toBe(400);
 });
-

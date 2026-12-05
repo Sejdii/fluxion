@@ -72,7 +72,13 @@ function usablePeriodsOf(rows: TrendRow[], statistic: Statistic): UsablePeriod[]
 }
 
 function endOf(periods: UsablePeriod[]): TrendEnd {
-  return { periods: periods.map(({ period }) => period), value: summarize(periods.map(({ value }) => value), 'median') as number };
+  return {
+    periods: periods.map(({ period }) => period),
+    value: summarize(
+      periods.map(({ value }) => value),
+      'median',
+    ) as number,
+  };
 }
 
 function percentOf(first: TrendEnd, last: TrendEnd): number | null {
@@ -94,14 +100,21 @@ function verdictOf(first: TrendEnd, last: TrendEnd, values: number[]): TrendVerd
 
 function fitOf(usable: UsablePeriod[]): TrendFit {
   const line = theilSenLine(usable.map(({ index, value }) => ({ x: index, y: value })));
-  const pointAt = ({ period, index }: UsablePeriod): TrendPoint => ({ period, value: rounded(Math.max(0, line(index))) });
+  const pointAt = ({ period, index }: UsablePeriod): TrendPoint => ({
+    period,
+    value: rounded(Math.max(0, line(index))),
+  });
   return { from: pointAt(usable[0] as UsablePeriod), to: pointAt(usable[usable.length - 1] as UsablePeriod) };
 }
 
 function figureOf(usable: UsablePeriod[], size: number): TrendFigure {
   const first = endOf(usable.slice(0, size));
   const last = endOf(usable.slice(-size));
-  const verdict = verdictOf(first, last, usable.map(({ value }) => value));
+  const verdict = verdictOf(
+    first,
+    last,
+    usable.map(({ value }) => value),
+  );
   const figure = { verdict, percent: percentOf(first, last), first, last };
   return verdict === 'rising' || verdict === 'falling' ? { ...figure, fit: fitOf(usable) } : figure;
 }
@@ -110,7 +123,9 @@ function smoothedOf(rows: TrendRow[], statistic: Statistic, period: string): (nu
   const reach = Math.floor((SMOOTHING_PERIODS[period] ?? 1) / 2);
   const values = rows.map((row) => valueOf(row, statistic));
   return rows.map((row, index) => {
-    const near = values.slice(Math.max(0, index - reach), index + reach + 1).filter((value): value is number => value !== null);
+    const near = values
+      .slice(Math.max(0, index - reach), index + reach + 1)
+      .filter((value): value is number => value !== null);
     return row.inProgress ? null : summarize(near, 'median');
   });
 }
@@ -127,7 +142,10 @@ function stepsOf(rows: TrendRow[], statistic: Statistic): TrendEnd[] {
     if (quarter) quarters.set(quarter, [...(quarters.get(quarter) ?? []), row]);
   });
   return [...quarters.values()].flatMap((quarter) => {
-    const value = summarize(quarter.flatMap((row) => valueOf(row, statistic) ?? []), 'median');
+    const value = summarize(
+      quarter.flatMap((row) => valueOf(row, statistic) ?? []),
+      'median',
+    );
     return value === null ? [] : [{ periods: quarter.map((row) => row.period), value }];
   });
 }
@@ -135,11 +153,15 @@ function stepsOf(rows: TrendRow[], statistic: Statistic): TrendEnd[] {
 function verdictPartOf(rows: TrendRow[], statistic: Statistic, period: string): TrendFigure | NotEnoughPeriods {
   const usable = usablePeriodsOf(rows, statistic);
   const size = Math.min(MAX_END_PERIODS[period] ?? 0, Math.floor(usable.length / ENDS_SHARE));
-  if (size < MIN_END_PERIODS) return { verdict: 'notEnoughPeriods', usable: usable.length, needed: MIN_END_PERIODS * ENDS_SHARE };
+  if (size < MIN_END_PERIODS)
+    return { verdict: 'notEnoughPeriods', usable: usable.length, needed: MIN_END_PERIODS * ENDS_SHARE };
   return figureOf(usable, size);
 }
 
-
 export function trendOf(rows: TrendRow[], statistic: Statistic, period: string): Trend {
-  return { ...verdictPartOf(rows, statistic, period), smoothed: smoothedOf(rows, statistic, period), steps: stepsOf(rows, statistic) };
+  return {
+    ...verdictPartOf(rows, statistic, period),
+    smoothed: smoothedOf(rows, statistic, period),
+    steps: stepsOf(rows, statistic),
+  };
 }

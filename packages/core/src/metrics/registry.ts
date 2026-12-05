@@ -42,7 +42,11 @@ const registry: readonly MetricDefinition[] = [
     unit: 'hours',
     perPullRequest: true,
     distribution: reviewWaitingHours,
-    calculate: (pullRequests, statistic, schedule) => summarize(pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, schedule)), statistic),
+    calculate: (pullRequests, statistic, schedule) =>
+      summarize(
+        pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, schedule)),
+        statistic,
+      ),
   },
   {
     id: 'totalReviewTime',
@@ -51,7 +55,11 @@ const registry: readonly MetricDefinition[] = [
     statistics: ['median', 'p90'],
     unit: 'hours',
     perPullRequest: true,
-    calculate: (pullRequests, statistic, schedule) => summarize(pullRequests.map((pullRequest) => totalReviewHours(pullRequest, schedule)), statistic),
+    calculate: (pullRequests, statistic, schedule) =>
+      summarize(
+        pullRequests.map((pullRequest) => totalReviewHours(pullRequest, schedule)),
+        statistic,
+      ),
   },
   {
     id: 'prSize',
@@ -118,11 +126,17 @@ export interface MetricValue {
   value: number | null;
 }
 
-export function valuesOfPullRequest(family: string, pullRequest: PullRequestActivity, schedule?: WorkSchedule): MetricValue[] {
+export function valuesOfPullRequest(
+  family: string,
+  pullRequest: PullRequestActivity,
+  schedule?: WorkSchedule,
+): MetricValue[] {
   return registry
     .filter((definition) => definition.family === family)
     .map((definition) => {
       const value = definition.calculate([pullRequest], definition.statistics[0], schedule);
-      return definition.unit ? { metric: definition.id, unit: definition.unit, value } : { metric: definition.id, value };
+      return definition.unit
+        ? { metric: definition.id, unit: definition.unit, value }
+        : { metric: definition.id, value };
     });
 }

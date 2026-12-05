@@ -4,7 +4,17 @@ import { calendarToday, calendarZone } from './calendar-today.js';
 import { Settings } from './Settings.js';
 import { groupByHost, toggledRepositories } from './repositories.js';
 import { areSettingsValid, settingsKey } from './dashboard-settings.js';
-import { applyChoice, isDayPeriodAllowed, snapToYears, yearChoices, yearRange, yearsOf, type Period, type Query, type Range } from './query.js';
+import {
+  applyChoice,
+  isDayPeriodAllowed,
+  snapToYears,
+  yearChoices,
+  yearRange,
+  yearsOf,
+  type Period,
+  type Query,
+  type Range,
+} from './query.js';
 
 const PERIOD_CHOICES: { value: Period; label: string }[] = [
   { value: 'daily', label: 'Day' },
@@ -33,7 +43,11 @@ interface RepositoriesProps {
 function RepositoryChoices({ shown, options, repos, onChange }: RepositoriesProps & { shown: RepositoryOption[] }) {
   return shown.map((option) => (
     <label key={option.path} className="check">
-      <input type="checkbox" checked={repos.includes(option.path)} onChange={() => onChange(toggledRepositories(options, repos, option.path))} />
+      <input
+        type="checkbox"
+        checked={repos.includes(option.path)}
+        onChange={() => onChange(toggledRepositories(options, repos, option.path))}
+      />
       {option.name}
     </label>
   ));
@@ -109,7 +123,13 @@ function Periods({ applied, dayAllowed, maxMonths, disabled, onPick }: PeriodsPr
     <>
       <div role="group" aria-label="Period" className="seg">
         {PERIOD_CHOICES.map(({ value, label }) => (
-          <button key={value} type="button" aria-pressed={applied.period === value} disabled={disabled || (value === 'daily' && !dayAllowed)} onClick={() => onPick(value)}>
+          <button
+            key={value}
+            type="button"
+            aria-pressed={applied.period === value}
+            disabled={disabled || (value === 'daily' && !dayAllowed)}
+            onClick={() => onPick(value)}
+          >
             {label}
           </button>
         ))}
@@ -120,8 +140,19 @@ function Periods({ applied, dayAllowed, maxMonths, disabled, onPick }: PeriodsPr
 }
 
 function isApplicable(draft: Query, applied: Query): boolean {
-  const changed = draft.repos.join() !== applied.repos.join() || draft.since !== applied.since || draft.until !== applied.until || settingsKey(draft) !== settingsKey(applied);
-  return changed && draft.repos.length > 0 && draft.since !== '' && draft.until !== '' && draft.since <= draft.until && areSettingsValid(draft);
+  const changed =
+    draft.repos.join() !== applied.repos.join() ||
+    draft.since !== applied.since ||
+    draft.until !== applied.until ||
+    settingsKey(draft) !== settingsKey(applied);
+  return (
+    changed &&
+    draft.repos.length > 0 &&
+    draft.since !== '' &&
+    draft.until !== '' &&
+    draft.since <= draft.until &&
+    areSettingsValid(draft)
+  );
 }
 
 interface PanelProps {
@@ -138,12 +169,21 @@ interface PanelProps {
 
 function SettingsPanel({ id, options, draft, applied, today, disabled, onChange, onApply, onClose }: PanelProps) {
   return (
-    <section id={id} className="settings-panel" aria-label="Settings" onKeyDown={(event) => {
+    <section
+      id={id}
+      className="settings-panel"
+      aria-label="Settings"
+      onKeyDown={(event) => {
         if (event.key === 'Escape') onClose();
-      }}>
+      }}
+    >
       <fieldset className="controls-body" disabled={disabled}>
         <Repositories options={options} repos={draft.repos} onChange={(repos) => onChange({ repos })} />
-        {applied.period === 'yearly' ? <Years draft={draft} today={today} onChange={onChange} /> : <Dates draft={draft} onChange={onChange} />}
+        {applied.period === 'yearly' ? (
+          <Years draft={draft} today={today} onChange={onChange} />
+        ) : (
+          <Dates draft={draft} onChange={onChange} />
+        )}
         <Settings settings={draft} onChange={onChange} />
         <button className="apply" disabled={!isApplicable(draft, applied)} onClick={onApply}>
           Apply
@@ -155,13 +195,28 @@ function SettingsPanel({ id, options, draft, applied, today, disabled, onChange,
 
 function SettingsButton({ open, panelId, onToggle }: { open: boolean; panelId: string; onToggle(): void }) {
   return (
-    <button type="button" className="chip settings-button" aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
+    <button
+      type="button"
+      className="chip settings-button"
+      aria-expanded={open}
+      aria-controls={panelId}
+      onClick={onToggle}
+    >
       <span aria-hidden="true">⚙ </span>Settings
     </button>
   );
 }
 
-export function Controls({ options, applied, dayPeriodMaxMonths, today, serverTimeZone = null, onApply, disabled, initiallyOpen = false }: ControlsProps) {
+export function Controls({
+  options,
+  applied,
+  dayPeriodMaxMonths,
+  today,
+  serverTimeZone = null,
+  onApply,
+  disabled,
+  initiallyOpen = false,
+}: ControlsProps) {
   const [draft, setDraft] = useState<Query>(applied);
   const [open, setOpen] = useState(initiallyOpen);
   const panelId = useId();
@@ -179,9 +234,27 @@ export function Controls({ options, applied, dayPeriodMaxMonths, today, serverTi
   };
   return (
     <>
-      <Periods applied={applied} dayAllowed={dayAllowed} maxMonths={dayPeriodMaxMonths} disabled={disabled} onPick={pickPeriod} />
+      <Periods
+        applied={applied}
+        dayAllowed={dayAllowed}
+        maxMonths={dayPeriodMaxMonths}
+        disabled={disabled}
+        onPick={pickPeriod}
+      />
       <SettingsButton open={open} panelId={panelId} onToggle={() => setOpen(!open)} />
-      {open ? <SettingsPanel id={panelId} options={options} draft={draft} applied={applied} today={todayFor(draft)} disabled={disabled} onChange={change} onApply={apply} onClose={() => setOpen(false)} /> : null}
+      {open ? (
+        <SettingsPanel
+          id={panelId}
+          options={options}
+          draft={draft}
+          applied={applied}
+          today={todayFor(draft)}
+          disabled={disabled}
+          onChange={change}
+          onApply={apply}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
     </>
   );
 }

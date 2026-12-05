@@ -24,7 +24,10 @@ function delay(index: number, count: number, start = 0.2): CSSProperties {
 }
 
 function pointsOf({ periods, frame, max }: SeriesProps, indexes: number[]): Point[] {
-  return indexes.map((index) => ({ x: xOf(frame, periods.length, index), y: yOf(frame, max, periods[index]?.median ?? 0) }));
+  return indexes.map((index) => ({
+    x: xOf(frame, periods.length, index),
+    y: yOf(frame, max, periods[index]?.median ?? 0),
+  }));
 }
 
 function Run({ run, ...props }: { run: number[] } & SeriesProps) {
@@ -35,9 +38,35 @@ function Run({ run, ...props }: { run: number[] } & SeriesProps) {
   const last = points[points.length - 1];
   return (
     <>
-      {first && last && points.length > 1 ? <path className="glow fade" d={`${linePath(points)} L${last.x.toFixed(1)} ${baseline} L${first.x.toFixed(1)} ${baseline} Z`} fill={`url(#${props.glowId})`} /> : null}
-      {points.length > 1 ? <path className="median draw" d={linePath(points)} pathLength={1} fill="none" stroke="var(--accent)" strokeWidth={props.frame.width < WIDE_PX ? LINE_WEIGHT * 0.75 : LINE_WEIGHT} strokeLinejoin="round" strokeLinecap="round" /> : null}
-      {pending.length > 1 ? <path className="in-progress" d={linePath(pointsOf(props, pending))} fill="none" stroke="var(--accent)" strokeWidth={LINE_WEIGHT * 0.6} strokeDasharray="4 3" /> : null}
+      {first && last && points.length > 1 ? (
+        <path
+          className="glow fade"
+          d={`${linePath(points)} L${last.x.toFixed(1)} ${baseline} L${first.x.toFixed(1)} ${baseline} Z`}
+          fill={`url(#${props.glowId})`}
+        />
+      ) : null}
+      {points.length > 1 ? (
+        <path
+          className="median draw"
+          d={linePath(points)}
+          pathLength={1}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth={props.frame.width < WIDE_PX ? LINE_WEIGHT * 0.75 : LINE_WEIGHT}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      ) : null}
+      {pending.length > 1 ? (
+        <path
+          className="in-progress"
+          d={linePath(pointsOf(props, pending))}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth={LINE_WEIGHT * 0.6}
+          strokeDasharray="4 3"
+        />
+      ) : null}
     </>
   );
 }
@@ -59,7 +88,14 @@ function Dots(props: SeriesProps) {
   const radius = frame.width < WIDE_PX ? NARROW_DOT_RADIUS : DOT_RADIUS;
   return periods.map((period, index) =>
     hasMedian(period) ? (
-      <circle key={period.period} className={period.inProgress || period.lowSample ? 'dot hollow pop' : 'dot pop'} style={delay(index, periods.length)} cx={xOf(frame, periods.length, index)} cy={yOf(frame, max, period.median ?? 0)} r={radius} />
+      <circle
+        key={period.period}
+        className={period.inProgress || period.lowSample ? 'dot hollow pop' : 'dot pop'}
+        style={delay(index, periods.length)}
+        cx={xOf(frame, periods.length, index)}
+        cy={yOf(frame, max, period.median ?? 0)}
+        r={radius}
+      />
     ) : null,
   );
 }
@@ -68,7 +104,14 @@ function ValueLabels({ periods, frame, max, format }: SeriesProps) {
   if (frame.width < WIDE_PX || !periods.every((period) => hasValueLabels(period.period))) return null;
   return periods.map((period, index) =>
     hasMedian(period) ? (
-      <text key={period.period} className="value-label fade" style={delay(index, periods.length)} x={xOf(frame, periods.length, index)} y={yOf(frame, max, period.median ?? 0) - LABEL_LIFT} textAnchor="middle">
+      <text
+        key={period.period}
+        className="value-label fade"
+        style={delay(index, periods.length)}
+        x={xOf(frame, periods.length, index)}
+        y={yOf(frame, max, period.median ?? 0) - LABEL_LIFT}
+        textAnchor="middle"
+      >
         {format(period.median)}
       </text>
     ) : null,
@@ -78,7 +121,13 @@ function ValueLabels({ periods, frame, max, format }: SeriesProps) {
 function LowSampleTags({ periods, frame, max }: SeriesProps) {
   return periods.map((period, index) =>
     period.lowSample && hasMedian(period) ? (
-      <text key={period.period} className="tag fade" x={xOf(frame, periods.length, index)} y={yOf(frame, max, period.median ?? 0) + LABEL_LIFT * 1.8} textAnchor="middle">
+      <text
+        key={period.period}
+        className="tag fade"
+        x={xOf(frame, periods.length, index)}
+        y={yOf(frame, max, period.median ?? 0) + LABEL_LIFT * 1.8}
+        textAnchor="middle"
+      >
         low n
       </text>
     ) : null,
@@ -102,7 +151,14 @@ export function LineSeries(props: SeriesProps) {
 export function BarSeries(props: SeriesProps) {
   return (
     <>
-      <Bars periods={props.periods} frame={props.frame} max={props.max} pick={(period) => period.median ?? 0} className="count-bar grow" ratio={BAR_FILL} />
+      <Bars
+        periods={props.periods}
+        frame={props.frame}
+        max={props.max}
+        pick={(period) => period.median ?? 0}
+        className="count-bar grow"
+        ratio={BAR_FILL}
+      />
       <ValueLabels {...props} />
     </>
   );

@@ -8,7 +8,11 @@ const MAX_FAILED_POLLS_IN_A_ROW = 3;
 const LARGE_REPOSITORY_HINT = 'The repository is probably large and the request timed out. Try a shorter time range.';
 
 function failure(response: Response): Error {
-  return new Error(GATEWAY_TIMEOUTS.includes(response.status) ? `${LARGE_REPOSITORY_HINT} (HTTP ${response.status})` : `Request failed with HTTP ${response.status}`);
+  return new Error(
+    GATEWAY_TIMEOUTS.includes(response.status)
+      ? `${LARGE_REPOSITORY_HINT} (HTTP ${response.status})`
+      : `Request failed with HTTP ${response.status}`,
+  );
 }
 
 async function bodyOf<T>(response: Response): Promise<T> {
@@ -46,7 +50,9 @@ function pause(milliseconds: number, signal: AbortSignal | undefined): Promise<v
 }
 
 function isTransient(response: Response): boolean {
-  return GATEWAY_TIMEOUTS.includes(response.status) && !response.headers.get('content-type')?.includes('application/json');
+  return (
+    GATEWAY_TIMEOUTS.includes(response.status) && !response.headers.get('content-type')?.includes('application/json')
+  );
 }
 
 async function poll(jobId: string, signal: AbortSignal | undefined, pollMs: number): Promise<Response> {
@@ -62,8 +68,15 @@ async function poll(jobId: string, signal: AbortSignal | undefined, pollMs: numb
   }
 }
 
-export async function fetchDashboard(query: Query, refresh: boolean, { signal, onProgress, pollMs = JOB_POLL_MS }: LoadOptions = {}): Promise<Dashboard> {
-  let response = await fetch(`/api/pr/jobs?${queryString(query, refresh)}`, { method: 'POST', ...(signal ? { signal } : {}) });
+export async function fetchDashboard(
+  query: Query,
+  refresh: boolean,
+  { signal, onProgress, pollMs = JOB_POLL_MS }: LoadOptions = {},
+): Promise<Dashboard> {
+  let response = await fetch(`/api/pr/jobs?${queryString(query, refresh)}`, {
+    method: 'POST',
+    ...(signal ? { signal } : {}),
+  });
   while (response.status === HTTP_ACCEPTED) {
     const job = await bodyOf<RunningJob>(response);
     if (job.progress) onProgress?.(job.progress);

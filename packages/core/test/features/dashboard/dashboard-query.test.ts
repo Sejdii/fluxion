@@ -91,11 +91,17 @@ function withComments(pullRequest: PullRequestActivity, humans: number, replies 
   const human = { actor: { login: 'bob', isBot: false }, at: '2026-02-05T11:00:00Z' };
   const bot = { actor: { login: 'ci', isBot: true }, at: '2026-02-05T11:00:00Z' };
   const author = { actor: { login: 'ann', isBot: false }, at: '2026-02-05T12:00:00Z' };
-  return { ...pullRequest, comments: [...Array<typeof human>(humans).fill(human), bot, ...Array<typeof author>(replies).fill(author)] };
+  return {
+    ...pullRequest,
+    comments: [...Array<typeof human>(humans).fill(human), bot, ...Array<typeof author>(replies).fill(author)],
+  };
 }
 
 test('commentsRowsCarryTheTotalOfHumanCommentsIncludingAuthorRepliesAndExcludingBots', async () => {
-  const ports = portsWith(withComments(mergedAt('2026-02-05T10:00:00Z', 1), 2, 1), withComments(mergedAt('2026-02-06T10:00:00Z', 2), 4));
+  const ports = portsWith(
+    withComments(mergedAt('2026-02-05T10:00:00Z', 1), 2, 1),
+    withComments(mergedAt('2026-02-06T10:00:00Z', 2), 4),
+  );
 
   const comments = (await queryDashboard(ports, request(), now)).metrics[4];
 
@@ -112,7 +118,12 @@ test('commentsTotalIsZeroForAPeriodWithoutMergedPullRequests', async () => {
 test('emptyPeriodIsARowWithoutValues', async () => {
   const overview = await queryDashboard(portsWith(), request(), now);
 
-  expect(overview.metrics[3]?.rows[0]).toEqual({ period: '2026-02', n: 0, values: { median: null, p90: null }, lowSample: true });
+  expect(overview.metrics[3]?.rows[0]).toEqual({
+    period: '2026-02',
+    n: 0,
+    values: { median: null, p90: null },
+    lowSample: true,
+  });
 });
 
 test('unfinishedPeriodIsMarkedInProgress', async () => {
@@ -142,7 +153,11 @@ test('metricsCarryNoChangeAgainstAPreviousRange', async () => {
 async function loadedSource(): Promise<InMemoryPullRequestSource> {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [mergedAt('2026-03-01T10:00:00Z', 1)]);
-  await queryDashboard({ pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) }, request(), now);
+  await queryDashboard(
+    { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) },
+    request(),
+    now,
+  );
   return source;
 }
 
@@ -161,7 +176,14 @@ test('aLoadDoesNotCountMergedPullRequests', async () => {
 test('metricsDeclareTheirUnit', async () => {
   const overview = await queryDashboard(portsWith(), request(), now);
 
-  expect(overview.metrics.map((metric) => metric.unit)).toEqual([undefined, 'hours', 'hours', 'lines', undefined, undefined]);
+  expect(overview.metrics.map((metric) => metric.unit)).toEqual([
+    undefined,
+    'hours',
+    'hours',
+    'lines',
+    undefined,
+    undefined,
+  ]);
 });
 
 test('unknownFamilyIsAUsageError', async () => {
@@ -173,7 +195,12 @@ test('unsupportedPeriodIsAUsageError', async () => {
 });
 
 test('failingRepositoryIsNamedInTheDataError', async () => {
-  const failing = { mergedPullRequests: () => Promise.reject(new DataError('boom')), countMergedPullRequests: () => Promise.resolve(0), repositoryExists: () => Promise.resolve(true), pullRequest: () => Promise.resolve(null) };
+  const failing = {
+    mergedPullRequests: () => Promise.reject(new DataError('boom')),
+    countMergedPullRequests: () => Promise.resolve(0),
+    repositoryExists: () => Promise.resolve(true),
+    pullRequest: () => Promise.resolve(null),
+  };
   const ports = { pullRequests: failing, repositories: new InMemoryRepositoryFinder(repository) };
 
   await expect(queryDashboard(ports, request(), now)).rejects.toThrow('acme/app: boom');
@@ -192,19 +219,31 @@ test('overviewStatesTheLongestRangeThatAllowsTheDayPeriod', async () => {
 });
 
 test('overviewRejectsTheDayPeriodOverTwelveMonths', async () => {
-  const overview = queryDashboard(portsWith(), request({ period: 'daily', since: '2025-03-01', until: '2026-03-20' }), now);
+  const overview = queryDashboard(
+    portsWith(),
+    request({ period: 'daily', since: '2025-03-01', until: '2026-03-20' }),
+    now,
+  );
 
   await expect(overview).rejects.toThrow('The day period needs a range of at most 12 months');
 });
 
 test('overviewAcceptsTheDayPeriodForExactlyTwelveMonths', async () => {
-  const overview = await queryDashboard(portsWith(), request({ period: 'daily', since: '2025-04-01', until: '2026-03-31' }), now);
+  const overview = await queryDashboard(
+    portsWith(),
+    request({ period: 'daily', since: '2025-04-01', until: '2026-03-31' }),
+    now,
+  );
 
   expect(overview.range.since).toBe('2025-04-01');
 });
 
 function reviewedOn(readyAt: string, commentedAt: string, mergedOn: string, number: number): PullRequestActivity {
-  return { ...mergedAt(mergedOn, number), createdAt: readyAt, comments: [{ actor: { login: 'bob', isBot: false }, at: commentedAt }] };
+  return {
+    ...mergedAt(mergedOn, number),
+    createdAt: readyAt,
+    comments: [{ actor: { login: 'bob', isBot: false }, at: commentedAt }],
+  };
 }
 
 test('workScheduleIsAppliedToTheSingleValueAndRows', async () => {

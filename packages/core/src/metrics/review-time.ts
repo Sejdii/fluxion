@@ -32,7 +32,11 @@ function hoursBetween(start: string, end: string, schedule: WorkSchedule | undef
 }
 
 export function reviewWaitingHours(pullRequest: PullRequestActivity, schedule?: WorkSchedule): number {
-  return hoursBetween(readyForReviewAt(pullRequest), firstHumanResponse(pullRequest)?.at ?? pullRequest.mergedAt, schedule);
+  return hoursBetween(
+    readyForReviewAt(pullRequest),
+    firstHumanResponse(pullRequest)?.at ?? pullRequest.mergedAt,
+    schedule,
+  );
 }
 
 export function totalReviewHours(pullRequest: PullRequestActivity, schedule?: WorkSchedule): number {

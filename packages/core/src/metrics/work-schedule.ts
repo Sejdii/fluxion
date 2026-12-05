@@ -35,7 +35,8 @@ function weekdayIndex(text: string): number {
 
 function daysOfItem(item: string): number[] {
   const bounds = item.split('-').map(weekdayIndex);
-  if (bounds.length > 2) throw new UsageError(`Invalid work days "${item}". Use a range like mon-fri or a list like mon,wed,fri`);
+  if (bounds.length > 2)
+    throw new UsageError(`Invalid work days "${item}". Use a range like mon-fri or a list like mon,wed,fri`);
   const [from, to = from] = bounds as [number, number?];
   const length = ((to - from + WEEK_LENGTH) % WEEK_LENGTH) + 1;
   return Array.from({ length }, (_, offset) => (from + offset) % WEEK_LENGTH);

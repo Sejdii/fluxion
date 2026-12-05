@@ -75,7 +75,10 @@ export function setEntry(text: string, map: YAMLMap, key: string, value: string)
 
 export function addPair(text: string, map: YAMLMap, key: string, { inline, lines }: Value): string {
   if (map.flow) return insertInFlow(text, map, `${key}: ${inline}`);
-  return insertLines(text, map, keyColumn(text, map), [`${key}:`, ...lines.map((line) => `${' '.repeat(STEP)}${line}`)]);
+  return insertLines(text, map, keyColumn(text, map), [
+    `${key}:`,
+    ...lines.map((line) => `${' '.repeat(STEP)}${line}`),
+  ]);
 }
 
 function dashBefore(text: string, item: Node): number {

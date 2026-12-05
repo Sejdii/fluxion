@@ -10,7 +10,13 @@ import { OVERALL_LABEL, bucketsOf, checkPeriod, checkWorkingDays, type PeriodBuc
 import { resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
-import { DISTRIBUTION, findMetric, listMetricsOf, statisticsOf, type MetricDefinition } from '../../metrics/registry.js';
+import {
+  DISTRIBUTION,
+  findMetric,
+  listMetricsOf,
+  statisticsOf,
+  type MetricDefinition,
+} from '../../metrics/registry.js';
 import { sampleDistributionOf, type Distribution, type DistributionMeasure } from '../../metrics/distribution.js';
 import type { Statistic } from '../../metrics/statistics.js';
 
@@ -41,10 +47,14 @@ export interface MetricResult {
   distribution?: Distribution;
 }
 
-type Selection = { definition: MetricDefinition; statistic: Statistic } | { definition: MetricDefinition; measure: DistributionMeasure };
+type Selection =
+  | { definition: MetricDefinition; statistic: Statistic }
+  | { definition: MetricDefinition; measure: DistributionMeasure };
 
 function unsupportedStatistic(definition: MetricDefinition, statistic: string): UsageError {
-  return new UsageError(`Metric "${definition.id}" does not support statistic "${statistic}". Allowed: ${statisticsOf(definition).join(', ')}`);
+  return new UsageError(
+    `Metric "${definition.id}" does not support statistic "${statistic}". Allowed: ${statisticsOf(definition).join(', ')}`,
+  );
 }
 
 function selectionFor(request: MetricRequest): Selection {
@@ -57,7 +67,9 @@ function selectionFor(request: MetricRequest): Selection {
   }
   if (request.statistic === DISTRIBUTION && definition.distribution) {
     if (request.period !== OVERALL_LABEL) {
-      throw new UsageError(`Statistic "${DISTRIBUTION}" works only with the "${OVERALL_LABEL}" period, got "${request.period}"`);
+      throw new UsageError(
+        `Statistic "${DISTRIBUTION}" works only with the "${OVERALL_LABEL}" period, got "${request.period}"`,
+      );
     }
     return { definition, measure: definition.distribution };
   }
@@ -73,7 +85,10 @@ interface Calculation {
   history: SelectedHistory;
 }
 
-function rowOf({ definition, statistic, schedule, history }: Calculation, bucket: PeriodBucket<PullRequestActivity>): MetricRow {
+function rowOf(
+  { definition, statistic, schedule, history }: Calculation,
+  bucket: PeriodBucket<PullRequestActivity>,
+): MetricRow {
   const sample = { pullRequests: bucket.pullRequests, coverage: history.coverageOf(bucket.span) };
   const { n, values, ...flags } = summaryOf(definition, sample, [statistic], schedule);
   const row: MetricRow = { period: bucket.label, n, value: values[statistic], ...flags };
@@ -98,7 +113,11 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   };
   if ('measure' in selection) {
     const sample = { pullRequests, coverage: history.coverageOf(range) };
-    return { ...context, rows: [], distribution: sampleDistributionOf(selection.measure, sample, request.workSchedule) };
+    return {
+      ...context,
+      rows: [],
+      distribution: sampleDistributionOf(selection.measure, sample, request.workSchedule),
+    };
   }
   const calculation = { definition, statistic: selection.statistic, schedule: request.workSchedule, history };
   return { ...context, rows: bucketsOf(bucketing, pullRequests, now).map((bucket) => rowOf(calculation, bucket)) };

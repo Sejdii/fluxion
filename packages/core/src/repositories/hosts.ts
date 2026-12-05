@@ -5,7 +5,9 @@ import { displayName, type RepositoryFinder, type RepositoryRef } from '../sourc
 
 function namesByHost(repositories: RepositoryRef[]): Map<string, string[]> {
   const byHost = new Map<string, string[]>();
-  repositories.forEach((repository) => byHost.set(repository.host, [...(byHost.get(repository.host) ?? []), displayName(repository)]));
+  repositories.forEach((repository) =>
+    byHost.set(repository.host, [...(byHost.get(repository.host) ?? []), displayName(repository)]),
+  );
   return byHost;
 }
 

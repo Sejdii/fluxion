@@ -23,8 +23,12 @@ export function summaryOf<Name extends Statistic>(
   schedule?: WorkSchedule,
 ): SampleSummary<Name> {
   const n = pullRequests.length;
-  const valueOf = (statistic: Name): number | null => (coverage.noCountedDays ? null : definition.calculate(pullRequests, statistic, schedule));
-  const values = Object.fromEntries(statistics.map((statistic) => [statistic, valueOf(statistic)])) as Record<Name, number | null>;
+  const valueOf = (statistic: Name): number | null =>
+    coverage.noCountedDays ? null : definition.calculate(pullRequests, statistic, schedule);
+  const values = Object.fromEntries(statistics.map((statistic) => [statistic, valueOf(statistic)])) as Record<
+    Name,
+    number | null
+  >;
   const lowSample = definition.perPullRequest && isLowSample(n) && !coverage.noCountedDays;
   return { n, values, ...coverage, ...(lowSample ? { lowSample: true as const } : {}) };
 }

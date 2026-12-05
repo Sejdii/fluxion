@@ -55,7 +55,15 @@ function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashb
   const [showData, setShowData] = useState(false);
   return (
     <>
-      <Chart kind={isTotal(metric) ? 'bars' : 'line'} periods={chartPeriodsOf(metric)} label={`${nameOf(metric)} per period`} commentTotals={hasTotalAlongside(metric)} format={(value) => formatValue(metric.unit, value)} unit={metric.unit} trend={chartTrendOf(metric, dashboard.period)} />
+      <Chart
+        kind={isTotal(metric) ? 'bars' : 'line'}
+        periods={chartPeriodsOf(metric)}
+        label={`${nameOf(metric)} per period`}
+        commentTotals={hasTotalAlongside(metric)}
+        format={(value) => formatValue(metric.unit, value)}
+        unit={metric.unit}
+        trend={chartTrendOf(metric, dashboard.period)}
+      />
       <Strip metric={metric} />
       <WaitingDistribution metric={metric} />
       <button className="link-button" onClick={() => setShowData(!showData)}>
@@ -82,7 +90,11 @@ export function Detail({ dashboard, metric }: DetailProps) {
     <main className={`stage tone-${trendViewOf(metric, dashboard.period).tone}`}>
       <Hero metric={metric} dashboard={dashboard} />
       {dashboard.migration ? <MigrationNotice migration={dashboard.migration} /> : null}
-      {dashboard.n === 0 ? <div className="empty">{emptyText(metric)}</div> : <Body key={metric.id} metric={metric} dashboard={dashboard} />}
+      {dashboard.n === 0 ? (
+        <div className="empty">{emptyText(metric)}</div>
+      ) : (
+        <Body key={metric.id} metric={metric} dashboard={dashboard} />
+      )}
     </main>
   );
 }

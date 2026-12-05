@@ -30,15 +30,35 @@ export type { Cache } from './caching/cache.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';
 export { displayName, repositoryKey } from './source/pull-request-source.js';
 export { explainPullRequest } from './features/explain/explain-pull-request.js';
-export type { ExplainPorts, ExplainRequest, Explanation, PullRequestFacts } from './features/explain/explain-pull-request.js';
+export type {
+  ExplainPorts,
+  ExplainRequest,
+  Explanation,
+  PullRequestFacts,
+} from './features/explain/explain-pull-request.js';
 export type { FirstResponse } from './metrics/review-time.js';
 export { queryPullRequestCount } from './features/count/count-query.js';
 export type { CountRequest, PullRequestCount } from './features/count/count-query.js';
 export { queryDashboard } from './features/dashboard/dashboard-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
-export type { Dashboard, DashboardMetric, DashboardRequest, DashboardRow, RepositoryOption } from './features/dashboard/dashboard-query.js';
+export type {
+  Dashboard,
+  DashboardMetric,
+  DashboardRequest,
+  DashboardRow,
+  RepositoryOption,
+} from './features/dashboard/dashboard-query.js';
 export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
-export type { NotEnoughPeriods, Trend, TrendEnd, TrendFigure, TrendFit, TrendLayers, TrendPoint, TrendVerdict } from './features/dashboard/trend.js';
+export type {
+  NotEnoughPeriods,
+  Trend,
+  TrendEnd,
+  TrendFigure,
+  TrendFit,
+  TrendLayers,
+  TrendPoint,
+  TrendVerdict,
+} from './features/dashboard/trend.js';
 export type { Distribution, DistributionBin } from './metrics/distribution.js';
 export { parseWorkSchedule } from './metrics/work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';

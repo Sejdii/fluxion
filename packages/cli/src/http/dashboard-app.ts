@@ -1,6 +1,15 @@
 import { isAbsolute } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
-import { DataError, UsageError, parseWorkSchedule, type Dashboard, type ProgressListener, type PullRequestCount, type RepositoryOption, type WorkSchedule } from '@fluxion/core';
+import {
+  DataError,
+  UsageError,
+  parseWorkSchedule,
+  type Dashboard,
+  type ProgressListener,
+  type PullRequestCount,
+  type RepositoryOption,
+  type WorkSchedule,
+} from '@fluxion/core';
 import { Hono, type Context } from 'hono';
 import { DashboardJobs, settledWithin, type Job } from './dashboard-jobs.js';
 
@@ -35,7 +44,10 @@ const HTTP_BAD_GATEWAY = 502;
 const HTTP_INTERNAL_ERROR = 500;
 
 function splitRepos(value: string | undefined): string[] | undefined {
-  const paths = (value ?? '').split(',').map((path) => path.trim()).filter((path) => path !== '');
+  const paths = (value ?? '')
+    .split(',')
+    .map((path) => path.trim())
+    .filter((path) => path !== '');
   return paths.length === 0 ? undefined : paths;
 }
 
@@ -101,7 +113,11 @@ function dashboardRequestOf(context: Context): { query: DashboardQuery; refresh:
   return { query: queryOf(params), refresh: params.get('refresh') === 'true' };
 }
 
-export function createDashboardApp(useCase: DashboardUseCase, staticRoot: string, quickAnswerMs = QUICK_ANSWER_MS): Hono {
+export function createDashboardApp(
+  useCase: DashboardUseCase,
+  staticRoot: string,
+  quickAnswerMs = QUICK_ANSWER_MS,
+): Hono {
   if (!isAbsolute(staticRoot)) throw new Error(`Static root must be an absolute path, got "${staticRoot}"`);
   const app = new Hono();
   app.get('/api/pr', async (context) => {
@@ -110,7 +126,9 @@ export function createDashboardApp(useCase: DashboardUseCase, staticRoot: string
     return context.json(await useCase.query(query));
   });
   addJobRoutes(app, useCase, quickAnswerMs);
-  app.get('/api/pr/count', async (context) => context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))));
+  app.get('/api/pr/count', async (context) =>
+    context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))),
+  );
   app.get('/api/calendar', (context) => context.json({ timeZone: useCase.timeZone }));
   app.get('/api/repositories', async (context) => context.json({ repositories: await useCase.repositories() }));
   app.onError((error, context) => {

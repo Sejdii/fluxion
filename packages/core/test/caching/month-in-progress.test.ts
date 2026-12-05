@@ -13,7 +13,11 @@ const mayToDate: DateRange = { since: '2026-05-01', until: '2026-05-20' };
 const MINUTE_MS = 60_000;
 const DAY_MINUTES = 24 * 60;
 
-function startedAtNoonOn20May(): { source: InMemoryPullRequestSource; caching: CachingPullRequestSource; advance(minutes: number): void } {
+function startedAtNoonOn20May(): {
+  source: InMemoryPullRequestSource;
+  caching: CachingPullRequestSource;
+  advance(minutes: number): void;
+} {
   let now = new Date('2026-05-20T12:00:00Z');
   const source = new InMemoryPullRequestSource();
   const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now);

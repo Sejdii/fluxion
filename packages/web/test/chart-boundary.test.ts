@@ -7,13 +7,19 @@ const CHART = {
 };
 
 test('importingTheChartIndexIsAllowed', async () => {
-  const found = await violations({ ...CHART, 'packages/web/src/Detail.ts': "import { draw } from './chart/index.js';\nexport const x = draw;" });
+  const found = await violations({
+    ...CHART,
+    'packages/web/src/Detail.ts': "import { draw } from './chart/index.js';\nexport const x = draw;",
+  });
 
   expect(found).toEqual([]);
 });
 
 test('importingChartInternalsFailsTheDependencyRule', async () => {
-  const found = await violations({ ...CHART, 'packages/web/src/Detail.ts': "import { draw } from './chart/draw.js';\nexport const x = draw;" });
+  const found = await violations({
+    ...CHART,
+    'packages/web/src/Detail.ts': "import { draw } from './chart/draw.js';\nexport const x = draw;",
+  });
 
   expect(found).toEqual(['chart-module-only-via-index']);
 });

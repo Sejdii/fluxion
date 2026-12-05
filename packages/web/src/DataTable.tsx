@@ -21,7 +21,15 @@ function TotalRow({ row }: { row: DashboardRow }) {
   );
 }
 
-function DistributionRow({ row, unit, withTotal }: { row: DashboardRow; unit: string | undefined; withTotal: boolean }) {
+function DistributionRow({
+  row,
+  unit,
+  withTotal,
+}: {
+  row: DashboardRow;
+  unit: string | undefined;
+  withTotal: boolean;
+}) {
   return (
     <tr>
       <td>{periodOf(row)}</td>
@@ -48,7 +56,13 @@ export function DataTable({ metric }: { metric: DashboardMetric }) {
         </tr>
       </thead>
       <tbody>
-        {metric.rows.map((row) => (total ? <TotalRow key={row.period} row={row} /> : <DistributionRow key={row.period} row={row} unit={metric.unit} withTotal={withTotal} />))}
+        {metric.rows.map((row) =>
+          total ? (
+            <TotalRow key={row.period} row={row} />
+          ) : (
+            <DistributionRow key={row.period} row={row} unit={metric.unit} withTotal={withTotal} />
+          ),
+        )}
       </tbody>
     </table>
   );

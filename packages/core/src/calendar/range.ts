@@ -24,12 +24,18 @@ function defaultStart(period: string, end: string): string {
   const last = new Date(`${end}T00:00:00Z`);
   if (period === 'overall') return EARLIEST_DATE;
   if (period === 'yearly') return isoDate(new Date(Date.UTC(last.getUTCFullYear() - (YEARLY_RANGE_YEARS - 1), 0, 1)));
-  if (period === 'monthly') return isoDate(new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - (MONTHLY_RANGE_MONTHS - 1), 1)));
+  if (period === 'monthly')
+    return isoDate(new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - (MONTHLY_RANGE_MONTHS - 1), 1)));
   const days = period === 'daily' ? DAILY_RANGE_DAYS : DEFAULT_RANGE_DAYS;
   return isoDate(new Date(last.getTime() - (days - 1) * DAY_MS));
 }
 
-export function resolveRange(period: string, since: string | undefined, until: string | undefined, today: string): DateRange {
+export function resolveRange(
+  period: string,
+  since: string | undefined,
+  until: string | undefined,
+  today: string,
+): DateRange {
   const end = validDate(until ?? today);
   const start = validDate(since ?? defaultStart(period, end));
   if (start > end) throw new UsageError(`--since ${start} is after --until ${end}`);
@@ -38,6 +44,8 @@ export function resolveRange(period: string, since: string | undefined, until: s
 
 export function exceedsDayPeriodLimit(range: DateRange): boolean {
   const start = new Date(`${range.since}T00:00:00Z`);
-  const limit = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + DAY_PERIOD_MAX_MONTHS, start.getUTCDate()));
+  const limit = new Date(
+    Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + DAY_PERIOD_MAX_MONTHS, start.getUTCDate()),
+  );
   return isoDate(limit) <= range.until;
 }

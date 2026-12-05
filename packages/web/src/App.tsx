@@ -25,7 +25,25 @@ function ErrorPane({ message, onRetry }: { message: string; onRetry(): void }) {
   );
 }
 
-function DetailPane({ dashboard, selectedId, loading, error, pullRequestCount, progress, onRetry, onCancel }: { progress: DashboardProgress | null; onCancel(): void; pullRequestCount: number | null; dashboard: Dashboard | null; selectedId: string | undefined; loading: boolean; error: string | null; onRetry(): void }) {
+function DetailPane({
+  dashboard,
+  selectedId,
+  loading,
+  error,
+  pullRequestCount,
+  progress,
+  onRetry,
+  onCancel,
+}: {
+  progress: DashboardProgress | null;
+  onCancel(): void;
+  pullRequestCount: number | null;
+  dashboard: Dashboard | null;
+  selectedId: string | undefined;
+  loading: boolean;
+  error: string | null;
+  onRetry(): void;
+}) {
   if (loading) return <DetailSkeleton pullRequestCount={pullRequestCount} progress={progress} onCancel={onCancel} />;
   if (error) return <ErrorPane message={error} onRetry={onRetry} />;
   const metrics = dashboard ? inRailOrder(dashboard.metrics) : [];
@@ -39,7 +57,18 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   if (state.dashboard || state.error) seen.current = true;
   if (!state.query || !seen.current) return null;
   const maxMonths = state.dashboard?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
-  return <Controls key={selectionKey(state.query)} options={state.options} applied={state.query} dayPeriodMaxMonths={maxMonths} today={new Date()} serverTimeZone={state.serverTimeZone} onApply={state.apply} disabled={state.loading} />;
+  return (
+    <Controls
+      key={selectionKey(state.query)}
+      options={state.options}
+      applied={state.query}
+      dayPeriodMaxMonths={maxMonths}
+      today={new Date()}
+      serverTimeZone={state.serverTimeZone}
+      onApply={state.apply}
+      disabled={state.loading}
+    />
+  );
 }
 
 export function App() {
@@ -51,8 +80,22 @@ export function App() {
     <div className="app">
       <TopBar dashboard={showing} controls={<AppControls state={state} />} onRefresh={state.refresh} />
       <div className="layout">
-        <Rail metrics={metrics} selectedId={selectedId ?? metrics[0]?.id ?? ''} onSelect={setSelectedId} loading={state.loading} />
-        <DetailPane dashboard={state.dashboard} selectedId={selectedId} loading={state.loading} error={state.error} pullRequestCount={state.pullRequestCount} progress={state.progress} onCancel={state.cancel} onRetry={state.retry} />
+        <Rail
+          metrics={metrics}
+          selectedId={selectedId ?? metrics[0]?.id ?? ''}
+          onSelect={setSelectedId}
+          loading={state.loading}
+        />
+        <DetailPane
+          dashboard={state.dashboard}
+          selectedId={selectedId}
+          loading={state.loading}
+          error={state.error}
+          pullRequestCount={state.pullRequestCount}
+          progress={state.progress}
+          onCancel={state.cancel}
+          onRetry={state.retry}
+        />
       </div>
     </div>
   );

@@ -1,5 +1,16 @@
 import type { Migration } from '@fluxion/core';
-import { dateOf, fileOf, filesOf, hostOf, invalid, listOf, mappingOf, nameOf, repositoryOf, type Mapping } from './fields.js';
+import {
+  dateOf,
+  fileOf,
+  filesOf,
+  hostOf,
+  invalid,
+  listOf,
+  mappingOf,
+  nameOf,
+  repositoryOf,
+  type Mapping,
+} from './fields.js';
 
 interface Dates {
   from?: string;
@@ -20,12 +31,22 @@ function checkChain(former: Dates[], currentFrom: string, where: string): void {
   oldestFirst.forEach(({ until }, index) => {
     const next = oldestFirst[index + 1];
     const nextFrom = next ? next.from : currentFrom;
-    if (nextFrom === undefined) throw invalid(where, `the former location read until ${next?.until} needs its own "from"`);
-    if (until >= nextFrom) throw invalid(where, `"until" ${until} must be earlier than ${nextFrom}, the "from" of the location that follows`);
+    if (nextFrom === undefined)
+      throw invalid(where, `the former location read until ${next?.until} needs its own "from"`);
+    if (until >= nextFrom)
+      throw invalid(
+        where,
+        `"until" ${until} must be earlier than ${nextFrom}, the "from" of the location that follows`,
+      );
   });
 }
 
-function formerItems<T extends Dates>(entry: Mapping, currentFrom: string, where: string, itemOf: (value: unknown, where: string) => T): { former?: T[] } {
+function formerItems<T extends Dates>(
+  entry: Mapping,
+  currentFrom: string,
+  where: string,
+  itemOf: (value: unknown, where: string) => T,
+): { former?: T[] } {
   if (entry['former'] === undefined) return {};
   const former = listOf(entry, 'former', where).map((value, index) => itemOf(value, `${where}, former ${index + 1}`));
   checkChain(former, currentFrom, where);
@@ -35,7 +56,9 @@ function formerItems<T extends Dates>(entry: Mapping, currentFrom: string, where
 function recordKeysOf(item: Mapping, where: string): { files?: Record<string, string>; notFound?: string[] } {
   return {
     ...(item['files'] === undefined ? {} : { files: filesOf(item['files'], `${where}, files`) }),
-    ...(item['notFound'] === undefined ? {} : { notFound: listOf(item, 'notFound', where).map((name) => nameOf(name, `${where}, notFound`)) }),
+    ...(item['notFound'] === undefined
+      ? {}
+      : { notFound: listOf(item, 'notFound', where).map((name) => nameOf(name, `${where}, notFound`)) }),
   };
 }
 
@@ -52,9 +75,11 @@ function formerRepository(value: unknown, where: string) {
 
 function entryOf(value: unknown, where: string): Migration {
   const entry = mappingOf(value, where, ['host', 'repository', 'from', 'former']);
-  if ((entry['host'] === undefined) === (entry['repository'] === undefined)) throw invalid(where, 'give either "host" or "repository"');
+  if ((entry['host'] === undefined) === (entry['repository'] === undefined))
+    throw invalid(where, 'give either "host" or "repository"');
   const from = dateOf(entry, 'from', where);
-  if (entry['host'] === undefined) return { repository: repositoryOf(entry, where), from, ...formerItems(entry, from, where, formerRepository) };
+  if (entry['host'] === undefined)
+    return { repository: repositoryOf(entry, where), from, ...formerItems(entry, from, where, formerRepository) };
   return { host: hostOf(entry, where), from, ...formerItems(entry, from, where, formerHost) };
 }
 
@@ -72,7 +97,9 @@ function checkNoDuplicates(migrations: Migration[], where: string): void {
 
 export function parseMigrations(document: unknown, where: string): Migration[] {
   const root = mappingOf(document, where, ['migrations']);
-  const migrations = listOf(root, 'migrations', where).map((value, index) => entryOf(value, `${where}, migration ${index + 1}`));
+  const migrations = listOf(root, 'migrations', where).map((value, index) =>
+    entryOf(value, `${where}, migration ${index + 1}`),
+  );
   checkNoDuplicates(migrations, where);
   return migrations;
 }

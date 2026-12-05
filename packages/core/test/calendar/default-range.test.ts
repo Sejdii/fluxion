@@ -12,7 +12,10 @@ const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'ap
 const now = new Date('2026-03-20T10:00:00Z');
 
 async function rangeOf(overrides: Partial<MetricRequest>): Promise<DateRange> {
-  const ports = { pullRequests: new InMemoryPullRequestSource(), repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: new InMemoryPullRequestSource(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
   const request = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', ...overrides };
 
   const result = await queryMetric(ports, request, now);

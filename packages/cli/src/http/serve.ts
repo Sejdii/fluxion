@@ -16,7 +16,9 @@ export function startServer(app: Hono, port: number): Promise<RunningServer> {
       const close = () => new Promise<void>((done) => server.close(() => done()));
       resolve({ url: `http://${LOCAL_HOST}:${info.port}`, close });
     });
-    server.once('error', (error) => reject(new DataError(`Cannot start the dashboard on port ${port}: ${error.message}`, { cause: error })));
+    server.once('error', (error) =>
+      reject(new DataError(`Cannot start the dashboard on port ${port}: ${error.message}`, { cause: error })),
+    );
   });
 }
 
@@ -28,5 +30,7 @@ function openCommand(url: string): [string, string[]] {
 
 export function openBrowser(url: string): void {
   const [command, args] = openCommand(url);
-  spawn(command, args, { stdio: 'ignore', detached: true }).on('error', () => undefined).unref();
+  spawn(command, args, { stdio: 'ignore', detached: true })
+    .on('error', () => undefined)
+    .unref();
 }

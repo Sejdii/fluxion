@@ -1,6 +1,13 @@
 import { DataError, UsageError } from '../../errors.js';
 import { commentCount, reviewerLogins } from '../../metrics/discussion.js';
-import { displayName, type FetchedPullRequest, type PullRequestActivity, type PullRequestSource, type RepositoryFinder, type RepositoryRef } from '../../source/pull-request-source.js';
+import {
+  displayName,
+  type FetchedPullRequest,
+  type PullRequestActivity,
+  type PullRequestSource,
+  type RepositoryFinder,
+  type RepositoryRef,
+} from '../../source/pull-request-source.js';
 import { firstResponseOf, readyForReviewAt, type FirstResponse } from '../../metrics/review-time.js';
 import { rounded } from '../../metrics/statistics.js';
 import { workingHoursBetween, type WorkSchedule } from '../../metrics/work-schedule.js';
@@ -40,7 +47,9 @@ async function onlyRepository(finder: RepositoryFinder): Promise<RepositoryRef> 
   const [first, ...others] = await finder.find();
   if (first && others.length === 0) return first;
   const found = [first, ...others].filter((repository) => repository !== undefined);
-  throw new UsageError(`explain works on exactly one repository, found ${found.length}: ${found.map(displayName).join(', ')}`);
+  throw new UsageError(
+    `explain works on exactly one repository, found ${found.length}: ${found.map(displayName).join(', ')}`,
+  );
 }
 
 function workingHoursToFirstResponse(pullRequest: FetchedPullRequest, schedule: WorkSchedule): number | undefined {

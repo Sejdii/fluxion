@@ -38,7 +38,11 @@ async function january(statistic: string, metric: string, ...pullRequests: PullR
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
-  const result = await queryMetric(ports, { family: 'pr', metric, statistic, period: 'monthly', since: '2026-01-01', until: '2026-01-31' }, now);
+  const result = await queryMetric(
+    ports,
+    { family: 'pr', metric, statistic, period: 'monthly', since: '2026-01-01', until: '2026-01-31' },
+    now,
+  );
   return result.rows[0];
 }
 

@@ -12,8 +12,19 @@ export function Grid({ frame, scale, unit }: { frame: Frame; scale: Scale; unit?
     <>
       {scale.ticks.map((tick) => (
         <g key={tick}>
-          <line x1={frame.left} x2={frame.width - frame.right} y1={yOf(frame, scale.max, tick)} y2={yOf(frame, scale.max, tick)} stroke="var(--line)" />
-          <text className="axis y" x={frame.left - TICK_GAP} y={yOf(frame, scale.max, tick) + TICK_BASELINE} textAnchor="end">
+          <line
+            x1={frame.left}
+            x2={frame.width - frame.right}
+            y1={yOf(frame, scale.max, tick)}
+            y2={yOf(frame, scale.max, tick)}
+            stroke="var(--line)"
+          />
+          <text
+            className="axis y"
+            x={frame.left - TICK_GAP}
+            y={yOf(frame, scale.max, tick) + TICK_BASELINE}
+            textAnchor="end"
+          >
             {tickLabel(tick, scale.max, unit)}
           </text>
         </g>
@@ -27,7 +38,13 @@ export function PeriodLabels({ frame, periods }: { frame: Frame; periods: ChartP
   return (
     <>
       {shown.map((index, position) => (
-        <text key={index} className="axis x" x={xOf(frame, periods.length, index)} y={frame.height - frame.bottom + X_LABEL_OFFSET} textAnchor="middle">
+        <text
+          key={index}
+          className="axis x"
+          x={xOf(frame, periods.length, index)}
+          y={frame.height - frame.bottom + X_LABEL_OFFSET}
+          textAnchor="middle"
+        >
           {periodLabel(periods[index]?.period ?? '', position === 0)}
         </text>
       ))}

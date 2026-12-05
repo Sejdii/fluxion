@@ -68,7 +68,13 @@ test('theDashboardRefusesToQueryAnOutsideRepositoryThatWasNotGivenOnTheCommandLi
 test('aCommandLineMetricReadsARepositoryOutsideTheFolder', async () => {
   const runners = composeRunners(adapters());
 
-  const result = await runners.metric({ family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall', repos: ['../sibling'] });
+  const result = await runners.metric({
+    family: 'pr',
+    metric: 'prsMerged',
+    statistic: 'total',
+    period: 'overall',
+    repos: ['../sibling'],
+  });
 
   expect(result.rows).toMatchObject([{ n: 0 }]);
 });

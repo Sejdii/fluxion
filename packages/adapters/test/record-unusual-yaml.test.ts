@@ -42,7 +42,9 @@ test('aFlowStyleItemLeavesTheRestOfTheFileUntouched', async () => {
 
   const text = await recorded(before, 'notFound');
 
-  expect(text).toBe(`${head}      - { host: old.example.com, until: 2026-03-07, notFound: [ team/web ] }   # aligned\n`);
+  expect(text).toBe(
+    `${head}      - { host: old.example.com, until: 2026-03-07, notFound: [ team/web ] }   # aligned\n`,
+  );
 });
 
 test('flowCollectionsGrowInPlace', async () => {
@@ -58,19 +60,30 @@ test('aDashOnItsOwnLineCanBeAppendedTo', async () => {
 });
 
 test('aBlockScalarPathCanBeReplaced', async () => {
-  await recorded(`${item}        files:\n          team/web: >-\n            old.json\n          team/api: api.json\n`, 'file');
+  await recorded(
+    `${item}        files:\n          team/web: >-\n            old.json\n          team/api: api.json\n`,
+    'file',
+  );
 
-  expect(await readMigrations(directory)).toMatchObject([{ former: [{ files: { 'team/web': 'new.json', 'team/api': 'api.json' } }] }]);
+  expect(await readMigrations(directory)).toMatchObject([
+    { former: [{ files: { 'team/web': 'new.json', 'team/api': 'api.json' } }] },
+  ]);
 });
 
 test('notFoundAsTheFirstKeyOfAnItemCanBeEmptied', async () => {
-  await recorded(`${head}      - notFound:\n          - team/web\n        host: old.example.com\n        until: 2026-03-07\n`, 'file');
+  await recorded(
+    `${head}      - notFound:\n          - team/web\n        host: old.example.com\n        until: 2026-03-07\n`,
+    'file',
+  );
 
-  expect(await readMigrations(directory)).toMatchObject([{ former: [{ notFound: [], files: { 'team/web': 'new.json' } }] }]);
+  expect(await readMigrations(directory)).toMatchObject([
+    { former: [{ notFound: [], files: { 'team/web': 'new.json' } }] },
+  ]);
 });
 
 test('aShapeThatCannotBeRewrittenFailsAsADataError', async () => {
-  const aliased = 'migrations:\n  - host: other.com\n    from: 2026-03-10\n    former: &list\n      - { host: old.example.com, until: 2026-03-07 }\n  - host: new.ghe.com\n    from: 2026-03-10\n    former: *list\n';
+  const aliased =
+    'migrations:\n  - host: other.com\n    from: 2026-03-10\n    former: &list\n      - { host: old.example.com, until: 2026-03-07 }\n  - host: new.ghe.com\n    from: 2026-03-10\n    former: *list\n';
 
   await expect(recorded(aliased, 'notFound')).rejects.toThrow(DataError);
 });

@@ -25,7 +25,12 @@ export function defaultQuery(repos: string[], today: Date): Query {
 }
 
 export function countQueryString(query: Query): string {
-  return new URLSearchParams({ repos: query.repos.join(','), since: query.since, until: query.until, ...settingsParams({ workSchedule: query.workSchedule }) }).toString();
+  return new URLSearchParams({
+    repos: query.repos.join(','),
+    since: query.since,
+    until: query.until,
+    ...settingsParams({ workSchedule: query.workSchedule }),
+  }).toString();
 }
 
 export function queryKey(query: Query): string {
@@ -37,7 +42,13 @@ export function selectionKey(query: Query): string {
 }
 
 export function queryString(query: Query, refresh: boolean): string {
-  const params = new URLSearchParams({ repos: query.repos.join(','), since: query.since, until: query.until, period: query.period, ...settingsParams(query) });
+  const params = new URLSearchParams({
+    repos: query.repos.join(','),
+    since: query.since,
+    until: query.until,
+    period: query.period,
+    ...settingsParams(query),
+  });
   if (refresh) params.set('refresh', 'true');
   return params.toString();
 }
@@ -57,7 +68,10 @@ const EARLIEST_SUPPORTED_YEAR = 2008;
 const YEAR_PREFIX_LENGTH = 4;
 
 export function yearChoices(today: Date): number[] {
-  return Array.from({ length: today.getUTCFullYear() - EARLIEST_SUPPORTED_YEAR + 1 }, (_, index) => EARLIEST_SUPPORTED_YEAR + index);
+  return Array.from(
+    { length: today.getUTCFullYear() - EARLIEST_SUPPORTED_YEAR + 1 },
+    (_, index) => EARLIEST_SUPPORTED_YEAR + index,
+  );
 }
 
 export function yearRange(fromYear: number, toYear: number, today: Date): Range {

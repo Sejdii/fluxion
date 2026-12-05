@@ -10,12 +10,12 @@ Put `migration.yaml` in the folder you run Fluxion in, or pass `--migration <pat
 
 ```yaml
 migrations:
-  - host: mycompany.ghe.com            # host-wide: same owner and name on the former host
-    from: 2026-03-10                   # first day read from the current repository
+  - host: mycompany.ghe.com # host-wide: same owner and name on the former host
+    from: 2026-03-10 # first day read from the current repository
     former:
       - host: github.mycompany.com
-        until: 2026-03-07              # last day read from the former repository
-  - repository: mycompany.ghe.com/team/web   # per repository: replaces the host-wide entry
+        until: 2026-03-07 # last day read from the former repository
+  - repository: mycompany.ghe.com/team/web # per repository: replaces the host-wide entry
     from: 2026-04-02
     former:
       - repository: github.mycompany.com/legacy/web
@@ -51,11 +51,11 @@ A former host can be removed at any time. Save the history of former repositorie
 fluxion migration export --repos web,api
 ```
 
-| Option | Meaning |
-|---|---|
-| `--repos <paths...>` | Required. Repositories whose former repositories to export |
+| Option               | Meaning                                                                       |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `--repos <paths...>` | Required. Repositories whose former repositories to export                    |
 | `--migration <path>` | The file that declares them (default: `migration.yaml` in the current folder) |
-| `--force` | Export again what is already recorded |
+| `--force`            | Export again what is already recorded                                         |
 
 - Every former location of each selected repository is saved, from the first merged PR up to its `until`, which must have passed. Current repositories are never exported.
 - The files are written under `exports/` next to `migration.yaml`, and recorded in it. Your comments are kept, and paths are relative to the file.

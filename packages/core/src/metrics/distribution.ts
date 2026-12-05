@@ -24,8 +24,15 @@ export interface DistributionSample {
   coverage: Coverage;
 }
 
-export function sampleDistributionOf(measure: DistributionMeasure, { pullRequests, coverage }: DistributionSample, schedule?: WorkSchedule): Distribution {
-  return distributionOf(pullRequests.map((pullRequest) => measure(pullRequest, schedule)), coverage);
+export function sampleDistributionOf(
+  measure: DistributionMeasure,
+  { pullRequests, coverage }: DistributionSample,
+  schedule?: WorkSchedule,
+): Distribution {
+  return distributionOf(
+    pullRequests.map((pullRequest) => measure(pullRequest, schedule)),
+    coverage,
+  );
 }
 
 export function distributionOf(hours: number[], coverage: Coverage): Distribution {

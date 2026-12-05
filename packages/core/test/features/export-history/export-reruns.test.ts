@@ -35,7 +35,9 @@ test('aFailureIsReportedWithItsReason', async () => {
 
   const outcomes = await exported({ source, store: new InMemoryExportStore() });
 
-  expect(outcomes).toEqual([{ status: 'failed', repository: 'team/web', former: 'old.example.com/team/web', reason: 'rate limit' }]);
+  expect(outcomes).toEqual([
+    { status: 'failed', repository: 'team/web', former: 'old.example.com/team/web', reason: 'rate limit' },
+  ]);
 });
 
 test('forceExportsAgain', async () => {
@@ -55,7 +57,15 @@ test('aFailedRefetchKeepsTheExistingExportAndRecord', async () => {
 
   await exported({ source, store, force: true });
 
-  expect([(await store.load(file)).pullRequests.length, store.declared([hostWide])]).toEqual([1, [{ ...hostWide, former: [{ host: 'old.example.com', until: '2026-03-07', files: { 'team/web': file }, notFound: [] }] }]]);
+  expect([(await store.load(file)).pullRequests.length, store.declared([hostWide])]).toEqual([
+    1,
+    [
+      {
+        ...hostWide,
+        former: [{ host: 'old.example.com', until: '2026-03-07', files: { 'team/web': file }, notFound: [] }],
+      },
+    ],
+  ]);
 });
 
 test('aFormerRepositoryThatHasAnExportButIsNoLongerFoundKeepsIt', async () => {
@@ -73,7 +83,12 @@ test('forceReplacesANotFoundRecordOnceTheRepositoryIsFound', async () => {
 
   await exported({ source: sourceWith([oldWeb, []]), store, force: true });
 
-  expect(store.declared([hostWide])).toEqual([{ ...hostWide, former: [{ host: 'old.example.com', until: '2026-03-07', files: { 'team/web': file }, notFound: [] }] }]);
+  expect(store.declared([hostWide])).toEqual([
+    {
+      ...hostWide,
+      former: [{ host: 'old.example.com', until: '2026-03-07', files: { 'team/web': file }, notFound: [] }],
+    },
+  ]);
 });
 
 test('aNamedFormerRepositoryThatDoesNotExistFails', async () => {
@@ -99,11 +114,21 @@ test('anUnexpectedFailureIsNotReportedAsAnOutcome', async () => {
 });
 
 test('aLocationWhoseUntilHasNotPassedIsNotExported', async () => {
-  const future: Migration = { repository: web, from: '2027-01-01', former: [{ repository: oldWeb, until: '2026-06-20' }] };
+  const future: Migration = {
+    repository: web,
+    from: '2027-01-01',
+    former: [{ repository: oldWeb, until: '2026-06-20' }],
+  };
 
-  const outcomes = await exported({ source: sourceWith([oldWeb, []]), store: new InMemoryExportStore(), migrations: [future] });
+  const outcomes = await exported({
+    source: sourceWith([oldWeb, []]),
+    store: new InMemoryExportStore(),
+    migrations: [future],
+  });
 
-  expect(outcomes).toMatchObject([{ status: 'failed', reason: 'cannot be exported before 2026-06-20, its last day, has passed' }]);
+  expect(outcomes).toMatchObject([
+    { status: 'failed', reason: 'cannot be exported before 2026-06-20, its last day, has passed' },
+  ]);
 });
 
 test('anEntryWithoutFormerRepositoriesIsLeftAsItWas', async () => {
@@ -129,7 +154,14 @@ test('aRecordOfANamedFormerRepositoryIsWrittenToItsFile', async () => {
 });
 
 test('aRecordBelongsOnlyToTheSpanWithItsUntil', async () => {
-  const twice: Migration = { repository: web, from: '2026-05-01', former: [{ repository: oldWeb, until: '2026-02-28' }, { repository: oldWeb, from: '2026-04-01', until: '2026-04-30' }] };
+  const twice: Migration = {
+    repository: web,
+    from: '2026-05-01',
+    former: [
+      { repository: oldWeb, until: '2026-02-28' },
+      { repository: oldWeb, from: '2026-04-01', until: '2026-04-30' },
+    ],
+  };
   const store = new InMemoryExportStore();
   await store.recordFile({ current: web, former: oldWeb, until: '2026-02-28', scope: 'repository' }, file);
 

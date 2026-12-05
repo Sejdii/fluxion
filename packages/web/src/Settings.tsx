@@ -1,7 +1,15 @@
 import type { Weekday, WorkSchedule } from '@fluxion/core';
 import { defaultSchedule, shownSettings, WEEKDAYS, type DashboardSettings } from './dashboard-settings.js';
 
-const DAY_LABELS: Record<Weekday, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+const DAY_LABELS: Record<Weekday, string> = {
+  mon: 'Mon',
+  tue: 'Tue',
+  wed: 'Wed',
+  thu: 'Thu',
+  fri: 'Fri',
+  sat: 'Sat',
+  sun: 'Sun',
+};
 
 interface SettingsProps {
   settings: DashboardSettings;
@@ -12,8 +20,12 @@ export function describeSchedule(schedule: WorkSchedule): string {
   const days = WEEKDAYS.filter((day) => schedule.days.includes(day));
   const first = days[0];
   const last = days[days.length - 1];
-  const contiguous = first !== undefined && last !== undefined && WEEKDAYS.indexOf(last) - WEEKDAYS.indexOf(first) + 1 === days.length;
-  const label = contiguous && days.length > 2 && first && last ? `${DAY_LABELS[first]}–${DAY_LABELS[last]}` : days.map((day) => DAY_LABELS[day]).join(', ');
+  const contiguous =
+    first !== undefined && last !== undefined && WEEKDAYS.indexOf(last) - WEEKDAYS.indexOf(first) + 1 === days.length;
+  const label =
+    contiguous && days.length > 2 && first && last
+      ? `${DAY_LABELS[first]}–${DAY_LABELS[last]}`
+      : days.map((day) => DAY_LABELS[day]).join(', ');
   return `${label} ${schedule.start}–${schedule.end} (${schedule.timeZone})`;
 }
 
@@ -23,7 +35,11 @@ function timeZonesWith(current: string): string[] {
 }
 
 function Days({ schedule, onChange }: { schedule: WorkSchedule; onChange(schedule: WorkSchedule): void }) {
-  const toggle = (day: Weekday) => onChange({ ...schedule, days: WEEKDAYS.filter((each) => (each === day ? !schedule.days.includes(day) : schedule.days.includes(each))) });
+  const toggle = (day: Weekday) =>
+    onChange({
+      ...schedule,
+      days: WEEKDAYS.filter((each) => (each === day ? !schedule.days.includes(day) : schedule.days.includes(each))),
+    });
   return (
     <fieldset className="field days">
       <legend className="label">Work days</legend>
@@ -42,11 +58,19 @@ function Hours({ schedule, onChange }: { schedule: WorkSchedule; onChange(schedu
     <div className="field dates">
       <label>
         <span className="label">Start</span>
-        <input type="time" value={schedule.start} onChange={(event) => onChange({ ...schedule, start: event.target.value })} />
+        <input
+          type="time"
+          value={schedule.start}
+          onChange={(event) => onChange({ ...schedule, start: event.target.value })}
+        />
       </label>
       <label>
         <span className="label">End</span>
-        <input type="time" value={schedule.end} onChange={(event) => onChange({ ...schedule, end: event.target.value })} />
+        <input
+          type="time"
+          value={schedule.end}
+          onChange={(event) => onChange({ ...schedule, end: event.target.value })}
+        />
       </label>
     </div>
   );
@@ -74,7 +98,11 @@ export function Settings({ settings, onChange }: SettingsProps) {
     <fieldset className="field settings" aria-label="Settings">
       <legend className="label">Settings</legend>
       <label className="check">
-        <input type="checkbox" checked={schedule !== null} onChange={(event) => onScheduleChange(event.target.checked ? defaultSchedule() : null)} />
+        <input
+          type="checkbox"
+          checked={schedule !== null}
+          onChange={(event) => onScheduleChange(event.target.checked ? defaultSchedule() : null)}
+        />
         Measure in working time
       </label>
       {schedule ? (

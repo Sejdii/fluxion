@@ -21,7 +21,9 @@ export function Tooltip({ period, format, showP90, leftPercent }: TooltipProps) 
         {period.period}
         {tag(period)}
       </div>
-      <div>{showP90 ? 'Median' : 'Total'} {format(period.median)}</div>
+      <div>
+        {showP90 ? 'Median' : 'Total'} {format(period.median)}
+      </div>
       {hasP90 ? <div>p90 {format(period.p90)}</div> : null}
       <div>n {period.noCountedDays ? NO_VALUE : period.n}</div>
       {period.commentTotal === undefined ? null : <div>Comments {period.commentTotal}</div>}

@@ -9,7 +9,6 @@ import { Strip } from '../src/Strip.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
-
 const comments: DashboardMetric = {
   id: 'comments',
   rows: [
@@ -43,7 +42,9 @@ function detail(overrides: Partial<Dashboard>): string {
 }
 
 function topBar(overrides: Partial<Dashboard>): string {
-  return renderToStaticMarkup(<TopBar dashboard={dashboardWith(overrides)} controls={null} onRefresh={() => undefined} />);
+  return renderToStaticMarkup(
+    <TopBar dashboard={dashboardWith(overrides)} controls={null} onRefresh={() => undefined} />,
+  );
 }
 
 test('everyStatisticOfAPartialRangeSaysSo', () => {
@@ -51,7 +52,9 @@ test('everyStatisticOfAPartialRangeSaysSo', () => {
 });
 
 test('theRailSaysThatAValueIsPartial', () => {
-  const markup = renderToStaticMarkup(<Rail metrics={[comments]} selectedId="comments" onSelect={() => undefined} loading={false} />);
+  const markup = renderToStaticMarkup(
+    <Rail metrics={[comments]} selectedId="comments" onSelect={() => undefined} loading={false} />,
+  );
 
   expect(markup).toContain('aria-label="Comments, 2, trend · not enough periods, partial (migration)"');
 });
@@ -75,7 +78,9 @@ test('repositoriesTreatedAsNewAreNamedInANotice', () => {
 });
 
 test('formerRepositoriesThatWereNotFoundAreNamedInANotice', () => {
-  const markup = detail({ migration: { repositories: ['team/web'], treatedAsNew: [], notFound: ['github.com/team/web'] } });
+  const markup = detail({
+    migration: { repositories: ['team/web'], treatedAsNew: [], notFound: ['github.com/team/web'] },
+  });
 
   expect(markup).toContain('Former repositories not found: github.com/team/web');
 });

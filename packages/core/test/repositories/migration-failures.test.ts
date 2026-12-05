@@ -14,7 +14,14 @@ test('aRepositoryFoundOnNoFormerHostIsNewAndReadInFull', async () => {
 });
 
 test('aFormerRepositoryMissingFromAHostWideChainContributesNothingAndIsNamed', async () => {
-  const chain: Migration = { host: 'new.ghe.com', from: '2026-04-01', former: [{ host: 'old.example.com', from: '2026-03-01', until: '2026-03-31' }, { host: 'github.com', until: '2026-02-28' }] };
+  const chain: Migration = {
+    host: 'new.ghe.com',
+    from: '2026-04-01',
+    former: [
+      { host: 'old.example.com', from: '2026-03-01', until: '2026-03-31' },
+      { host: 'github.com', until: '2026-02-28' },
+    ],
+  };
   const source = sourceWith([oldWeb, mergedOn('2026-03-05')], [web, mergedOn('2026-02-10', '2026-04-02')]);
 
   const result = await mergedPerPeriod(source, [chain]);
@@ -26,7 +33,9 @@ test('aFormerRepositoryMissingFromAHostWideChainContributesNothingAndIsNamed', a
 test('aMissingFormerRepositoryOfAPerRepositoryEntryFailsTheQuery', async () => {
   const result = mergedPerPeriod(sourceWith([web, []]), [named]);
 
-  await expect(result).rejects.toThrow(new DataError('team/web: former repository old.example.com/team/web was not found'));
+  await expect(result).rejects.toThrow(
+    new DataError('team/web: former repository old.example.com/team/web was not found'),
+  );
 });
 
 test('aFailureToLookUpAFormerRepositoryNamesIt', async () => {
@@ -35,7 +44,9 @@ test('aFailureToLookUpAFormerRepositoryNamesIt', async () => {
 
   const result = mergedPerPeriod(source, [hostWide]);
 
-  await expect(result).rejects.toThrow('team/web: former repository old.example.com/team/web: gh is not logged in to old.example.com');
+  await expect(result).rejects.toThrow(
+    'team/web: former repository old.example.com/team/web: gh is not logged in to old.example.com',
+  );
 });
 
 test('aFailureToReadAFormerRepositoryNamesIt', async () => {
@@ -55,9 +66,17 @@ test('anUnexpectedFailureOfAFormerRepositoryIsNotWrapped', async () => {
 });
 
 test('currentRepositoriesStillNeedOneHostAndAFormerOneIsPointedOut', async () => {
-  const ports = { pullRequests: sourceWith(), repositories: new InMemoryRepositoryFinder(api, oldWeb), migrations: [hostWide] };
+  const ports = {
+    pullRequests: sourceWith(),
+    repositories: new InMemoryRepositoryFinder(api, oldWeb),
+    migrations: [hostWide],
+  };
 
-  const result = queryMetric(ports, { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall' }, new Date('2026-06-20T00:00:00Z'));
+  const result = queryMetric(
+    ports,
+    { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall' },
+    new Date('2026-06-20T00:00:00Z'),
+  );
 
   await expect(result).rejects.toThrow(
     new UsageError(
@@ -68,18 +87,34 @@ test('currentRepositoriesStillNeedOneHostAndAFormerOneIsPointedOut', async () =>
 });
 
 test('aClonePointingAtANamedFormerRepositoryIsPointedOut', async () => {
-  const ports = { pullRequests: sourceWith(), repositories: new InMemoryRepositoryFinder(api, oldWeb), migrations: [named] };
+  const ports = {
+    pullRequests: sourceWith(),
+    repositories: new InMemoryRepositoryFinder(api, oldWeb),
+    migrations: [named],
+  };
 
-  const result = queryMetric(ports, { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall' }, new Date('2026-06-20T00:00:00Z'));
+  const result = queryMetric(
+    ports,
+    { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall' },
+    new Date('2026-06-20T00:00:00Z'),
+  );
 
   await expect(result).rejects.toThrow('names old.example.com/team/web as a former repository');
 });
 
 test('anEntryWithoutFormerRepositoriesAddsNoHintToTheMixedHostsError', async () => {
   const onlyFrom: Migration = { repository: api, from: '2026-03-10' };
-  const ports = { pullRequests: sourceWith(), repositories: new InMemoryRepositoryFinder(api, oldWeb), migrations: [onlyFrom] };
+  const ports = {
+    pullRequests: sourceWith(),
+    repositories: new InMemoryRepositoryFinder(api, oldWeb),
+    migrations: [onlyFrom],
+  };
 
-  const result = queryMetric(ports, { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall' }, new Date('2026-06-20T00:00:00Z'));
+  const result = queryMetric(
+    ports,
+    { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall' },
+    new Date('2026-06-20T00:00:00Z'),
+  );
 
   await expect(result).rejects.toThrow(/Choose one host with --repos$/);
 });

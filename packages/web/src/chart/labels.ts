@@ -6,7 +6,8 @@ const LABEL_SLOT_PX = 72;
 export function periodLabel(period: string, first: boolean): string {
   if (period.length === YEAR_LENGTH) return period;
   const month = MONTHS[Number(period.slice(5, MONTH_LENGTH)) - 1] ?? '';
-  if (period.length === MONTH_LENGTH) return first || period.endsWith('-01') ? `${month} ${period.slice(0, YEAR_LENGTH)}` : month;
+  if (period.length === MONTH_LENGTH)
+    return first || period.endsWith('-01') ? `${month} ${period.slice(0, YEAR_LENGTH)}` : month;
   return `${Number(period.slice(MONTH_LENGTH + 1))} ${month}`;
 }
 

@@ -43,23 +43,43 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
     exportHistory: () => Promise.reject(new Error('not used')),
     serve: () => Promise.resolve(''),
   };
-  outcome.code = await runCli(args, runners, { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) });
+  outcome.code = await runCli(args, runners, {
+    stdout: (text) => (outcome.stdout += text),
+    stderr: (text) => (outcome.stderr += text),
+  });
   return outcome;
 }
 
-function withDistribution(changes: Partial<NonNullable<MetricResult['distribution']>>, extra: Partial<MetricResult> = {}): MetricResult {
-  return { ...result, ...extra, distribution: { ...(result.distribution as NonNullable<MetricResult['distribution']>), ...changes } };
+function withDistribution(
+  changes: Partial<NonNullable<MetricResult['distribution']>>,
+  extra: Partial<MetricResult> = {},
+): MetricResult {
+  return {
+    ...result,
+    ...extra,
+    distribution: { ...(result.distribution as NonNullable<MetricResult['distribution']>), ...changes },
+  };
 }
 
 test('distributionPrintsOneRowPerBinWithNAndShare', async () => {
   const outcome = await run(query);
 
   expect(outcome).toMatchObject({ code: 0, stderr: '', stdout: table });
-  expect(outcome.requests[0]).toMatchObject({ metric: 'reviewWaitingTime', statistic: 'distribution', period: 'overall' });
+  expect(outcome.requests[0]).toMatchObject({
+    metric: 'reviewWaitingTime',
+    statistic: 'distribution',
+    period: 'overall',
+  });
 });
 
 test('anEmptyDistributionPrintsNoShare', async () => {
-  const empty = withDistribution({ n: 0, bins: [{ lower: 0, upper: 1, count: 0 }, { lower: 1, upper: null, count: 0 }] });
+  const empty = withDistribution({
+    n: 0,
+    bins: [
+      { lower: 0, upper: 1, count: 0 },
+      { lower: 1, upper: null, count: 0 },
+    ],
+  });
 
   const outcome = await run(query, () => Promise.resolve(empty));
 
@@ -132,5 +152,7 @@ test('jsonCarriesNoPeriodRows', async () => {
 test('prHelpListsDistributionForReviewWaitingTime', async () => {
   const outcome = await run(['pr', '--help']);
 
-  expect(outcome.stdout).toContain('reviewWaitingTime Hours from ready for review to first response (statistics: median, p90, distribution)');
+  expect(outcome.stdout).toContain(
+    'reviewWaitingTime Hours from ready for review to first response (statistics: median, p90, distribution)',
+  );
 });

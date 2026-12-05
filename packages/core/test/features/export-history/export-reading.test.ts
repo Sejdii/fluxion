@@ -1,13 +1,40 @@
 import { expect, test } from 'vitest';
-import { CachingPullRequestSource, DataError, InMemoryCache, InMemoryExportStore, InMemoryRepositoryFinder, queryDashboard, queryMetric, queryPullRequestCount, type DashboardProgress, type Migration } from '../../../src/index.js';
+import {
+  CachingPullRequestSource,
+  DataError,
+  InMemoryCache,
+  InMemoryExportStore,
+  InMemoryRepositoryFinder,
+  queryDashboard,
+  queryMetric,
+  queryPullRequestCount,
+  type DashboardProgress,
+  type Migration,
+} from '../../../src/index.js';
 import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '../../repositories/migration-fixtures.js';
 
 const file = 'web.json';
-const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07', file }] };
-const monthly = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', since: '2026-02-01', until: '2026-04-30' };
+const named: Migration = {
+  repository: web,
+  from: '2026-03-10',
+  former: [{ repository: oldWeb, until: '2026-03-07', file }],
+};
+const monthly = {
+  family: 'pr',
+  metric: 'prsMerged',
+  statistic: 'total',
+  period: 'monthly',
+  since: '2026-02-01',
+  until: '2026-04-30',
+};
 
 function portsWith(store: InMemoryExportStore, migrations: Migration[] = [named], repositories = [web]) {
-  return { pullRequests: sourceWith([web, mergedOn('2026-04-01')]), repositories: new InMemoryRepositoryFinder(...repositories), migrations, exports: store };
+  return {
+    pullRequests: sourceWith([web, mergedOn('2026-04-01')]),
+    repositories: new InMemoryRepositoryFinder(...repositories),
+    migrations,
+    exports: store,
+  };
 }
 
 function storeWith(until: string, repository = oldWeb): InMemoryExportStore {
@@ -25,13 +52,17 @@ test('onlyTheDeclaredDaysOfAnExportAreRead', async () => {
 test('aMissingExportFailsTheQueryEvenThoughTheServerCouldAnswer', async () => {
   const result = queryMetric(portsWith(new InMemoryExportStore()), monthly, now);
 
-  await expect(result).rejects.toThrow(new DataError('team/web: former repository old.example.com/team/web: Export web.json was not found'));
+  await expect(result).rejects.toThrow(
+    new DataError('team/web: former repository old.example.com/team/web: Export web.json was not found'),
+  );
 });
 
 test('anExportThatEndsBeforeUntilFailsTheQuery', async () => {
   const result = queryMetric(portsWith(storeWith('2026-03-06')), monthly, now);
 
-  await expect(result).rejects.toThrow('Export web.json is complete through 2026-03-06, but is needed through 2026-03-07');
+  await expect(result).rejects.toThrow(
+    'Export web.json is complete through 2026-03-06, but is needed through 2026-03-07',
+  );
 });
 
 test('anExportOfAnotherRepositoryFailsTheQuery', async () => {
@@ -49,7 +80,11 @@ test('aNamedExportCannotBeIgnoredWhenNothingCanReadIt', async () => {
 });
 
 test('aRepositoryRecordedAsNotFoundIsNewWithoutAskingTheServer', async () => {
-  const recorded: Migration = { host: 'new.ghe.com', from: '2026-03-10', former: [{ host: 'old.example.com', until: '2026-03-07', notFound: ['Team/Web'] }] };
+  const recorded: Migration = {
+    host: 'new.ghe.com',
+    from: '2026-03-10',
+    former: [{ host: 'old.example.com', until: '2026-03-07', notFound: ['Team/Web'] }],
+  };
   const ports = portsWith(new InMemoryExportStore(), [recorded]);
   ports.pullRequests.failRepository(oldWeb, new DataError('the host is gone'));
 
@@ -59,7 +94,11 @@ test('aRepositoryRecordedAsNotFoundIsNewWithoutAskingTheServer', async () => {
 });
 
 test('aRepositoryNotRecordedUnderAHostWideEntryIsStillReadFromTheServer', async () => {
-  const recorded: Migration = { host: 'new.ghe.com', from: hostWide.from, former: [{ host: 'old.example.com', until: '2026-03-07', files: { 'team/api': file }, notFound: ['team/other'] }] };
+  const recorded: Migration = {
+    host: 'new.ghe.com',
+    from: hostWide.from,
+    former: [{ host: 'old.example.com', until: '2026-03-07', files: { 'team/api': file }, notFound: ['team/other'] }],
+  };
   const ports = portsWith(new InMemoryExportStore(), [recorded]);
   ports.pullRequests.set(oldWeb, mergedOn('2026-02-10'));
 
@@ -69,7 +108,11 @@ test('aRepositoryNotRecordedUnderAHostWideEntryIsStillReadFromTheServer', async 
 });
 
 test('theCountComesFromTheExport', async () => {
-  const result = await queryPullRequestCount(portsWith(storeWith('2026-03-07')), { since: '2026-02-01', until: '2026-04-30' }, now);
+  const result = await queryPullRequestCount(
+    portsWith(storeWith('2026-03-07')),
+    { since: '2026-02-01', until: '2026-04-30' },
+    now,
+  );
 
   expect(result.count).toBe(2);
 });

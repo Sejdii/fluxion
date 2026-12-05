@@ -25,7 +25,10 @@ async function startedLate({ server = null as string | null, stored = {} as Reco
 }
 
 test('theStartingRangeEndsOnTodayInTheStoredScheduleTimeZone', async () => {
-  const { first } = await startedLate({ server: 'UTC', stored: { 'fluxion.workSchedule': JSON.stringify(warsawSchedule) } });
+  const { first } = await startedLate({
+    server: 'UTC',
+    stored: { 'fluxion.workSchedule': JSON.stringify(warsawSchedule) },
+  });
 
   expect(first.until).toBe('2026-12-01');
 });
@@ -49,7 +52,9 @@ test('aStoredTurnedOffScheduleOverridesTheServerTimeZone', async () => {
 });
 
 test('aStoredScheduleWithAnUnknownTimeZoneStartsOnTheUtcDate', async () => {
-  const { first } = await startedLate({ stored: { 'fluxion.workSchedule': JSON.stringify({ ...utcSchedule, timeZone: 'Nowhere/Town' }) } });
+  const { first } = await startedLate({
+    stored: { 'fluxion.workSchedule': JSON.stringify({ ...utcSchedule, timeZone: 'Nowhere/Town' }) },
+  });
 
   expect(first.until).toBe('2026-11-30');
 });
