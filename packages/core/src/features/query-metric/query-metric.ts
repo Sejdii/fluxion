@@ -6,11 +6,12 @@ import { summaryOf } from '../../metrics/sample-summary.js';
 import { UsageError } from '../../errors.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
-import { bucketsOf, checkPeriod, checkWorkingDays, type PeriodBucket } from '../../calendar/periods.js';
+import { OVERALL_LABEL, bucketsOf, checkPeriod, checkWorkingDays, type PeriodBucket } from '../../calendar/periods.js';
 import { resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
-import { findMetric, listMetricsOf, type MetricDefinition } from '../../metrics/registry.js';
+import { DISTRIBUTION, findMetric, listMetricsOf, statisticsOf, type MetricDefinition } from '../../metrics/registry.js';
+import { distributionOf, type Distribution } from '../../metrics/distribution.js';
 import type { Statistic } from '../../metrics/statistics.js';
 
 export interface MetricRequest {
@@ -37,9 +38,18 @@ export interface MetricResult {
   workSchedule?: WorkSchedule;
   migration?: MigrationFacts;
   rows: MetricRow[];
+  distribution?: Distribution;
 }
 
-function selectionFor(request: MetricRequest): { definition: MetricDefinition; statistic: Statistic } {
+type Measure = NonNullable<MetricDefinition['distribution']>;
+
+type Selection = { definition: MetricDefinition; statistic: Statistic } | { definition: MetricDefinition; measure: Measure };
+
+function unsupportedStatistic(definition: MetricDefinition, statistic: string): UsageError {
+  return new UsageError(`Metric "${definition.id}" does not support statistic "${statistic}". Allowed: ${statisticsOf(definition).join(', ')}`);
+}
+
+function selectionFor(request: MetricRequest): Selection {
   const definition = findMetric(request.family, request.metric);
   if (!definition) {
     const available = listMetricsOf(request.family)
@@ -47,12 +57,14 @@ function selectionFor(request: MetricRequest): { definition: MetricDefinition; s
       .join(', ');
     throw new UsageError(`Unknown metric "${request.metric}" for family "${request.family}". Available: ${available}`);
   }
-  const statistic = definition.statistics.find((supported) => supported === request.statistic);
-  if (!statistic) {
-    throw new UsageError(
-      `Metric "${definition.id}" does not support statistic "${request.statistic}". Allowed: ${definition.statistics.join(', ')}`,
-    );
+  if (request.statistic === DISTRIBUTION && definition.distribution) {
+    if (request.period !== OVERALL_LABEL) {
+      throw new UsageError(`Statistic "${DISTRIBUTION}" works only with the "${OVERALL_LABEL}" period, got "${request.period}"`);
+    }
+    return { definition, measure: definition.distribution };
   }
+  const statistic = definition.statistics.find((supported) => supported === request.statistic);
+  if (!statistic) throw unsupportedStatistic(definition, request.statistic);
   return { definition, statistic };
 }
 
@@ -71,7 +83,8 @@ function rowOf({ definition, statistic, schedule, history }: Calculation, bucket
 }
 
 export async function queryMetric(ports: MetricPorts, request: MetricRequest, now: Date): Promise<MetricResult> {
-  const { definition, statistic } = selectionFor(request);
+  const selection = selectionFor(request);
+  const { definition } = selection;
   checkPeriod(request.period);
   const timeZone = calendarZoneOf(request.workSchedule);
   const range = resolveRange(request.period, request.since, request.until, calendarDateOf(now, timeZone));
@@ -79,13 +92,16 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   checkWorkingDays(bucketing);
   const history = await selectedHistoryOf(ports, timeZone);
   const pullRequests = await history.pullRequestsIn(range);
-  const calculation = { definition, statistic, schedule: request.workSchedule, history };
-  const rows = bucketsOf(bucketing, pullRequests, now).map((bucket) => rowOf(calculation, bucket));
-  return {
+  const result = {
     range,
     ...(definition.unit ? { unit: definition.unit } : {}),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     ...(history.migration ? { migration: history.migration } : {}),
-    rows,
   };
+  if ('measure' in selection) {
+    const hours = pullRequests.map((pullRequest) => selection.measure(pullRequest, request.workSchedule));
+    return { ...result, rows: [], distribution: distributionOf(hours, history.coverageOf(range)) };
+  }
+  const calculation = { definition, statistic: selection.statistic, schedule: request.workSchedule, history };
+  return { ...result, rows: bucketsOf(bucketing, pullRequests, now).map((bucket) => rowOf(calculation, bucket)) };
 }

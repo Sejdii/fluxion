@@ -2,7 +2,7 @@
 
 Fluxion measures whether a software team is getting faster, by showing trends in how pull requests move through review. It reads merged pull requests from GitHub through the `gh` CLI. Terms are defined in [GLOSSARY.md](GLOSSARY.md).
 
-Status: early. Six metrics work so far: `fluxion pr prsMerged total <period>`, `fluxion pr prSize|comments|reviewers median|p90 <period>`, and `fluxion pr reviewWaitingTime|totalReviewTime median|p90 <period>` (hours; periods with fewer than 5 merged PRs flag the median as `low n` and show no p90). `fluxion pr explain <number>` shows the facts behind one pull request's values.
+Status: early. Six metrics work so far: `fluxion pr prsMerged total <period>`, `fluxion pr prSize|comments|reviewers median|p90 <period>`, and `fluxion pr reviewWaitingTime|totalReviewTime median|p90 <period>` (hours; periods with fewer than 5 merged PRs flag the median as `low n` and show no p90). `fluxion pr reviewWaitingTime distribution overall` spreads the waiting times of the range across bins. `fluxion pr explain <number>` shows the facts behind one pull request's values.
 
 ## Setup
 
@@ -150,6 +150,30 @@ period   reviewWaitingTime (hours)  n
 - Waiting time ends at the first comment or review by a human reviewer (not the author, not a bot). A PR with no such response uses its merge as the first response, so its waiting time is its total review time.
 - A period with fewer than 5 merged PRs is a low sample: the median is flagged `(low n)` and p90 shows `-`. `-` also means no merged PRs.
 - A value of `0` means a response came at the moment the PR became ready.
+
+#### Distribution of review waiting time
+
+`reviewWaitingTime` also supports the `distribution` statistic: how the merged PRs of the range spread across fixed bins of waiting time, the same bins the dashboard draws. It works only with the `overall` period; any other period is a usage error (exit `1`). The range follows the `overall` defaults, and `--since`, `--until`, `--repos`, the work schedule flags and `--migration` all apply.
+
+```bash
+fluxion pr reviewWaitingTime distribution overall --since 2026-01-01
+```
+
+```text
+bin      n  share
+0-1h     5  25%
+1-4h     8  40%
+4-8h     3  15%
+8-24h    2  10%
+24-48h   1  5%
+48-120h  0  0%
+120h+    1  5%
+```
+
+- The bins are 0–1, 1–4, 4–8, 8–24, 24–48 and 48–120 hours, then 120 hours and more. Each includes its lower edge and excludes its upper one.
+- `share` is the bin's share of the range's merged PRs, rounded to a whole percent; `-` when there are none. The median and p90 are not repeated.
+- Above the table come the `working time:` and migration lines when they apply, then `(low n)` when the range has fewer than 5 merged PRs and `partial (migration)` when part of the range has no history.
+- `--json` prints `range`, `unit`, the total `n` and `bins` as `{ lower, upper, n }` in hours, with `upper: null` for the last bin. `lowSample` and `partial` appear (as `true`) only when they apply, and `workSchedule` and `migration` as for the other metrics.
 
 #### Working time
 

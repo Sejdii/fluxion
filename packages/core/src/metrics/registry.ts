@@ -15,6 +15,8 @@ export interface MetricDefinition {
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
 }
 
+export const DISTRIBUTION = 'distribution';
+
 export interface MetricSummary {
   family: string;
   id: string;
@@ -80,8 +82,17 @@ const registry: readonly MetricDefinition[] = [
   },
 ];
 
+export function statisticsOf({ statistics, distribution }: MetricDefinition): readonly string[] {
+  return distribution ? [...statistics, DISTRIBUTION] : statistics;
+}
+
 export function listMetrics(): MetricSummary[] {
-  return registry.map(({ family, id, description, statistics }) => ({ family, id, description, statistics }));
+  return registry.map((definition) => ({
+    family: definition.family,
+    id: definition.id,
+    description: definition.description,
+    statistics: statisticsOf(definition),
+  }));
 }
 
 export function listMetricsOf(family: string): MetricSummary[] {
