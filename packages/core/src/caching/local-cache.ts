@@ -34,31 +34,44 @@ export const NO_LOCAL_CACHE: LocalCacheReader = {
   read: () => Promise.resolve(undefined),
 };
 
-interface Entry {
-  location: RepositoryRef;
-  pullRequests: PullRequestActivity[] | undefined;
+export interface MonthUsage {
+  repository: RepositoryRef;
   bytes: number;
+  outdated: boolean;
   former: boolean;
 }
-
-const OUTDATED_ENTRY_BYTES = 1;
 
 function repositoryKeyOf(location: RepositoryRef): string {
   return locationName(location).toLowerCase();
 }
 
-function keyOf(location: RepositoryRef, days: DateRange): string {
-  return `${repositoryKeyOf(location)}|${days.since}..${days.until}`;
+function usageOf(months: MonthUsage[]): RepositoryUsage {
+  return {
+    repository: months[0]!.repository,
+    months: months.length,
+    bytes: months.reduce((sum, month) => sum + month.bytes, 0),
+    outdatedMonths: months.filter((month) => month.outdated).length,
+    former: months.some((month) => month.former),
+  };
 }
 
-function usageOf(entries: Entry[]): RepositoryUsage {
-  return {
-    repository: entries[0]!.location,
-    months: entries.length,
-    bytes: entries.reduce((sum, entry) => sum + entry.bytes, 0),
-    outdatedMonths: entries.filter((entry) => entry.pullRequests === undefined).length,
-    former: entries.some((entry) => entry.former),
-  };
+export function usageByRepository(months: Iterable<MonthUsage>): RepositoryUsage[] {
+  const byRepository = new Map<string, MonthUsage[]>();
+  for (const month of months) {
+    const key = repositoryKeyOf(month.repository);
+    byRepository.set(key, [...(byRepository.get(key) ?? []), month]);
+  }
+  return [...byRepository.values()].map(usageOf);
+}
+
+interface Entry extends MonthUsage {
+  pullRequests: PullRequestActivity[] | undefined;
+}
+
+const OUTDATED_ENTRY_BYTES = 1;
+
+function keyOf(location: RepositoryRef, days: DateRange): string {
+  return `${repositoryKeyOf(location)}|${days.since}..${days.until}`;
 }
 
 export class InMemoryLocalCache implements LocalCache {
@@ -75,26 +88,22 @@ export class InMemoryLocalCache implements LocalCache {
     { former = false }: WriteOptions = {},
   ): Promise<void> {
     const bytes = JSON.stringify(pullRequests).length;
-    this.entries.set(keyOf(location, days), { location, pullRequests, bytes, former });
+    this.entries.set(keyOf(location, days), { repository: location, pullRequests, bytes, outdated: false, former });
     return Promise.resolve();
   }
 
   writeOutdated(location: RepositoryRef, days: DateRange): void {
     this.entries.set(keyOf(location, days), {
-      location,
+      repository: location,
       pullRequests: undefined,
       bytes: OUTDATED_ENTRY_BYTES,
+      outdated: true,
       former: false,
     });
   }
 
   usage(): Promise<RepositoryUsage[]> {
-    const byRepository = new Map<string, Entry[]>();
-    for (const entry of this.entries.values()) {
-      const key = repositoryKeyOf(entry.location);
-      byRepository.set(key, [...(byRepository.get(key) ?? []), entry]);
-    }
-    return Promise.resolve([...byRepository.values()].map(usageOf));
+    return Promise.resolve(usageByRepository(this.entries.values()));
   }
 
   deleteRepository(location: RepositoryRef): Promise<void> {

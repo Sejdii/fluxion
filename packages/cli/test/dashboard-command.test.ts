@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { runCli, type ServeRequest } from '../src/program.js';
+import { unusedRunners } from './unused-runners.js';
 
 interface Outcome {
   code: number;
@@ -11,12 +12,7 @@ interface Outcome {
 async function run(args: string[]): Promise<Outcome> {
   const outcome: Outcome = { code: -1, stdout: '', stderr: '', served: [] };
   const runners = {
-    metric: () => Promise.reject(new Error('not used')),
-    explain: () => Promise.reject(new Error('not used')),
-    exportHistory: () => Promise.reject(new Error('not used')),
-    saveToLocalCache: () => Promise.reject(new Error('not used')),
-    localCacheStatus: () => Promise.reject(new Error('not used')),
-    clearLocalCache: () => Promise.reject(new Error('not used')),
+    ...unusedRunners,
     serve: (request: ServeRequest) => {
       outcome.served.push(request);
       return Promise.resolve('http://127.0.0.1:4567');

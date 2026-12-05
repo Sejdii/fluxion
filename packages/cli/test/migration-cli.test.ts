@@ -5,6 +5,7 @@ import { DataError, UsageError, type MetricResult } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { createRunners } from '../src/config.js';
 import { runCli, type CliMetricRequest, type RunMetric, type ServeRequest } from '../src/program.js';
+import { unusedRunners } from './unused-runners.js';
 
 const migrated: MetricResult = {
   range: { since: '2026-02-01', until: '2026-04-30' },
@@ -27,15 +28,11 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(mi
     served: [] as ServeRequest[],
   };
   const runners = {
+    ...unusedRunners,
     metric: (request: CliMetricRequest) => {
       outcome.requests.push(request);
       return useCase(request);
     },
-    explain: () => Promise.reject(new Error('not used')),
-    exportHistory: () => Promise.reject(new Error('not used')),
-    saveToLocalCache: () => Promise.reject(new Error('not used')),
-    localCacheStatus: () => Promise.reject(new Error('not used')),
-    clearLocalCache: () => Promise.reject(new Error('not used')),
     serve: (request: ServeRequest) => {
       outcome.served.push(request);
       return Promise.resolve('http://127.0.0.1:4567');

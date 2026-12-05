@@ -3,7 +3,9 @@ import { join, sep } from 'node:path';
 import {
   locationName,
   type DateRange,
+  usageByRepository,
   type LocalCache,
+  type MonthUsage,
   type PullRequestActivity,
   type RepositoryRef,
   type RepositoryUsage,
@@ -57,13 +59,6 @@ function pullRequestsOf(text: string): PullRequestActivity[] | undefined {
   }
 }
 
-interface MonthFile {
-  repository: RepositoryRef;
-  bytes: number;
-  outdated: boolean;
-  former: boolean;
-}
-
 const DAMAGED_FILE_FACTS = { outdated: false, former: false };
 
 function factsOf(text: string): { outdated: boolean; former: boolean } {
@@ -76,7 +71,7 @@ function factsOf(text: string): { outdated: boolean; former: boolean } {
   }
 }
 
-async function monthFileOf(root: string, path: string): Promise<MonthFile | undefined> {
+async function monthFileOf(root: string, path: string): Promise<MonthUsage | undefined> {
   const [host, owner, name, file, ...deeper] = path.split(sep);
   if (!host || !owner || !name || !file?.endsWith(ENTRY_EXTENSION) || deeper.length > 0) return undefined;
   try {
@@ -88,25 +83,10 @@ async function monthFileOf(root: string, path: string): Promise<MonthFile | unde
   }
 }
 
-function usageOf(files: MonthFile[]): RepositoryUsage {
-  return {
-    repository: files[0]!.repository,
-    months: files.length,
-    bytes: files.reduce((sum, file) => sum + file.bytes, 0),
-    outdatedMonths: files.filter((file) => file.outdated).length,
-    former: files.some((file) => file.former),
-  };
-}
-
 async function usageIn(root: string): Promise<RepositoryUsage[]> {
   const paths = await readdir(root, { recursive: true }).catch(() => []);
-  const files = (await Promise.all(paths.map((path) => monthFileOf(root, path)))).filter((file) => file !== undefined);
-  const byRepository = new Map<string, MonthFile[]>();
-  for (const file of files) {
-    const key = locationName(file.repository);
-    byRepository.set(key, [...(byRepository.get(key) ?? []), file]);
-  }
-  return [...byRepository.values()].map(usageOf);
+  const months = await Promise.all(paths.map((path) => monthFileOf(root, path)));
+  return usageByRepository(months.filter((month) => month !== undefined));
 }
 
 export function fileLocalCache(home: string): LocalCache {

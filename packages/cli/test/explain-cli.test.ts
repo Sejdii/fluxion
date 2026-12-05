@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { DataError, type Explanation } from '@fluxion/core';
 import { runCli, type ExplainRequest, type RunExplain } from '../src/program.js';
+import { unusedRunners } from './unused-runners.js';
 
 const mergedExplanation: Explanation = {
   number: 7,
@@ -26,15 +27,11 @@ const unmergedExplanation: Explanation = {
 async function run(args: string[], explainCase: RunExplain = () => Promise.resolve(mergedExplanation)) {
   const outcome = { code: -1, stdout: '', stderr: '', explained: [] as ExplainRequest[] };
   const runners = {
-    metric: () => Promise.reject(new Error('not used')),
+    ...unusedRunners,
     explain: (request: ExplainRequest) => {
       outcome.explained.push(request);
       return explainCase(request);
     },
-    exportHistory: () => Promise.reject(new Error('not used')),
-    saveToLocalCache: () => Promise.reject(new Error('not used')),
-    localCacheStatus: () => Promise.reject(new Error('not used')),
-    clearLocalCache: () => Promise.reject(new Error('not used')),
     serve: () => Promise.resolve(''),
   };
   outcome.code = await runCli(args, runners, {

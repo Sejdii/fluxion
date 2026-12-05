@@ -1,9 +1,12 @@
 import type { Command } from '@commander-js/extra-typings';
 import {
+  UsageError,
   locationName,
+  parseLocationName,
   type ClearedLocalCache,
   type DateRange,
   type LocalCacheStatus,
+  type RepositoryRef,
   type RepositoryUsage,
   type SaveOutcome,
 } from '@fluxion/core';
@@ -26,7 +29,7 @@ export type RunSaveToLocalCache = (
 
 export type RunLocalCacheStatus = () => Promise<LocalCacheStatus>;
 
-export type RunClearLocalCache = (repository: string | undefined) => Promise<ClearedLocalCache>;
+export type RunClearLocalCache = (repository: RepositoryRef | undefined) => Promise<ClearedLocalCache>;
 
 export interface CacheRunners {
   saveToLocalCache: RunSaveToLocalCache;
@@ -95,10 +98,17 @@ export function formatLocalCacheStatus(status: LocalCacheStatus): string {
   return `Local cache: ${formatSize(status.bytes)}, ${total}\n${columns(status.repositories.map(repositoryCells))}`;
 }
 
-function formatCleared(cleared: ClearedLocalCache, repository: string | undefined): string {
+function repositoryOption(name: string): RepositoryRef {
+  const repository = parseLocationName(name);
+  if (!repository)
+    throw new UsageError(`Invalid repository "${name}". Use host/owner/name, such as github.com/acme/api`);
+  return repository;
+}
+
+function formatCleared(cleared: ClearedLocalCache, repository: RepositoryRef | undefined): string {
   const months = plural(cleared.months, 'month', 'months');
   if (repository !== undefined)
-    return `Deleted ${months} of ${repository} (${formatSize(cleared.bytes)}) from the local cache.\n`;
+    return `Deleted ${months} of ${locationName(repository)} (${formatSize(cleared.bytes)}) from the local cache.\n`;
   const repositories = plural(cleared.repositories, 'repository', 'repositories');
   return `Deleted ${months} in ${repositories} (${formatSize(cleared.bytes)}) from the local cache. Migration exports are kept.\n`;
 }
@@ -145,5 +155,8 @@ export function addCache(program: Command, runners: CacheRunners, io: CliIo): vo
     .command('clear')
     .description('Delete the local cache without a prompt; migration exports are never touched')
     .option('--repo <host/owner/name>', 'delete only this repository, such as github.com/acme/api')
-    .action(async (options) => io.stdout(formatCleared(await runners.clearLocalCache(options.repo), options.repo)));
+    .action(async (options) => {
+      const repository = options.repo === undefined ? undefined : repositoryOption(options.repo);
+      io.stdout(formatCleared(await runners.clearLocalCache(repository), repository));
+    });
 }

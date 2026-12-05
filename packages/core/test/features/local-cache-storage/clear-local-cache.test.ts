@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { InMemoryLocalCache, UsageError, clearLocalCache, localCacheStatus } from '../../../src/index.js';
 import { api, web } from '../../repositories/migration-fixtures.js';
 
+const docs = { ...web, name: 'docs' };
 const march = { since: '2026-03-01', until: '2026-03-31' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
 
@@ -30,7 +31,7 @@ test('clearingEverythingReportsWhatWasDeleted', async () => {
 test('clearingOneRepositoryDeletesOnlyItsMonths', async () => {
   const localCache = await filledLocalCache();
 
-  await clearLocalCache(localCache, 'new.ghe.com/team/web');
+  await clearLocalCache(localCache, web);
 
   expect({ web: await localCache.read(web, april), api: await localCache.read(api, april) }).toEqual({
     web: undefined,
@@ -41,13 +42,13 @@ test('clearingOneRepositoryDeletesOnlyItsMonths', async () => {
 test('clearingOneRepositoryReportsWhatWasDeleted', async () => {
   const localCache = await filledLocalCache();
 
-  expect(await clearLocalCache(localCache, 'new.ghe.com/team/web')).toEqual({ repositories: 1, months: 2, bytes: 4 });
+  expect(await clearLocalCache(localCache, web)).toEqual({ repositories: 1, months: 2, bytes: 4 });
 });
 
 test('aRepositoryIsFoundWhateverTheCaseOfItsName', async () => {
   const localCache = await filledLocalCache();
 
-  await clearLocalCache(localCache, 'New.GHE.com/Team/Web');
+  await clearLocalCache(localCache, { host: 'New.GHE.com', owner: 'Team', name: 'Web' });
 
   expect(await localCache.read(web, april)).toBeUndefined();
 });
@@ -55,21 +56,15 @@ test('aRepositoryIsFoundWhateverTheCaseOfItsName', async () => {
 test('clearingARepositoryThatIsNotInTheLocalCacheIsAUsageError', async () => {
   const localCache = await filledLocalCache();
 
-  await expect(clearLocalCache(localCache, 'new.ghe.com/team/docs')).rejects.toThrow(
+  await expect(clearLocalCache(localCache, docs)).rejects.toThrow(
     new UsageError(
       'The local cache holds nothing for new.ghe.com/team/docs. It holds: new.ghe.com/team/api, new.ghe.com/team/web',
     ),
   );
 });
 
-test('aRepositoryNotWrittenAsHostOwnerAndNameIsAUsageError', async () => {
-  await expect(clearLocalCache(new InMemoryLocalCache(), 'team/web')).rejects.toThrow(
-    new UsageError('Invalid repository "team/web". Use host/owner/name, such as github.com/acme/api'),
-  );
-});
-
 test('clearingARepositoryFromAnEmptyLocalCacheIsAUsageError', async () => {
-  await expect(clearLocalCache(new InMemoryLocalCache(), 'new.ghe.com/team/docs')).rejects.toThrow(
+  await expect(clearLocalCache(new InMemoryLocalCache(), docs)).rejects.toThrow(
     new UsageError('The local cache holds nothing for new.ghe.com/team/docs'),
   );
 });

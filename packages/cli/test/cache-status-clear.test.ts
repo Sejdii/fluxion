@@ -153,3 +153,13 @@ test('cacheClearWithAnUnknownRepositoryIsAUsageError', async () => {
     left: 2,
   });
 });
+
+test('cacheClearWithARepositoryNotWrittenAsHostOwnerAndNameIsAUsageError', async () => {
+  const outcome = await runnerOf(await filled())('cache', 'clear', '--repo', 'team/web');
+
+  expect(outcome).toEqual({
+    code: 1,
+    stdout: '',
+    stderr: 'error: Invalid repository "team/web". Use host/owner/name, such as github.com/acme/api\n',
+  });
+});
