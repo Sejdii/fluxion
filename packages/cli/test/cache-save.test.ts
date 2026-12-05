@@ -91,9 +91,9 @@ test('cacheSaveWithForceSavesAgain', async () => {
 test('aMetricQueryReadsASavedMonthInsteadOfTheHost', async () => {
   const { source, run } = world();
   await run('cache', 'save', '--since', '2026-04-01', '--until', '2026-04-30');
-  const fetchesBefore = source.fetches;
+  source.set(web, [mergedOn('2026-04-10'), mergedOn('2026-04-11'), mergedOn('2026-04-12')]);
 
-  await run('pr', 'prsMerged', 'total', 'monthly', '--since', '2026-04-01', '--until', '2026-04-30');
+  const outcome = await run('pr', 'prsMerged', 'total', 'overall', '--since', '2026-04-01', '--until', '2026-04-30');
 
-  expect(source.fetches).toBe(fetchesBefore);
+  expect(outcome).toEqual({ code: 0, stderr: '', stdout: 'period   prsMerged  n\noverall  1          1\n' });
 });
