@@ -23,12 +23,20 @@ function draw(overrides: Partial<ChartProps> = {}): string {
   return renderToStaticMarkup(<Chart kind="line" periods={periods} label="Median per period" format={String} trend={falling} {...overrides} />);
 }
 
+const ARROW_AND_SMOOTHED_ON = { initialLayers: { arrow: true, smoothed: true } };
+
 function count(markup: string, pattern: RegExp): number {
   return markup.match(pattern)?.length ?? 0;
 }
 
-test('theTrendLayersAreOfferedWithQuarterStepsOff', () => {
-  expect(draw()).toMatch(/aria-pressed="true"[^>]*>Start → end<.*aria-pressed="true"[^>]*>Direction arrow<.*aria-pressed="true"[^>]*>Smoothed line<.*aria-pressed="false"[^>]*>Quarter steps</);
+test('theTrendLayersAreOfferedWithOnlyStartToEndOn', () => {
+  expect(draw()).toMatch(/aria-pressed="true"[^>]*>Start → end<.*aria-pressed="false"[^>]*>Direction arrow<.*aria-pressed="false"[^>]*>Smoothed line<.*aria-pressed="false"[^>]*>Quarter steps</);
+});
+
+test('noArrowAndNoSmoothedLineAreDrawnAtFirst', () => {
+  const markup = draw();
+
+  expect(count(markup, /class="trend-arrow[ "]/g) + count(markup, /class="smoothed draw"/g)).toBe(0);
 });
 
 test('noTrendLayersAreOfferedWithoutATrend', () => {
@@ -40,11 +48,11 @@ test('bothEndsAreDrawnAsZonesWithTheirValue', () => {
 });
 
 test('theDirectionArrowIsDrawnForAClearTrend', () => {
-  expect(count(draw(), /class="trend-arrow[ "]/g)).toBe(1);
+  expect(count(draw(ARROW_AND_SMOOTHED_ON), /class="trend-arrow[ "]/g)).toBe(1);
 });
 
 test('noArrowIsDrawnWithoutAFittedLine', () => {
-  expect(count(draw({ trend: { ...falling, fit: undefined } }), /class="trend-arrow[ "]/g)).toBe(0);
+  expect(count(draw({ ...ARROW_AND_SMOOTHED_ON, trend: { ...falling, fit: undefined } }), /class="trend-arrow[ "]/g)).toBe(0);
 });
 
 test('noZonesAreDrawnWithoutEnds', () => {
@@ -54,7 +62,7 @@ test('noZonesAreDrawnWithoutEnds', () => {
 test('theSmoothedLineBreaksWherePeriodsHaveNoValue', () => {
   const gappy = { ...falling, smoothed: [13.5, 14, null, 12, 12, 11, 10, 10, 9, 9, 8, null] };
 
-  expect(count(draw({ trend: gappy }), /class="smoothed draw"/g)).toBe(2);
+  expect(count(draw({ ...ARROW_AND_SMOOTHED_ON, trend: gappy }), /class="smoothed draw"/g)).toBe(2);
 });
 
 test('quarterStepsAreNotDrawnByDefault', () => {
@@ -65,6 +73,10 @@ test('theBarsChartOffersTheTrendLayersToo', () => {
   expect(draw({ kind: 'bars' })).toContain('>Direction arrow<');
 });
 
+test('theCaptionLeavesOutTheLayersThatAreOff', () => {
+  expect(draw()).not.toMatch(/Arrow: direction|Soft line: rolling median/);
+});
+
 test('theCaptionExplainsTheShownTrendLayers', () => {
-  expect(draw()).toMatch(/Zones: the ends the trend compares.*Arrow: direction over the range, drawn only for a clear trend.*Soft line: rolling median/);
+  expect(draw(ARROW_AND_SMOOTHED_ON)).toMatch(/Zones: the ends the trend compares.*Arrow: direction over the range, drawn only for a clear trend.*Soft line: rolling median/);
 });

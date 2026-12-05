@@ -190,7 +190,6 @@ The dashboard leads with the trend of each metric across the periods of the rang
 
 - A difference under 10% is `steady`. Otherwise a Mann-Kendall test at 95% has to agree with the direction, or the trend is `no clear trend`. With fewer than 6 usable periods it is `not enough periods`.
 - Review durations read faster or slower, PR size larger or smaller, and the counts more or fewer. Only review durations and PRs merged colour a trend as better or worse.
-- The chart shows the two ends as zones, a direction arrow (a Theil-Sen fit, only for a clear trend) and a smoothed line (a rolling median over 3 months, 7 weeks, 7 days or 3 years). Quarter steps, the median of each calendar quarter, are off by default. Each layer can be toggled under **Show**.
 - `/api/pr` returns each metric's `trend`: `verdict` (`rising`, `falling`, `steady`, `noClearTrend` or `notEnoughPeriods`), `percent`, the `first` and `last` ends, `fit` for a clear trend, `smoothed` and `steps`. The response also names its `period`.
 
 ### Explaining one pull request

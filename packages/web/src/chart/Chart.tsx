@@ -11,7 +11,7 @@ import { TrendBehind, TrendInFront, trendCaptionsOf, trendPeakOf, trendTopOf } f
 import type { ChartPeriod, ChartProps, Layers } from './types.js';
 import { useSize, type Size } from './useSize.js';
 
-const DEFAULT_LAYERS: Layers = { ends: true, arrow: true, smoothed: true, steps: false, p90: false, counts: false, commentTotals: false };
+const DEFAULT_LAYERS: Layers = { ends: true, arrow: false, smoothed: false, steps: false, p90: false, counts: false, commentTotals: false };
 const MARGIN = { left: 56, right: 16, top: 34, bottom: 34 };
 
 function Hover({ periods, frame, onHover }: { periods: ChartPeriod[]; frame: Frame; onHover(index: number | null): void }) {
@@ -76,7 +76,7 @@ function Captions({ kind, layers, periods, trend }: { kind: ChartProps['kind']; 
 
 export function Chart(props: ChartProps) {
   const [ref, size] = useSize();
-  const [layers, setLayers] = useState(DEFAULT_LAYERS);
+  const [layers, setLayers] = useState<Layers>(() => ({ ...DEFAULT_LAYERS, ...props.initialLayers }));
   const [replays, setReplays] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
   const active = hovered === null ? undefined : props.periods[hovered];
