@@ -127,6 +127,7 @@ Run Fluxion in a folder that holds several repositories. It finds them all and c
 ```bash
 pnpm test        # unit and integration tests with coverage
 pnpm lint
+pnpm format      # format all files with Prettier
 pnpm typecheck
 pnpm gate        # the full quality gate
 ```
