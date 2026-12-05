@@ -13,7 +13,15 @@ test('theDistributionShowsTheCountOfEachBin', async ({ page, data }) => {
 
   await openDashboard(page);
 
-  await expect(distribution(page).locator('.axis.x')).toHaveText(['<1h', '1–4h', '4–8h', '8–24h', '1–2d', '2–5d', '>5d']);
+  await expect(distribution(page).locator('.axis.x')).toHaveText([
+    '<1h',
+    '1–4h',
+    '4–8h',
+    '8–24h',
+    '1–2d',
+    '2–5d',
+    '>5d',
+  ]);
   await expect(distribution(page).locator('.bin-count')).toHaveText(['1', '2', '1', '1', '1', '2', '1']);
 });
 
@@ -51,7 +59,10 @@ test('theMedianMarkerSitsInProportionInsideItsBin', async ({ page, data }) => {
   const median = distribution(page).getByRole('img', { name: 'median' });
 
   expect(eightToTwentyFourHours).not.toBeNull();
-  expect(await centreOf(median)).toBeCloseTo((eightToTwentyFourHours?.x ?? 0) + (eightToTwentyFourHours?.width ?? 0) * 0.25, 0);
+  expect(await centreOf(median)).toBeCloseTo(
+    (eightToTwentyFourHours?.x ?? 0) + (eightToTwentyFourHours?.width ?? 0) * 0.25,
+    0,
+  );
 });
 
 test('aMarkerInTheOpenBinIsCentredAndLabelledWithItsValue', async ({ page, data }) => {

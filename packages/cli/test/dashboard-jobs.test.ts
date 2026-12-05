@@ -62,7 +62,10 @@ test('aSlowQueryStartsAJobThatReportsItsProgress', async () => {
   api.queries[0]?.progress({ fetchedMonths: 4, totalMonths: 12 });
 
   expect(started.status).toBe(202);
-  expect(await api.poll(started.body.jobId)).toEqual({ status: 202, body: { jobId: started.body.jobId, progress: { fetchedMonths: 4, totalMonths: 12 } } });
+  expect(await api.poll(started.body.jobId)).toEqual({
+    status: 202,
+    body: { jobId: started.body.jobId, progress: { fetchedMonths: 4, totalMonths: 12 } },
+  });
 });
 
 test('aFinishedJobAnswersWithTheDashboard', async () => {
@@ -129,7 +132,10 @@ test('theResultThatFinishedFirstIsForgottenOnceTooManyAreKept', async () => {
 
   await api.queries[0]?.succeed();
 
-  expect([(await api.poll(started[0]?.body.jobId ?? '')).status, (await api.poll(started[1]?.body.jobId ?? '')).status]).toEqual([200, 404]);
+  expect([
+    (await api.poll(started[0]?.body.jobId ?? '')).status,
+    (await api.poll(started[1]?.body.jobId ?? '')).status,
+  ]).toEqual([200, 404]);
 });
 
 test('startingAJobIgnoresTheFormerComparisonParameters', async () => {

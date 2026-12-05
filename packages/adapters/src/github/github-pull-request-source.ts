@@ -60,7 +60,9 @@ export class GitHubPullRequestSource implements PullRequestSource {
 
   async repositoryExists(repository: RepositoryRef): Promise<boolean> {
     try {
-      return toExistence(await this.api.executeApi(repository.host, REPOSITORY_DOCUMENT, repositoryVariables(repository)));
+      return toExistence(
+        await this.api.executeApi(repository.host, REPOSITORY_DOCUMENT, repositoryVariables(repository)),
+      );
     } catch (error) {
       if (isUnresolvedRepository(error)) return false;
       throw error;
@@ -68,11 +70,17 @@ export class GitHubPullRequestSource implements PullRequestSource {
   }
 
   async countMergedPullRequests(repository: RepositoryRef, span: InstantRange): Promise<number> {
-    return toCount(await this.api.executeApi(repository.host, MERGED_PULL_REQUEST_COUNT_DOCUMENT, countVariables(repository, span)));
+    return toCount(
+      await this.api.executeApi(repository.host, MERGED_PULL_REQUEST_COUNT_DOCUMENT, countVariables(repository, span)),
+    );
   }
 
   async pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {
-    const data = await this.api.executeApi(repository.host, PULL_REQUEST_DOCUMENT, pullRequestVariables(repository, number));
+    const data = await this.api.executeApi(
+      repository.host,
+      PULL_REQUEST_DOCUMENT,
+      pullRequestVariables(repository, number),
+    );
     const { rateLimit, pullRequest } = toPullRequestResponse(data);
     if (!pullRequest) return null;
     const guard = new RateLimitGuard();
@@ -80,8 +88,16 @@ export class GitHubPullRequestSource implements PullRequestSource {
     return toFetched(await new NestedConnectionPages(this.api, repository.host, guard).complete(pullRequest));
   }
 
-  private async fetchPage(repository: RepositoryRef, range: DateRange, cursor: string | null): Promise<MergedPullRequestsPage> {
-    const data = await this.api.executeApi(repository.host, MERGED_PULL_REQUESTS_DOCUMENT, searchVariables(repository, range, cursor));
+  private async fetchPage(
+    repository: RepositoryRef,
+    range: DateRange,
+    cursor: string | null,
+  ): Promise<MergedPullRequestsPage> {
+    const data = await this.api.executeApi(
+      repository.host,
+      MERGED_PULL_REQUESTS_DOCUMENT,
+      searchVariables(repository, range, cursor),
+    );
     return toPage(data);
   }
 }

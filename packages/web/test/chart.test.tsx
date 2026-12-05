@@ -3,7 +3,15 @@ import { expect, test } from 'vitest';
 import { Chart, Sparkline, type ChartPeriod, type ChartProps } from '../src/chart/index.js';
 
 function period(name: string, median: number | null, overrides: Partial<ChartPeriod> = {}): ChartPeriod {
-  return { period: name, n: median === null ? 0 : 10, median, p90: median === null ? null : median * 2, lowSample: false, inProgress: false, ...overrides };
+  return {
+    period: name,
+    n: median === null ? 0 : 10,
+    median,
+    p90: median === null ? null : median * 2,
+    lowSample: false,
+    inProgress: false,
+    ...overrides,
+  };
 }
 
 function months(...medians: (number | null)[]): ChartPeriod[] {
@@ -11,7 +19,9 @@ function months(...medians: (number | null)[]): ChartPeriod[] {
 }
 
 function draw(periods: ChartPeriod[], overrides: Partial<ChartProps> = {}): string {
-  return renderToStaticMarkup(<Chart kind="line" periods={periods} label="Median per period" format={String} {...overrides} />);
+  return renderToStaticMarkup(
+    <Chart kind="line" periods={periods} label="Median per period" format={String} {...overrides} />,
+  );
 }
 
 function texts(markup: string, className: string): string[] {
@@ -45,7 +55,11 @@ test('theInProgressPeriodIsNotPartOfTheSolidLine', () => {
 });
 
 test('inProgressAndLowSampleDotsAreHollow', () => {
-  const markup = draw([period('2026-01', 1, { lowSample: true }), period('2026-02', 2), period('2026-03', 3, { inProgress: true })]);
+  const markup = draw([
+    period('2026-01', 1, { lowSample: true }),
+    period('2026-02', 2),
+    period('2026-03', 3, { inProgress: true }),
+  ]);
 
   expect(count(markup, /class="dot hollow pop"/g)).toBe(2);
 });
@@ -126,15 +140,21 @@ test('sparklineIsHiddenFromAssistiveTechnology', () => {
 });
 
 test('sparklineBreaksAtGapsToo', () => {
-  expect(count(renderToStaticMarkup(<Sparkline kind="line" periods={months(1, 2, null, 3, 4)} />), /class="median"/g)).toBe(2);
+  expect(
+    count(renderToStaticMarkup(<Sparkline kind="line" periods={months(1, 2, null, 3, 4)} />), /class="median"/g),
+  ).toBe(2);
 });
 
 test('sparklineIsScaledToTheLineItDrawsNotToP90', () => {
-  const markup = renderToStaticMarkup(<Sparkline kind="line" periods={[period('2026-01', 10, { p90: 100 }), period('2026-02', 5, { p90: 100 })]} />);
+  const markup = renderToStaticMarkup(
+    <Sparkline kind="line" periods={[period('2026-01', 10, { p90: 100 }), period('2026-02', 5, { p90: 100 })]} />,
+  );
 
   expect(markup).toMatch(/class="median"[^>]* d="M[\d.]+ 4\.0 /);
 });
 
 test('sparklineShowsAnIsolatedPeriodAsADot', () => {
-  expect(count(renderToStaticMarkup(<Sparkline kind="line" periods={months(1, null, 3)} />), /class="spark-dot"/g)).toBe(2);
+  expect(
+    count(renderToStaticMarkup(<Sparkline kind="line" periods={months(1, null, 3)} />), /class="spark-dot"/g),
+  ).toBe(2);
 });

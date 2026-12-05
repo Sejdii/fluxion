@@ -121,7 +121,10 @@ test('shouldShareOneFetchPerMonthBetweenConcurrentCallers', async () => {
   const source = new InMemoryPullRequestSource();
   const caching = decorate(source);
 
-  await Promise.all([caching.mergedPullRequests(repository, firstQuarter), caching.mergedPullRequests(repository, firstQuarter)]);
+  await Promise.all([
+    caching.mergedPullRequests(repository, firstQuarter),
+    caching.mergedPullRequests(repository, firstQuarter),
+  ]);
 
   expect(source.fetches).toBe(3);
 });
@@ -169,7 +172,10 @@ test('shouldSucceedWhenTheRangeExceedsTheSearchLimitButNoMonthDoes', async () =>
 test('shouldStillFailWhenASingleMonthExceedsTheSearchLimit', async () => {
   const source = new InMemoryPullRequestSource();
   source.limitSearchTo(1000);
-  source.set(repository, Array.from({ length: 1001 }, (_, n) => pullRequest(n, '2026-01-10T00:00:00Z')));
+  source.set(
+    repository,
+    Array.from({ length: 1001 }, (_, n) => pullRequest(n, '2026-01-10T00:00:00Z')),
+  );
 
   await expect(decorate(source).mergedPullRequests(repository, firstQuarter)).rejects.toBeInstanceOf(DataError);
 });

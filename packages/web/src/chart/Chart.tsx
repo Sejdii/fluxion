@@ -12,7 +12,15 @@ import { TrendBehind, TrendInFront, trendCaptionsOf, trendPeakOf, trendTopOf } f
 import type { ChartPeriod, ChartProps, Layers } from './types.js';
 import { useSize, type Size } from './useSize.js';
 
-const DEFAULT_LAYERS: Layers = { ends: true, arrow: false, smoothed: false, steps: false, p90: false, counts: false, commentTotals: false };
+const DEFAULT_LAYERS: Layers = {
+  ends: true,
+  arrow: false,
+  smoothed: false,
+  steps: false,
+  p90: false,
+  counts: false,
+  commentTotals: false,
+};
 
 function Glow({ id }: { id: string }) {
   return (
@@ -31,6 +39,12 @@ interface DrawingProps extends ChartProps {
   onHover(index: number | null): void;
 }
 
+interface HoverProps {
+  size: Size;
+  layers: Layers;
+  hovered: number | null;
+}
+
 function frameOf(size: Size, props: ChartProps, layers: Layers): Frame {
   return { ...size, ...PLOT_MARGIN, top: PLOT_MARGIN.top + trendTopOf(props.trend, layers) };
 }
@@ -40,9 +54,18 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
   const frame = frameOf(size, props, layers);
   const scale = scaleOf(Math.max(maxOf(props.periods, layers.p90), trendPeakOf(props.trend)), props.unit);
   const series = { periods: props.periods, frame, max: scale.max, glowId, format: props.format };
-  const trend = props.trend ? { trend: props.trend, count: props.periods.length, frame, max: scale.max, format: props.format, layers } : null;
+  const trend = props.trend
+    ? { trend: props.trend, count: props.periods.length, frame, max: scale.max, format: props.format, layers }
+    : null;
   return (
-    <svg className={trend && layers.smoothed ? 'plot-svg smoothed-on' : 'plot-svg'} width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={props.label}>
+    <svg
+      className={trend && layers.smoothed ? 'plot-svg smoothed-on' : 'plot-svg'}
+      width={size.width}
+      height={size.height}
+      viewBox={`0 0 ${size.width} ${size.height}`}
+      role="img"
+      aria-label={props.label}
+    >
       <Glow id={glowId} />
       <PartialShades periods={props.periods} frame={frame} />
       <Grid frame={frame} scale={scale} unit={props.unit} />
@@ -56,14 +79,47 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
   );
 }
 
-function Captions({ kind, layers, periods, trend }: { kind: ChartProps['kind']; layers: Layers; periods: ChartPeriod[]; trend: boolean }) {
-  const legend = kind === 'line' ? 'Dots: each period, hollow when in progress or a low sample.' : 'Bars: each period, outlined when in progress.';
+function Captions({
+  kind,
+  layers,
+  periods,
+  trend,
+}: {
+  kind: ChartProps['kind'];
+  layers: Layers;
+  periods: ChartPeriod[];
+  trend: boolean;
+}) {
+  const legend =
+    kind === 'line'
+      ? 'Dots: each period, hollow when in progress or a low sample.'
+      : 'Bars: each period, outlined when in progress.';
   return (
     <div className="chart-caption">
-      {[legend, ...(trend ? trendCaptionsOf(layers) : []), ...captionsOf(layers, periods.some((period) => period.partial))].map((caption) => (
+      {[
+        legend,
+        ...(trend ? trendCaptionsOf(layers) : []),
+        ...captionsOf(
+          layers,
+          periods.some((period) => period.partial),
+        ),
+      ].map((caption) => (
         <span key={caption}>{caption}</span>
       ))}
     </div>
+  );
+}
+
+function HoverTooltip({ size, layers, hovered, ...props }: ChartProps & HoverProps) {
+  const active = hovered === null ? undefined : props.periods[hovered];
+  if (!active || hovered === null) return null;
+  return (
+    <Tooltip
+      period={active}
+      format={props.format}
+      showP90={props.kind === 'line'}
+      leftPercent={(xOf(frameOf(size, props, layers), props.periods.length, hovered) / size.width) * 100}
+    />
   );
 }
 
@@ -72,13 +128,19 @@ export function Chart(props: ChartProps) {
   const [layers, setLayers] = useState<Layers>(() => ({ ...DEFAULT_LAYERS, ...props.initialLayers }));
   const [replays, setReplays] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
-  const active = hovered === null ? undefined : props.periods[hovered];
   return (
     <div className="chart">
-      <Toolbar kind={props.kind} commentTotals={props.commentTotals === true} trend={props.trend !== undefined} layers={layers} onChange={setLayers} onReplay={() => setReplays(replays + 1)} />
+      <Toolbar
+        kind={props.kind}
+        commentTotals={props.commentTotals === true}
+        trend={props.trend !== undefined}
+        layers={layers}
+        onChange={setLayers}
+        onReplay={() => setReplays(replays + 1)}
+      />
       <div className="plot" ref={ref}>
         <Drawing key={replays} {...props} size={size} layers={layers} onHover={setHovered} />
-        {active && hovered !== null ? <Tooltip period={active} format={props.format} showP90={props.kind === 'line'} leftPercent={(xOf(frameOf(size, props, layers), props.periods.length, hovered) / size.width) * 100} /> : null}
+        <HoverTooltip {...props} size={size} layers={layers} hovered={hovered} />
       </div>
       <Captions kind={props.kind} layers={layers} periods={props.periods} trend={props.trend !== undefined} />
     </div>

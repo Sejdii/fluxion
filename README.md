@@ -20,14 +20,14 @@ It works with `github.com` and GitHub Enterprise. Fluxion is in an early stage.
 
 ## Metrics
 
-| Metric | What it measures |
-|--------|------------------|
+| Metric              | What it measures                                         |
+| ------------------- | -------------------------------------------------------- |
 | `reviewWaitingTime` | Time from "ready for review" to the first human response |
-| `totalReviewTime` | Time from "ready for review" to merge |
-| `prsMerged` | Number of merged PRs |
-| `prSize` | Lines added plus lines deleted |
-| `comments` | Human comments on a PR |
-| `reviewers` | Different people who reviewed a PR |
+| `totalReviewTime`   | Time from "ready for review" to merge                    |
+| `prsMerged`         | Number of merged PRs                                     |
+| `prSize`            | Lines added plus lines deleted                           |
+| `comments`          | Human comments on a PR                                   |
+| `reviewers`         | Different people who reviewed a PR                       |
 
 Details: [docs/details/metrics.md](docs/details/metrics.md). Terms: [GLOSSARY.md](GLOSSARY.md).
 
@@ -113,20 +113,21 @@ Run Fluxion in a folder that holds several repositories. It finds them all and c
 
 ## Learn more
 
-| Topic | File |
-|-------|------|
-| Commands, periods, options, exit codes | [docs/details/cli.md](docs/details/cli.md) |
-| How each metric is measured | [docs/details/metrics.md](docs/details/metrics.md) |
-| Dashboard and its HTTP API | [docs/details/dashboard.md](docs/details/dashboard.md) |
-| Working time | [docs/details/working-time.md](docs/details/working-time.md) |
-| Migrated repositories and history export | [docs/details/migration.md](docs/details/migration.md) |
-| Architecture decisions | [docs/adr](docs/adr) |
+| Topic                                    | File                                                         |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| Commands, periods, options, exit codes   | [docs/details/cli.md](docs/details/cli.md)                   |
+| How each metric is measured              | [docs/details/metrics.md](docs/details/metrics.md)           |
+| Dashboard and its HTTP API               | [docs/details/dashboard.md](docs/details/dashboard.md)       |
+| Working time                             | [docs/details/working-time.md](docs/details/working-time.md) |
+| Migrated repositories and history export | [docs/details/migration.md](docs/details/migration.md)       |
+| Architecture decisions                   | [docs/adr](docs/adr)                                         |
 
 ## Development
 
 ```bash
 pnpm test        # unit and integration tests with coverage
 pnpm lint
+pnpm format      # format all files with Prettier
 pnpm typecheck
 pnpm gate        # the full quality gate
 ```

@@ -31,7 +31,10 @@ function scheduleText(schedule: WorkSchedule): string {
 
 function valueLines(explanation: Explanation): string[] {
   if (explanation.values === null) return [NOT_MERGED_NO_VALUES];
-  const rows = explanation.values.map((entry): [string, string] => [entry.metric, valueText(entry, explanation.workSchedule)]);
+  const rows = explanation.values.map((entry): [string, string] => [
+    entry.metric,
+    valueText(entry, explanation.workSchedule),
+  ]);
   return ['values', ...aligned(rows)];
 }
 
@@ -40,7 +43,9 @@ export function formatExplanation(explanation: Explanation): string {
   const factRows: [string, string][] = [
     ['ready for review', facts.readyForReviewAt],
     ['first response', firstResponseText(facts.firstResponse)],
-    ...(facts.firstResponseWorkingHours === undefined ? [] : [['first response after', `${facts.firstResponseWorkingHours} h ${WORKING_TIME_LABEL}`] as [string, string]]),
+    ...(facts.firstResponseWorkingHours === undefined
+      ? []
+      : [['first response after', `${facts.firstResponseWorkingHours} h ${WORKING_TIME_LABEL}`] as [string, string]]),
     ['merged', facts.mergedAt ?? 'not merged'],
     ['comments counted', String(facts.comments)],
     ['reviewers counted', reviewersText(facts.reviewers)],

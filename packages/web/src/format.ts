@@ -14,5 +14,7 @@ function hours(value: number): string {
 export function formatValue(unit: string | undefined, value: number | null | undefined): string {
   if (value === null || value === undefined) return NO_VALUE;
   if (unit === 'hours') return hours(value);
-  return Number.isInteger(value) ? value.toLocaleString('en-US') : String(Math.round(value * ONE_DECIMAL) / ONE_DECIMAL);
+  return Number.isInteger(value)
+    ? value.toLocaleString('en-US')
+    : String(Math.round(value * ONE_DECIMAL) / ONE_DECIMAL);
 }

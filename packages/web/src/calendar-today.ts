@@ -14,6 +14,8 @@ function dateParts(now: Date, timeZone: string): Intl.DateTimeFormatPart[] {
 }
 
 export function calendarToday(now: Date, timeZone: string | null): Date {
-  const fields = Object.fromEntries(dateParts(now, timeZone ?? 'UTC').map((part) => [part.type, Number(part.value)])) as Record<'year' | 'month' | 'day', number>;
+  const fields = Object.fromEntries(
+    dateParts(now, timeZone ?? 'UTC').map((part) => [part.type, Number(part.value)]),
+  ) as Record<'year' | 'month' | 'day', number>;
   return new Date(Date.UTC(fields.year, fields.month - 1, fields.day));
 }

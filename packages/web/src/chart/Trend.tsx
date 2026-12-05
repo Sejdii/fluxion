@@ -29,6 +29,19 @@ function edgesOf({ count, frame }: TrendProps, span: ChartSpan): [number, number
   return [xOf(frame, count, span.from) - band / 2, xOf(frame, count, span.to) + band / 2];
 }
 
+function ZoneHead({ middle, top, label, value }: { middle: number; top: number; label: string; value: string }) {
+  return (
+    <>
+      <text className="trend-zone-label" x={middle} y={top + LINE_HEIGHT_PX * (1 + LABEL_TOP)} textAnchor="middle">
+        {label}
+      </text>
+      <text className="trend-zone-value" x={middle} y={top + LINE_HEIGHT_PX * (1 + VALUE_TOP)} textAnchor="middle">
+        {value}
+      </text>
+    </>
+  );
+}
+
 function Zone({ end, strong, wait, ...props }: TrendProps & { end: ChartTrendEnd; strong: boolean; wait: number }) {
   const { frame, max, format } = props;
   const [left, right] = edgesOf(props, end);
@@ -37,13 +50,15 @@ function Zone({ end, strong, wait, ...props }: TrendProps & { end: ChartTrendEnd
   const baseline = frame.height - frame.bottom;
   return (
     <g className={strong ? 'trend-zone strong fade' : 'trend-zone fade'} style={delay(wait)}>
-      <rect className="trend-zone-area" x={left} y={frame.top - ZONE_HEAD_PX} width={right - left} height={baseline - frame.top + ZONE_HEAD_PX} rx={10} />
-      <text className="trend-zone-label" x={middle} y={frame.top - ZONE_HEAD_PX + LINE_HEIGHT_PX * (1 + LABEL_TOP)} textAnchor="middle">
-        {end.label}
-      </text>
-      <text className="trend-zone-value" x={middle} y={frame.top - ZONE_HEAD_PX + LINE_HEIGHT_PX * (1 + VALUE_TOP)} textAnchor="middle">
-        {format(end.value)}
-      </text>
+      <rect
+        className="trend-zone-area"
+        x={left}
+        y={frame.top - ZONE_HEAD_PX}
+        width={right - left}
+        height={baseline - frame.top + ZONE_HEAD_PX}
+        rx={10}
+      />
+      <ZoneHead middle={middle} top={frame.top - ZONE_HEAD_PX} label={end.label} value={format(end.value)} />
       <path className="trend-zone-level" d={`M${left + ZONE_INSET} ${level} L${right - ZONE_INSET} ${level}`} />
     </g>
   );
@@ -62,11 +77,15 @@ function Zones(props: TrendProps) {
 
 function Arrow({ trend, count, frame, max }: TrendProps) {
   if (!trend.fit) return null;
-  const at = ({ index, value }: { index: number; value: number }): Point => ({ x: xOf(frame, count, index), y: yOf(frame, max, value) });
+  const at = ({ index, value }: { index: number; value: number }): Point => ({
+    x: xOf(frame, count, index),
+    y: yOf(frame, max, value),
+  });
   const start = at(trend.fit.from);
   const end = at(trend.fit.to);
   const angle = Math.atan2(end.y - start.y, end.x - start.x);
-  const wing = (turn: number): string => `${end.x - ARROW_HEAD * Math.cos(angle + turn)} ${end.y - ARROW_HEAD * Math.sin(angle + turn)}`;
+  const wing = (turn: number): string =>
+    `${end.x - ARROW_HEAD * Math.cos(angle + turn)} ${end.y - ARROW_HEAD * Math.sin(angle + turn)}`;
   return (
     <g className="trend-arrow fade" style={delay(1.6)}>
       <path className="trend-arrow-shaft" d={linePath([start, end])} />
@@ -88,7 +107,18 @@ function runsOf(values: (number | null)[]): number[][] {
 
 function Smoothed({ trend, count, frame, max }: TrendProps) {
   return runsOf(trend.smoothed).map((run) => (
-    <path key={run[0]} className="smoothed draw" d={linePath(run.map((index) => ({ x: xOf(frame, count, index), y: yOf(frame, max, trend.smoothed[index] ?? 0) })))} pathLength={1} fill="none" strokeWidth={SMOOTHED_WEIGHT} strokeLinejoin="round" strokeLinecap="round" />
+    <path
+      key={run[0]}
+      className="smoothed draw"
+      d={linePath(
+        run.map((index) => ({ x: xOf(frame, count, index), y: yOf(frame, max, trend.smoothed[index] ?? 0) })),
+      )}
+      pathLength={1}
+      fill="none"
+      strokeWidth={SMOOTHED_WEIGHT}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
   ));
 }
 
@@ -100,7 +130,13 @@ function Steps(props: TrendProps) {
     const level = yOf(frame, max, step.value);
     return (
       <g key={step.from} className="step fade" style={delay(0.3 + index * 0.25)}>
-        <rect className="step-area" x={left + ZONE_INSET} y={level} width={right - left - 2 * ZONE_INSET} height={baseline - level} />
+        <rect
+          className="step-area"
+          x={left + ZONE_INSET}
+          y={level}
+          width={right - left - 2 * ZONE_INSET}
+          height={baseline - level}
+        />
         <path className="step-level" d={`M${left + ZONE_INSET} ${level} L${right - ZONE_INSET} ${level}`} />
         <text className="step-value" x={(left + right) / 2} y={baseline - LINE_HEIGHT_PX / 2} textAnchor="middle">
           {format(step.value)}

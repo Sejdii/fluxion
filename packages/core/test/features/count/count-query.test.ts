@@ -13,7 +13,18 @@ const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
 const now = new Date('2026-03-20T10:00:00Z');
 
 function mergedOn(number: number, mergedAt: string | null): FetchedPullRequest {
-  return { number, author: null, createdAt: '2026-01-01T00:00:00Z', mergedAt, additions: 1, deletions: 0, draftEvents: [], comments: [], reviewComments: [], reviews: [] };
+  return {
+    number,
+    author: null,
+    createdAt: '2026-01-01T00:00:00Z',
+    mergedAt,
+    additions: 1,
+    deletions: 0,
+    draftEvents: [],
+    comments: [],
+    reviewComments: [],
+    reviews: [],
+  };
 }
 
 function ports(source: InMemoryPullRequestSource) {
@@ -22,13 +33,22 @@ function ports(source: InMemoryPullRequestSource) {
 
 function populatedSource(): InMemoryPullRequestSource {
   const source = new InMemoryPullRequestSource();
-  source.set(app, [mergedOn(1, '2026-03-01T00:00:00Z'), mergedOn(2, '2026-03-02T00:00:00Z'), mergedOn(3, '2025-01-01T00:00:00Z'), mergedOn(4, null)]);
+  source.set(app, [
+    mergedOn(1, '2026-03-01T00:00:00Z'),
+    mergedOn(2, '2026-03-02T00:00:00Z'),
+    mergedOn(3, '2025-01-01T00:00:00Z'),
+    mergedOn(4, null),
+  ]);
   source.set(api, [mergedOn(5, '2026-03-05T00:00:00Z')]);
   return source;
 }
 
 test('countsMergedPullRequestsInTheRangeAcrossRepositories', async () => {
-  const result = await queryPullRequestCount(ports(populatedSource()), { since: '2026-03-01', until: '2026-03-20' }, now);
+  const result = await queryPullRequestCount(
+    ports(populatedSource()),
+    { since: '2026-03-01', until: '2026-03-20' },
+    now,
+  );
 
   expect(result.count).toBe(3);
 });

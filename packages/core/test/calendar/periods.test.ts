@@ -28,7 +28,15 @@ function mergedAt(timestamp: string, number = 1, additions = 1): PullRequestActi
 }
 
 function request(overrides: Partial<MetricRequest> = {}): MetricRequest {
-  return { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'daily', since: '2026-03-01', until: '2026-03-20', ...overrides };
+  return {
+    family: 'pr',
+    metric: 'prsMerged',
+    statistic: 'total',
+    period: 'daily',
+    since: '2026-03-01',
+    until: '2026-03-20',
+    ...overrides,
+  };
 }
 
 function portsWith(...pullRequests: PullRequestActivity[]): MetricPorts {
@@ -64,7 +72,11 @@ test('weekStartsOnMondayAndSundayBelongsToThePreviousWeek', async () => {
   const sunday = mergedAt('2026-03-08T23:59:59Z', 1);
   const monday = mergedAt('2026-03-09T00:00:00Z', 2);
 
-  const result = await queryMetric(portsWith(sunday, monday), request({ period: 'weekly', since: '2026-03-02', until: '2026-03-15' }), now);
+  const result = await queryMetric(
+    portsWith(sunday, monday),
+    request({ period: 'weekly', since: '2026-03-02', until: '2026-03-15' }),
+    now,
+  );
 
   expect(result.rows).toEqual([
     { period: '2026-03-02', n: 1, value: 1 },
@@ -105,7 +117,11 @@ test('overallIsASingleRowOverTheWholeRange', async () => {
 });
 
 test('overallWithoutMergedPrsHasNZeroAndNoValue', async () => {
-  const result = await queryMetric(portsWith(), request({ period: 'overall', metric: 'prSize', statistic: 'median' }), now);
+  const result = await queryMetric(
+    portsWith(),
+    request({ period: 'overall', metric: 'prSize', statistic: 'median' }),
+    now,
+  );
 
   expect(result.rows).toEqual([{ period: 'overall', n: 0, value: null, lowSample: true }]);
 });
@@ -127,7 +143,11 @@ test('theUnfinishedPeriodIsFlaggedInProgress', async () => {
 });
 
 test('aPeriodThatEndedBeforeTodayIsNotInProgress', async () => {
-  const result = await queryMetric(portsWith(), request({ period: 'monthly', since: '2026-02-01', until: '2026-02-28' }), now);
+  const result = await queryMetric(
+    portsWith(),
+    request({ period: 'monthly', since: '2026-02-01', until: '2026-02-28' }),
+    now,
+  );
 
   expect(result.rows).toEqual([{ period: '2026-02', n: 0, value: 0 }]);
 });
@@ -141,7 +161,11 @@ test('todayIsAnInProgressDay', async () => {
 test('aWeekEndingTodayIsInProgress', async () => {
   const sunday = new Date('2026-03-22T10:00:00Z');
 
-  const result = await queryMetric(portsWith(), request({ period: 'weekly', since: '2026-03-16', until: '2026-03-22' }), sunday);
+  const result = await queryMetric(
+    portsWith(),
+    request({ period: 'weekly', since: '2026-03-16', until: '2026-03-22' }),
+    sunday,
+  );
 
   expect(result.rows).toEqual([{ period: '2026-03-16', n: 0, value: 0, inProgress: true }]);
 });
@@ -149,7 +173,11 @@ test('aWeekEndingTodayIsInProgress', async () => {
 test('aWeekEndedYesterdayIsNotInProgress', async () => {
   const monday = new Date('2026-03-23T00:00:00Z');
 
-  const result = await queryMetric(portsWith(), request({ period: 'weekly', since: '2026-03-16', until: '2026-03-22' }), monday);
+  const result = await queryMetric(
+    portsWith(),
+    request({ period: 'weekly', since: '2026-03-16', until: '2026-03-22' }),
+    monday,
+  );
 
   expect(result.rows).toEqual([{ period: '2026-03-16', n: 0, value: 0 }]);
 });

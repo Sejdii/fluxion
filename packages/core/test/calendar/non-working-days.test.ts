@@ -38,7 +38,14 @@ function portsWith(...pullRequests: PullRequestActivity[]): MetricPorts {
 }
 
 function request(overrides: Partial<MetricRequest> = {}): MetricRequest {
-  const defaults = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'daily', since: '2026-03-06', until: '2026-03-09' };
+  const defaults = {
+    family: 'pr',
+    metric: 'prsMerged',
+    statistic: 'total',
+    period: 'daily',
+    since: '2026-03-06',
+    until: '2026-03-09',
+  };
   return { ...defaults, workSchedule: mondayToFriday, ...overrides };
 }
 
@@ -143,10 +150,17 @@ test('aWorkingDayIsSummarisedOverEveryPrCountedOnIt', async () => {
 });
 
 test('regroupingDaysLeavesTheSingleValueAndNUnchanged', async () => {
-  const ports = portsWith(mergedAt('2026-03-03T10:00:00Z', 1), mergedAt('2026-03-07T10:00:00Z', 2), mergedAt('2026-03-08T10:00:00Z', 3));
+  const ports = portsWith(
+    mergedAt('2026-03-03T10:00:00Z', 1),
+    mergedAt('2026-03-07T10:00:00Z', 2),
+    mergedAt('2026-03-08T10:00:00Z', 3),
+  );
 
   const grouped = await queryDashboard(ports, request(), now);
   const everyDay = await queryDashboard(ports, request({ workSchedule: undefined }), now);
 
-  expect({ n: grouped.n, singleValue: grouped.metrics[0]?.singleValue }).toEqual({ n: everyDay.n, singleValue: everyDay.metrics[0]?.singleValue });
+  expect({ n: grouped.n, singleValue: grouped.metrics[0]?.singleValue }).toEqual({
+    n: everyDay.n,
+    singleValue: everyDay.metrics[0]?.singleValue,
+  });
 });

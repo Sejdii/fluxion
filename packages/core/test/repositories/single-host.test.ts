@@ -22,7 +22,11 @@ function portsOf(...repositories: RepositoryRef[]): MetricPorts {
 }
 
 test('metricOverSeveralHostsIsAUsageError', async () => {
-  const result = queryMetric(portsOf(app, internal, api), { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly' }, now);
+  const result = queryMetric(
+    portsOf(app, internal, api),
+    { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly' },
+    now,
+  );
 
   await expect(result).rejects.toThrow(new UsageError(MIXED_MESSAGE));
 });

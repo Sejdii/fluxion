@@ -82,20 +82,13 @@ test('rowsCoverEveryMonthOfTheRange', async () => {
 test('rowsCrossYearBoundary', async () => {
   const ports = portsWith();
 
-  const result = await queryMetric(
-    ports,
-    request({ since: '2025-11-15', until: '2026-01-02' }),
-    now,
-  );
+  const result = await queryMetric(ports, request({ since: '2025-11-15', until: '2026-01-02' }), now);
 
   expect(result.rows.map((row) => row.period)).toEqual(['2025-11', '2025-12', '2026-01']);
 });
 
 test('prsMergedCountsByUtcMergeDate', async () => {
-  const ports = portsWith(
-    mergedAt('2026-01-31T23:30:00Z', 1),
-    mergedAt('2026-02-01T00:30:00Z', 2),
-  );
+  const ports = portsWith(mergedAt('2026-01-31T23:30:00Z', 1), mergedAt('2026-02-01T00:30:00Z', 2));
 
   const result = await queryMetric(ports, request(), now);
 
@@ -140,7 +133,11 @@ test('unknownMetricIsAUsageError', async () => {
 
   const result = queryMetric(ports, request({ metric: 'nope' }), now);
 
-  await expect(result).rejects.toThrow(new UsageError('Unknown metric "nope" for family "pr". Available: prsMerged, reviewWaitingTime, totalReviewTime, prSize, comments, reviewers'));
+  await expect(result).rejects.toThrow(
+    new UsageError(
+      'Unknown metric "nope" for family "pr". Available: prsMerged, reviewWaitingTime, totalReviewTime, prSize, comments, reviewers',
+    ),
+  );
 });
 
 test('unsupportedStatisticIsAUsageError', async () => {
@@ -158,7 +155,9 @@ test('unsupportedPeriodIsAUsageError', async () => {
 
   const result = queryMetric(ports, request({ period: 'hourly' }), now);
 
-  await expect(result).rejects.toThrow(new UsageError('Unsupported period "hourly". Allowed: daily, weekly, monthly, yearly, overall'));
+  await expect(result).rejects.toThrow(
+    new UsageError('Unsupported period "hourly". Allowed: daily, weekly, monthly, yearly, overall'),
+  );
 });
 
 test('malformedDateIsAUsageError', async () => {
@@ -180,36 +179,44 @@ test('impossibleDateIsAUsageError', async () => {
 test('sinceAfterUntilIsAUsageError', async () => {
   const ports = portsWith();
 
-  const result = queryMetric(
-    ports,
-    request({ since: '2026-03-02', until: '2026-03-01' }),
-    now,
-  );
+  const result = queryMetric(ports, request({ since: '2026-03-02', until: '2026-03-01' }), now);
 
   await expect(result).rejects.toThrow(new UsageError('--since 2026-03-02 is after --until 2026-03-01'));
 });
 
+const REGISTERED_METRICS = [
+  { family: 'pr', id: 'prsMerged', description: 'Pull requests merged per period', statistics: ['total'] },
+  {
+    family: 'pr',
+    id: 'reviewWaitingTime',
+    description: 'Hours from ready for review to first response',
+    statistics: ['median', 'p90', 'distribution'],
+  },
+  {
+    family: 'pr',
+    id: 'totalReviewTime',
+    description: 'Hours from ready for review to merge',
+    statistics: ['median', 'p90'],
+  },
+  { family: 'pr', id: 'prSize', description: 'Lines added plus lines deleted', statistics: ['median', 'p90'] },
+  {
+    family: 'pr',
+    id: 'comments',
+    description: 'Human comments per pull request; total is the sum over the period',
+    statistics: ['median', 'p90', 'total'],
+  },
+  {
+    family: 'pr',
+    id: 'reviewers',
+    description: 'Distinct human reviewers per pull request',
+    statistics: ['median', 'p90'],
+  },
+];
+
 test('listMetricsDescribesRegisteredMetricsWithTheirStatistics', () => {
   const metrics = listMetrics();
 
-  expect(metrics).toEqual([
-    { family: 'pr', id: 'prsMerged', description: 'Pull requests merged per period', statistics: ['total'] },
-    {
-      family: 'pr',
-      id: 'reviewWaitingTime',
-      description: 'Hours from ready for review to first response',
-      statistics: ['median', 'p90', 'distribution'],
-    },
-    {
-      family: 'pr',
-      id: 'totalReviewTime',
-      description: 'Hours from ready for review to merge',
-      statistics: ['median', 'p90'],
-    },
-    { family: 'pr', id: 'prSize', description: 'Lines added plus lines deleted', statistics: ['median', 'p90'] },
-    { family: 'pr', id: 'comments', description: 'Human comments per pull request; total is the sum over the period', statistics: ['median', 'p90', 'total'] },
-    { family: 'pr', id: 'reviewers', description: 'Distinct human reviewers per pull request', statistics: ['median', 'p90'] },
-  ]);
+  expect(metrics).toEqual(REGISTERED_METRICS);
 });
 
 test('dataErrorIsNotAUsageErrorSoExitCodesCanDiffer', () => {
@@ -231,7 +238,11 @@ test('unmergedPullRequestsAreNotCountedInRangeQueries', async () => {
   source.set(repository, [{ ...mergedAt('2026-01-10T00:00:00Z'), mergedAt: null }]);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
 
-  const result = await queryMetric(ports, request({ period: 'overall', since: '2026-01-01', until: '2026-01-31' }), now);
+  const result = await queryMetric(
+    ports,
+    request({ period: 'overall', since: '2026-01-01', until: '2026-01-31' }),
+    now,
+  );
 
   expect(result.rows[0]?.value).toBe(0);
 });

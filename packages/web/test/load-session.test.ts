@@ -26,7 +26,14 @@ function fakeSource(count = 5) {
     timeZone: async () => null,
     dashboard: (query, refresh, { signal, onProgress } = {}) =>
       new Promise((resolve, reject) => {
-        loads.push({ query, refresh, signal, progress: (progress) => onProgress?.(progress), resolve: (dashboard = {}) => resolve(dashboard as Dashboard), reject });
+        loads.push({
+          query,
+          refresh,
+          signal,
+          progress: (progress) => onProgress?.(progress),
+          resolve: (dashboard = {}) => resolve(dashboard as Dashboard),
+          reject,
+        });
       }),
   };
   return { source, loads };
@@ -81,7 +88,12 @@ test('startingIgnoresTheFormerComparisonSettings', async () => {
 test('aFinishedLoadShowsTheDashboardWithTheScheduleTheServerUsed', async () => {
   const { session } = await loaded();
 
-  expect(session.getState()).toMatchObject({ loading: false, error: null, dashboard: { workSchedule: serverSchedule }, query: { workSchedule: serverSchedule } });
+  expect(session.getState()).toMatchObject({
+    loading: false,
+    error: null,
+    dashboard: { workSchedule: serverSchedule },
+    query: { workSchedule: serverSchedule },
+  });
 });
 
 test('aLoadOfUnchosenSettingsRemembersNothing', async () => {

@@ -42,7 +42,10 @@ export function parseRemote(url: string, hosts: string[]): RepositoryRef | undef
 async function remoteUrls(directory: string): Promise<string[]> {
   const output = await git(directory, ['remote', '-v']);
   const remotes = output.split('\n').map((line) => line.split(/\s+/));
-  const preferredFirst = [...remotes.filter(([name]) => name === PREFERRED_REMOTE), ...remotes.filter(([name]) => name !== PREFERRED_REMOTE)];
+  const preferredFirst = [
+    ...remotes.filter(([name]) => name === PREFERRED_REMOTE),
+    ...remotes.filter(([name]) => name !== PREFERRED_REMOTE),
+  ];
   return preferredFirst.map(([, url]) => url ?? '');
 }
 
@@ -55,7 +58,9 @@ export function isInsideRepository(directory: string): Promise<boolean> {
 
 function noGitHubRemote(directory: string, urls: string[], hosts: string[]): DataError {
   const host = urls.map((url) => addressOf(url)?.host).find((found) => found !== undefined && !knownHost(found, hosts));
-  const hint = host ? `. gh is not logged in to ${host}; if it is a GitHub host, run \`gh auth login --hostname ${host}\`` : '';
+  const hint = host
+    ? `. gh is not logged in to ${host}; if it is a GitHub host, run \`gh auth login --hostname ${host}\``
+    : '';
   return new DataError(`${directory} has no GitHub remote${hint}`);
 }
 

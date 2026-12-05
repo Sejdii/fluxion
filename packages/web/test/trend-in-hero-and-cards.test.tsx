@@ -15,12 +15,23 @@ function metric(id: string, trend: Trend): DashboardMetric {
 }
 
 function detail(shown: DashboardMetric, period = 'monthly'): string {
-  const dashboard: Dashboard = { period, range: { since: '2026-01-01', until: '2026-12-31' }, n: 40, fetchedAt: '2026-12-31T10:00:00Z', lowSampleThreshold: 5, dayPeriodMaxMonths: 12, repositories: ['acme/app'], metrics: [shown] };
+  const dashboard: Dashboard = {
+    period,
+    range: { since: '2026-01-01', until: '2026-12-31' },
+    n: 40,
+    fetchedAt: '2026-12-31T10:00:00Z',
+    lowSampleThreshold: 5,
+    dayPeriodMaxMonths: 12,
+    repositories: ['acme/app'],
+    metrics: [shown],
+  };
   return renderToStaticMarkup(<Detail dashboard={dashboard} metric={shown} />);
 }
 
 function card(shown: DashboardMetric): string {
-  return renderToStaticMarkup(<Rail metrics={[shown]} selectedId={shown.id} onSelect={() => undefined} loading={false} />);
+  return renderToStaticMarkup(
+    <Rail metrics={[shown]} selectedId={shown.id} onSelect={() => undefined} loading={false} />,
+  );
 }
 
 test('theHeroLeadsWithTheWordedTrend', () => {
@@ -33,7 +44,10 @@ test('theHeroNamesTheEndsTheTrendCompares', () => {
 
 test('endsWithLeftOutPeriodsAreCalledCounted', () => {
   const gappy: Trend = { ...faster, first: { periods: ['2026-01', '2026-03', '2026-04'], value: 14 } };
-  const shown = { ...metric('totalReviewTime', gappy), rows: ['2026-01', '2026-02', '2026-03', '2026-04'].map((period) => ({ period, n: 5, values: { median: 1 } })) };
+  const shown = {
+    ...metric('totalReviewTime', gappy),
+    rows: ['2026-01', '2026-02', '2026-03', '2026-04'].map((period) => ({ period, n: 5, values: { median: 1 } })),
+  };
 
   expect(detail(shown)).toContain('first 3 counted months');
 });
@@ -73,13 +87,17 @@ test('aSteadyTrendSaysWhy', () => {
 test('aTrendThatIsNotClearSaysWhy', () => {
   const unclear: Trend = { ...faster, verdict: 'noClearTrend', percent: 40 };
 
-  expect(detail(metric('totalReviewTime', unclear))).toMatch(/~ no clear trend<.*The periods in between move too unevenly to call it a trend/);
+  expect(detail(metric('totalReviewTime', unclear))).toMatch(
+    /~ no clear trend<.*The periods in between move too unevenly to call it a trend/,
+  );
 });
 
 test('notEnoughPeriodsSaysHowManyATrendNeeds', () => {
   const tooFew: Trend = { verdict: 'notEnoughPeriods', usable: 4, needed: 6, ...layers };
 
-  expect(detail(metric('totalReviewTime', tooFew))).toMatch(/not enough periods<.*A trend needs at least 6 usable periods; this range has 4\. Periods in progress, low samples and partial totals are left out\./);
+  expect(detail(metric('totalReviewTime', tooFew))).toMatch(
+    /not enough periods<.*A trend needs at least 6 usable periods; this range has 4\. Periods in progress, low samples and partial totals are left out\./,
+  );
 });
 
 test('theRangeValueStaysInTheHero', () => {
@@ -99,7 +117,11 @@ test('theCardIsNamedWithItsTrend', () => {
 });
 
 test('theChartDrawsTheTrendOfTheShownMetric', () => {
-  const rows = Array.from({ length: 12 }, (_, index) => ({ period: `2026-${String(index + 1).padStart(2, '0')}`, n: 5, values: { median: 14 - index / 2, p90: 20 } }));
+  const rows = Array.from({ length: 12 }, (_, index) => ({
+    period: `2026-${String(index + 1).padStart(2, '0')}`,
+    n: 5,
+    values: { median: 14 - index / 2, p90: 20 },
+  }));
 
   const markup = detail({ ...metric('totalReviewTime', faster), rows });
 

@@ -54,7 +54,11 @@ test('theFileInTheFolderIsReadByDefault', async () => {
       repository: { host: 'mycompany.ghe.com', owner: 'team', name: 'web' },
       from: '2026-04-02',
       former: [
-        { repository: { host: 'github.mycompany.com', owner: 'legacy', name: 'web' }, from: '2026-02-01', until: '2026-04-01' },
+        {
+          repository: { host: 'github.mycompany.com', owner: 'legacy', name: 'web' },
+          from: '2026-02-01',
+          until: '2026-04-01',
+        },
         { repository: { host: 'github.com', owner: 'legacy', name: 'web' }, until: '2026-01-31' },
       ],
     },
@@ -84,19 +88,59 @@ test.each([
   ['an empty file', '', 'must be a mapping'],
   ['migrations that are not a list', 'migrations: 3', '"migrations" must be a list'],
   ['an entry without host or repository', 'migrations:\n  - from: 2026-01-01', 'either "host" or "repository"'],
-  ['an entry with both', 'migrations:\n  - host: a.com\n    repository: a.com/b/c\n    from: 2026-01-01', 'either "host" or "repository"'],
+  [
+    'an entry with both',
+    'migrations:\n  - host: a.com\n    repository: a.com/b/c\n    from: 2026-01-01',
+    'either "host" or "repository"',
+  ],
   ['an entry without from', 'migrations:\n  - host: a.com', '"from" must be a date'],
   ['an impossible date', 'migrations:\n  - host: a.com\n    from: 2026-02-30', '"from" must be a date'],
   ['a misspelled key', 'migrations:\n  - host: a.com\n    form: 2026-01-01', 'unknown key "form"'],
-  ['a malformed repository', 'migrations:\n  - repository: team/web\n    from: 2026-01-01', '"repository" must be host/owner/name'],
-  ['former that is not a list', 'migrations:\n  - host: a.com\n    from: 2026-01-01\n    former: b.com', '"former" must be a list'],
-  ['a former item without until', 'migrations:\n  - host: a.com\n    from: 2026-01-01\n    former:\n      - host: b.com', '"until" must be a date'],
-  ['an until that is not before the from', 'migrations:\n  - host: a.com\n    from: 2026-01-01\n    former:\n      - host: b.com\n        until: 2026-01-01', 'must be earlier than 2026-01-01'],
-  ['overlapping ranges in a chain', 'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-02-01\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-15', 'must be earlier than 2026-02-01'],
-  ['a middle location without from', 'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-15', 'needs its own "from"'],
-  ['an oldest location with from', 'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-01-01\n        until: 2026-03-01', 'oldest former location cannot have "from"'],
-  ['a from after the until of the same location', 'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-04-01\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-01', '"from" 2026-04-01 is after "until" 2026-03-01'],
-  ['two entries for the same host', 'migrations:\n  - host: a.com\n    from: 2026-01-01\n  - host: A.com\n    from: 2026-02-01', 'more than one entry for a.com'],
+  [
+    'a malformed repository',
+    'migrations:\n  - repository: team/web\n    from: 2026-01-01',
+    '"repository" must be host/owner/name',
+  ],
+  [
+    'former that is not a list',
+    'migrations:\n  - host: a.com\n    from: 2026-01-01\n    former: b.com',
+    '"former" must be a list',
+  ],
+  [
+    'a former item without until',
+    'migrations:\n  - host: a.com\n    from: 2026-01-01\n    former:\n      - host: b.com',
+    '"until" must be a date',
+  ],
+  [
+    'an until that is not before the from',
+    'migrations:\n  - host: a.com\n    from: 2026-01-01\n    former:\n      - host: b.com\n        until: 2026-01-01',
+    'must be earlier than 2026-01-01',
+  ],
+  [
+    'overlapping ranges in a chain',
+    'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-02-01\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-15',
+    'must be earlier than 2026-02-01',
+  ],
+  [
+    'a middle location without from',
+    'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-15',
+    'needs its own "from"',
+  ],
+  [
+    'an oldest location with from',
+    'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-01-01\n        until: 2026-03-01',
+    'oldest former location cannot have "from"',
+  ],
+  [
+    'a from after the until of the same location',
+    'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-04-01\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-01',
+    '"from" 2026-04-01 is after "until" 2026-03-01',
+  ],
+  [
+    'two entries for the same host',
+    'migrations:\n  - host: a.com\n    from: 2026-01-01\n  - host: A.com\n    from: 2026-02-01',
+    'more than one entry for a.com',
+  ],
 ])('rejects %s', async (_name, text, message) => {
   const error = await rejectionOf(text);
 
@@ -116,12 +160,18 @@ test('recordedExportsAreRead', async () => {
   ]);
 });
 
-const hostItem = 'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        until: 2026-03-01\n';
-const repositoryItem = 'migrations:\n  - repository: a.com/t/w\n    from: 2026-05-01\n    former:\n      - repository: b.com/t/w\n        until: 2026-03-01\n';
+const hostItem =
+  'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        until: 2026-03-01\n';
+const repositoryItem =
+  'migrations:\n  - repository: a.com/t/w\n    from: 2026-05-01\n    former:\n      - repository: b.com/t/w\n        until: 2026-03-01\n';
 
 test.each([
   ['files that are not a mapping', `${hostItem}        files: 3`, 'must be a mapping'],
-  ['a files key that is not owner/name', `${hostItem}        files:\n          web: a.json`, '"web" must be owner/name'],
+  [
+    'a files key that is not owner/name',
+    `${hostItem}        files:\n          web: a.json`,
+    '"web" must be owner/name',
+  ],
   ['a files value that is not a path', `${hostItem}        files:\n          t/w: 3`, 'must be a file path'],
   ['notFound that is not a list', `${hostItem}        notFound: t/w`, '"notFound" must be a list'],
   ['a notFound item that is not owner/name', `${hostItem}        notFound: [web]`, 'must be owner/name'],

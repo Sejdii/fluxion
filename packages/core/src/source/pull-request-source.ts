@@ -42,7 +42,12 @@ export interface FetchedPullRequest extends Omit<PullRequestActivity, 'mergedAt'
 export type MonthListener = (month: DateRange) => void;
 
 export interface PullRequestSource {
-  mergedPullRequests(repository: RepositoryRef, range: DateRange, onMonthFetched?: MonthListener, window?: ReadWindow): Promise<PullRequestActivity[]>;
+  mergedPullRequests(
+    repository: RepositoryRef,
+    range: DateRange,
+    onMonthFetched?: MonthListener,
+    window?: ReadWindow,
+  ): Promise<PullRequestActivity[]>;
   repositoryExists(repository: RepositoryRef): Promise<boolean>;
   countMergedPullRequests(repository: RepositoryRef, span: InstantRange): Promise<number>;
   pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null>;

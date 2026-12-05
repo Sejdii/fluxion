@@ -16,7 +16,11 @@ export interface PullRequestCount {
   count: number;
 }
 
-export async function queryPullRequestCount(ports: MetricPorts, request: CountRequest, now: Date): Promise<PullRequestCount> {
+export async function queryPullRequestCount(
+  ports: MetricPorts,
+  request: CountRequest,
+  now: Date,
+): Promise<PullRequestCount> {
   const timeZone = calendarZoneOf(request.workSchedule);
   const range = resolveRange('monthly', request.since, request.until, calendarDateOf(now, timeZone));
   const history = await selectedHistoryOf(ports, timeZone);

@@ -15,7 +15,8 @@ export default {
     type: 'suggestion',
     schema: [],
     messages: {
-      comment: 'Comments are banned. Make the code say it, or record a decision in docs/adr/. Only "eslint-disable-next-line <rule> -- <reason>" is allowed.',
+      comment:
+        'Comments are banned. Make the code say it, or record a decision in docs/adr/. Only "eslint-disable-next-line <rule> -- <reason>" is allowed.',
     },
   },
   create(context) {

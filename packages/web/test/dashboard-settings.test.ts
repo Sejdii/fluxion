@@ -6,16 +6,23 @@ import { memoryStorage } from './memory-storage.js';
 const schedule = { days: ['mon' as const, 'fri' as const], start: '08:00', end: '16:30', timeZone: 'UTC' };
 const query: Query = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' };
 
-test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: null }])('aRememberedSettingComesBack%#', (settings) => {
-  const storage = memoryStorage();
+test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: null }])(
+  'aRememberedSettingComesBack%#',
+  (settings) => {
+    const storage = memoryStorage();
 
-  rememberSettings(storage, settings);
+    rememberSettings(storage, settings);
 
-  expect(loadSettings(storage)).toEqual(settings);
-});
+    expect(loadSettings(storage)).toEqual(settings);
+  },
+);
 
 test('theFormerComparisonSettingsAreIgnoredWhenRead', () => {
-  const storage = memoryStorage({ 'fluxion.workSchedule': 'null', 'fluxion.compare': 'always', 'fluxion.largeLoadThreshold': '700' });
+  const storage = memoryStorage({
+    'fluxion.workSchedule': 'null',
+    'fluxion.compare': 'always',
+    'fluxion.largeLoadThreshold': '700',
+  });
 
   expect(loadSettings(storage)).toEqual({ workSchedule: null });
 });
@@ -43,18 +50,27 @@ test('storageThatRefusesAccessMeansNoChoiceAndNoFailure', () => {
   expect(loadSettings(storage)).toEqual({});
 });
 
-test.each<DashboardSettings>([{}, { workSchedule: null }, { workSchedule: schedule }])('usableSettingsAreValid%#', (settings) => {
-  expect(areSettingsValid(settings)).toBe(true);
-});
+test.each<DashboardSettings>([{}, { workSchedule: null }, { workSchedule: schedule }])(
+  'usableSettingsAreValid%#',
+  (settings) => {
+    expect(areSettingsValid(settings)).toBe(true);
+  },
+);
 
-test.each<DashboardSettings>([{ workSchedule: { ...schedule, days: [] } }, { workSchedule: { ...schedule, start: '' } }, { workSchedule: { ...schedule, end: '08:00' } }])('unusableSettingsAreInvalid%#', (settings) => {
+test.each<DashboardSettings>([
+  { workSchedule: { ...schedule, days: [] } },
+  { workSchedule: { ...schedule, start: '' } },
+  { workSchedule: { ...schedule, end: '08:00' } },
+])('unusableSettingsAreInvalid%#', (settings) => {
   expect(areSettingsValid(settings)).toBe(false);
 });
 
 test('queryStringCarriesTheSchedule', () => {
   const params = new URLSearchParams(queryString({ ...query, workSchedule: schedule }, false));
 
-  expect([params.get('workDays'), params.get('workHours'), params.get('timezone'), params.get('workSchedule')]).toEqual(['mon,fri', '08:00-16:30', 'UTC', null]);
+  expect([params.get('workDays'), params.get('workHours'), params.get('timezone'), params.get('workSchedule')]).toEqual(
+    ['mon,fri', '08:00-16:30', 'UTC', null],
+  );
 });
 
 test('queryStringAsksForNoScheduleWhenDisabled', () => {

@@ -13,7 +13,11 @@ export function useSize(): [(element: HTMLDivElement | null) => (() => void) | u
   const [size, setSize] = useState(DEFAULT_SIZE);
   const ref = useCallback((element: HTMLDivElement | null) => {
     if (!element || typeof ResizeObserver === 'undefined') return undefined;
-    const measure = () => setSize({ width: Math.max(MIN_WIDTH, Math.round(element.clientWidth)), height: Math.max(MIN_HEIGHT, Math.round(element.clientHeight)) });
+    const measure = () =>
+      setSize({
+        width: Math.max(MIN_WIDTH, Math.round(element.clientWidth)),
+        height: Math.max(MIN_HEIGHT, Math.round(element.clientHeight)),
+      });
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     measure();

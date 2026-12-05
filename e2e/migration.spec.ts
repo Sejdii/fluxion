@@ -15,7 +15,11 @@ let dashboard: InMemoryDashboard;
 let url: string;
 
 test.beforeAll(async () => {
-  const migration = { host: 'new.ghe.com', from: daysAgo(10), former: [{ host: 'old.example.com', until: daysAgo(20) }] };
+  const migration = {
+    host: 'new.ghe.com',
+    from: daysAgo(10),
+    former: [{ host: 'old.example.com', until: daysAgo(20) }],
+  };
   dashboard = await startInMemoryDashboard([web, brandNew], [migration]);
   dashboard.source.set(web, recentPullRequests([10, 20, 30, 40, 50]));
   dashboard.source.set(oldWeb, []);
@@ -44,5 +48,7 @@ test('aRepositoryTreatedAsNewIsNamedInANotice', async ({ page }) => {
 });
 
 test('theDistributionOfAPartialRangeIsMarkedPartial', async ({ page }) => {
-  await expect(page.getByRole('figure', { name: 'Distribution of review waiting time' })).toContainText('partial (migration)');
+  await expect(page.getByRole('figure', { name: 'Distribution of review waiting time' })).toContainText(
+    'partial (migration)',
+  );
 });

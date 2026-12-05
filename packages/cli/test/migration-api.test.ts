@@ -18,7 +18,10 @@ const migrated: Dashboard = {
 
 function appAnswering(query: DashboardUseCase['query']) {
   const unused = () => Promise.reject(new Error('not used'));
-  return createDashboardApp({ query, count: unused, refresh: unused, repositories: unused, timeZone: null }, '/nowhere');
+  return createDashboardApp(
+    { query, count: unused, refresh: unused, repositories: unused, timeZone: null },
+    '/nowhere',
+  );
 }
 
 test('theDashboardApiCarriesTheMigrationFacts', async () => {
@@ -34,5 +37,8 @@ test('anUnreadableFormerRepositoryIsAnsweredAsADataProblem', async () => {
 
   const response = await app.request('/api/pr?period=monthly');
 
-  expect([response.status, await response.json()]).toEqual([502, { error: 'team/web: former repository a/b/c was not found' }]);
+  expect([response.status, await response.json()]).toEqual([
+    502,
+    { error: 'team/web: former repository a/b/c was not found' },
+  ]);
 });

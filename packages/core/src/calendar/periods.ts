@@ -42,7 +42,8 @@ function startOf(calendar: Calendar, day: Date): Date {
   const month = day.getUTCMonth();
   if (calendar === 'yearly') return new Date(Date.UTC(year, 0, 1));
   if (calendar === 'monthly') return new Date(Date.UTC(year, month, 1));
-  if (calendar === 'weekly') return new Date(day.getTime() - ((day.getUTCDay() + MONDAY_OFFSET) % DAYS_PER_WEEK) * DAY_MS);
+  if (calendar === 'weekly')
+    return new Date(day.getTime() - ((day.getUTCDay() + MONDAY_OFFSET) % DAYS_PER_WEEK) * DAY_MS);
   return day;
 }
 
@@ -63,7 +64,8 @@ function labelOf(calendar: Calendar, start: Date): string {
 function startsOf(calendar: Calendar, range: DateRange): Date[] {
   const starts: Date[] = [];
   const last = utcDay(range.until);
-  for (let start = startOf(calendar, utcDay(range.since)); start <= last; start = nextStart(calendar, start)) starts.push(start);
+  for (let start = startOf(calendar, utcDay(range.since)); start <= last; start = nextStart(calendar, start))
+    starts.push(start);
   return starts;
 }
 
@@ -79,7 +81,11 @@ export function checkWorkingDays(bucketing: Bucketing): void {
   }
 }
 
-function calendarBuckets<T extends HasMergeDate>(bucketing: Bucketing, pullRequests: T[], now: Date): PeriodBucket<T>[] {
+function calendarBuckets<T extends HasMergeDate>(
+  bucketing: Bucketing,
+  pullRequests: T[],
+  now: Date,
+): PeriodBucket<T>[] {
   const timeZone = calendarZoneOf(bucketing.workSchedule);
   const dayOf = (instant: string | Date): Date => utcDay(calendarDateOf(instant, timeZone));
   const today = dayOf(now);
@@ -98,7 +104,12 @@ function calendarBuckets<T extends HasMergeDate>(bucketing: Bucketing, pullReque
   });
 }
 
-export function bucketsOf<T extends HasMergeDate>(bucketing: Bucketing, pullRequests: T[], now: Date): PeriodBucket<T>[] {
-  if (bucketing.period === OVERALL_LABEL) return [{ label: OVERALL_LABEL, pullRequests, span: bucketing.range, inProgress: false }];
+export function bucketsOf<T extends HasMergeDate>(
+  bucketing: Bucketing,
+  pullRequests: T[],
+  now: Date,
+): PeriodBucket<T>[] {
+  if (bucketing.period === OVERALL_LABEL)
+    return [{ label: OVERALL_LABEL, pullRequests, span: bucketing.range, inProgress: false }];
   return calendarBuckets(bucketing, pullRequests, now);
 }

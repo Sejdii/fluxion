@@ -80,11 +80,27 @@ export class InMemoryExportStore implements ExportStore {
   private withRecords(migration: Migration): Migration {
     if (!migration.former) return migration;
     if ('host' in migration) {
-      const slotOf = (one: FormerHost): Declared => ({ scope: 'host', current: migration.host, former: one.host, until: one.until });
-      return { ...migration, former: migration.former.map((one) => this.recordsOf(slotOf(one)).reduce(withHostRecord, one)) };
+      const slotOf = (one: FormerHost): Declared => ({
+        scope: 'host',
+        current: migration.host,
+        former: one.host,
+        until: one.until,
+      });
+      return {
+        ...migration,
+        former: migration.former.map((one) => this.recordsOf(slotOf(one)).reduce(withHostRecord, one)),
+      };
     }
     const current = locationName(migration.repository);
-    const slotOf = (one: FormerRepository): Declared => ({ scope: 'repository', current, former: locationName(one.repository), until: one.until });
-    return { ...migration, former: migration.former.map((one) => this.recordsOf(slotOf(one)).reduce(withRepositoryRecord, one)) };
+    const slotOf = (one: FormerRepository): Declared => ({
+      scope: 'repository',
+      current,
+      former: locationName(one.repository),
+      until: one.until,
+    });
+    return {
+      ...migration,
+      former: migration.former.map((one) => this.recordsOf(slotOf(one)).reduce(withRepositoryRecord, one)),
+    };
   }
 }

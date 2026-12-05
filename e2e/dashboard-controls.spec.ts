@@ -3,7 +3,8 @@ import { expect, test } from './fixtures.js';
 import { openDashboard, openSettings, recentPullRequests } from './pull-requests.js';
 import type { Page } from '@playwright/test';
 
-const RATE_LIMIT_REASON = 'GitHub rate limit is too low to fetch the next page (3 remaining). It resets at 2026-03-20T11:00:00Z';
+const RATE_LIMIT_REASON =
+  'GitHub rate limit is too low to fetch the next page (3 remaining). It resets at 2026-03-20T11:00:00Z';
 const RATE_LIMIT_MESSAGE = `acme/app: ${RATE_LIMIT_REASON}`;
 const LONG_RANGE_START = '2024-01-01';
 const DAY_HINT = 'Day needs a range of 12 months or less';
@@ -133,7 +134,9 @@ test('enteringYearSnapsTheRangeToWholeYearsAndAppliesImmediately', async ({ page
   await openDashboard(page);
   const firstYear = await firstYearOfTheRange(page);
 
-  const request = page.waitForRequest((candidate) => candidate.url().includes(`since=${firstYear}-01-01`) && candidate.url().includes('period=yearly'));
+  const request = page.waitForRequest(
+    (candidate) => candidate.url().includes(`since=${firstYear}-01-01`) && candidate.url().includes('period=yearly'),
+  );
   await period(page, 'Year').click();
   await request;
 

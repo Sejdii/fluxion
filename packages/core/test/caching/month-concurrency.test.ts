@@ -83,7 +83,9 @@ test('shouldStartNoFurtherMonthsOnceOneHasFailed', async () => {
   const source = new InMemoryPullRequestSource();
   source.failMonth('2025-01', new DataError('HTTP 502'));
 
-  await expect(new CachingPullRequestSource(source, new InMemoryCache()).mergedPullRequests(repository, wholeYear)).rejects.toBeInstanceOf(DataError);
+  await expect(
+    new CachingPullRequestSource(source, new InMemoryCache()).mergedPullRequests(repository, wholeYear),
+  ).rejects.toBeInstanceOf(DataError);
 
   expect(source.fetches).toBe(MAX_AT_ONCE);
 });

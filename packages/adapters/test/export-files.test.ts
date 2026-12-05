@@ -37,7 +37,9 @@ afterEach(async () => {
 
 async function loadingOf(text: string): Promise<unknown> {
   await writeFile(join(directory, 'broken.json'), text);
-  return exportStore(directory).load('broken.json').catch((error: unknown) => error);
+  return exportStore(directory)
+    .load('broken.json')
+    .catch((error: unknown) => error);
 }
 
 test('aSavedExportIsLoadedBackAsItWas', async () => {
@@ -96,9 +98,21 @@ test.each([
   ['names no repository', '{"version":1,"until":"2026-01-01","pullRequests":[]}', 'is broken'],
   ['has no pull requests', `{${envelope}}`, 'is broken'],
   ['has an incomplete pull request', `{${envelope},"pullRequests":[{"number":1}]}`, 'is broken'],
-  ['has an until that is no date', '{"version":1,"repository":"a.com/b/c","until":"zzz","pullRequests":[]}', 'is broken'],
-  ['has a merge time that is no time', `{${envelope},"pullRequests":[{"number":1,"author":null,"createdAt":"2026-01-01T00:00:00Z","mergedAt":"garbage","additions":0,"deletions":0,"draftEvents":[],"comments":[],"reviewComments":[],"reviews":[]}]}`, 'is broken'],
-  ['has an unknown draft event', `{${envelope},"pullRequests":[{"number":1,"author":null,"createdAt":"2026-01-01T00:00:00Z","mergedAt":"2026-01-02T00:00:00Z","additions":0,"deletions":0,"draftEvents":[{"kind":"other","at":"2026-01-01T00:00:00Z"}],"comments":[],"reviewComments":[],"reviews":[]}]}`, 'is broken'],
+  [
+    'has an until that is no date',
+    '{"version":1,"repository":"a.com/b/c","until":"zzz","pullRequests":[]}',
+    'is broken',
+  ],
+  [
+    'has a merge time that is no time',
+    `{${envelope},"pullRequests":[{"number":1,"author":null,"createdAt":"2026-01-01T00:00:00Z","mergedAt":"garbage","additions":0,"deletions":0,"draftEvents":[],"comments":[],"reviewComments":[],"reviews":[]}]}`,
+    'is broken',
+  ],
+  [
+    'has an unknown draft event',
+    `{${envelope},"pullRequests":[{"number":1,"author":null,"createdAt":"2026-01-01T00:00:00Z","mergedAt":"2026-01-02T00:00:00Z","additions":0,"deletions":0,"draftEvents":[{"kind":"other","at":"2026-01-01T00:00:00Z"}],"comments":[],"reviewComments":[],"reviews":[]}]}`,
+    'is broken',
+  ],
 ])('rejects an export that %s', async (_name, text, message) => {
   const error = await loadingOf(text);
 

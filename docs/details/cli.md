@@ -25,26 +25,26 @@ period   prsMerged  n
 
 ## Periods
 
-| Period | Meaning |
-|--------|---------|
-| `daily` | One row per day. With a [work schedule](working-time.md), non-working days have no row. |
-| `weekly` | ISO weeks: they start on Monday and are labelled by that Monday. |
-| `monthly` | One row per month. |
-| `yearly` | One row per year. |
-| `overall` | A single value over the whole range. |
+| Period    | Meaning                                                                                 |
+| --------- | --------------------------------------------------------------------------------------- |
+| `daily`   | One row per day. With a [work schedule](working-time.md), non-working days have no row. |
+| `weekly`  | ISO weeks: they start on Monday and are labelled by that Monday.                        |
+| `monthly` | One row per month.                                                                      |
+| `yearly`  | One row per year.                                                                       |
+| `overall` | A single value over the whole range.                                                    |
 
 ## Options
 
-| Option | Meaning |
-|--------|---------|
-| `--since <date>` | First merge date, `YYYY-MM-DD` (default depends on the period, see below) |
-| `--until <date>` | Last merge date, `YYYY-MM-DD` (default: today) |
-| `--json` | Print JSON with the same rows as the table (never selected automatically, even when piped) |
-| `--repos <paths...>` | Repositories to use, as relative paths (see [Repository selection](#repository-selection)) |
-| `--work-days <days>` | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`). See [working-time.md](working-time.md) |
-| `--work-hours <hours>` | Working hours as `HH:MM-HH:MM` |
-| `--timezone <zone>` | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw` |
-| `--migration <path>` | File that declares [migrated repositories](migration.md) (default: `migration.yaml` in the current folder, if present) |
+| Option                 | Meaning                                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `--since <date>`       | First merge date, `YYYY-MM-DD` (default depends on the period, see below)                                                                 |
+| `--until <date>`       | Last merge date, `YYYY-MM-DD` (default: today)                                                                                            |
+| `--json`               | Print JSON with the same rows as the table (never selected automatically, even when piped)                                                |
+| `--repos <paths...>`   | Repositories to use, as relative paths (see [Repository selection](#repository-selection))                                                |
+| `--work-days <days>`   | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`). See [working-time.md](working-time.md) |
+| `--work-hours <hours>` | Working hours as `HH:MM-HH:MM`                                                                                                            |
+| `--timezone <zone>`    | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw`                                                 |
+| `--migration <path>`   | File that declares [migrated repositories](migration.md) (default: `migration.yaml` in the current folder, if present)                    |
 
 ## Range and dates
 
@@ -72,8 +72,8 @@ period   prsMerged  n
 
 Results go to stdout and errors to stderr.
 
-| Exit code | Meaning |
-|-----------|---------|
-| `0` | Success |
-| `1` | Usage mistake |
-| `2` | Data problem: `gh` missing or not logged in, no git repositories found, no GitHub remote |
+| Exit code | Meaning                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------- |
+| `0`       | Success                                                                                  |
+| `1`       | Usage mistake                                                                            |
+| `2`       | Data problem: `gh` missing or not logged in, no git repositories found, no GitHub remote |

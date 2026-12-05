@@ -29,7 +29,11 @@ async function run(args: string[]): Promise<Outcome> {
 test('plainFluxionStartsTheDashboardAndPrintsItsUrl', async () => {
   const outcome = await run([]);
 
-  expect(outcome).toMatchObject({ code: 0, stdout: 'Fluxion dashboard: http://127.0.0.1:4567\n', served: [{ open: true }] });
+  expect(outcome).toMatchObject({
+    code: 0,
+    stdout: 'Fluxion dashboard: http://127.0.0.1:4567\n',
+    served: [{ open: true }],
+  });
 });
 
 test('portFlagPinsTheDashboardPort', async () => {
@@ -53,7 +57,11 @@ test('reposFlagSelectsTheDashboardRepositories', async () => {
 test('invalidPortExitsWith1', async () => {
   const outcome = await run(['--port', '70000']);
 
-  expect(outcome).toMatchObject({ code: 1, stderr: 'error: Invalid port "70000". Use a number from 0 to 65535\n', served: [] });
+  expect(outcome).toMatchObject({
+    code: 1,
+    stderr: 'error: Invalid port "70000". Use a number from 0 to 65535\n',
+    served: [],
+  });
 });
 
 test('nonNumericPortExitsWith1', async () => {
@@ -65,11 +73,17 @@ test('nonNumericPortExitsWith1', async () => {
 test('workFlagsSetTheInitialDashboardSchedule', async () => {
   const outcome = await run(['--work-days', 'mon,wed', '--work-hours', '07:00-18:00', '--timezone', 'UTC']);
 
-  expect(outcome.served).toEqual([{ open: true, workSchedule: { days: ['mon', 'wed'], start: '07:00', end: '18:00', timeZone: 'UTC' } }]);
+  expect(outcome.served).toEqual([
+    { open: true, workSchedule: { days: ['mon', 'wed'], start: '07:00', end: '18:00', timeZone: 'UTC' } },
+  ]);
 });
 
 test('invalidWorkFlagsExitWith1BeforeStarting', async () => {
   const outcome = await run(['--work-hours', '18:00-07:00']);
 
-  expect(outcome).toMatchObject({ code: 1, served: [], stderr: 'error: Work hours "18:00-07:00" must start before they end\n' });
+  expect(outcome).toMatchObject({
+    code: 1,
+    served: [],
+    stderr: 'error: Work hours "18:00-07:00" must start before they end\n',
+  });
 });

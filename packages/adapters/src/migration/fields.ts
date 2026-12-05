@@ -30,13 +30,15 @@ function isRealDate(text: string): boolean {
 
 export function dateOf(mapping: Mapping, key: string, where: string): string {
   const value = mapping[key];
-  if (typeof value !== 'string' || !DATE.test(value) || !isRealDate(value)) throw invalid(where, `"${key}" must be a date as YYYY-MM-DD`);
+  if (typeof value !== 'string' || !DATE.test(value) || !isRealDate(value))
+    throw invalid(where, `"${key}" must be a date as YYYY-MM-DD`);
   return value;
 }
 
 export function hostOf(mapping: Mapping, where: string): string {
   const value = mapping['host'];
-  if (typeof value !== 'string' || value.trim() === '' || value.includes('/')) throw invalid(where, '"host" must be a hostname');
+  if (typeof value !== 'string' || value.trim() === '' || value.includes('/'))
+    throw invalid(where, '"host" must be a hostname');
   return value;
 }
 
@@ -53,11 +55,14 @@ export function fileOf(value: unknown, where: string): string {
 }
 
 export function nameOf(value: unknown, where: string): string {
-  if (typeof value !== 'string' || !OWNER_AND_NAME.test(value)) throw invalid(where, `"${String(value)}" must be owner/name`);
+  if (typeof value !== 'string' || !OWNER_AND_NAME.test(value))
+    throw invalid(where, `"${String(value)}" must be owner/name`);
   return value;
 }
 
 export function filesOf(value: unknown, where: string): Record<string, string> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw invalid(where, 'must be a mapping');
-  return Object.fromEntries(Object.entries(value).map(([name, file]) => [nameOf(name, where), fileOf(file, `${where}, ${name}`)]));
+  return Object.fromEntries(
+    Object.entries(value).map(([name, file]) => [nameOf(name, where), fileOf(file, `${where}, ${name}`)]),
+  );
 }

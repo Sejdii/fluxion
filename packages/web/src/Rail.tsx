@@ -34,7 +34,15 @@ function partialNote(metric: DashboardMetric): string | null {
 }
 
 function accessibleName(metric: DashboardMetric): string {
-  return [nameOf(metric), headlineValue(metric), `trend ${trendLabelOf(metric).text}`, lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
+  return [
+    nameOf(metric),
+    headlineValue(metric),
+    `trend ${trendLabelOf(metric).text}`,
+    lowSampleNote(metric),
+    partialNote(metric),
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
 function CardTrend({ metric }: { metric: DashboardMetric }) {
@@ -50,7 +58,15 @@ function CardTrend({ metric }: { metric: DashboardMetric }) {
 
 function RailRow({ metric, selected, onSelect, setRef }: RowProps) {
   return (
-    <div ref={setRef} role="option" aria-selected={selected} aria-label={accessibleName(metric)} tabIndex={selected ? 0 : -1} className={`${selected ? 'card selected' : 'card'} tone-${trendLabelOf(metric).tone}`} onClick={onSelect}>
+    <div
+      ref={setRef}
+      role="option"
+      aria-selected={selected}
+      aria-label={accessibleName(metric)}
+      tabIndex={selected ? 0 : -1}
+      className={`${selected ? 'card selected' : 'card'} tone-${trendLabelOf(metric).tone}`}
+      onClick={onSelect}
+    >
       <span className="card-name">{nameOf(metric)}</span>
       <span className="card-value num">{headlineValue(metric)}</span>
       <CardTrend metric={metric} />

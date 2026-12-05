@@ -9,13 +9,13 @@ fluxion
 fluxion --port 4000 --no-open
 ```
 
-| Option | Meaning |
-|--------|---------|
-| `--port <n>` | Port for the dashboard (default: any free port) |
-| `--no-open` | Do not open the browser |
-| `--repos <paths...>` | Repositories to show (see [cli.md](cli.md#repository-selection)) |
-| `--work-days`, `--work-hours`, `--timezone` | The [work schedule](working-time.md) it starts with |
-| `--migration <path>` | File that declares [migrated repositories](migration.md). Read at startup |
+| Option                                      | Meaning                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| `--port <n>`                                | Port for the dashboard (default: any free port)                           |
+| `--no-open`                                 | Do not open the browser                                                   |
+| `--repos <paths...>`                        | Repositories to show (see [cli.md](cli.md#repository-selection))          |
+| `--work-days`, `--work-hours`, `--timezone` | The [work schedule](working-time.md) it starts with                       |
+| `--migration <path>`                        | File that declares [migrated repositories](migration.md). Read at startup |
 
 ## Behaviour
 

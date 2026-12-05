@@ -3,7 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type Dashboard, type RepositoryOption } from '@fluxion/core';
-import { createDashboardApp, type CountQuery, type DashboardQuery, type DashboardUseCase } from '../src/http/dashboard-app.js';
+import {
+  createDashboardApp,
+  type CountQuery,
+  type DashboardQuery,
+  type DashboardUseCase,
+} from '../src/http/dashboard-app.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
@@ -25,7 +30,10 @@ interface Harness {
   request(path: string): Promise<Response>;
 }
 
-function harness(query: DashboardUseCase['query'] = () => Promise.resolve(dashboard), staticRoot = '/srv/web'): Harness {
+function harness(
+  query: DashboardUseCase['query'] = () => Promise.resolve(dashboard),
+  staticRoot = '/srv/web',
+): Harness {
   const state = { queries: [] as DashboardQuery[], counts: [] as CountQuery[], refreshes: 0 };
   const useCase: DashboardUseCase = {
     count: (request) => {
@@ -78,7 +86,12 @@ test('apiPrParsesTheWorkScheduleParametersWithDefaults', async () => {
   await api.request('/api/pr?period=monthly&timezone=Europe/Warsaw');
 
   expect(api.queries[0]?.workSchedule).toEqual({ days: ['mon', 'wed'], start: '07:00', end: '18:00', timeZone: 'UTC' });
-  expect(api.queries[1]?.workSchedule).toEqual({ days: ['mon', 'tue', 'wed', 'thu', 'fri'], start: '09:00', end: '17:00', timeZone: 'Europe/Warsaw' });
+  expect(api.queries[1]?.workSchedule).toEqual({
+    days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    start: '09:00',
+    end: '17:00',
+    timeZone: 'Europe/Warsaw',
+  });
 });
 
 test('apiPrWorkScheduleOffAsksForNoSchedule', async () => {
@@ -94,7 +107,11 @@ test('apiPrInvalidWorkScheduleIsABadRequestWithoutQuerying', async () => {
 
   const response = await api.request('/api/pr?period=monthly&workHours=18:00-07:00');
 
-  expect([response.status, await response.json(), api.queries]).toEqual([400, { error: 'Work hours "18:00-07:00" must start before they end' }, []]);
+  expect([response.status, await response.json(), api.queries]).toEqual([
+    400,
+    { error: 'Work hours "18:00-07:00" must start before they end' },
+    [],
+  ]);
 });
 
 test.each([
@@ -133,7 +150,8 @@ test('apiPrUsageErrorFromTheUseCaseIsABadRequest', async () => {
 });
 
 test('apiPrRateLimitFailureReturnsTheDataErrorWithTheResetTime', async () => {
-  const message = 'acme/app: GitHub rate limit is too low to fetch the next page (3 remaining). It resets at 2026-03-20T11:00:00Z';
+  const message =
+    'acme/app: GitHub rate limit is too low to fetch the next page (3 remaining). It resets at 2026-03-20T11:00:00Z';
   const api = harness(() => Promise.reject(new DataError(message)));
 
   const response = await api.request('/api/pr?period=monthly');
@@ -199,20 +217,25 @@ test('apiPrCountReturnsTheCountAndMapsQueryParameters', async () => {
   ]);
 });
 
-test.each(['compare=never', 'compare=sometimes', 'compare=', 'largeLoadThreshold=1500', 'largeLoadThreshold=0'])('apiPrIgnoresTheFormerComparisonParameter %s', async (parameter) => {
-  const api = harness();
+test.each(['compare=never', 'compare=sometimes', 'compare=', 'largeLoadThreshold=1500', 'largeLoadThreshold=0'])(
+  'apiPrIgnoresTheFormerComparisonParameter %s',
+  async (parameter) => {
+    const api = harness();
 
-  const response = await api.request(`/api/pr?period=monthly&${parameter}`);
+    const response = await api.request(`/api/pr?period=monthly&${parameter}`);
 
-  expect([response.status, api.queries]).toEqual([200, [{ period: 'monthly' }]]);
-});
+    expect([response.status, api.queries]).toEqual([200, [{ period: 'monthly' }]]);
+  },
+);
 
 test('apiPrCountPassesTheWorkScheduleToTheUseCase', async () => {
   const api = harness();
 
   await api.request('/api/pr/count?workDays=mon&workHours=07:00-18:00&timezone=Europe/Warsaw');
 
-  expect(api.counts).toEqual([{ workSchedule: { days: ['mon'], start: '07:00', end: '18:00', timeZone: 'Europe/Warsaw' } }]);
+  expect(api.counts).toEqual([
+    { workSchedule: { days: ['mon'], start: '07:00', end: '18:00', timeZone: 'Europe/Warsaw' } },
+  ]);
 });
 
 test('apiPrCountPassesATurnedOffWorkScheduleToTheUseCase', async () => {

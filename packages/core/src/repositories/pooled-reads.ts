@@ -23,19 +23,38 @@ function readableReads(histories: RepositoryHistory[], range: DateRange): Readab
   );
 }
 
-function fromEachReadableRead<T>(histories: RepositoryHistory[], range: DateRange, task: (read: LocationRead, readable: DateRange) => Promise<T>): Promise<T[]> {
-  return Promise.all(readableReads(histories, range).map(async ({ history, read, readable }) => namingFailures(history, read, () => task(read, readable))));
+function fromEachReadableRead<T>(
+  histories: RepositoryHistory[],
+  range: DateRange,
+  task: (read: LocationRead, readable: DateRange) => Promise<T>,
+): Promise<T[]> {
+  return Promise.all(
+    readableReads(histories, range).map(async ({ history, read, readable }) =>
+      namingFailures(history, read, () => task(read, readable)),
+    ),
+  );
 }
 
-function fromExport(exported: PullRequestActivity[], readable: DateRange, onMonthRead: (month: DateRange) => void): Promise<PullRequestActivity[]> {
+function fromExport(
+  exported: PullRequestActivity[],
+  readable: DateRange,
+  onMonthRead: (month: DateRange) => void,
+): Promise<PullRequestActivity[]> {
   monthChunks(readable).forEach(onMonthRead);
   return Promise.resolve(exported.filter(mergedWithin(readable)));
 }
 
-export async function pooledPullRequests(source: PullRequestSource, histories: RepositoryHistory[], range: DateRange, onMonthFetched?: ReadMonthListener): Promise<PullRequestActivity[]> {
+export async function pooledPullRequests(
+  source: PullRequestSource,
+  histories: RepositoryHistory[],
+  range: DateRange,
+  onMonthFetched?: ReadMonthListener,
+): Promise<PullRequestActivity[]> {
   const perRead = await fromEachReadableRead(histories, range, (read, readable) => {
     const onMonthRead = (month: DateRange) => onMonthFetched?.(read, month);
-    return read.exported ? fromExport(read.exported, readable, onMonthRead) : source.mergedPullRequests(read.location, readable, onMonthRead, read.window);
+    return read.exported
+      ? fromExport(read.exported, readable, onMonthRead)
+      : source.mergedPullRequests(read.location, readable, onMonthRead, read.window);
   });
   return perRead.flat();
 }
@@ -45,11 +64,17 @@ function instantsWithin({ first, last }: InstantRange, readable: DateRange): Ins
   return { first: first > window.first ? first : window.first, last: last < window.last ? last : window.last };
 }
 
-export async function countMergedAcross(source: PullRequestSource, histories: RepositoryHistory[], span: InstantRange): Promise<number> {
+export async function countMergedAcross(
+  source: PullRequestSource,
+  histories: RepositoryHistory[],
+  span: InstantRange,
+): Promise<number> {
   const dates = { since: calendarDateOf(span.first, UTC), until: calendarDateOf(span.last, UTC) };
   const counts = await fromEachReadableRead(histories, dates, (read, readable) => {
     const within = instantsWithin(span, readable);
-    return read.exported ? Promise.resolve(read.exported.filter(mergedBetween(within)).length) : source.countMergedPullRequests(read.location, within);
+    return read.exported
+      ? Promise.resolve(read.exported.filter(mergedBetween(within)).length)
+      : source.countMergedPullRequests(read.location, within);
   });
   return counts.reduce((sum, count) => sum + count, 0);
 }

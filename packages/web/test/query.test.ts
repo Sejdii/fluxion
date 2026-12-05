@@ -1,5 +1,17 @@
 import { expect, test } from 'vitest';
-import { applyChoice, countQueryString, defaultQuery, isDayPeriodAllowed, queryKey, queryString, snapToYears, yearChoices, yearRange, yearsOf, type Query } from '../src/query.js';
+import {
+  applyChoice,
+  countQueryString,
+  defaultQuery,
+  isDayPeriodAllowed,
+  queryKey,
+  queryString,
+  snapToYears,
+  yearChoices,
+  yearRange,
+  yearsOf,
+  type Query,
+} from '../src/query.js';
 
 import { calendarToday } from '../src/calendar-today.js';
 
@@ -11,7 +23,12 @@ function query(overrides: Partial<Query> = {}): Query {
 }
 
 test('defaultQueryCoversTheLastTwelveMonthsMonthlyFromTheStartingRepositories', () => {
-  expect(defaultQuery(['app', 'api'], today)).toEqual({ repos: ['app', 'api'], since: '2025-12-01', until: '2026-11-22', period: 'monthly' });
+  expect(defaultQuery(['app', 'api'], today)).toEqual({
+    repos: ['app', 'api'],
+    since: '2025-12-01',
+    until: '2026-11-22',
+    period: 'monthly',
+  });
 });
 
 test('defaultRangeIsTheSameWhateverThePeriodLaterBecomes', () => {
@@ -29,7 +46,9 @@ test('queryKeyDiffersWhenOnlyThePeriodDiffers', () => {
 });
 
 test('queryStringSendsEveryPartOfTheQuery', () => {
-  expect(queryString(query({ repos: ['a', 'b'] }), false)).toBe('repos=a%2Cb&since=2026-01-01&until=2026-03-20&period=monthly');
+  expect(queryString(query({ repos: ['a', 'b'] }), false)).toBe(
+    'repos=a%2Cb&since=2026-01-01&until=2026-03-20&period=monthly',
+  );
 });
 
 test('queryStringCanAskForARefresh', () => {
@@ -71,19 +90,30 @@ test('aSingleYearIsAWholeYearRange', () => {
 });
 
 test('snapToYearsCoversAPastRangeWithWholeYears', () => {
-  expect(snapToYears({ since: '2021-03-10', until: '2023-02-01' }, today)).toEqual({ since: '2021-01-01', until: '2023-12-31' });
+  expect(snapToYears({ since: '2021-03-10', until: '2023-02-01' }, today)).toEqual({
+    since: '2021-01-01',
+    until: '2023-12-31',
+  });
 });
 
 test('snapToYearsStopsAtTodayWhenTheRangeReachesTheCurrentYear', () => {
-  expect(snapToYears({ since: '2025-12-01', until: '2026-11-22' }, today)).toEqual({ since: '2025-01-01', until: '2026-11-22' });
+  expect(snapToYears({ since: '2025-12-01', until: '2026-11-22' }, today)).toEqual({
+    since: '2025-01-01',
+    until: '2026-11-22',
+  });
 });
 
 test('snapToYearsLeavesAWholeYearRangeUnchanged', () => {
-  expect(snapToYears({ since: '2024-01-01', until: '2024-12-31' }, today)).toEqual({ since: '2024-01-01', until: '2024-12-31' });
+  expect(snapToYears({ since: '2024-01-01', until: '2024-12-31' }, today)).toEqual({
+    since: '2024-01-01',
+    until: '2024-12-31',
+  });
 });
 
 test('yearChoicesRunFromTheEarliestSupportedYearToTheCurrentYear', () => {
-  expect(yearChoices(today)).toEqual([2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+  expect(yearChoices(today)).toEqual([
+    2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026,
+  ]);
 });
 
 test('yearsOfReadsTheYearsOfAnyRange', () => {

@@ -7,7 +7,9 @@ export function prSize(pullRequest: PullRequestActivity): number {
 
 export function commentCount(pullRequest: FetchedPullRequest): number {
   const reviewBodies = pullRequest.reviews.filter((review) => review.hasBody);
-  return [...pullRequest.comments, ...pullRequest.reviewComments, ...reviewBodies].filter((activity) => isHuman(activity.actor)).length;
+  return [...pullRequest.comments, ...pullRequest.reviewComments, ...reviewBodies].filter((activity) =>
+    isHuman(activity.actor),
+  ).length;
 }
 
 export function reviewerLogins(pullRequest: FetchedPullRequest): string[] {

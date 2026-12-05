@@ -7,7 +7,11 @@ function varianceTerm(count: number): number {
 }
 
 function pairSignSum(values: number[]): number {
-  return values.reduce((sum, earlier, index) => sum + values.slice(index + 1).reduce((inner, later) => inner + Math.sign(later - earlier), 0), 0);
+  return values.reduce(
+    (sum, earlier, index) =>
+      sum + values.slice(index + 1).reduce((inner, later) => inner + Math.sign(later - earlier), 0),
+    0,
+  );
 }
 
 function tieCounts(values: number[]): number[] {

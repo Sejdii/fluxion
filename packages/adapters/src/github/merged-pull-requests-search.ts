@@ -1,4 +1,14 @@
-import type { Actor, DateRange, DraftEvent, FetchedPullRequest, InstantRange, PullRequestActivity, RepositoryRef, ReviewActivity, ReviewSubmission } from '@fluxion/core';
+import type {
+  Actor,
+  DateRange,
+  DraftEvent,
+  FetchedPullRequest,
+  InstantRange,
+  PullRequestActivity,
+  RepositoryRef,
+  ReviewActivity,
+  ReviewSubmission,
+} from '@fluxion/core';
 import type { GraphqlVariables } from './github-api.js';
 
 const PAGE_SIZE = 50;
@@ -172,7 +182,10 @@ function toActor(author: ActorNode | null): Actor {
 }
 
 function toDraftEvent(node: DraftEventNode): DraftEvent {
-  return { kind: node.__typename === 'ReadyForReviewEvent' ? 'ready_for_review' : 'converted_to_draft', at: node.createdAt };
+  return {
+    kind: node.__typename === 'ReadyForReviewEvent' ? 'ready_for_review' : 'converted_to_draft',
+    at: node.createdAt,
+  };
 }
 
 function toReviews(nodes: ReviewNode[]): ReviewSubmission[] {
@@ -182,7 +195,9 @@ function toReviews(nodes: ReviewNode[]): ReviewSubmission[] {
 }
 
 function toReviewComments(threads: ThreadNode[]): ReviewActivity[] {
-  return threads.flatMap((thread) => thread.comments.nodes.map((comment) => ({ actor: toActor(comment.author), at: comment.createdAt })));
+  return threads.flatMap((thread) =>
+    thread.comments.nodes.map((comment) => ({ actor: toActor(comment.author), at: comment.createdAt })),
+  );
 }
 
 export function toFetched(node: PullRequestNode): FetchedPullRequest {
@@ -205,7 +220,10 @@ export function toActivity(node: SearchNode): PullRequestActivity {
 }
 
 export function toPullRequestResponse(raw: unknown): PullRequestResponse {
-  const { rateLimit, repository } = raw as { rateLimit: RateLimit | null; repository: { pullRequest: PullRequestNode | null } | null };
+  const { rateLimit, repository } = raw as {
+    rateLimit: RateLimit | null;
+    repository: { pullRequest: PullRequestNode | null } | null;
+  };
   return { rateLimit, pullRequest: repository?.pullRequest ?? null };
 }
 

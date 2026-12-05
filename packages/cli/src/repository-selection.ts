@@ -28,9 +28,17 @@ export interface DashboardRepositories {
   requested(paths: string[] | undefined): RepositoryFinder;
 }
 
-export function dashboardRepositories(locator: RepositoryLocator, starting: string[] | undefined): DashboardRepositories {
+export function dashboardRepositories(
+  locator: RepositoryLocator,
+  starting: string[] | undefined,
+): DashboardRepositories {
   return {
-    options: async () => (await locator.locate(starting)).map(({ path, repository }) => ({ path, name: displayName(repository), host: repository.host })),
+    options: async () =>
+      (await locator.locate(starting)).map(({ path, repository }) => ({
+        path,
+        name: displayName(repository),
+        host: repository.host,
+      })),
     requested: (paths) => {
       checkRequested(locator.directory, paths ?? [], starting ?? []);
       return locatedRepositories(locator, paths ?? starting);

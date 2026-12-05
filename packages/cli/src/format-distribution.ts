@@ -15,7 +15,9 @@ function shareCell(count: number, n: number): string {
 }
 
 function flagLines({ lowSample, partial }: Distribution): string {
-  return [...(lowSample ? ['(low n)'] : []), ...(partial ? ['partial (migration)'] : [])].map((note) => `${note}\n`).join('');
+  return [...(lowSample ? ['(low n)'] : []), ...(partial ? ['partial (migration)'] : [])]
+    .map((note) => `${note}\n`)
+    .join('');
 }
 
 export function hasDistribution(result: MetricResult): result is DistributionResult {
@@ -28,7 +30,10 @@ export function formatDistributionTable(result: DistributionResult): string {
   return `${headerLines(result)}${flagLines(distribution)}${columns([['bin', 'n', 'share'], ...rows])}`;
 }
 
-export function formatDistributionJson(query: Query, { distribution, range, unit, workSchedule, migration }: DistributionResult): string {
+export function formatDistributionJson(
+  query: Query,
+  { distribution, range, unit, workSchedule, migration }: DistributionResult,
+): string {
   const { n, bins, lowSample, partial } = distribution;
   const json = {
     ...query,

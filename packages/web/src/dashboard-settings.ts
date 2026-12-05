@@ -9,7 +9,12 @@ export interface DashboardSettings {
 export const WEEKDAYS: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 export function defaultSchedule(): WorkSchedule {
-  return { days: WEEKDAYS.slice(0, 5), start: '09:00', end: '17:00', timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone };
+  return {
+    days: WEEKDAYS.slice(0, 5),
+    start: '09:00',
+    end: '17:00',
+    timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+  };
 }
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -41,15 +46,26 @@ export function areSettingsValid(settings: DashboardSettings): boolean {
 
 export function settingsKey({ workSchedule }: DashboardSettings): string {
   if (workSchedule === undefined) return 'server';
-  return workSchedule === null ? 'off' : [workSchedule.days.join(','), workSchedule.start, workSchedule.end, workSchedule.timeZone].join(' ');
+  return workSchedule === null
+    ? 'off'
+    : [workSchedule.days.join(','), workSchedule.start, workSchedule.end, workSchedule.timeZone].join(' ');
 }
 
 export function settingsParams({ workSchedule }: DashboardSettings): Record<string, string> {
   if (workSchedule === undefined) return {};
-  return workSchedule === null ? { workSchedule: 'off' } : { workDays: workSchedule.days.join(','), workHours: `${workSchedule.start}-${workSchedule.end}`, timezone: workSchedule.timeZone };
+  return workSchedule === null
+    ? { workSchedule: 'off' }
+    : {
+        workDays: workSchedule.days.join(','),
+        workHours: `${workSchedule.start}-${workSchedule.end}`,
+        timezone: workSchedule.timeZone,
+      };
 }
 
-export function withServerSettings<Settings extends DashboardSettings>(settings: Settings, dashboard: Dashboard): Settings {
+export function withServerSettings<Settings extends DashboardSettings>(
+  settings: Settings,
+  dashboard: Dashboard,
+): Settings {
   return settings.workSchedule === undefined ? { ...settings, workSchedule: dashboard.workSchedule ?? null } : settings;
 }
 

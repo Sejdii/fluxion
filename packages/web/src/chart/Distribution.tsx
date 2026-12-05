@@ -18,7 +18,14 @@ function frameOf(size: Size): Frame {
 }
 
 function barsOf(bins: ChartBin[]): ChartPeriod[] {
-  return bins.map((bin) => ({ period: bin.label, n: bin.count, median: bin.count, p90: null, lowSample: false, inProgress: false }));
+  return bins.map((bin) => ({
+    period: bin.label,
+    n: bin.count,
+    median: bin.count,
+    p90: null,
+    lowSample: false,
+    inProgress: false,
+  }));
 }
 
 function BinLabels({ bins, frame, max }: { bins: ChartBin[]; frame: Frame; max: number }) {
@@ -63,13 +70,30 @@ function BinTooltip({ bin, leftPercent }: { bin: ChartBin; leftPercent: number }
   );
 }
 
-function Drawing({ size, bins, markers, onHover }: { size: Size; bins: ChartBin[]; markers: ChartBinMarker[]; onHover(index: number | null): void }) {
+function Drawing({
+  size,
+  bins,
+  markers,
+  onHover,
+}: {
+  size: Size;
+  bins: ChartBin[];
+  markers: ChartBinMarker[];
+  onHover(index: number | null): void;
+}) {
   const frame = frameOf(size);
   const scale = scaleOf(Math.max(0, ...bins.map((bin) => bin.count)));
   return (
     <svg className="plot-svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`}>
       <Grid frame={frame} scale={scale} />
-      <Bars periods={barsOf(bins)} frame={frame} max={scale.max} pick={(bar) => bar.n} className="count-bar grow" ratio={BIN_FILL} />
+      <Bars
+        periods={barsOf(bins)}
+        frame={frame}
+        max={scale.max}
+        pick={(bar) => bar.n}
+        className="count-bar grow"
+        ratio={BIN_FILL}
+      />
       <Markers markers={markers} count={bins.length} frame={frame} />
       <BinLabels bins={bins} frame={frame} max={scale.max} />
       <HoverBands keys={bins.map((bin) => bin.label)} frame={frame} onHover={onHover} />
@@ -100,7 +124,9 @@ export function Distribution({ label, title, description, bins, markers, notes }
       </figcaption>
       <div className="plot" ref={ref}>
         <Drawing size={size} bins={bins} markers={markers} onHover={setHovered} />
-        {active && hovered !== null ? <BinTooltip bin={active} leftPercent={(xOf(frameOf(size), bins.length, hovered) / size.width) * PERCENT} /> : null}
+        {active && hovered !== null ? (
+          <BinTooltip bin={active} leftPercent={(xOf(frameOf(size), bins.length, hovered) / size.width) * PERCENT} />
+        ) : null}
       </div>
     </figure>
   );

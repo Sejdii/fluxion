@@ -69,7 +69,11 @@ test('aWaitExactlyOnABinEdgeFallsInTheBinThatStartsAtThatEdge', async () => {
 });
 
 test('withAWorkScheduleTheBinsCountWorkingTimeWaits', async () => {
-  const fridayToMonday = { ...pullRequestWaiting(0, 1), createdAt: '2026-02-06T15:00:00Z', mergedAt: '2026-02-09T10:00:00Z' };
+  const fridayToMonday = {
+    ...pullRequestWaiting(0, 1),
+    createdAt: '2026-02-06T15:00:00Z',
+    mergedAt: '2026-02-09T10:00:00Z',
+  };
   const workSchedule = parseWorkSchedule({ hours: '09:00-17:00', timeZone: 'UTC' });
 
   const distribution = await distributionFor([fridayToMonday], { workSchedule });
@@ -80,7 +84,9 @@ test('withAWorkScheduleTheBinsCountWorkingTimeWaits', async () => {
 test('onlyReviewWaitingTimeCarriesADistribution', async () => {
   const metrics = await metricsFor(prsWaiting(2));
 
-  expect(metrics.filter((metric) => 'distribution' in metric).map((metric) => metric.id)).toEqual(['reviewWaitingTime']);
+  expect(metrics.filter((metric) => 'distribution' in metric).map((metric) => metric.id)).toEqual([
+    'reviewWaitingTime',
+  ]);
 });
 
 test('aRangeWithFewerThanFiveMergedPullRequestsIsALowSample', async () => {
@@ -104,5 +110,7 @@ test('aRangeWithFiveMergedPullRequestsIsNotALowSample', async () => {
 test('theDistributionStaysOutOfTheRowsAndTheSingleValue', async () => {
   const waiting = (await metricsFor(prsWaiting(2, 6))).find((metric) => metric.id === 'reviewWaitingTime');
 
-  expect([waiting?.singleValue, ...(waiting?.rows ?? [])].filter((summary) => summary && 'distribution' in summary)).toEqual([]);
+  expect(
+    [waiting?.singleValue, ...(waiting?.rows ?? [])].filter((summary) => summary && 'distribution' in summary),
+  ).toEqual([]);
 });

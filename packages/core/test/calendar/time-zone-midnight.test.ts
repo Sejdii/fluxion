@@ -38,7 +38,10 @@ function mergedAt(timestamp: string, number: number): PullRequestActivity {
 
 function sourceWith(...timestamps: string[]): InMemoryPullRequestSource {
   const source = new InMemoryPullRequestSource();
-  source.set(repository, timestamps.map((timestamp, index) => mergedAt(timestamp, index + 1)));
+  source.set(
+    repository,
+    timestamps.map((timestamp, index) => mergedAt(timestamp, index + 1)),
+  );
   return source;
 }
 
@@ -53,17 +56,46 @@ async function countedSpanOf(date: string, timeZone: string) {
 }
 
 test.each([
-  { day: 'theDayDaylightSavingStartsAfterMidnight', timeZone: 'Australia/Sydney', date: '2026-10-04', first: '2026-10-03T14:00:00Z', last: '2026-10-04T12:59:59Z' },
-  { day: 'aDayWhoseMidnightIsSkipped', timeZone: 'America/Santiago', date: '2026-09-06', first: '2026-09-06T04:00:00Z', last: '2026-09-07T02:59:59Z' },
-  { day: 'theDayAfterARepeatedHourBeforeMidnight', timeZone: 'America/Santiago', date: '2026-04-05', first: '2026-04-05T04:00:00Z', last: '2026-04-06T03:59:59Z' },
-  { day: 'aDayWhoseMidnightIsRepeated', timeZone: 'Asia/Amman', date: '2021-10-29', first: '2021-10-28T21:00:00Z', last: '2021-10-29T21:59:59Z' },
+  {
+    day: 'theDayDaylightSavingStartsAfterMidnight',
+    timeZone: 'Australia/Sydney',
+    date: '2026-10-04',
+    first: '2026-10-03T14:00:00Z',
+    last: '2026-10-04T12:59:59Z',
+  },
+  {
+    day: 'aDayWhoseMidnightIsSkipped',
+    timeZone: 'America/Santiago',
+    date: '2026-09-06',
+    first: '2026-09-06T04:00:00Z',
+    last: '2026-09-07T02:59:59Z',
+  },
+  {
+    day: 'theDayAfterARepeatedHourBeforeMidnight',
+    timeZone: 'America/Santiago',
+    date: '2026-04-05',
+    first: '2026-04-05T04:00:00Z',
+    last: '2026-04-06T03:59:59Z',
+  },
+  {
+    day: 'aDayWhoseMidnightIsRepeated',
+    timeZone: 'Asia/Amman',
+    date: '2021-10-29',
+    first: '2021-10-28T21:00:00Z',
+    last: '2021-10-29T21:59:59Z',
+  },
 ])('theCountSearchesFromMidnightToMidnightOn $day', async ({ timeZone, date, first, last }) => {
   expect(await countedSpanOf(date, timeZone)).toEqual({ first, last });
 });
 
 const newYork = scheduleIn('America/New_York');
 const juneFirstInNewYork = { since: '2026-06-01', until: '2026-06-01', workSchedule: newYork };
-const aroundJuneFirstInNewYork = ['2026-06-01T03:59:59Z', '2026-06-01T04:00:00Z', '2026-06-02T03:59:59Z', '2026-06-02T04:00:00Z'];
+const aroundJuneFirstInNewYork = [
+  '2026-06-01T03:59:59Z',
+  '2026-06-01T04:00:00Z',
+  '2026-06-02T03:59:59Z',
+  '2026-06-02T04:00:00Z',
+];
 
 test('aZoneBehindUtcCountsTheMergesOfItsCalendarDates', async () => {
   const result = await queryPullRequestCount(portsOf(sourceWith(...aroundJuneFirstInNewYork)), juneFirstInNewYork, now);
@@ -81,17 +113,33 @@ test('theDashboardOfAZoneBehindUtcLoadsTheMergesOfItsCalendarDates', async () =>
 
 test('exportedHistoryFollowsTheZonedBoundaries', async () => {
   const exports = new InMemoryExportStore();
-  exports.put('old.json', { repository: former, until: '2026-06-30', pullRequests: aroundJuneFirstInNewYork.map(mergedAt) });
-  const migrations: Migration[] = [{ repository, from: '2026-07-01', former: [{ repository: former, until: '2026-06-30', file: 'old.json' }] }];
+  exports.put('old.json', {
+    repository: former,
+    until: '2026-06-30',
+    pullRequests: aroundJuneFirstInNewYork.map(mergedAt),
+  });
+  const migrations: Migration[] = [
+    { repository, from: '2026-07-01', former: [{ repository: former, until: '2026-06-30', file: 'old.json' }] },
+  ];
 
-  const result = await queryPullRequestCount({ ...portsOf(sourceWith()), migrations, exports }, juneFirstInNewYork, now);
+  const result = await queryPullRequestCount(
+    { ...portsOf(sourceWith()), migrations, exports },
+    juneFirstInNewYork,
+    now,
+  );
 
   expect(result.count).toBe(2);
 });
 
 test('progressCountsTheUtcMonthsActuallyRead', async () => {
   const reported: DashboardProgress[] = [];
-  const request = { family: 'pr', period: 'monthly', since: '2026-06-01', until: '2026-06-30', workSchedule: scheduleIn('Europe/Warsaw') };
+  const request = {
+    family: 'pr',
+    period: 'monthly',
+    since: '2026-06-01',
+    until: '2026-06-30',
+    workSchedule: scheduleIn('Europe/Warsaw'),
+  };
 
   await queryDashboard(portsOf(sourceWith()), request, now, (progress) => reported.push(progress));
 

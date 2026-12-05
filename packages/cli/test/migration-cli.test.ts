@@ -19,7 +19,13 @@ const migrated: MetricResult = {
 const query = ['pr', 'prsMerged', 'total', 'monthly'];
 
 async function run(args: string[], useCase: RunMetric = () => Promise.resolve(migrated)) {
-  const outcome = { code: -1, stdout: '', stderr: '', requests: [] as CliMetricRequest[], served: [] as ServeRequest[] };
+  const outcome = {
+    code: -1,
+    stdout: '',
+    stderr: '',
+    requests: [] as CliMetricRequest[],
+    served: [] as ServeRequest[],
+  };
   const runners = {
     metric: (request: CliMetricRequest) => {
       outcome.requests.push(request);
@@ -32,7 +38,10 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(mi
       return Promise.resolve('http://127.0.0.1:4567');
     },
   };
-  outcome.code = await runCli(args, runners, { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) });
+  outcome.code = await runCli(args, runners, {
+    stdout: (text) => (outcome.stdout += text),
+    stderr: (text) => (outcome.stderr += text),
+  });
   return outcome;
 }
 
@@ -85,7 +94,9 @@ test('anInvalidDeclarationExitsWith1', async () => {
 });
 
 test('anUnreadableFormerRepositoryExitsWith2', async () => {
-  const outcome = await run(query, () => Promise.reject(new DataError('team/web: former repository a/b/c was not found')));
+  const outcome = await run(query, () =>
+    Promise.reject(new DataError('team/web: former repository a/b/c was not found')),
+  );
 
   expect(outcome.code).toBe(2);
 });
@@ -93,7 +104,13 @@ test('anUnreadableFormerRepositoryExitsWith2', async () => {
 test('aMissingFileGivenByFlagFailsTheMetricQuery', async () => {
   const runners = createRunners(directory, () => new Date());
 
-  const result = runners.metric({ family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', migration: 'nope.yaml' });
+  const result = runners.metric({
+    family: 'pr',
+    metric: 'prsMerged',
+    statistic: 'total',
+    period: 'monthly',
+    migration: 'nope.yaml',
+  });
 
   await expect(result).rejects.toThrow(`Migration file ${join(directory, 'nope.yaml')} was not found`);
 });

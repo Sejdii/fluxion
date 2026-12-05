@@ -35,7 +35,10 @@ function mergedAt(timestamp: string, number: number): PullRequestActivity {
 
 function sourceWith(...timestamps: string[]): InMemoryPullRequestSource {
   const source = new InMemoryPullRequestSource();
-  source.set(repository, timestamps.map((timestamp, index) => mergedAt(timestamp, index + 1)));
+  source.set(
+    repository,
+    timestamps.map((timestamp, index) => mergedAt(timestamp, index + 1)),
+  );
   return source;
 }
 
@@ -53,7 +56,11 @@ async function countsOf(overrides: Partial<MetricRequest>, ...timestamps: string
 }
 
 test('aMergeJustAfterMidnightAheadOfUtcCountsOnTheNewDay', async () => {
-  const counts = await countsOf({ since: '2026-05-31', until: '2026-06-01' }, '2026-05-31T21:59:59Z', '2026-05-31T22:30:00Z');
+  const counts = await countsOf(
+    { since: '2026-05-31', until: '2026-06-01' },
+    '2026-05-31T21:59:59Z',
+    '2026-05-31T22:30:00Z',
+  );
 
   expect(counts).toEqual([
     ['2026-05-31', 1],
@@ -93,7 +100,10 @@ test('weeksFollowTheScheduleTimeZone', async () => {
 });
 
 test('monthsFollowTheScheduleTimeZone', async () => {
-  const counts = await countsOf({ workSchedule: newYork, period: 'monthly', since: '2026-05-01', until: '2026-06-20' }, '2026-06-01T03:00:00Z');
+  const counts = await countsOf(
+    { workSchedule: newYork, period: 'monthly', since: '2026-05-01', until: '2026-06-20' },
+    '2026-06-01T03:00:00Z',
+  );
 
   expect(counts).toEqual([
     ['2026-05', 1],
@@ -102,7 +112,10 @@ test('monthsFollowTheScheduleTimeZone', async () => {
 });
 
 test('withoutAWorkScheduleDatesStayUtc', async () => {
-  const counts = await countsOf({ workSchedule: undefined, since: '2026-05-31', until: '2026-06-01' }, '2026-05-31T22:30:00Z');
+  const counts = await countsOf(
+    { workSchedule: undefined, since: '2026-05-31', until: '2026-06-01' },
+    '2026-05-31T22:30:00Z',
+  );
 
   expect(counts).toEqual([
     ['2026-05-31', 1],
@@ -119,9 +132,18 @@ test('theRangeHoldsTheMergesOfItsCalendarDates', async () => {
 });
 
 test('theCountHoldsExactlyTheMergesOfTheZonedRange', async () => {
-  const source = sourceWith('2026-05-31T21:59:59Z', '2026-05-31T22:00:00Z', '2026-06-01T21:59:59Z', '2026-06-01T22:00:00Z');
+  const source = sourceWith(
+    '2026-05-31T21:59:59Z',
+    '2026-05-31T22:00:00Z',
+    '2026-06-01T21:59:59Z',
+    '2026-06-01T22:00:00Z',
+  );
 
-  const result = await queryPullRequestCount(portsOf(source), { since: '2026-06-01', until: '2026-06-01', workSchedule: warsaw }, now);
+  const result = await queryPullRequestCount(
+    portsOf(source),
+    { since: '2026-06-01', until: '2026-06-01', workSchedule: warsaw },
+    now,
+  );
 
   expect(result.count).toBe(2);
 });
@@ -153,7 +175,11 @@ test('theCountRangeEndsOnTodayInTheScheduleTimeZone', async () => {
 test('aPeriodFinishedInTheScheduleTimeZoneIsNotInProgress', async () => {
   const justAfterMidnight = new Date('2026-06-30T22:30:00Z');
 
-  const result = await queryMetric(portsOf(sourceWith()), request({ period: 'monthly', since: '2026-06-01', until: '2026-06-30' }), justAfterMidnight);
+  const result = await queryMetric(
+    portsOf(sourceWith()),
+    request({ period: 'monthly', since: '2026-06-01', until: '2026-06-30' }),
+    justAfterMidnight,
+  );
 
   expect(result.rows).toEqual([{ period: '2026-06', n: 0, value: 0 }]);
 });
@@ -161,26 +187,47 @@ test('aPeriodFinishedInTheScheduleTimeZoneIsNotInProgress', async () => {
 test('aPeriodUnfinishedInTheScheduleTimeZoneIsInProgress', async () => {
   const stillJune = new Date('2026-07-01T02:00:00Z');
 
-  const result = await queryMetric(portsOf(sourceWith()), request({ workSchedule: newYork, period: 'monthly', since: '2026-06-01', until: '2026-06-30' }), stillJune);
+  const result = await queryMetric(
+    portsOf(sourceWith()),
+    request({ workSchedule: newYork, period: 'monthly', since: '2026-06-01', until: '2026-06-30' }),
+    stillJune,
+  );
 
   expect(result.rows[0]?.inProgress).toBe(true);
 });
 
 test('aDaylightSavingDayStartsAndEndsAtLocalMidnight', async () => {
-  const counts = await countsOf({ since: '2026-03-29', until: '2026-03-29' }, '2026-03-28T22:59:59Z', '2026-03-28T23:00:00Z', '2026-03-29T21:59:59Z', '2026-03-29T22:00:00Z');
+  const counts = await countsOf(
+    { since: '2026-03-29', until: '2026-03-29' },
+    '2026-03-28T22:59:59Z',
+    '2026-03-28T23:00:00Z',
+    '2026-03-29T21:59:59Z',
+    '2026-03-29T22:00:00Z',
+  );
 
   expect(counts).toEqual([['2026-03-29', 2]]);
 });
 
 test('theCountOfADaylightSavingDayUsesLocalMidnights', async () => {
-  const source = sourceWith('2026-10-24T21:59:59Z', '2026-10-24T22:00:00Z', '2026-10-25T22:59:59Z', '2026-10-25T23:00:00Z');
+  const source = sourceWith(
+    '2026-10-24T21:59:59Z',
+    '2026-10-24T22:00:00Z',
+    '2026-10-25T22:59:59Z',
+    '2026-10-25T23:00:00Z',
+  );
 
-  const result = await queryPullRequestCount(portsOf(source), { since: '2026-10-25', until: '2026-10-25', workSchedule: warsaw }, now);
+  const result = await queryPullRequestCount(
+    portsOf(source),
+    { since: '2026-10-25', until: '2026-10-25', workSchedule: warsaw },
+    now,
+  );
 
   expect(result.count).toBe(2);
 });
 
-const moved: Migration[] = [{ repository, from: '2026-06-01', former: [{ repository: { ...repository, name: 'old-app' }, until: '2026-05-30' }] }];
+const moved: Migration[] = [
+  { repository, from: '2026-06-01', former: [{ repository: { ...repository, name: 'old-app' }, until: '2026-05-30' }] },
+];
 
 function migratedSource(): InMemoryPullRequestSource {
   const source = sourceWith('2026-05-31T22:30:00Z', '2026-06-01T10:00:00Z');
@@ -189,7 +236,11 @@ function migratedSource(): InMemoryPullRequestSource {
 }
 
 test('migrationDatesStayUtcWhateverTheScheduleSays', async () => {
-  const result = await queryMetric(portsOf(migratedSource(), moved), request({ since: '2026-05-31', until: '2026-06-01' }), now);
+  const result = await queryMetric(
+    portsOf(migratedSource(), moved),
+    request({ since: '2026-05-31', until: '2026-06-01' }),
+    now,
+  );
 
   expect(result.rows.map((row) => [row.period, row.n])).toEqual([
     ['2026-05-31', 1],
@@ -198,7 +249,11 @@ test('migrationDatesStayUtcWhateverTheScheduleSays', async () => {
 });
 
 test('aPeriodMadeOfAGapDateIsPartialWithNoCountedDays', async () => {
-  const result = await queryMetric(portsOf(migratedSource(), moved), request({ since: '2026-05-31', until: '2026-06-01' }), now);
+  const result = await queryMetric(
+    portsOf(migratedSource(), moved),
+    request({ since: '2026-05-31', until: '2026-06-01' }),
+    now,
+  );
 
   expect(result.rows.map((row) => [row.partial, row.noCountedDays])).toEqual([
     [true, true],
@@ -207,7 +262,11 @@ test('aPeriodMadeOfAGapDateIsPartialWithNoCountedDays', async () => {
 });
 
 test('theCountAppliesMigrationDatesToUtcInstants', async () => {
-  const result = await queryPullRequestCount(portsOf(migratedSource(), moved), { since: '2026-05-31', until: '2026-06-01', workSchedule: warsaw }, now);
+  const result = await queryPullRequestCount(
+    portsOf(migratedSource(), moved),
+    { since: '2026-05-31', until: '2026-06-01', workSchedule: warsaw },
+    now,
+  );
 
   expect(result.count).toBe(2);
 });

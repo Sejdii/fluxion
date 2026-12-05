@@ -14,7 +14,8 @@ async function textOf(file: string, optional: boolean): Promise<string | null> {
   try {
     return await readFile(file, 'utf8');
   } catch (error) {
-    if (!isMissingFile(error)) throw new UsageError(`Cannot read migration file ${file}: ${(error as Error).message}`, { cause: error });
+    if (!isMissingFile(error))
+      throw new UsageError(`Cannot read migration file ${file}: ${(error as Error).message}`, { cause: error });
     if (optional) return null;
     throw new UsageError(`Migration file ${file} was not found`, { cause: error });
   }

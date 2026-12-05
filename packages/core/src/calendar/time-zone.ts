@@ -70,7 +70,11 @@ function computeInstantOf(date: DateParts, minutes: number, timeZone: string): n
   const guess = wallClockAsUtc - firstOffset;
   const secondOffset = offsetAt(guess, timeZone);
   if (secondOffset === firstOffset) return guess;
-  return transitionBetween(Math.min(guess, wallClockAsUtc - secondOffset), Math.max(guess, wallClockAsUtc - secondOffset), timeZone);
+  return transitionBetween(
+    Math.min(guess, wallClockAsUtc - secondOffset),
+    Math.max(guess, wallClockAsUtc - secondOffset),
+    timeZone,
+  );
 }
 
 const instants = new Map<string, number>();
@@ -116,7 +120,10 @@ function secondsIso(instant: number): string {
 }
 
 export function instantsCovering({ since, until }: DateRange, timeZone: string): InstantRange {
-  return { first: secondsIso(startOfDate(since, timeZone)), last: secondsIso(startOfDate(dayAfter(until), timeZone) - MS_PER_SECOND) };
+  return {
+    first: secondsIso(startOfDate(since, timeZone)),
+    last: secondsIso(startOfDate(dayAfter(until), timeZone) - MS_PER_SECOND),
+  };
 }
 
 export function utcDatesCovering(range: DateRange, timeZone: string): DateRange {

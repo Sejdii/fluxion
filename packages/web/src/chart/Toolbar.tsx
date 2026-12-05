@@ -35,7 +35,12 @@ export function Toolbar({ kind, commentTotals, trend, layers, onChange, onReplay
     <div className="tools" role="group" aria-label="Chart layers">
       {toggles.length > 0 ? <span className="muted">Show</span> : null}
       {toggles.map(([key, label]) => (
-        <button key={key} type="button" aria-pressed={layers[key]} onClick={() => onChange({ ...layers, [key]: !layers[key] })}>
+        <button
+          key={key}
+          type="button"
+          aria-pressed={layers[key]}
+          onClick={() => onChange({ ...layers, [key]: !layers[key] })}
+        >
           {label}
         </button>
       ))}

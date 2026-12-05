@@ -71,7 +71,8 @@ function sourceAnswering({ searchPages = [], pullRequest, followUps = {} }: Answ
   const api: GithubApi = {
     executeApi: (_host, document, variables) => {
       if (document.includes('search(')) return Promise.resolve(searches.shift());
-      if (document.includes('pullRequest(number')) return Promise.resolve({ rateLimit: plenty, repository: { pullRequest } });
+      if (document.includes('pullRequest(number'))
+        return Promise.resolve({ rateLimit: plenty, repository: { pullRequest } });
       return Promise.resolve(followUps[`${variables.id} after ${variables.cursor}`]);
     },
   };
@@ -120,12 +121,20 @@ test('aPullRequestWithMoreReviewThreadsThanOnePageCountsTheirReviewComments', as
   const firstThreads = pageBefore('th1', [thread('T_1', lastPage([commentAt('2026-03-02T13:00:00Z')]))]);
   const source = sourceAnswering({
     searchPages: [searchPage(pullRequestNode({ reviewThreads: firstThreads }))],
-    followUps: { 'PR_7 after th1': followUpPage('reviewThreads', lastPage([thread('T_2', lastPage([commentAt('2026-03-03T13:00:00Z')]))])) },
+    followUps: {
+      'PR_7 after th1': followUpPage(
+        'reviewThreads',
+        lastPage([thread('T_2', lastPage([commentAt('2026-03-03T13:00:00Z')]))]),
+      ),
+    },
   });
 
   const [pullRequest] = await source.mergedPullRequests(repository, range);
 
-  expect(pullRequest?.reviewComments.map((comment) => comment.at)).toEqual(['2026-03-02T13:00:00Z', '2026-03-03T13:00:00Z']);
+  expect(pullRequest?.reviewComments.map((comment) => comment.at)).toEqual([
+    '2026-03-02T13:00:00Z',
+    '2026-03-03T13:00:00Z',
+  ]);
 });
 
 test('aReviewThreadWithMoreCommentsThanOnePageCountsAllOfThem', async () => {
@@ -137,7 +146,10 @@ test('aReviewThreadWithMoreCommentsThanOnePageCountsAllOfThem', async () => {
 
   const [pullRequest] = await source.mergedPullRequests(repository, range);
 
-  expect(pullRequest?.reviewComments.map((comment) => comment.at)).toEqual(['2026-03-02T14:00:00Z', '2026-03-03T14:00:00Z']);
+  expect(pullRequest?.reviewComments.map((comment) => comment.at)).toEqual([
+    '2026-03-02T14:00:00Z',
+    '2026-03-03T14:00:00Z',
+  ]);
 });
 
 test('aFollowUpPageIsNotFetchedWhenTheRateLimitIsTooLow', async () => {
@@ -178,17 +190,26 @@ test('theNextSearchPageIsNotFetchedWhenTheRemainingQuotaIsBelowTheSearchCost', a
   const searchCost = { cost: 4, remaining: 10, resetAt: '2026-03-31T12:00:00Z' };
   const afterFollowUp = { cost: 1, remaining: 3, resetAt: '2026-03-31T12:00:00Z' };
   const source = sourceAnswering({
-    searchPages: [searchPage(pullRequestNode({ comments: pageBefore('c1', []) }), { rateLimit: searchCost, nextCursor: 's1' }), searchPage(pullRequestNode())],
+    searchPages: [
+      searchPage(pullRequestNode({ comments: pageBefore('c1', []) }), { rateLimit: searchCost, nextCursor: 's1' }),
+      searchPage(pullRequestNode()),
+    ],
     followUps: { 'PR_7 after c1': followUpPage('comments', lastPage([]), afterFollowUp) },
   });
 
-  await expect(source.mergedPullRequests(repository, range)).rejects.toThrow('GitHub rate limit is too low to fetch the next page (3 remaining)');
+  await expect(source.mergedPullRequests(repository, range)).rejects.toThrow(
+    'GitHub rate limit is too low to fetch the next page (3 remaining)',
+  );
 });
 
 test('aPageThatPromisesMoreWithoutACursorIsReportedInsteadOfDropped', async () => {
   const source = sourceAnswering({
-    searchPages: [searchPage(pullRequestNode({ comments: { pageInfo: { hasNextPage: true, endCursor: null }, nodes: [] } }))],
+    searchPages: [
+      searchPage(pullRequestNode({ comments: { pageInfo: { hasNextPage: true, endCursor: null }, nodes: [] } })),
+    ],
   });
 
-  await expect(source.mergedPullRequests(repository, range)).rejects.toThrow('GitHub said PR_7 has more comments but gave no cursor to read them');
+  await expect(source.mergedPullRequests(repository, range)).rejects.toThrow(
+    'GitHub said PR_7 has more comments but gave no cursor to read them',
+  );
 });

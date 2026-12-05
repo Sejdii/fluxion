@@ -54,11 +54,16 @@ export function bandOf(frame: Frame, count: number): number {
 }
 
 export function linePath(points: Point[]): string {
-  return points.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
+  return points
+    .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
+    .join(' ');
 }
 
 export function bandPath(upper: Point[], lower: Point[]): string {
-  return `${linePath(upper)} ${[...lower].reverse().map((point) => `L${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ')} Z`;
+  return `${linePath(upper)} ${[...lower]
+    .reverse()
+    .map((point) => `L${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
+    .join(' ')} Z`;
 }
 
 export function settled(run: number[], periods: ChartPeriod[]): { solid: number[]; pending: number[] } {

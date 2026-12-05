@@ -19,7 +19,10 @@ test('commandInAFolderWithoutRepositoriesExitsWith2AndExplainsOnStderr', async (
   let stderr = '';
   const runners = createRunners(workDir, () => new Date('2026-03-20T10:00:00Z'));
 
-  const code = await runCli(['pr', 'prsMerged', 'total', 'monthly'], runners, { stdout: () => undefined, stderr: (t) => (stderr += t) });
+  const code = await runCli(['pr', 'prsMerged', 'total', 'monthly'], runners, {
+    stdout: () => undefined,
+    stderr: (t) => (stderr += t),
+  });
 
   expect({ code, stderr }).toEqual({ code: 2, stderr: `error: No git repositories found in ${workDir}\n` });
 });
@@ -27,7 +30,10 @@ test('commandInAFolderWithoutRepositoriesExitsWith2AndExplainsOnStderr', async (
 test('usageMistakeOutsideAGitRepositoryStillExitsWith1', async () => {
   const runners = createRunners(workDir, () => new Date('2026-03-20T10:00:00Z'));
 
-  const code = await runCli(['pr', 'nope', 'total', 'monthly'], runners, { stdout: () => undefined, stderr: () => undefined });
+  const code = await runCli(['pr', 'nope', 'total', 'monthly'], runners, {
+    stdout: () => undefined,
+    stderr: () => undefined,
+  });
 
   expect(code).toBe(1);
 });

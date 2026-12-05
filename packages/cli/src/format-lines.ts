@@ -12,7 +12,8 @@ function scheduleLine(schedule: WorkSchedule): string {
 
 function migrationLines({ repositories, treatedAsNew, notFound }: MigrationFacts): string {
   const applied = repositories.length > 0 ? [`migration applied: ${repositories.join(', ')}`] : [];
-  const asNew = treatedAsNew.length > 0 ? [`treated as new (not found on any former host): ${treatedAsNew.join(', ')}`] : [];
+  const asNew =
+    treatedAsNew.length > 0 ? [`treated as new (not found on any former host): ${treatedAsNew.join(', ')}`] : [];
   const missing = notFound.length > 0 ? [`former repositories not found: ${notFound.join(', ')}`] : [];
   return [...applied, ...asNew, ...missing].map((line) => `${line}\n`).join('');
 }
@@ -23,5 +24,14 @@ export function headerLines({ workSchedule, migration }: MetricResult): string {
 
 export function columns(cells: string[][]): string {
   const widths = (cells[0] ?? []).map((_, column) => Math.max(...cells.map((row) => (row[column] ?? '').length)));
-  return cells.map((row) => row.map((cell, column) => cell.padEnd(widths[column] ?? 0)).join('  ').trimEnd()).join('\n') + '\n';
+  return (
+    cells
+      .map((row) =>
+        row
+          .map((cell, column) => cell.padEnd(widths[column] ?? 0))
+          .join('  ')
+          .trimEnd(),
+      )
+      .join('\n') + '\n'
+  );
 }

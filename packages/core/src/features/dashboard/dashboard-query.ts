@@ -76,7 +76,9 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
     rows,
     singleValue,
     trend,
-    ...(definition.distribution ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, pools.workSchedule) } : {}),
+    ...(definition.distribution
+      ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, pools.workSchedule) }
+      : {}),
   };
 }
 
@@ -88,20 +90,33 @@ interface LoadPlan {
 
 async function loadPools({ request, range, history }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
   const onMonthFetched = trackMonths(history.utcDatesOf(range), history.reads, onProgress);
-  const selected = { pullRequests: await history.pullRequestsIn(range, onMonthFetched), coverage: history.coverageOf(range) };
+  const selected = {
+    pullRequests: await history.pullRequestsIn(range, onMonthFetched),
+    coverage: history.coverageOf(range),
+  };
   return { period: request.period, range, history, selected, workSchedule: request.workSchedule };
 }
 
-export async function queryDashboard(ports: MetricPorts, request: DashboardRequest, now: Date, onProgress: ProgressListener = () => undefined): Promise<Dashboard> {
-  const definitions = definitionsOf(request.family);
-  if (definitions.length === 0) throw new UsageError(`Unknown family "${request.family}"`);
+function checkedRange(request: DashboardRequest, today: string): DateRange {
   checkPeriod(request.period);
-  const timeZone = calendarZoneOf(request.workSchedule);
-  const range = resolveRange(request.period, request.since, request.until, calendarDateOf(now, timeZone));
+  const range = resolveRange(request.period, request.since, request.until, today);
   if (request.period === 'daily' && exceedsDayPeriodLimit(range)) {
     throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
   }
   checkWorkingDays({ period: request.period, range, workSchedule: request.workSchedule });
+  return range;
+}
+
+export async function queryDashboard(
+  ports: MetricPorts,
+  request: DashboardRequest,
+  now: Date,
+  onProgress: ProgressListener = () => undefined,
+): Promise<Dashboard> {
+  const definitions = definitionsOf(request.family);
+  if (definitions.length === 0) throw new UsageError(`Unknown family "${request.family}"`);
+  const timeZone = calendarZoneOf(request.workSchedule);
+  const range = checkedRange(request, calendarDateOf(now, timeZone));
   const history = await selectedHistoryOf(ports, timeZone);
   const pools = await loadPools({ request, range, history }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));

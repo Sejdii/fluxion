@@ -1,4 +1,10 @@
-import { InMemoryExportStore, InMemoryPullRequestSource, parseWorkSchedule, type FetchedPullRequest, type RepositoryRef } from '@fluxion/core';
+import {
+  InMemoryExportStore,
+  InMemoryPullRequestSource,
+  parseWorkSchedule,
+  type FetchedPullRequest,
+  type RepositoryRef,
+} from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeDashboard, type Adapters, type DashboardStart } from '../src/composition.js';
 

@@ -4,7 +4,14 @@ import { isoDate } from '../calendar/dates.js';
 import { mergedWithin } from '../calendar/merged-within.js';
 import { monthChunks } from '../calendar/month-chunks.js';
 import { overlapOf } from '../calendar/read-window.js';
-import { repositoryKey, type FetchedPullRequest, type MonthListener, type PullRequestActivity, type PullRequestSource, type RepositoryRef } from '../source/pull-request-source.js';
+import {
+  repositoryKey,
+  type FetchedPullRequest,
+  type MonthListener,
+  type PullRequestActivity,
+  type PullRequestSource,
+  type RepositoryRef,
+} from '../source/pull-request-source.js';
 import type { DateRange, InstantRange, ReadWindow } from '../calendar/date-range.js';
 
 export const IN_PROGRESS_TTL_MINUTES = 30;
@@ -30,7 +37,12 @@ export class CachingPullRequestSource implements PullRequestSource {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async mergedPullRequests(repository: RepositoryRef, range: DateRange, onMonthFetched?: MonthListener, window: ReadWindow = {}): Promise<PullRequestActivity[]> {
+  async mergedPullRequests(
+    repository: RepositoryRef,
+    range: DateRange,
+    onMonthFetched?: MonthListener,
+    window: ReadWindow = {},
+  ): Promise<PullRequestActivity[]> {
     const months = await mapWithConcurrency(monthChunks(range), MAX_CONCURRENT_MONTHS, async (month) => {
       const readable = overlapOf(month, window);
       const pullRequests = readable ? await this.cachedMonth(repository, readable) : [];
@@ -72,11 +84,16 @@ export class CachingPullRequestSource implements PullRequestSource {
     return fetchedAfterTheMonthEnded || this.now().getTime() - cached.fetchedAt < IN_PROGRESS_TTL_MINUTES * MINUTE_MS;
   }
 
-  private async fetchAndStore(key: string, repository: RepositoryRef, month: DateRange): Promise<PullRequestActivity[]> {
+  private async fetchAndStore(
+    key: string,
+    repository: RepositoryRef,
+    month: DateRange,
+  ): Promise<PullRequestActivity[]> {
     const generation = this.generation;
     try {
       const fetched = await this.source.mergedPullRequests(repository, month);
-      if (generation === this.generation) await this.cache.set(key, { fetchedAt: this.now().getTime(), pullRequests: fetched });
+      if (generation === this.generation)
+        await this.cache.set(key, { fetchedAt: this.now().getTime(), pullRequests: fetched });
       return fetched;
     } finally {
       if (generation === this.generation) this.inFlight.delete(key);

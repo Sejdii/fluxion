@@ -1,5 +1,12 @@
 import { DataError } from '../errors.js';
-import { repositoryKey, type FetchedPullRequest, type PullRequestActivity, type PullRequestSource, type RepositoryFinder, type RepositoryRef } from './pull-request-source.js';
+import {
+  repositoryKey,
+  type FetchedPullRequest,
+  type PullRequestActivity,
+  type PullRequestSource,
+  type RepositoryFinder,
+  type RepositoryRef,
+} from './pull-request-source.js';
 import type { DateRange, InstantRange } from '../calendar/date-range.js';
 import { mergedBetween, mergedWithin } from '../calendar/merged-within.js';
 
@@ -68,7 +75,8 @@ export class InMemoryPullRequestSource implements PullRequestSource {
     const monthFailure = this.monthFailures.get(range.since.slice(0, 7));
     if (monthFailure) return Promise.reject(monthFailure);
     const inRange = this.mergedOf(repository).filter(mergedWithin(range));
-    if (inRange.length > this.searchLimit) return Promise.reject(new DataError(`more than ${this.searchLimit} merged pull requests`));
+    if (inRange.length > this.searchLimit)
+      return Promise.reject(new DataError(`more than ${this.searchLimit} merged pull requests`));
     return Promise.resolve(inRange);
   }
 

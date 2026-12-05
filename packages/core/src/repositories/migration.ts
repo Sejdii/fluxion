@@ -1,6 +1,11 @@
 import { dayAfter, dayBefore } from '../calendar/dates.js';
 import { DataError } from '../errors.js';
-import { displayName, type PullRequestActivity, type PullRequestSource, type RepositoryRef } from '../source/pull-request-source.js';
+import {
+  displayName,
+  type PullRequestActivity,
+  type PullRequestSource,
+  type RepositoryRef,
+} from '../source/pull-request-source.js';
 import type { DateRange, ReadWindow } from '../calendar/date-range.js';
 import type { ExportReader } from './export-store.js';
 import { exportedPullRequests } from './exported-history.js';
@@ -76,24 +81,39 @@ function sameLocation(one: RepositoryRef, other: RepositoryRef): boolean {
 }
 
 export function entryFor(repository: RepositoryRef, migrations: Migration[]): Migration | undefined {
-  const ownEntry = migrations.find((migration) => 'repository' in migration && sameLocation(migration.repository, repository));
+  const ownEntry = migrations.find(
+    (migration) => 'repository' in migration && sameLocation(migration.repository, repository),
+  );
   return ownEntry ?? migrations.find((migration) => 'host' in migration && sameText(migration.host, repository.host));
 }
 
 function ofRepositoryEntry(former: FormerRepository[]): FormerLocation[] {
-  return former.map(({ repository: location, from, until, file }) => ({ location, from, until, file, knownMissing: false }));
+  return former.map(({ repository: location, from, until, file }) => ({
+    location,
+    from,
+    until,
+    file,
+    knownMissing: false,
+  }));
 }
 
 function ofHostEntry(repository: RepositoryRef, former: FormerHost[]): FormerLocation[] {
   const name = displayName(repository);
   return former.map(({ host, from, until, files = {}, notFound = [] }) => {
     const file = Object.entries(files).find(([key]) => sameText(key, name))?.[1];
-    return { location: { ...repository, host }, from, until, file, knownMissing: notFound.some((one) => sameText(one, name)) };
+    return {
+      location: { ...repository, host },
+      from,
+      until,
+      file,
+      knownMissing: notFound.some((one) => sameText(one, name)),
+    };
   });
 }
 
 export function formerLocationsOf(repository: RepositoryRef, entry: Migration): FormerLocation[] {
-  const locations = 'repository' in entry ? ofRepositoryEntry(entry.former ?? []) : ofHostEntry(repository, entry.former ?? []);
+  const locations =
+    'repository' in entry ? ofRepositoryEntry(entry.former ?? []) : ofHostEntry(repository, entry.former ?? []);
   const oldestFirst = locations.sort((one, other) => one.until.localeCompare(other.until));
   return oldestFirst.map((one, index) => {
     const older = oldestFirst[index - 1];
@@ -109,13 +129,17 @@ export function latestDeclaredUntil(location: RepositoryRef, migrations: Migrati
   const untils = migrations.flatMap((migration) => {
     const current = currentOf(location, migration);
     if (entryFor(current, migrations) !== migration) return [];
-    return formerLocationsOf(current, migration).filter((former) => sameLocation(former.location, location)).map((former) => former.until);
+    return formerLocationsOf(current, migration)
+      .filter((former) => sameLocation(former.location, location))
+      .map((former) => former.until);
   });
   return untils.sort().reverse().join(' ').slice(0, DATE_LENGTH);
 }
 
 export function isFormerLocation(repository: RepositoryRef, migrations: Migration[]): boolean {
-  return migrations.some((migration) => formerLocationsOf(repository, migration).some(({ location }) => sameLocation(location, repository)));
+  return migrations.some((migration) =>
+    formerLocationsOf(repository, migration).some(({ location }) => sameLocation(location, repository)),
+  );
 }
 
 function gapsOf(former: FormerLocation[], currentFrom: string): DateRange[] {
@@ -144,7 +168,8 @@ function readsOf(current: RepositoryRef, entry: Migration, found: FoundLocation[
 function namingLocation<T>(current: RepositoryRef, former: RepositoryRef | null, task: () => Promise<T>): Promise<T> {
   const formerName = former ? `: former repository ${locationName(former)}` : '';
   return task().catch((error: unknown) => {
-    if (error instanceof DataError) throw new DataError(`${displayName(current)}${formerName}: ${error.message}`, { cause: error });
+    if (error instanceof DataError)
+      throw new DataError(`${displayName(current)}${formerName}: ${error.message}`, { cause: error });
     throw error;
   });
 }
@@ -167,13 +192,16 @@ async function foundAt({ source, exports }: HistorySources, former: FormerLocati
 
 async function resolveOne(sources: HistorySources, current: RepositoryRef, entry: Migration): Promise<Resolved> {
   const former = formerLocationsOf(current, entry);
-  const lookups = await Promise.all(former.map((one) => namingLocation(current, one.location, () => foundAt(sources, one))));
+  const lookups = await Promise.all(
+    former.map((one) => namingLocation(current, one.location, () => foundAt(sources, one))),
+  );
   const found = lookups.filter((one) => one !== null);
   const missing = former.filter((_, index) => lookups[index] === null).map(({ location }) => locationName(location));
   if ('repository' in entry && missing.length > 0) {
     throw new DataError(`${displayName(current)}: former repository ${missing.join(', ')} was not found`);
   }
-  if (former.length > 0 && found.length === 0) return { history: unmigrated(current), hasEntry: true, isNew: true, notFound: [] };
+  if (former.length > 0 && found.length === 0)
+    return { history: unmigrated(current), hasEntry: true, isNew: true, notFound: [] };
   const history = { current, reads: readsOf(current, entry, found), gaps: gapsOf(former, entry.from) };
   return { history, hasEntry: true, isNew: false, notFound: missing };
 }
@@ -188,11 +216,17 @@ function factsOf(resolved: Resolved[]): MigrationFacts | null {
   };
 }
 
-export async function resolveHistories(sources: HistorySources, repositories: RepositoryRef[], migrations: Migration[] = []): Promise<ResolvedHistories> {
+export async function resolveHistories(
+  sources: HistorySources,
+  repositories: RepositoryRef[],
+  migrations: Migration[] = [],
+): Promise<ResolvedHistories> {
   const resolved = await Promise.all(
     repositories.map(async (repository) => {
       const entry = entryFor(repository, migrations);
-      return entry ? resolveOne(sources, repository, entry) : { history: unmigrated(repository), hasEntry: false, isNew: false, notFound: [] };
+      return entry
+        ? resolveOne(sources, repository, entry)
+        : { history: unmigrated(repository), hasEntry: false, isNew: false, notFound: [] };
     }),
   );
   return { histories: resolved.map((one) => one.history), facts: factsOf(resolved) };

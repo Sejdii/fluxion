@@ -37,7 +37,8 @@ export function trackMonths(range: DateRange, reads: LocationRead[], listener: P
   const expected = expectedReads(range, reads);
   const fetched: KeysByMonth = new Map();
   const isComplete = (month: string): boolean => fetched.get(month)?.size === expected.get(month)?.size;
-  const report = (): void => listener({ fetchedMonths: [...fetched.keys()].filter(isComplete).length, totalMonths: expected.size });
+  const report = (): void =>
+    listener({ fetchedMonths: [...fetched.keys()].filter(isComplete).length, totalMonths: expected.size });
   report();
   return (read, month) => {
     addKey(fetched, month, read);

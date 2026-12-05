@@ -43,6 +43,7 @@ const dependencyCruiser: Step = {
 const steps: Step[] = [
   dependencyCruiser,
   scriptStep('secretlint', 'secretlint'),
+  scriptStep('prettier', 'format:check'),
   scriptStep('eslint', 'lint'),
   scriptStep('typecheck', 'typecheck'),
   scriptStep('unit tests', 'test'),

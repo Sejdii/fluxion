@@ -27,10 +27,14 @@ function placeOf(text: string, slot: ExportSlot, file: string): Place {
   const migrations = parseMigrations(document.toJS(), `Migration file ${file}`);
   const entry = migrations.findIndex((migration) => isEntryOf(migration, slot));
   const wanted = slot.scope === 'host' ? slot.former.host : locationName(slot.former);
-  const former = migrations[entry] ? formerNames(migrations[entry]).findIndex(({ name, until }) => sameText(name, wanted) && until === slot.until) : -1;
-  if (former === -1) throw new DataError(`Migration file ${file} no longer declares ${locationName(slot.former)} until ${slot.until}`);
+  const former = migrations[entry]
+    ? formerNames(migrations[entry]).findIndex(({ name, until }) => sameText(name, wanted) && until === slot.until)
+    : -1;
+  if (former === -1)
+    throw new DataError(`Migration file ${file} no longer declares ${locationName(slot.former)} until ${slot.until}`);
   const item = document.getIn(['migrations', entry, 'former', former], true);
-  if (!isMap(item)) throw new DataError(`Migration file ${file} declares ${locationName(slot.former)} through an alias`);
+  if (!isMap(item))
+    throw new DataError(`Migration file ${file} declares ${locationName(slot.former)} through an alias`);
   return { text, item };
 }
 
@@ -38,7 +42,10 @@ function setFileEdit(key: string, file: string): Edit {
   return ({ text, item }) => {
     const files = item.get('files', true) as YAMLMap | undefined;
     if (files) return setEntry(text, files, key, file);
-    return addPair(text, item, 'files', { inline: `{ ${scalar(key)}: ${scalar(file)} }`, lines: [`${scalar(key)}: ${scalar(file)}`] });
+    return addPair(text, item, 'files', {
+      inline: `{ ${scalar(key)}: ${scalar(file)} }`,
+      lines: [`${scalar(key)}: ${scalar(file)}`],
+    });
   };
 }
 
@@ -73,7 +80,9 @@ function edited(original: string, slot: ExportSlot, edits: Edit[], migrationFile
     parseMigrations(parse(text), `Migration file ${migrationFile} as rewritten`);
     return text;
   } catch (error) {
-    throw new DataError(`Cannot record the export in ${migrationFile}, add it by hand: ${(error as Error).message}`, { cause: error });
+    throw new DataError(`Cannot record the export in ${migrationFile}, add it by hand: ${(error as Error).message}`, {
+      cause: error,
+    });
   }
 }
 

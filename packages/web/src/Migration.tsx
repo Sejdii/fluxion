@@ -9,7 +9,9 @@ export function MigrationNotice({ migration }: { migration: MigrationFacts }) {
   if (treatedAsNew.length === 0 && notFound.length === 0) return null;
   return (
     <div className="notice" role="note">
-      {treatedAsNew.length > 0 ? <p>Treated as new, because not found on any former host: {treatedAsNew.join(', ')}</p> : null}
+      {treatedAsNew.length > 0 ? (
+        <p>Treated as new, because not found on any former host: {treatedAsNew.join(', ')}</p>
+      ) : null}
       {notFound.length > 0 ? <p>Former repositories not found: {notFound.join(', ')}</p> : null}
     </div>
   );

@@ -12,7 +12,16 @@ export function PartialShades({ periods, frame }: MarkersProps) {
     <>
       {periods.map((period, index) =>
         period.partial ? (
-          <rect key={period.period} className="partial-period" x={xOf(frame, periods.length, index) - band / 2} y={frame.top} width={band} height={frame.height - frame.top - frame.bottom} fill="var(--line)" fillOpacity={0.5} />
+          <rect
+            key={period.period}
+            className="partial-period"
+            x={xOf(frame, periods.length, index) - band / 2}
+            y={frame.top}
+            width={band}
+            height={frame.height - frame.top - frame.bottom}
+            fill="var(--line)"
+            fillOpacity={0.5}
+          />
         ) : null,
       )}
     </>

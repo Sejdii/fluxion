@@ -1,5 +1,10 @@
 import { composeDashboard, startDashboard } from '../packages/cli/src/index.js';
-import { InMemoryExportStore, InMemoryPullRequestSource, type Migration, type RepositoryRef } from '../packages/core/src/index.js';
+import {
+  InMemoryExportStore,
+  InMemoryPullRequestSource,
+  type Migration,
+  type RepositoryRef,
+} from '../packages/core/src/index.js';
 
 export interface InMemoryDashboard {
   url: string;
@@ -8,14 +13,20 @@ export interface InMemoryDashboard {
   close(): Promise<void>;
 }
 
-export async function startInMemoryDashboard(repositories: RepositoryRef[], migrations: Migration[] = []): Promise<InMemoryDashboard> {
+export async function startInMemoryDashboard(
+  repositories: RepositoryRef[],
+  migrations: Migration[] = [],
+): Promise<InMemoryDashboard> {
   const source = new InMemoryPullRequestSource();
   const dashboard = await composeDashboard(
     {
       pullRequests: source,
       repositories: {
         directory: process.cwd(),
-        locate: async (paths) => repositories.map((repository) => ({ path: repository.name, repository })).filter(({ path }) => !paths || paths.includes(path)),
+        locate: async (paths) =>
+          repositories
+            .map((repository) => ({ path: repository.name, repository }))
+            .filter(({ path }) => !paths || paths.includes(path)),
       },
       readMigrations: async () => migrations,
       exportStore: () => new InMemoryExportStore(),

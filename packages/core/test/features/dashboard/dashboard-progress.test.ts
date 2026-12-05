@@ -16,9 +16,13 @@ const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '
 
 function setup(...repositories: RepositoryRef[]) {
   const source = new InMemoryPullRequestSource();
-  const ports = { pullRequests: new CachingPullRequestSource(source, new InMemoryCache(), () => now), repositories: new InMemoryRepositoryFinder(...repositories) };
+  const ports = {
+    pullRequests: new CachingPullRequestSource(source, new InMemoryCache(), () => now),
+    repositories: new InMemoryRepositoryFinder(...repositories),
+  };
   const reported: DashboardProgress[] = [];
-  const run = (since = request.since) => queryDashboard(ports, { ...request, since }, now, (progress) => reported.push(progress));
+  const run = (since = request.since) =>
+    queryDashboard(ports, { ...request, since }, now, (progress) => reported.push(progress));
   return { source, reported, run };
 }
 
