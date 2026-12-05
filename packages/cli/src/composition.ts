@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import {
+  autoSaving,
   CachingPullRequestSource,
   clearLocalCache,
   InMemoryCache,
@@ -10,6 +11,7 @@ import {
   queryMetric,
   queryPullRequestCount,
   saveRangeToLocalCache,
+  type AutoSaveSetting,
   type ExportStore,
   type LocalCache,
   type MetricPorts,
@@ -32,13 +34,14 @@ export interface Adapters {
   readMigrations(path?: string): Promise<Migration[]>;
   exportStore(migrationPath?: string): ExportStore;
   localCache: LocalCache;
+  autoSave: AutoSaveSetting;
   now(): Date;
 }
 
 export type DashboardStart = Pick<ServeRequest, 'repos' | 'workSchedule' | 'migration'>;
 
-function cachingSource({ pullRequests, now, localCache }: Adapters): CachingPullRequestSource {
-  return new CachingPullRequestSource(pullRequests, new InMemoryCache(), now, localCache);
+function cachingSource({ pullRequests, now, localCache, autoSave: setting }: Adapters): CachingPullRequestSource {
+  return new CachingPullRequestSource(pullRequests, new InMemoryCache(), now, autoSaving(localCache, setting));
 }
 
 function scheduleFor(
@@ -130,6 +133,7 @@ export function composeRunners(adapters: Adapters): Runners {
     },
     localCacheStatus: () => localCacheStatus(adapters.localCache),
     clearLocalCache: (repository) => clearLocalCache(adapters.localCache, repository),
+    turnAutoSave: (on) => adapters.autoSave.turn(on),
     serve: async ({ port, open, ...start }) => {
       const { url } = await startDashboard(await loadDashboard(adapters, pullRequests, start), port);
       if (open) openBrowser(url);

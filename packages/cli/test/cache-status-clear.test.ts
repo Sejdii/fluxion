@@ -1,5 +1,6 @@
 import {
   InMemoryExportStore,
+  InMemoryAutoSaveSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type LocalCache,
@@ -22,6 +23,7 @@ function runnerOf(localCache: LocalCache) {
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache,
+    autoSave: new InMemoryAutoSaveSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   });
   return async (...args: string[]) => {

@@ -29,6 +29,8 @@ export { InMemoryCache } from './caching/cache.js';
 export { InMemoryLocalCache, usageByRepository } from './caching/local-cache.js';
 export type { LocalCache, LocalCacheReader, MonthUsage, RepositoryUsage, WriteOptions } from './caching/local-cache.js';
 export type { Cache } from './caching/cache.js';
+export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './caching/auto-save.js';
+export type { AutoSaveSetting, LocalMonths } from './caching/auto-save.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';
 export { displayName, repositoryKey } from './source/pull-request-source.js';
 export { explainPullRequest } from './features/explain/explain-pull-request.js';

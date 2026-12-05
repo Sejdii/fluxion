@@ -1,5 +1,6 @@
 import {
   InMemoryExportStore,
+  InMemoryAutoSaveSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type PullRequestActivity,
@@ -40,6 +41,7 @@ function world() {
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache,
+    autoSave: new InMemoryAutoSaveSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   });
   const run = async (...args: string[]) => {

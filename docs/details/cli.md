@@ -82,7 +82,7 @@ Results go to stdout and errors to stderr.
 
 Fluxion keeps a **local cache** of the months that have already ended, one file per repository and month, in `~/.fluxion` (or the folder in `FLUXION_HOME`). The metric commands and the dashboard read an ended month from the local cache before they ask the host, for repositories on any host. The month in progress is always fetched from the host, and Refresh fetches only that month again. See [ADR-0013](../adr/0013-ended-months-are-kept-in-a-local-cache-that-is-always-read-and-written-on-request.md).
 
-Nothing is written to the local cache unless you save a range:
+Nothing is written to the local cache unless you save a range or turn on auto-save. Save a range by hand:
 
 ```bash
 fluxion cache save --since 2026-01-01 --until 2026-11-30
@@ -121,3 +121,18 @@ fluxion cache clear --repo github.com/acme/app
 ```
 
 A repository that the local cache holds nothing for is a usage error (exit code 1).
+
+Turn on **auto-save** to write the months that Fluxion fetches during normal use:
+
+```bash
+fluxion cache auto on
+fluxion cache auto off
+```
+
+```text
+Auto-save is on: ended months that Fluxion fetches are written to the local cache.
+```
+
+- Auto-save is off until you turn it on, because the files hold pull request titles and logins. The setting is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`).
+- With auto-save on, the metric commands and the dashboard write every ended month that they fetch from the host. The month in progress is never written. `explain` fetches one pull request, not whole months, so it writes nothing.
+- The local cache is read whether auto-save is on or off.

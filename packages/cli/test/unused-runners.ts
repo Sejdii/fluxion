@@ -9,5 +9,6 @@ export const unusedRunners: Runners = {
   saveToLocalCache: unused,
   localCacheStatus: unused,
   clearLocalCache: unused,
+  turnAutoSave: unused,
   serve: unused,
 };
