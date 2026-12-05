@@ -11,7 +11,7 @@ import { resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { DISTRIBUTION, findMetric, listMetricsOf, statisticsOf, type MetricDefinition } from '../../metrics/registry.js';
-import { distributionOf, type Distribution } from '../../metrics/distribution.js';
+import { sampleDistributionOf, type Distribution, type DistributionMeasure } from '../../metrics/distribution.js';
 import type { Statistic } from '../../metrics/statistics.js';
 
 export interface MetricRequest {
@@ -41,9 +41,7 @@ export interface MetricResult {
   distribution?: Distribution;
 }
 
-type Measure = NonNullable<MetricDefinition['distribution']>;
-
-type Selection = { definition: MetricDefinition; statistic: Statistic } | { definition: MetricDefinition; measure: Measure };
+type Selection = { definition: MetricDefinition; statistic: Statistic } | { definition: MetricDefinition; measure: DistributionMeasure };
 
 function unsupportedStatistic(definition: MetricDefinition, statistic: string): UsageError {
   return new UsageError(`Metric "${definition.id}" does not support statistic "${statistic}". Allowed: ${statisticsOf(definition).join(', ')}`);
@@ -92,16 +90,16 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   checkWorkingDays(bucketing);
   const history = await selectedHistoryOf(ports, timeZone);
   const pullRequests = await history.pullRequestsIn(range);
-  const result = {
+  const context = {
     range,
     ...(definition.unit ? { unit: definition.unit } : {}),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     ...(history.migration ? { migration: history.migration } : {}),
   };
   if ('measure' in selection) {
-    const hours = pullRequests.map((pullRequest) => selection.measure(pullRequest, request.workSchedule));
-    return { ...result, rows: [], distribution: distributionOf(hours, history.coverageOf(range)) };
+    const sample = { pullRequests, coverage: history.coverageOf(range) };
+    return { ...context, rows: [], distribution: sampleDistributionOf(selection.measure, sample, request.workSchedule) };
   }
   const calculation = { definition, statistic: selection.statistic, schedule: request.workSchedule, history };
-  return { ...result, rows: bucketsOf(bucketing, pullRequests, now).map((bucket) => rowOf(calculation, bucket)) };
+  return { ...context, rows: bucketsOf(bucketing, pullRequests, now).map((bucket) => rowOf(calculation, bucket)) };
 }

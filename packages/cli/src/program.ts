@@ -6,6 +6,7 @@ import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
 import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
 import { formatJson } from './format-json.js';
+import type { Query } from './format-lines.js';
 import { formatTable } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
@@ -134,7 +135,7 @@ function addExplain(family: Command, run: RunExplain, io: CliIo): void {
     });
 }
 
-function formatResult(query: { metric: string; statistic: string; period: string }, result: MetricResult, json: boolean): string {
+function formatResult(query: Query, result: MetricResult, json: boolean): string {
   if (hasDistribution(result)) return json ? formatDistributionJson(query, result) : formatDistributionTable(result);
   return json ? formatJson(query, result) : formatTable(query.metric, result);
 }

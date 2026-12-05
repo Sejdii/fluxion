@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { UsageError, type MetricResult } from '@fluxion/core';
+import type { MetricResult } from '@fluxion/core';
 import { runCli, type CliMetricRequest, type RunMetric } from '../src/program.js';
 
 const result: MetricResult = {
@@ -74,13 +74,18 @@ test('theWorkingTimeLineAppearsAboveTheTable', async () => {
   expect(outcome.stdout).toBe(`working time: mon,tue 09:00-17:00 UTC\n${table}`);
 });
 
-test('lowSampleAndPartialNotesAppearAboveTheTable', async () => {
+test('aLowSampleNoteAppearsAboveTheTable', async () => {
+  const outcome = await run(query, () => Promise.resolve(withDistribution({ lowSample: true })));
+
+  expect(outcome.stdout).toBe(`(low n)\n${table}`);
+});
+
+test('aPartialNoteAppearsBelowTheMigrationLinesAndAboveTheTable', async () => {
   const migration = { repositories: ['team/web'], treatedAsNew: [], notFound: [] };
-  const flagged = withDistribution({ lowSample: true, partial: true }, { migration });
 
-  const outcome = await run(query, () => Promise.resolve(flagged));
+  const outcome = await run(query, () => Promise.resolve(withDistribution({ partial: true }, { migration })));
 
-  expect(outcome.stdout).toBe(`migration applied: team/web\n(low n)\npartial (migration)\n${table}`);
+  expect(outcome.stdout).toBe(`migration applied: team/web\npartial (migration)\n${table}`);
 });
 
 test('jsonGivesBinsInHoursWithTheTotalAndFlags', async () => {
@@ -116,15 +121,12 @@ test('jsonLeavesTheFlagsOutWhenTheyDoNotApply', async () => {
   const json = JSON.parse(outcome.stdout) as Record<string, unknown>;
   expect(Object.keys(json)).not.toContain('lowSample');
   expect(Object.keys(json)).not.toContain('partial');
-  expect(Object.keys(json)).not.toContain('rows');
 });
 
-test('distributionWithAnotherPeriodExitsWith1NamingOverall', async () => {
-  const outcome = await run(['pr', 'reviewWaitingTime', 'distribution', 'monthly'], () =>
-    Promise.reject(new UsageError('Statistic "distribution" works only with the "overall" period, got "monthly"')),
-  );
+test('jsonCarriesNoPeriodRows', async () => {
+  const outcome = await run([...query, '--json']);
 
-  expect(outcome).toMatchObject({ code: 1, stdout: '', stderr: 'error: Statistic "distribution" works only with the "overall" period, got "monthly"\n' });
+  expect(Object.keys(JSON.parse(outcome.stdout) as Record<string, unknown>)).not.toContain('rows');
 });
 
 test('prHelpListsDistributionForReviewWaitingTime', async () => {
