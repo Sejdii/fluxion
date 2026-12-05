@@ -1,3 +1,4 @@
+import { unusedLocalCache } from './unused-runners.js';
 import { expect, test, vi } from 'vitest';
 import { DataError, type Dashboard, type ProgressListener } from '@fluxion/core';
 import { createDashboardApp, type DashboardQuery, type DashboardUseCase } from '../src/http/dashboard-app.js';
@@ -31,10 +32,8 @@ function harness({ quickAnswerMs = 0 } = {}) {
     count: () => Promise.reject(new Error('not used')),
     repositories: () => Promise.resolve([]),
     timeZone: null,
-    refresh: () => {
-      state.refreshes += 1;
-      return Promise.resolve();
-    },
+    localCache: unusedLocalCache,
+    refresh: () => Promise.resolve(void (state.refreshes += 1)),
     query: (query, onProgress = () => undefined) =>
       new Promise<Dashboard>((resolve, reject) => {
         const succeed = () => (resolve(dashboard), jobsSettled());

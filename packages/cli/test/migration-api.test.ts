@@ -1,4 +1,5 @@
 import { DataError, type Dashboard } from '@fluxion/core';
+import { unusedLocalCache } from './unused-runners.js';
 import { expect, test } from 'vitest';
 import { createDashboardApp, type DashboardUseCase } from '../src/http/dashboard-app.js';
 
@@ -19,7 +20,7 @@ const migrated: Dashboard = {
 function appAnswering(query: DashboardUseCase['query']) {
   const unused = () => Promise.reject(new Error('not used'));
   return createDashboardApp(
-    { query, count: unused, refresh: unused, repositories: unused, timeZone: null },
+    { query, count: unused, refresh: unused, repositories: unused, timeZone: null, localCache: unusedLocalCache },
     '/nowhere',
   );
 }

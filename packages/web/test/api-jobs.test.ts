@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { fetchDashboard } from '../src/api.js';
+import { fetchDashboard, saveRange } from '../src/api.js';
 import type { Query } from '../src/query.js';
 
 const query: Query = { repos: ['app'], since: '2025-01-01', until: '2026-11-22', period: 'monthly' };
@@ -80,4 +80,15 @@ test('pollingGivesUpAfterThreeFailuresInARow', async () => {
   serve(running(1), gatewayTimeout, gatewayTimeout, gatewayTimeout, done);
 
   await expect(fetchDashboard(query, false, { pollMs: 0 })).rejects.toThrow('HTTP 504');
+});
+
+test('savingARangeIsAJobPolledUntilItAnswersTheCoverage', async () => {
+  const requests = serve(answer(202, { jobId: 'save-1', progress: null }), answer(200, { months: [] }));
+
+  const coverage = await saveRange(query, { pollMs: 0 });
+
+  expect([coverage, requests]).toEqual([
+    { months: [] },
+    ['POST /api/local-cache/jobs', 'GET /api/local-cache/jobs/save-1'],
+  ]);
 });

@@ -1,6 +1,11 @@
 import type { LocalCache, RepositoryUsage } from '../../caching/local-cache.js';
 import { locationName } from '../../repositories/location.js';
 
+export interface LocalCacheSummary {
+  autoSave: boolean;
+  bytes: number;
+}
+
 export interface LocalCacheStatus {
   bytes: number;
   months: number;

@@ -15,6 +15,12 @@ import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
+import type { LocalCacheReader } from '../../caching/local-cache.js';
+import { localCacheCoverageOf, type LocalCacheCoverage } from './local-cache-coverage.js';
+
+export interface DashboardPorts extends MetricPorts {
+  localCache?: LocalCacheReader;
+}
 
 export interface DashboardRequest {
   family: string;
@@ -49,6 +55,7 @@ export interface Dashboard {
   workSchedule?: WorkSchedule;
   migration?: MigrationFacts;
   damaged?: DamagedEntries[];
+  localCache?: LocalCacheCoverage;
   metrics: DashboardMetric[];
 }
 
@@ -110,7 +117,7 @@ function checkedRange(request: DashboardRequest, today: string): DateRange {
 }
 
 export async function queryDashboard(
-  ports: MetricPorts,
+  ports: DashboardPorts,
   request: DashboardRequest,
   now: Date,
   onProgress: ProgressListener = () => undefined,
@@ -122,6 +129,7 @@ export async function queryDashboard(
   const history = await selectedHistoryOf(ports, timeZone);
   const pools = await loadPools({ request, range, history }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
+  const localCache = ports.localCache ? await localCacheCoverageOf(ports.localCache, history, range, now) : undefined;
   return {
     period: request.period,
     range,
@@ -132,8 +140,19 @@ export async function queryDashboard(
     repositories: history.repositories.map(displayName),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     ...(history.migration ? { migration: history.migration } : {}),
+    ...(localCache ? { localCache } : {}),
     metrics,
   };
+}
+
+export async function queryLocalCacheCoverage(
+  ports: DashboardPorts & { localCache: LocalCacheReader },
+  request: DashboardRequest,
+  now: Date,
+): Promise<LocalCacheCoverage> {
+  const timeZone = calendarZoneOf(request.workSchedule);
+  const range = checkedRange(request, calendarDateOf(now, timeZone));
+  return localCacheCoverageOf(ports.localCache, await selectedHistoryOf(ports, timeZone), range, now);
 }
 
 export interface RepositoryOption {

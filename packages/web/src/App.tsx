@@ -1,8 +1,9 @@
-import type { Dashboard, DashboardProgress } from '@fluxion/core';
+import type { Dashboard, DashboardProgress, LocalCacheCoverage } from '@fluxion/core';
 import { useRef, useState } from 'react';
 import { Controls } from './Controls.js';
 import { Alert, Detail } from './Detail.js';
 import { DetailSkeleton } from './Loading.js';
+import { LocalCacheStrip } from './LocalCacheStrip.js';
 import { inRailOrder } from './metrics.js';
 import { selectionKey } from './query.js';
 import { Rail } from './Rail.js';
@@ -71,6 +72,25 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   );
 }
 
+function AppLocalCacheStrip({
+  coverage,
+  state,
+}: {
+  coverage: LocalCacheCoverage;
+  state: DashboardState & DashboardActions;
+}) {
+  return (
+    <LocalCacheStrip
+      coverage={coverage}
+      summary={state.localCache}
+      saving={state.saving}
+      error={state.localCacheError}
+      onSave={state.saveRange}
+      onAutoSave={state.turnAutoSave}
+    />
+  );
+}
+
 export function App() {
   const state = useDashboard();
   const [selectedId, setSelectedId] = useState<string>();
@@ -79,6 +99,7 @@ export function App() {
   return (
     <div className="app">
       <TopBar dashboard={showing} controls={<AppControls state={state} />} onRefresh={state.refresh} />
+      {showing?.localCache ? <AppLocalCacheStrip coverage={showing.localCache} state={state} /> : null}
       <div className="layout">
         <Rail
           metrics={metrics}

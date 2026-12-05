@@ -5,13 +5,16 @@ import {
   UsageError,
   parseWorkSchedule,
   type Dashboard,
+  type DashboardProgress,
+  type LocalCacheCoverage,
+  type LocalCacheSummary,
   type ProgressListener,
   type PullRequestCount,
   type RepositoryOption,
   type WorkSchedule,
 } from '@fluxion/core';
 import { Hono, type Context } from 'hono';
-import { DashboardJobs, settledWithin, type Job } from './dashboard-jobs.js';
+import { Jobs, settledWithin, type Job } from './jobs.js';
 
 export interface DashboardQuery {
   period: string;
@@ -28,8 +31,15 @@ export interface CountQuery {
   workSchedule?: WorkSchedule | null;
 }
 
+export interface LocalCacheUseCase {
+  status(): Promise<LocalCacheSummary>;
+  turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
+  saveRange(query: DashboardQuery): Promise<LocalCacheCoverage>;
+}
+
 export interface DashboardUseCase {
   timeZone: string | null;
+  localCache: LocalCacheUseCase;
   count(query: CountQuery): Promise<PullRequestCount>;
   query(query: DashboardQuery, onProgress?: ProgressListener): Promise<Dashboard>;
   refresh(): Promise<void>;
@@ -86,15 +96,15 @@ function countQueryOf(params: URLSearchParams): CountQuery {
   return query;
 }
 
-function answerJob(context: Context, job: Job): Response {
+function answerJob<Result, Progress>(context: Context, job: Job<Result, Progress>): Response {
   const { outcome } = job;
   if (!outcome) return context.json({ jobId: job.id, progress: job.progress }, HTTP_ACCEPTED);
   if ('error' in outcome) throw outcome.error;
-  return context.json(outcome.dashboard);
+  return context.json(outcome.result);
 }
 
 function addJobRoutes(app: Hono, useCase: DashboardUseCase, quickAnswerMs: number): void {
-  const jobs = new DashboardJobs();
+  const jobs = new Jobs<Dashboard, DashboardProgress>();
   app.post('/api/pr/jobs', async (context) => {
     const { query, refresh } = dashboardRequestOf(context);
     if (refresh) await useCase.refresh();
@@ -105,6 +115,31 @@ function addJobRoutes(app: Hono, useCase: DashboardUseCase, quickAnswerMs: numbe
   app.get('/api/pr/jobs/:id', (context) => {
     const job = jobs.find(context.req.param('id'));
     return job ? answerJob(context, job) : context.json({ error: 'Unknown dashboard job' }, HTTP_NOT_FOUND);
+  });
+}
+
+function autoSaveOf(body: unknown): boolean {
+  const on = typeof body === 'object' && body !== null && 'on' in body ? body.on : undefined;
+  if (typeof on !== 'boolean') throw new UsageError('The body must be {"on": true} or {"on": false}');
+  return on;
+}
+
+function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, quickAnswerMs: number): void {
+  const jobs = new Jobs<LocalCacheCoverage>();
+  app.get('/api/local-cache', async (context) => context.json(await localCache.status()));
+  app.put('/api/local-cache/auto-save', async (context) => {
+    const on = autoSaveOf(await context.req.json().catch(() => undefined));
+    return context.json(await localCache.turnAutoSave(on));
+  });
+  app.post('/api/local-cache/jobs', async (context) => {
+    const { query } = dashboardRequestOf(context);
+    const job = jobs.start(() => localCache.saveRange(query));
+    await settledWithin(job, quickAnswerMs);
+    return answerJob(context, job);
+  });
+  app.get('/api/local-cache/jobs/:id', (context) => {
+    const job = jobs.find(context.req.param('id'));
+    return job ? answerJob(context, job) : context.json({ error: 'Unknown save job' }, HTTP_NOT_FOUND);
   });
 }
 
@@ -126,6 +161,7 @@ export function createDashboardApp(
     return context.json(await useCase.query(query));
   });
   addJobRoutes(app, useCase, quickAnswerMs);
+  addLocalCacheRoutes(app, useCase, quickAnswerMs);
   app.get('/api/pr/count', async (context) =>
     context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))),
   );

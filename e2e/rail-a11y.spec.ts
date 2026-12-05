@@ -92,7 +92,7 @@ test('railIsASingleTabStop', async ({ page, data }) => {
   await expect(page.locator('[role="option"][tabindex="-1"]')).toHaveCount(5);
 });
 
-test('tabOrderIsTopBarThenRailThenStage', async ({ page, data }) => {
+test('tabOrderIsTopBarThenLocalCacheStripThenRailThenStage', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
 
@@ -103,6 +103,10 @@ test('tabOrderIsTopBarThenRailThenStage', async ({ page, data }) => {
   await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Goodhart’s law' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Save this range' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('switch', { name: 'Auto-save' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('option', { selected: true })).toBeFocused();
   await page.getByRole('button', { name: '↻ Replay' }).focus();

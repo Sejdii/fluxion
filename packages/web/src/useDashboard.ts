@@ -1,5 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { fetchDashboard, fetchPullRequestCount, fetchRepositories, fetchServerTimeZone } from './api.js';
+import {
+  fetchDashboard,
+  fetchLocalCacheSummary,
+  fetchPullRequestCount,
+  fetchRepositories,
+  fetchServerTimeZone,
+  saveRange,
+  turnAutoSave,
+} from './api.js';
 import { createLoadSession, type DashboardActions, type DashboardState } from './load-session.js';
 
 const SOURCE = {
@@ -7,6 +15,9 @@ const SOURCE = {
   timeZone: fetchServerTimeZone,
   count: fetchPullRequestCount,
   dashboard: fetchDashboard,
+  localCache: fetchLocalCacheSummary,
+  turnAutoSave,
+  saveRange,
 };
 
 function browserStorage(): Storage | undefined {
@@ -20,5 +31,5 @@ export function useDashboard(): DashboardState & DashboardActions {
   const state = useSyncExternalStore(session.subscribe, session.getState);
   useEffect(() => session.start(), [session]);
   const { apply, refresh, retry, cancel } = session;
-  return { ...state, apply, refresh, retry, cancel };
+  return { ...state, apply, refresh, retry, cancel, saveRange: session.saveRange, turnAutoSave: session.turnAutoSave };
 }

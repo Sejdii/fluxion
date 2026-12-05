@@ -76,3 +76,30 @@ test('withAutoSaveOnAnOutdatedEntryIsReplaced', async () => {
 
   expect(localCache.savedPullRequests(repository, april)?.map((pr) => pr.mergedAt)).toEqual(['2026-04-10T10:00:00Z']);
 });
+
+test('turningAutoSaveOnWritesTheEndedMonthsAlreadyFetchedFromTheHost', async () => {
+  const setting = new InMemoryAutoSaveSetting(false);
+  const localCache = new InMemoryLocalCache();
+  const source = sourceWith([repository, mergedOn('2026-04-10', '2026-05-10')]);
+  const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now, autoSaving(localCache, setting));
+  await caching.mergedPullRequests(repository, { since: '2026-04-01', until: '2026-05-20' });
+
+  await setting.turn(true);
+  await caching.saveFetchedMonths();
+
+  expect((await localCache.usage()).map((usage) => usage.months)).toEqual([1]);
+});
+
+test('monthsFetchedBeforeARefreshAreNotWrittenWhenAutoSaveTurnsOn', async () => {
+  const setting = new InMemoryAutoSaveSetting(false);
+  const localCache = new InMemoryLocalCache();
+  const source = sourceWith([repository, mergedOn('2026-04-10')]);
+  const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now, autoSaving(localCache, setting));
+  await caching.mergedPullRequests(repository, april);
+  await caching.clear();
+
+  await setting.turn(true);
+  await caching.saveFetchedMonths();
+
+  expect(await localCache.usage()).toEqual([]);
+});
