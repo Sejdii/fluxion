@@ -1,0 +1,746 @@
+<!doctype html>
+<!--
+  PROTOTYPE (issue #132), throwaway. Not part of the app.
+  Question: what should the Local cache UI on the dashboard look like?
+  Chosen direction: a status strip under the top bar about the current view (from variant C),
+  whose "Manage…" opens a storage drawer (from variant B, without the danger zone).
+  ?scenario= (or the bottom bar) picks the stub data. Everything is in-memory stub state: no server, no files.
+  Decisions it follows: GLOSSARY.md (Local cache, Auto-save) and ADR-0013.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fluxion, Local cache prototype</title>
+    <style>
+      :root {
+        --bg: #060910;
+        --panel: #0e1420;
+        --raised: #162032;
+        --line: #212c40;
+        --text: #f2f6fc;
+        --muted: #98a6bc;
+        --better: #3fe0a4;
+        --worse: #ff8d5c;
+        --accent: #8fc4ff;
+        --accent-dim: color-mix(in srgb, var(--accent) 50%, transparent);
+        --band: color-mix(in srgb, var(--accent) 12%, transparent);
+        --u: clamp(14px, 0.55vw + 8px, 20px);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          var(--u) / 1.4 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      p {
+        margin: 0;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .label {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .spacer {
+        flex: 1;
+      }
+
+      /* ---------- mocked dashboard shell (looks like the real one, does nothing) ---------- */
+      .app {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8em;
+        padding: 0.8em 1em 5em;
+      }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6em;
+        align-items: center;
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 1.5em;
+        letter-spacing: -0.02em;
+        margin-right: 0.4em;
+      }
+      .chip {
+        display: inline-flex;
+        gap: 0.6em;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        padding: 0.3em 0.95em;
+        font-size: 0.85em;
+        background: var(--panel);
+        white-space: nowrap;
+      }
+      .chip-quiet {
+        color: var(--muted);
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        overflow: hidden;
+        font-size: 0.85em;
+      }
+      .seg span {
+        padding: 0.3em 1.1em;
+      }
+      .seg .on {
+        background: var(--text);
+        color: var(--bg);
+        font-weight: 700;
+      }
+      .link-button {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--muted);
+        text-decoration: underline dotted;
+        font-size: inherit;
+      }
+      .link-button:hover {
+        color: var(--text);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 16em 1fr;
+        gap: 1em;
+        flex: 1;
+      }
+      .rail {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5em;
+      }
+      .rail div {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8em;
+        padding: 0.7em 0.9em;
+        font-size: 0.9em;
+      }
+      .rail div:first-child {
+        border-color: var(--accent);
+      }
+      .stage {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 1em;
+        padding: 1.2em;
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+      }
+      .fake-chart {
+        flex: 1;
+        min-height: 14em;
+        border-radius: 0.6em;
+        background:
+          linear-gradient(transparent 49%, var(--line) 50%, transparent 51%) 0 0 / 100% 25%,
+          var(--bg);
+        position: relative;
+        overflow: hidden;
+      }
+      .fake-chart svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .notice {
+        padding: 0.5em 0.9em;
+        border: 1px solid var(--accent-dim);
+        border-radius: 0.7em;
+        background: var(--band);
+        font-size: 0.9em;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3em;
+      }
+      .notice.warn {
+        border-color: color-mix(in srgb, var(--worse) 60%, transparent);
+        background: color-mix(in srgb, var(--worse) 10%, transparent);
+      }
+
+      /* ---------- shared pieces ---------- */
+      .primary,
+      .danger {
+        color: var(--bg);
+        border: 0;
+        border-radius: 99px;
+        padding: 0.35em 1.1em;
+        font-weight: 700;
+        font-size: 0.85em;
+      }
+      .primary {
+        background: var(--accent);
+      }
+      .danger {
+        background: var(--worse);
+      }
+      .badge {
+        display: inline-block;
+        margin-left: 0.5em;
+        font-size: 0.72em;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        padding: 0 0.6em;
+        color: var(--muted);
+      }
+      .hint {
+        font-size: 0.78em;
+        color: var(--muted);
+      }
+      .switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6em;
+        cursor: pointer;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+      }
+      .track {
+        width: 2.3em;
+        height: 1.3em;
+        border-radius: 99px;
+        background: var(--line);
+        position: relative;
+        transition: background 0.15s;
+      }
+      .track::after {
+        content: '';
+        position: absolute;
+        top: 0.15em;
+        left: 0.15em;
+        width: 1em;
+        height: 1em;
+        border-radius: 50%;
+        background: var(--text);
+        transition: transform 0.15s;
+      }
+      .switch input:checked + .track {
+        background: var(--better);
+      }
+      .switch input:checked + .track::after {
+        transform: translateX(1em);
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .cell {
+        width: 0.85em;
+        height: 0.85em;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--better) 55%, transparent);
+        display: inline-block;
+      }
+      .cell.missing {
+        background: var(--line);
+      }
+      .cell.outdated {
+        background: repeating-linear-gradient(45deg, var(--muted) 0 2px, transparent 2px 4px);
+      }
+      .cell.inprogress {
+        background: none;
+        border: 1px dashed var(--accent);
+      }
+      .cell.inview {
+        outline: 1.5px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      /* ---------- status strip (from C) ---------- */
+      .strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5em 1em;
+        border: 1px solid var(--line);
+        border-radius: 0.8em;
+        padding: 0.5em 0.9em;
+        background: var(--panel);
+        font-size: 0.85em;
+      }
+      .meter {
+        display: flex;
+        gap: 2px;
+      }
+      .meter .cell {
+        width: 0.6em;
+        height: 1em;
+      }
+
+      /* ---------- storage drawer (from B) ---------- */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: #0008;
+        z-index: 40;
+      }
+      .drawer {
+        position: fixed;
+        z-index: 41;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(32em, 100%);
+        background: var(--raised);
+        border-left: 1px solid var(--line);
+        padding: 1.2em 1.3em 5em;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1em;
+      }
+      .total {
+        font-size: 2.2em;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .bar {
+        display: flex;
+        height: 0.8em;
+        border-radius: 99px;
+        overflow: hidden;
+        background: var(--line);
+      }
+      .repo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35em;
+      }
+      .repo-head {
+        display: flex;
+        gap: 0.5em;
+        align-items: center;
+        font-size: 0.85em;
+      }
+      .dot {
+        width: 0.7em;
+        height: 0.7em;
+        border-radius: 50%;
+        flex: none;
+      }
+      .months {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4em 1em;
+        font-size: 0.75em;
+        align-items: center;
+      }
+      .drawer-foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8em;
+        align-items: center;
+        font-size: 0.85em;
+        border-top: 1px solid var(--line);
+        padding-top: 1em;
+      }
+
+      /* ---------- prototype bar (not part of the design) ---------- */
+      .proto-bar {
+        position: fixed;
+        z-index: 100;
+        left: 50%;
+        bottom: 1em;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 0.8em;
+        align-items: center;
+        background: #fff;
+        color: #111;
+        border-radius: 99px;
+        padding: 0.45em 0.9em;
+        box-shadow: 0 8px 30px #000a;
+        font:
+          13px/1.2 ui-monospace,
+          monospace;
+      }
+      .proto-bar select {
+        color: #111;
+        background: #eee;
+        border: 0;
+        border-radius: 6px;
+        padding: 0.2em;
+      }
+      .proto-state {
+        position: fixed;
+        z-index: 100;
+        left: 1em;
+        bottom: 1em;
+        max-width: 22em;
+        background: #fffe;
+        color: #111;
+        border-radius: 0.6em;
+        padding: 0.5em 0.7em;
+        font:
+          11px/1.35 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 800px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .proto-state {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <span class="brand">fluxion</span>
+        <span class="chip">pooled from 2 repositories</span>
+        <span class="chip num" id="range-chip"></span>
+        <span class="chip num">412 merged PRs</span>
+        <span class="chip chip-quiet num">fetched 10:42 UTC <button class="link-button">Refresh</button></span>
+        <span class="spacer"></span>
+        <span class="seg"><span>Week</span><span class="on">Month</span><span>Year</span></span>
+        <span class="chip">⚙ Settings</span>
+      </header>
+      <div id="strip"></div>
+      <div class="layout">
+        <nav class="rail">
+          <div>Review waiting time<br /><span class="muted num">median 4.2 h · falling</span></div>
+          <div>Total review time<br /><span class="muted num">median 19 h · steady</span></div>
+          <div>PRs merged<br /><span class="muted num">412 · rising</span></div>
+          <div>PR size<br /><span class="muted num">median 86 lines</span></div>
+          <div>Comments<br /><span class="muted num">median 3</span></div>
+          <div>Reviewers<br /><span class="muted num">median 1</span></div>
+        </nav>
+        <main class="stage" id="stage"></main>
+      </div>
+    </div>
+    <div id="overlay"></div>
+    <div class="proto-state" id="proto-state"></div>
+    <div class="proto-bar" id="proto-bar"></div>
+
+    <script>
+      // ---------------- stub data ----------------
+      const MB = 1024 * 1024;
+      const SCENARIOS = {
+        typical: 'Typical (auto-save on)',
+        'first-run': 'First run (empty)',
+        partial: 'Partly cached',
+        damaged: 'Damaged files repaired',
+        'older-version': 'Older-version files',
+      };
+
+      function monthsBack(count, fromAgo = 1) {
+        const now = new Date();
+        return Array.from({ length: count }, (_, i) =>
+          new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - fromAgo - i, 1)).toISOString().slice(0, 7),
+        ).reverse();
+      }
+      const IN_PROGRESS = new Date().toISOString().slice(0, 7);
+      const VIEW = { repositories: ['github.com/acme/app', 'github.com/acme/api'], months: monthsBack(11) };
+
+      function repo(name, count, mbPerMonth, former = false, fromAgo = 1) {
+        return {
+          name,
+          former,
+          months: monthsBack(count, fromAgo).map((month, i) => ({
+            month,
+            bytes: Math.round((mbPerMonth + ((i * 7) % 5) * 0.3) * MB),
+            status: 'saved',
+          })),
+        };
+      }
+
+      function scenarioState(scenario) {
+        const app = repo('github.com/acme/app', 24, 1.6);
+        const api = repo('github.com/acme/api', 18, 1.2);
+        const legacy = repo('ghe.acme.internal/platform/legacy', 9, 0.9, true, 30);
+        const base = { damaged: [], log: [`scenario: ${scenario}`] };
+        if (scenario === 'first-run') return { ...base, autoSave: false, repositories: [] };
+        if (scenario === 'partial')
+          return { ...base, autoSave: false, repositories: [repo('github.com/acme/app', 5, 1.6, false, 7), legacy] };
+        if (scenario === 'damaged')
+          return {
+            ...base,
+            autoSave: false,
+            repositories: [app, api, legacy],
+            damaged: [{ repository: 'github.com/acme/api', months: [VIEW.months[3], VIEW.months[4]] }],
+          };
+        if (scenario === 'older-version') {
+          api.months.slice(0, 6).forEach((m) => (m.status = 'outdated'));
+          return { ...base, autoSave: true, repositories: [app, api, legacy] };
+        }
+        return { ...base, autoSave: true, repositories: [app, api, legacy] };
+      }
+
+      // ---------------- state ----------------
+      const params = new URLSearchParams(location.search);
+      let scenario = SCENARIOS[params.get('scenario')] ? params.get('scenario') : 'typical';
+      let state = scenarioState(scenario);
+      let ui = { open: false, confirm: false };
+
+      const fmt = (bytes) =>
+        bytes < MB
+          ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+          : bytes < 1024 * MB
+            ? `${(bytes / MB).toFixed(1)} MB`
+            : `${(bytes / 1024 / MB).toFixed(2)} GB`;
+      const repoBytes = (r) => r.months.reduce((s, m) => s + m.bytes, 0);
+      const totalBytes = () => state.repositories.reduce((s, r) => s + repoBytes(r), 0);
+      const totalMonths = () => state.repositories.reduce((s, r) => s + r.months.length, 0);
+      const outdated = (r) => r.months.filter((m) => m.status === 'outdated').length;
+      const esc = (s) =>
+        String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+      function cachedInView(name, month) {
+        const r = state.repositories.find((x) => x.name === name);
+        return !!r && r.months.some((m) => m.month === month && m.status === 'saved');
+      }
+      function coverage() {
+        let cached = 0;
+        for (const name of VIEW.repositories) for (const m of VIEW.months) if (cachedInView(name, m)) cached++;
+        return { cached, needed: VIEW.repositories.length * VIEW.months.length };
+      }
+
+      function saveView() {
+        for (const name of VIEW.repositories) {
+          let r = state.repositories.find((x) => x.name === name);
+          if (!r) state.repositories.push((r = { name, former: false, months: [] }));
+          for (const month of VIEW.months) {
+            const existing = r.months.find((m) => m.month === month);
+            if (existing) existing.status = 'saved';
+            else r.months.push({ month, bytes: Math.round(1.4 * MB), status: 'saved' });
+          }
+          r.months.sort((a, b) => a.month.localeCompare(b.month));
+        }
+      }
+
+      const actions = {
+        open: () => {
+          ui = { open: true, confirm: false };
+        },
+        close: () => {
+          ui = { open: false, confirm: false };
+        },
+        autoSave: (on) => {
+          state.autoSave = on;
+          if (on) saveView();
+          return on ? 'auto-save on (months fetched this session written now)' : 'auto-save off';
+        },
+        save: () => {
+          saveView();
+          return 'saved this range';
+        },
+        delete: (name) => {
+          state.repositories = state.repositories.filter((r) => r.name !== name);
+          return `deleted ${name}`;
+        },
+        askClear: () => {
+          ui.confirm = true;
+        },
+        cancelClear: () => {
+          ui.confirm = false;
+        },
+        clearAll: () => {
+          state.repositories = [];
+          ui.confirm = false;
+          return 'cleared all (migration exports kept)';
+        },
+        dismiss: () => {
+          state.damaged = [];
+          return 'dismissed damaged notice';
+        },
+      };
+
+      // ---------------- pieces ----------------
+      const autoSaveSwitch = (label = 'Auto-save') => `
+        <label class="switch"><input type="checkbox" role="switch" data-change="autoSave" ${state.autoSave ? 'checked' : ''}>
+        <span class="track" aria-hidden="true"></span><span>${label}</span></label>`;
+      const AUTO_HINT =
+        'Saves every ended month fetched while you use Fluxion to <code>~/.fluxion</code>. Off by default: the files hold PR titles and logins.';
+
+      // Q17: damaged files are reported once, where the migration notice sits.
+      const damagedNotice = () =>
+        state.damaged.length === 0
+          ? ''
+          : `<div class="notice warn" role="note">${state.damaged
+              .map(
+                (d) =>
+                  `<p>⚠ ${d.months.length} cached months of <strong>${esc(d.repository)}</strong> (${d.months.join(', ')}) could not be read and were fetched again from GitHub. The files were replaced.</p>`,
+              )
+              .join(
+                '',
+              )}<button class="link-button" data-action="dismiss" style="align-self:flex-start">Dismiss</button></div>`;
+
+      // Status strip about the current view (from C).
+      function strip() {
+        const cov = coverage();
+        const cells = VIEW.months.map((m) => {
+          const hits = VIEW.repositories.filter((n) => cachedInView(n, m)).length;
+          return `<span class="cell ${hits === VIEW.repositories.length ? '' : 'missing'}" title="${m}: ${hits}/${VIEW.repositories.length} repositories cached"></span>`;
+        });
+        cells.push(`<span class="cell inprogress" title="${IN_PROGRESS}: in progress, always from GitHub"></span>`);
+        const message =
+          cov.cached === cov.needed
+            ? `<strong>Loaded from local cache</strong> <span class="muted">· only ${IN_PROGRESS} came from GitHub</span>`
+            : cov.cached === 0
+              ? `<strong>Everything came from GitHub</strong> <span class="muted">· save this range to open it instantly next time</span>`
+              : `<strong class="num">${cov.cached}/${cov.needed}</strong> <span class="muted">ended months from local cache, the rest from GitHub</span>`;
+        return `<div class="strip" role="status">
+          <span class="meter" aria-hidden="true">${cells.join('')}</span>${message}<span class="spacer"></span>
+          ${cov.cached < cov.needed ? '<button class="primary" data-action="save">Save this range</button>' : ''}
+          ${autoSaveSwitch()}
+          <button class="link-button num" data-action="open">${fmt(totalBytes())} on disk · Manage…</button></div>`;
+      }
+
+      // Storage drawer (from B, without the danger zone).
+      const COLOURS = ['#8fc4ff', '#3fe0a4', '#c9a2ff', '#ffd36e', '#ff8d5c'];
+      function drawer() {
+        if (!ui.open) return '';
+        const total = totalBytes();
+        const bar =
+          total === 0
+            ? '<div class="bar"></div>'
+            : `<div class="bar" role="img" aria-label="Space per repository">${state.repositories
+                .map(
+                  (r, i) =>
+                    `<span title="${esc(r.name)}: ${fmt(repoBytes(r))}" style="flex:${repoBytes(r) / total};background:${COLOURS[i % 5]}"></span>`,
+                )
+                .join('')}</div>`;
+        const repos = state.repositories
+          .map((r, i) => {
+            const inView = VIEW.repositories.includes(r.name);
+            const cells = r.months
+              .map(
+                (m) =>
+                  `<span class="cell ${m.status === 'outdated' ? 'outdated' : ''} ${inView && VIEW.months.includes(m.month) ? 'inview' : ''}" title="${m.month}: ${m.status === 'outdated' ? 'saved by an older version' : 'saved'}, ${fmt(m.bytes)}"></span>`,
+              )
+              .join('');
+            const live = inView
+              ? `<span class="cell inprogress" title="${IN_PROGRESS}: in progress, never cached"></span>`
+              : '';
+            return `<section class="repo">
+              <div class="repo-head"><span class="dot" style="background:${COLOURS[i % 5]}"></span><strong>${esc(r.name)}</strong>
+                ${r.former ? '<span class="badge">former</span>' : ''}${
+                  outdated(r) ? `<span class="badge">${outdated(r)} saved by an older version</span>` : ''
+                }<span class="spacer"></span>
+                <span class="muted num">${r.months.length} mo · ${fmt(repoBytes(r))}</span>
+                <button class="link-button" data-action="delete" data-arg="${esc(r.name)}">Delete</button></div>
+              <div class="months">${cells}${live}</div>
+              <div class="hint num">${r.months[0]?.month ?? ''} → ${r.months.at(-1)?.month ?? ''}</div></section>`;
+          })
+          .join('');
+        const foot = ui.confirm
+          ? `<span>Delete all ${fmt(total)}? Migration exports are kept.</span><span class="spacer"></span>
+             <button class="link-button" data-action="cancelClear">Cancel</button><button class="danger" data-action="clearAll">Delete all</button>`
+          : `<button class="link-button" data-action="askClear" ${state.repositories.length ? '' : 'disabled'}>Delete all…</button>`;
+        return `<div class="scrim" data-action="close"></div>
+          <aside class="drawer" aria-label="Local cache">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div><div class="label">Local cache · ~/.fluxion</div><div class="total num">${fmt(total)}</div>
+              <div class="muted num" style="font-size:.85em">${totalMonths()} months in ${state.repositories.length} repositories</div></div>
+              <button class="link-button" data-action="close" aria-label="Close">✕</button></div>
+            ${bar}
+            <div style="display:flex;flex-direction:column;gap:.4em">${autoSaveSwitch('Auto-save months as I browse')}<p class="hint">${AUTO_HINT}</p></div>
+            <div class="legend muted"><span class="cell"></span> saved <span class="cell outdated"></span> older version
+              <span class="cell inview"></span> in this view <span class="cell inprogress"></span> in progress (never cached)</div>
+            ${repos || '<p class="muted">Nothing cached yet. Turn on auto-save or save a range.</p>'}
+            <div class="drawer-foot">${foot}</div>
+          </aside>`;
+      }
+
+      // ---------------- render ----------------
+      function render() {
+        document.getElementById('range-chip').textContent = `${VIEW.months[0]}-01 to today`;
+        document.getElementById('strip').innerHTML = strip();
+        document.getElementById('overlay').innerHTML = drawer();
+        document.getElementById('stage').innerHTML = `${damagedNotice()}
+          <div><div class="label">Review waiting time · median per month</div><div style="font-size:2em;font-weight:800" class="num">4.2 h</div></div>
+          <div class="fake-chart"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="#8fc4ff" stroke-width="0.6"
+            points="0,12 9,15 18,10 27,18 36,16 45,20 54,22 63,21 72,26 81,25 90,29 100,30"/></svg></div>`;
+        document.getElementById('proto-bar').innerHTML = `<strong>PROTOTYPE</strong>
+          <select data-proto="scenario" aria-label="Scenario">${Object.entries(SCENARIOS)
+            .map(([k, v]) => `<option value="${k}" ${k === scenario ? 'selected' : ''}>${v}</option>`)
+            .join('')}</select>`;
+        const cov = coverage();
+        document.getElementById('proto-state').textContent =
+          `PROTOTYPE STATE\nauto-save: ${state.autoSave ? 'on' : 'off'}\non disk: ${fmt(totalBytes())}, ${totalMonths()} months, ${state.repositories.length} repos\nthis view: ${cov.cached}/${cov.needed} ended months cached\ndamaged notice: ${state.damaged.length ? 'shown' : 'none'}\n\nlog:\n  ${state.log.slice(-6).join('\n  ')}`;
+      }
+
+      document.addEventListener('click', (event) => {
+        const el = event.target.closest('[data-action]');
+        if (!el || el.disabled) return;
+        const result = actions[el.dataset.action](el.dataset.arg);
+        if (result) state.log.push(result);
+        render();
+      });
+      document.addEventListener('change', (event) => {
+        if (event.target.dataset.change === 'autoSave') {
+          state.log.push(actions.autoSave(event.target.checked));
+          render();
+        }
+        if (event.target.dataset.proto === 'scenario') {
+          scenario = event.target.value;
+          state = scenarioState(scenario);
+          ui = { open: false, confirm: false };
+          history.replaceState(null, '', `?scenario=${scenario}`);
+          render();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && ui.open) {
+          actions.close();
+          render();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
