@@ -70,24 +70,38 @@ function Drawing({ size, bins, markers, onHover }: { size: Size; bins: ChartBin[
     <svg className="plot-svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`}>
       <Grid frame={frame} scale={scale} />
       <Bars periods={barsOf(bins)} frame={frame} max={scale.max} pick={(bar) => bar.n} className="count-bar grow" ratio={BIN_FILL} />
-      <BinLabels bins={bins} frame={frame} max={scale.max} />
       <Markers markers={markers} count={bins.length} frame={frame} />
+      <BinLabels bins={bins} frame={frame} max={scale.max} />
       <HoverBands keys={bins.map((bin) => bin.label)} frame={frame} onHover={onHover} />
     </svg>
   );
 }
 
-export function Distribution({ label, bins, markers, notes }: DistributionProps) {
+export function Distribution({ label, title, description, bins, markers, notes }: DistributionProps) {
   const [ref, size] = useSize();
   const [hovered, setHovered] = useState<number | null>(null);
   const active = hovered === null ? undefined : bins[hovered];
   return (
     <figure className="distribution" aria-label={label}>
+      <figcaption className="distribution-head">
+        <div>
+          <h2>{title}</h2>
+          <p className="muted">{description}</p>
+        </div>
+        {notes.length > 0 ? (
+          <div className="distribution-notes">
+            {notes.map((note) => (
+              <span key={note} className="distribution-note">
+                {note}
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </figcaption>
       <div className="plot" ref={ref}>
         <Drawing size={size} bins={bins} markers={markers} onHover={setHovered} />
         {active && hovered !== null ? <BinTooltip bin={active} leftPercent={(xOf(frameOf(size), bins.length, hovered) / size.width) * PERCENT} /> : null}
       </div>
-      {notes.length > 0 ? <figcaption className="chart-caption">{notes.join(', ')}</figcaption> : null}
     </figure>
   );
 }

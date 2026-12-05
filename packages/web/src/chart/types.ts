@@ -75,6 +75,8 @@ export interface ChartBinMarker {
 
 export interface DistributionProps {
   label: string;
+  title: string;
+  description: string;
   bins: ChartBin[];
   markers: ChartBinMarker[];
   notes: string[];

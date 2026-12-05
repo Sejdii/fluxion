@@ -73,7 +73,7 @@ test('aLowSampleShowsItsBarsFlaggedAsALowSample', async ({ page, data }) => {
   await openDashboard(page);
 
   await expect(distribution(page).locator('.bin-count')).toHaveText(['0', '2', '1', '0', '0', '0', '0']);
-  await expect(distribution(page).locator('figcaption')).toHaveText('low sample');
+  await expect(distribution(page).locator('.distribution-note')).toHaveText(['low sample']);
 });
 
 test('aLowSampleHasAMedianMarkerButNoP90Marker', async ({ page, data }) => {

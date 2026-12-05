@@ -32,6 +32,8 @@ export function chartDistributionOf(metric: DashboardMetric): DistributionProps 
   if (!distribution) return null;
   return {
     label: `Distribution of ${nameOf(metric).toLowerCase()}`,
+    title: 'Distribution over the range',
+    description: `How the ${distribution.n.toLocaleString('en-US')} merged ${distribution.n === 1 ? 'PR' : 'PRs'} of the range spread across ${nameOf(metric).toLowerCase()}`,
     bins: distribution.bins.map((bin) => ({ label: binLabel(bin), count: bin.count, share: distribution.n === 0 ? 0 : bin.count / distribution.n })),
     markers: [...markerOf('median', metric.singleValue.values['median'], distribution.bins), ...(distribution.lowSample ? [] : markerOf('p90', metric.singleValue.values['p90'], distribution.bins))],
     notes: [...(distribution.lowSample ? ['low sample'] : []), ...(distribution.partial ? [PARTIAL_LABEL] : [])],
