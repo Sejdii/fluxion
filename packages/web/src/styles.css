@@ -94,6 +94,10 @@ input[type='date'], input[type='time'], input[type='number'], select { backgroun
 .tools button { background: none; border: 1px solid var(--line); border-radius: 99px; padding: 0.2em 0.9em; color: var(--muted); }
 .tools button[aria-pressed='true'] { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .plot { position: relative; flex: 1; min-height: 240px; }
+.distribution { margin: 0; display: flex; flex-direction: column; gap: 0.4em; }
+.distribution .plot { flex: none; height: 240px; }
+.plot .bin-marker line { stroke: var(--text); stroke-width: 2; stroke-dasharray: 5 4; }
+.plot .bin-marker text { fill: var(--text); font-weight: 700; }
 .plot-svg { position: absolute; inset: 0; overflow: visible; }
 .plot text { fill: var(--muted); font-size: calc(var(--u) * 0.8); font-variant-numeric: tabular-nums; }
 .plot .value-label { fill: var(--text); font-weight: 700; paint-order: stroke; stroke: var(--panel); stroke-width: 5px; }

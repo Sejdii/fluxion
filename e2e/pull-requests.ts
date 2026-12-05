@@ -26,6 +26,13 @@ export function recentPullRequests(sizes: number[]): FetchedPullRequest[] {
   return sizes.map((lines, index) => pullRequest(index + 1, HOUR_MS, lines));
 }
 
+export function waitingPullRequests(waitingHours: number[]): FetchedPullRequest[] {
+  return waitingHours.map((hours, index) => {
+    const merged = pullRequest(index + 1, HOUR_MS, 10);
+    return { ...merged, createdAt: new Date(Date.parse(merged.mergedAt ?? '') - hours * HOUR_MS).toISOString() };
+  });
+}
+
 export function monthlyPullRequests(sizesOldestFirst: number[]): FetchedPullRequest[] {
   const months = sizesOldestFirst.length;
   return sizesOldestFirst.flatMap((lines, month) => Array.from({ length: 5 }, (_, index) => pullRequest(month * 10 + index + 1, (months - month) * 30 * DAY_MS, lines)));

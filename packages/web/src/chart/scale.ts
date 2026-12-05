@@ -21,7 +21,7 @@ function stepOf(top: number, unit: string | undefined): number {
   return Math.max(1, niceStep(top / TICKS));
 }
 
-export function scaleOf(peak: number, unit: string | undefined): Scale {
+export function scaleOf(peak: number, unit?: string): Scale {
   const top = Math.max(peak, 1) * HEADROOM;
   const step = stepOf(top, unit);
   const count = Math.ceil(top / step);

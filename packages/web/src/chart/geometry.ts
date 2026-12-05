@@ -9,6 +9,8 @@ export interface Frame {
   bottom: number;
 }
 
+export const PLOT_MARGIN = { left: 56, right: 16, top: 34, bottom: 34 };
+
 export interface Point {
   x: number;
   y: number;

@@ -60,3 +60,22 @@ export interface Layers {
   counts: boolean;
   commentTotals: boolean;
 }
+
+export interface ChartBin {
+  label: string;
+  count: number;
+  share: number;
+}
+
+export interface ChartBinMarker {
+  label: string;
+  binIndex: number;
+  offsetInBin: number;
+}
+
+export interface DistributionProps {
+  label: string;
+  bins: ChartBin[];
+  markers: ChartBinMarker[];
+  notes: string[];
+}

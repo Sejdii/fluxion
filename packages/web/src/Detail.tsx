@@ -1,6 +1,7 @@
 import type { Dashboard, DashboardMetric } from '@fluxion/core';
 import { useState } from 'react';
-import { Chart } from './chart/index.js';
+import { Chart, Distribution } from './chart/index.js';
+import { chartDistributionOf } from './distribution.js';
 import { DataTable } from './DataTable.js';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { MigrationNotice } from './Migration.js';
@@ -45,12 +46,18 @@ function Hero({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashb
   );
 }
 
+function WaitingDistribution({ metric }: { metric: DashboardMetric }) {
+  const distribution = chartDistributionOf(metric);
+  return distribution ? <Distribution {...distribution} /> : null;
+}
+
 function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashboard }) {
   const [showData, setShowData] = useState(false);
   return (
     <>
       <Chart kind={isTotal(metric) ? 'bars' : 'line'} periods={chartPeriodsOf(metric)} label={`${nameOf(metric)} per period`} commentTotals={hasTotalAlongside(metric)} format={(value) => formatValue(metric.unit, value)} unit={metric.unit} trend={chartTrendOf(metric, dashboard.period)} />
       <Strip metric={metric} />
+      <WaitingDistribution metric={metric} />
       <button className="link-button" onClick={() => setShowData(!showData)}>
         {showData ? 'Hide data' : 'View data'}
       </button>

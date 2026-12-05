@@ -7,7 +7,7 @@ const TICK_GAP = 10;
 const TICK_BASELINE = 4;
 const X_LABEL_OFFSET = 22;
 
-export function Grid({ frame, scale, unit }: { frame: Frame; scale: Scale; unit: string | undefined }) {
+export function Grid({ frame, scale, unit }: { frame: Frame; scale: Scale; unit?: string | undefined }) {
   return (
     <>
       {scale.ticks.map((tick) => (
