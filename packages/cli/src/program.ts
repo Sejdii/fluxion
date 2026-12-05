@@ -4,7 +4,9 @@ import { formatExplanation, formatExplanationJson } from './format-explanation.j
 import { addMigration, type RunExportHistory } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
+import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
 import { formatJson } from './format-json.js';
+import type { Query } from './format-lines.js';
 import { formatTable } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
@@ -133,6 +135,11 @@ function addExplain(family: Command, run: RunExplain, io: CliIo): void {
     });
 }
 
+function formatResult(query: Query, result: MetricResult, json: boolean): string {
+  if (hasDistribution(result)) return json ? formatDistributionJson(query, result) : formatDistributionTable(result);
+  return json ? formatJson(query, result) : formatTable(query.metric, result);
+}
+
 function addFamily(program: Command, family: string, runners: Runners, io: CliIo): void {
   const command = program
     .command(family)
@@ -153,7 +160,7 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
       const query = { family, metric, statistic, period, since: options.since, until: options.until };
       const request = { ...query, ...(workSchedule ? { workSchedule } : {}), ...migrationOf(options) };
       const result = await runners.metric(withRepos(request, options.repos));
-      io.stdout(options.json ? formatJson({ metric, statistic, period }, result) : formatTable(metric, result));
+      io.stdout(formatResult({ metric, statistic, period }, result, options.json === true));
     });
   if (family === 'pr') addExplain(command, runners.explain, io);
 }

@@ -2,6 +2,7 @@ import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { commentCount, prSize, reviewerCount } from './discussion.js';
 import { reviewWaitingHours, totalReviewHours } from './review-time.js';
 import type { WorkSchedule } from './work-schedule.js';
+import type { DistributionMeasure } from './distribution.js';
 import { summarize, type Statistic } from './statistics.js';
 
 export interface MetricDefinition {
@@ -11,9 +12,11 @@ export interface MetricDefinition {
   statistics: readonly [Statistic, ...Statistic[]];
   unit?: string;
   perPullRequest: boolean;
-  distribution?: (pullRequest: PullRequestActivity, schedule?: WorkSchedule) => number;
+  distribution?: DistributionMeasure;
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
 }
+
+export const DISTRIBUTION = 'distribution';
 
 export interface MetricSummary {
   family: string;
@@ -80,8 +83,17 @@ const registry: readonly MetricDefinition[] = [
   },
 ];
 
+export function statisticsOf({ statistics, distribution }: MetricDefinition): readonly string[] {
+  return distribution ? [...statistics, DISTRIBUTION] : statistics;
+}
+
 export function listMetrics(): MetricSummary[] {
-  return registry.map(({ family, id, description, statistics }) => ({ family, id, description, statistics }));
+  return registry.map((definition) => ({
+    family: definition.family,
+    id: definition.id,
+    description: definition.description,
+    statistics: statisticsOf(definition),
+  }));
 }
 
 export function listMetricsOf(family: string): MetricSummary[] {

@@ -1,4 +1,5 @@
-import type { MetricResult, MetricRow, MigrationFacts, WorkSchedule } from '@fluxion/core';
+import type { MetricResult, MetricRow } from '@fluxion/core';
+import { columns, headerLines } from './format-lines.js';
 
 const NO_VALUE = '-';
 
@@ -17,22 +18,8 @@ function countCell(row: MetricRow): string {
   return row.noCountedDays ? NO_VALUE : String(row.n);
 }
 
-function scheduleLine(schedule: WorkSchedule): string {
-  return `working time: ${schedule.days.join(',')} ${schedule.start}-${schedule.end} ${schedule.timeZone}\n`;
-}
-
-function migrationLines({ repositories, treatedAsNew, notFound }: MigrationFacts): string {
-  const applied = repositories.length > 0 ? [`migration applied: ${repositories.join(', ')}`] : [];
-  const asNew = treatedAsNew.length > 0 ? [`treated as new (not found on any former host): ${treatedAsNew.join(', ')}`] : [];
-  const missing = notFound.length > 0 ? [`former repositories not found: ${notFound.join(', ')}`] : [];
-  return [...applied, ...asNew, ...missing].map((line) => `${line}\n`).join('');
-}
-
-export function formatTable(metric: string, { rows, unit, workSchedule, migration }: MetricResult): string {
-  const heading = unit ? `${metric} (${unit})` : metric;
-  const cells = [['period', heading, 'n'], ...rows.map((r) => [periodCell(r), valueCell(r), countCell(r)])];
-  const widths = [0, 1, 2].map((column) => Math.max(...cells.map((row) => (row[column] ?? '').length)));
-  const table = cells.map((row) => row.map((cell, column) => cell.padEnd(widths[column] ?? 0)).join('  ').trimEnd()).join('\n') + '\n';
-  const schedule = workSchedule ? scheduleLine(workSchedule) : '';
-  return `${schedule}${migration ? migrationLines(migration) : ''}${table}`;
+export function formatTable(metric: string, result: MetricResult): string {
+  const heading = result.unit ? `${metric} (${result.unit})` : metric;
+  const cells = [['period', heading, 'n'], ...result.rows.map((r) => [periodCell(r), valueCell(r), countCell(r)])];
+  return `${headerLines(result)}${columns(cells)}`;
 }

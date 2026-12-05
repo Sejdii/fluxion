@@ -198,7 +198,7 @@ test('listMetricsDescribesRegisteredMetricsWithTheirStatistics', () => {
       family: 'pr',
       id: 'reviewWaitingTime',
       description: 'Hours from ready for review to first response',
-      statistics: ['median', 'p90'],
+      statistics: ['median', 'p90', 'distribution'],
     },
     {
       family: 'pr',
