@@ -1,0 +1,45 @@
+# Dashboard
+
+[← Back to README](../../README.md)
+
+Run `fluxion` with no arguments to start the dashboard. It starts a local server and opens it in your browser.
+
+```bash
+fluxion
+fluxion --port 4000 --no-open
+```
+
+| Option | Meaning |
+|--------|---------|
+| `--port <n>` | Port for the dashboard (default: any free port) |
+| `--no-open` | Do not open the browser |
+| `--repos <paths...>` | Repositories to show (see [cli.md](cli.md#repository-selection)) |
+| `--work-days`, `--work-hours`, `--timezone` | The [work schedule](working-time.md) it starts with |
+| `--migration <path>` | File that declares [migrated repositories](migration.md). Read at startup |
+
+## Behaviour
+
+- The dashboard always opens on the last 12 months by month. Each load fetches only the selected range.
+- While it loads, it says how many merged PRs it is fetching.
+- Each metric shows its trend across the periods of the range.
+- When the repositories are on several GitHub hosts, it groups them by host and selects the host with the most of them. Choosing a repository on another host switches the selection to it.
+- A single value over a range with migration gap days is marked `partial (migration)`.
+
+## HTTP API
+
+The dashboard reads its data from a small local API.
+
+- `/api/pr` returns the dashboard data. Each metric carries its `rows`, its `singleValue` (the single value over the range: `n`, `values` per statistic and the low sample and partial flags) and its `trend`. The former `compare` and `largeLoadThreshold` parameters are ignored.
+- `/api/pr` accepts `workDays`, `workHours` and `timezone` query parameters that override the startup schedule, and `workSchedule=off`. It applies the schedule to the selected range, answers an invalid value with a `400`, and echoes `workSchedule` only when one is set.
+- `/api/pr/count` gives the number of merged PRs to fetch. It takes the same work schedule parameters.
+- `/api/calendar` answers `{ timeZone }`: the time zone of the schedule the dashboard started with, or `null`.
+- `repos` in an API request may name repositories inside the current folder, and the ones given to `--repos`, even outside it. Any other path is answered with a `400`.
+
+### Jobs
+
+The dashboard loads through a job, so that a large repository does not hit a gateway timeout.
+
+- `POST /api/pr/jobs` takes the same query parameters as `/api/pr`.
+- A query that finishes within a second is answered like `/api/pr`. Otherwise the answer is `202` with `{ jobId, progress: { fetchedMonths, totalMonths } }`.
+- `GET /api/pr/jobs/<jobId>` answers `202` with the progress while the job runs, then the dashboard or the error. The server keeps the 20 results that finished last.
+- Cancel in the loading view stops waiting. The server finishes the fetch, so a retry reuses the months it cached.

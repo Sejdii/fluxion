@@ -1,0 +1,106 @@
+# Metrics
+
+[← Back to README](../../README.md)
+
+All metrics belong to the `pr` family and count **merged** pull requests. Terms are defined in [GLOSSARY.md](../../GLOSSARY.md).
+
+| Metric | Unit | Statistics | What it measures |
+|--------|------|------------|------------------|
+| `prsMerged` | count | `total` | How many PRs were merged |
+| `reviewWaitingTime` | hours | `median`, `p90`, `distribution` | Time from "ready for review" to the first human response |
+| `totalReviewTime` | hours | `median`, `p90` | Time from "ready for review" to merge |
+| `prSize` | lines | `median`, `p90` | Additions plus deletions |
+| `comments` | count | `median`, `p90` | Human comments on the PR |
+| `reviewers` | count | `median`, `p90` | Distinct human reviewers |
+
+## Low sample
+
+A period with fewer than 5 merged PRs is a low sample: the median is flagged `(low n)` and p90 shows `-`. `-` also means no merged PRs.
+
+## Review time
+
+`reviewWaitingTime` and `totalReviewTime` are measured in **hours** (shown in the column header, rounded to 2 decimals).
+
+```bash
+fluxion pr reviewWaitingTime median monthly --since 2026-01-01
+```
+
+```text
+period   reviewWaitingTime (hours)  n
+2026-01  18.15                      7
+2026-06  0.22                       35
+2026-07  3.39 (low n)               4
+2026-10  -                          0
+```
+
+- The clock starts when the PR is ready for review (creation, or leaving draft). Draft time is not counted.
+- Waiting time ends at the first comment or review by a human reviewer (not the author, not a bot). A PR with no such response uses its merge as the first response, so its waiting time is its total review time.
+- A value of `0` means a response came at the moment the PR became ready.
+- By default every hour of the clock counts. To count only working hours, see [working-time.md](working-time.md).
+
+### Distribution of review waiting time
+
+`reviewWaitingTime` also supports the `distribution` statistic. It shows how the merged PRs of the range spread across fixed bins of waiting time — the same bins the dashboard draws.
+
+It works only with the `overall` period; any other period is a usage error (exit `1`). The range follows the `overall` defaults, and `--since`, `--until`, `--repos`, the work schedule flags and `--migration` all apply.
+
+```bash
+fluxion pr reviewWaitingTime distribution overall --since 2026-01-01
+```
+
+```text
+bin      n  share
+0-1h     5  25%
+1-4h     8  40%
+4-8h     3  15%
+8-24h    2  10%
+24-48h   1  5%
+48-120h  0  0%
+120h+    1  5%
+```
+
+- The bins are 0–1, 1–4, 4–8, 8–24, 24–48 and 48–120 hours, then 120 hours and more. Each includes its lower edge and excludes its upper one.
+- `share` is the bin's share of the range's merged PRs, rounded to a whole percent; `-` when there are none. The median and p90 are not repeated.
+- Above the table come the `working time:` and migration lines when they apply, then `(low n)` when the range has fewer than 5 merged PRs and `partial (migration)` when part of the range has no history.
+- `--json` prints `range`, `unit`, the total `n` and `bins` as `{ lower, upper, n }` in hours, with `upper: null` for the last bin. `lowSample` and `partial` appear (as `true`) only when they apply, and `workSchedule` and `migration` as for the other metrics.
+
+## Size, comments and reviewers
+
+- `prSize` (lines): additions plus deletions, no exclusions.
+- `comments`: human issue comments, inline review comments and non-empty review bodies, including the author's replies. Bots are excluded.
+- `reviewers`: distinct humans other than the author who commented or submitted a review. People who were only asked to review do not count.
+- Only the first 100 comments and reviews, and the first 20 inline review threads (20 comments each), of a PR are read.
+
+## Explaining one pull request
+
+`fluxion pr explain <number>` prints every metric's value for one pull request, with the facts behind them. Use it to check a number by hand:
+
+```bash
+fluxion pr explain 35
+```
+
+```text
+pull request #35 (merged)
+
+facts
+  ready for review   2026-11-21T15:40:26Z
+  first response     2026-11-21T15:49:07Z (the merge)
+  merged             2026-11-21T15:49:07Z
+  comments counted   0
+  reviewers counted  0
+
+values
+  prsMerged          1
+  reviewWaitingTime  0.14 hours
+  totalReviewTime    0.14 hours
+  prSize             425 lines
+  comments           0
+  reviewers          0
+```
+
+- `--json` prints the same facts and values as JSON.
+- `--repos <path>` picks the repository by relative path. It must resolve to exactly one repository: several (`--repos a,b`, a repeated flag, or a folder that holds several repositories) are a usage error (exit `1`).
+- It takes the work schedule flags too; see [working-time.md](working-time.md).
+- An unmerged pull request prints its facts and `not merged, no values`.
+- A pull request number that does not exist in the repository is a data error (exit `2`).
+- `explain` looks only at the current repository, not at [migrated history](migration.md).
