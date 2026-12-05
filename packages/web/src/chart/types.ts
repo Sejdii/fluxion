@@ -43,6 +43,7 @@ export interface ChartProps {
   unit?: string | undefined;
   commentTotals?: boolean;
   trend?: ChartTrend | undefined;
+  initialLayers?: Partial<Layers> | undefined;
 }
 
 export interface SparklineProps {

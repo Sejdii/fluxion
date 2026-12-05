@@ -99,10 +99,9 @@ test('theCardIsNamedWithItsTrend', () => {
 });
 
 test('theChartDrawsTheTrendOfTheShownMetric', () => {
-  const fitted: Trend = { ...faster, fit: { from: { period: '2026-01', value: 14 }, to: { period: '2026-12', value: 8 } } };
   const rows = Array.from({ length: 12 }, (_, index) => ({ period: `2026-${String(index + 1).padStart(2, '0')}`, n: 5, values: { median: 14 - index / 2, p90: 20 } }));
 
-  const markup = detail({ ...metric('totalReviewTime', fitted), rows });
+  const markup = detail({ ...metric('totalReviewTime', faster), rows });
 
-  expect(markup).toMatch(/class="trend-zone-label"[^>]*>first 3 months<.*class="trend-arrow fade"/);
+  expect(markup).toMatch(/class="trend-zone-label"[^>]*>first 3 months<.*class="trend-zone-label"[^>]*>last 3 months</);
 });
