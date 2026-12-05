@@ -18,24 +18,20 @@ import {
   repositoryVariables,
   toExistence,
   pullRequestVariables,
-  toPullRequest,
+  toActivity,
+  toFetched,
+  toPullRequestResponse,
   searchVariables,
   toCount,
   toPage,
-  type RateLimit,
   type MergedPullRequestsPage,
 } from './merged-pull-requests-search.js';
+import { NestedConnectionPages, RateLimitGuard } from './nested-connection-pages.js';
 
 function tooManyResults(repository: RepositoryRef, range: DateRange, count: number): DataError {
   return new DataError(
     `${repository.owner}/${repository.name} has ${count} merged pull requests between ${range.since} and ${range.until}, ` +
       `more than the ${GITHUB_SEARCH_RESULT_LIMIT} that GitHub search can return. Use a shorter range`,
-  );
-}
-
-function rateLimitExhausted(rateLimit: RateLimit): DataError {
-  return new DataError(
-    `GitHub rate limit is too low to fetch the next page (${rateLimit.remaining} remaining). It resets at ${rateLimit.resetAt}`,
   );
 }
 
@@ -48,13 +44,16 @@ export class GitHubPullRequestSource implements PullRequestSource {
 
   async mergedPullRequests(repository: RepositoryRef, range: DateRange): Promise<PullRequestActivity[]> {
     const found: PullRequestActivity[] = [];
+    const guard = new RateLimitGuard();
+    const pages = new NestedConnectionPages(this.api, repository.host, guard);
     let cursor: string | null = null;
     do {
+      if (cursor) guard.beforeNextRequest();
       const page: MergedPullRequestsPage = await this.fetchPage(repository, range, cursor);
       if (page.issueCount > GITHUB_SEARCH_RESULT_LIMIT) throw tooManyResults(repository, range, page.issueCount);
-      found.push(...page.pullRequests);
+      guard.observe(page.rateLimit);
+      for (const node of page.pullRequests) found.push(toActivity(await pages.complete(node)));
       cursor = page.nextCursor;
-      if (cursor && page.rateLimit && page.rateLimit.remaining < page.rateLimit.cost) throw rateLimitExhausted(page.rateLimit);
     } while (cursor);
     return found;
   }
@@ -74,7 +73,11 @@ export class GitHubPullRequestSource implements PullRequestSource {
 
   async pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {
     const data = await this.api.executeApi(repository.host, PULL_REQUEST_DOCUMENT, pullRequestVariables(repository, number));
-    return toPullRequest(data);
+    const { rateLimit, pullRequest } = toPullRequestResponse(data);
+    if (!pullRequest) return null;
+    const guard = new RateLimitGuard();
+    guard.observe(rateLimit);
+    return toFetched(await new NestedConnectionPages(this.api, repository.host, guard).complete(pullRequest));
   }
 
   private async fetchPage(repository: RepositoryRef, range: DateRange, cursor: string | null): Promise<MergedPullRequestsPage> {
