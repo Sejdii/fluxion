@@ -1,5 +1,8 @@
+import { homedir } from 'node:os';
 import {
   exportStore,
+  fileLocalCache,
+  fluxionHome,
   GithubCliExecutor,
   GitHubPullRequestSource,
   locateRepositories,
@@ -20,6 +23,7 @@ export function createRunners(directory: string, now: () => Date): Runners {
     },
     readMigrations: (path) => readMigrations(directory, path),
     exportStore: (migrationPath) => exportStore(directory, migrationPath),
+    localCache: fileLocalCache(fluxionHome(process.env, homedir())),
     now,
   });
 }

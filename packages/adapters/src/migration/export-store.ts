@@ -4,7 +4,7 @@ import { DataError, type ExportStore, type RepositoryExport } from '@fluxion/cor
 import { exportOf, exportText } from './export-format.js';
 import { DEFAULT_MIGRATION_FILE } from './read-migrations.js';
 import { recordFile, recordNotFound } from './record-export.js';
-import { writeAtomically } from './write-atomically.js';
+import { writeAtomically } from '../write-atomically.js';
 
 const EXPORT_FOLDER = 'exports';
 

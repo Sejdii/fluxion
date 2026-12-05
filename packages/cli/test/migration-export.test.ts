@@ -1,5 +1,6 @@
 import {
   InMemoryExportStore,
+  InMemoryLocalCache,
   InMemoryPullRequestSource,
   DataError,
   type Migration,
@@ -30,6 +31,7 @@ function world() {
     },
     readMigrations: (path) => Promise.resolve(path === 'config/moves.yaml' ? [] : store.declared([migration])),
     exportStore: () => store,
+    localCache: new InMemoryLocalCache(),
     now: () => new Date('2026-06-20T10:00:00Z'),
   });
   const run = async (...args: string[]) => {

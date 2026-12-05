@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { DataError } from '@fluxion/core';
 
 export async function writeAtomically(file: string, text: string): Promise<void> {
-  const partial = `${file}.${process.pid}.partial`;
+  const partial = `${file}.${process.pid}.${randomUUID()}.partial`;
   try {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(partial, text);

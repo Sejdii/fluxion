@@ -2,7 +2,8 @@ import type { Cache } from './cache.js';
 import { mapWithConcurrency } from './concurrency.js';
 import { isoDate } from '../calendar/dates.js';
 import { mergedWithin } from '../calendar/merged-within.js';
-import { monthChunks } from '../calendar/month-chunks.js';
+import { monthChunks, monthHasEnded } from '../calendar/month-chunks.js';
+import { NO_LOCAL_CACHE, type LocalCacheReader } from './local-cache.js';
 import { overlapOf } from '../calendar/read-window.js';
 import {
   repositoryKey,
@@ -35,6 +36,7 @@ export class CachingPullRequestSource implements PullRequestSource {
     private readonly source: PullRequestSource,
     private readonly cache: Cache<CachedMonth>,
     private readonly now: () => Date = () => new Date(),
+    private readonly localCache: LocalCacheReader = NO_LOCAL_CACHE,
   ) {}
 
   async mergedPullRequests(
@@ -84,6 +86,11 @@ export class CachingPullRequestSource implements PullRequestSource {
     return fetchedAfterTheMonthEnded || this.now().getTime() - cached.fetchedAt < IN_PROGRESS_TTL_MINUTES * MINUTE_MS;
   }
 
+  private async localOrFetchedMonth(repository: RepositoryRef, month: DateRange): Promise<PullRequestActivity[]> {
+    const saved = monthHasEnded(month, isoDate(this.now())) ? await this.localCache.read(repository, month) : undefined;
+    return saved ?? this.source.mergedPullRequests(repository, month);
+  }
+
   private async fetchAndStore(
     key: string,
     repository: RepositoryRef,
@@ -91,7 +98,7 @@ export class CachingPullRequestSource implements PullRequestSource {
   ): Promise<PullRequestActivity[]> {
     const generation = this.generation;
     try {
-      const fetched = await this.source.mergedPullRequests(repository, month);
+      const fetched = await this.localOrFetchedMonth(repository, month);
       if (generation === this.generation)
         await this.cache.set(key, { fetchedAt: this.now().getTime(), pullRequests: fetched });
       return fetched;

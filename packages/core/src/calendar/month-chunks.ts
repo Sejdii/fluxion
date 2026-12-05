@@ -21,3 +21,7 @@ export function monthChunks(range: DateRange): DateRange[] {
   }
   return chunks;
 }
+
+export function monthHasEnded(days: DateRange, today: string): boolean {
+  return isoDate(endOfMonth(startOfMonth(utcDay(days.until)))) < today;
+}

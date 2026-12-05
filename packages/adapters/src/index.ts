@@ -4,3 +4,4 @@ export { readMigrations } from './migration/read-migrations.js';
 export { exportStore } from './migration/export-store.js';
 export { findRepositories, locateRepositories } from './git/find-repositories.js';
 export type { LocatedRepository } from './git/find-repositories.js';
+export { fileLocalCache, fluxionHome } from './local-cache/file-local-cache.js';
