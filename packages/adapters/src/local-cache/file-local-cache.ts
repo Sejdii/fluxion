@@ -1,7 +1,11 @@
 import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import {
+  DAMAGED_ENTRY,
   locationName,
+  MISSING_ENTRY,
+  OUTDATED_ENTRY,
+  type LocalEntry,
   type DateRange,
   usageByRepository,
   type LocalCache,
@@ -46,16 +50,34 @@ function entryText(
   return `${JSON.stringify(entry)}\n`;
 }
 
-function pullRequestsOf(text: string): PullRequestActivity[] | undefined {
+function isOlderVersion(version: unknown): boolean {
+  return typeof version === 'number' && version < FORMAT_VERSION;
+}
+
+function entryOf(text: string): LocalEntry {
   try {
     const entry: unknown = JSON.parse(text);
-    if (!isObject(entry) || entry['version'] !== FORMAT_VERSION) return undefined;
+    if (!isObject(entry)) return DAMAGED_ENTRY;
+    if (isOlderVersion(entry['version'])) return OUTDATED_ENTRY;
+    if (entry['version'] !== FORMAT_VERSION) return DAMAGED_ENTRY;
     const { pullRequests } = entry;
     return Array.isArray(pullRequests) && pullRequests.every(isPullRequest)
-      ? (pullRequests as PullRequestActivity[])
-      : undefined;
+      ? { state: 'saved', pullRequests: pullRequests as PullRequestActivity[] }
+      : DAMAGED_ENTRY;
   } catch {
-    return undefined;
+    return DAMAGED_ENTRY;
+  }
+}
+
+function isMissingFile(error: unknown): boolean {
+  return isObject(error) && error['code'] === 'ENOENT';
+}
+
+async function entryIn(file: string): Promise<LocalEntry> {
+  try {
+    return entryOf(await readFile(file, 'utf8'));
+  } catch (error) {
+    return isMissingFile(error) ? MISSING_ENTRY : DAMAGED_ENTRY;
   }
 }
 
@@ -65,7 +87,7 @@ function factsOf(text: string): { outdated: boolean; former: boolean } {
   try {
     const entry: unknown = JSON.parse(text);
     if (!isObject(entry)) return DAMAGED_FILE_FACTS;
-    return { outdated: entry['version'] !== FORMAT_VERSION, former: entry['former'] === true };
+    return { outdated: isOlderVersion(entry['version']), former: entry['former'] === true };
   } catch {
     return DAMAGED_FILE_FACTS;
   }
@@ -91,10 +113,7 @@ async function usageIn(root: string): Promise<RepositoryUsage[]> {
 
 export function fileLocalCache(home: string): LocalCache {
   return {
-    read: async (location, days) => {
-      const text = await readFile(fileOf(home, location, days), 'utf8').catch(() => undefined);
-      return text === undefined ? undefined : pullRequestsOf(text);
-    },
+    read: (location, days) => entryIn(fileOf(home, location, days)),
     write: (location, days, pullRequests, { former = false } = {}) =>
       writeAtomically(fileOf(home, location, days), entryText(location, days, pullRequests, former)),
     usage: () => usageIn(join(home, CACHE_FOLDER)),

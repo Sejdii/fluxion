@@ -4,6 +4,7 @@ import { isoDate } from '../calendar/dates.js';
 import { mergedWithin } from '../calendar/merged-within.js';
 import { monthChunks, monthHasEnded } from '../calendar/month-chunks.js';
 import { NO_LOCAL_MONTHS, type LocalMonths } from './auto-save.js';
+import { DamagedEntryLog, type DamagedEntries } from './damaged-entries.js';
 import { overlapOf } from '../calendar/read-window.js';
 import {
   repositoryKey,
@@ -31,6 +32,7 @@ function cacheKey(repository: RepositoryRef, month: DateRange): string {
 export class CachingPullRequestSource implements PullRequestSource {
   private readonly inFlight = new Map<string, Promise<PullRequestActivity[]>>();
   private generation = 0;
+  private readonly damaged = new DamagedEntryLog();
 
   constructor(
     private readonly source: PullRequestSource,
@@ -66,6 +68,10 @@ export class CachingPullRequestSource implements PullRequestSource {
     return this.source.pullRequest(repository, number);
   }
 
+  takeDamagedEntries(): DamagedEntries[] {
+    return this.damaged.take();
+  }
+
   async clear(): Promise<void> {
     this.generation += 1;
     this.inFlight.clear();
@@ -89,9 +95,12 @@ export class CachingPullRequestSource implements PullRequestSource {
   private async localOrFetchedMonth(repository: RepositoryRef, month: DateRange): Promise<PullRequestActivity[]> {
     if (!monthHasEnded(month, isoDate(this.now()))) return this.source.mergedPullRequests(repository, month);
     const saved = await this.localMonths.read(repository, month);
-    if (saved) return saved;
+    if (saved.state === 'saved') return saved.pullRequests;
     const fetched = await this.source.mergedPullRequests(repository, month);
-    await this.localMonths.saveFetched(repository, month, fetched);
+    if (saved.state === 'damaged') {
+      await this.localMonths.replaceDamaged(repository, month, fetched);
+      this.damaged.record(repository, month);
+    } else await this.localMonths.saveFetched(repository, month, fetched);
     return fetched;
   }
 

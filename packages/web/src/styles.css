@@ -716,6 +716,10 @@ table.data th {
 .notice p {
   margin: 0;
 }
+.notice-warning {
+  border-color: var(--line);
+  border-left: 3px solid var(--worse);
+}
 .error {
   border: 1px solid var(--line);
   border-left: 3px solid var(--worse);

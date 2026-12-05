@@ -4,6 +4,7 @@ import { trackMonths, type ProgressListener } from './dashboard-progress.js';
 import { summaryOf, type Sample, type SampleSummary } from '../../metrics/sample-summary.js';
 import { LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
 import type { MigrationFacts } from '../../repositories/migration.js';
+import type { DamagedEntries } from '../../caching/damaged-entries.js';
 import { UsageError } from '../../errors.js';
 import { bucketsOf, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
 import { displayName } from '../../source/pull-request-source.js';
@@ -47,6 +48,7 @@ export interface Dashboard {
   repositories: string[];
   workSchedule?: WorkSchedule;
   migration?: MigrationFacts;
+  damaged?: DamagedEntries[];
   metrics: DashboardMetric[];
 }
 

@@ -136,3 +136,11 @@ Auto-save is on: ended months that Fluxion fetches are written to the local cach
 - Auto-save is off until you turn it on, because the files hold pull request titles and logins. The setting is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`).
 - With auto-save on, the metric commands and the dashboard write every ended month that they fetch from the host. The month in progress is never written. `explain` fetches one pull request, not whole months, so it writes nothing.
 - The local cache is read whether auto-save is on or off.
+
+A cached month whose file cannot be read is **damaged**. Fluxion fetches that month from the host again and replaces the file, even with auto-save off, and tells you once. A metric command prints one warning per repository on stderr:
+
+```
+warning: 2 cached months of github.com/acme/api (2026-04, 2026-05) could not be read and were fetched again from GitHub. The files were replaced.
+```
+
+The dashboard shows the same text in a notice, which you can dismiss. A file written by an older version of Fluxion is **outdated**. It is fetched again quietly, and replaced only with auto-save on or when you save its range. `cache save` saves damaged and outdated months without `--force`.

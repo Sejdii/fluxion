@@ -22,17 +22,28 @@ export class InMemoryAutoSaveSetting implements AutoSaveSetting {
 
 export interface LocalMonths extends LocalCacheReader {
   saveFetched(location: RepositoryRef, days: DateRange, pullRequests: PullRequestActivity[]): Promise<void>;
+  replaceDamaged(location: RepositoryRef, days: DateRange, pullRequests: PullRequestActivity[]): Promise<void>;
 }
 
-export function withoutSaving(localCache: LocalCacheReader): LocalMonths {
-  return { read: (location, days) => localCache.read(location, days), saveFetched: () => Promise.resolve() };
+const saveNothing = (): Promise<void> => Promise.resolve();
+
+export function withoutSaving(localCache: LocalCache): LocalMonths {
+  return {
+    read: (location, days) => localCache.read(location, days),
+    saveFetched: saveNothing,
+    replaceDamaged: (location, days, pullRequests) => localCache.write(location, days, pullRequests),
+  };
 }
 
-export const NO_LOCAL_MONTHS: LocalMonths = withoutSaving(NO_LOCAL_CACHE);
+export const NO_LOCAL_MONTHS: LocalMonths = {
+  read: (location, days) => NO_LOCAL_CACHE.read(location, days),
+  saveFetched: saveNothing,
+  replaceDamaged: saveNothing,
+};
 
 export function autoSaving(localCache: LocalCache, setting: Pick<AutoSaveSetting, 'isOn'>): LocalMonths {
   return {
-    read: (location, days) => localCache.read(location, days),
+    ...withoutSaving(localCache),
     saveFetched: async (location, days, pullRequests) => {
       if (await setting.isOn()) await localCache.write(location, days, pullRequests);
     },

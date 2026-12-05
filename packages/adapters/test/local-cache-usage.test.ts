@@ -74,8 +74,8 @@ test('deletingARepositoryKeepsTheOthers', async () => {
   await localCache.deleteRepository({ host: 'ghe.example.com', owner: 'team', name: 'web' });
 
   expect({ web: await localCache.read(web, march), api: await localCache.read(api, april) }).toEqual({
-    web: undefined,
-    api: [],
+    web: { state: 'missing' },
+    api: { state: 'saved', pullRequests: [] },
   });
 });
 

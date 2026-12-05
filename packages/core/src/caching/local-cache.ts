@@ -2,8 +2,18 @@ import type { DateRange } from '../calendar/date-range.js';
 import { locationName } from '../repositories/location.js';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
 
+export type LocalEntry =
+  | { state: 'saved'; pullRequests: PullRequestActivity[] }
+  | { state: 'missing' }
+  | { state: 'damaged' }
+  | { state: 'outdated' };
+
+export const MISSING_ENTRY: LocalEntry = { state: 'missing' };
+export const DAMAGED_ENTRY: LocalEntry = { state: 'damaged' };
+export const OUTDATED_ENTRY: LocalEntry = { state: 'outdated' };
+
 export interface LocalCacheReader {
-  read(location: RepositoryRef, days: DateRange): Promise<PullRequestActivity[] | undefined>;
+  read(location: RepositoryRef, days: DateRange): Promise<LocalEntry>;
 }
 
 export interface WriteOptions {
@@ -31,7 +41,7 @@ export interface LocalCache extends LocalCacheReader {
 }
 
 export const NO_LOCAL_CACHE: LocalCacheReader = {
-  read: () => Promise.resolve(undefined),
+  read: () => Promise.resolve(MISSING_ENTRY),
 };
 
 export interface MonthUsage {
@@ -65,10 +75,10 @@ export function usageByRepository(months: Iterable<MonthUsage>): RepositoryUsage
 }
 
 interface Entry extends MonthUsage {
-  pullRequests: PullRequestActivity[] | undefined;
+  entry: LocalEntry;
 }
 
-const OUTDATED_ENTRY_BYTES = 1;
+const UNREADABLE_ENTRY_BYTES = 1;
 
 function keyOf(location: RepositoryRef, days: DateRange): string {
   return `${repositoryKeyOf(location)}|${days.since}..${days.until}`;
@@ -77,8 +87,8 @@ function keyOf(location: RepositoryRef, days: DateRange): string {
 export class InMemoryLocalCache implements LocalCache {
   private readonly entries = new Map<string, Entry>();
 
-  read(location: RepositoryRef, days: DateRange): Promise<PullRequestActivity[] | undefined> {
-    return Promise.resolve(this.entries.get(keyOf(location, days))?.pullRequests);
+  read(location: RepositoryRef, days: DateRange): Promise<LocalEntry> {
+    return Promise.resolve(this.entries.get(keyOf(location, days))?.entry ?? MISSING_ENTRY);
   }
 
   write(
@@ -88,16 +98,30 @@ export class InMemoryLocalCache implements LocalCache {
     { former = false }: WriteOptions = {},
   ): Promise<void> {
     const bytes = JSON.stringify(pullRequests).length;
-    this.entries.set(keyOf(location, days), { repository: location, pullRequests, bytes, outdated: false, former });
+    const entry: LocalEntry = { state: 'saved', pullRequests };
+    this.entries.set(keyOf(location, days), { repository: location, entry, bytes, outdated: false, former });
     return Promise.resolve();
   }
 
+  savedPullRequests(location: RepositoryRef, days: DateRange): PullRequestActivity[] | undefined {
+    const entry = this.entries.get(keyOf(location, days))?.entry;
+    return entry?.state === 'saved' ? entry.pullRequests : undefined;
+  }
+
   writeOutdated(location: RepositoryRef, days: DateRange): void {
+    this.writeUnreadable(location, days, OUTDATED_ENTRY);
+  }
+
+  writeDamaged(location: RepositoryRef, days: DateRange): void {
+    this.writeUnreadable(location, days, DAMAGED_ENTRY);
+  }
+
+  private writeUnreadable(location: RepositoryRef, days: DateRange, entry: LocalEntry): void {
     this.entries.set(keyOf(location, days), {
       repository: location,
-      pullRequests: undefined,
-      bytes: OUTDATED_ENTRY_BYTES,
-      outdated: true,
+      entry,
+      bytes: UNREADABLE_ENTRY_BYTES,
+      outdated: entry.state === 'outdated',
       former: false,
     });
   }

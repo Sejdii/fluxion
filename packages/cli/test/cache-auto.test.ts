@@ -99,7 +99,7 @@ test('withAutoSaveOnAMetricQueryWritesTheEndedMonthsItFetches', async () => {
   await run('pr', 'prsMerged', 'total', 'monthly', '--since', '2026-04-01');
 
   expect((await localCache.usage()).map((usage) => [usage.repository, usage.months])).toEqual([[web, 1]]);
-  expect(await localCache.read(web, april)).toEqual([mergedOn('2026-04-10')]);
+  expect(localCache.savedPullRequests(web, april)).toEqual([mergedOn('2026-04-10')]);
 });
 
 test('withAutoSaveOffAMetricQueryWritesNothing', async () => {
