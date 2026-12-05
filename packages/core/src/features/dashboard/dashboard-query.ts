@@ -13,6 +13,7 @@ import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, resolveRange } from '../.
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
+import { distributionOf, type Distribution } from '../../metrics/distribution.js';
 
 export interface DashboardRequest {
   family: string;
@@ -33,6 +34,7 @@ export interface DashboardMetric {
   rows: DashboardRow[];
   singleValue: SampleSummary;
   trend: Trend;
+  distribution?: Distribution;
 }
 
 export interface Dashboard {
@@ -68,7 +70,21 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
   });
   const singleValue = dashboardSummaryOf(definition, pools.selected, pools);
   const trend = trendOf(rows, definition.statistics[0], pools.period);
-  return definition.unit ? { id: definition.id, unit: definition.unit, rows, singleValue, trend } : { id: definition.id, rows, singleValue, trend };
+  return {
+    id: definition.id,
+    ...(definition.unit ? { unit: definition.unit } : {}),
+    rows,
+    singleValue,
+    trend,
+    ...(definition.distribution ? { distribution: rangeDistributionOf(definition.distribution, pools) } : {}),
+  };
+}
+
+function rangeDistributionOf(measure: NonNullable<MetricDefinition['distribution']>, { selected, workSchedule }: Pools): Distribution {
+  return distributionOf(
+    selected.pullRequests.map((pullRequest) => measure(pullRequest, workSchedule)),
+    selected.coverage,
+  );
 }
 
 interface LoadPlan {
