@@ -14,6 +14,7 @@ It reads merged pull requests from GitHub and shows how they move through review
 - **Count only working hours**, so nights and weekends do not make review times look slow.
 - **Keep history after a migration**, when a repository moved to another host or name.
 - **Check one pull request by hand**, to see the facts behind each number.
+- **Let an AI agent analyze trends.** The CLI prints plain tables or `--json`, so an agent (for example Claude Code) can run it, read the numbers and explain what changed.
 
 It works with `github.com` and GitHub Enterprise. Fluxion is in an early stage.
 
@@ -98,6 +99,14 @@ period   reviewWaitingTime (hours)  n
 fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 09:00-17:00 --timezone Europe/Warsaw
 ```
 
+### With an AI agent
+
+Ask your agent to run Fluxion and explain the results, for example:
+
+> Run `fluxion pr reviewWaitingTime median weekly --json` and `fluxion pr prSize median weekly --json`. Is review getting slower? Is PR size a reason?
+
+`fluxion --help` and `fluxion pr --help` list all metrics, so the agent can find the right command itself.
+
 ### Many repositories
 
 Run Fluxion in a folder that holds several repositories. It finds them all and combines their PRs. Use `--repos a,b` to pick some of them.
@@ -109,7 +118,6 @@ Run Fluxion in a folder that holds several repositories. It finds them all and c
 | Commands, periods, options, exit codes | [docs/details/cli.md](docs/details/cli.md) |
 | How each metric is measured | [docs/details/metrics.md](docs/details/metrics.md) |
 | Dashboard and its HTTP API | [docs/details/dashboard.md](docs/details/dashboard.md) |
-| How the trend is decided | [docs/details/trend.md](docs/details/trend.md) |
 | Working time | [docs/details/working-time.md](docs/details/working-time.md) |
 | Migrated repositories and history export | [docs/details/migration.md](docs/details/migration.md) |
 | Architecture decisions | [docs/adr](docs/adr) |

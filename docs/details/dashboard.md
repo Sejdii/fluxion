@@ -21,7 +21,7 @@ fluxion --port 4000 --no-open
 
 - The dashboard always opens on the last 12 months by month. Each load fetches only the selected range.
 - While it loads, it says how many merged PRs it is fetching.
-- Each metric shows its [trend](trend.md) across the periods of the range.
+- Each metric shows its trend across the periods of the range.
 - When the repositories are on several GitHub hosts, it groups them by host and selects the host with the most of them. Choosing a repository on another host switches the selection to it.
 - A single value over a range with migration gap days is marked `partial (migration)`.
 
