@@ -29,6 +29,19 @@ function edgesOf({ count, frame }: TrendProps, span: ChartSpan): [number, number
   return [xOf(frame, count, span.from) - band / 2, xOf(frame, count, span.to) + band / 2];
 }
 
+function ZoneHead({ middle, top, label, value }: { middle: number; top: number; label: string; value: string }) {
+  return (
+    <>
+      <text className="trend-zone-label" x={middle} y={top + LINE_HEIGHT_PX * (1 + LABEL_TOP)} textAnchor="middle">
+        {label}
+      </text>
+      <text className="trend-zone-value" x={middle} y={top + LINE_HEIGHT_PX * (1 + VALUE_TOP)} textAnchor="middle">
+        {value}
+      </text>
+    </>
+  );
+}
+
 function Zone({ end, strong, wait, ...props }: TrendProps & { end: ChartTrendEnd; strong: boolean; wait: number }) {
   const { frame, max, format } = props;
   const [left, right] = edgesOf(props, end);
@@ -45,22 +58,7 @@ function Zone({ end, strong, wait, ...props }: TrendProps & { end: ChartTrendEnd
         height={baseline - frame.top + ZONE_HEAD_PX}
         rx={10}
       />
-      <text
-        className="trend-zone-label"
-        x={middle}
-        y={frame.top - ZONE_HEAD_PX + LINE_HEIGHT_PX * (1 + LABEL_TOP)}
-        textAnchor="middle"
-      >
-        {end.label}
-      </text>
-      <text
-        className="trend-zone-value"
-        x={middle}
-        y={frame.top - ZONE_HEAD_PX + LINE_HEIGHT_PX * (1 + VALUE_TOP)}
-        textAnchor="middle"
-      >
-        {format(end.value)}
-      </text>
+      <ZoneHead middle={middle} top={frame.top - ZONE_HEAD_PX} label={end.label} value={format(end.value)} />
       <path className="trend-zone-level" d={`M${left + ZONE_INSET} ${level} L${right - ZONE_INSET} ${level}`} />
     </g>
   );

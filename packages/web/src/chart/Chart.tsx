@@ -39,6 +39,12 @@ interface DrawingProps extends ChartProps {
   onHover(index: number | null): void;
 }
 
+interface HoverProps {
+  size: Size;
+  layers: Layers;
+  hovered: number | null;
+}
+
 function frameOf(size: Size, props: ChartProps, layers: Layers): Frame {
   return { ...size, ...PLOT_MARGIN, top: PLOT_MARGIN.top + trendTopOf(props.trend, layers) };
 }
@@ -104,12 +110,24 @@ function Captions({
   );
 }
 
+function HoverTooltip({ size, layers, hovered, ...props }: ChartProps & HoverProps) {
+  const active = hovered === null ? undefined : props.periods[hovered];
+  if (!active || hovered === null) return null;
+  return (
+    <Tooltip
+      period={active}
+      format={props.format}
+      showP90={props.kind === 'line'}
+      leftPercent={(xOf(frameOf(size, props, layers), props.periods.length, hovered) / size.width) * 100}
+    />
+  );
+}
+
 export function Chart(props: ChartProps) {
   const [ref, size] = useSize();
   const [layers, setLayers] = useState<Layers>(() => ({ ...DEFAULT_LAYERS, ...props.initialLayers }));
   const [replays, setReplays] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
-  const active = hovered === null ? undefined : props.periods[hovered];
   return (
     <div className="chart">
       <Toolbar
@@ -122,14 +140,7 @@ export function Chart(props: ChartProps) {
       />
       <div className="plot" ref={ref}>
         <Drawing key={replays} {...props} size={size} layers={layers} onHover={setHovered} />
-        {active && hovered !== null ? (
-          <Tooltip
-            period={active}
-            format={props.format}
-            showP90={props.kind === 'line'}
-            leftPercent={(xOf(frameOf(size, props, layers), props.periods.length, hovered) / size.width) * 100}
-          />
-        ) : null}
+        <HoverTooltip {...props} size={size} layers={layers} hovered={hovered} />
       </div>
       <Captions kind={props.kind} layers={layers} periods={props.periods} trend={props.trend !== undefined} />
     </div>

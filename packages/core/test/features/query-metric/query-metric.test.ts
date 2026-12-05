@@ -184,37 +184,39 @@ test('sinceAfterUntilIsAUsageError', async () => {
   await expect(result).rejects.toThrow(new UsageError('--since 2026-03-02 is after --until 2026-03-01'));
 });
 
+const REGISTERED_METRICS = [
+  { family: 'pr', id: 'prsMerged', description: 'Pull requests merged per period', statistics: ['total'] },
+  {
+    family: 'pr',
+    id: 'reviewWaitingTime',
+    description: 'Hours from ready for review to first response',
+    statistics: ['median', 'p90', 'distribution'],
+  },
+  {
+    family: 'pr',
+    id: 'totalReviewTime',
+    description: 'Hours from ready for review to merge',
+    statistics: ['median', 'p90'],
+  },
+  { family: 'pr', id: 'prSize', description: 'Lines added plus lines deleted', statistics: ['median', 'p90'] },
+  {
+    family: 'pr',
+    id: 'comments',
+    description: 'Human comments per pull request; total is the sum over the period',
+    statistics: ['median', 'p90', 'total'],
+  },
+  {
+    family: 'pr',
+    id: 'reviewers',
+    description: 'Distinct human reviewers per pull request',
+    statistics: ['median', 'p90'],
+  },
+];
+
 test('listMetricsDescribesRegisteredMetricsWithTheirStatistics', () => {
   const metrics = listMetrics();
 
-  expect(metrics).toEqual([
-    { family: 'pr', id: 'prsMerged', description: 'Pull requests merged per period', statistics: ['total'] },
-    {
-      family: 'pr',
-      id: 'reviewWaitingTime',
-      description: 'Hours from ready for review to first response',
-      statistics: ['median', 'p90', 'distribution'],
-    },
-    {
-      family: 'pr',
-      id: 'totalReviewTime',
-      description: 'Hours from ready for review to merge',
-      statistics: ['median', 'p90'],
-    },
-    { family: 'pr', id: 'prSize', description: 'Lines added plus lines deleted', statistics: ['median', 'p90'] },
-    {
-      family: 'pr',
-      id: 'comments',
-      description: 'Human comments per pull request; total is the sum over the period',
-      statistics: ['median', 'p90', 'total'],
-    },
-    {
-      family: 'pr',
-      id: 'reviewers',
-      description: 'Distinct human reviewers per pull request',
-      statistics: ['median', 'p90'],
-    },
-  ]);
+  expect(metrics).toEqual(REGISTERED_METRICS);
 });
 
 test('dataErrorIsNotAUsageErrorSoExitCodesCanDiffer', () => {

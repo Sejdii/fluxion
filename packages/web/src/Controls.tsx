@@ -207,21 +207,17 @@ function SettingsButton({ open, panelId, onToggle }: { open: boolean; panelId: s
   );
 }
 
-export function Controls({
-  options,
+function useControls({
   applied,
   dayPeriodMaxMonths,
   today,
   serverTimeZone = null,
   onApply,
-  disabled,
   initiallyOpen = false,
 }: ControlsProps) {
   const [draft, setDraft] = useState<Query>(applied);
   const [open, setOpen] = useState(initiallyOpen);
-  const panelId = useId();
   const change = (partial: Partial<Query>) => setDraft((previous) => ({ ...previous, ...partial }));
-  const dayAllowed = isDayPeriodAllowed(draft, dayPeriodMaxMonths) && isDayPeriodAllowed(applied, dayPeriodMaxMonths);
   const todayFor = ({ workSchedule }: Query) => calendarToday(today, calendarZone(workSchedule, serverTimeZone));
   const apply = () => {
     setOpen(false);
@@ -232,6 +228,14 @@ export function Controls({
     change(snapped);
     onApply({ ...applied, ...snapped, period });
   };
+  const dayAllowed = isDayPeriodAllowed(draft, dayPeriodMaxMonths) && isDayPeriodAllowed(applied, dayPeriodMaxMonths);
+  return { draft, open, setOpen, change, today: todayFor(draft), apply, pickPeriod, dayAllowed };
+}
+
+export function Controls(props: ControlsProps) {
+  const { options, applied, dayPeriodMaxMonths, disabled } = props;
+  const { draft, open, setOpen, change, today, apply, pickPeriod, dayAllowed } = useControls(props);
+  const panelId = useId();
   return (
     <>
       <Periods
@@ -248,7 +252,7 @@ export function Controls({
           options={options}
           draft={draft}
           applied={applied}
-          today={todayFor(draft)}
+          today={today}
           disabled={disabled}
           onChange={change}
           onApply={apply}

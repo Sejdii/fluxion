@@ -36,6 +36,14 @@ function cachingSource(source: PullRequestSource): CachingPullRequestSource {
   return new CachingPullRequestSource(source, new InMemoryCache());
 }
 
+function scheduleFor(
+  start: DashboardStart,
+  requested: WorkSchedule | null | undefined,
+): { workSchedule?: WorkSchedule } {
+  const schedule = requested === undefined ? start.workSchedule : requested;
+  return schedule ? { workSchedule: schedule } : {};
+}
+
 function dashboardUseCase(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
@@ -50,10 +58,7 @@ function dashboardUseCase(
     migrations,
     exports: adapters.exportStore(start.migration),
   });
-  const scheduleOf = (requested: WorkSchedule | null | undefined): { workSchedule?: WorkSchedule } => {
-    const schedule = requested === undefined ? start.workSchedule : requested;
-    return schedule ? { workSchedule: schedule } : {};
-  };
+  const scheduleOf = (requested: WorkSchedule | null | undefined) => scheduleFor(start, requested);
   return {
     timeZone: start.workSchedule?.timeZone ?? null,
     repositories: selection.options,
@@ -86,8 +91,15 @@ export function startDashboard(dashboard: DashboardUseCase, port = FREE_PORT): P
   return startServer(createDashboardApp(dashboard, WEB_ROOT), port);
 }
 
+async function migrationPorts(
+  adapters: Adapters,
+  migration: string | undefined,
+): Promise<{ migrations: Migration[]; exports: ExportStore }> {
+  return { migrations: await adapters.readMigrations(migration), exports: adapters.exportStore(migration) };
+}
+
 export function composeRunners(adapters: Adapters): Runners {
-  const { repositories, readMigrations, now } = adapters;
+  const { repositories, now } = adapters;
   const pullRequests = cachingSource(adapters.pullRequests);
   const portsFor = (repos: string[] | undefined): MetricPorts => ({
     pullRequests,
@@ -95,18 +107,13 @@ export function composeRunners(adapters: Adapters): Runners {
   });
   return {
     metric: async ({ repos, migration, ...request }) =>
-      queryMetric(
-        { ...portsFor(repos), migrations: await readMigrations(migration), exports: adapters.exportStore(migration) },
-        request,
-        now(),
-      ),
+      queryMetric({ ...portsFor(repos), ...(await migrationPorts(adapters, migration)) }, request, now()),
     explain: ({ repos, ...request }) => explainPullRequest(portsFor(repos), request),
     exportHistory: async ({ repos, migration, force }, report) => {
       const ports = {
         ...portsFor(repos),
         pullRequests: adapters.pullRequests,
-        migrations: await readMigrations(migration),
-        exports: adapters.exportStore(migration),
+        ...(await migrationPorts(adapters, migration)),
       };
       return exportFormerHistory(ports, { force }, now(), report);
     },
