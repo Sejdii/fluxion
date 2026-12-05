@@ -11,6 +11,7 @@ export interface MetricDefinition {
   statistics: readonly [Statistic, ...Statistic[]];
   unit?: string;
   perPullRequest: boolean;
+  distribution?: (pullRequest: PullRequestActivity, schedule?: WorkSchedule) => number;
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
 }
 
@@ -37,6 +38,7 @@ const registry: readonly MetricDefinition[] = [
     statistics: ['median', 'p90'],
     unit: 'hours',
     perPullRequest: true,
+    distribution: reviewWaitingHours,
     calculate: (pullRequests, statistic, schedule) => summarize(pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, schedule)), statistic),
   },
   {

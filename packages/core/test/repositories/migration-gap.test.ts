@@ -74,6 +74,12 @@ test('theSingleValueOverARangeInsideAGapHasNoValue', async () => {
   expect(comments?.singleValue).toEqual({ n: 0, values: { median: null, p90: null, total: null }, partial: true, noCountedDays: true });
 });
 
+test('theDistributionOverARangeAcrossGapDaysIsMarkedPartial', async () => {
+  const waiting = await metricOf(dashboard([marchGap], '2026-02-01', '2026-04-30'), 'reviewWaitingTime');
+
+  expect(waiting?.distribution).toMatchObject({ n: 2, partial: true });
+});
+
 test('dashboardPeriodsInAGapHaveNoValue', async () => {
   const merged = await metricOf(dashboard([marchGap], '2026-02-01', '2026-04-30'), 'prsMerged');
 

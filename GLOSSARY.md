@@ -64,6 +64,10 @@ _Avoid_: Business hours, office hours, calendar
 The part of a review duration that falls inside the work schedule. Time outside the working hours or on non-working days is skipped, and an activity outside working time counts as happening at the end of the last working hours before it. Review waiting time and total review time are measured in working time whenever a work schedule is set.
 _Avoid_: Business time
 
+**Working day**:
+The length of one day of the work schedule's daily working hours, such as 8 hours for 09:00–17:00. When review durations are measured in working time, a day of duration is a working day, not 24 hours.
+_Avoid_: Business day, workday (for the unit)
+
 **PRs merged**:
 The number of pull requests merged in a period. It counts by merge date.
 _Avoid_: Throughput
@@ -109,6 +113,10 @@ _Avoid_: Average, mean
 **P90**:
 The value that 90% of merged PRs stay at or below. It shows the slow tail that the median hides.
 _Avoid_: Worst case, maximum
+
+**Distribution**:
+How the merged PRs of the whole range spread across fixed bins of a per-PR measure, as the number of PRs in each bin. It shows the real shape of the measure, which for review durations is skewed towards a long tail, and no curve is fitted to it.
+_Avoid_: Normal distribution, bell curve, histogram (for the concept)
 
 **Trend**:
 The direction of a metric across the usable periods of the range, read on its headline statistic (the median, or the total for PRs merged): the median of its first periods against the median of its last periods. Each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years, so a trend needs at least 6 usable periods. A period is usable unless it is in progress or a low sample, or, for a total, partial. When the first periods are left out, the ends can span more periods than they count.
