@@ -28,6 +28,14 @@ _Avoid_: Skipped days, excluded dates, blackout
 A saved copy of a former repository's pull request activity, read instead of the former repository so that its history outlives its host.
 _Avoid_: Backup, dump, snapshot
 
+**Local cache**:
+Saved copies of one repository's pull request activity for each month that had already ended when it was fetched. Fluxion reads them before it asks the host. They are kept until the user deletes them, and Fluxion can always fetch them again, unlike an export. The month in progress is never in the local cache.
+_Avoid_: Export (for this), archive, backup
+
+**Auto-save**:
+The setting that writes the months fetched during normal use to the local cache. It is off unless the user turns it on. The local cache is read whether auto-save is on or off.
+_Avoid_: Auto export
+
 ## Pull request lifecycle
 
 **Merged PR**:
