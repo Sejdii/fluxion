@@ -6,3 +6,4 @@ playwright-report
 dependency-graph.svg
 .vitest
 .claude
+.gate-logs
