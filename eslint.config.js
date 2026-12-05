@@ -81,7 +81,7 @@ const bannedTestProperties = [
 const misplacedTests = ['packages/*/src/**/*.{test,spec}.{ts,tsx}', 'packages/*/test/**/*.spec.{ts,tsx}', 'packages/**/__tests__/**/*.{ts,tsx}'];
 
 export default defineConfig(
-  { ignores: ['**/dist/**', 'coverage/**', 'test-results/**', '.claude/**'] },
+  { ignores: ['**/dist/**', 'coverage/**', 'test-results/**', '.claude/**', '.gate-logs/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

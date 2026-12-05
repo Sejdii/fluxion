@@ -37,5 +37,7 @@ jobs:
         if: failure()
         with:
           name: test-results
-          path: test-results/
+          path: |
+            test-results/
+            .gate-logs/
           if-no-files-found: ignore

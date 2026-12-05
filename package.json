@@ -10,7 +10,7 @@
     "gate": "tsx scripts/gate.ts",
     "depcruise": "depcruise packages --config .dependency-cruiser.mjs",
     "depcruise:graph": "depcruise packages --config .dependency-cruiser.graph.mjs --output-type dot | dot -T svg -o dependency-graph.svg",
-    "lint": "eslint .",
+    "lint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
     "secretlint": "secretlint --secretlintrc .secretlintrc.json \"**/*\"",
     "typecheck": "tsc --noEmit",
     "fluxion": "tsx packages/cli/src/bin.ts",
