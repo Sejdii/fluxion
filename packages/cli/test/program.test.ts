@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type MetricResult } from '@fluxion/core';
 import { runCli, type CliMetricRequest, type RunMetric } from '../src/program.js';
+import { unusedRunners } from './unused-runners.js';
 
 interface Outcome {
   code: number;
@@ -26,11 +27,9 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
   outcome.code = await runCli(
     args,
     {
+      ...unusedRunners,
       metric: recording,
-      explain: () => Promise.reject(new Error('not used')),
       serve: () => Promise.resolve(''),
-      exportHistory: () => Promise.reject(new Error('not used')),
-      saveToLocalCache: () => Promise.reject(new Error('not used')),
     },
     {
       stdout: (text) => (outcome.stdout += text),

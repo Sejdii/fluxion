@@ -98,3 +98,26 @@ Saved 1, skipped 1
 - Every month that the range touches and that has ended is saved whole. The month in progress is never saved.
 - Months that are already cached are skipped. `--force` saves them again.
 - A former repository with an export in `migration.yaml` is read from the export and never saved. A month that a migration reads only in part is saved for the days that it reads from each repository.
+
+See how much the local cache holds, in total and per repository:
+
+```bash
+fluxion cache status
+```
+
+```text
+Local cache: 2.4 MB, 30 months in 2 repositories
+github.com/acme/app       24 months  2.1 MB
+old.example.com/acme/app  6 months   312.5 KB  2 saved by an older version  former repository
+```
+
+A month saved by an older version of Fluxion is fetched again from the host the next time it is needed.
+
+Delete the local cache, all of it or one repository at a time. Neither asks for confirmation, and neither touches migration exports:
+
+```bash
+fluxion cache clear
+fluxion cache clear --repo github.com/acme/app
+```
+
+A repository that the local cache holds nothing for is a usage error (exit code 1).

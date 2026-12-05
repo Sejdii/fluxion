@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Explanation, MetricResult } from '@fluxion/core';
 import { runCli, type CliMetricRequest, type ExplainRequest, type RunExplain, type RunMetric } from '../src/program.js';
+import { unusedRunners } from './unused-runners.js';
 
 const explanation: Explanation = {
   number: 7,
@@ -27,13 +28,11 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
   outcome.code = await runCli(
     args,
     {
+      ...unusedRunners,
       metric: (request) => {
         outcome.requests.push(request);
         return useCase(request);
       },
-      explain: () => Promise.reject(new Error('unused')),
-      exportHistory: () => Promise.reject(new Error('not used')),
-      saveToLocalCache: () => Promise.reject(new Error('not used')),
       serve: () => Promise.resolve(''),
     },
     { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) },
@@ -115,13 +114,11 @@ async function explain(args: string[], useCase: RunExplain = () => Promise.resol
   outcome.code = await runCli(
     ['pr', 'explain', '7', ...args],
     {
-      metric: () => Promise.reject(new Error('unused')),
+      ...unusedRunners,
       explain: (request) => {
         outcome.requests.push(request);
         return useCase(request);
       },
-      exportHistory: () => Promise.reject(new Error('not used')),
-      saveToLocalCache: () => Promise.reject(new Error('not used')),
       serve: () => Promise.resolve(''),
     },
     { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) },

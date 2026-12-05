@@ -1,10 +1,9 @@
-import { UsageError, type RepositoryRef } from '@fluxion/core';
+import { UsageError, parseLocationName, type RepositoryRef } from '@fluxion/core';
 
 export type Mapping = Record<string, unknown>;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const OWNER_AND_NAME = /^[^/\s]+\/[^/\s]+$/;
-const REPOSITORY = /^([^/\s]+)\/([^/\s]+)\/([^/\s]+)$/;
 
 export function invalid(where: string, problem: string): UsageError {
   return new UsageError(`${where}: ${problem}`);
@@ -44,9 +43,9 @@ export function hostOf(mapping: Mapping, where: string): string {
 
 export function repositoryOf(mapping: Mapping, where: string): RepositoryRef {
   const value = mapping['repository'];
-  const [, host, owner, name] = REPOSITORY.exec(typeof value === 'string' ? value : '') ?? [];
-  if (!host || !owner || !name) throw invalid(where, '"repository" must be host/owner/name');
-  return { host, owner, name };
+  const repository = typeof value === 'string' ? parseLocationName(value) : undefined;
+  if (!repository) throw invalid(where, '"repository" must be host/owner/name');
+  return repository;
 }
 
 export function fileOf(value: unknown, where: string): string {

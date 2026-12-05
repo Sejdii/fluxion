@@ -60,3 +60,15 @@ test('aLocationIsNotSavedForMonthsTheMigrationDoesNotReadItFor', async () => {
 
   expect(outcomes.map((outcome) => outcome.repository)).toEqual(['new.ghe.com/team/web']);
 });
+
+test('aSavedFormerRepositoryIsMarkedAsFormerInTheLocalCache', async () => {
+  const ports = portsWith(named);
+
+  await saveRangeToLocalCache(ports, { since: '2026-03-01', until: '2026-03-31' }, now);
+
+  const usage = await ports.localCache.usage();
+  expect(Object.fromEntries(usage.map(({ repository, former }) => [repository.host, former]))).toEqual({
+    'old.example.com': true,
+    'new.ghe.com': false,
+  });
+});

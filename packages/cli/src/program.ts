@@ -11,7 +11,7 @@ import {
   type WorkSchedule,
 } from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
-import { addCache, type RunSaveToLocalCache } from './cache-command.js';
+import { addCache, type CacheRunners } from './cache-command.js';
 import { addMigration, type RunExportHistory } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
@@ -22,7 +22,13 @@ import { formatTable } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
-export type { RunSaveToLocalCache, SaveToLocalCacheRequest } from './cache-command.js';
+export type {
+  CacheRunners,
+  RunClearLocalCache,
+  RunLocalCacheStatus,
+  RunSaveToLocalCache,
+  SaveToLocalCacheRequest,
+} from './cache-command.js';
 
 export interface CliMetricRequest extends MetricRequest {
   repos?: string[];
@@ -49,9 +55,8 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners {
+export interface Runners extends CacheRunners {
   exportHistory: RunExportHistory;
-  saveToLocalCache: RunSaveToLocalCache;
   metric: RunMetric;
   explain: RunExplain;
   serve: RunServe;
@@ -205,7 +210,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
   addDashboard(program, runners.serve, io);
   listFamilies().forEach((family) => addFamily(program, family, runners, io));
   addMigration(program, runners.exportHistory, io);
-  addCache(program, runners.saveToLocalCache, io);
+  addCache(program, runners, io);
   return program;
 }
 

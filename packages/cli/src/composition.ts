@@ -1,7 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import {
   CachingPullRequestSource,
+  clearLocalCache,
   InMemoryCache,
+  localCacheStatus,
   explainPullRequest,
   exportFormerHistory,
   queryDashboard,
@@ -126,6 +128,8 @@ export function composeRunners(adapters: Adapters): Runners {
       const ports = { ...(await hostPorts(adapters, repos, migration)), localCache: adapters.localCache };
       return saveRangeToLocalCache(ports, { since, until, force }, now(), report);
     },
+    localCacheStatus: () => localCacheStatus(adapters.localCache),
+    clearLocalCache: (repository) => clearLocalCache(adapters.localCache, repository),
     serve: async ({ port, open, ...start }) => {
       const { url } = await startDashboard(await loadDashboard(adapters, pullRequests, start), port);
       if (open) openBrowser(url);

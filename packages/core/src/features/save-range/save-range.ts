@@ -32,27 +32,32 @@ export type SaveOutcome =
 interface Entry {
   location: RepositoryRef;
   days: DateRange;
+  former: boolean;
 }
 
 function entriesOf(reads: LocationRead[], months: DateRange[]): Entry[] {
   const entries = reads
     .filter((read) => !read.exported)
-    .flatMap(({ location, window }) =>
+    .flatMap(({ location, window, former }) =>
       months.flatMap((month) => {
         const days = overlapOf(month, window);
-        return days ? [{ location, days }] : [];
+        return days ? [{ location, days, former }] : [];
       }),
     );
   const keyOf = ({ location, days }: Entry) => `${locationName(location).toLowerCase()}|${days.since}..${days.until}`;
   return [...new Map(entries.map((entry) => [keyOf(entry), entry])).values()];
 }
 
-async function saveEntry(ports: SaveRangePorts, { location, days }: Entry, force: boolean): Promise<SaveOutcome> {
+async function saveEntry(
+  ports: SaveRangePorts,
+  { location, days, former }: Entry,
+  force: boolean,
+): Promise<SaveOutcome> {
   const repository = locationName(location);
   if (!force && (await ports.localCache.read(location, days)) !== undefined)
     return { status: 'skipped', repository, days };
   const pullRequests = await ports.pullRequests.mergedPullRequests(location, days);
-  await ports.localCache.write(location, days, pullRequests);
+  await ports.localCache.write(location, days, pullRequests, { former });
   return { status: 'saved', repository, days, pullRequests: pullRequests.length };
 }
 
