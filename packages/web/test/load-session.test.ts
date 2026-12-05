@@ -21,6 +21,9 @@ interface Pending {
 function fakeSource(count = 5) {
   const loads: Pending[] = [];
   const source: DashboardSource = {
+    localCache: async () => ({ autoSave: false, bytes: 0 }),
+    turnAutoSave: () => Promise.reject(new Error('not used')),
+    saveRange: () => Promise.reject(new Error('not used')),
     repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
     count: async () => count,
     timeZone: async () => null,

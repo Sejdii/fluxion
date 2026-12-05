@@ -58,15 +58,17 @@ export type {
 export type { FirstResponse } from './metrics/review-time.js';
 export { queryPullRequestCount } from './features/count/count-query.js';
 export type { CountRequest, PullRequestCount } from './features/count/count-query.js';
-export { queryDashboard } from './features/dashboard/dashboard-query.js';
+export { queryDashboard, queryLocalCacheCoverage } from './features/dashboard/dashboard-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
 export type {
   Dashboard,
   DashboardMetric,
+  DashboardPorts,
   DashboardRequest,
   DashboardRow,
   RepositoryOption,
 } from './features/dashboard/dashboard-query.js';
+export type { LocalCacheCoverage, RepositoryCoverage } from './features/dashboard/local-cache-coverage.js';
 export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
 export type {
   NotEnoughPeriods,
@@ -84,6 +86,6 @@ export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-sc
 export { saveRangeToLocalCache } from './features/save-range/save-range.js';
 export type { SaveOutcome, SaveRangePorts, SaveRangeRequest } from './features/save-range/save-range.js';
 export { localCacheStatus } from './features/local-cache-storage/local-cache-status.js';
-export type { LocalCacheStatus } from './features/local-cache-storage/local-cache-status.js';
+export type { LocalCacheStatus, LocalCacheSummary } from './features/local-cache-storage/local-cache-status.js';
 export { clearLocalCache } from './features/local-cache-storage/clear-local-cache.js';
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';

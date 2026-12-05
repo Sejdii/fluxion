@@ -12,6 +12,7 @@ export interface InMemoryDashboard {
   url: string;
   source: InMemoryPullRequestSource;
   localCache: InMemoryLocalCache;
+  autoSave: InMemoryAutoSaveSetting;
   refresh(): Promise<void>;
   close(): Promise<void>;
 }
@@ -22,6 +23,7 @@ export async function startInMemoryDashboard(
 ): Promise<InMemoryDashboard> {
   const source = new InMemoryPullRequestSource();
   const localCache = new InMemoryLocalCache();
+  const autoSave = new InMemoryAutoSaveSetting();
   const dashboard = await composeDashboard(
     {
       pullRequests: source,
@@ -35,11 +37,11 @@ export async function startInMemoryDashboard(
       readMigrations: async () => migrations,
       exportStore: () => new InMemoryExportStore(),
       localCache,
-      autoSave: new InMemoryAutoSaveSetting(),
+      autoSave,
       now: () => new Date(),
     },
     {},
   );
   const { url, close } = await startDashboard(dashboard);
-  return { url, source, localCache, refresh: () => dashboard.refresh(), close };
+  return { url, source, localCache, autoSave, refresh: () => dashboard.refresh(), close };
 }

@@ -25,6 +25,17 @@ interface CachedMonth {
   pullRequests: PullRequestActivity[];
 }
 
+interface LoadedMonth {
+  pullRequests: PullRequestActivity[];
+  unsavedFromHost: boolean;
+}
+
+interface FetchedMonth {
+  repository: RepositoryRef;
+  month: DateRange;
+  pullRequests: PullRequestActivity[];
+}
+
 function cacheKey(repository: RepositoryRef, month: DateRange): string {
   return `${repositoryKey(repository)}|${month.since}..${month.until}`;
 }
@@ -33,6 +44,7 @@ export class CachingPullRequestSource implements PullRequestSource {
   private readonly inFlight = new Map<string, Promise<PullRequestActivity[]>>();
   private generation = 0;
   private readonly damaged = new DamagedEntryLog();
+  private readonly fetchedEndedMonths = new Map<string, FetchedMonth>();
 
   constructor(
     private readonly source: PullRequestSource,
@@ -72,9 +84,17 @@ export class CachingPullRequestSource implements PullRequestSource {
     return this.damaged.take();
   }
 
+  async saveFetchedMonths(): Promise<void> {
+    const months = [...this.fetchedEndedMonths.values()];
+    await mapWithConcurrency(months, MAX_CONCURRENT_MONTHS, ({ repository, month, pullRequests }) =>
+      this.localMonths.saveFetched(repository, month, pullRequests),
+    );
+  }
+
   async clear(): Promise<void> {
     this.generation += 1;
     this.inFlight.clear();
+    this.fetchedEndedMonths.clear();
     await this.cache.clear();
   }
 
@@ -92,16 +112,19 @@ export class CachingPullRequestSource implements PullRequestSource {
     return fetchedAfterTheMonthEnded || this.now().getTime() - cached.fetchedAt < IN_PROGRESS_TTL_MINUTES * MINUTE_MS;
   }
 
-  private async localOrFetchedMonth(repository: RepositoryRef, month: DateRange): Promise<PullRequestActivity[]> {
-    if (!monthHasEnded(month, isoDate(this.now()))) return this.source.mergedPullRequests(repository, month);
+  private async localOrFetchedMonth(repository: RepositoryRef, month: DateRange): Promise<LoadedMonth> {
+    if (!monthHasEnded(month, isoDate(this.now())))
+      return { pullRequests: await this.source.mergedPullRequests(repository, month), unsavedFromHost: false };
     const saved = await this.localMonths.read(repository, month);
-    if (saved.state === 'saved') return saved.pullRequests;
+    if (saved.state === 'saved') return { pullRequests: saved.pullRequests, unsavedFromHost: false };
     const fetched = await this.source.mergedPullRequests(repository, month);
     if (saved.state === 'damaged') {
       await this.localMonths.replaceDamaged(repository, month, fetched);
       this.damaged.record(repository, month);
-    } else await this.localMonths.saveFetched(repository, month, fetched);
-    return fetched;
+      return { pullRequests: fetched, unsavedFromHost: false };
+    }
+    await this.localMonths.saveFetched(repository, month, fetched);
+    return { pullRequests: fetched, unsavedFromHost: true };
   }
 
   private async fetchAndStore(
@@ -111,10 +134,12 @@ export class CachingPullRequestSource implements PullRequestSource {
   ): Promise<PullRequestActivity[]> {
     const generation = this.generation;
     try {
-      const fetched = await this.localOrFetchedMonth(repository, month);
-      if (generation === this.generation)
-        await this.cache.set(key, { fetchedAt: this.now().getTime(), pullRequests: fetched });
-      return fetched;
+      const { pullRequests, unsavedFromHost } = await this.localOrFetchedMonth(repository, month);
+      if (generation === this.generation) {
+        await this.cache.set(key, { fetchedAt: this.now().getTime(), pullRequests });
+        if (unsavedFromHost) this.fetchedEndedMonths.set(key, { repository, month, pullRequests });
+      }
+      return pullRequests;
     } finally {
       if (generation === this.generation) this.inFlight.delete(key);
     }

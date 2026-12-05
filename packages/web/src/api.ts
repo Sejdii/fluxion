@@ -1,4 +1,10 @@
-import type { Dashboard, DashboardProgress, RepositoryOption } from '@fluxion/core';
+import type {
+  Dashboard,
+  DashboardProgress,
+  LocalCacheCoverage,
+  LocalCacheSummary,
+  RepositoryOption,
+} from '@fluxion/core';
 import { countQueryString, queryString, type Query } from './query.js';
 
 const GATEWAY_TIMEOUTS = [502, 504];
@@ -55,12 +61,12 @@ function isTransient(response: Response): boolean {
   );
 }
 
-async function poll(jobId: string, signal: AbortSignal | undefined, pollMs: number): Promise<Response> {
+async function poll(jobUrl: string, signal: AbortSignal | undefined, pollMs: number): Promise<Response> {
   for (let failures = 1; ; failures += 1) {
     await pause(pollMs, signal);
     const isLastAttempt = failures === MAX_FAILED_POLLS_IN_A_ROW;
     try {
-      const response = await fetch(`/api/pr/jobs/${jobId}`, signal ? { signal } : {});
+      const response = await fetch(jobUrl, signal ? { signal } : {});
       if (isLastAttempt || !isTransient(response)) return response;
     } catch (error) {
       if (isLastAttempt || signal?.aborted) throw error;
@@ -68,21 +74,36 @@ async function poll(jobId: string, signal: AbortSignal | undefined, pollMs: numb
   }
 }
 
-export async function fetchDashboard(
-  query: Query,
-  refresh: boolean,
-  { signal, onProgress, pollMs = JOB_POLL_MS }: LoadOptions = {},
-): Promise<Dashboard> {
-  let response = await fetch(`/api/pr/jobs?${queryString(query, refresh)}`, {
-    method: 'POST',
-    ...(signal ? { signal } : {}),
-  });
+async function runJob<T>(jobsPath: string, query: string, options: LoadOptions): Promise<T> {
+  const { signal, onProgress, pollMs = JOB_POLL_MS } = options;
+  let response = await fetch(`${jobsPath}?${query}`, { method: 'POST', ...(signal ? { signal } : {}) });
   while (response.status === HTTP_ACCEPTED) {
     const job = await bodyOf<RunningJob>(response);
     if (job.progress) onProgress?.(job.progress);
-    response = await poll(job.jobId, signal, pollMs);
+    response = await poll(`${jobsPath}/${job.jobId}`, signal, pollMs);
   }
-  return bodyOf<Dashboard>(response);
+  return bodyOf<T>(response);
+}
+
+export function fetchDashboard(query: Query, refresh: boolean, options: LoadOptions = {}): Promise<Dashboard> {
+  return runJob<Dashboard>('/api/pr/jobs', queryString(query, refresh), options);
+}
+
+export function saveRange(query: Query, options: LoadOptions = {}): Promise<LocalCacheCoverage> {
+  return runJob<LocalCacheCoverage>('/api/local-cache/jobs', queryString(query, false), options);
+}
+
+export async function fetchLocalCacheSummary(): Promise<LocalCacheSummary> {
+  return bodyOf<LocalCacheSummary>(await fetch('/api/local-cache'));
+}
+
+export async function turnAutoSave(on: boolean): Promise<LocalCacheSummary> {
+  const response = await fetch('/api/local-cache/auto-save', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ on }),
+  });
+  return bodyOf<LocalCacheSummary>(response);
 }
 
 export async function fetchPullRequestCount(query: Query): Promise<number> {

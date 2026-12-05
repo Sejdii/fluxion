@@ -17,6 +17,9 @@ async function startedLate({ server = null as string | null, stored = {} as Reco
     timeZone: async () => server,
     count: async () => 5000,
     dashboard: (query) => (loads.push(query), new Promise<Dashboard>(() => undefined)),
+    localCache: () => new Promise(() => undefined),
+    turnAutoSave: () => new Promise(() => undefined),
+    saveRange: () => new Promise(() => undefined),
   };
   const session = createLoadSession({ source, storage: memoryStorage(stored), today: () => lateInTheMonth });
   session.start();

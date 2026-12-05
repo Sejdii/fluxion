@@ -1,16 +1,13 @@
 import { mapWithConcurrency } from '../../caching/concurrency.js';
 import type { LocalCache } from '../../caching/local-cache.js';
+import { localCacheSlotsOf, monthsOfRange, type LocalCacheSlot } from '../../caching/ended-months.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import { isoDate } from '../../calendar/dates.js';
-import { monthChunks, monthHasEnded } from '../../calendar/month-chunks.js';
 import { resolveRange } from '../../calendar/range.js';
-import { overlapOf } from '../../calendar/read-window.js';
-import { UTC } from '../../calendar/time-zone.js';
+import { calendarDateOf, UTC } from '../../calendar/time-zone.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { locationName } from '../../repositories/location.js';
-import type { LocationRead } from '../../repositories/migration.js';
 import { selectedHistoryOf } from '../../repositories/selected-history.js';
-import type { RepositoryRef } from '../../source/pull-request-source.js';
 
 const MAX_CONCURRENT_MONTHS = 3;
 const DEFAULT_PERIOD = 'weekly';
@@ -23,34 +20,16 @@ export interface SaveRangeRequest {
   since?: string | undefined;
   until?: string | undefined;
   force?: boolean;
+  timeZone?: string | undefined;
 }
 
 export type SaveOutcome =
   | { status: 'saved'; repository: string; days: DateRange; pullRequests: number }
   | { status: 'skipped'; repository: string; days: DateRange };
 
-interface Entry {
-  location: RepositoryRef;
-  days: DateRange;
-  former: boolean;
-}
-
-function entriesOf(reads: LocationRead[], months: DateRange[]): Entry[] {
-  const entries = reads
-    .filter((read) => !read.exported)
-    .flatMap(({ location, window, former }) =>
-      months.flatMap((month) => {
-        const days = overlapOf(month, window);
-        return days ? [{ location, days, former }] : [];
-      }),
-    );
-  const keyOf = ({ location, days }: Entry) => `${locationName(location).toLowerCase()}|${days.since}..${days.until}`;
-  return [...new Map(entries.map((entry) => [keyOf(entry), entry])).values()];
-}
-
 async function saveEntry(
   ports: SaveRangePorts,
-  { location, days, former }: Entry,
+  { location, days, former }: LocalCacheSlot,
   force: boolean,
 ): Promise<SaveOutcome> {
   const repository = locationName(location);
@@ -67,12 +46,12 @@ export async function saveRangeToLocalCache(
   now: Date,
   onOutcome: (outcome: SaveOutcome) => void = () => undefined,
 ): Promise<SaveOutcome[]> {
-  const today = isoDate(now);
-  const range = resolveRange(DEFAULT_PERIOD, request.since, request.until, today);
-  const months = monthChunks(range).filter((month) => monthHasEnded(month, today));
-  const history = await selectedHistoryOf(ports, UTC);
-  return mapWithConcurrency(entriesOf(history.reads, months), MAX_CONCURRENT_MONTHS, async (entry) => {
-    const outcome = await saveEntry(ports, entry, request.force ?? false);
+  const timeZone = request.timeZone ?? UTC;
+  const range = resolveRange(DEFAULT_PERIOD, request.since, request.until, calendarDateOf(now, timeZone));
+  const history = await selectedHistoryOf(ports, timeZone);
+  const { ended } = monthsOfRange(history.utcDatesOf(range), isoDate(now));
+  return mapWithConcurrency(localCacheSlotsOf(history.reads, ended), MAX_CONCURRENT_MONTHS, async (slot) => {
+    const outcome = await saveEntry(ports, slot, request.force ?? false);
     onOutcome(outcome);
     return outcome;
   });

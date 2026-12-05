@@ -1,4 +1,10 @@
-import type { Dashboard, DashboardProgress, RepositoryOption } from '@fluxion/core';
+import type {
+  Dashboard,
+  DashboardProgress,
+  LocalCacheCoverage,
+  LocalCacheSummary,
+  RepositoryOption,
+} from '@fluxion/core';
 import type { LoadOptions } from './api.js';
 import { calendarToday, calendarZone } from './calendar-today.js';
 import { loadSettings, rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';
@@ -14,6 +20,9 @@ export interface DashboardState {
   loading: boolean;
   pullRequestCount: number | null;
   progress: DashboardProgress | null;
+  localCache: LocalCacheSummary | null;
+  saving: boolean;
+  localCacheError: string | null;
 }
 
 export interface DashboardActions {
@@ -21,6 +30,8 @@ export interface DashboardActions {
   refresh(): void;
   retry(): void;
   cancel(): void;
+  saveRange(): void;
+  turnAutoSave(on: boolean): void;
 }
 
 export interface DashboardSource {
@@ -28,6 +39,9 @@ export interface DashboardSource {
   timeZone(): Promise<string | null>;
   count(query: Query): Promise<number>;
   dashboard(query: Query, refresh: boolean, options?: LoadOptions): Promise<Dashboard>;
+  localCache(): Promise<LocalCacheSummary>;
+  turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
+  saveRange(query: Query): Promise<LocalCacheCoverage>;
 }
 
 export interface LoadSession extends DashboardActions {
@@ -51,6 +65,9 @@ const INITIAL: DashboardState = {
   loading: true,
   pullRequestCount: null,
   progress: null,
+  localCache: null,
+  saving: false,
+  localCacheError: null,
 };
 const CANCELLED_MESSAGE = 'Loading cancelled.';
 
@@ -115,6 +132,59 @@ async function resolveDashboard(
   return dashboard;
 }
 
+function showLocalCacheSummary({ source, store }: Context, summary?: LocalCacheSummary): void {
+  if (summary) store.update({ localCache: summary });
+  else
+    source.localCache().then(
+      (localCache) => store.update({ localCache }),
+      () => undefined,
+    );
+}
+
+function showCoverage(context: Context, query: Query, localCache: LocalCacheCoverage): void {
+  const key = queryKey(query);
+  const saved = context.cache.get(key);
+  if (saved) context.cache.set(key, { ...saved, localCache });
+  const { dashboard, query: shown } = context.store.getState();
+  if (dashboard && shown && queryKey(shown) === key) context.store.update({ dashboard: { ...dashboard, localCache } });
+}
+
+function saveRange(context: Context): void {
+  const { query, saving } = context.store.getState();
+  if (!query || saving) return;
+  context.store.update({ saving: true, localCacheError: null });
+  context.source.saveRange(query).then(
+    (localCache) => {
+      showCoverage(context, query, localCache);
+      context.store.update({ saving: false });
+      showLocalCacheSummary(context);
+    },
+    (error: Error) => context.store.update({ saving: false, localCacheError: error.message }),
+  );
+}
+
+function showCoverageAfterAutoSave(context: Context): void {
+  const { query } = context.store.getState();
+  if (!query) return;
+  context.source.dashboard(query, false).then(
+    ({ localCache }) => localCache && showCoverage(context, query, localCache),
+    () => undefined,
+  );
+}
+
+function turnAutoSave(context: Context, on: boolean): void {
+  const { source, store } = context;
+  const before = store.getState().localCache;
+  store.update({ localCacheError: null, ...(before ? { localCache: { ...before, autoSave: on } } : {}) });
+  source.turnAutoSave(on).then(
+    (localCache) => {
+      store.update({ localCache });
+      if (on) showCoverageAfterAutoSave(context);
+    },
+    (error: Error) => store.update({ localCache: before, localCacheError: error.message }),
+  );
+}
+
 function load(context: Context, query: Query, refresh: boolean): void {
   context.store.update({ query, loading: true, error: null, pullRequestCount: null, progress: null });
   const ticket = context.tickets.next();
@@ -128,6 +198,7 @@ function load(context: Context, query: Query, refresh: boolean): void {
       if (!ticket.isCurrent()) return;
       rememberSettings(context.storage, query);
       ticket.apply({ loading: false, dashboard, query: withServerSettings(query, dashboard) });
+      showLocalCacheSummary(context);
     },
     (error: Error) => ticket.apply({ loading: false, error: error.message }),
   );
@@ -178,5 +249,7 @@ export function createLoadSession(environment: Environment): LoadSession {
       context.tickets.drop();
       store.update({ loading: false, error: CANCELLED_MESSAGE });
     },
+    saveRange: () => saveRange(context),
+    turnAutoSave: (on) => turnAutoSave(context, on),
   };
 }

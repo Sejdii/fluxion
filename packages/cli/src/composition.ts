@@ -8,11 +8,14 @@ import {
   explainPullRequest,
   exportFormerHistory,
   queryDashboard,
+  queryLocalCacheCoverage,
   queryMetric,
   queryPullRequestCount,
   saveRangeToLocalCache,
   type AutoSaveSetting,
   type DamagedEntries,
+  type DashboardPorts,
+  type DashboardRequest,
   type ExportStore,
   type LocalCache,
   type MetricPorts,
@@ -21,7 +24,12 @@ import {
   type RepositoryFinder,
   type WorkSchedule,
 } from '@fluxion/core';
-import { createDashboardApp, type DashboardUseCase } from './http/dashboard-app.js';
+import {
+  createDashboardApp,
+  type DashboardQuery,
+  type DashboardUseCase,
+  type LocalCacheUseCase,
+} from './http/dashboard-app.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
 import type { Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
@@ -61,6 +69,63 @@ function scheduleFor(
   return schedule ? { workSchedule: schedule } : {};
 }
 
+type LocalCachePorts = DashboardPorts & { localCache: LocalCache };
+
+interface DashboardRequests {
+  selection: ReturnType<typeof dashboardRepositories>;
+  portsFor(repositories: RepositoryFinder): LocalCachePorts;
+  scheduleOf(requested: WorkSchedule | null | undefined): { workSchedule?: WorkSchedule };
+  requestOf(query: DashboardQuery): { ports: LocalCachePorts; request: DashboardRequest };
+}
+
+function dashboardRequests(
+  adapters: Adapters,
+  pullRequests: CachingPullRequestSource,
+  start: DashboardStart,
+  migrations: Migration[],
+): DashboardRequests {
+  const selection = dashboardRepositories(adapters.repositories, start.repos);
+  const portsFor = (repositories: RepositoryFinder) => ({
+    pullRequests,
+    repositories,
+    migrations,
+    exports: adapters.exportStore(start.migration),
+    localCache: adapters.localCache,
+  });
+  const scheduleOf = (requested: WorkSchedule | null | undefined) => scheduleFor(start, requested);
+  const requestOf = ({ repos, workSchedule, ...query }: DashboardQuery) => ({
+    ports: portsFor(selection.requested(repos)),
+    request: { family: 'pr', ...query, ...scheduleOf(workSchedule) },
+  });
+  return { selection, portsFor, scheduleOf, requestOf };
+}
+
+function localCacheUseCase(
+  adapters: Adapters,
+  pullRequests: CachingPullRequestSource,
+  { requestOf }: DashboardRequests,
+): LocalCacheUseCase {
+  const { now } = adapters;
+  const status = async () => ({
+    autoSave: await adapters.autoSave.isOn(),
+    bytes: (await localCacheStatus(adapters.localCache)).bytes,
+  });
+  return {
+    status,
+    turnAutoSave: async (on) => {
+      await adapters.autoSave.turn(on);
+      if (on) await pullRequests.saveFetchedMonths();
+      return status();
+    },
+    saveRange: async (query) => {
+      const { ports, request } = requestOf(query);
+      const { since, until, workSchedule } = request;
+      await saveRangeToLocalCache(ports, { since, until, timeZone: workSchedule?.timeZone }, now());
+      return queryLocalCacheCoverage(ports, request, now());
+    },
+  };
+}
+
 function dashboardUseCase(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
@@ -68,23 +133,17 @@ function dashboardUseCase(
   migrations: Migration[],
 ): DashboardUseCase {
   const { now } = adapters;
-  const selection = dashboardRepositories(adapters.repositories, start.repos);
-  const portsFor = (repositories: RepositoryFinder): MetricPorts => ({
-    pullRequests,
-    repositories,
-    migrations,
-    exports: adapters.exportStore(start.migration),
-  });
-  const scheduleOf = (requested: WorkSchedule | null | undefined) => scheduleFor(start, requested);
+  const requests = dashboardRequests(adapters, pullRequests, start, migrations);
+  const { selection, portsFor, scheduleOf, requestOf } = requests;
   return {
+    localCache: localCacheUseCase(adapters, pullRequests, requests),
     timeZone: start.workSchedule?.timeZone ?? null,
     repositories: selection.options,
     count: async ({ repos, workSchedule, ...query }) =>
       queryPullRequestCount(portsFor(selection.requested(repos)), { ...query, ...scheduleOf(workSchedule) }, now()),
-    query: async ({ repos, workSchedule, ...query }, onProgress) => {
-      const request = { family: 'pr', ...query, ...scheduleOf(workSchedule) };
-      const dashboard = await queryDashboard(portsFor(selection.requested(repos)), request, now(), onProgress);
-      return withDamaged(dashboard, pullRequests);
+    query: async (query, onProgress) => {
+      const { ports, request } = requestOf(query);
+      return withDamaged(await queryDashboard(ports, request, now(), onProgress), pullRequests);
     },
     refresh: () => pullRequests.clear(),
   };

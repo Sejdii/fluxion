@@ -1,0 +1,112 @@
+import { expect, test } from 'vitest';
+import type { LocalCacheCoverage } from '@fluxion/core';
+import {
+  createDashboardApp,
+  type DashboardQuery,
+  type DashboardUseCase,
+  type LocalCacheUseCase,
+} from '../src/http/dashboard-app.js';
+
+const coverage: LocalCacheCoverage = {
+  months: ['2026-04'],
+  inProgress: '2026-05',
+  repositories: [{ repository: 'github.com/acme/app', months: ['2026-04'], cached: ['2026-04'] }],
+};
+
+function jobsSettled(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+
+function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = {}) {
+  const state = { autoSave: false, saved: [] as DashboardQuery[] };
+  const localCache: LocalCacheUseCase = {
+    status: () => Promise.resolve({ autoSave: state.autoSave, bytes: 2048 }),
+    turnAutoSave: (on) => {
+      state.autoSave = on;
+      return localCache.status();
+    },
+    saveRange: (query) => {
+      state.saved.push(query);
+      return saving;
+    },
+  };
+  const useCase: DashboardUseCase = {
+    count: () => Promise.reject(new Error('not used')),
+    query: () => Promise.reject(new Error('not used')),
+    refresh: () => Promise.resolve(),
+    repositories: () => Promise.resolve([]),
+    timeZone: null,
+    localCache,
+  };
+  const app = createDashboardApp(useCase, '/srv/web', quickAnswerMs);
+  const request = (path: string, init?: RequestInit) => Promise.resolve(app.request(path, init));
+  return Object.assign(state, { request });
+}
+
+function putAutoSave(body: string): RequestInit {
+  return { method: 'PUT', headers: { 'content-type': 'application/json' }, body };
+}
+
+test('apiLocalCacheReturnsTheAutoSaveSettingAndTheSizeOnDisk', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/local-cache');
+
+  expect([response.status, await response.json()]).toEqual([200, { autoSave: false, bytes: 2048 }]);
+});
+
+test('apiLocalCacheAutoSaveTurnsTheSettingOnAndReturnsTheNewState', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/local-cache/auto-save', putAutoSave('{"on":true}'));
+
+  expect([response.status, await response.json(), api.autoSave]).toEqual([200, { autoSave: true, bytes: 2048 }, true]);
+});
+
+test('apiLocalCacheAutoSaveWithoutABooleanIsABadRequest', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/local-cache/auto-save', putAutoSave('{"on":"yes"}'));
+
+  expect([response.status, await response.json(), api.autoSave]).toEqual([
+    400,
+    { error: 'The body must be {"on": true} or {"on": false}' },
+    false,
+  ]);
+});
+
+test('apiLocalCacheJobsSavesTheRangeOfTheDashboardQueryAndAnswersItsCoverage', async () => {
+  const api = harness();
+
+  const response = await api.request(
+    '/api/local-cache/jobs?repos=app&since=2026-01-01&until=2026-05-20&period=weekly',
+    { method: 'POST' },
+  );
+
+  expect([response.status, await response.json(), api.saved]).toEqual([
+    200,
+    coverage,
+    [{ period: 'weekly', since: '2026-01-01', until: '2026-05-20', repos: ['app'] }],
+  ]);
+});
+
+test('aSlowSaveIsAcceptedAsAJobThatIsPolledUntilItAnswersTheCoverage', async () => {
+  let finish!: (value: LocalCacheCoverage) => void;
+  const api = harness({ saving: new Promise((resolve) => (finish = resolve)), quickAnswerMs: 0 });
+
+  const started = await api.request('/api/local-cache/jobs?period=monthly', { method: 'POST' });
+  const { jobId } = (await started.json()) as { jobId: string };
+  finish(coverage);
+  await jobsSettled();
+  const polled = await api.request(`/api/local-cache/jobs/${jobId}`);
+
+  expect([started.status, polled.status, await polled.json()]).toEqual([202, 200, coverage]);
+});
+
+test('anUnknownSaveJobIsNotFound', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/local-cache/jobs/nope');
+
+  expect([response.status, await response.json()]).toEqual([404, { error: 'Unknown save job' }]);
+});

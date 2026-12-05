@@ -18,3 +18,13 @@ export function formatValue(unit: string | undefined, value: number | null | und
     ? value.toLocaleString('en-US')
     : String(Math.round(value * ONE_DECIMAL) / ONE_DECIMAL);
 }
+
+const KB = 1024;
+const MB = KB * KB;
+const GB = KB * MB;
+
+export function formatBytes(bytes: number): string {
+  if (bytes < MB) return `${Math.max(bytes === 0 ? 0 : 1, Math.round(bytes / KB))} KB`;
+  if (bytes < GB) return `${(bytes / MB).toFixed(1)} MB`;
+  return `${(bytes / GB).toFixed(2)} GB`;
+}

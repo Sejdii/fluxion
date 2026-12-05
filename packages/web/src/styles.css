@@ -107,6 +107,90 @@ p {
 .spacer {
   flex: 1;
 }
+.cache-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1em;
+  border: 1px solid var(--line);
+  border-radius: 0.8em;
+  padding: 0.45em 0.9em;
+  background: var(--panel);
+  font-size: 0.85em;
+}
+.cache-meter {
+  display: inline-flex;
+  gap: 2px;
+}
+.cache-cell {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 2px;
+  background: var(--line);
+}
+.cache-cell-filled {
+  background: color-mix(in srgb, var(--better) 55%, transparent);
+}
+.cache-cell-in-progress {
+  background: none;
+  border: 1px dashed var(--accent);
+}
+.cache-error {
+  color: var(--worse);
+}
+.primary {
+  color: var(--bg);
+  background: var(--accent);
+  border: 0;
+  border-radius: 99px;
+  padding: 0.3em 1.1em;
+  font-weight: 700;
+}
+.primary:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  cursor: pointer;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+.switch-track {
+  position: relative;
+  width: 2.3em;
+  height: 1.3em;
+  border-radius: 99px;
+  background: var(--line);
+  transition: background 0.15s;
+}
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 0.15em;
+  left: 0.15em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 0.15s;
+}
+.switch input:checked + .switch-track {
+  background: var(--better);
+}
+.switch input:checked + .switch-track::after {
+  transform: translateX(1em);
+}
+.switch input:focus-visible + .switch-track {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
 .seg {
   display: inline-flex;
   border: 1px solid var(--line);

@@ -77,3 +77,15 @@ test('anOutdatedEntryIsSavedAgainWithoutForce', async () => {
 
   expect(localCache.savedPullRequests(web, april)).toHaveLength(1);
 });
+
+test('aRangeReadInATimeZoneSavesEveryEndedMonthItsUtcDatesReach', async () => {
+  const { ports } = world();
+
+  const outcomes = await saveRangeToLocalCache(
+    ports,
+    { since: '2026-04-01', until: '2026-04-30', timeZone: 'Europe/Warsaw' },
+    now,
+  );
+
+  expect(outcomes.map((outcome) => outcome.days.since).sort()).toEqual(['2026-03-01', '2026-04-01']);
+});
