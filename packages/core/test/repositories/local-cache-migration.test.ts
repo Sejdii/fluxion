@@ -4,6 +4,7 @@ import {
   InMemoryCache,
   InMemoryExportStore,
   InMemoryLocalCache,
+  withoutSaving,
   InMemoryRepositoryFinder,
   queryMetric,
   type Migration,
@@ -17,7 +18,7 @@ const overall = { family: 'pr', metric: 'prsMerged', statistic: 'total', period:
 function portsWith(localCache: InMemoryLocalCache, migration: Migration, exports = new InMemoryExportStore()) {
   const source = sourceWith([web, []], [oldWeb, mergedOn('2026-03-02')]);
   return {
-    pullRequests: new CachingPullRequestSource(source, new InMemoryCache(), () => now, localCache),
+    pullRequests: new CachingPullRequestSource(source, new InMemoryCache(), () => now, withoutSaving(localCache)),
     repositories: new InMemoryRepositoryFinder(web),
     migrations: [migration],
     exports,

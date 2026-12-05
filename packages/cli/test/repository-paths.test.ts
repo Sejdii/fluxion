@@ -1,5 +1,6 @@
 import {
   InMemoryExportStore,
+  InMemoryAutoSaveSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   UsageError,
@@ -28,6 +29,7 @@ function adapters(): Adapters {
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),
+    autoSave: new InMemoryAutoSaveSetting(),
     now: () => new Date('2026-03-20T10:00:00Z'),
   };
 }

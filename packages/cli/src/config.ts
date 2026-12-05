@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import {
   exportStore,
+  fileAutoSaveSetting,
   fileLocalCache,
   fluxionHome,
   GithubCliExecutor,
@@ -15,6 +16,7 @@ import { rememberedHosts } from './remembered-hosts.js';
 
 export function createRunners(directory: string, now: () => Date): Runners {
   const hosts = rememberedHosts(loggedInHosts);
+  const home = fluxionHome(process.env, homedir());
   return composeRunners({
     pullRequests: new GitHubPullRequestSource(new GithubCliExecutor()),
     repositories: {
@@ -23,7 +25,8 @@ export function createRunners(directory: string, now: () => Date): Runners {
     },
     readMigrations: (path) => readMigrations(directory, path),
     exportStore: (migrationPath) => exportStore(directory, migrationPath),
-    localCache: fileLocalCache(fluxionHome(process.env, homedir())),
+    localCache: fileLocalCache(home),
+    autoSave: fileAutoSaveSetting(home),
     now,
   });
 }

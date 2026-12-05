@@ -1,0 +1,40 @@
+import type { DateRange } from '../calendar/date-range.js';
+import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
+import { NO_LOCAL_CACHE, type LocalCache, type LocalCacheReader } from './local-cache.js';
+
+export interface AutoSaveSetting {
+  isOn(): Promise<boolean>;
+  turn(on: boolean): Promise<void>;
+}
+
+export class InMemoryAutoSaveSetting implements AutoSaveSetting {
+  constructor(private on = false) {}
+
+  isOn(): Promise<boolean> {
+    return Promise.resolve(this.on);
+  }
+
+  turn(on: boolean): Promise<void> {
+    this.on = on;
+    return Promise.resolve();
+  }
+}
+
+export interface LocalMonths extends LocalCacheReader {
+  saveFetched(location: RepositoryRef, days: DateRange, pullRequests: PullRequestActivity[]): Promise<void>;
+}
+
+export function withoutSaving(localCache: LocalCacheReader): LocalMonths {
+  return { read: (location, days) => localCache.read(location, days), saveFetched: () => Promise.resolve() };
+}
+
+export const NO_LOCAL_MONTHS: LocalMonths = withoutSaving(NO_LOCAL_CACHE);
+
+export function autoSaving(localCache: LocalCache, setting: Pick<AutoSaveSetting, 'isOn'>): LocalMonths {
+  return {
+    read: (location, days) => localCache.read(location, days),
+    saveFetched: async (location, days, pullRequests) => {
+      if (await setting.isOn()) await localCache.write(location, days, pullRequests);
+    },
+  };
+}

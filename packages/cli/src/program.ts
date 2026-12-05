@@ -27,6 +27,7 @@ export type {
   RunClearLocalCache,
   RunLocalCacheStatus,
   RunSaveToLocalCache,
+  RunTurnAutoSave,
   SaveToLocalCacheRequest,
 } from './cache-command.js';
 

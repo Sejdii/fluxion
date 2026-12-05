@@ -1,4 +1,4 @@
-import type { Command } from '@commander-js/extra-typings';
+import { Argument, type Command } from '@commander-js/extra-typings';
 import {
   UsageError,
   locationName,
@@ -31,10 +31,13 @@ export type RunLocalCacheStatus = () => Promise<LocalCacheStatus>;
 
 export type RunClearLocalCache = (repository: RepositoryRef | undefined) => Promise<ClearedLocalCache>;
 
+export type RunTurnAutoSave = (on: boolean) => Promise<void>;
+
 export interface CacheRunners {
   saveToLocalCache: RunSaveToLocalCache;
   localCacheStatus: RunLocalCacheStatus;
   clearLocalCache: RunClearLocalCache;
+  turnAutoSave: RunTurnAutoSave;
 }
 
 const MONTH_LENGTH = 7;
@@ -113,6 +116,26 @@ function formatCleared(cleared: ClearedLocalCache, repository: RepositoryRef | u
   return `Deleted ${months} in ${repositories} (${formatSize(cleared.bytes)}) from the local cache. Migration exports are kept.\n`;
 }
 
+function formatAutoSave(on: boolean): string {
+  return on
+    ? 'Auto-save is on: ended months that Fluxion fetches are written to the local cache.\n'
+    : 'Auto-save is off: nothing is written to the local cache unless you save a range.\n';
+}
+
+function addAuto(cache: Command, run: RunTurnAutoSave, io: CliIo): void {
+  cache
+    .command('auto')
+    .description(
+      'Turn auto-save on or off: with it on, the ended months that queries and the dashboard fetch are written to the local cache (default: off)',
+    )
+    .addArgument(new Argument('<state>', 'on or off').choices(['on', 'off'] as const))
+    .action(async (state) => {
+      const on = state === 'on';
+      await run(on);
+      io.stdout(formatAutoSave(on));
+    });
+}
+
 function addSave(cache: Command, run: RunSaveToLocalCache, io: CliIo): void {
   cache
     .command('save')
@@ -159,4 +182,5 @@ export function addCache(program: Command, runners: CacheRunners, io: CliIo): vo
       const repository = options.repo === undefined ? undefined : repositoryOption(options.repo);
       io.stdout(formatCleared(await runners.clearLocalCache(repository), repository));
     });
+  addAuto(cache, runners.turnAutoSave, io);
 }

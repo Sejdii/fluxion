@@ -3,6 +3,7 @@ import {
   CachingPullRequestSource,
   InMemoryCache,
   InMemoryLocalCache,
+  withoutSaving,
   type DateRange,
   type RepositoryRef,
 } from '../../src/index.js';
@@ -16,7 +17,7 @@ const now = new Date('2026-05-20T12:00:00Z');
 function world() {
   const source = sourceWith([repository, mergedOn('2026-04-10', '2026-05-10')]);
   const localCache = new InMemoryLocalCache();
-  const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now, localCache);
+  const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now, withoutSaving(localCache));
   return { source, localCache, caching };
 }
 
