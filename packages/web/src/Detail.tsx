@@ -2,6 +2,7 @@ import type { Dashboard, DashboardMetric } from '@fluxion/core';
 import { useState } from 'react';
 import { Chart, Distribution } from './chart/index.js';
 import { chartDistributionOf } from './distribution.js';
+import { DamagedEntriesNotice } from './DamagedEntries.js';
 import { DataTable } from './DataTable.js';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { MigrationNotice } from './Migration.js';
@@ -89,6 +90,7 @@ export function Detail({ dashboard, metric }: DetailProps) {
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period).tone}`}>
       <Hero metric={metric} dashboard={dashboard} />
+      {dashboard.damaged ? <DamagedEntriesNotice damaged={dashboard.damaged} /> : null}
       {dashboard.migration ? <MigrationNotice migration={dashboard.migration} /> : null}
       {dashboard.n === 0 ? (
         <div className="empty">{emptyText(metric)}</div>

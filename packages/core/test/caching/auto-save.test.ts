@@ -28,7 +28,7 @@ test('withAutoSaveOnAnEndedMonthFetchedFromTheHostIsWrittenToTheLocalCache', asy
 
   await caching.mergedPullRequests(repository, april);
 
-  expect((await localCache.read(repository, april))?.map((pr) => pr.mergedAt)).toEqual(['2026-04-10T10:00:00Z']);
+  expect(localCache.savedPullRequests(repository, april)?.map((pr) => pr.mergedAt)).toEqual(['2026-04-10T10:00:00Z']);
 });
 
 test('withAutoSaveOnTheMonthInProgressIsNotWritten', async () => {
@@ -66,4 +66,13 @@ test('withAutoSaveOffAnEndedMonthInTheLocalCacheIsStillRead', async () => {
     merged: ['2026-04-03T10:00:00Z'],
     fetches: 0,
   });
+});
+
+test('withAutoSaveOnAnOutdatedEntryIsReplaced', async () => {
+  const { localCache, caching } = world(true);
+  localCache.writeOutdated(repository, april);
+
+  await caching.mergedPullRequests(repository, april);
+
+  expect(localCache.savedPullRequests(repository, april)?.map((pr) => pr.mergedAt)).toEqual(['2026-04-10T10:00:00Z']);
 });

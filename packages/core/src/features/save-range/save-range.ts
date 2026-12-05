@@ -54,7 +54,7 @@ async function saveEntry(
   force: boolean,
 ): Promise<SaveOutcome> {
   const repository = locationName(location);
-  if (!force && (await ports.localCache.read(location, days)) !== undefined)
+  if (!force && (await ports.localCache.read(location, days)).state === 'saved')
     return { status: 'skipped', repository, days };
   const pullRequests = await ports.pullRequests.mergedPullRequests(location, days);
   await ports.localCache.write(location, days, pullRequests, { former });

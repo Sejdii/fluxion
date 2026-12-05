@@ -33,7 +33,7 @@ test('clearingOneRepositoryDeletesOnlyItsMonths', async () => {
 
   await clearLocalCache(localCache, web);
 
-  expect({ web: await localCache.read(web, april), api: await localCache.read(api, april) }).toEqual({
+  expect({ web: localCache.savedPullRequests(web, april), api: localCache.savedPullRequests(api, april) }).toEqual({
     web: undefined,
     api: [],
   });
@@ -50,7 +50,7 @@ test('aRepositoryIsFoundWhateverTheCaseOfItsName', async () => {
 
   await clearLocalCache(localCache, { host: 'New.GHE.com', owner: 'Team', name: 'Web' });
 
-  expect(await localCache.read(web, april)).toBeUndefined();
+  expect(localCache.savedPullRequests(web, april)).toBeUndefined();
 });
 
 test('clearingARepositoryThatIsNotInTheLocalCacheIsAUsageError', async () => {

@@ -12,6 +12,7 @@ import {
   queryPullRequestCount,
   saveRangeToLocalCache,
   type AutoSaveSetting,
+  type DamagedEntries,
   type ExportStore,
   type LocalCache,
   type MetricPorts,
@@ -44,6 +45,14 @@ function cachingSource({ pullRequests, now, localCache, autoSave: setting }: Ada
   return new CachingPullRequestSource(pullRequests, new InMemoryCache(), now, autoSaving(localCache, setting));
 }
 
+function withDamaged<T extends object>(
+  result: T,
+  pullRequests: CachingPullRequestSource,
+): T & { damaged?: DamagedEntries[] } {
+  const damaged = pullRequests.takeDamagedEntries();
+  return damaged.length === 0 ? result : { ...result, damaged };
+}
+
 function scheduleFor(
   start: DashboardStart,
   requested: WorkSchedule | null | undefined,
@@ -72,13 +81,11 @@ function dashboardUseCase(
     repositories: selection.options,
     count: async ({ repos, workSchedule, ...query }) =>
       queryPullRequestCount(portsFor(selection.requested(repos)), { ...query, ...scheduleOf(workSchedule) }, now()),
-    query: async ({ repos, workSchedule, ...query }, onProgress) =>
-      queryDashboard(
-        portsFor(selection.requested(repos)),
-        { family: 'pr', ...query, ...scheduleOf(workSchedule) },
-        now(),
-        onProgress,
-      ),
+    query: async ({ repos, workSchedule, ...query }, onProgress) => {
+      const request = { family: 'pr', ...query, ...scheduleOf(workSchedule) };
+      const dashboard = await queryDashboard(portsFor(selection.requested(repos)), request, now(), onProgress);
+      return withDamaged(dashboard, pullRequests);
+    },
     refresh: () => pullRequests.clear(),
   };
 }
@@ -122,8 +129,10 @@ export function composeRunners(adapters: Adapters): Runners {
     repositories: locatedRepositories(repositories, repos),
   });
   return {
-    metric: async ({ repos, migration, ...request }) =>
-      queryMetric({ ...portsFor(repos), ...(await migrationPorts(adapters, migration)) }, request, now()),
+    metric: async ({ repos, migration, ...request }) => {
+      const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
+      return withDamaged(await queryMetric(ports, request, now()), pullRequests);
+    },
     explain: ({ repos, ...request }) => explainPullRequest(portsFor(repos), request),
     exportHistory: async ({ repos, migration, force }, report) =>
       exportFormerHistory(await hostPorts(adapters, repos, migration), { force }, now(), report),

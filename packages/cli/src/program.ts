@@ -1,10 +1,12 @@
 import { Command, CommanderError } from '@commander-js/extra-typings';
 import {
   DataError,
+  damagedEntriesWarning,
   UsageError,
   listFamilies,
   parseWorkSchedule,
   listMetricsOf,
+  type DamagedEntries,
   type Explanation,
   type MetricRequest,
   type MetricResult,
@@ -36,7 +38,11 @@ export interface CliMetricRequest extends MetricRequest {
   migration?: string;
 }
 
-export type RunMetric = (request: CliMetricRequest) => Promise<MetricResult>;
+export interface CliMetricResult extends MetricResult {
+  damaged?: DamagedEntries[];
+}
+
+export type RunMetric = (request: CliMetricRequest) => Promise<CliMetricResult>;
 
 export interface ExplainRequest {
   number: number;
@@ -196,6 +202,7 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
       const query = { family, metric, statistic, period, since: options.since, until: options.until };
       const request = { ...query, ...(workSchedule ? { workSchedule } : {}), ...migrationOf(options) };
       const result = await runners.metric(withRepos(request, options.repos));
+      result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
       io.stdout(formatResult({ metric, statistic, period }, result, options.json === true));
     });
   if (family === 'pr') addExplain(command, runners.explain, io);

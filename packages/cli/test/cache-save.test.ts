@@ -60,7 +60,7 @@ test('cacheSaveSavesTheEndedMonthsOfTheRangeAndSaysSo', async () => {
 
   const outcome = await run('cache', 'save', '--since', '2026-04-01', '--until', '2026-05-20');
 
-  expect({ outcome, saved: await localCache.read(web, april) }).toEqual({
+  expect({ outcome, saved: localCache.savedPullRequests(web, april) }).toEqual({
     outcome: {
       code: 0,
       stderr: '',

@@ -58,7 +58,7 @@ test('fetchingAnEndedMonthDoesNotWriteItToTheLocalCache', async () => {
 
   await caching.mergedPullRequests(repository, april);
 
-  expect(await localCache.read(repository, april)).toBeUndefined();
+  expect(localCache.savedPullRequests(repository, april)).toBeUndefined();
 });
 
 test('refreshRefetchesOnlyTheMonthInProgressWhenEndedMonthsAreInTheLocalCache', async () => {
@@ -72,4 +72,63 @@ test('refreshRefetchesOnlyTheMonthInProgressWhenEndedMonthsAreInTheLocalCache', 
 
   const may = { since: '2026-05-01', until: '2026-05-31' };
   expect(source.requested).toEqual([may, may]);
+});
+
+test('aDamagedEntryIsRefetchedFromTheHostAndReplacedEvenWithAutoSaveOff', async () => {
+  const { source, localCache, caching } = world();
+  localCache.writeDamaged(repository, april);
+
+  const pullRequests = await caching.mergedPullRequests(repository, april);
+
+  expect({
+    merged: pullRequests.map((pr) => pr.mergedAt),
+    fetches: source.fetches,
+    replaced: localCache.savedPullRequests(repository, april)?.map((pr) => pr.mergedAt),
+  }).toEqual({ merged: ['2026-04-10T10:00:00Z'], fetches: 1, replaced: ['2026-04-10T10:00:00Z'] });
+});
+
+test('damagedEntriesAreReportedOncePerRepositoryWithTheirMonths', async () => {
+  const { localCache, caching } = world();
+  const march = { since: '2026-03-01', until: '2026-03-31' };
+  localCache.writeDamaged(repository, march);
+  localCache.writeDamaged(repository, april);
+  await caching.mergedPullRequests(repository, { since: march.since, until: april.until });
+
+  const reports = [caching.takeDamagedEntries(), caching.takeDamagedEntries()];
+
+  expect(reports).toEqual([[{ repository: 'ghe.example.com/acme/app', months: ['2026-03', '2026-04'] }], []]);
+});
+
+test('aReplacedDamagedEntryIsNotReportedAgainOnTheNextLoad', async () => {
+  const { localCache, caching } = world();
+  localCache.writeDamaged(repository, april);
+  await caching.mergedPullRequests(repository, april);
+  caching.takeDamagedEntries();
+
+  await caching.clear();
+  await caching.mergedPullRequests(repository, april);
+
+  expect(caching.takeDamagedEntries()).toEqual([]);
+});
+
+test('anOutdatedEntryIsRefetchedFromTheHostWithoutAReport', async () => {
+  const { source, localCache, caching } = world();
+  localCache.writeOutdated(repository, april);
+
+  const pullRequests = await caching.mergedPullRequests(repository, april);
+
+  expect({
+    merged: pullRequests.map((pr) => pr.mergedAt),
+    fetches: source.fetches,
+    reported: caching.takeDamagedEntries(),
+  }).toEqual({ merged: ['2026-04-10T10:00:00Z'], fetches: 1, reported: [] });
+});
+
+test('withAutoSaveOffAnOutdatedEntryIsNotReplaced', async () => {
+  const { localCache, caching } = world();
+  localCache.writeOutdated(repository, april);
+
+  await caching.mergedPullRequests(repository, april);
+
+  expect((await localCache.usage()).map((usage) => usage.outdatedMonths)).toEqual([1]);
 });

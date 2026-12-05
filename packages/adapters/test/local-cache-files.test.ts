@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { PullRequestActivity, RepositoryRef } from '@fluxion/core';
+import type { LocalEntry, PullRequestActivity, RepositoryRef } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { fileLocalCache, fluxionHome } from '../src/index.js';
 
@@ -33,7 +33,12 @@ afterEach(async () => {
   await rm(home, { recursive: true, force: true });
 });
 
-async function readingOf(text: string): Promise<PullRequestActivity[] | undefined> {
+async function savedCount(): Promise<number | string> {
+  const read = await fileLocalCache(home).read(repository, april);
+  return read.state === 'saved' ? read.pullRequests.length : read.state;
+}
+
+async function readingOf(text: string): Promise<LocalEntry> {
   await mkdir(dirname(join(home, file)), { recursive: true });
   await writeFile(join(home, file), text);
   return fileLocalCache(home).read(repository, april);
@@ -44,7 +49,7 @@ test('aWrittenMonthIsReadBackAsItWas', async () => {
 
   await localCache.write(repository, april, pullRequests);
 
-  expect(await localCache.read(repository, april)).toEqual(pullRequests);
+  expect(await localCache.read(repository, april)).toEqual({ state: 'saved', pullRequests });
 });
 
 test('aMonthIsWrittenToOneFileNamedAfterTheRepositoryAndItsDays', async () => {
@@ -54,19 +59,35 @@ test('aMonthIsWrittenToOneFileNamedAfterTheRepositoryAndItsDays', async () => {
 });
 
 test('aMonthThatWasNeverWrittenIsMissing', async () => {
-  expect(await fileLocalCache(home).read(repository, april)).toBeUndefined();
+  expect(await fileLocalCache(home).read(repository, april)).toEqual({ state: 'missing' });
 });
 
-test('aFileThatIsNotJsonIsTreatedAsMissing', async () => {
-  expect(await readingOf('{"version": 1, "pullReq')).toBeUndefined();
+test('aFileThatIsNotJsonIsDamaged', async () => {
+  expect(await readingOf('{"version": 1, "pullReq')).toEqual({ state: 'damaged' });
 });
 
-test('aFileInAnotherFormatVersionIsTreatedAsMissing', async () => {
-  expect(await readingOf(JSON.stringify({ version: 0, pullRequests }))).toBeUndefined();
+test('aFileThatIsNotAnObjectIsDamaged', async () => {
+  expect(await readingOf('[1, 2]')).toEqual({ state: 'damaged' });
 });
 
-test('aFileWithInvalidRecordsIsTreatedAsMissing', async () => {
-  expect(await readingOf(JSON.stringify({ version: 1, pullRequests: [{ number: 'seven' }] }))).toBeUndefined();
+test('aFileWithInvalidRecordsIsDamaged', async () => {
+  expect(await readingOf(JSON.stringify({ version: 1, pullRequests: [{ number: 'seven' }] }))).toEqual({
+    state: 'damaged',
+  });
+});
+
+test('aFileThatCannotBeReadIsDamaged', async () => {
+  await mkdir(join(home, file), { recursive: true });
+
+  expect(await fileLocalCache(home).read(repository, april)).toEqual({ state: 'damaged' });
+});
+
+test('aFileWithoutAFormatVersionIsDamaged', async () => {
+  expect(await readingOf(JSON.stringify({ pullRequests }))).toEqual({ state: 'damaged' });
+});
+
+test('aFileInAnOlderFormatVersionIsOutdated', async () => {
+  expect(await readingOf(JSON.stringify({ version: 0, pullRequests }))).toEqual({ state: 'outdated' });
 });
 
 test('theLocalCacheIsKeptInFluxionHomeWhenItIsSet', () => {
@@ -85,10 +106,8 @@ test('concurrentWritesOfOneMonthLeaveOneWholeEntry', async () => {
     fileLocalCache(home).write(repository, april, pullRequests),
   ]);
 
-  expect([
-    await fileLocalCache(home)
-      .read(repository, april)
-      .then((read) => read?.length),
-    await readdir(join(home, dirname(file))),
-  ]).toEqual([expect.toBeOneOf([1, 200]), ['2026-04-01..2026-04-30.json']]);
+  expect([await savedCount(), await readdir(join(home, dirname(file)))]).toEqual([
+    expect.toBeOneOf([1, 200]),
+    ['2026-04-01..2026-04-30.json'],
+  ]);
 });

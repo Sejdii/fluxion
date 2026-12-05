@@ -17,7 +17,7 @@ test('everyEndedMonthOfTheRangeIsSavedWhole', async () => {
 
   await saveRangeToLocalCache(ports, { since: '2026-04-15', until: '2026-05-20' }, now);
 
-  expect((await localCache.read(web, april))?.map((pr) => pr.mergedAt)).toEqual(['2026-04-10T10:00:00Z']);
+  expect(localCache.savedPullRequests(web, april)?.map((pr) => pr.mergedAt)).toEqual(['2026-04-10T10:00:00Z']);
 });
 
 test('theMonthInProgressIsNeverSaved', async () => {
@@ -34,7 +34,7 @@ test('aMonthAlreadyInTheLocalCacheIsSkipped', async () => {
 
   const outcomes = await saveRangeToLocalCache(ports, { since: '2026-04-01', until: '2026-04-30' }, now);
 
-  expect({ outcomes, kept: await localCache.read(web, april) }).toEqual({
+  expect({ outcomes, kept: localCache.savedPullRequests(web, april) }).toEqual({
     outcomes: [{ status: 'skipped', repository: 'new.ghe.com/team/web', days: april }],
     kept: [],
   });
@@ -46,7 +46,7 @@ test('forceSavesAMonthAlreadyInTheLocalCacheAgain', async () => {
 
   await saveRangeToLocalCache(ports, { since: '2026-04-01', until: '2026-04-30', force: true }, now);
 
-  expect(await localCache.read(web, april)).toHaveLength(1);
+  expect(localCache.savedPullRequests(web, april)).toHaveLength(1);
 });
 
 test('eachOutcomeIsReportedAsItHappens', async () => {
@@ -58,4 +58,22 @@ test('eachOutcomeIsReportedAsItHappens', async () => {
   );
 
   expect(reported.sort()).toEqual(['2026-03-01', '2026-04-01']);
+});
+
+test('aDamagedEntryIsSavedAgainWithoutForce', async () => {
+  const { localCache, ports } = world();
+  localCache.writeDamaged(web, april);
+
+  await saveRangeToLocalCache(ports, { since: '2026-04-01', until: '2026-04-30' }, now);
+
+  expect(localCache.savedPullRequests(web, april)).toHaveLength(1);
+});
+
+test('anOutdatedEntryIsSavedAgainWithoutForce', async () => {
+  const { localCache, ports } = world();
+  localCache.writeOutdated(web, april);
+
+  await saveRangeToLocalCache(ports, { since: '2026-04-01', until: '2026-04-30' }, now);
+
+  expect(localCache.savedPullRequests(web, april)).toHaveLength(1);
 });
