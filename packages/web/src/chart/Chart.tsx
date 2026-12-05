@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Grid, PeriodLabels } from './Axes.js';
-import { bandOf, maxOf, xOf, type Frame } from './geometry.js';
+import { maxOf, PLOT_MARGIN, xOf, type Frame } from './geometry.js';
+import { HoverBands } from './HoverBands.js';
 import { Behind, captionsOf } from './Layers.js';
 import { PartialShades } from './Markers.js';
 import { scaleOf } from './scale.js';
@@ -12,14 +13,6 @@ import type { ChartPeriod, ChartProps, Layers } from './types.js';
 import { useSize, type Size } from './useSize.js';
 
 const DEFAULT_LAYERS: Layers = { ends: true, arrow: false, smoothed: false, steps: false, p90: false, counts: false, commentTotals: false };
-const MARGIN = { left: 56, right: 16, top: 34, bottom: 34 };
-
-function Hover({ periods, frame, onHover }: { periods: ChartPeriod[]; frame: Frame; onHover(index: number | null): void }) {
-  const band = bandOf(frame, periods.length);
-  return periods.map((period, index) => (
-    <rect key={period.period} className="hover" x={xOf(frame, periods.length, index) - band / 2} y={frame.top} width={band} height={frame.height - frame.top - frame.bottom} fill="transparent" onMouseEnter={() => onHover(index)} onMouseLeave={() => onHover(null)} />
-  ));
-}
 
 function Glow({ id }: { id: string }) {
   return (
@@ -39,7 +32,7 @@ interface DrawingProps extends ChartProps {
 }
 
 function frameOf(size: Size, props: ChartProps, layers: Layers): Frame {
-  return { ...size, ...MARGIN, top: MARGIN.top + trendTopOf(props.trend, layers) };
+  return { ...size, ...PLOT_MARGIN, top: PLOT_MARGIN.top + trendTopOf(props.trend, layers) };
 }
 
 function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
@@ -58,7 +51,7 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
       {props.kind === 'line' ? <Behind periods={props.periods} frame={frame} max={scale.max} layers={layers} /> : null}
       {props.kind === 'line' ? <LineSeries {...series} /> : <BarSeries {...series} />}
       {trend ? <TrendInFront {...trend} /> : null}
-      <Hover periods={props.periods} frame={frame} onHover={onHover} />
+      <HoverBands keys={props.periods.map((period) => period.period)} frame={frame} onHover={onHover} />
     </svg>
   );
 }

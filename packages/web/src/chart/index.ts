@@ -1,3 +1,4 @@
 export { Chart } from './Chart.js';
+export { Distribution } from './Distribution.js';
 export { Sparkline } from './Sparkline.js';
-export type { ChartKind, ChartPeriod, ChartProps, ChartTrend, SparklineProps } from './types.js';
+export type { ChartBin, ChartBinMarker, ChartKind, ChartPeriod, ChartProps, ChartTrend, DistributionProps, SparklineProps } from './types.js';

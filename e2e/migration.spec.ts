@@ -42,3 +42,7 @@ test('valuesAffectedByTheGapAreMarkedPartial', async ({ page }) => {
 test('aRepositoryTreatedAsNewIsNamedInANotice', async ({ page }) => {
   await expect(page.getByRole('note')).toContainText('Treated as new, because not found on any former host: team/api');
 });
+
+test('theDistributionOfAPartialRangeIsMarkedPartial', async ({ page }) => {
+  await expect(page.getByRole('figure', { name: 'Distribution of review waiting time' })).toContainText('partial (migration)');
+});
