@@ -1,6 +1,14 @@
 import type { Command } from '@commander-js/extra-typings';
-import type { DateRange, SaveOutcome } from '@fluxion/core';
+import {
+  locationName,
+  type ClearedLocalCache,
+  type DateRange,
+  type LocalCacheStatus,
+  type RepositoryUsage,
+  type SaveOutcome,
+} from '@fluxion/core';
 import type { CliIo } from './cli-io.js';
+import { columns } from './format-lines.js';
 import { repositoryPaths } from './repository-paths.js';
 
 export interface SaveToLocalCacheRequest {
@@ -16,7 +24,19 @@ export type RunSaveToLocalCache = (
   report: (outcome: SaveOutcome) => void,
 ) => Promise<SaveOutcome[]>;
 
+export type RunLocalCacheStatus = () => Promise<LocalCacheStatus>;
+
+export type RunClearLocalCache = (repository: string | undefined) => Promise<ClearedLocalCache>;
+
+export interface CacheRunners {
+  saveToLocalCache: RunSaveToLocalCache;
+  localCacheStatus: RunLocalCacheStatus;
+  clearLocalCache: RunClearLocalCache;
+}
+
 const MONTH_LENGTH = 7;
+const BYTES_PER_KB = 1024;
+const LARGER_UNITS = ['KB', 'MB', 'GB'];
 
 function isWholeMonth({ since, until }: DateRange): boolean {
   const dayAfter = new Date(`${until}T00:00:00Z`);
@@ -44,10 +64,47 @@ function formatSaveSummary(outcomes: SaveOutcome[]): string {
   return `Saved ${count('saved')}, skipped ${count('skipped')}\n`;
 }
 
-export function addCache(program: Command, run: RunSaveToLocalCache, io: CliIo): void {
-  program
-    .command('cache')
-    .description('Work with the local cache of ended months in ~/.fluxion (or FLUXION_HOME)')
+function formatSize(bytes: number): string {
+  let size = bytes;
+  let unit = 'B';
+  for (const larger of LARGER_UNITS) {
+    if (size < BYTES_PER_KB) break;
+    size /= BYTES_PER_KB;
+    unit = larger;
+  }
+  return unit === 'B' ? `${bytes} B` : `${size.toFixed(1)} ${unit}`;
+}
+
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+function repositoryCells(usage: RepositoryUsage): string[] {
+  return [
+    locationName(usage.repository),
+    plural(usage.months, 'month', 'months'),
+    formatSize(usage.bytes),
+    usage.outdatedMonths > 0 ? `${usage.outdatedMonths} saved by an older version` : '',
+    usage.former ? 'former repository' : '',
+  ];
+}
+
+export function formatLocalCacheStatus(status: LocalCacheStatus): string {
+  if (status.repositories.length === 0) return 'The local cache is empty. fluxion cache save fills it.\n';
+  const total = `${plural(status.months, 'month', 'months')} in ${plural(status.repositories.length, 'repository', 'repositories')}`;
+  return `Local cache: ${formatSize(status.bytes)}, ${total}\n${columns(status.repositories.map(repositoryCells))}`;
+}
+
+function formatCleared(cleared: ClearedLocalCache, repository: string | undefined): string {
+  const months = plural(cleared.months, 'month', 'months');
+  if (repository !== undefined)
+    return `Deleted ${months} of ${repository} (${formatSize(cleared.bytes)}) from the local cache.\n`;
+  const repositories = plural(cleared.repositories, 'repository', 'repositories');
+  return `Deleted ${months} in ${repositories} (${formatSize(cleared.bytes)}) from the local cache. Migration exports are kept.\n`;
+}
+
+function addSave(cache: Command, run: RunSaveToLocalCache, io: CliIo): void {
+  cache
     .command('save')
     .description('Save every ended month of a range to the local cache; the month in progress is never saved')
     .option('--since <date>', 'first merge date, YYYY-MM-DD (default: 90 days before --until)')
@@ -73,4 +130,20 @@ export function addCache(program: Command, run: RunSaveToLocalCache, io: CliIo):
       const outcomes = await run(request, (outcome) => io.stdout(formatSaveOutcome(outcome)));
       io.stdout(formatSaveSummary(outcomes));
     });
+}
+
+export function addCache(program: Command, runners: CacheRunners, io: CliIo): void {
+  const cache = program
+    .command('cache')
+    .description('Work with the local cache of ended months in ~/.fluxion (or FLUXION_HOME)');
+  addSave(cache, runners.saveToLocalCache, io);
+  cache
+    .command('status')
+    .description('Print the size of the local cache, in total and per repository')
+    .action(async () => io.stdout(formatLocalCacheStatus(await runners.localCacheStatus())));
+  cache
+    .command('clear')
+    .description('Delete the local cache without a prompt; migration exports are never touched')
+    .option('--repo <host/owner/name>', 'delete only this repository, such as github.com/acme/api')
+    .action(async (options) => io.stdout(formatCleared(await runners.clearLocalCache(options.repo), options.repo)));
 }

@@ -31,6 +31,8 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
       serve: () => Promise.resolve(''),
       exportHistory: () => Promise.reject(new Error('not used')),
       saveToLocalCache: () => Promise.reject(new Error('not used')),
+      localCacheStatus: () => Promise.reject(new Error('not used')),
+      clearLocalCache: () => Promise.reject(new Error('not used')),
     },
     {
       stdout: (text) => (outcome.stdout += text),

@@ -33,6 +33,8 @@ async function run(args: string[], explainCase: RunExplain = () => Promise.resol
     },
     exportHistory: () => Promise.reject(new Error('not used')),
     saveToLocalCache: () => Promise.reject(new Error('not used')),
+    localCacheStatus: () => Promise.reject(new Error('not used')),
+    clearLocalCache: () => Promise.reject(new Error('not used')),
     serve: () => Promise.resolve(''),
   };
   outcome.code = await runCli(args, runners, {
