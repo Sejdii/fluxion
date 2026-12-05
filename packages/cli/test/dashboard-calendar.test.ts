@@ -1,5 +1,6 @@
 import {
   InMemoryExportStore,
+  InMemoryLocalCache,
   InMemoryPullRequestSource,
   parseWorkSchedule,
   type FetchedPullRequest,
@@ -33,6 +34,7 @@ function dashboardStarted(start: DashboardStart) {
     repositories: { directory: '/work', locate: async () => [{ path: 'app', repository }] },
     readMigrations: async () => [],
     exportStore: () => new InMemoryExportStore(),
+    localCache: new InMemoryLocalCache(),
     now: () => new Date('2026-06-20T10:00:00Z'),
   };
   return composeDashboard(adapters, start);

@@ -77,3 +77,24 @@ Results go to stdout and errors to stderr.
 | `0`       | Success                                                                                  |
 | `1`       | Usage mistake                                                                            |
 | `2`       | Data problem: `gh` missing or not logged in, no git repositories found, no GitHub remote |
+
+## Local cache
+
+Fluxion keeps a **local cache** of the months that have already ended, one file per repository and month, in `~/.fluxion` (or the folder in `FLUXION_HOME`). The metric commands and the dashboard read an ended month from the local cache before they ask the host, for repositories on any host. The month in progress is always fetched from the host, and Refresh fetches only that month again. See [ADR-0013](../adr/0013-ended-months-are-kept-in-a-local-cache-that-is-always-read-and-written-on-request.md).
+
+Nothing is written to the local cache unless you save a range:
+
+```bash
+fluxion cache save --since 2026-01-01 --until 2026-11-30
+```
+
+```text
+github.com/acme/app 2026-01: saved 42 merged pull requests
+github.com/acme/app 2026-02: skipped, already cached (--force saves it again)
+Saved 1, skipped 1
+```
+
+- `--since`, `--until`, `--repos` and `--migration` work as for the metric commands. Without `--since`, the range covers the 90 days before `--until`.
+- Every month that the range touches and that has ended is saved whole. The month in progress is never saved.
+- Months that are already cached are skipped. `--force` saves them again.
+- A former repository with an export in `migration.yaml` is read from the export and never saved. A month that a migration reads only in part is saved for the days that it reads from each repository.

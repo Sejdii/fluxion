@@ -26,6 +26,8 @@ export type { MetricRequest, MetricResult, MetricRow } from './features/query-me
 export { listFamilies, listMetrics, listMetricsOf } from './metrics/registry.js';
 export type { MetricSummary, MetricValue } from './metrics/registry.js';
 export { InMemoryCache } from './caching/cache.js';
+export { InMemoryLocalCache } from './caching/local-cache.js';
+export type { LocalCache, LocalCacheReader } from './caching/local-cache.js';
 export type { Cache } from './caching/cache.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';
 export { displayName, repositoryKey } from './source/pull-request-source.js';
@@ -62,3 +64,5 @@ export type {
 export type { Distribution, DistributionBin } from './metrics/distribution.js';
 export { parseWorkSchedule } from './metrics/work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';
+export { saveRangeToLocalCache } from './features/save-range/save-range.js';
+export type { SaveOutcome, SaveRangePorts, SaveRangeRequest } from './features/save-range/save-range.js';

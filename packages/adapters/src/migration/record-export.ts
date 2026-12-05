@@ -2,7 +2,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { DataError, displayName, locationName, sameText, type ExportSlot, type Migration } from '@fluxion/core';
 import { isMap, isScalar, parse, parseDocument, type Node, type YAMLMap, type YAMLSeq } from 'yaml';
 import { parseMigrations } from './parse-migrations.js';
-import { writeAtomically } from './write-atomically.js';
+import { writeAtomically } from '../write-atomically.js';
 import { addPair, appendItem, pairOf, removeItem, scalar, setEntry } from './yaml-edits.js';
 
 interface Place {
