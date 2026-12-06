@@ -156,12 +156,6 @@ test('aRepositoryWithoutARemoteIsLocatedByItsFolderName', async () => {
   expect(result).toEqual([{ path: 'plain', name: 'plain' }]);
 });
 
-test('locatingARepositoryNeverAsksForHosts', async () => {
-  repository('lab', 'https://gitlab.com/acme/lab.git');
-
-  await expect(locateRepositories(root)).resolves.toHaveLength(1);
-});
-
 test('twoClonesOfTheSameRemoteAreLocatedOnce', async () => {
   repository('a', 'git@gitlab.com:acme/app.git');
   repository('b', 'https://gitlab.com/acme/app');

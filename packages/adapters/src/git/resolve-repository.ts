@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { basename } from 'node:path';
-import { DataError, locationName, type RepositoryRef } from '@fluxion/core';
+import { DataError, displayName, type RepositoryRef } from '@fluxion/core';
 
 function git(cwd: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -91,5 +91,5 @@ export async function nameCurrentRepository(directory: string): Promise<GitRepos
     throw new DataError(`${directory} is not inside a git repository`);
   });
   const remote = urls.map((url) => remoteOf(url)).find((ref) => ref !== undefined);
-  return remote ? { name: locationName(remote), host: remote.host, remote } : { name: basename(directory) };
+  return remote ? { name: displayName(remote), host: remote.host, remote } : { name: basename(directory) };
 }

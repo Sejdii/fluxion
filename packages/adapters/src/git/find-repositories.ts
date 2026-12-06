@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
-import { DataError, displayName, repositoryKey, type RepositoryRef } from '@fluxion/core';
+import { DataError, repositoryKey, type RepositoryRef } from '@fluxion/core';
 import { isInsideRepository, nameCurrentRepository, resolveCurrentRepository } from './resolve-repository.js';
 
 const SKIPPED_FOLDERS = new Set(['node_modules']);
@@ -35,9 +35,9 @@ async function located(directory: string, found: string): Promise<LocatedReposit
   const { name, host, remote } = await nameCurrentRepository(found);
   return {
     path: relative(directory, found) || '.',
-    name: remote ? displayName(remote) : name,
+    name,
     ...(host ? { host } : {}),
-    key: remote ? repositoryKey(remote) : found,
+    key: remote ? repositoryKey(remote) : `path:${found}`,
   };
 }
 
