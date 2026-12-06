@@ -20,6 +20,9 @@ async function startedLate({ server = null as string | null, stored = {} as Reco
     localCache: () => new Promise(() => undefined),
     turnAutoSave: () => new Promise(() => undefined),
     saveRange: () => new Promise(() => undefined),
+    storage: () => new Promise(() => undefined),
+    deleteRepository: () => new Promise(() => undefined),
+    deleteAll: () => new Promise(() => undefined),
   };
   const session = createLoadSession({ source, storage: memoryStorage(stored), today: () => lateInTheMonth });
   session.start();

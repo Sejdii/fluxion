@@ -6,6 +6,7 @@ import { DetailSkeleton } from './Loading.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
 import { inRailOrder } from './metrics.js';
 import { selectionKey } from './query.js';
+import { StorageDrawer } from './StorageDrawer.js';
 import { Rail } from './Rail.js';
 import type { DashboardActions, DashboardState } from './load-session.js';
 import { TopBar } from './TopBar.js';
@@ -87,6 +88,43 @@ function AppLocalCacheStrip({
       error={state.localCacheError}
       onSave={state.saveRange}
       onAutoSave={state.turnAutoSave}
+      onManage={state.openStorage}
+    />
+  );
+}
+
+function AppDetail({
+  state,
+  selectedId,
+}: {
+  state: DashboardState & DashboardActions;
+  selectedId: string | undefined;
+}) {
+  return (
+    <DetailPane
+      dashboard={state.dashboard}
+      selectedId={selectedId}
+      loading={state.loading}
+      error={state.error}
+      pullRequestCount={state.pullRequestCount}
+      progress={state.progress}
+      onCancel={state.cancel}
+      onRetry={state.retry}
+    />
+  );
+}
+
+function AppStorageDrawer({ state }: { state: DashboardState & DashboardActions }) {
+  if (!state.storageOpen) return null;
+  return (
+    <StorageDrawer
+      storage={state.storage}
+      coverage={state.dashboard?.localCache ?? null}
+      error={state.localCacheError}
+      onClose={state.closeStorage}
+      onAutoSave={state.turnAutoSave}
+      onDeleteRepository={state.deleteRepository}
+      onDeleteAll={state.deleteAll}
     />
   );
 }
@@ -107,17 +145,9 @@ export function App() {
           onSelect={setSelectedId}
           loading={state.loading}
         />
-        <DetailPane
-          dashboard={state.dashboard}
-          selectedId={selectedId}
-          loading={state.loading}
-          error={state.error}
-          pullRequestCount={state.pullRequestCount}
-          progress={state.progress}
-          onCancel={state.cancel}
-          onRetry={state.retry}
-        />
+        <AppDetail state={state} selectedId={selectedId} />
       </div>
+      <AppStorageDrawer state={state} />
     </div>
   );
 }

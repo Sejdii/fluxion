@@ -25,6 +25,7 @@ function strip(view: LocalCacheCoverage, bytes = 3 * 1024 * 1024): string {
       error={null}
       onSave={() => undefined}
       onAutoSave={() => undefined}
+      onManage={() => undefined}
     />,
   );
 }
@@ -76,5 +77,5 @@ test('saveThisRangeIsOfferedOnlyWhenCoverageIsNotFull', () => {
 test('theStripShowsTheTotalSizeOnDisk', () => {
   const html = strip(coverage([], []), 5 * 1024 * 1024 + 300 * 1024);
 
-  expect(text(html)).toContain('5.3 MB on disk');
+  expect(text(html)).toContain('5.3 MB on disk · Manage…');
 });

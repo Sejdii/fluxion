@@ -16,6 +16,9 @@ export const unusedRunners: Runners = {
 
 export const unusedLocalCache: LocalCacheUseCase = {
   status: unused,
+  storage: unused,
+  deleteRepository: unused,
+  deleteAll: unused,
   turnAutoSave: unused,
   saveRange: unused,
 };

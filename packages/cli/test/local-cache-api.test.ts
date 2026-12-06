@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { LocalCacheCoverage } from '@fluxion/core';
+import type { LocalCacheCoverage, LocalCacheStorage } from '@fluxion/core';
 import {
   createDashboardApp,
   type DashboardQuery,
@@ -13,14 +13,46 @@ const coverage: LocalCacheCoverage = {
   repositories: [{ repository: 'github.com/acme/app', months: ['2026-04'], cached: ['2026-04'] }],
 };
 
+const storage: LocalCacheStorage = {
+  autoSave: false,
+  bytes: 2048,
+  months: 1,
+  repositories: [
+    {
+      repository: { host: 'github.com', owner: 'acme', name: 'app' },
+      months: 1,
+      cachedMonths: [{ month: '2026-04', bytes: 2048, outdated: false }],
+      bytes: 2048,
+      outdatedMonths: 0,
+      former: false,
+    },
+  ],
+};
+const emptyStorage: LocalCacheStorage = { autoSave: false, bytes: 0, months: 0, repositories: [] };
+
 function jobsSettled(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));
 }
 
+function storageStub(deleted: string[]): Pick<LocalCacheUseCase, 'storage' | 'deleteRepository' | 'deleteAll'> {
+  return {
+    storage: () => Promise.resolve(storage),
+    deleteRepository: ({ host, owner, name }) => {
+      deleted.push(`${host}/${owner}/${name}`);
+      return Promise.resolve(emptyStorage);
+    },
+    deleteAll: () => {
+      deleted.push('all');
+      return Promise.resolve(emptyStorage);
+    },
+  };
+}
+
 function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = {}) {
-  const state = { autoSave: false, saved: [] as DashboardQuery[] };
+  const state = { autoSave: false, saved: [] as DashboardQuery[], deleted: [] as string[] };
   const localCache: LocalCacheUseCase = {
     status: () => Promise.resolve({ autoSave: state.autoSave, bytes: 2048 }),
+    ...storageStub(state.deleted),
     turnAutoSave: (on) => {
       state.autoSave = on;
       return localCache.status();
@@ -109,4 +141,40 @@ test('anUnknownSaveJobIsNotFound', async () => {
   const response = await api.request('/api/local-cache/jobs/nope');
 
   expect([response.status, await response.json()]).toEqual([404, { error: 'Unknown save job' }]);
+});
+
+test('apiLocalCacheStorageReturnsTheSizeAndTheMonthsPerRepository', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/local-cache/storage');
+
+  expect([response.status, await response.json()]).toEqual([200, storage]);
+});
+
+test('apiLocalCacheRepositoriesDeleteRemovesOneRepositoryAndReturnsTheStorage', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/local-cache/repositories?name=github.com/acme/app', { method: 'DELETE' });
+
+  expect([response.status, await response.json(), api.deleted]).toEqual([200, emptyStorage, ['github.com/acme/app']]);
+});
+
+test('apiLocalCacheRepositoriesDeleteWithoutAValidNameIsABadRequestAndDeletesNothing', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/local-cache/repositories?name=app', { method: 'DELETE' });
+
+  expect([response.status, await response.json(), api.deleted]).toEqual([
+    400,
+    { error: 'Invalid repository "app". Use host/owner/name' },
+    [],
+  ]);
+});
+
+test('apiLocalCacheDeleteRemovesEverythingAndReturnsTheEmptyStorage', async () => {
+  const api = harness();
+
+  const response = await api.request('/api/local-cache', { method: 'DELETE' });
+
+  expect([response.status, await response.json(), api.deleted]).toEqual([200, emptyStorage, ['all']]);
 });

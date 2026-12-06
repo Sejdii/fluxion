@@ -20,9 +20,16 @@ export interface WriteOptions {
   former?: boolean;
 }
 
+export interface CachedMonth {
+  month: string;
+  bytes: number;
+  outdated: boolean;
+}
+
 export interface RepositoryUsage {
   repository: RepositoryRef;
   months: number;
+  cachedMonths: CachedMonth[];
   bytes: number;
   outdatedMonths: number;
   former: boolean;
@@ -46,6 +53,7 @@ export const NO_LOCAL_CACHE: LocalCacheReader = {
 
 export interface MonthUsage {
   repository: RepositoryRef;
+  month: string;
   bytes: number;
   outdated: boolean;
   former: boolean;
@@ -59,6 +67,9 @@ function usageOf(months: MonthUsage[]): RepositoryUsage {
   return {
     repository: months[0]!.repository,
     months: months.length,
+    cachedMonths: months
+      .map(({ month, bytes, outdated }) => ({ month, bytes, outdated }))
+      .sort((one, other) => one.month.localeCompare(other.month)),
     bytes: months.reduce((sum, month) => sum + month.bytes, 0),
     outdatedMonths: months.filter((month) => month.outdated).length,
     former: months.some((month) => month.former),
@@ -79,6 +90,11 @@ interface Entry extends MonthUsage {
 }
 
 const UNREADABLE_ENTRY_BYTES = 1;
+const MONTH_LENGTH = 7;
+
+function monthKeyOf({ since }: DateRange): string {
+  return since.slice(0, MONTH_LENGTH);
+}
 
 function keyOf(location: RepositoryRef, days: DateRange): string {
   return `${repositoryKeyOf(location)}|${days.since}..${days.until}`;
@@ -99,7 +115,14 @@ export class InMemoryLocalCache implements LocalCache {
   ): Promise<void> {
     const bytes = JSON.stringify(pullRequests).length;
     const entry: LocalEntry = { state: 'saved', pullRequests };
-    this.entries.set(keyOf(location, days), { repository: location, entry, bytes, outdated: false, former });
+    this.entries.set(keyOf(location, days), {
+      repository: location,
+      month: monthKeyOf(days),
+      entry,
+      bytes,
+      outdated: false,
+      former,
+    });
     return Promise.resolve();
   }
 
@@ -119,6 +142,7 @@ export class InMemoryLocalCache implements LocalCache {
   private writeUnreadable(location: RepositoryRef, days: DateRange, entry: LocalEntry): void {
     this.entries.set(keyOf(location, days), {
       repository: location,
+      month: monthKeyOf(days),
       entry,
       bytes: UNREADABLE_ENTRY_BYTES,
       outdated: entry.state === 'outdated',

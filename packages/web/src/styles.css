@@ -1102,3 +1102,130 @@ table.data th {
     animation-duration: 0.01s;
   }
 }
+
+.cache-cell-outdated {
+  background: repeating-linear-gradient(45deg, var(--muted) 0 2px, transparent 2px 4px);
+}
+.cache-cell-in-view {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 1px;
+}
+.danger {
+  color: var(--bg);
+  background: var(--worse);
+  border: 0;
+  border-radius: 99px;
+  padding: 0.3em 1.1em;
+  font-weight: 700;
+}
+.badge {
+  display: inline-block;
+  font-size: 0.72em;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 0 0.6em;
+  color: var(--muted);
+}
+.hint {
+  margin: 0;
+  font-size: 0.78em;
+  color: var(--muted);
+}
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  z-index: 40;
+}
+.drawer {
+  position: fixed;
+  z-index: 41;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(32em, 100%);
+  background: var(--raised);
+  border-left: 1px solid var(--line);
+  padding: 1.2em 1.3em 3em;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+  animation: drawer-in 0.18s ease-out;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
+.drawer-close {
+  align-self: flex-end;
+  font-size: 1.1em;
+}
+.drawer-total {
+  font-size: 2.2em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.drawer-bar {
+  display: flex;
+  height: 0.8em;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--line);
+}
+.drawer-auto-save {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+.drawer-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1em;
+  align-items: center;
+  font-size: 0.75em;
+}
+.drawer-repository {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+.drawer-repository-head {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  font-size: 0.85em;
+}
+.drawer-dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  flex: none;
+}
+.drawer-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.drawer-months .cache-cell {
+  width: 0.85em;
+  height: 0.85em;
+}
+.drawer-range {
+  font-size: 0.78em;
+}
+.drawer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em;
+  align-items: center;
+  font-size: 0.85em;
+  border-top: 1px solid var(--line);
+  padding-top: 1em;
+}

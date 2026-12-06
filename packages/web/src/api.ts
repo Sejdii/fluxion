@@ -2,6 +2,7 @@ import type {
   Dashboard,
   DashboardProgress,
   LocalCacheCoverage,
+  LocalCacheStorage,
   LocalCacheSummary,
   RepositoryOption,
 } from '@fluxion/core';
@@ -95,6 +96,19 @@ export function saveRange(query: Query, options: LoadOptions = {}): Promise<Loca
 
 export async function fetchLocalCacheSummary(): Promise<LocalCacheSummary> {
   return bodyOf<LocalCacheSummary>(await fetch('/api/local-cache'));
+}
+
+export async function fetchLocalCacheStorage(): Promise<LocalCacheStorage> {
+  return bodyOf<LocalCacheStorage>(await fetch('/api/local-cache/storage'));
+}
+
+export async function deleteLocalCacheRepository(name: string): Promise<LocalCacheStorage> {
+  const response = await fetch(`/api/local-cache/repositories?name=${encodeURIComponent(name)}`, { method: 'DELETE' });
+  return bodyOf<LocalCacheStorage>(response);
+}
+
+export async function deleteLocalCache(): Promise<LocalCacheStorage> {
+  return bodyOf<LocalCacheStorage>(await fetch('/api/local-cache', { method: 'DELETE' }));
 }
 
 export async function turnAutoSave(on: boolean): Promise<LocalCacheSummary> {

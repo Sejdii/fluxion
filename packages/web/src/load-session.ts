@@ -2,6 +2,7 @@ import type {
   Dashboard,
   DashboardProgress,
   LocalCacheCoverage,
+  LocalCacheStorage,
   LocalCacheSummary,
   RepositoryOption,
 } from '@fluxion/core';
@@ -10,6 +11,7 @@ import { calendarToday, calendarZone } from './calendar-today.js';
 import { loadSettings, rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';
 import { defaultQuery, queryKey, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
+import { openStorage, refreshStorage, showDeleted } from './storage-session.js';
 
 export interface DashboardState {
   options: RepositoryOption[];
@@ -23,6 +25,8 @@ export interface DashboardState {
   localCache: LocalCacheSummary | null;
   saving: boolean;
   localCacheError: string | null;
+  storageOpen: boolean;
+  storage: LocalCacheStorage | null;
 }
 
 export interface DashboardActions {
@@ -32,6 +36,10 @@ export interface DashboardActions {
   cancel(): void;
   saveRange(): void;
   turnAutoSave(on: boolean): void;
+  openStorage(): void;
+  closeStorage(): void;
+  deleteRepository(name: string): void;
+  deleteAll(): void;
 }
 
 export interface DashboardSource {
@@ -42,6 +50,9 @@ export interface DashboardSource {
   localCache(): Promise<LocalCacheSummary>;
   turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
   saveRange(query: Query): Promise<LocalCacheCoverage>;
+  storage(): Promise<LocalCacheStorage>;
+  deleteRepository(name: string): Promise<LocalCacheStorage>;
+  deleteAll(): Promise<LocalCacheStorage>;
 }
 
 export interface LoadSession extends DashboardActions {
@@ -68,6 +79,8 @@ const INITIAL: DashboardState = {
   localCache: null,
   saving: false,
   localCacheError: null,
+  storageOpen: false,
+  storage: null,
 };
 const CANCELLED_MESSAGE = 'Loading cancelled.';
 
@@ -149,6 +162,13 @@ function showCoverage(context: Context, query: Query, localCache: LocalCacheCove
   if (dashboard && shown && queryKey(shown) === key) context.store.update({ dashboard: { ...dashboard, localCache } });
 }
 
+function deleted(context: Context, deleting: Promise<LocalCacheStorage>): void {
+  showDeleted(context, deleting, () => {
+    context.cache.clear();
+    showFreshCoverage(context);
+  });
+}
+
 function saveRange(context: Context): void {
   const { query, saving } = context.store.getState();
   if (!query || saving) return;
@@ -158,12 +178,13 @@ function saveRange(context: Context): void {
       showCoverage(context, query, localCache);
       context.store.update({ saving: false });
       showLocalCacheSummary(context);
+      refreshStorage(context);
     },
     (error: Error) => context.store.update({ saving: false, localCacheError: error.message }),
   );
 }
 
-function showCoverageAfterAutoSave(context: Context): void {
+function showFreshCoverage(context: Context): void {
   const { query } = context.store.getState();
   if (!query) return;
   context.source.dashboard(query, false).then(
@@ -179,7 +200,8 @@ function turnAutoSave(context: Context, on: boolean): void {
   source.turnAutoSave(on).then(
     (localCache) => {
       store.update({ localCache });
-      if (on) showCoverageAfterAutoSave(context);
+      if (on) showFreshCoverage(context);
+      refreshStorage(context);
     },
     (error: Error) => store.update({ localCache: before, localCacheError: error.message }),
   );
@@ -225,6 +247,15 @@ async function start(context: Context): Promise<void> {
   }
 }
 
+function storageActions(context: Context) {
+  return {
+    openStorage: () => openStorage(context),
+    closeStorage: () => context.store.update({ storageOpen: false, storage: null }),
+    deleteRepository: (name: string) => deleted(context, context.source.deleteRepository(name)),
+    deleteAll: () => deleted(context, context.source.deleteAll()),
+  };
+}
+
 export function createLoadSession(environment: Environment): LoadSession {
   const store = createStore();
   const context: Context = { ...environment, store, tickets: createTickets(store), cache: new Map() };
@@ -251,5 +282,6 @@ export function createLoadSession(environment: Environment): LoadSession {
     },
     saveRange: () => saveRange(context),
     turnAutoSave: (on) => turnAutoSave(context, on),
+    ...storageActions(context),
   };
 }

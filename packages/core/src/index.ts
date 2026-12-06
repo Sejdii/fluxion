@@ -34,6 +34,7 @@ export {
   usageByRepository,
 } from './caching/local-cache.js';
 export type {
+  CachedMonth,
   LocalCache,
   LocalCacheReader,
   LocalEntry,
@@ -86,6 +87,10 @@ export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-sc
 export { saveRangeToLocalCache } from './features/save-range/save-range.js';
 export type { SaveOutcome, SaveRangePorts, SaveRangeRequest } from './features/save-range/save-range.js';
 export { localCacheStatus } from './features/local-cache-storage/local-cache-status.js';
-export type { LocalCacheStatus, LocalCacheSummary } from './features/local-cache-storage/local-cache-status.js';
+export type {
+  LocalCacheStatus,
+  LocalCacheStorage,
+  LocalCacheSummary,
+} from './features/local-cache-storage/local-cache-status.js';
 export { clearLocalCache } from './features/local-cache-storage/clear-local-cache.js';
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';

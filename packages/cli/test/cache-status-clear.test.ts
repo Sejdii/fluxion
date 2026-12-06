@@ -83,6 +83,7 @@ test('cacheStatusPrintsSizesInHumanUnits', async () => {
   const usage = (name: string, bytes: number) => ({
     repository: { host: 'github.com', owner: 'acme', name },
     months: 1,
+    cachedMonths: [{ month: '2026-01', bytes, outdated: false }],
     bytes,
     outdatedMonths: 0,
     former: false,

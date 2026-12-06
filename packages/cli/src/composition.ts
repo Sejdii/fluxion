@@ -100,6 +100,23 @@ function dashboardRequests(
   return { selection, portsFor, scheduleOf, requestOf };
 }
 
+type StorageUseCase = Pick<LocalCacheUseCase, 'storage' | 'deleteRepository' | 'deleteAll'>;
+
+function storageUseCase({ localCache, autoSave }: Adapters): StorageUseCase {
+  const storage = async () => ({ ...(await localCacheStatus(localCache)), autoSave: await autoSave.isOn() });
+  return {
+    storage,
+    deleteRepository: async (repository) => {
+      await clearLocalCache(localCache, repository);
+      return storage();
+    },
+    deleteAll: async () => {
+      await clearLocalCache(localCache);
+      return storage();
+    },
+  };
+}
+
 function localCacheUseCase(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
@@ -111,6 +128,7 @@ function localCacheUseCase(
     bytes: (await localCacheStatus(adapters.localCache)).bytes,
   });
   return {
+    ...storageUseCase(adapters),
     status,
     turnAutoSave: async (on) => {
       await adapters.autoSave.turn(on);
