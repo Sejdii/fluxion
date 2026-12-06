@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { DataError } from '@fluxion/core';
+import { DataError, type GithubAccess } from '@fluxion/core';
 import type { GithubApi, GraphqlVariables } from './github-api.js';
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
@@ -9,6 +9,10 @@ interface GraphqlResponse {
   errors?: { message: string }[];
 }
 
+class GhMissing extends DataError {}
+
+class GhLoggedOut extends DataError {}
+
 function loginCommand(host: string | undefined): string {
   return host ? `gh auth login --hostname ${host}` : 'gh auth login';
 }
@@ -17,7 +21,7 @@ function failureOf(message: string, host: string | undefined): DataError {
   if (/unknown flag: --json/.test(message))
     return new DataError('This gh CLI is too old to list its hosts. Upgrade gh');
   if (!/gh auth login/.test(message)) return new DataError(`gh failed: ${message}`);
-  return new DataError(`gh is not logged in${host ? ` to ${host}` : ''}. Run \`${loginCommand(host)}\``);
+  return new GhLoggedOut(`gh is not logged in${host ? ` to ${host}` : ''}. Run \`${loginCommand(host)}\``);
 }
 
 function runGh(args: string[], host?: string): Promise<string> {
@@ -26,7 +30,7 @@ function runGh(args: string[], host?: string): Promise<string> {
       if (!error) return resolve(stdout);
       if ('code' in error && error.code === 'ENOENT') {
         return reject(
-          new DataError('The gh CLI was not found. Install it from https://cli.github.com and run `gh auth login`'),
+          new GhMissing('The gh CLI was not found. Install it from https://cli.github.com and run `gh auth login`'),
         );
       }
       reject(failureOf(stderr.trim() || error.message, host));
@@ -56,13 +60,23 @@ export function hostsWithALogin(accountsByHost: HostAccounts): string[] {
   const hosts = Object.entries(accountsByHost)
     .filter(([, accounts]) => accounts.some((account) => account.state === 'success' || account.login !== ''))
     .map(([host]) => host);
-  if (hosts.length === 0) throw new DataError(`gh is not logged in. Run \`${loginCommand(undefined)}\``);
+  if (hosts.length === 0) throw new GhLoggedOut(`gh is not logged in. Run \`${loginCommand(undefined)}\``);
   return hosts;
 }
 
 export async function loggedInHosts(): Promise<string[]> {
   const status = parseResponse<{ hosts: HostAccounts }>(await runGh(['auth', 'status', '--json', 'hosts']));
   return hostsWithALogin(status.hosts);
+}
+
+export async function githubAccess(): Promise<GithubAccess> {
+  try {
+    return { state: 'ready', hosts: await loggedInHosts() };
+  } catch (error) {
+    if (error instanceof GhMissing) return { state: 'missing' };
+    if (error instanceof GhLoggedOut) return { state: 'loggedOut' };
+    throw error;
+  }
 }
 
 export class GithubCliExecutor implements GithubApi {

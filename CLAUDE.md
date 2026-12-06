@@ -7,3 +7,11 @@ Issues are tracked in GitHub Issues (Sejdii/fluxion) via the `gh` CLI. See `docs
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Branch convention
+
+- Features: `feature/TICKET_NR-description`, for example `feature/154-register-metric-groups`.
+- Bugs: `bugfix/TICKET_NR-description`.
+- Prototypes: `prototype/TICKET_NR-description`.
+
+`TICKET_NR` is the GitHub issue number. Leave it out when there is no issue for the work.

@@ -34,6 +34,7 @@ function dashboardStarted(start: DashboardStart) {
   const adapters: Adapters = {
     pullRequests: source,
     repositories: locatorOf('/work', () => [{ path: 'app', repository }]),
+    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: async () => [],
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),

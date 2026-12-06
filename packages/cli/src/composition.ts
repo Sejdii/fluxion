@@ -7,6 +7,7 @@ import {
   localCacheStatus,
   explainPullRequest,
   exportFormerHistory,
+  groupAvailability,
   queryDashboard,
   queryLocalCacheCoverage,
   queryMetric,
@@ -17,6 +18,7 @@ import {
   type DashboardPorts,
   type DashboardRequest,
   type ExportStore,
+  type GithubAccess,
   type LocalCache,
   type MetricPorts,
   type Migration,
@@ -28,6 +30,7 @@ import {
   createDashboardApp,
   type DashboardQuery,
   type DashboardUseCase,
+  type GroupsQuery,
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
@@ -40,6 +43,7 @@ const FREE_PORT = 0;
 export interface Adapters {
   pullRequests: PullRequestSource;
   repositories: RepositoryLocator;
+  githubAccess(): Promise<GithubAccess>;
   readMigrations(path?: string): Promise<Migration[]>;
   exportStore(migrationPath?: string): ExportStore;
   localCache: LocalCache;
@@ -144,6 +148,35 @@ function localCacheUseCase(
   };
 }
 
+function sessionCached<T>(load: () => Promise<T>) {
+  let value: Promise<T> | undefined;
+  const get = () => {
+    if (value) return value;
+    const loading: Promise<T> = load().catch((error: unknown) => {
+      if (value === loading) value = undefined;
+      throw error;
+    });
+    value = loading;
+    return loading;
+  };
+  return {
+    get,
+    clear: () => {
+      value = undefined;
+    },
+  };
+}
+
+function groupsOf(
+  { selection }: DashboardRequests,
+  github: ReturnType<typeof sessionCached<GithubAccess>>,
+): DashboardUseCase['groups'] {
+  return async ({ repos, refresh }: GroupsQuery) => {
+    if (refresh) github.clear();
+    return groupAvailability(await selection.optionsOf(repos), github.get);
+  };
+}
+
 function dashboardUseCase(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
@@ -152,6 +185,7 @@ function dashboardUseCase(
 ): DashboardUseCase {
   const { now } = adapters;
   const requests = dashboardRequests(adapters, pullRequests, start, migrations);
+  const github = sessionCached(adapters.githubAccess);
   const { selection, portsFor, scheduleOf, requestOf } = requests;
   return {
     localCache: localCacheUseCase(adapters, pullRequests, requests),
@@ -163,7 +197,11 @@ function dashboardUseCase(
       const { ports, request } = requestOf(query);
       return withDamaged(await queryDashboard(ports, request, now(), onProgress), pullRequests);
     },
-    refresh: () => pullRequests.clear(),
+    groups: groupsOf(requests, github),
+    refresh: () => {
+      github.clear();
+      return pullRequests.clear();
+    },
   };
 }
 

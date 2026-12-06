@@ -26,6 +26,7 @@ function checkRequested(directory: string, paths: string[], trusted: string[]): 
 
 export interface DashboardRepositories {
   options(): Promise<RepositoryOption[]>;
+  optionsOf(paths: string[] | undefined): Promise<RepositoryOption[]>;
   requested(paths: string[] | undefined): RepositoryFinder;
 }
 
@@ -33,9 +34,14 @@ export function dashboardRepositories(
   locator: RepositoryLocator,
   starting: string[] | undefined,
 ): DashboardRepositories {
+  const optionsOf = async (paths: string[] | undefined) =>
+    (await locator.locate(paths)).map(({ path, name, host }) => ({ path, name, ...(host ? { host } : {}) }));
   return {
-    options: async () =>
-      (await locator.locate(starting)).map(({ path, name, host }) => ({ path, name, ...(host ? { host } : {}) })),
+    options: () => optionsOf(starting),
+    optionsOf: (paths) => {
+      checkRequested(locator.directory, paths ?? [], starting ?? []);
+      return optionsOf(paths ?? starting);
+    },
     requested: (paths) => {
       checkRequested(locator.directory, paths ?? [], starting ?? []);
       return locatedRepositories(locator, paths ?? starting);

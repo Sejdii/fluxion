@@ -6,6 +6,7 @@ import {
   parseWorkSchedule,
   type Dashboard,
   type DashboardProgress,
+  type GroupAvailability,
   type LocalCacheCoverage,
   type LocalCacheStorage,
   type LocalCacheSummary,
@@ -43,6 +44,11 @@ export interface LocalCacheUseCase {
   saveRange(query: DashboardQuery): Promise<LocalCacheCoverage>;
 }
 
+export interface GroupsQuery {
+  repos?: string[];
+  refresh: boolean;
+}
+
 export interface DashboardUseCase {
   timeZone: string | null;
   localCache: LocalCacheUseCase;
@@ -50,6 +56,7 @@ export interface DashboardUseCase {
   query(query: DashboardQuery, onProgress?: ProgressListener): Promise<Dashboard>;
   refresh(): Promise<void>;
   repositories(): Promise<RepositoryOption[]>;
+  groups(query: GroupsQuery): Promise<GroupAvailability[]>;
 }
 
 const QUICK_ANSWER_MS = 1000;
@@ -157,6 +164,16 @@ function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, quickA
   });
 }
 
+function addGroupsRoute(app: Hono, useCase: DashboardUseCase): void {
+  app.get('/api/groups', async (context) => {
+    const params = new URL(context.req.url).searchParams;
+    const repos = splitRepos(params.get('repos') ?? undefined);
+    return context.json({
+      groups: await useCase.groups({ refresh: params.get('refresh') === 'true', ...(repos ? { repos } : {}) }),
+    });
+  });
+}
+
 function dashboardRequestOf(context: Context): { query: DashboardQuery; refresh: boolean } {
   const params = new URL(context.req.url).searchParams;
   return { query: queryOf(params), refresh: params.get('refresh') === 'true' };
@@ -180,6 +197,7 @@ export function createDashboardApp(
     context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))),
   );
   app.get('/api/calendar', (context) => context.json({ timeZone: useCase.timeZone }));
+  addGroupsRoute(app, useCase);
   app.get('/api/repositories', async (context) => context.json({ repositories: await useCase.repositories() }));
   app.onError((error, context) => {
     if (error instanceof UsageError) return context.json({ error: error.message }, HTTP_BAD_REQUEST);

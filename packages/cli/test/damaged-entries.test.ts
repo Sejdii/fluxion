@@ -36,6 +36,7 @@ function adapters(): Adapters & { localCache: InMemoryLocalCache } {
   return {
     pullRequests: source,
     repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
+    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),
