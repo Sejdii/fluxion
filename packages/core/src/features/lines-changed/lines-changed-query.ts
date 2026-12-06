@@ -3,15 +3,8 @@ import type { DateRange } from '../../calendar/date-range.js';
 import { bucketsOf, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
 import { resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
-import {
-  gitProblemText,
-  linesChanged,
-  linesOf,
-  shallowNoteOf,
-  LINE_PARTS,
-  type LinePart,
-  type ShallowNote,
-} from '../../metrics/lines-changed.js';
+import { gitProblemText, linesChanged, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
+import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
 import { statisticsOf } from '../../metrics/registry.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type {
@@ -83,11 +76,10 @@ export async function readCommits(
   timeZone: string,
 ): Promise<ReadCommits> {
   const read = await Promise.all(
-    repositories.map(async ({ path, name }) => ({
-      name,
-      commits: await history.defaultBranchCommits(path),
-      shallow: await history.isShallow(path),
-    })),
+    repositories.map(async ({ path, name }) => {
+      const [commits, shallow] = await Promise.all([history.defaultBranchCommits(path), history.isShallow(path)]);
+      return { name, commits, shallow };
+    }),
   );
   const shallowNotes = read
     .filter(({ shallow }) => shallow)

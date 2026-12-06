@@ -1,7 +1,7 @@
 import type { DateRange } from '../calendar/date-range.js';
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { MigrationFacts } from '../repositories/migration.js';
-import type { ShallowNote } from './lines-changed.js';
+import type { ShallowNote } from './shallow-note.js';
 import type { Distribution } from './distribution.js';
 import type { WorkSchedule } from './work-schedule.js';
 

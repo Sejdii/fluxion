@@ -37,17 +37,6 @@ const REASONS: Record<GitProblem, (name: string) => string> = {
     `${name} has no default branch: origin/HEAD, a local main and a local master were all not found`,
 };
 
-export interface ShallowNote {
-  repository: string;
-  oldestCommit: string;
-  text: string;
-}
-
-export function shallowNoteOf(repository: string, oldestCommit: string): ShallowNote {
-  const text = `${repository} is a shallow clone: history before ${oldestCommit}, its oldest commit present, is incomplete, so earlier periods are not a quiet start`;
-  return { repository, oldestCommit, text };
-}
-
 export function gitProblemText(name: string, problem: GitProblem): string {
   return REASONS[problem](name);
 }

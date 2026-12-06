@@ -123,4 +123,5 @@ export type {
 } from './features/lines-changed/git-dashboard-query.js';
 export type { LinesChangedPorts, LinesChangedRequest } from './features/lines-changed/lines-changed-query.js';
 export { LINE_PARTS } from './metrics/lines-changed.js';
-export type { LinePart, ShallowNote } from './metrics/lines-changed.js';
+export type { LinePart } from './metrics/lines-changed.js';
+export type { ShallowNote } from './metrics/shallow-note.js';
