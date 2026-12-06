@@ -56,6 +56,10 @@ _Avoid_: First review, first comment
 
 ## Metrics
 
+**Metric group**:
+A named set of metrics that read from the same kind of data, such as pull requests or git history. The user chooses one group at a time. A group is unavailable when the data it needs cannot be read for the selected repositories.
+_Avoid_: Statistic group, category, source
+
 **Review waiting time**:
 The time from ready for review to the first response of a merged PR.
 _Avoid_: Time to first review, pickup time
