@@ -11,7 +11,7 @@ import { calendarToday, calendarZone } from './calendar-today.js';
 import { loadSettings, rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';
 import { defaultQuery, queryKey, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
-import { openStorage, refreshStorage, showDeleted } from './storage-session.js';
+import { openStorage, refreshStorage, showStorageAfterDelete } from './storage-session.js';
 
 export interface DashboardState {
   options: RepositoryOption[];
@@ -162,8 +162,8 @@ function showCoverage(context: Context, query: Query, localCache: LocalCacheCove
   if (dashboard && shown && queryKey(shown) === key) context.store.update({ dashboard: { ...dashboard, localCache } });
 }
 
-function deleted(context: Context, deleting: Promise<LocalCacheStorage>): void {
-  showDeleted(context, deleting, () => {
+function afterDelete(context: Context, deleting: Promise<LocalCacheStorage>): void {
+  showStorageAfterDelete(context, deleting, () => {
     context.cache.clear();
     showFreshCoverage(context);
   });
@@ -251,8 +251,8 @@ function storageActions(context: Context) {
   return {
     openStorage: () => openStorage(context),
     closeStorage: () => context.store.update({ storageOpen: false, storage: null }),
-    deleteRepository: (name: string) => deleted(context, context.source.deleteRepository(name)),
-    deleteAll: () => deleted(context, context.source.deleteAll()),
+    deleteRepository: (name: string) => afterDelete(context, context.source.deleteRepository(name)),
+    deleteAll: () => afterDelete(context, context.source.deleteAll()),
   };
 }
 

@@ -36,19 +36,5 @@ export function useDashboard(): DashboardState & DashboardActions {
   );
   const state = useSyncExternalStore(session.subscribe, session.getState);
   useEffect(() => session.start(), [session]);
-  const { apply, refresh, retry, cancel, saveRange, turnAutoSave } = session;
-  const { openStorage, closeStorage, deleteRepository, deleteAll } = session;
-  return {
-    ...state,
-    apply,
-    refresh,
-    retry,
-    cancel,
-    saveRange,
-    turnAutoSave,
-    openStorage,
-    closeStorage,
-    deleteRepository,
-    deleteAll,
-  };
+  return { ...state, ...session };
 }

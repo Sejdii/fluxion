@@ -80,7 +80,7 @@ test('deletingOneRepositoryRemovesItFromTheDrawerTheStripAndTheLocalCache', asyn
   await expect(drawer(page).getByRole('region', { name: 'github.com/acme/api' })).toBeHidden();
   expect((await dashboard.localCache.usage()).map((usage) => usage.repository.name)).toEqual(['app']);
   await drawer(page).getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('status', { name: 'Local cache' })).toContainText('on disk');
+  await expect(page.getByRole('status', { name: 'Local cache' })).toContainText('1 KB on disk');
 });
 
 test('cancellingDeleteAllKeepsEverything', async ({ page }) => {

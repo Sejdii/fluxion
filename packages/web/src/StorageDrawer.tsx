@@ -25,7 +25,7 @@ function SpaceBar({ storage }: { storage: LocalCacheStorage }) {
         <span
           key={locationName(usage.repository)}
           title={`${locationName(usage.repository)}: ${formatBytes(usage.bytes)}`}
-          style={{ flex: usage.bytes / storage.bytes, background: colourOf(index) }}
+          style={{ flex: storage.bytes === 0 ? 1 : usage.bytes / storage.bytes, background: colourOf(index) }}
         />
       ))}
     </div>

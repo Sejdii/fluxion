@@ -1,4 +1,5 @@
 import type { DateRange } from '../calendar/date-range.js';
+import { monthOf } from './ended-months.js';
 import { locationName } from '../repositories/location.js';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
 
@@ -90,11 +91,6 @@ interface Entry extends MonthUsage {
 }
 
 const UNREADABLE_ENTRY_BYTES = 1;
-const MONTH_LENGTH = 7;
-
-function monthKeyOf({ since }: DateRange): string {
-  return since.slice(0, MONTH_LENGTH);
-}
 
 function keyOf(location: RepositoryRef, days: DateRange): string {
   return `${repositoryKeyOf(location)}|${days.since}..${days.until}`;
@@ -117,7 +113,7 @@ export class InMemoryLocalCache implements LocalCache {
     const entry: LocalEntry = { state: 'saved', pullRequests };
     this.entries.set(keyOf(location, days), {
       repository: location,
-      month: monthKeyOf(days),
+      month: monthOf(days),
       entry,
       bytes,
       outdated: false,
@@ -142,7 +138,7 @@ export class InMemoryLocalCache implements LocalCache {
   private writeUnreadable(location: RepositoryRef, days: DateRange, entry: LocalEntry): void {
     this.entries.set(keyOf(location, days), {
       repository: location,
-      month: monthKeyOf(days),
+      month: monthOf(days),
       entry,
       bytes: UNREADABLE_ENTRY_BYTES,
       outdated: entry.state === 'outdated',

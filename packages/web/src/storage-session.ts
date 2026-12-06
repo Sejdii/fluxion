@@ -12,6 +12,10 @@ export interface StorageContext {
   store: { getState(): StorageState; update(change: Partial<StorageState>): void };
 }
 
+function summaryOf({ autoSave, bytes }: LocalCacheStorage): LocalCacheSummary {
+  return { autoSave, bytes };
+}
+
 export function refreshStorage({ source, store }: StorageContext): void {
   if (!store.getState().storageOpen) return;
   source.storage().then(
@@ -28,7 +32,7 @@ export function openStorage({ source, store }: StorageContext): void {
   );
 }
 
-export function showDeleted(
+export function showStorageAfterDelete(
   { store }: StorageContext,
   deleting: Promise<LocalCacheStorage>,
   onDeleted: () => void,
@@ -36,7 +40,7 @@ export function showDeleted(
   store.update({ localCacheError: null });
   deleting.then(
     (storage) => {
-      store.update({ storage, localCache: { autoSave: storage.autoSave, bytes: storage.bytes } });
+      store.update({ storage, localCache: summaryOf(storage) });
       onDeleted();
     },
     (error: Error) => store.update({ localCacheError: error.message }),
