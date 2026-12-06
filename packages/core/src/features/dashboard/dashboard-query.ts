@@ -1,4 +1,4 @@
-import { trendOf, type Trend } from './trend.js';
+import { trendOf, type Trend } from '../../metrics/trend.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
 import { summaryOf, type Sample, type SampleSummary } from '../../metrics/sample-summary.js';

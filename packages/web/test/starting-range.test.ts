@@ -17,6 +17,7 @@ async function startedLate({ server = null as string | null, stored = {} as Reco
     groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
     timeZone: async () => server,
     count: async () => 5000,
+    gitDashboard: () => Promise.reject(new Error('not used')),
     dashboard: (query) => (loads.push(query), new Promise<Dashboard>(() => undefined)),
     localCache: () => new Promise(() => undefined),
     turnAutoSave: () => new Promise(() => undefined),

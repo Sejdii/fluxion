@@ -8,6 +8,9 @@ export const METRIC_NAMES: Record<string, string> = {
   prSize: 'PR size',
   comments: 'Comments',
   reviewers: 'Reviewers',
+  linesChanged: 'Lines changed',
+  linesAdded: 'Lines added',
+  linesDeleted: 'Lines deleted',
 };
 
 export type Preference = 'lower' | 'higher' | 'neutral';
@@ -25,6 +28,9 @@ const HELP: Record<string, string> = {
   prSize: 'median lines changed',
   comments: 'median per merged PR',
   reviewers: 'median per merged PR',
+  linesChanged: 'added plus deleted, on the default branch',
+  linesAdded: 'added, on the default branch',
+  linesDeleted: 'deleted, on the default branch',
 };
 
 const MORE_FEWER: [string, string] = ['more', 'fewer'];

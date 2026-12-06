@@ -51,6 +51,7 @@ function harness(
     },
     repositories: () => Promise.resolve(options),
     groups: () => Promise.resolve([]),
+    gitHistory: () => Promise.reject(new Error('not used')),
     timeZone: 'Europe/Warsaw',
     localCache: unusedLocalCache,
   };

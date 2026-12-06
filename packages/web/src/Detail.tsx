@@ -1,4 +1,6 @@
 import type { Dashboard, DashboardMetric } from '@fluxion/core';
+
+export type DetailFacts = Pick<Dashboard, 'period' | 'n' | 'workSchedule' | 'damaged' | 'migration'>;
 import { useState } from 'react';
 import { Chart, Distribution } from './chart/index.js';
 import { chartDistributionOf } from './distribution.js';
@@ -10,7 +12,7 @@ import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf 
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 
-function HeroTrend({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashboard }) {
+function HeroTrend({ metric, dashboard }: { metric: DashboardMetric; dashboard: DetailFacts }) {
   const { text, ends, note } = trendViewOf(metric, dashboard.period);
   return (
     <>
@@ -25,7 +27,7 @@ function HeroTrend({ metric, dashboard }: { metric: DashboardMetric; dashboard: 
   );
 }
 
-function Hero({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashboard }) {
+function Hero({ metric, dashboard }: { metric: DashboardMetric; dashboard: DetailFacts }) {
   const workingHours = metric.unit === 'hours' && dashboard.workSchedule;
   return (
     <div className="hero">
@@ -52,7 +54,7 @@ function WaitingDistribution({ metric }: { metric: DashboardMetric }) {
   return distribution ? <Distribution {...distribution} /> : null;
 }
 
-function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashboard }) {
+function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: DetailFacts }) {
   const [showData, setShowData] = useState(false);
   return (
     <>
@@ -76,13 +78,14 @@ function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: Dashb
 }
 
 function emptyText(metric: DashboardMetric): string {
+  if (metric.unit === 'lines') return 'No commits in this range';
   const { noCountedDays, partial } = metric.singleValue;
   if (noCountedDays) return `No counted days in this range: ${PARTIAL_LABEL}`;
   return partial ? `No merged PRs in this range, ${PARTIAL_LABEL}` : 'No merged PRs in this range';
 }
 
 interface DetailProps {
-  dashboard: Dashboard;
+  dashboard: DetailFacts;
   metric: DashboardMetric;
 }
 

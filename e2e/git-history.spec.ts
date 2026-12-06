@@ -1,0 +1,48 @@
+import { test as base, expect } from '@playwright/test';
+import { InMemoryGitHistorySource } from '../packages/core/src/index.js';
+import { repository } from './fixtures.js';
+import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
+import { resolve } from 'node:path';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function commitsPerMonth(additions: number[]) {
+  return additions.map((lines, index) => ({
+    committedAt: new Date(Date.now() - (additions.length - index) * 30 * DAY_MS).toISOString(),
+    additions: lines,
+    deletions: 1,
+  }));
+}
+
+const test = base.extend<{ dashboard: InMemoryDashboard }>({
+  // eslint-disable-next-line no-empty-pattern -- Playwright requires object destructuring for fixture dependencies
+  dashboard: async ({}, use) => {
+    const history = new InMemoryGitHistorySource();
+    history.set(resolve(process.cwd(), repository.name), commitsPerMonth([10, 20, 30, 40, 50, 60, 70, 80]));
+    const dashboard = await startInMemoryDashboard([repository], [], history);
+    await use(dashboard);
+    await dashboard.close();
+  },
+  baseURL: async ({ dashboard }, use) => {
+    await use(dashboard.url);
+  },
+});
+
+test('openingGitHistoryDrawsBarsAndTheButtonsSwitchWithoutARequest', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  await expect(page.getByRole('img', { name: 'Lines changed per period' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Changed', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(requests.some((path) => path.startsWith('/api/git/jobs'))).toBe(true);
+  expect(requests.some((path) => path.startsWith('/api/pr'))).toBe(false);
+  const before = requests.length;
+
+  await page.getByRole('button', { name: 'Added', exact: true }).click();
+
+  await expect(page.getByRole('img', { name: 'Lines added per period' })).toBeVisible();
+  await page.getByRole('button', { name: 'Deleted', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'Lines deleted per period' })).toBeVisible();
+  expect(requests).toHaveLength(before);
+});

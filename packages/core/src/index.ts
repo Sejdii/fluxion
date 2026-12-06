@@ -89,7 +89,7 @@ export type {
   TrendLayers,
   TrendPoint,
   TrendVerdict,
-} from './features/dashboard/trend.js';
+} from './metrics/trend.js';
 export type { Distribution, DistributionBin } from './metrics/distribution.js';
 export { parseWorkSchedule } from './metrics/work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';
@@ -114,6 +114,13 @@ export type {
   GitRepositoryFinder,
 } from './source/git-history-source.js';
 export { queryLinesChanged } from './features/lines-changed/lines-changed-query.js';
+export { queryGitDashboard } from './features/lines-changed/git-dashboard-query.js';
+export type {
+  GitDashboard,
+  GitDashboardPart,
+  GitDashboardRequest,
+  GitDashboardRow,
+} from './features/lines-changed/git-dashboard-query.js';
 export type { LinesChangedPorts, LinesChangedRequest } from './features/lines-changed/lines-changed-query.js';
 export { LINE_PARTS } from './metrics/lines-changed.js';
 export type { LinePart } from './metrics/lines-changed.js';

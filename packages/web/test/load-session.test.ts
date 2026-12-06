@@ -31,6 +31,7 @@ function fakeSource(count = 5) {
     count: async () => count,
     groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
     timeZone: async () => null,
+    gitDashboard: () => Promise.reject(new Error('not used')),
     dashboard: (query, refresh, { signal, onProgress } = {}) =>
       new Promise((resolve, reject) => {
         loads.push({
