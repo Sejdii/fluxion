@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import {
   autoSaving,
+  BUILT_IN_PORT,
   CachingPullRequestSource,
   clearLocalCache,
   InMemoryCache,
@@ -14,6 +15,8 @@ import {
   queryPullRequestCount,
   saveRangeToLocalCache,
   type AutoSaveSetting,
+  type DefaultPort,
+  type DefaultPortSetting,
   type DamagedEntries,
   type DashboardPorts,
   type DashboardRequest,
@@ -34,7 +37,7 @@ import {
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
-import type { Runners, ServeRequest } from './program.js';
+import type { PortRunners, Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
@@ -48,6 +51,7 @@ export interface Adapters {
   exportStore(migrationPath?: string): ExportStore;
   localCache: LocalCache;
   autoSave: AutoSaveSetting;
+  defaultPort: DefaultPortSetting;
   now(): Date;
 }
 
@@ -217,6 +221,8 @@ export function composeDashboard(adapters: Adapters, start: DashboardStart): Pro
   return loadDashboard(adapters, cachingSource(adapters), start);
 }
 
+export type StartDashboard = (dashboard: DashboardUseCase, port: number) => Promise<RunningServer>;
+
 export function startDashboard(dashboard: DashboardUseCase, port = FREE_PORT): Promise<RunningServer> {
   return startServer(createDashboardApp(dashboard, WEB_ROOT), port);
 }
@@ -236,7 +242,36 @@ async function hostPorts(adapters: Adapters, repos: string[] | undefined, migrat
   };
 }
 
-export function composeRunners(adapters: Adapters): Runners {
+function portOf(defaultPort: DefaultPort | undefined): number {
+  if (defaultPort === undefined) return BUILT_IN_PORT;
+  return defaultPort === 'random' ? FREE_PORT : defaultPort;
+}
+
+function portRunners(setting: DefaultPortSetting): PortRunners {
+  return {
+    showDefaultPort: async () => {
+      const port = await setting.get();
+      return { port: port ?? BUILT_IN_PORT, builtIn: port === undefined };
+    },
+    setDefaultPort: (port) => setting.set(port),
+    resetDefaultPort: () => setting.reset(),
+  };
+}
+
+function serveRunner(
+  adapters: Adapters,
+  pullRequests: CachingPullRequestSource,
+  start: StartDashboard,
+): Runners['serve'] {
+  return async ({ port, open, ...startOptions }) => {
+    const chosen = port ?? portOf(await adapters.defaultPort.get());
+    const { url } = await start(await loadDashboard(adapters, pullRequests, startOptions), chosen);
+    if (open) openBrowser(url);
+    return url;
+  };
+}
+
+export function composeRunners(adapters: Adapters, start: StartDashboard = startDashboard): Runners {
   const { repositories, now } = adapters;
   const pullRequests = cachingSource(adapters);
   const portsFor = (repos: string[] | undefined): MetricPorts => ({
@@ -258,10 +293,7 @@ export function composeRunners(adapters: Adapters): Runners {
     localCacheStatus: () => localCacheStatus(adapters.localCache),
     clearLocalCache: (repository) => clearLocalCache(adapters.localCache, repository),
     turnAutoSave: (on) => adapters.autoSave.turn(on),
-    serve: async ({ port, open, ...start }) => {
-      const { url } = await startDashboard(await loadDashboard(adapters, pullRequests, start), port);
-      if (open) openBrowser(url);
-      return url;
-    },
+    ...portRunners(adapters.defaultPort),
+    serve: serveRunner(adapters, pullRequests, start),
   };
 }

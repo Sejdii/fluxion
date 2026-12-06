@@ -1,6 +1,7 @@
 import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
+  InMemoryDefaultPortSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type LocalCache,
@@ -26,6 +27,7 @@ function runnerOf(localCache: LocalCache) {
     exportStore: () => new InMemoryExportStore(),
     localCache,
     autoSave: new InMemoryAutoSaveSetting(),
+    defaultPort: new InMemoryDefaultPortSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   });
   return async (...args: string[]) => {

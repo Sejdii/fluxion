@@ -45,6 +45,14 @@ export type {
 export type { Cache } from './caching/cache.js';
 export { damagedEntriesWarning } from './caching/damaged-entries.js';
 export type { DamagedEntries } from './caching/damaged-entries.js';
+export {
+  BUILT_IN_PORT,
+  InMemoryDefaultPortSetting,
+  MAX_PORT,
+  MIN_DEFAULT_PORT,
+  isValidDefaultPort,
+} from './default-port.js';
+export type { DefaultPort, DefaultPortSetting } from './default-port.js';
 export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './caching/auto-save.js';
 export type { AutoSaveSetting, LocalMonths } from './caching/auto-save.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';

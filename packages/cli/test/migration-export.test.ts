@@ -1,6 +1,7 @@
 import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
+  InMemoryDefaultPortSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   DataError,
@@ -35,6 +36,7 @@ function world() {
     exportStore: () => store,
     localCache: new InMemoryLocalCache(),
     autoSave: new InMemoryAutoSaveSetting(),
+    defaultPort: new InMemoryDefaultPortSetting(),
     now: () => new Date('2026-06-20T10:00:00Z'),
   });
   const run = async (...args: string[]) => {

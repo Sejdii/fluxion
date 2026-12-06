@@ -1,6 +1,7 @@
 import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
+  InMemoryDefaultPortSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   parseWorkSchedule,
@@ -39,6 +40,7 @@ function dashboardStarted(start: DashboardStart) {
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),
     autoSave: new InMemoryAutoSaveSetting(),
+    defaultPort: new InMemoryDefaultPortSetting(),
     now: () => new Date('2026-06-20T10:00:00Z'),
   };
   return composeDashboard(adapters, start);

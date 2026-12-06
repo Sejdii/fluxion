@@ -1,6 +1,7 @@
 import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
+  InMemoryDefaultPortSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type PullRequestActivity,
@@ -41,6 +42,7 @@ function world() {
     exportStore: () => new InMemoryExportStore(),
     localCache,
     autoSave: new InMemoryAutoSaveSetting(),
+    defaultPort: new InMemoryDefaultPortSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   });
   const run = async (...args: string[]) => {

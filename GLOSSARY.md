@@ -137,3 +137,13 @@ _Avoid_: Slope
 **Trend verdict**:
 What a trend says. **Rising** or **falling** when the ends differ by 10% or more and a Mann-Kendall test over the usable periods agrees at 95%; **steady** when they differ by less than 10%; **no clear trend** when the test does not agree; **not enough periods** when there are fewer than 6 usable periods. When the first end is zero there is no percent, and only the test decides. The test is not corrected for checking six metrics at once, and it treats periods as independent.
 _Avoid_: Status, result, significance
+
+## Dashboard
+
+**Default port**:
+The port the dashboard listens on when the port flag is not given. It is either a number or "random" (any free port at each start), and it is built in as 7437 until the user sets one. A busy port is an error, never a silent fallback. Changing it affects only the next start of the dashboard.
+_Avoid_: Stable port, fixed port, preferred port
+
+**Port flag**:
+The `--port` option of the dashboard, which always wins over the default port. It takes a number, and 0 means any free port for that run only.
+_Avoid_: Override

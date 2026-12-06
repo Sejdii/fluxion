@@ -1,6 +1,7 @@
 import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
+  InMemoryDefaultPortSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   UsageError,
@@ -31,6 +32,7 @@ function adapters(): Adapters {
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),
     autoSave: new InMemoryAutoSaveSetting(),
+    defaultPort: new InMemoryDefaultPortSetting(),
     now: () => new Date('2026-03-20T10:00:00Z'),
   };
 }

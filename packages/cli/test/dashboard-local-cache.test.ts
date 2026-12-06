@@ -1,5 +1,6 @@
 import {
   InMemoryAutoSaveSetting,
+  InMemoryDefaultPortSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
@@ -45,6 +46,7 @@ async function dashboardOver(localCache = new InMemoryLocalCache()) {
       exportStore: () => new InMemoryExportStore(),
       localCache,
       autoSave,
+      defaultPort: new InMemoryDefaultPortSetting(),
       now: () => new Date('2026-05-20T10:00:00Z'),
     },
     {},
