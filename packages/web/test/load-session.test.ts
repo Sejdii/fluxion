@@ -29,6 +29,7 @@ function fakeSource(count = 5) {
     deleteAll: () => new Promise(() => undefined),
     repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
     count: async () => count,
+    groups: async () => [{ id: 'pr', label: 'Pull requests', available: true }],
     timeZone: async () => null,
     dashboard: (query, refresh, { signal, onProgress } = {}) =>
       new Promise((resolve, reject) => {
@@ -222,6 +223,7 @@ test('refreshingFetchesAgainAndAsksTheServerToRefresh', async () => {
   const { session, load } = await loaded();
 
   session.refresh();
+  await settle();
 
   expect(load(1).refresh).toBe(true);
 });

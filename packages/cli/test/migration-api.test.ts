@@ -20,7 +20,15 @@ const migrated: Dashboard = {
 function appAnswering(query: DashboardUseCase['query']) {
   const unused = () => Promise.reject(new Error('not used'));
   return createDashboardApp(
-    { query, count: unused, refresh: unused, repositories: unused, timeZone: null, localCache: unusedLocalCache },
+    {
+      query,
+      count: unused,
+      refresh: unused,
+      repositories: unused,
+      groups: unused,
+      timeZone: null,
+      localCache: unusedLocalCache,
+    },
     '/nowhere',
   );
 }

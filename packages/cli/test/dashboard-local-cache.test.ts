@@ -40,6 +40,7 @@ async function dashboardOver(localCache = new InMemoryLocalCache()) {
     {
       pullRequests: source,
       repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
+      githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
       readMigrations: () => Promise.resolve([]),
       exportStore: () => new InMemoryExportStore(),
       localCache,

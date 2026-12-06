@@ -26,6 +26,7 @@ function adapters(): Adapters {
     repositories: locatorOf('/work/app', (paths = ['.']) =>
       paths.map((path) => ({ path, repository: checkouts.get(path)! })),
     ),
+    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),

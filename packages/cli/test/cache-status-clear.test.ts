@@ -21,6 +21,7 @@ function runnerOf(localCache: LocalCache) {
   const runners = composeRunners({
     pullRequests: new InMemoryPullRequestSource(),
     repositories: locatorOf('/work', () => []),
+    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache,

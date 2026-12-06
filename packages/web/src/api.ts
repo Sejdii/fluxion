@@ -1,6 +1,7 @@
 import type {
   Dashboard,
   DashboardProgress,
+  GroupAvailability,
   LocalCacheCoverage,
   LocalCacheStorage,
   LocalCacheSummary,
@@ -130,4 +131,10 @@ export async function fetchServerTimeZone(): Promise<string | null> {
 
 export async function fetchRepositories(): Promise<RepositoryOption[]> {
   return (await bodyOf<{ repositories: RepositoryOption[] }>(await fetch('/api/repositories'))).repositories;
+}
+
+export async function fetchGroups(repos: string[], refresh: boolean): Promise<GroupAvailability[]> {
+  const params = new URLSearchParams({ repos: repos.join(',') });
+  if (refresh) params.set('refresh', 'true');
+  return (await bodyOf<{ groups: GroupAvailability[] }>(await fetch(`/api/groups?${params}`))).groups;
 }

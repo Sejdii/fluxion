@@ -94,3 +94,5 @@ export type {
 } from './features/local-cache-storage/local-cache-status.js';
 export { clearLocalCache } from './features/local-cache-storage/clear-local-cache.js';
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';
+export { groupAvailability, listGroups } from './metrics/groups.js';
+export type { GithubAccess, GroupAvailability, GroupRepository, MetricGroup } from './metrics/groups.js';

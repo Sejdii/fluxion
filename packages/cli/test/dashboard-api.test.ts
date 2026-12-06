@@ -50,6 +50,7 @@ function harness(
       return Promise.resolve();
     },
     repositories: () => Promise.resolve(options),
+    groups: () => Promise.resolve([]),
     timeZone: 'Europe/Warsaw',
     localCache: unusedLocalCache,
   };

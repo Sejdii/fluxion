@@ -3,6 +3,7 @@ import {
   deleteLocalCache,
   deleteLocalCacheRepository,
   fetchDashboard,
+  fetchGroups,
   fetchLocalCacheStorage,
   fetchLocalCacheSummary,
   fetchPullRequestCount,
@@ -16,6 +17,7 @@ import { createLoadSession, type DashboardActions, type DashboardState } from '.
 const SOURCE = {
   repositories: fetchRepositories,
   timeZone: fetchServerTimeZone,
+  groups: fetchGroups,
   count: fetchPullRequestCount,
   dashboard: fetchDashboard,
   localCache: fetchLocalCacheSummary,

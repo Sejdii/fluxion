@@ -31,6 +31,7 @@ function harness({ quickAnswerMs = 0 } = {}) {
   const useCase: DashboardUseCase = {
     count: () => Promise.reject(new Error('not used')),
     repositories: () => Promise.resolve([]),
+    groups: () => Promise.resolve([]),
     timeZone: null,
     localCache: unusedLocalCache,
     refresh: () => Promise.resolve(void (state.refreshes += 1)),

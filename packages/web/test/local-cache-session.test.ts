@@ -46,6 +46,7 @@ async function loaded(shown: Partial<Dashboard> = { localCache: coverage([]) }, 
   const source: DashboardSource = {
     repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
     count: async () => 5,
+    groups: async () => [{ id: 'pr', label: 'Pull requests', available: true }],
     timeZone: async () => null,
     dashboard: async () =>
       ({ ...shown, ...(summary.autoSave ? { localCache: coverage(['2026-10']) } : {}) }) as Dashboard,

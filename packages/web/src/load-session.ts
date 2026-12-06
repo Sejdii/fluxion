@@ -1,6 +1,7 @@
 import type {
   Dashboard,
   DashboardProgress,
+  GroupAvailability,
   LocalCacheCoverage,
   LocalCacheStorage,
   LocalCacheSummary,
@@ -11,11 +12,13 @@ import { calendarToday, calendarZone } from './calendar-today.js';
 import { loadSettings, rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';
 import { defaultQuery, queryKey, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
+import { createStore, createTickets, type Store, type Ticket } from './session-store.js';
 import { openStorage, refreshStorage, showStorageAfterDelete } from './storage-session.js';
 
 export interface DashboardState {
   options: RepositoryOption[];
   serverTimeZone: string | null;
+  groups: GroupAvailability[];
   query: Query | null;
   dashboard: Dashboard | null;
   error: string | null;
@@ -45,6 +48,7 @@ export interface DashboardActions {
 export interface DashboardSource {
   repositories(): Promise<RepositoryOption[]>;
   timeZone(): Promise<string | null>;
+  groups(repos: string[], refresh: boolean): Promise<GroupAvailability[]>;
   count(query: Query): Promise<number>;
   dashboard(query: Query, refresh: boolean, options?: LoadOptions): Promise<Dashboard>;
   localCache(): Promise<LocalCacheSummary>;
@@ -70,6 +74,7 @@ interface Environment {
 const INITIAL: DashboardState = {
   options: [],
   serverTimeZone: null,
+  groups: [],
   query: null,
   dashboard: null,
   error: null,
@@ -84,51 +89,11 @@ const INITIAL: DashboardState = {
 };
 const CANCELLED_MESSAGE = 'Loading cancelled.';
 
-function createStore() {
-  let state = INITIAL;
-  const listeners = new Set<() => void>();
-  return {
-    getState: () => state,
-    update(change: Partial<DashboardState>) {
-      state = { ...state, ...change };
-      listeners.forEach((listener) => listener());
-    },
-    subscribe(listener: () => void) {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-  };
-}
-
-type Store = ReturnType<typeof createStore>;
-
-interface Ticket {
-  signal: AbortSignal;
-  isCurrent(): boolean;
-  apply(change: Partial<DashboardState>): void;
-}
-
-function createTickets(store: Store) {
-  let latest = 0;
-  let running = new AbortController();
-  const drop = () => {
-    latest += 1;
-    running.abort();
-  };
-  const next = (): Ticket => {
-    drop();
-    running = new AbortController();
-    const ticket = latest;
-    const isCurrent = () => ticket === latest;
-    return { signal: running.signal, isCurrent, apply: (change) => void (isCurrent() && store.update(change)) };
-  };
-  return { next, drop };
-}
-
 interface Context extends Environment {
-  store: Store;
+  store: Store<DashboardState> & { getState(): DashboardState };
   tickets: ReturnType<typeof createTickets>;
   cache: Map<string, Dashboard>;
+  groupsCache: Map<string, GroupAvailability[]>;
 }
 
 async function resolveDashboard(
@@ -207,9 +172,11 @@ function turnAutoSave(context: Context, on: boolean): void {
   );
 }
 
-function load(context: Context, query: Query, refresh: boolean): void {
-  context.store.update({ query, loading: true, error: null, pullRequestCount: null, progress: null });
-  const ticket = context.tickets.next();
+function groupsKey({ repos }: Query): string {
+  return [...repos].sort().join(',');
+}
+
+function openGroup(context: Context, query: Query, refresh: boolean, ticket: Ticket<DashboardState>): void {
   context.source.count(query).then(
     (pullRequestCount) => ticket.apply({ pullRequestCount }),
     () => undefined,
@@ -221,6 +188,28 @@ function load(context: Context, query: Query, refresh: boolean): void {
       rememberSettings(context.storage, query);
       ticket.apply({ loading: false, dashboard, query: withServerSettings(query, dashboard) });
       showLocalCacheSummary(context);
+    },
+    (error: Error) => ticket.apply({ loading: false, error: error.message }),
+  );
+}
+
+function openFirstAvailable(context: Context, query: Query, refresh: boolean, ticket: Ticket<DashboardState>): void {
+  const groups = context.groupsCache.get(groupsKey(query)) ?? [];
+  ticket.apply({ groups });
+  if (groups.some((group) => group.available)) return openGroup(context, query, refresh, ticket);
+  const reasons = groups.map((group) => group.reason).filter(Boolean);
+  ticket.apply({ loading: false, error: reasons.join('. ') || 'No metric group is available' });
+}
+
+function load(context: Context, query: Query, refresh: boolean): void {
+  context.store.update({ query, loading: true, error: null, pullRequestCount: null, progress: null });
+  const ticket = context.tickets.next();
+  const key = groupsKey(query);
+  if (!refresh && context.groupsCache.has(key)) return openFirstAvailable(context, query, refresh, ticket);
+  context.source.groups(query.repos, refresh).then(
+    (groups) => {
+      context.groupsCache.set(key, groups);
+      if (ticket.isCurrent()) openFirstAvailable(context, query, refresh, ticket);
     },
     (error: Error) => ticket.apply({ loading: false, error: error.message }),
   );
@@ -256,30 +245,36 @@ function storageActions(context: Context) {
   };
 }
 
-export function createLoadSession(environment: Environment): LoadSession {
-  const store = createStore();
-  const context: Context = { ...environment, store, tickets: createTickets(store), cache: new Map() };
+function loadActions(context: Context) {
   return {
-    getState: store.getState,
-    subscribe: store.subscribe,
-    start: () => void start(context),
-    apply(query) {
-      load(context, query, false);
-    },
+    apply: (query: Query) => load(context, query, false),
     refresh() {
       context.cache.clear();
-      const { query } = store.getState();
+      context.groupsCache.clear();
+      const { query } = context.store.getState();
       if (query) load(context, query, true);
     },
     retry() {
-      const { query } = store.getState();
+      const { query } = context.store.getState();
       if (query) load(context, query, false);
       else void start(context);
     },
     cancel() {
       context.tickets.drop();
-      store.update({ loading: false, error: CANCELLED_MESSAGE });
+      context.store.update({ loading: false, error: CANCELLED_MESSAGE });
     },
+  };
+}
+
+export function createLoadSession(environment: Environment): LoadSession {
+  const store = createStore(INITIAL);
+  const tickets = createTickets(store);
+  const context: Context = { ...environment, store, tickets, cache: new Map(), groupsCache: new Map() };
+  return {
+    getState: store.getState,
+    subscribe: store.subscribe,
+    start: () => void start(context),
+    ...loadActions(context),
     saveRange: () => saveRange(context),
     turnAutoSave: (on) => turnAutoSave(context, on),
     ...storageActions(context),
