@@ -44,7 +44,7 @@ function checkStatistic(statistic: string): void {
   }
 }
 
-async function checkAvailable(history: GitHistorySource, repositories: GitRepository[]): Promise<void> {
+export async function checkAvailable(history: GitHistorySource, repositories: GitRepository[]): Promise<void> {
   const problems = await Promise.all(
     repositories.map(async ({ path, name }) => {
       const problem = await history.problemWith(path);
@@ -55,7 +55,7 @@ async function checkAvailable(history: GitHistorySource, repositories: GitReposi
   if (reasons.length > 0) throw new DataError(`Git history is unavailable: ${reasons.join('; ')}`);
 }
 
-async function commitsIn(
+export async function commitsIn(
   history: GitHistorySource,
   repositories: GitRepository[],
   range: DateRange,

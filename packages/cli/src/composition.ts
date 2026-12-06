@@ -38,7 +38,7 @@ import {
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
 import { sessionCached } from './session-cached.js';
-import { gitProblems, linesChanged } from './git-history.js';
+import { gitDashboard, gitProblems, linesChanged } from './git-history.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
 import type { PortRunners, Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
@@ -167,6 +167,16 @@ function groupsOf(
   };
 }
 
+function gitHistoryOf(
+  adapters: Adapters,
+  { selection, scheduleOf }: DashboardRequests,
+): DashboardUseCase['gitHistory'] {
+  return async ({ repos, workSchedule, since, until, period }) => {
+    const paths = (await selection.optionsOf(repos)).map(({ path }) => path);
+    return gitDashboard(adapters, paths, { period, since, until, ...scheduleOf(workSchedule) });
+  };
+}
+
 function dashboardUseCase(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
@@ -187,6 +197,7 @@ function dashboardUseCase(
       const { ports, request } = requestOf(query);
       return withDamaged(await queryDashboard(ports, request, now(), onProgress), pullRequests);
     },
+    gitHistory: gitHistoryOf(adapters, requests),
     groups: groupsOf(adapters, requests, github),
     refresh: () => {
       github.clear();

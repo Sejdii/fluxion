@@ -4,6 +4,11 @@ const HOURS_SHOWN_AS_DAYS = 48;
 const ONE_DECIMAL = 10;
 export const NO_VALUE = '—';
 export const PARTIAL_LABEL = 'partial (migration)';
+export const PARTIAL_PERIOD_LABEL = 'partial period';
+
+export function partialLabelOf(unit: string | undefined): string {
+  return unit === 'lines' ? PARTIAL_PERIOD_LABEL : PARTIAL_LABEL;
+}
 
 function hours(value: number): string {
   if (value < 1) return `${Math.round(value * MINUTES_PER_HOUR)}m`;

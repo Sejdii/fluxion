@@ -43,6 +43,7 @@ function sourceWith(group: () => GroupAvailability) {
       return 3;
     },
     timeZone: async () => null,
+    gitDashboard: () => Promise.reject(new Error('not used')),
     dashboard: async () => {
       calls.push('dashboard');
       return {} as Dashboard;

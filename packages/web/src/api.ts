@@ -1,6 +1,7 @@
 import type {
   Dashboard,
   DashboardProgress,
+  GitDashboard,
   GroupAvailability,
   LocalCacheCoverage,
   LocalCacheStorage,
@@ -89,6 +90,10 @@ async function runJob<T>(jobsPath: string, query: string, options: LoadOptions):
 
 export function fetchDashboard(query: Query, refresh: boolean, options: LoadOptions = {}): Promise<Dashboard> {
   return runJob<Dashboard>('/api/pr/jobs', queryString(query, refresh), options);
+}
+
+export function fetchGitDashboard(query: Query, options: LoadOptions = {}): Promise<GitDashboard> {
+  return runJob<GitDashboard>('/api/git/jobs', queryString(query, false), options);
 }
 
 export function saveRange(query: Query, options: LoadOptions = {}): Promise<LocalCacheCoverage> {

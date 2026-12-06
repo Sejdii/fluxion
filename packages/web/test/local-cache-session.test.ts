@@ -48,6 +48,7 @@ async function loaded(shown: Partial<Dashboard> = { localCache: coverage([]) }, 
     count: async () => 5,
     groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
     timeZone: async () => null,
+    gitDashboard: () => Promise.reject(new Error('not used')),
     dashboard: async () =>
       ({ ...shown, ...(summary.autoSave ? { localCache: coverage(['2026-10']) } : {}) }) as Dashboard,
     localCache: async () => ({ ...summary }),

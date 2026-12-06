@@ -3,7 +3,10 @@ import { useEffect, useState, type CSSProperties } from 'react';
 
 export const SKELETON_DELAY_MS = 150;
 const MESSAGE_INTERVAL_MS = 1800;
-function messagesFor(pullRequestCount: number | null): string[] {
+const GIT_MESSAGES = ['Reading git history…', 'Adding up lines…', 'Building charts…'];
+
+function messagesFor(pullRequestCount: number | null, git: boolean): string[] {
+  if (git) return GIT_MESSAGES;
   const fetching =
     pullRequestCount === null
       ? 'Fetching pull requests…'
@@ -14,8 +17,8 @@ const SIX = [0, 1, 2, 3, 4, 5];
 const THREE = [0, 1, 2];
 const LAYER_STYLE = { '--delay': `${SKELETON_DELAY_MS}ms` } as CSSProperties;
 
-function useCyclingMessage(pullRequestCount: number | null): string {
-  const messages = messagesFor(pullRequestCount);
+function useCyclingMessage(pullRequestCount: number | null, git: boolean): string {
+  const messages = messagesFor(pullRequestCount, git);
   const [index, setIndex] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => setIndex((current) => (current + 1) % messages.length), MESSAGE_INTERVAL_MS);
@@ -38,8 +41,8 @@ export function RailSkeleton() {
   );
 }
 
-function StatusLine({ pullRequestCount }: { pullRequestCount: number | null }) {
-  const message = useCyclingMessage(pullRequestCount);
+function StatusLine({ pullRequestCount, git }: { pullRequestCount: number | null; git: boolean }) {
+  const message = useCyclingMessage(pullRequestCount, git);
   return (
     <div className="loading-status" role="status" aria-live="polite">
       <span className="pulse" aria-hidden="true" />
@@ -88,10 +91,12 @@ function StageSkeleton() {
 
 export function DetailSkeleton({
   pullRequestCount,
+  git = false,
   progress,
   onCancel,
 }: {
   pullRequestCount: number | null;
+  git?: boolean;
   progress: DashboardProgress | null;
   onCancel(): void;
 }) {
@@ -99,7 +104,7 @@ export function DetailSkeleton({
     <main className="stage" aria-busy="true">
       <div className="progress-bar loading-layer" style={LAYER_STYLE} aria-hidden="true" />
       <div className="loading-layer stage-skeleton" style={LAYER_STYLE} data-testid="loading-layer">
-        <StatusLine pullRequestCount={pullRequestCount} />
+        <StatusLine pullRequestCount={pullRequestCount} git={git} />
         {progress ? <JobProgress progress={progress} onCancel={onCancel} /> : null}
         <StageSkeleton />
       </div>

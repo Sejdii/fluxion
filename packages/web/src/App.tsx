@@ -2,6 +2,7 @@ import type { Dashboard, LocalCacheCoverage } from '@fluxion/core';
 import { useRef, useState } from 'react';
 import { Controls } from './Controls.js';
 import { Alert, Detail } from './Detail.js';
+import { GitHistory } from './GitHistory.js';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from './GroupPicker.js';
 import { DetailSkeleton } from './Loading.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
@@ -9,7 +10,7 @@ import { inRailOrder } from './metrics.js';
 import { selectionKey } from './query.js';
 import { StorageDrawer } from './StorageDrawer.js';
 import { Rail } from './Rail.js';
-import { PULL_REQUESTS, type DashboardActions, type DashboardState } from './load-session.js';
+import { GIT_HISTORY, PULL_REQUESTS, type DashboardActions, type DashboardState } from './load-session.js';
 import { TopBar } from './TopBar.js';
 import { useDashboard } from './useDashboard.js';
 
@@ -45,7 +46,12 @@ function DetailPane({
   const { loading, cancelled, error, activeGroup } = state;
   if (loading) {
     return (
-      <DetailSkeleton pullRequestCount={state.pullRequestCount} progress={state.progress} onCancel={state.cancel} />
+      <DetailSkeleton
+        pullRequestCount={state.pullRequestCount}
+        git={activeGroup === GIT_HISTORY}
+        progress={state.progress}
+        onCancel={state.cancel}
+      />
     );
   }
   if (cancelled && activeGroup) {
@@ -53,6 +59,8 @@ function DetailPane({
     return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
   }
   if (error) return <ErrorPane message={error} onRetry={state.retry} />;
+  if (activeGroup === GIT_HISTORY)
+    return state.gitDashboard ? <GitHistory git={state.gitDashboard} /> : <main className="stage" />;
   return <MetricDetail dashboard={state.dashboard} selectedId={selectedId} />;
 }
 
@@ -60,7 +68,8 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   const seen = useRef(false);
   if (state.dashboard || state.error || (state.groups.length > 0 && !state.loading)) seen.current = true;
   if (!state.query || !seen.current) return null;
-  const maxMonths = state.dashboard?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
+  const shown = state.activeGroup === GIT_HISTORY ? state.gitDashboard : state.dashboard;
+  const maxMonths = shown?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
   return (
     <Controls
       key={selectionKey(state.query)}
@@ -124,6 +133,12 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
   const showing = state.loading || state.error || state.cancelled ? null : state.dashboard;
   const metrics = showing ? inRailOrder(showing.metrics) : [];
   if (isChoosing(state)) return <GroupStart state={state} />;
+  if (state.activeGroup === GIT_HISTORY)
+    return (
+      <div className="layout solo">
+        <DetailPane state={state} selectedId={undefined} />
+      </div>
+    );
   return (
     <div className="layout">
       <Rail
@@ -139,12 +154,15 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
 
 export function App() {
   const state = useDashboard();
-  const showing = state.loading || state.error || state.cancelled ? null : state.dashboard;
-  const strip = state.activeGroup === PULL_REQUESTS ? showing?.localCache : null;
+  const settled = !(state.loading || state.error || state.cancelled);
+  const git = state.activeGroup === GIT_HISTORY;
+  const showing = settled ? (git ? state.gitDashboard : state.dashboard) : null;
+  const strip = state.activeGroup === PULL_REQUESTS && settled ? state.dashboard?.localCache : null;
   return (
     <div className="app">
       <TopBar
         dashboard={showing}
+        noun={git ? 'commits' : 'merged PRs'}
         controls={<AppControls state={state} />}
         onRefresh={state.refresh}
         onStorage={state.openStorage}
