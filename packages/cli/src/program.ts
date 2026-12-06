@@ -21,7 +21,7 @@ import type { CliIo } from './cli-io.js';
 import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
 import { formatJson } from './format-json.js';
 import type { Query } from './format-lines.js';
-import { formatTable } from './format-table.js';
+import { formatLinesTable, formatTable, hasLines } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
@@ -38,6 +38,7 @@ export type {
 export interface CliMetricRequest extends MetricRequest {
   repos?: string[];
   migration?: string;
+  part?: string;
 }
 
 export interface CliMetricResult extends MetricResult {
@@ -75,6 +76,7 @@ const WORK_DAYS_HELP =
   'measure review times in working time on these days, e.g. mon-fri or mon,wed,fri (default with any work flag: mon-fri)';
 const WORK_HOURS_HELP = 'working hours as HH:MM-HH:MM (default with any work flag: 09:00-17:00)';
 const TIMEZONE_HELP = 'IANA time zone of the working hours (default with any work flag: this machine)';
+const PART_HELP = 'which lines are the headline: changed (added plus deleted), added or deleted (default: changed)';
 const MIGRATION_HELP = 'file declaring migrated repositories (default: migration.yaml in this folder, if present)';
 const MAX_PORT = 65535;
 export const EXIT_OK = 0;
@@ -180,8 +182,29 @@ function addExplain(family: Command, run: RunExplain, io: CliIo): void {
 }
 
 function formatResult(query: Query, result: MetricResult, json: boolean): string {
+  if (query.part !== undefined || hasLines(result))
+    return json ? formatJson(query, result) : formatLinesTable(query, result);
   if (hasDistribution(result)) return json ? formatDistributionJson(query, result) : formatDistributionTable(result);
   return json ? formatJson(query, result) : formatTable(query.metric, result);
+}
+
+function familyQuery(family: string, command: Command) {
+  const dated = family === 'git' ? 'commit' : 'merge';
+  const query = command
+    .command('query <metric> <statistic> <period>', { isDefault: true, hidden: true })
+    .option('--since <date>', `first ${dated} date, YYYY-MM-DD (default depends on the period)`)
+    .option('--json', 'print JSON instead of a table')
+    .option('--until <date>', `last ${dated} date, YYYY-MM-DD (default: today)`)
+    .option(
+      '--repos <paths...>',
+      'repositories to pool, as comma-separated relative paths (default: this repository, or all found below)',
+    )
+    .option('--work-days <days>', WORK_DAYS_HELP)
+    .option('--work-hours <hours>', WORK_HOURS_HELP)
+    .option('--timezone <zone>', TIMEZONE_HELP);
+  return family === 'git'
+    ? query.option('--part <part>', PART_HELP)
+    : query.option('--migration <path>', MIGRATION_HELP);
 }
 
 function addFamily(program: Command, family: string, runners: Runners, io: CliIo): void {
@@ -189,27 +212,21 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     .command(family)
     .description(`Metrics of the "${family}" family`)
     .addHelpText('after', familyHelp(family));
-  command
-    .command('query <metric> <statistic> <period>', { isDefault: true, hidden: true })
-    .option('--since <date>', 'first merge date, YYYY-MM-DD (default depends on the period)')
-    .option('--json', 'print JSON instead of a table')
-    .option('--until <date>', 'last merge date, YYYY-MM-DD (default: today)')
-    .option(
-      '--repos <paths...>',
-      'repositories to pool, as comma-separated relative paths (default: this repository, or all found below)',
-    )
-    .option('--work-days <days>', WORK_DAYS_HELP)
-    .option('--work-hours <hours>', WORK_HOURS_HELP)
-    .option('--timezone <zone>', TIMEZONE_HELP)
-    .option('--migration <path>', MIGRATION_HELP)
-    .action(async (metric, statistic, period, options) => {
-      const workSchedule = workScheduleOf(options);
-      const query = { family, metric, statistic, period, since: options.since, until: options.until };
-      const request = { ...query, ...(workSchedule ? { workSchedule } : {}), ...migrationOf(options) };
-      const result = await runners.metric(withRepos(request, options.repos));
-      result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
-      io.stdout(formatResult({ metric, statistic, period }, result, options.json === true));
-    });
+  familyQuery(family, command).action(async (metric, statistic, period, options) => {
+    const { part, migration } = options as { part?: string; migration?: string };
+    const workSchedule = workScheduleOf(options);
+    const asked = { family, metric, statistic, period, since: options.since, until: options.until };
+    const partOption = part === undefined ? {} : { part };
+    const request = {
+      ...asked,
+      ...(workSchedule ? { workSchedule } : {}),
+      ...migrationOf({ migration }),
+      ...partOption,
+    };
+    const result = await runners.metric(withRepos(request, options.repos));
+    result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
+    io.stdout(formatResult({ metric, statistic, period, ...partOption }, result, options.json === true));
+  });
   if (family === 'pr') addExplain(command, runners.explain, io);
 }
 

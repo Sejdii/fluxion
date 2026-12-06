@@ -3,6 +3,7 @@ import {
   InMemoryDefaultPortSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type PullRequestActivity,
   type RepositoryRef,
@@ -37,6 +38,7 @@ function adapters(): Adapters & { localCache: InMemoryLocalCache } {
   return {
     pullRequests: source,
     repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
+    gitHistory: new InMemoryGitHistorySource(),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),

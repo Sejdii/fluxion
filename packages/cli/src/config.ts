@@ -9,6 +9,7 @@ import {
   GithubCliExecutor,
   findRepositories,
   GitHubPullRequestSource,
+  gitHistorySource,
   locateRepositories,
   loggedInHosts,
   readMigrations,
@@ -22,6 +23,7 @@ export function createRunners(directory: string, now: () => Date): Runners {
   const home = fluxionHome(process.env, homedir());
   return composeRunners({
     pullRequests: new GitHubPullRequestSource(new GithubCliExecutor()),
+    gitHistory: gitHistorySource,
     repositories: {
       directory,
       locate: (paths) => locateRepositories(directory, paths),

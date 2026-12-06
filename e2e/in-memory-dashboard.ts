@@ -1,9 +1,11 @@
+import { resolve } from 'node:path';
 import { composeDashboard, startDashboard } from '../packages/cli/src/index.js';
 import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type Migration,
   type RepositoryRef,
@@ -17,6 +19,12 @@ export interface InMemoryDashboard {
   autoSave: InMemoryAutoSaveSetting;
   refresh(): Promise<void>;
   close(): Promise<void>;
+}
+
+function withoutGit(repositories: RepositoryRef[]): InMemoryGitHistorySource {
+  const gitHistory = new InMemoryGitHistorySource();
+  repositories.forEach(({ name }) => gitHistory.failWith(resolve(process.cwd(), name), 'noGit'));
+  return gitHistory;
 }
 
 export async function startInMemoryDashboard(
@@ -34,6 +42,7 @@ export async function startInMemoryDashboard(
           .map((repository) => ({ path: repository.name, repository }))
           .filter(({ path }) => !paths || paths.includes(path)),
       ),
+      gitHistory: withoutGit(repositories),
       githubAccess: async () => ({ state: 'ready', hosts: repositories.map(({ host }) => host) }),
       readMigrations: async () => migrations,
       exportStore: () => new InMemoryExportStore(),

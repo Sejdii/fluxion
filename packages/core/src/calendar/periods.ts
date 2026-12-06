@@ -14,19 +14,15 @@ export function checkPeriod(period: string): void {
 
 export const OVERALL_LABEL = 'overall';
 
-interface HasMergeDate {
-  mergedAt: string;
-}
-
 export interface Bucketing {
   period: string;
   range: DateRange;
   workSchedule?: WorkSchedule | undefined;
 }
 
-export interface PeriodBucket<T extends HasMergeDate> {
+export interface PeriodBucket<T> {
   label: string;
-  pullRequests: T[];
+  items: T[];
   span: DateRange;
   inProgress: boolean;
 }
@@ -81,35 +77,37 @@ export function checkWorkingDays(bucketing: Bucketing): void {
   }
 }
 
-function calendarBuckets<T extends HasMergeDate>(
+function calendarBuckets<T>(
   bucketing: Bucketing,
-  pullRequests: T[],
+  items: T[],
   now: Date,
+  instantOf: (item: T) => string,
 ): PeriodBucket<T>[] {
   const timeZone = calendarZoneOf(bucketing.workSchedule);
   const dayOf = (instant: string | Date): Date => utcDay(calendarDateOf(instant, timeZone));
   const today = dayOf(now);
   const calendar = bucketing.period as Calendar;
   const starts = rowStartsOf(bucketing);
-  const rowStartOf = (pr: T): Date | undefined => {
-    const merged = dayOf(pr.mergedAt);
-    return starts.findLast((start) => start <= merged) ?? starts[0];
+  const rowStartOf = (item: T): Date | undefined => {
+    const day = dayOf(instantOf(item));
+    return starts.findLast((start) => start <= day) ?? starts[0];
   };
-  const assigned = pullRequests.map((pr) => ({ pr, rowStart: rowStartOf(pr) }));
+  const assigned = items.map((item) => ({ item, rowStart: rowStartOf(item) }));
   return starts.map((start) => {
-    const inPeriod = assigned.filter(({ rowStart }) => rowStart === start).map(({ pr }) => pr);
+    const inPeriod = assigned.filter(({ rowStart }) => rowStart === start).map(({ item }) => item);
     const end = nextStart(calendar, start);
     const span = overlapOf(bucketing.range, { since: isoDate(start), until: dayBefore(isoDate(end)) }) as DateRange;
-    return { label: labelOf(calendar, start), pullRequests: inPeriod, span, inProgress: end > today };
+    return { label: labelOf(calendar, start), items: inPeriod, span, inProgress: end > today };
   });
 }
 
-export function bucketsOf<T extends HasMergeDate>(
+export function bucketsOf<T>(
   bucketing: Bucketing,
-  pullRequests: T[],
+  items: T[],
   now: Date,
+  instantOf: (item: T) => string,
 ): PeriodBucket<T>[] {
   if (bucketing.period === OVERALL_LABEL)
-    return [{ label: OVERALL_LABEL, pullRequests, span: bucketing.range, inProgress: false }];
-  return calendarBuckets(bucketing, pullRequests, now);
+    return [{ label: OVERALL_LABEL, items, span: bucketing.range, inProgress: false }];
+  return calendarBuckets(bucketing, items, now, instantOf);
 }

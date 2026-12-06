@@ -1,0 +1,25 @@
+import type { DateRange } from '../calendar/date-range.js';
+import type { Coverage } from '../repositories/migration-coverage.js';
+import type { MigrationFacts } from '../repositories/migration.js';
+import type { Distribution } from './distribution.js';
+import type { WorkSchedule } from './work-schedule.js';
+
+export interface MetricRow extends Coverage {
+  period: string;
+  n: number;
+  value: number | null;
+  added?: number;
+  deleted?: number;
+  changed?: number;
+  lowSample?: true;
+  inProgress?: true;
+}
+
+export interface MetricResult {
+  range: DateRange;
+  unit?: string;
+  workSchedule?: WorkSchedule;
+  migration?: MigrationFacts;
+  rows: MetricRow[];
+  distribution?: Distribution;
+}

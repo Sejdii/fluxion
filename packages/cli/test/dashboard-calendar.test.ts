@@ -3,6 +3,7 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   parseWorkSchedule,
   type FetchedPullRequest,
@@ -35,6 +36,7 @@ function dashboardStarted(start: DashboardStart) {
   const adapters: Adapters = {
     pullRequests: source,
     repositories: locatorOf('/work', () => [{ path: 'app', repository }]),
+    gitHistory: new InMemoryGitHistorySource(),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: async () => [],
     exportStore: () => new InMemoryExportStore(),

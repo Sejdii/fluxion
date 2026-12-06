@@ -3,6 +3,7 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type PullRequestActivity,
   type RepositoryRef,
@@ -37,6 +38,7 @@ function world() {
   const runners = composeRunners({
     pullRequests: source,
     repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
+    gitHistory: new InMemoryGitHistorySource(),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),

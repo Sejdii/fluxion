@@ -2,7 +2,7 @@
 
 [← Back to README](../../README.md)
 
-All metrics belong to the `pr` family and count **merged** pull requests. Terms are defined in [GLOSSARY.md](../../GLOSSARY.md).
+The metrics below belong to the `pr` family and count **merged** pull requests. The `git` family is described [at the end](#lines-changed-git-family). Terms are defined in [GLOSSARY.md](../../GLOSSARY.md).
 
 | Metric              | Unit  | Statistics                      | What it measures                                         |
 | ------------------- | ----- | ------------------------------- | -------------------------------------------------------- |
@@ -104,3 +104,28 @@ values
 - An unmerged pull request prints its facts and `not merged, no values`.
 - A pull request number that does not exist in the repository is a data error (exit `2`).
 - `explain` looks only at the current repository, not at [migrated history](migration.md).
+
+## Lines changed (git family)
+
+`fluxion git linesChanged total <period>` reads **lines changed** from the local git history of each repository, so it works for repositories on GitLab, Bitbucket or with no remote and never calls `gh`.
+
+| Metric         | Unit  | Statistics | What it measures                                                    |
+| -------------- | ----- | ---------- | ------------------------------------------------------------------- |
+| `linesChanged` | lines | `total`    | Lines added plus lines deleted by the commits on the default branch |
+
+```bash
+fluxion git linesChanged total monthly --since 2026-01-01
+```
+
+```text
+period   linesChanged (lines)  added  deleted  n
+2026-01  5120                  3900   1220     41
+```
+
+- It is a **total** over the period and over all pooled repositories, never a median per commit, and it is separate from `prSize`, which is read per merged PR.
+- `n` is the number of commits. Table and `--json` carry `added`, `deleted` and `changed` for every period; `--part changed|added|deleted` (default `changed`) chooses which one is the headline `value`.
+- The **default branch** is the one `origin/HEAD` points to, otherwise a local `main`, otherwise a local `master`. The checked-out branch is never used and `git fetch` is never run. See [ADR 0016](../adr/0016-lines-changed-are-read-from-the-default-branchs-history-by-committer-date.md).
+- A commit belongs to the period of its **committer date**, read as a calendar date in the work schedule time zone (UTC without one). With a work schedule, a commit on a non-working day belongs to the closest working day before it.
+- Merge commits add no lines, each commit counts once, bots and all files count, binary files count as 0 and a renamed file counts only its edited lines.
+- If `git` is missing, a repository has no commits or no default branch is found, the group is unavailable: the command prints the reason naming the repository and exits with `2`. One unavailable repository makes the whole group unavailable.
+- It takes `--since`, `--until`, `--repos`, `--json` and the work schedule flags (not `--migration`). It waits as long as `git log` takes.

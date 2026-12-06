@@ -3,6 +3,7 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   DataError,
   type Migration,
@@ -31,6 +32,7 @@ function world() {
     repositories: locatorOf('/work', (paths = []) =>
       paths.map((path) => ({ path, repository: path === 'api' ? api : web })),
     ),
+    gitHistory: new InMemoryGitHistorySource(),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: (path) => Promise.resolve(path === 'config/moves.yaml' ? [] : store.declared([migration])),
     exportStore: () => store,
