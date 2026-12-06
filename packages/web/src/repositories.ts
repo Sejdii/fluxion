@@ -3,11 +3,12 @@ import type { RepositoryOption } from '@fluxion/core';
 const PREFERRED_HOST = 'github.com';
 
 export interface HostGroup {
-  host: string;
+  host: string | undefined;
   options: RepositoryOption[];
 }
 
-function byPreference(first: string, second: string): number {
+function byPreference(first: string | undefined, second: string | undefined): number {
+  if (first === undefined || second === undefined) return Number(first === undefined) - Number(second === undefined);
   return Number(second === PREFERRED_HOST) - Number(first === PREFERRED_HOST) || first.localeCompare(second);
 }
 

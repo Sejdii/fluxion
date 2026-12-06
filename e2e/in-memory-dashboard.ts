@@ -7,6 +7,7 @@ import {
   type Migration,
   type RepositoryRef,
 } from '../packages/core/src/index.js';
+import { locatorOf } from '../packages/cli/test/fake-locator.js';
 
 export interface InMemoryDashboard {
   url: string;
@@ -27,13 +28,11 @@ export async function startInMemoryDashboard(
   const dashboard = await composeDashboard(
     {
       pullRequests: source,
-      repositories: {
-        directory: process.cwd(),
-        locate: async (paths) =>
-          repositories
-            .map((repository) => ({ path: repository.name, repository }))
-            .filter(({ path }) => !paths || paths.includes(path)),
-      },
+      repositories: locatorOf(process.cwd(), (paths) =>
+        repositories
+          .map((repository) => ({ path: repository.name, repository }))
+          .filter(({ path }) => !paths || paths.includes(path)),
+      ),
       readMigrations: async () => migrations,
       exportStore: () => new InMemoryExportStore(),
       localCache,

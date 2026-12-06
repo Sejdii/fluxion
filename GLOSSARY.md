@@ -5,7 +5,7 @@ Fluxion measures whether a software team is getting faster, by showing trends in
 ## Repositories
 
 **Host**:
-The server a repository lives on, named by the hostname in its remote, such as `github.com` or a GitHub Enterprise hostname. All current repositories pooled in one query are on the same host; a former repository may be on another.
+The server of a repository's GitHub identity, named by the hostname in its remote, such as `github.com` or a GitHub Enterprise hostname. A repository can have no GitHub identity and so no host (a GitLab remote, no remote, or no `gh`). All current repositories pooled in one pull request query are on the same host; a former repository may be on another.
 _Avoid_: Server, instance, provider
 
 **Migration**:

@@ -9,6 +9,7 @@ import {
 import { expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
+import { locatorOf } from './fake-locator.js';
 
 const web: RepositoryRef = { host: 'ghe.example.com', owner: 'team', name: 'web' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
@@ -34,10 +35,7 @@ function world(autoSave = new InMemoryAutoSaveSetting()) {
   const localCache = new InMemoryLocalCache();
   const runners = composeRunners({
     pullRequests: source,
-    repositories: {
-      directory: '/work',
-      locate: () => Promise.resolve([{ path: 'web', repository: web }]),
-    },
+    repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache,

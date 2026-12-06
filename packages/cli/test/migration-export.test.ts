@@ -10,6 +10,7 @@ import {
 import { expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
+import { locatorOf } from './fake-locator.js';
 
 const web: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'web' };
 const api: RepositoryRef = { ...web, name: 'api' };
@@ -26,10 +27,9 @@ function world() {
   const store = new InMemoryExportStore();
   const runners = composeRunners({
     pullRequests: source,
-    repositories: {
-      directory: '/work',
-      locate: (paths = []) => Promise.resolve(paths.map((path) => ({ path, repository: path === 'api' ? api : web }))),
-    },
+    repositories: locatorOf('/work', (paths = []) =>
+      paths.map((path) => ({ path, repository: path === 'api' ? api : web })),
+    ),
     readMigrations: (path) => Promise.resolve(path === 'config/moves.yaml' ? [] : store.declared([migration])),
     exportStore: () => store,
     localCache: new InMemoryLocalCache(),

@@ -1,14 +1,15 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { LocatedRepository } from '@fluxion/adapters';
-import { UsageError, displayName, type RepositoryFinder, type RepositoryOption } from '@fluxion/core';
+import { UsageError, type RepositoryFinder, type RepositoryOption, type RepositoryRef } from '@fluxion/core';
 
 export interface RepositoryLocator {
   directory: string;
   locate(paths?: string[]): Promise<LocatedRepository[]>;
+  identify(paths?: string[]): Promise<RepositoryRef[]>;
 }
 
 export function locatedRepositories(locator: RepositoryLocator, paths: string[] | undefined): RepositoryFinder {
-  return { find: async () => (await locator.locate(paths)).map((located) => located.repository) };
+  return { find: () => locator.identify(paths) };
 }
 
 function isInside(directory: string, path: string): boolean {
@@ -34,11 +35,7 @@ export function dashboardRepositories(
 ): DashboardRepositories {
   return {
     options: async () =>
-      (await locator.locate(starting)).map(({ path, repository }) => ({
-        path,
-        name: displayName(repository),
-        host: repository.host,
-      })),
+      (await locator.locate(starting)).map(({ path, name, host }) => ({ path, name, ...(host ? { host } : {}) })),
     requested: (paths) => {
       checkRequested(locator.directory, paths ?? [], starting ?? []);
       return locatedRepositories(locator, paths ?? starting);

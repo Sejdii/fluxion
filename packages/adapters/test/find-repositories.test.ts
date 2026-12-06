@@ -127,7 +127,7 @@ test('locatingRepositoriesPairsEachWithItsPathRelativeToTheFolder', async () => 
   repository('one');
   repository('group/two');
 
-  const result = await locateRepositories(root, HOSTS);
+  const result = await locateRepositories(root);
 
   expect(result.map((located) => located.path)).toEqual(['group/two', 'one']);
 });
@@ -135,7 +135,38 @@ test('locatingRepositoriesPairsEachWithItsPathRelativeToTheFolder', async () => 
 test('locatingInsideARepositoryReturnsTheCurrentFolderPath', async () => {
   repository('app');
 
-  const result = await locateRepositories(join(root, 'app'), HOSTS);
+  const result = await locateRepositories(join(root, 'app'));
 
   expect(result.map((located) => located.path)).toEqual(['.']);
+});
+
+test('aRepositoryWithAGitLabRemoteIsLocatedByItsRemoteName', async () => {
+  repository('lab', 'https://gitlab.com/acme/lab.git');
+
+  const result = await locateRepositories(root);
+
+  expect(result).toEqual([{ path: 'lab', name: 'acme/lab', host: 'gitlab.com' }]);
+});
+
+test('aRepositoryWithoutARemoteIsLocatedByItsFolderName', async () => {
+  repository('plain', '');
+
+  const result = await locateRepositories(root);
+
+  expect(result).toEqual([{ path: 'plain', name: 'plain' }]);
+});
+
+test('locatingARepositoryNeverAsksForHosts', async () => {
+  repository('lab', 'https://gitlab.com/acme/lab.git');
+
+  await expect(locateRepositories(root)).resolves.toHaveLength(1);
+});
+
+test('twoClonesOfTheSameRemoteAreLocatedOnce', async () => {
+  repository('a', 'git@gitlab.com:acme/app.git');
+  repository('b', 'https://gitlab.com/acme/app');
+
+  const result = await locateRepositories(root);
+
+  expect(result.map((located) => located.path)).toEqual(['a']);
 });

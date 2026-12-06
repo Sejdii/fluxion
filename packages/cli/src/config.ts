@@ -5,6 +5,7 @@ import {
   fileLocalCache,
   fluxionHome,
   GithubCliExecutor,
+  findRepositories,
   GitHubPullRequestSource,
   locateRepositories,
   loggedInHosts,
@@ -21,7 +22,8 @@ export function createRunners(directory: string, now: () => Date): Runners {
     pullRequests: new GitHubPullRequestSource(new GithubCliExecutor()),
     repositories: {
       directory,
-      locate: (paths) => hosts.using((loadHosts) => locateRepositories(directory, loadHosts, paths)),
+      locate: (paths) => locateRepositories(directory, paths),
+      identify: (paths) => hosts.using((loadHosts) => findRepositories(directory, loadHosts, paths)),
     },
     readMigrations: (path) => readMigrations(directory, path),
     exportStore: (migrationPath) => exportStore(directory, migrationPath),
