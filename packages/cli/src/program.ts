@@ -14,6 +14,7 @@ import {
 } from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
 import { addCache, type CacheRunners } from './cache-command.js';
+import { addPort, type PortRunners } from './port-command.js';
 import { addMigration, type RunExportHistory } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
@@ -24,6 +25,7 @@ import { formatTable } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
+export type { PortRunners, ShownDefaultPort } from './port-command.js';
 export type {
   CacheRunners,
   RunClearLocalCache,
@@ -62,7 +64,7 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners extends CacheRunners {
+export interface Runners extends CacheRunners, PortRunners {
   exportHistory: RunExportHistory;
   metric: RunMetric;
   explain: RunExplain;
@@ -132,7 +134,10 @@ function migrationOf({ migration }: { migration?: string | undefined }): { migra
 
 function addDashboard(program: Command, run: RunServe, io: CliIo): void {
   program
-    .option('--port <n>', 'port for the dashboard (default: any free port)')
+    .option(
+      '--port <n>',
+      'port for the dashboard, 0 for any free port this time (default: the default port, see fluxion port default)',
+    )
     .option('--no-open', 'do not open the browser')
     .option(
       '--repos <paths...>',
@@ -219,6 +224,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
   listFamilies().forEach((family) => addFamily(program, family, runners, io));
   addMigration(program, runners.exportHistory, io);
   addCache(program, runners, io);
+  addPort(program, runners, io);
   return program;
 }
 

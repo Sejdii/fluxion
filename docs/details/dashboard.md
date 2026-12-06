@@ -17,6 +17,19 @@ fluxion --port 4000 --no-open
 | `--work-days`, `--work-hours`, `--timezone` | The [work schedule](working-time.md) it starts with                       |
 | `--migration <path>`                        | File that declares [migrated repositories](migration.md). Read at startup |
 
+## Port
+
+The dashboard listens on the **default port**, built in as 7437, so its URL stays the same between starts. The **port flag** (`--port`) always wins over it for that run, and `--port 0` means any free port for that run only. A busy port is an error that suggests `--port 0` or `fluxion port default random`; Fluxion never falls back to another port silently. Running two dashboards at once needs `--port 0` for the second one.
+
+```bash
+fluxion port default            # show it, and whether it is built in or set by you
+fluxion port default 5599       # a number from 1024 to 65535
+fluxion port default random     # any free port at each start
+fluxion port default reset      # back to the built-in 7437
+```
+
+The default port is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`), next to the other settings. Changing it only affects the next start of the dashboard. If `settings.json` holds a port that cannot be used, the dashboard stops with an error naming the file; `fluxion port default reset` repairs it.
+
 ## Behaviour
 
 - The dashboard always opens on the last 12 months by month. Each load fetches only the selected range.

@@ -2,6 +2,7 @@ import { composeDashboard, startDashboard } from '../packages/cli/src/index.js';
 import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
+  InMemoryDefaultPortSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type Migration,
@@ -38,6 +39,7 @@ export async function startInMemoryDashboard(
       exportStore: () => new InMemoryExportStore(),
       localCache,
       autoSave,
+      defaultPort: new InMemoryDefaultPortSetting(),
       now: () => new Date(),
     },
     {},

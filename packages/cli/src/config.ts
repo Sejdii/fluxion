@@ -2,6 +2,7 @@ import { homedir } from 'node:os';
 import {
   exportStore,
   fileAutoSaveSetting,
+  fileDefaultPortSetting,
   fileLocalCache,
   fluxionHome,
   githubAccess,
@@ -31,6 +32,7 @@ export function createRunners(directory: string, now: () => Date): Runners {
     exportStore: (migrationPath) => exportStore(directory, migrationPath),
     localCache: fileLocalCache(home),
     autoSave: fileAutoSaveSetting(home),
+    defaultPort: fileDefaultPortSetting(home),
     now,
   });
 }

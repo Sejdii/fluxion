@@ -11,6 +11,9 @@ export const unusedRunners: Runners = {
   localCacheStatus: unused,
   clearLocalCache: unused,
   turnAutoSave: unused,
+  showDefaultPort: unused,
+  setDefaultPort: unused,
+  resetDefaultPort: unused,
   serve: unused,
 };
 

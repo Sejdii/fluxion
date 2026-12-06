@@ -67,7 +67,7 @@ Go to a git repository that has a GitHub remote, and run Fluxion there.
 fluxion
 ```
 
-This opens the dashboard in your browser. More: [docs/details/dashboard.md](docs/details/dashboard.md).
+This opens the dashboard in your browser on port 7437, so the URL stays the same. Change that port with `fluxion port default <n>`, or use `--port` for one run. More: [docs/details/dashboard.md](docs/details/dashboard.md).
 
 ### Terminal
 
