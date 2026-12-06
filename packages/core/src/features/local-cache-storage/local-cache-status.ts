@@ -6,6 +6,10 @@ export interface LocalCacheSummary {
   bytes: number;
 }
 
+export interface LocalCacheStorage extends LocalCacheStatus {
+  autoSave: boolean;
+}
+
 export interface LocalCacheStatus {
   bytes: number;
   months: number;

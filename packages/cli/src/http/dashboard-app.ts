@@ -7,7 +7,10 @@ import {
   type Dashboard,
   type DashboardProgress,
   type LocalCacheCoverage,
+  type LocalCacheStorage,
   type LocalCacheSummary,
+  parseLocationName,
+  type RepositoryRef,
   type ProgressListener,
   type PullRequestCount,
   type RepositoryOption,
@@ -33,6 +36,9 @@ export interface CountQuery {
 
 export interface LocalCacheUseCase {
   status(): Promise<LocalCacheSummary>;
+  storage(): Promise<LocalCacheStorage>;
+  deleteRepository(repository: RepositoryRef): Promise<LocalCacheStorage>;
+  deleteAll(): Promise<LocalCacheStorage>;
   turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
   saveRange(query: DashboardQuery): Promise<LocalCacheCoverage>;
 }
@@ -127,6 +133,14 @@ function autoSaveOf(body: unknown): boolean {
 function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, quickAnswerMs: number): void {
   const jobs = new Jobs<LocalCacheCoverage>();
   app.get('/api/local-cache', async (context) => context.json(await localCache.status()));
+  app.get('/api/local-cache/storage', async (context) => context.json(await localCache.storage()));
+  app.delete('/api/local-cache/repositories', async (context) => {
+    const name = context.req.query('name') ?? '';
+    const repository = parseLocationName(name);
+    if (!repository) throw new UsageError(`Invalid repository "${name}". Use host/owner/name`);
+    return context.json(await localCache.deleteRepository(repository));
+  });
+  app.delete('/api/local-cache', async (context) => context.json(await localCache.deleteAll()));
   app.put('/api/local-cache/auto-save', async (context) => {
     const on = autoSaveOf(await context.req.json().catch(() => undefined));
     return context.json(await localCache.turnAutoSave(on));

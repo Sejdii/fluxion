@@ -29,8 +29,25 @@ test('theStatusListsEachRepositoryByNameWithItsMonthsAndSize', async () => {
   const status = await localCacheStatus(localCache);
 
   expect(status.repositories).toEqual([
-    { repository: api, months: 1, bytes: 2, outdatedMonths: 0, former: false },
-    { repository: web, months: 2, bytes: 4, outdatedMonths: 0, former: false },
+    {
+      repository: api,
+      months: 1,
+      cachedMonths: [{ month: '2026-04', bytes: 2, outdated: false }],
+      bytes: 2,
+      outdatedMonths: 0,
+      former: false,
+    },
+    {
+      repository: web,
+      months: 2,
+      cachedMonths: [
+        { month: '2026-03', bytes: 2, outdated: false },
+        { month: '2026-04', bytes: 2, outdated: false },
+      ],
+      bytes: 4,
+      outdatedMonths: 0,
+      former: false,
+    },
   ]);
 });
 

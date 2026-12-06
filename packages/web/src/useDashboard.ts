@@ -1,6 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
+  deleteLocalCache,
+  deleteLocalCacheRepository,
   fetchDashboard,
+  fetchLocalCacheStorage,
   fetchLocalCacheSummary,
   fetchPullRequestCount,
   fetchRepositories,
@@ -16,6 +19,9 @@ const SOURCE = {
   count: fetchPullRequestCount,
   dashboard: fetchDashboard,
   localCache: fetchLocalCacheSummary,
+  storage: fetchLocalCacheStorage,
+  deleteRepository: deleteLocalCacheRepository,
+  deleteAll: deleteLocalCache,
   turnAutoSave,
   saveRange,
 };
@@ -30,6 +36,5 @@ export function useDashboard(): DashboardState & DashboardActions {
   );
   const state = useSyncExternalStore(session.subscribe, session.getState);
   useEffect(() => session.start(), [session]);
-  const { apply, refresh, retry, cancel } = session;
-  return { ...state, apply, refresh, retry, cancel, saveRange: session.saveRange, turnAutoSave: session.turnAutoSave };
+  return { ...state, ...session };
 }

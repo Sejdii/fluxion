@@ -40,6 +40,10 @@ test('theUsageOfARepositoryIsItsMonthsAndTheirSizeOnDisk', async () => {
     {
       repository: { host: 'ghe.example.com', owner: 'team', name: 'web' },
       months: 2,
+      cachedMonths: [
+        { month: '2026-03', bytes: current.length, outdated: false },
+        { month: '2026-04', bytes: 'damaged'.length, outdated: false },
+      ],
       bytes: current.length + 'damaged'.length,
       outdatedMonths: 0,
       former: false,

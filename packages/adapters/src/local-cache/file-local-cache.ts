@@ -21,6 +21,7 @@ const FORMAT_VERSION = 1;
 const CACHE_FOLDER = 'cache';
 const HOME_FOLDER = '.fluxion';
 const ENTRY_EXTENSION = '.json';
+const MONTH_LENGTH = 7;
 
 export function fluxionHome(env: Record<string, string | undefined>, homeDirectory: string): string {
   return env['FLUXION_HOME'] || join(homeDirectory, HOME_FOLDER);
@@ -98,7 +99,8 @@ async function monthFileOf(root: string, path: string): Promise<MonthUsage | und
   if (!host || !owner || !name || !file?.endsWith(ENTRY_EXTENSION) || deeper.length > 0) return undefined;
   try {
     const [{ size }, text] = await Promise.all([stat(join(root, path)), readFile(join(root, path), 'utf8')]);
-    return { repository: { host, owner, name }, bytes: size, ...factsOf(text) };
+    const month = file.slice(0, MONTH_LENGTH);
+    return { repository: { host, owner, name }, month, bytes: size, ...factsOf(text) };
   } catch {
     const goneSinceTheFolderWasListed = undefined;
     return goneSinceTheFolderWasListed;
