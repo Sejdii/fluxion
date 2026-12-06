@@ -11,6 +11,7 @@ import {
 import { expect, test } from 'vitest';
 import { composeDashboard } from '../src/composition.js';
 import { createDashboardApp } from '../src/http/dashboard-app.js';
+import { locatorOf } from './fake-locator.js';
 
 const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
@@ -38,7 +39,7 @@ async function dashboardOver(localCache = new InMemoryLocalCache()) {
   const useCase = await composeDashboard(
     {
       pullRequests: source,
-      repositories: { directory: '/work', locate: () => Promise.resolve([{ path: 'web', repository: web }]) },
+      repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
       readMigrations: () => Promise.resolve([]),
       exportStore: () => new InMemoryExportStore(),
       localCache,

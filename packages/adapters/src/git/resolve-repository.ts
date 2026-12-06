@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
-import { DataError, type RepositoryRef } from '@fluxion/core';
+import { basename } from 'node:path';
+import { DataError, displayName, type RepositoryRef } from '@fluxion/core';
 
 function git(cwd: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -30,6 +31,12 @@ function addressOf(url: string): RemoteAddress | undefined {
 
 function knownHost(hostname: string | undefined, hosts: string[]): string | undefined {
   return hosts.find((known) => known.toLowerCase() === hostname);
+}
+
+function remoteOf(url: string): RepositoryRef | undefined {
+  const address = addressOf(url);
+  const [, owner, name] = REPOSITORY_PATH.exec(address?.path ?? '') ?? [];
+  return address && owner && name ? { host: address.host, owner, name } : undefined;
 }
 
 export function parseRemote(url: string, hosts: string[]): RepositoryRef | undefined {
@@ -71,4 +78,18 @@ export async function resolveCurrentRepository(directory: string, hosts: string[
   const repository = urls.map((url) => parseRemote(url, hosts)).find((ref) => ref !== undefined);
   if (!repository) throw noGitHubRemote(directory, urls, hosts);
   return repository;
+}
+
+export interface GitRepositoryName {
+  name: string;
+  host?: string;
+  remote?: RepositoryRef;
+}
+
+export async function nameCurrentRepository(directory: string): Promise<GitRepositoryName> {
+  const urls = await remoteUrls(directory).catch(() => {
+    throw new DataError(`${directory} is not inside a git repository`);
+  });
+  const remote = urls.map((url) => remoteOf(url)).find((ref) => ref !== undefined);
+  return remote ? { name: displayName(remote), host: remote.host, remote } : { name: basename(directory) };
 }

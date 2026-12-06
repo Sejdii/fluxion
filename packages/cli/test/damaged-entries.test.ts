@@ -9,6 +9,7 @@ import {
 import { expect, test } from 'vitest';
 import { composeDashboard, composeRunners, type Adapters } from '../src/composition.js';
 import { runCli } from '../src/program.js';
+import { locatorOf } from './fake-locator.js';
 
 const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 const march = { since: '2026-03-01', until: '2026-03-31' };
@@ -34,7 +35,7 @@ function adapters(): Adapters & { localCache: InMemoryLocalCache } {
   source.set(web, [mergedOn('2026-03-10'), mergedOn('2026-04-10')]);
   return {
     pullRequests: source,
-    repositories: { directory: '/work', locate: () => Promise.resolve([{ path: 'web', repository: web }]) },
+    repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),

@@ -10,6 +10,7 @@ import {
 import { expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
+import { locatorOf } from './fake-locator.js';
 
 const web: RepositoryRef = { host: 'ghe.example.com', owner: 'team', name: 'web' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
@@ -19,7 +20,7 @@ const april = { since: '2026-04-01', until: '2026-04-30' };
 function runnerOf(localCache: LocalCache) {
   const runners = composeRunners({
     pullRequests: new InMemoryPullRequestSource(),
-    repositories: { directory: '/work', locate: () => Promise.resolve([]) },
+    repositories: locatorOf('/work', () => []),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache,

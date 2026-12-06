@@ -8,6 +8,7 @@ import {
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeDashboard, composeRunners, type Adapters } from '../src/composition.js';
+import { locatorOf } from './fake-locator.js';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const sibling: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'sibling' };
@@ -22,10 +23,9 @@ const checkouts = new Map([
 function adapters(): Adapters {
   return {
     pullRequests: new InMemoryPullRequestSource(),
-    repositories: {
-      directory: '/work/app',
-      locate: (paths = ['.']) => Promise.resolve(paths.map((path) => ({ path, repository: checkouts.get(path)! }))),
-    },
+    repositories: locatorOf('/work/app', (paths = ['.']) =>
+      paths.map((path) => ({ path, repository: checkouts.get(path)! })),
+    ),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),

@@ -158,5 +158,5 @@ export async function queryLocalCacheCoverage(
 export interface RepositoryOption {
   path: string;
   name: string;
-  host: string;
+  host?: string;
 }

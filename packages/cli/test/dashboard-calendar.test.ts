@@ -9,6 +9,7 @@ import {
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeDashboard, type Adapters, type DashboardStart } from '../src/composition.js';
+import { locatorOf } from './fake-locator.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const warsaw = parseWorkSchedule({ timeZone: 'Europe/Warsaw' });
@@ -32,7 +33,7 @@ function dashboardStarted(start: DashboardStart) {
   source.set(repository, [justAfterWarsawMidnight]);
   const adapters: Adapters = {
     pullRequests: source,
-    repositories: { directory: '/work', locate: async () => [{ path: 'app', repository }] },
+    repositories: locatorOf('/work', () => [{ path: 'app', repository }]),
     readMigrations: async () => [],
     exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),
