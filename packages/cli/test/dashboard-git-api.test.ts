@@ -169,3 +169,28 @@ test('nothingIsReadFromGitHubOrGitUntilTheGroupIsOpened', async () => {
   expect(reads).toBeGreaterThan(0);
   expect(calls.pullRequests).toBe(0);
 });
+
+test('aShallowRepositoryKeepsGitAvailableAndCarriesANoteWithItsOldestCommitDate', async () => {
+  const { api, history } = await world();
+  history.markShallow('/work/app');
+
+  const response = await gitJob(api);
+  const body = (await response.json()) as GitDashboard;
+
+  expect(response.status).toBe(200);
+  expect(body.shallowNotes).toEqual([
+    {
+      repository: 'acme/app',
+      oldestCommit: '2026-03-10',
+      text: expect.stringContaining('acme/app is a shallow clone'),
+    },
+  ]);
+});
+
+test('noNoteIsCarriedWhenNoRepositoryIsShallow', async () => {
+  const { api } = await world();
+
+  const body = (await (await gitJob(api)).json()) as GitDashboard;
+
+  expect(body.shallowNotes).toEqual([]);
+});

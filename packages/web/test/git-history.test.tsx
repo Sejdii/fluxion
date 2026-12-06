@@ -23,6 +23,7 @@ const git: GitDashboard = {
   fetchedAt: '2026-05-20T10:00:00.000Z',
   dayPeriodMaxMonths: 12,
   repositories: ['acme/app'],
+  shallowNotes: [],
   parts: {
     changed: part(22, [
       ['2026-03', 17],
@@ -94,4 +95,24 @@ test('aPartialPeriodIsLabelledAsAPartialPeriodNotAMigration', () => {
 
   expect(markup).toContain('Shaded: partial period');
   expect(markup).not.toContain('migration');
+});
+
+test('aShallowCloneIsNotedWithItsRepositoryAndOldestCommitDate', () => {
+  const markup = draw({
+    shallowNotes: [
+      {
+        repository: 'acme/app',
+        oldestCommit: '2026-03-10',
+        text: 'acme/app is a shallow clone: history before 2026-03-10 is incomplete',
+      },
+    ],
+  });
+
+  expect(markup).toContain('aria-label="Shallow clones"');
+  expect(markup).toContain('acme/app is a shallow clone');
+  expect(markup).toContain('2026-03-10');
+});
+
+test('noNoteAppearsWhenNoRepositoryIsShallow', () => {
+  expect(draw()).not.toContain('Shallow clones');
 });

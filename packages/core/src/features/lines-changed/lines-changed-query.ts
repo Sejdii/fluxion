@@ -3,7 +3,15 @@ import type { DateRange } from '../../calendar/date-range.js';
 import { bucketsOf, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
 import { resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
-import { gitProblemText, linesChanged, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
+import {
+  gitProblemText,
+  linesChanged,
+  linesOf,
+  shallowNoteOf,
+  LINE_PARTS,
+  type LinePart,
+  type ShallowNote,
+} from '../../metrics/lines-changed.js';
 import { statisticsOf } from '../../metrics/registry.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type {
@@ -55,17 +63,42 @@ export async function checkAvailable(history: GitHistorySource, repositories: Gi
   if (reasons.length > 0) throw new DataError(`Git history is unavailable: ${reasons.join('; ')}`);
 }
 
-export async function commitsIn(
+export interface ReadCommits {
+  commits: CommitActivity[];
+  shallowNotes: ShallowNote[];
+}
+
+const AFTER_ANY_COMMIT = '9999-12-31';
+
+function oldestDate(commits: CommitActivity[], timeZone: string): string {
+  return commits
+    .map(({ committedAt }) => calendarDateOf(committedAt, timeZone))
+    .reduce((oldest, date) => (date < oldest ? date : oldest), AFTER_ANY_COMMIT);
+}
+
+export async function readCommits(
   history: GitHistorySource,
   repositories: GitRepository[],
   range: DateRange,
   timeZone: string,
-): Promise<CommitActivity[]> {
-  const all = await Promise.all(repositories.map(({ path }) => history.defaultBranchCommits(path)));
-  return all.flat().filter(({ committedAt }) => {
-    const date = calendarDateOf(committedAt, timeZone);
-    return range.since <= date && date <= range.until;
-  });
+): Promise<ReadCommits> {
+  const read = await Promise.all(
+    repositories.map(async ({ path, name }) => ({
+      name,
+      commits: await history.defaultBranchCommits(path),
+      shallow: await history.isShallow(path),
+    })),
+  );
+  const shallowNotes = read
+    .filter(({ shallow }) => shallow)
+    .map(({ name, commits }) => shallowNoteOf(name, oldestDate(commits, timeZone)));
+  const commits = read
+    .flatMap((one) => one.commits)
+    .filter(({ committedAt }) => {
+      const date = calendarDateOf(committedAt, timeZone);
+      return range.since <= date && date <= range.until;
+    });
+  return { commits, shallowNotes };
 }
 
 export async function queryLinesChanged(
@@ -82,11 +115,17 @@ export async function queryLinesChanged(
   checkWorkingDays(bucketing);
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
-  const commits = await commitsIn(ports.history, repositories, range, timeZone);
+  const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket): MetricRow => {
     const totals = linesOf(bucket.items);
     const row = { period: bucket.label, n: bucket.items.length, value: linesChanged.headline(totals, part), ...totals };
     return bucket.inProgress ? { ...row, inProgress: true as const } : row;
   });
-  return { range, unit: 'lines', ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}), rows };
+  return {
+    range,
+    unit: 'lines',
+    ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
+    ...(shallowNotes.length > 0 ? { shallowNotes } : {}),
+    rows,
+  };
 }

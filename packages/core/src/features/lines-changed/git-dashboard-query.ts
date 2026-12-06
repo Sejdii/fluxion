@@ -4,11 +4,11 @@ import type { DateRange } from '../../calendar/date-range.js';
 import { bucketsOf, type Bucketing, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
 import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
-import { linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
+import { linesOf, LINE_PARTS, type LinePart, type ShallowNote } from '../../metrics/lines-changed.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { SampleSummary } from '../../metrics/sample-summary.js';
 import { trendOf, type Trend } from '../../metrics/trend.js';
-import { checkAvailable, commitsIn, type LinesChangedPorts } from './lines-changed-query.js';
+import { checkAvailable, readCommits, type LinesChangedPorts } from './lines-changed-query.js';
 
 export interface GitDashboardRequest {
   period: string;
@@ -37,6 +37,7 @@ export interface GitDashboard {
   fetchedAt: string;
   dayPeriodMaxMonths: number;
   repositories: string[];
+  shallowNotes: ShallowNote[];
   workSchedule?: WorkSchedule;
   parts: Record<LinePart, GitDashboardPart>;
 }
@@ -101,7 +102,7 @@ export async function queryGitDashboard(
   checkWorkingDays(bucketing);
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
-  const commits = await commitsIn(ports.history, repositories, range, timeZone);
+  const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const periods = periodsOf(bucketing, commits, now);
   const whole = { period: request.period, n: commits.length, ...linesOf(commits), inProgress: false, partial: false };
   const parts = Object.fromEntries(LINE_PARTS.map((part) => [part, partOf(periods, part, whole, request.period)]));
@@ -112,6 +113,7 @@ export async function queryGitDashboard(
     fetchedAt: now.toISOString(),
     dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: repositories.map(({ name }) => name),
+    shallowNotes,
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     parts: parts as Record<LinePart, GitDashboardPart>,
   };

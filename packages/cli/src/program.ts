@@ -224,6 +224,7 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
       ...partOption,
     };
     const result = await runners.metric(withRepos(request, options.repos));
+    result.shallowNotes?.forEach((note) => io.stderr(`note: ${note.text}\n`));
     result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
     io.stdout(formatResult({ metric, statistic, period, ...partOption }, result, options.json === true));
   });
