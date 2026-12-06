@@ -68,6 +68,7 @@ function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = 
     refresh: () => Promise.resolve(),
     repositories: () => Promise.resolve([]),
     groups: () => Promise.resolve([]),
+    gitHistory: () => Promise.reject(new Error('not used')),
     timeZone: null,
     localCache,
   };

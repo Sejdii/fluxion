@@ -25,6 +25,7 @@ export interface PeriodBucket<T> {
   items: T[];
   span: DateRange;
   inProgress: boolean;
+  whole: boolean;
 }
 
 type Calendar = Exclude<(typeof PERIODS)[number], typeof OVERALL_LABEL>;
@@ -97,7 +98,8 @@ function calendarBuckets<T>(
     const inPeriod = assigned.filter(({ rowStart }) => rowStart === start).map(({ item }) => item);
     const end = nextStart(calendar, start);
     const span = overlapOf(bucketing.range, { since: isoDate(start), until: dayBefore(isoDate(end)) }) as DateRange;
-    return { label: labelOf(calendar, start), items: inPeriod, span, inProgress: end > today };
+    const whole = span.since === isoDate(start) && span.until === dayBefore(isoDate(end));
+    return { label: labelOf(calendar, start), items: inPeriod, span, inProgress: end > today, whole };
   });
 }
 
@@ -108,6 +110,6 @@ export function bucketsOf<T>(
   instantOf: (item: T) => string,
 ): PeriodBucket<T>[] {
   if (bucketing.period === OVERALL_LABEL)
-    return [{ label: OVERALL_LABEL, items, span: bucketing.range, inProgress: false }];
+    return [{ label: OVERALL_LABEL, items, span: bucketing.range, inProgress: false, whole: true }];
   return calendarBuckets(bucketing, items, now, instantOf);
 }

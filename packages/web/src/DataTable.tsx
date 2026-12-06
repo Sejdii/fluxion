@@ -12,11 +12,12 @@ function countOf(row: DashboardRow): number | string {
   return row.noCountedDays ? NO_VALUE : row.n;
 }
 
-function TotalRow({ row }: { row: DashboardRow }) {
+function TotalRow({ row, unit }: { row: DashboardRow; unit: string | undefined }) {
   return (
     <tr>
       <td>{periodOf(row)}</td>
       <td>{countOf(row)}</td>
+      {unit === 'lines' ? <td>{formatValue(unit, row.values['total'])}</td> : null}
     </tr>
   );
 }
@@ -49,7 +50,8 @@ export function DataTable({ metric }: { metric: DashboardMetric }) {
       <thead>
         <tr>
           <th>Period</th>
-          <th>n</th>
+          <th>{metric.unit === 'lines' ? 'Commits' : 'n'}</th>
+          {total && metric.unit === 'lines' ? <th>{nameOf(metric)}</th> : null}
           {total ? null : <th>Median</th>}
           {total ? null : <th>p90</th>}
           {withTotal ? <th>{nameOf(metric)}</th> : null}
@@ -58,7 +60,7 @@ export function DataTable({ metric }: { metric: DashboardMetric }) {
       <tbody>
         {metric.rows.map((row) =>
           total ? (
-            <TotalRow key={row.period} row={row} />
+            <TotalRow key={row.period} row={row} unit={metric.unit} />
           ) : (
             <DistributionRow key={row.period} row={row} unit={metric.unit} withTotal={withTotal} />
           ),

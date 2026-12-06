@@ -1300,3 +1300,16 @@ table.data th {
 .reasons {
   padding-left: 1.2em;
 }
+
+.layout.solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.git-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-height: 0;
+}
+.line-parts {
+  padding: 0 0.2em;
+}

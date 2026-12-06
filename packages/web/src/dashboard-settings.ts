@@ -64,7 +64,7 @@ export function settingsParams({ workSchedule }: DashboardSettings): Record<stri
 
 export function withServerSettings<Settings extends DashboardSettings>(
   settings: Settings,
-  dashboard: Dashboard,
+  dashboard: Pick<Dashboard, 'workSchedule'>,
 ): Settings {
   return settings.workSchedule === undefined ? { ...settings, workSchedule: dashboard.workSchedule ?? null } : settings;
 }

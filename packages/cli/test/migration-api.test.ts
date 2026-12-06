@@ -26,6 +26,7 @@ function appAnswering(query: DashboardUseCase['query']) {
       refresh: unused,
       repositories: unused,
       groups: unused,
+      gitHistory: unused,
       timeZone: null,
       localCache: unusedLocalCache,
     },

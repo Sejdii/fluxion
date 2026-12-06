@@ -1,6 +1,7 @@
 import type {
   Dashboard,
   DashboardProgress,
+  GitDashboard,
   GroupAvailability,
   LocalCacheCoverage,
   LocalCacheStorage,
@@ -14,6 +15,7 @@ import { defaultQuery, queryKey, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
 import { createStore, createTickets, type Store, type Ticket } from './session-store.js';
 import { afterDelete, saveRange, showLocalCacheSummary, turnAutoSave } from './local-cache-session.js';
+import { openGitHistory } from './git-history-session.js';
 import { openStorage } from './storage-session.js';
 
 export interface DashboardState {
@@ -24,6 +26,7 @@ export interface DashboardState {
   cancelled: boolean;
   query: Query | null;
   dashboard: Dashboard | null;
+  gitDashboard: GitDashboard | null;
   error: string | null;
   loading: boolean;
   pullRequestCount: number | null;
@@ -55,6 +58,7 @@ export interface DashboardSource {
   groups(repos: string[], refresh: boolean): Promise<GroupAvailability[]>;
   count(query: Query): Promise<number>;
   dashboard(query: Query, refresh: boolean, options?: LoadOptions): Promise<Dashboard>;
+  gitDashboard(query: Query, options?: LoadOptions): Promise<GitDashboard>;
   localCache(): Promise<LocalCacheSummary>;
   turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
   saveRange(query: Query): Promise<LocalCacheCoverage>;
@@ -83,6 +87,7 @@ const INITIAL: DashboardState = {
   cancelled: false,
   query: null,
   dashboard: null,
+  gitDashboard: null,
   error: null,
   loading: true,
   pullRequestCount: null,
@@ -94,6 +99,8 @@ const INITIAL: DashboardState = {
   storage: null,
 };
 export const PULL_REQUESTS = 'pr';
+export { GIT_HISTORY } from './git-history-session.js';
+import { GIT_HISTORY } from './git-history-session.js';
 const LOADING = { loading: true, error: null, cancelled: false, pullRequestCount: null, progress: null };
 const CANCELLED_MESSAGE = 'Loading cancelled.';
 
@@ -101,6 +108,7 @@ interface Context extends Environment {
   store: Store<DashboardState> & { getState(): DashboardState };
   tickets: ReturnType<typeof createTickets>;
   cache: Map<string, Dashboard>;
+  gitCache: Map<string, GitDashboard>;
   groupsCache: Map<string, GroupAvailability[]>;
 }
 
@@ -143,7 +151,10 @@ function openPullRequests(context: Context, query: Query, refresh: boolean, tick
   );
 }
 
-const OPENERS: Record<string, typeof openPullRequests> = { [PULL_REQUESTS]: openPullRequests };
+const OPENERS: Record<string, typeof openPullRequests> = {
+  [PULL_REQUESTS]: openPullRequests,
+  [GIT_HISTORY]: (context, query, refresh, ticket) => openGitHistory(context, query, refresh, ticket),
+};
 
 function openGroup(context: Context, group: GroupAvailability, refresh: boolean, ticket: Ticket<DashboardState>) {
   const { query } = context.store.getState();
@@ -224,6 +235,7 @@ function loadActions(context: Context) {
     openGroup: (id: string) => openChosen(context, id),
     refresh() {
       context.cache.clear();
+      context.gitCache.clear();
       context.groupsCache.clear();
       const { query } = context.store.getState();
       if (query) load(context, query, true);
@@ -248,7 +260,14 @@ function loadActions(context: Context) {
 export function createLoadSession(environment: Environment): LoadSession {
   const store = createStore(INITIAL);
   const tickets = createTickets(store);
-  const context: Context = { ...environment, store, tickets, cache: new Map(), groupsCache: new Map() };
+  const context: Context = {
+    ...environment,
+    store,
+    tickets,
+    cache: new Map(),
+    gitCache: new Map(),
+    groupsCache: new Map(),
+  };
   return {
     getState: store.getState,
     subscribe: store.subscribe,

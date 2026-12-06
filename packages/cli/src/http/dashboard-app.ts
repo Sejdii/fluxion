@@ -5,6 +5,7 @@ import {
   UsageError,
   parseWorkSchedule,
   type Dashboard,
+  type GitDashboard,
   type DashboardProgress,
   type GroupAvailability,
   type LocalCacheCoverage,
@@ -54,6 +55,7 @@ export interface DashboardUseCase {
   localCache: LocalCacheUseCase;
   count(query: CountQuery): Promise<PullRequestCount>;
   query(query: DashboardQuery, onProgress?: ProgressListener): Promise<Dashboard>;
+  gitHistory(query: DashboardQuery): Promise<GitDashboard>;
   refresh(): Promise<void>;
   repositories(): Promise<RepositoryOption[]>;
   groups(query: GroupsQuery): Promise<GroupAvailability[]>;
@@ -131,6 +133,20 @@ function addJobRoutes(app: Hono, useCase: DashboardUseCase, quickAnswerMs: numbe
   });
 }
 
+function addGitRoutes(app: Hono, useCase: DashboardUseCase, quickAnswerMs: number): void {
+  const jobs = new Jobs<GitDashboard>();
+  app.post('/api/git/jobs', async (context) => {
+    const { query } = dashboardRequestOf(context);
+    const job = jobs.start(() => useCase.gitHistory(query));
+    await settledWithin(job, quickAnswerMs);
+    return answerJob(context, job);
+  });
+  app.get('/api/git/jobs/:id', (context) => {
+    const job = jobs.find(context.req.param('id'));
+    return job ? answerJob(context, job) : context.json({ error: 'Unknown git history job' }, HTTP_NOT_FOUND);
+  });
+}
+
 function autoSaveOf(body: unknown): boolean {
   const on = typeof body === 'object' && body !== null && 'on' in body ? body.on : undefined;
   if (typeof on !== 'boolean') throw new UsageError('The body must be {"on": true} or {"on": false}');
@@ -192,6 +208,7 @@ export function createDashboardApp(
     return context.json(await useCase.query(query));
   });
   addJobRoutes(app, useCase, quickAnswerMs);
+  addGitRoutes(app, useCase, quickAnswerMs);
   addLocalCacheRoutes(app, useCase, quickAnswerMs);
   app.get('/api/pr/count', async (context) =>
     context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))),

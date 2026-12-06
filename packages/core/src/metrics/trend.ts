@@ -1,6 +1,6 @@
-import { mannKendallScore, theilSenLine } from '../../metrics/trend-statistics.js';
-import { rounded, summarize, type Statistic } from '../../metrics/statistics.js';
-import type { SampleSummary } from '../../metrics/sample-summary.js';
+import { mannKendallScore, theilSenLine } from './trend-statistics.js';
+import { rounded, summarize, type Statistic } from './statistics.js';
+import type { SampleSummary } from './sample-summary.js';
 
 const PERCENT = 100;
 const STEADY_PERCENT = 10;

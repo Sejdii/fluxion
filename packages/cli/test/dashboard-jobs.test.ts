@@ -32,6 +32,7 @@ function harness({ quickAnswerMs = 0 } = {}) {
     count: () => Promise.reject(new Error('not used')),
     repositories: () => Promise.resolve([]),
     groups: () => Promise.resolve([]),
+    gitHistory: () => Promise.reject(new Error('not used')),
     timeZone: null,
     localCache: unusedLocalCache,
     refresh: () => Promise.resolve(void (state.refreshes += 1)),

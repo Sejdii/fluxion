@@ -1,7 +1,9 @@
 import { resolve } from 'node:path';
 import {
+  queryGitDashboard,
   queryLinesChanged,
   type GitHistorySource,
+  type GitDashboardRequest,
   type GitRepositoryFinder,
   type LinesChangedRequest,
 } from '@fluxion/core';
@@ -30,4 +32,9 @@ export function gitProblems({ gitHistory, repositories }: GitAdapters): Pick<Git
 export function linesChanged(adapters: GitAdapters, repos: string[] | undefined, request: LinesChangedRequest) {
   const ports = { history: adapters.gitHistory, repositories: gitRepositories(adapters, repos) };
   return queryLinesChanged(ports, request, adapters.now());
+}
+
+export function gitDashboard(adapters: GitAdapters, repos: string[] | undefined, request: GitDashboardRequest) {
+  const ports = { history: adapters.gitHistory, repositories: gitRepositories(adapters, repos) };
+  return queryGitDashboard(ports, request, adapters.now());
 }
