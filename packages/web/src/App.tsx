@@ -68,7 +68,8 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   const seen = useRef(false);
   if (state.dashboard || state.error || (state.groups.length > 0 && !state.loading)) seen.current = true;
   if (!state.query || !seen.current) return null;
-  const maxMonths = state.dashboard?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
+  const shown = state.activeGroup === GIT_HISTORY ? state.gitDashboard : state.dashboard;
+  const maxMonths = shown?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
   return (
     <Controls
       key={selectionKey(state.query)}

@@ -79,29 +79,34 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
   );
 }
 
+function legendOf(kind: ChartProps['kind']): string {
+  return kind === 'line'
+    ? 'Dots: each period, hollow when in progress or a low sample.'
+    : 'Bars: each period, outlined when in progress.';
+}
+
 function Captions({
   kind,
   layers,
   periods,
   trend,
+  unit,
 }: {
   kind: ChartProps['kind'];
   layers: Layers;
   periods: ChartPeriod[];
   trend: boolean;
+  unit: string | undefined;
 }) {
-  const legend =
-    kind === 'line'
-      ? 'Dots: each period, hollow when in progress or a low sample.'
-      : 'Bars: each period, outlined when in progress.';
   return (
     <div className="chart-caption">
       {[
-        legend,
+        legendOf(kind),
         ...(trend ? trendCaptionsOf(layers) : []),
         ...captionsOf(
           layers,
           periods.some((period) => period.partial),
+          unit,
         ),
       ].map((caption) => (
         <span key={caption}>{caption}</span>
@@ -118,6 +123,7 @@ function HoverTooltip({ size, layers, hovered, ...props }: ChartProps & HoverPro
       period={active}
       format={props.format}
       showP90={props.kind === 'line'}
+      unit={props.unit}
       leftPercent={(xOf(frameOf(size, props, layers), props.periods.length, hovered) / size.width) * 100}
     />
   );
@@ -142,7 +148,13 @@ export function Chart(props: ChartProps) {
         <Drawing key={replays} {...props} size={size} layers={layers} onHover={setHovered} />
         <HoverTooltip {...props} size={size} layers={layers} hovered={hovered} />
       </div>
-      <Captions kind={props.kind} layers={layers} periods={props.periods} trend={props.trend !== undefined} />
+      <Captions
+        kind={props.kind}
+        layers={layers}
+        periods={props.periods}
+        trend={props.trend !== undefined}
+        unit={props.unit}
+      />
     </div>
   );
 }

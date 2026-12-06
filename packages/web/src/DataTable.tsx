@@ -1,10 +1,10 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
-import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
+import { formatValue, NO_VALUE, partialLabelOf } from './format.js';
 import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 
-function periodOf(row: DashboardRow): string {
+function periodOf(row: DashboardRow, unit: string | undefined): string {
   const inProgress = row.inProgress ? ' (in progress)' : '';
-  const partial = row.partial ? ` ${PARTIAL_LABEL}` : '';
+  const partial = row.partial ? ` ${partialLabelOf(unit)}` : '';
   return `${row.period}${inProgress}${partial}`;
 }
 
@@ -15,7 +15,7 @@ function countOf(row: DashboardRow): number | string {
 function TotalRow({ row, unit }: { row: DashboardRow; unit: string | undefined }) {
   return (
     <tr>
-      <td>{periodOf(row)}</td>
+      <td>{periodOf(row, unit)}</td>
       <td>{countOf(row)}</td>
       {unit === 'lines' ? <td>{formatValue(unit, row.values['total'])}</td> : null}
     </tr>
@@ -33,7 +33,7 @@ function DistributionRow({
 }) {
   return (
     <tr>
-      <td>{periodOf(row)}</td>
+      <td>{periodOf(row, unit)}</td>
       <td>{countOf(row)}</td>
       <td>{formatValue(unit, row.values['median'])}</td>
       <td>{formatValue(unit, row.values['p90'])}</td>

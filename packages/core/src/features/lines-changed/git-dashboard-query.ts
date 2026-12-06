@@ -1,7 +1,8 @@
 import type { CommitActivity } from '../../source/git-history-source.js';
+import { UsageError } from '../../errors.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import { bucketsOf, type Bucketing, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
-import { resolveRange } from '../../calendar/range.js';
+import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
 import { linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
@@ -34,6 +35,7 @@ export interface GitDashboard {
   range: DateRange;
   n: number;
   fetchedAt: string;
+  dayPeriodMaxMonths: number;
   repositories: string[];
   workSchedule?: WorkSchedule;
   parts: Record<LinePart, GitDashboardPart>;
@@ -70,6 +72,12 @@ function partOf(periods: PeriodTotals[], part: LinePart, whole: PeriodTotals, pe
   };
 }
 
+function checkDayPeriodLimit(period: string, range: DateRange): void {
+  if (period === 'daily' && exceedsDayPeriodLimit(range)) {
+    throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
+  }
+}
+
 function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date): PeriodTotals[] {
   return bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) => ({
     period: bucket.label,
@@ -89,6 +97,7 @@ export async function queryGitDashboard(
   const timeZone = calendarZoneOf(request.workSchedule);
   const range = resolveRange(request.period, request.since, request.until, calendarDateOf(now, timeZone));
   const bucketing = { period: request.period, range, workSchedule: request.workSchedule };
+  checkDayPeriodLimit(request.period, range);
   checkWorkingDays(bucketing);
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
@@ -101,6 +110,7 @@ export async function queryGitDashboard(
     range,
     n: commits.length,
     fetchedAt: now.toISOString(),
+    dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: repositories.map(({ name }) => name),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     parts: parts as Record<LinePart, GitDashboardPart>,

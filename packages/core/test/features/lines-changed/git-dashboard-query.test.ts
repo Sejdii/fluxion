@@ -131,3 +131,11 @@ test('aUnavailableRepositoryFailsTheQueryWithItsReason', async () => {
 
   await expect(queryGitDashboard(unavailable, request, NOW)).rejects.toThrow('acme/app needs git');
 });
+
+test('theDayPeriodNeedsARangeOfAtMostTheDayPeriodLimit', async () => {
+  const history = ports({ [repository.path]: [commit('2026-01-10T10:00:00Z', 1, 1)] });
+
+  await expect(
+    queryGitDashboard(history, { period: 'daily', since: '2025-01-01', until: '2026-01-01' }, NOW),
+  ).rejects.toThrow('The day period needs a range of at most 12 months');
+});

@@ -21,6 +21,7 @@ const git: GitDashboard = {
   range: { since: '2026-03-01', until: '2026-04-30' },
   n: 6,
   fetchedAt: '2026-05-20T10:00:00.000Z',
+  dayPeriodMaxMonths: 12,
   repositories: ['acme/app'],
   parts: {
     changed: part(22, [
@@ -85,4 +86,12 @@ test('aPeriodInProgressIsMarkedInTheDataTableRows', () => {
   const markup = draw({ parts: { ...git.parts, changed: part(0, [], { rows }) } });
 
   expect(markup).toContain('in progress');
+});
+
+test('aPartialPeriodIsLabelledAsAPartialPeriodNotAMigration', () => {
+  const rows = [{ period: '2026-03', n: 1, values: { total: 5 }, partial: true as const }];
+  const markup = draw({ parts: { ...git.parts, changed: part(5, [], { rows }) } });
+
+  expect(markup).toContain('Shaded: partial period');
+  expect(markup).not.toContain('migration');
 });
