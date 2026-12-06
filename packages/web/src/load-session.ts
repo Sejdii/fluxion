@@ -13,12 +13,15 @@ import { loadSettings, rememberSettings, withServerSettings, type SettingsStorag
 import { defaultQuery, queryKey, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
 import { createStore, createTickets, type Store, type Ticket } from './session-store.js';
-import { openStorage, refreshStorage, showStorageAfterDelete } from './storage-session.js';
+import { afterDelete, saveRange, showLocalCacheSummary, turnAutoSave } from './local-cache-session.js';
+import { openStorage } from './storage-session.js';
 
 export interface DashboardState {
   options: RepositoryOption[];
   serverTimeZone: string | null;
   groups: GroupAvailability[];
+  activeGroup: string | null;
+  cancelled: boolean;
   query: Query | null;
   dashboard: Dashboard | null;
   error: string | null;
@@ -34,6 +37,7 @@ export interface DashboardState {
 
 export interface DashboardActions {
   apply(query: Query): void;
+  openGroup(id: string): void;
   refresh(): void;
   retry(): void;
   cancel(): void;
@@ -75,6 +79,8 @@ const INITIAL: DashboardState = {
   options: [],
   serverTimeZone: null,
   groups: [],
+  activeGroup: null,
+  cancelled: false,
   query: null,
   dashboard: null,
   error: null,
@@ -87,6 +93,8 @@ const INITIAL: DashboardState = {
   storageOpen: false,
   storage: null,
 };
+export const PULL_REQUESTS = 'pr';
+const LOADING = { loading: true, error: null, cancelled: false, pullRequestCount: null, progress: null };
 const CANCELLED_MESSAGE = 'Loading cancelled.';
 
 interface Context extends Environment {
@@ -110,109 +118,74 @@ async function resolveDashboard(
   return dashboard;
 }
 
-function showLocalCacheSummary({ source, store }: Context, summary?: LocalCacheSummary): void {
-  if (summary) store.update({ localCache: summary });
-  else
-    source.localCache().then(
-      (localCache) => store.update({ localCache }),
-      () => undefined,
-    );
-}
-
-function showCoverage(context: Context, query: Query, localCache: LocalCacheCoverage): void {
-  const key = queryKey(query);
-  const saved = context.cache.get(key);
-  if (saved) context.cache.set(key, { ...saved, localCache });
-  const { dashboard, query: shown } = context.store.getState();
-  if (dashboard && shown && queryKey(shown) === key) context.store.update({ dashboard: { ...dashboard, localCache } });
-}
-
-function afterDelete(context: Context, deleting: Promise<LocalCacheStorage>): void {
-  showStorageAfterDelete(context, deleting, () => {
-    context.cache.clear();
-    showFreshCoverage(context);
-  });
-}
-
-function saveRange(context: Context): void {
-  const { query, saving } = context.store.getState();
-  if (!query || saving) return;
-  context.store.update({ saving: true, localCacheError: null });
-  context.source.saveRange(query).then(
-    (localCache) => {
-      showCoverage(context, query, localCache);
-      context.store.update({ saving: false });
-      showLocalCacheSummary(context);
-      refreshStorage(context);
-    },
-    (error: Error) => context.store.update({ saving: false, localCacheError: error.message }),
-  );
-}
-
-function showFreshCoverage(context: Context): void {
-  const { query } = context.store.getState();
-  if (!query) return;
-  context.source.dashboard(query, false).then(
-    ({ localCache }) => localCache && showCoverage(context, query, localCache),
-    () => undefined,
-  );
-}
-
-function turnAutoSave(context: Context, on: boolean): void {
-  const { source, store } = context;
-  const before = store.getState().localCache;
-  store.update({ localCacheError: null, ...(before ? { localCache: { ...before, autoSave: on } } : {}) });
-  source.turnAutoSave(on).then(
-    (localCache) => {
-      store.update({ localCache });
-      if (on) showFreshCoverage(context);
-      refreshStorage(context);
-    },
-    (error: Error) => store.update({ localCache: before, localCacheError: error.message }),
-  );
-}
-
 function groupsKey({ repos }: Query): string {
   return [...repos].sort().join(',');
 }
 
-function openGroup(context: Context, query: Query, refresh: boolean, ticket: Ticket<DashboardState>): void {
-  context.source.count(query).then(
-    (pullRequestCount) => ticket.apply({ pullRequestCount }),
-    () => undefined,
-  );
+function openPullRequests(context: Context, query: Query, refresh: boolean, ticket: Ticket<DashboardState>): void {
+  const known = !refresh && context.cache.has(queryKey(query));
+  if (!known)
+    context.source.count(query).then(
+      (pullRequestCount) => ticket.apply({ pullRequestCount }),
+      () => undefined,
+    );
   const onProgress = (progress: DashboardProgress) => ticket.apply({ progress });
   resolveDashboard(context, query, refresh, { signal: ticket.signal, onProgress }).then(
     (dashboard) => {
       if (!ticket.isCurrent()) return;
       rememberSettings(context.storage, query);
-      ticket.apply({ loading: false, dashboard, query: withServerSettings(query, dashboard) });
+      const shown = withServerSettings(query, dashboard);
+      context.cache.set(queryKey(shown), dashboard);
+      ticket.apply({ loading: false, dashboard, query: shown });
       showLocalCacheSummary(context);
     },
     (error: Error) => ticket.apply({ loading: false, error: error.message }),
   );
 }
 
-function openFirstAvailable(context: Context, query: Query, refresh: boolean, ticket: Ticket<DashboardState>): void {
+const OPENERS: Record<string, typeof openPullRequests> = { [PULL_REQUESTS]: openPullRequests };
+
+function openGroup(context: Context, group: GroupAvailability, refresh: boolean, ticket: Ticket<DashboardState>) {
+  const { query } = context.store.getState();
+  const opener = OPENERS[group.id];
+  if (!query || !opener) return ticket.apply({ loading: false });
+  ticket.apply({ activeGroup: group.id });
+  opener(context, query, refresh, ticket);
+}
+
+function afterGroups(context: Context, query: Query, refresh: boolean, ticket: Ticket<DashboardState>): void {
   const groups = context.groupsCache.get(groupsKey(query)) ?? [];
   ticket.apply({ groups });
-  if (groups.some((group) => group.available)) return openGroup(context, query, refresh, ticket);
-  const reasons = groups.map((group) => group.reason).filter(Boolean);
-  ticket.apply({ loading: false, error: reasons.join('. ') || 'No metric group is available' });
+  const { activeGroup } = context.store.getState();
+  const active = groups.find((group) => group.id === activeGroup);
+  if (active?.available) return openGroup(context, active, refresh, ticket);
+  if (active) return ticket.apply({ loading: false, error: active.reason ?? `${active.label} is unavailable` });
+  const available = groups.filter((group) => group.available);
+  const [only] = available;
+  if (only && available.length === 1) return openGroup(context, only, refresh, ticket);
+  ticket.apply({ loading: false });
 }
 
 function load(context: Context, query: Query, refresh: boolean): void {
-  context.store.update({ query, loading: true, error: null, pullRequestCount: null, progress: null });
+  context.store.update({ query, ...LOADING });
   const ticket = context.tickets.next();
   const key = groupsKey(query);
-  if (!refresh && context.groupsCache.has(key)) return openFirstAvailable(context, query, refresh, ticket);
+  if (!refresh && context.groupsCache.has(key)) return afterGroups(context, query, refresh, ticket);
   context.source.groups(query.repos, refresh).then(
     (groups) => {
       context.groupsCache.set(key, groups);
-      if (ticket.isCurrent()) openFirstAvailable(context, query, refresh, ticket);
+      if (ticket.isCurrent()) afterGroups(context, query, refresh, ticket);
     },
     (error: Error) => ticket.apply({ loading: false, error: error.message }),
   );
+}
+
+function openChosen(context: Context, id: string): void {
+  const { groups, query } = context.store.getState();
+  const group = groups.find((candidate) => candidate.id === id);
+  if (!query || !group?.available) return;
+  context.store.update(LOADING);
+  openGroup(context, group, false, context.tickets.next());
 }
 
 function firstQuery({ storage, today }: Context, options: RepositoryOption[], serverTimeZone: string | null) {
@@ -248,6 +221,7 @@ function storageActions(context: Context) {
 function loadActions(context: Context) {
   return {
     apply: (query: Query) => load(context, query, false),
+    openGroup: (id: string) => openChosen(context, id),
     refresh() {
       context.cache.clear();
       context.groupsCache.clear();
@@ -255,14 +229,18 @@ function loadActions(context: Context) {
       if (query) load(context, query, true);
     },
     retry() {
-      const { query, groups } = context.store.getState();
+      const { query, groups, activeGroup } = context.store.getState();
       if (!query) return void start(context);
-      const unavailable = groups.length > 0 && groups.every((group) => !group.available);
+      const chosen = groups.find((group) => group.id === activeGroup);
+      const unavailable = chosen ? !chosen.available : groups.length > 0 && groups.every((group) => !group.available);
       load(context, query, unavailable);
     },
     cancel() {
       context.tickets.drop();
-      context.store.update({ loading: false, error: CANCELLED_MESSAGE });
+      const { activeGroup } = context.store.getState();
+      context.store.update(
+        activeGroup ? { loading: false, cancelled: true } : { loading: false, error: CANCELLED_MESSAGE },
+      );
     },
   };
 }

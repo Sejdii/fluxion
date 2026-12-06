@@ -35,7 +35,7 @@ function drawer(page: Page) {
 async function openDrawer(page: Page): Promise<void> {
   await page.goto(dashboard.url);
   await expect(page.getByRole('option').first()).toBeVisible();
-  await page.getByRole('button', { name: /on disk · Manage…/ }).click();
+  await page.getByRole('button', { name: 'Storage' }).click();
   await expect(drawer(page)).toBeVisible();
 }
 

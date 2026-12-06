@@ -10,6 +10,7 @@ export interface GroupRepository {
 export interface MetricGroup {
   id: string;
   label: string;
+  description: string;
   metrics(): MetricDefinition[];
   unavailableReason(repository: GroupRepository, github: () => Promise<GithubAccess>): Promise<string | null>;
 }
@@ -17,6 +18,7 @@ export interface MetricGroup {
 export interface GroupAvailability {
   id: string;
   label: string;
+  description: string;
   available: boolean;
   reason?: string;
 }
@@ -39,6 +41,7 @@ const groups: readonly MetricGroup[] = [
   {
     id: 'pr',
     label: 'Pull requests',
+    description: 'Review waiting time, total review time and merged pull requests, read from GitHub through gh.',
     metrics: () => definitionsOf('pr'),
     unavailableReason: pullRequestsUnavailableReason,
   },
@@ -48,16 +51,14 @@ export function listGroups(): readonly MetricGroup[] {
   return groups;
 }
 
-async function firstReason(
+async function reasonsOf(
   group: MetricGroup,
   repositories: readonly GroupRepository[],
   github: () => Promise<GithubAccess>,
 ): Promise<string | null> {
-  for (const repository of repositories) {
-    const reason = await group.unavailableReason(repository, github);
-    if (reason) return reason;
-  }
-  return null;
+  const reasons = await Promise.all(repositories.map((repository) => group.unavailableReason(repository, github)));
+  const named = reasons.filter((reason): reason is string => reason !== null);
+  return named.length > 0 ? named.join('; ') : null;
 }
 
 export async function groupAvailability(
@@ -66,9 +67,11 @@ export async function groupAvailability(
 ): Promise<GroupAvailability[]> {
   return Promise.all(
     groups.map(async (group) => {
-      const { id, label } = group;
-      const reason = await firstReason(group, repositories, github);
-      return reason ? { id, label, available: false, reason } : { id, label, available: true };
+      const { id, label, description } = group;
+      const reason = await reasonsOf(group, repositories, github);
+      return reason
+        ? { id, label, description, available: false, reason }
+        : { id, label, description, available: true };
     }),
   );
 }

@@ -102,13 +102,13 @@ test('tabOrderIsTopBarThenLocalCacheStripThenRailThenStage', async ({ page, data
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Storage' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Goodhart’s law' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Save this range' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('switch', { name: 'Auto-save' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: /Manage…/ })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('option', { selected: true })).toBeFocused();
   await page.getByRole('button', { name: '↻ Replay' }).focus();
