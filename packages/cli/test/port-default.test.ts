@@ -14,6 +14,7 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
 } from '@fluxion/core';
 
@@ -23,6 +24,7 @@ function adaptersOver(defaultPort: DefaultPortSetting): Adapters {
   return {
     pullRequests: new InMemoryPullRequestSource(),
     repositories: locatorOf('/work', () => []),
+    gitHistory: new InMemoryGitHistorySource(),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: [] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),

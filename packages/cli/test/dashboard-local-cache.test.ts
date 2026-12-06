@@ -3,6 +3,7 @@ import {
   InMemoryDefaultPortSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type LocalCacheCoverage,
   type LocalCacheSummary,
@@ -41,6 +42,7 @@ async function dashboardOver(localCache = new InMemoryLocalCache()) {
     {
       pullRequests: source,
       repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
+      gitHistory: new InMemoryGitHistorySource(),
       githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
       readMigrations: () => Promise.resolve([]),
       exportStore: () => new InMemoryExportStore(),

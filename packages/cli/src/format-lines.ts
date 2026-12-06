@@ -4,6 +4,7 @@ export interface Query {
   metric: string;
   statistic: string;
   period: string;
+  part?: string;
 }
 
 function scheduleLine(schedule: WorkSchedule): string {

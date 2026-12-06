@@ -72,11 +72,13 @@ function dashboardSummaryOf(definition: MetricDefinition, sample: Sample, pools:
 }
 
 function metricOf(definition: MetricDefinition, pools: Pools, now: Date): DashboardMetric {
-  const rows = bucketsOf(pools, pools.selected.pullRequests, now).map((bucket) => {
-    const sample = { pullRequests: bucket.pullRequests, coverage: pools.history.coverageOf(bucket.span) };
-    const row: DashboardRow = { period: bucket.label, ...dashboardSummaryOf(definition, sample, pools) };
-    return bucket.inProgress ? { ...row, inProgress: true as const } : row;
-  });
+  const rows = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt).map(
+    (bucket) => {
+      const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOf(bucket.span) };
+      const row: DashboardRow = { period: bucket.label, ...dashboardSummaryOf(definition, sample, pools) };
+      return bucket.inProgress ? { ...row, inProgress: true as const } : row;
+    },
+  );
   const singleValue = dashboardSummaryOf(definition, pools.selected, pools);
   const trend = trendOf(rows, definition.statistics[0], pools.period);
   return {

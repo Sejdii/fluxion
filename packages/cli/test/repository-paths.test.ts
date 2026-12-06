@@ -3,6 +3,7 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   UsageError,
   type RepositoryRef,
@@ -27,6 +28,7 @@ function adapters(): Adapters {
     repositories: locatorOf('/work/app', (paths = ['.']) =>
       paths.map((path) => ({ path, repository: checkouts.get(path)! })),
     ),
+    gitHistory: new InMemoryGitHistorySource(),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),

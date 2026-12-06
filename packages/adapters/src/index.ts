@@ -7,3 +7,4 @@ export type { LocatedRepository } from './git/find-repositories.js';
 export { fileLocalCache, fluxionHome } from './local-cache/file-local-cache.js';
 export { fileAutoSaveSetting } from './local-cache/auto-save-setting.js';
 export { fileDefaultPortSetting } from './local-cache/default-port-setting.js';
+export { gitHistorySource } from './git/git-history-source.js';

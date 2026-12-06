@@ -22,7 +22,8 @@ export type { DateRange, InstantRange, ReadWindow } from './calendar/date-range.
 export { PERIODS } from './calendar/range.js';
 export { queryMetric } from './features/query-metric/query-metric.js';
 export type { MetricPorts } from './metric-ports.js';
-export type { MetricRequest, MetricResult, MetricRow } from './features/query-metric/query-metric.js';
+export type { MetricRequest } from './features/query-metric/query-metric.js';
+export type { MetricResult, MetricRow } from './metrics/metric-result.js';
 export { listFamilies, listMetrics, listMetricsOf } from './metrics/registry.js';
 export type { MetricSummary, MetricValue } from './metrics/registry.js';
 export { InMemoryCache } from './caching/cache.js';
@@ -103,4 +104,16 @@ export type {
 export { clearLocalCache } from './features/local-cache-storage/clear-local-cache.js';
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';
 export { groupAvailability, listGroups } from './metrics/groups.js';
-export type { GithubAccess, GroupAvailability, GroupRepository, MetricGroup } from './metrics/groups.js';
+export type { GithubAccess, GroupAccess, GroupAvailability, GroupRepository, MetricGroup } from './metrics/groups.js';
+export { InMemoryGitHistorySource } from './source/in-memory-git-history-source.js';
+export type {
+  CommitActivity,
+  GitHistorySource,
+  GitProblem,
+  GitRepository,
+  GitRepositoryFinder,
+} from './source/git-history-source.js';
+export { queryLinesChanged } from './features/lines-changed/lines-changed-query.js';
+export type { LinesChangedPorts, LinesChangedRequest } from './features/lines-changed/lines-changed-query.js';
+export { LINE_PARTS } from './metrics/lines-changed.js';
+export type { LinePart } from './metrics/lines-changed.js';

@@ -211,6 +211,12 @@ const REGISTERED_METRICS = [
     description: 'Distinct human reviewers per pull request',
     statistics: ['median', 'p90'],
   },
+  {
+    family: 'git',
+    id: 'linesChanged',
+    description: expect.stringContaining('not PR size'),
+    statistics: ['total'],
+  },
 ];
 
 test('listMetricsDescribesRegisteredMetricsWithTheirStatistics', () => {

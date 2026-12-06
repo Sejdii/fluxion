@@ -4,13 +4,10 @@ import { reviewWaitingHours, totalReviewHours } from './review-time.js';
 import type { WorkSchedule } from './work-schedule.js';
 import type { DistributionMeasure } from './distribution.js';
 import { summarize, type Statistic } from './statistics.js';
+import { linesChanged } from './lines-changed.js';
+import type { MetricInfo } from './metric-info.js';
 
-export interface MetricDefinition {
-  id: string;
-  family: string;
-  description: string;
-  statistics: readonly [Statistic, ...Statistic[]];
-  unit?: string;
+export interface MetricDefinition extends MetricInfo {
   perPullRequest: boolean;
   distribution?: DistributionMeasure;
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
@@ -91,12 +88,14 @@ const registry: readonly MetricDefinition[] = [
   },
 ];
 
-export function statisticsOf({ statistics, distribution }: MetricDefinition): readonly string[] {
+export function statisticsOf({ statistics, distribution }: MetricInfo & { distribution?: unknown }): readonly string[] {
   return distribution ? [...statistics, DISTRIBUTION] : statistics;
 }
 
+const allMetrics: readonly MetricInfo[] = [...registry, linesChanged];
+
 export function listMetrics(): MetricSummary[] {
-  return registry.map((definition) => ({
+  return allMetrics.map((definition) => ({
     family: definition.family,
     id: definition.id,
     description: definition.description,
@@ -113,7 +112,7 @@ export function definitionsOf(family: string): MetricDefinition[] {
 }
 
 export function listFamilies(): string[] {
-  return [...new Set(registry.map((metric) => metric.family))];
+  return [...new Set(allMetrics.map((metric) => metric.family))];
 }
 
 export function findMetric(family: string, id: string): MetricDefinition | undefined {
@@ -139,4 +138,8 @@ export function valuesOfPullRequest(
         ? { metric: definition.id, unit: definition.unit, value }
         : { metric: definition.id, value };
     });
+}
+
+export function infosOf(family: string): MetricInfo[] {
+  return allMetrics.filter((metric) => metric.family === family);
 }

@@ -1,11 +1,9 @@
+import type { MetricResult, MetricRow } from '../../metrics/metric-result.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
 import type { MetricPorts } from '../../metric-ports.js';
-import type { Coverage } from '../../repositories/migration-coverage.js';
-import type { MigrationFacts } from '../../repositories/migration.js';
 import { summaryOf } from '../../metrics/sample-summary.js';
 import { UsageError } from '../../errors.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import type { DateRange } from '../../calendar/date-range.js';
 import { OVERALL_LABEL, bucketsOf, checkPeriod, checkWorkingDays, type PeriodBucket } from '../../calendar/periods.js';
 import { resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
@@ -17,7 +15,7 @@ import {
   statisticsOf,
   type MetricDefinition,
 } from '../../metrics/registry.js';
-import { sampleDistributionOf, type Distribution, type DistributionMeasure } from '../../metrics/distribution.js';
+import { sampleDistributionOf, type DistributionMeasure } from '../../metrics/distribution.js';
 import type { Statistic } from '../../metrics/statistics.js';
 
 export interface MetricRequest {
@@ -28,23 +26,6 @@ export interface MetricRequest {
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
-}
-
-export interface MetricRow extends Coverage {
-  period: string;
-  n: number;
-  value: number | null;
-  lowSample?: true;
-  inProgress?: true;
-}
-
-export interface MetricResult {
-  range: DateRange;
-  unit?: string;
-  workSchedule?: WorkSchedule;
-  migration?: MigrationFacts;
-  rows: MetricRow[];
-  distribution?: Distribution;
 }
 
 type Selection =
@@ -89,11 +70,13 @@ function rowOf(
   { definition, statistic, schedule, history }: Calculation,
   bucket: PeriodBucket<PullRequestActivity>,
 ): MetricRow {
-  const sample = { pullRequests: bucket.pullRequests, coverage: history.coverageOf(bucket.span) };
+  const sample = { pullRequests: bucket.items, coverage: history.coverageOf(bucket.span) };
   const { n, values, ...flags } = summaryOf(definition, sample, [statistic], schedule);
   const row: MetricRow = { period: bucket.label, n, value: values[statistic], ...flags };
   return bucket.inProgress ? { ...row, inProgress: true as const } : row;
 }
+
+const mergedAt = ({ mergedAt }: PullRequestActivity): string => mergedAt;
 
 export async function queryMetric(ports: MetricPorts, request: MetricRequest, now: Date): Promise<MetricResult> {
   const selection = selectionFor(request);
@@ -120,5 +103,5 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
     };
   }
   const calculation = { definition, statistic: selection.statistic, schedule: request.workSchedule, history };
-  return { ...context, rows: bucketsOf(bucketing, pullRequests, now).map((bucket) => rowOf(calculation, bucket)) };
+  return { ...context, rows: bucketsOf(bucketing, pullRequests, now, mergedAt).map((b) => rowOf(calculation, b)) };
 }

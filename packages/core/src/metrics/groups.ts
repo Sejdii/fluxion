@@ -1,8 +1,12 @@
-import { definitionsOf, type MetricDefinition } from './registry.js';
+import type { GitHistorySource } from '../source/git-history-source.js';
+import { gitProblemText } from './lines-changed.js';
+import type { MetricInfo } from './metric-info.js';
+import { infosOf } from './registry.js';
 
 export type GithubAccess = { state: 'missing' } | { state: 'loggedOut' } | { state: 'ready'; hosts: readonly string[] };
 
 export interface GroupRepository {
+  path: string;
   name: string;
   host?: string;
 }
@@ -11,8 +15,13 @@ export interface MetricGroup {
   id: string;
   label: string;
   description: string;
-  metrics(): MetricDefinition[];
-  unavailableReason(repository: GroupRepository, github: () => Promise<GithubAccess>): Promise<string | null>;
+  metrics(): MetricInfo[];
+  unavailableReason(repository: GroupRepository, access: GroupAccess): Promise<string | null>;
+}
+
+export interface GroupAccess {
+  github: () => Promise<GithubAccess>;
+  git: Pick<GitHistorySource, 'problemWith'>;
 }
 
 export interface GroupAvailability {
@@ -25,7 +34,7 @@ export interface GroupAvailability {
 
 async function pullRequestsUnavailableReason(
   { name, host }: GroupRepository,
-  github: () => Promise<GithubAccess>,
+  { github }: GroupAccess,
 ): Promise<string | null> {
   if (!host) return `${name} has no remote, so its pull requests cannot be read`;
   const access = await github();
@@ -37,13 +46,28 @@ async function pullRequestsUnavailableReason(
   return null;
 }
 
+async function gitHistoryUnavailableReason(
+  { path, name }: GroupRepository,
+  { git }: GroupAccess,
+): Promise<string | null> {
+  const problem = await git.problemWith(path);
+  return problem ? gitProblemText(name, problem) : null;
+}
+
 const groups: readonly MetricGroup[] = [
   {
     id: 'pr',
     label: 'Pull requests',
     description: 'Review waiting time, total review time and merged pull requests, read from GitHub through gh.',
-    metrics: () => definitionsOf('pr'),
+    metrics: () => infosOf('pr'),
     unavailableReason: pullRequestsUnavailableReason,
+  },
+  {
+    id: 'git',
+    label: 'Git history',
+    description: 'Lines changed on the default branch, read from local git history without gh.',
+    metrics: () => infosOf('git'),
+    unavailableReason: gitHistoryUnavailableReason,
   },
 ];
 
@@ -54,9 +78,9 @@ export function listGroups(): readonly MetricGroup[] {
 async function reasonsOf(
   group: MetricGroup,
   repositories: readonly GroupRepository[],
-  github: () => Promise<GithubAccess>,
+  access: GroupAccess,
 ): Promise<string | null> {
-  const reasons = await Promise.all(repositories.map((repository) => group.unavailableReason(repository, github)));
+  const reasons = await Promise.all(repositories.map((repository) => group.unavailableReason(repository, access)));
   const named = reasons.filter((reason): reason is string => reason !== null);
   return named.length > 0 ? named.join('; ') : null;
 }
@@ -64,11 +88,13 @@ async function reasonsOf(
 export async function groupAvailability(
   repositories: readonly GroupRepository[],
   github: () => Promise<GithubAccess>,
+  git: GroupAccess['git'],
 ): Promise<GroupAvailability[]> {
+  const access = { github, git };
   return Promise.all(
     groups.map(async (group) => {
       const { id, label, description } = group;
-      const reason = await reasonsOf(group, repositories, github);
+      const reason = await reasonsOf(group, repositories, access);
       return reason
         ? { id, label, description, available: false, reason }
         : { id, label, description, available: true };

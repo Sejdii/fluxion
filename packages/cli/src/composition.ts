@@ -21,6 +21,7 @@ import {
   type DashboardPorts,
   type DashboardRequest,
   type ExportStore,
+  type GitHistorySource,
   type GithubAccess,
   type LocalCache,
   type MetricPorts,
@@ -36,6 +37,8 @@ import {
   type GroupsQuery,
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
+import { sessionCached } from './session-cached.js';
+import { gitProblems, linesChanged } from './git-history.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
 import type { PortRunners, Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
@@ -45,6 +48,7 @@ const FREE_PORT = 0;
 
 export interface Adapters {
   pullRequests: PullRequestSource;
+  gitHistory: GitHistorySource;
   repositories: RepositoryLocator;
   githubAccess(): Promise<GithubAccess>;
   readMigrations(path?: string): Promise<Migration[]>;
@@ -152,32 +156,14 @@ function localCacheUseCase(
   };
 }
 
-function sessionCached<T>(load: () => Promise<T>) {
-  let value: Promise<T> | undefined;
-  const get = () => {
-    if (value) return value;
-    const loading: Promise<T> = load().catch((error: unknown) => {
-      if (value === loading) value = undefined;
-      throw error;
-    });
-    value = loading;
-    return loading;
-  };
-  return {
-    get,
-    clear: () => {
-      value = undefined;
-    },
-  };
-}
-
 function groupsOf(
+  adapters: Adapters,
   { selection }: DashboardRequests,
   github: ReturnType<typeof sessionCached<GithubAccess>>,
 ): DashboardUseCase['groups'] {
   return async ({ repos, refresh }: GroupsQuery) => {
     if (refresh) github.clear();
-    return groupAvailability(await selection.optionsOf(repos), github.get);
+    return groupAvailability(await selection.optionsOf(repos), github.get, gitProblems(adapters));
   };
 }
 
@@ -201,7 +187,7 @@ function dashboardUseCase(
       const { ports, request } = requestOf(query);
       return withDamaged(await queryDashboard(ports, request, now(), onProgress), pullRequests);
     },
-    groups: groupsOf(requests, github),
+    groups: groupsOf(adapters, requests, github),
     refresh: () => {
       github.clear();
       return pullRequests.clear();
@@ -279,7 +265,8 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
     repositories: locatedRepositories(repositories, repos),
   });
   return {
-    metric: async ({ repos, migration, ...request }) => {
+    metric: async ({ repos, migration, part, ...request }) => {
+      if (request.family === 'git') return linesChanged(adapters, repos, { ...request, part });
       const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
       return withDamaged(await queryMetric(ports, request, now()), pullRequests);
     },

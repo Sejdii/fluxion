@@ -4,6 +4,7 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type Migration,
   type RepositoryRef,
@@ -34,6 +35,7 @@ export async function startInMemoryDashboard(
           .map((repository) => ({ path: repository.name, repository }))
           .filter(({ path }) => !paths || paths.includes(path)),
       ),
+      gitHistory: new InMemoryGitHistorySource(),
       githubAccess: async () => ({ state: 'ready', hosts: repositories.map(({ host }) => host) }),
       readMigrations: async () => migrations,
       exportStore: () => new InMemoryExportStore(),

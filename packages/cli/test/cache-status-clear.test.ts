@@ -3,6 +3,7 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type LocalCache,
   type RepositoryRef,
@@ -22,6 +23,7 @@ function runnerOf(localCache: LocalCache) {
   const runners = composeRunners({
     pullRequests: new InMemoryPullRequestSource(),
     repositories: locatorOf('/work', () => []),
+    gitHistory: new InMemoryGitHistorySource(),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),

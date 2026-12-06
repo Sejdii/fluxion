@@ -3,6 +3,7 @@ import {
   InMemoryDefaultPortSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
+  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type GithubAccess,
   type PullRequestSource,
@@ -37,6 +38,7 @@ async function dashboardWith(checkAccess: () => Promise<GithubAccess>) {
     {
       pullRequests: watched(new InMemoryPullRequestSource(), sourceCalls),
       repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
+      gitHistory: new InMemoryGitHistorySource(),
       githubAccess: checkAccess,
       readMigrations: async () => [],
       exportStore: () => new InMemoryExportStore(),
@@ -116,6 +118,11 @@ test('apiGroupsAnswersEachGroupForTheRequestedRepositories', async () => {
 
   expect([response.status, await response.json()]).toEqual([
     200,
-    { groups: [{ id: 'pr', label: 'Pull requests', description: expect.any(String), available: true }] },
+    {
+      groups: [
+        { id: 'pr', label: 'Pull requests', description: expect.any(String), available: true },
+        { id: 'git', label: 'Git history', description: expect.any(String), available: true },
+      ],
+    },
   ]);
 });

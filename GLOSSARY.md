@@ -88,6 +88,22 @@ _Avoid_: Throughput
 The lines added plus the lines deleted in a merged PR, with no exclusions.
 _Avoid_: Diff size, change size
 
+**Lines changed**:
+The lines added plus the lines deleted by the commits that landed on a repository's default branch in a period, with no exclusions. It is a total over the period and over every pooled repository, a measure of how much the code moved, and never a median or p90 per commit. A commit belongs to the period of its committer date, and each commit counts once. It is the metric of the git history group.
+_Avoid_: Churn, code volume, PR size (a different measure, read per merged PR)
+
+**Default branch**:
+The branch whose history lines changed is read from: the one `origin/HEAD` points to, otherwise a local `main`, otherwise a local `master`. A repository with none of these has no default branch, and the git history group is unavailable for it. The checked-out branch is never used as a fallback. Only local history is read, so it is as fresh as the last fetch.
+_Avoid_: Main branch, trunk, current branch
+
+**Lines added**:
+The added part of lines changed.
+_Avoid_: Insertions
+
+**Lines deleted**:
+The deleted part of lines changed.
+_Avoid_: Removals
+
 **Comments**:
 The number of human comments on a merged PR: issue comments, inline review comments and non-empty review bodies, including the author's replies. The number of comments in a period is the sum over the merged PRs of that period.
 _Avoid_: Discussion size
