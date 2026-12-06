@@ -75,3 +75,11 @@ test('theReasonNamesTheRepositoryThatCannotServeTheGroup', async () => {
   expect(group?.reason).toContain('acme/lib');
   expect(group?.reason).not.toContain('acme/app');
 });
+
+test('hostNamesAreComparedWithoutRegardToCase', async () => {
+  const { github } = accessOf(ready);
+
+  const [group] = await groupAvailability([{ name: 'acme/app', host: 'GitHub.com' }], github);
+
+  expect(group?.available).toBe(true);
+});

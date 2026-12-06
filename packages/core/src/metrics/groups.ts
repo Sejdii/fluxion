@@ -30,7 +30,7 @@ async function pullRequestsUnavailableReason(
   if (access.state === 'missing')
     return `${name} needs the gh CLI, which was not found. Install it from https://cli.github.com`;
   if (access.state === 'loggedOut') return `${name} needs gh to be logged in. Run \`gh auth login\``;
-  if (!access.hosts.includes(host))
+  if (!access.hosts.some((known) => known.toLowerCase() === host.toLowerCase()))
     return `${name} has its remote on ${host}, which gh is not logged in to or which is not GitHub`;
   return null;
 }

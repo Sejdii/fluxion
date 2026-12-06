@@ -124,3 +124,12 @@ test('refreshAsksForTheGroupsAgainAndReloadsTheOpenedGroup', async () => {
 
   expect(calls).toEqual(['groups:app,lib:refresh', 'count', 'dashboard', 'localCache']);
 });
+
+test('retryAsksTheServerToCheckTheGroupsAgainWhenNoneIsAvailable', async () => {
+  const { session, calls } = await started(() => unavailable);
+
+  session.retry();
+  await settle();
+
+  expect(calls).toEqual(['groups:app,lib', 'groups:app,lib:refresh']);
+});

@@ -255,9 +255,10 @@ function loadActions(context: Context) {
       if (query) load(context, query, true);
     },
     retry() {
-      const { query } = context.store.getState();
-      if (query) load(context, query, false);
-      else void start(context);
+      const { query, groups } = context.store.getState();
+      if (!query) return void start(context);
+      const unavailable = groups.length > 0 && groups.every((group) => !group.available);
+      load(context, query, unavailable);
     },
     cancel() {
       context.tickets.drop();
