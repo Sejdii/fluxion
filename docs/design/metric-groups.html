@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PROTOTYPE – Fluxion metric groups: tabs + chooser (throwaway, mock data)</title>
+<style>
+/* PROTOTYPE: throwaway. Colours and shapes copied from packages/web/src/styles.css so it looks like the real dashboard. */
+:root{--bg:#060910;--panel:#0e1420;--raised:#162032;--line:#212c40;--text:#f2f6fc;--muted:#98a6bc;--better:#3fe0a4;--worse:#ff8d5c;--accent:#8fc4ff;--warn:#ffd36b;--u:clamp(14px,.55vw + 8px,20px);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:var(--u)/1.4 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}
+.app{min-height:100vh;display:flex;flex-direction:column;gap:.8em;padding:.8em 1em 6.5em}
+
+/* top bar */
+.topbar{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}
+.brand{font-weight:800;font-size:1.5em;letter-spacing:-.02em;margin-right:.4em}
+.chip{display:inline-flex;gap:.6em;align-items:center;border:1px solid var(--line);border-radius:99px;padding:.3em .95em;font-size:.85em;background:var(--panel);white-space:nowrap}
+.chip-quiet{color:var(--muted)}
+.spacer{flex:1}
+.ctl{display:inline-flex;gap:.4em;align-items:center;font-size:.85em;color:var(--muted)}
+.ctl select,.ctl button,.btn{background:var(--panel);border:1px solid var(--line);border-radius:.6em;padding:.3em .7em}
+.ctl label{display:inline-flex;gap:.4em;align-items:center}
+.link-button{background:none;border:0;color:var(--accent);text-decoration:underline;padding:0}
+
+/* group picker – shared */
+.note{display:flex;gap:.6em;align-items:baseline;font-size:.85em;color:var(--warn);padding:.15em .2em}
+.note b{font-weight:600}
+.lock{font-size:.8em}
+/* group picker: tabs under the top bar (chosen in review) */
+.tabs{display:flex;gap:.3em;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:.55em 1em;color:var(--muted);font-weight:600}
+.tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.tab[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.tab small{font-weight:400;margin-left:.4em}
+/* cache strip */
+.cache-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.5em 1em;border:1px solid var(--line);border-radius:.8em;padding:.45em .9em;background:var(--panel);font-size:.85em}
+.cells{display:inline-flex;gap:2px}.cells i{display:inline-block;width:.85em;height:.85em;border-radius:2px;background:var(--line)}
+.cells i.on{background:color-mix(in srgb,var(--better) 55%,transparent)}.cells i.now{background:none;border:1px dashed var(--accent)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(15em,22em) 1fr;gap:1em;align-items:start}
+.rail{display:flex;flex-direction:column}
+.metric-list{display:flex;flex-direction:column;gap:.6em}
+.card{display:grid;gap:.2em;border:1px solid var(--line);border-radius:.9em;padding:.7em .9em;background:var(--panel);cursor:pointer}
+.card.selected{border-color:var(--accent);background:var(--raised)}
+.card-name{font-size:.85em;color:var(--muted)}.card-value{font-size:1.6em;font-weight:700}
+.card-trend{font-size:.8em}.up{color:var(--worse)}.down{color:var(--better)}.flat{color:var(--muted)}
+.stage{border:1px solid var(--line);border-radius:1em;background:var(--panel);padding:1em 1.2em;min-height:26em}
+.stage h2{margin:0 0 .1em;font-size:1.3em}
+.badge{display:inline-block;font-size:.7em;border:1px solid var(--warn);color:var(--warn);border-radius:99px;padding:.05em .6em;margin-left:.6em;vertical-align:middle}
+svg text{fill:var(--muted);font-size:11px}
+.legend{display:flex;gap:1em;font-size:.8em;color:var(--muted);margin:.4em 0}
+.legend i{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.3em;vertical-align:-1px}
+
+/* loading + empty + chooser */
+.skeleton{display:grid;gap:.6em}.sk{height:1.2em;border-radius:.4em;background:linear-gradient(90deg,var(--raised),var(--line),var(--raised));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.bar{height:.5em;border-radius:99px;background:var(--line);overflow:hidden;margin:.6em 0}.bar>div{height:100%;background:var(--accent);transition:width .2s}
+.chooser{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:1em;margin-top:.8em}
+.choice{text-align:left;border:1px solid var(--line);border-radius:1em;padding:1em;background:var(--raised);display:grid;gap:.4em}
+.choice:hover:not([aria-disabled=true]){border-color:var(--accent)}
+.choice[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.choice h3{margin:0}.choice .reason{color:var(--warn);font-size:.85em}.choice .lazy{color:var(--muted);font-size:.8em}
+.btn.primary{background:var(--accent);color:#06101c;border-color:var(--accent);font-weight:600}
+
+/* drawer */
+.drawer{position:fixed;right:0;top:0;bottom:0;width:22em;background:var(--panel);border-left:1px solid var(--line);padding:1em;z-index:5;box-shadow:-10px 0 30px #0008}
+
+/* PROTOTYPE bar */
+.proto{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1b1230;border-top:2px solid #b48cff;padding:.5em 1em;display:flex;flex-wrap:wrap;gap:.5em 1.2em;align-items:center;font-size:.8em}
+.proto b{color:#d9c4ff;letter-spacing:.06em}
+.proto fieldset{border:0;margin:0;padding:0;display:inline-flex;gap:.4em;align-items:center}
+.proto legend{display:none}
+.proto select{background:#2a1d49;border:1px solid #6b4fb0;border-radius:.5em;padding:.2em .5em}
+.log{position:fixed;right:.8em;bottom:4.6em;width:25em;max-height:12em;overflow:auto;background:#120c20e6;border:1px solid #6b4fb0;border-radius:.6em;padding:.4em .6em;font:11px/1.5 ui-monospace,monospace;z-index:19}
+.log div.mem{color:var(--better)}.log div.net{color:var(--warn)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="log" id="log" aria-label="Simulated network log"></div>
+<div class="proto" id="proto"></div>
+
+<script>
+/* ===== PROTOTYPE: throwaway. Mock data only. State lives in memory. ===== */
+
+const SCENARIOS = {
+  both:      { label: '1 · GitHub repo, gh logged in', repos: ['github.com/acme/api'], host: 'github.com' },
+  nogh:      { label: '2 · gh CLI not installed', repos: ['github.com/acme/api'], host: 'github.com' },
+  loggedout: { label: '3 · gh installed, not logged in', repos: ['github.com/acme/api'], host: 'github.com' },
+  gitlab:    { label: '4 · remote on GitLab', repos: ['gitlab.com/acme/api'], host: 'gitlab.com' },
+  mixed:     { label: '5 · mixed selection (GitHub + GitLab)', repos: ['github.com/acme/api','gitlab.com/acme/web'], host: 'github.com' },
+  noremote:  { label: '6 · git repo with no remote', repos: ['billing-service'], host: null },
+  none:      { label: '7 · nothing usable (not a git repo)', repos: [], host: null },
+};
+
+function availability(s) {
+  const ok = { ok: true };
+  const prNo = (reason) => ({ ok: false, reason });
+  const git = s === 'none' ? { ok: false, reason: 'No git repository found in this folder' } : ok;
+  const pr = {
+    both: ok,
+    nogh: prNo('Needs the gh CLI. Install it from cli.github.com and run `gh auth login`'),
+    loggedout: prNo('gh is not logged in to github.com. Run `gh auth login --hostname github.com`'),
+    gitlab: prNo('gitlab.com/acme/api is not on GitHub'),
+    mixed: prNo('gitlab.com/acme/web is not on GitHub. Deselect it to use pull requests'),
+    noremote: prNo('billing-service has no remote'),
+    none: prNo('No git repository found in this folder'),
+  }[s];
+  return { pr, git };
+}
+
+const GROUPS = {
+  pr:  { label: 'Pull requests', blurb: 'Review waiting time, total review time, PRs merged. Reads from GitHub through gh.', lazy: 'Fetches pull requests only when opened' },
+  git: { label: 'Git',           blurb: 'Commits and changed lines, read from local git history. Works with any remote.',   lazy: 'Reads local history only when opened' },
+};
+
+const state = {
+  scenario: 'both',
+  current: null, loaded: { pr: false, git: false }, stale: { pr: false, git: false },
+  loading: null, progress: 0, selectedMetric: { pr: 'wait', git: 'commits' },
+  period: 'day', schedule: false, storageOpen: false, autosave: false,
+};
+const log = [];
+let timer = null;
+
+function addLog(kind, text) {
+  log.push({ kind, text }); if (log.length > 40) log.shift();
+  const el = document.getElementById('log');
+  el.innerHTML = log.map(l => `<div class="${l.kind}">${l.kind === 'net' ? '→' : '·'} ${l.text}</div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ---------- mock data ---------- */
+const DAYS = 56, START = Date.UTC(2026, 9, 12); // Mon 12 Oct 2026
+function rnd(seed) { let x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
+const days = Array.from({ length: DAYS }, (_, i) => {
+  const d = new Date(START + i * 864e5), wd = d.getUTCDay(), weekend = wd === 0 || wd === 6;
+  const f = weekend ? .12 : 1, drift = 1 + i / DAYS * .35;
+  return { date: d, label: d.toISOString().slice(5, 10), weekend, commits: Math.round((6 + rnd(i) * 14) * f * drift),
+    added: Math.round((300 + rnd(i + 90) * 1400) * f * drift), deleted: Math.round((120 + rnd(i + 190) * 700) * f),
+    merged: Math.round((1 + rnd(i + 300) * 6) * f * (weekend ? 0 : 1) * (2 - drift + .3)),
+    wait: 2 + rnd(i + 400) * 7 + (1 - drift) * -3, total: 9 + rnd(i + 500) * 20 + i / 6 };
+});
+function buckets() {
+  let groups;
+  if (state.period === 'week') groups = Array.from({ length: DAYS / 7 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+  else if (state.schedule) {            // non-working days fold into the closest working day before (glossary: Period)
+    groups = []; days.forEach(d => { if (d.weekend && groups.length) groups[groups.length - 1].push(d); else groups.push([d]); });
+  } else groups = days.map(d => [d]);
+  return groups.map(g => ({ label: state.period === 'week' ? 'wk ' + g[0].label : g[0].label, g }));
+}
+const sum = (g, k) => g.reduce((a, d) => a + d[k], 0);
+const avg = (g, k) => { const w = g.filter(d => !d.weekend); const u = w.length ? w : g; return u.reduce((a, d) => a + d[k], 0) / u.length; };
+
+const METRICS = {
+  pr: [
+    { id: 'wait',   name: 'Review waiting time (median)', kind: 'line', unit: 'h', series: b => [b.map(x => avg(x.g, 'wait'))], goodDown: true },
+    { id: 'total',  name: 'Total review time (median)',   kind: 'line', unit: 'h', series: b => [b.map(x => avg(x.g, 'total'))], goodDown: true },
+    { id: 'merged', name: 'PRs merged',                    kind: 'bars', unit: '',  series: b => [b.map(x => sum(x.g, 'merged'))], goodDown: false },
+  ],
+  git: [
+    { id: 'commits', name: 'Commits',       kind: 'bars', unit: '', series: b => [b.map(x => sum(x.g, 'commits'))], goodDown: null, issue: '#96' },
+    { id: 'lines',   name: 'Changed lines', kind: 'stack', unit: '', series: b => [b.map(x => sum(x.g, 'added')), b.map(x => sum(x.g, 'deleted'))], goodDown: null, issue: '#115' },
+  ],
+};
+function trendOf(m, values) {
+  const n = Math.max(2, Math.floor(values.length / 3)), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const a = mean(values.slice(0, n)), z = mean(values.slice(-n)); if (!a) return { text: 'no clear trend', cls: 'flat' };
+  const p = (z - a) / a * 100; if (Math.abs(p) < 10) return { text: 'steady', cls: 'flat' };
+  const up = p > 0; const bad = m.goodDown === null ? null : (m.goodDown ? up : !up);
+  return { text: (up ? 'rising ' : 'falling ') + Math.abs(Math.round(p)) + '%', cls: bad === null ? 'flat' : bad ? 'up' : 'down' };
+}
+const fmt = (m, v) => m.unit === 'h' ? v.toFixed(1) + ' h' : Math.round(v).toLocaleString('en-US');
+const headline = (m, v) => m.kind === 'line' ? fmt(m, [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)]) : fmt(m, v.reduce((a, b) => a + b, 0));
+
+/* ---------- charts ---------- */
+function spark(m, series) {
+  const v = series[0], max = Math.max(...v, 1), W = 200, H = 34;
+  if (m.kind === 'line') return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="34"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${v.map((y, i) => `${i / (v.length - 1) * W},${H - 3 - y / max * (H - 6)}`).join(' ')}"/></svg>`;
+  const bw = W / v.length; return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="34">${v.map((y, i) => `<rect x="${i * bw + .5}" y="${H - y / max * H}" width="${Math.max(bw - 1, 1)}" height="${y / max * H}" fill="var(--bar,#4a566b)"/>`).join('')}</svg>`;
+}
+function chart(m, b, series) {
+  const W = 860, H = 280, L = 44, R = 10, T = 10, B = 28, pw = W - L - R, ph = H - T - B, n = b.length;
+  const stackTotals = series[0].map((_, i) => series.reduce((a, s) => a + s[i], 0));
+  const max = Math.max(...(m.kind === 'stack' ? stackTotals : series[0]), 1) * 1.1;
+  const y = v => T + ph - v / max * ph, x = i => L + (i + .5) / n * pw;
+  let g = [0, .25, .5, .75, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${y(max * f / 1.1)}" y2="${y(max * f / 1.1)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(max * f / 1.1) + 4}" text-anchor="end">${Math.round(max * f / 1.1)}</text>`).join('');
+  const bw = Math.max(pw / n - 2, 1.5);
+  if (m.kind === 'bars') g += series[0].map((v, i) => `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${T + ph - y(v)}" fill="var(--accent)" opacity=".75"/>`).join('');
+  if (m.kind === 'stack') g += series[0].map((v, i) => { const d = series[1][i]; return `<rect x="${x(i) - bw / 2}" y="${y(v + d)}" width="${bw}" height="${T + ph - y(v + d)}" fill="var(--worse)" opacity=".8"/><rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${T + ph - y(v)}" fill="var(--better)" opacity=".8"/>`; }).join('');
+  if (m.kind === 'line') g += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${series[0].map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>` + series[0].map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="var(--accent)"/>`).join('');
+  const every = Math.ceil(n / 12);
+  g += b.map((p, i) => i % every ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${p.label}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${m.name} per ${state.period}">${g}</svg>`;
+}
+
+/* ---------- picker pieces ---------- */
+function unavailableNotes(av) {
+  return Object.entries(av).filter(([, a]) => !a.ok).map(([id, a]) =>
+    `<div class="note"><span class="lock">🔒</span><span><b>${GROUPS[id].label} unavailable:</b> ${a.reason}</span></div>`).join('');
+}
+function tabsHTML(av) {
+  return `<nav class="tabs" role="tablist" aria-label="Metric group">` + Object.keys(GROUPS).map(id => {
+    const a = av[id]; return `<button class="tab" role="tab" aria-selected="${state.current === id}" ${a.ok ? '' : `aria-disabled="true" title="${a.reason}"`} data-group="${id}">${GROUPS[id].label}${a.ok ? '' : '<small class="lock">🔒</small>'}${a.ok && state.loaded[id] && state.stale[id] ? '<small class="muted">stale</small>' : ''}</button>`;
+  }).join('') + `</nav>`;
+}
+/* ---------- main render ---------- */
+function render() {
+  const sc = SCENARIOS[state.scenario], av = availability(state.scenario), cur = state.current;
+  const anyAvail = av.pr.ok || av.git.ok;
+  const chips = `<span class="chip">${sc.repos.length > 1 ? 'pooled from ' + sc.repos.length + ' repositories' : (sc.repos[0] || 'no repository')}</span>
+    <span class="chip num">2026-10-12 to 2026-12-06</span>
+    ${state.schedule ? '<span class="chip">working time: Mon–Fri 09:00–17:00</span>' : ''}
+    ${cur === 'pr' && state.loaded.pr && !state.loading ? '<span class="chip num">1,284 merged PRs</span>' : ''}
+    ${cur === 'git' && state.loaded.git && !state.loading ? '<span class="chip num">3,902 commits</span>' : ''}`;
+  const controls = `<span class="ctl"><label>Repos <select id="reposel" disabled><option>${sc.repos.length} selected</option></select></label>
+    <label>Period <select id="period"><option value="day" ${state.period === 'day' ? 'selected' : ''}>day</option><option value="week" ${state.period === 'week' ? 'selected' : ''}>week</option></select></label>
+    <label><input type="checkbox" id="schedule" ${state.schedule ? 'checked' : ''}/> work schedule</label>
+    <button id="storage" type="button">Storage</button></span>`;
+  let html = `<div class="app"><header class="topbar"><span class="brand">fluxion</span>${anyAvail ? chips : ''}<span class="spacer"></span>${controls}</header>`;
+  html += tabsHTML(av) + unavailableNotes(av);
+  if (cur === 'pr' && state.loaded.pr) html += cacheStrip();
+  html += `<div class="layout">${railHTML(av)}<main class="stage">${stageHTML(av, anyAvail)}</main></div></div>`;
+  if (state.storageOpen) html += drawer();
+  document.getElementById('root').innerHTML = html;
+  bind();
+}
+function cacheStrip() {
+  return `<div class="cache-strip"><span class="cells">${Array.from({ length: 12 }, (_, i) => `<i class="${i < 11 ? 'on' : 'now'}"></i>`).join('')}</span>
+    <span>Local cache: 11 of 12 months saved</span><label><input type="checkbox" id="autosave" ${state.autosave ? 'checked' : ''}/> auto-save</label>
+    <button class="btn" type="button">Save range</button><span class="muted">Pull-request activity only — shown only in this group</span></div>`;
+}
+function drawer() {
+  return `<aside class="drawer"><h3 style="margin-top:0">Local cache storage</h3><p class="muted">Stays reachable from the top bar in every group (Q7). It lists pull-request activity saved for each repository.</p>
+    <p>github.com/acme/api — 11 months, 4.2 MB</p><button class="btn" id="closedrawer">Close</button></aside>`;
+}
+function railHTML(av) {
+  const cur = state.current;
+  const top = '';
+  if (!cur || !state.loaded[cur] || state.loading === cur) return `<aside class="rail">${top}${cur && state.loading === cur ? '<div class="skeleton"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>' : '<p class="muted">Metrics appear after a group is opened.</p>'}</aside>`;
+  const b = buckets();
+  return `<aside class="rail">${top}<div class="metric-list" role="listbox">` + METRICS[cur].map(m => {
+    const s = m.series(b), t = trendOf(m, s[0]);
+    return `<div class="card ${state.selectedMetric[cur] === m.id ? 'selected' : ''}" role="option" tabindex="0" data-metric="${m.id}"><span class="card-name">${m.name}${cur === 'git' ? '<span class="badge">mock</span>' : ''}</span><span class="card-value num">${headline(m, s[0])}</span><span class="card-trend ${t.cls}">${t.text}</span>${spark(m, s)}</div>`;
+  }).join('') + `</div></aside>`;
+}
+function stageHTML(av, anyAvail) {
+  const cur = state.current;
+  if (!anyAvail) return `<h2>No metric group is available</h2><p class="muted">Fluxion needs a local git repository. Start it inside a repository, or in a folder that contains some.</p>${unavailableNotes(av)}`;
+  if (!cur) return `<h2>What do you want to look at?</h2><p class="muted">Nothing has been fetched yet. A group loads only when you open it.</p>
+    <div class="chooser">${Object.keys(GROUPS).map(id => `<button class="choice" data-group="${id}" ${av[id].ok ? '' : 'aria-disabled="true"'}><h3>${GROUPS[id].label}${av[id].ok ? '' : ' 🔒'}</h3><span class="muted">${GROUPS[id].blurb}</span>${av[id].ok ? `<span class="lazy">${GROUPS[id].lazy}</span>` : `<span class="reason">${av[id].reason}</span>`}</button>`).join('')}</div>`;
+  if (state.loading === cur) {
+    if (cur === 'pr') return `<h2>Fetching 1,284 merged PRs…</h2><p class="muted">github.com/acme/api · month ${Math.min(12, Math.ceil(state.progress / 100 * 12))} of 12</p><div class="bar"><div style="width:${state.progress}%"></div></div><button class="btn" id="cancel">Cancel</button>`;
+    return `<h2>Reading local git history…</h2><div class="bar"><div style="width:${state.progress}%"></div></div>`;
+  }
+  if (!state.loaded[cur]) return `<h2>${GROUPS[cur].label} not loaded</h2><p class="muted">Loading was cancelled.</p><button class="btn primary" data-group="${cur}">Load ${GROUPS[cur].label.toLowerCase()}</button>`;
+  const m = METRICS[cur].find(x => x.id === state.selectedMetric[cur]), b = buckets(), s = m.series(b);
+  const legend = m.kind === 'stack' ? `<div class="legend"><span><i style="background:var(--better)"></i>added</span><span><i style="background:var(--worse)"></i>deleted</span></div>` : '';
+  const fold = state.schedule && state.period === 'day' ? `<p class="muted" style="font-size:.85em">Work schedule on: no day periods for weekends; they fold into the Friday before (see glossary: Period).</p>` : '';
+  return `<h2>${m.name}${cur === 'git' ? `<span class="badge">mock data · ${m.issue}</span>` : ''}</h2><p class="muted">per ${state.period} · ${headline(m, s[0])} · trend ${trendOf(m, s[0]).text}</p>${legend}${chart(m, b, s)}${fold}`;
+}
+
+/* ---------- behaviour ---------- */
+function reset() {
+  clearInterval(timer); state.loading = null; state.loaded = { pr: false, git: false }; state.stale = { pr: false, git: false }; state.current = null;
+  const av = availability(state.scenario); log.length = 0; addLog('net', 'GET /api/groups  (no gh data call)');
+    render();
+}
+function open(id, auto) {
+  const a = availability(state.scenario)[id]; if (!a.ok) return;
+  state.current = id;
+  if (state.loaded[id] && !state.stale[id]) { addLog('mem', `${id}: served from memory, no request`); render(); return; }
+  state.loading = id; state.progress = 0; render();
+  addLog('net', id === 'pr' ? 'GET /api/pr/count → POST /api/pr/jobs' : 'GET /api/git/commits');
+  const total = id === 'pr' ? 2800 : 600, t0 = Date.now();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    state.progress = Math.min(100, (Date.now() - t0) / total * 100);
+    if (state.progress >= 100) { clearInterval(timer); state.loading = null; state.loaded[id] = true; state.stale[id] = false; render(); return; }
+    const bar = document.querySelector('.bar>div'); if (bar) bar.style.width = state.progress + '%';
+    const h = document.querySelector('.stage p.muted'); if (h && id === 'pr') h.textContent = `github.com/acme/api · month ${Math.min(12, Math.ceil(state.progress / 100 * 12))} of 12`;
+  }, 100);
+}
+function selectionChanged() {
+  Object.keys(state.loaded).forEach(g => { if (state.loaded[g]) state.stale[g] = true; });
+  addLog('mem', 'selection changed: loaded groups marked stale');
+  if (state.current) { state.loaded[state.current] = state.loaded[state.current]; open(state.current); } else render();
+}
+function bind() {
+  document.querySelectorAll('[data-group]').forEach(el => el.onclick = () => open(el.dataset.group));
+  document.querySelectorAll('[data-metric]').forEach(el => el.onclick = () => { state.selectedMetric[state.current] = el.dataset.metric; render(); });
+  const $ = id => document.getElementById(id);
+  if ($('period')) $('period').onchange = e => { state.period = e.target.value; selectionChanged(); };
+  if ($('schedule')) $('schedule').onchange = e => { state.schedule = e.target.checked; selectionChanged(); };
+  if ($('storage')) $('storage').onclick = () => { state.storageOpen = true; render(); };
+  if ($('closedrawer')) $('closedrawer').onclick = () => { state.storageOpen = false; render(); };
+  if ($('autosave')) $('autosave').onchange = e => { state.autosave = e.target.checked; };
+  if ($('cancel')) $('cancel').onclick = () => { clearInterval(timer); state.loading = null; addLog('net', 'cancel: stop waiting (server finishes the fetch)'); render(); };
+}
+
+/* ---------- prototype bar ---------- */
+function protoBar() {
+  const opt = (obj, cur) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${typeof v === 'string' ? v : v.label}</option>`).join('');
+  document.getElementById('proto').innerHTML = `<b>PROTOTYPE</b>
+    <fieldset><legend>Scenario</legend>scenario <select id="p-scenario">${opt(SCENARIOS, state.scenario)}</select></fieldset>
+    <button class="btn" id="p-restart" type="button">Restart app</button><span class="muted">All data is mock. Watch the network log (bottom right) for lazy loading.</span>`;
+  const $ = id => document.getElementById(id);
+  $('p-scenario').onchange = e => { state.scenario = e.target.value; reset(); };
+  $('p-restart').onclick = reset;
+}
+protoBar(); reset();
+</script>
+</body>
+</html>
