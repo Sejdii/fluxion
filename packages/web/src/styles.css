@@ -1229,3 +1229,74 @@ table.data th {
   border-top: 1px solid var(--line);
   padding-top: 1em;
 }
+
+.tabs {
+  display: flex;
+  gap: 0.3em;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.55em 1em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tab[aria-selected='true'] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.tab[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.tab small {
+  margin-left: 0.4em;
+  font-weight: 400;
+}
+.group-note {
+  display: flex;
+  gap: 0.6em;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.15em 0.2em;
+  font-size: 0.85em;
+  color: var(--warn, var(--muted));
+}
+.chooser {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+  gap: 1em;
+  margin-top: 0.8em;
+}
+.choice {
+  display: grid;
+  gap: 0.4em;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 1em;
+  padding: 1em;
+  background: var(--raised);
+}
+.choice h3 {
+  margin: 0;
+}
+.choice:hover:not([aria-disabled='true']) {
+  border-color: var(--accent);
+}
+.choice[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.choice-lazy {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+.choice-reason {
+  color: var(--worse);
+  font-size: 0.85em;
+}
+.reasons {
+  padding-left: 1.2em;
+}

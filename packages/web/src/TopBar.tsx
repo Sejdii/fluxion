@@ -37,15 +37,19 @@ interface TopBarProps {
   dashboard: Dashboard | null;
   controls: ReactNode;
   onRefresh(): void;
+  onStorage(): void;
 }
 
-export function TopBar({ dashboard, controls, onRefresh }: TopBarProps) {
+export function TopBar({ dashboard, controls, onRefresh, onStorage }: TopBarProps) {
   return (
     <header className="topbar">
       <span className="brand">fluxion</span>
       {dashboard ? <Chips dashboard={dashboard} onRefresh={onRefresh} /> : null}
       <span className="spacer" />
       {controls}
+      <button type="button" className="link-button" onClick={onStorage}>
+        Storage
+      </button>
       <a className="goodhart" href={GOODHARTS_LAW_URL} target="_blank" rel="noopener">
         Goodhart’s law
       </a>

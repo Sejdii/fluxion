@@ -1,14 +1,15 @@
-import type { Dashboard, DashboardProgress, LocalCacheCoverage } from '@fluxion/core';
+import type { Dashboard, LocalCacheCoverage } from '@fluxion/core';
 import { useRef, useState } from 'react';
 import { Controls } from './Controls.js';
 import { Alert, Detail } from './Detail.js';
+import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from './GroupPicker.js';
 import { DetailSkeleton } from './Loading.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
 import { inRailOrder } from './metrics.js';
 import { selectionKey } from './query.js';
 import { StorageDrawer } from './StorageDrawer.js';
 import { Rail } from './Rail.js';
-import type { DashboardActions, DashboardState } from './load-session.js';
+import { PULL_REQUESTS, type DashboardActions, type DashboardState } from './load-session.js';
 import { TopBar } from './TopBar.js';
 import { useDashboard } from './useDashboard.js';
 
@@ -27,36 +28,37 @@ function ErrorPane({ message, onRetry }: { message: string; onRetry(): void }) {
   );
 }
 
-function DetailPane({
-  dashboard,
-  selectedId,
-  loading,
-  error,
-  pullRequestCount,
-  progress,
-  onRetry,
-  onCancel,
-}: {
-  progress: DashboardProgress | null;
-  onCancel(): void;
-  pullRequestCount: number | null;
-  dashboard: Dashboard | null;
-  selectedId: string | undefined;
-  loading: boolean;
-  error: string | null;
-  onRetry(): void;
-}) {
-  if (loading) return <DetailSkeleton pullRequestCount={pullRequestCount} progress={progress} onCancel={onCancel} />;
-  if (error) return <ErrorPane message={error} onRetry={onRetry} />;
+function MetricDetail({ dashboard, selectedId }: { dashboard: Dashboard | null; selectedId: string | undefined }) {
   const metrics = dashboard ? inRailOrder(dashboard.metrics) : [];
   const selected = metrics.find((metric) => metric.id === selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
   return <Detail dashboard={dashboard} metric={selected} />;
 }
 
+function DetailPane({
+  state,
+  selectedId,
+}: {
+  state: DashboardState & DashboardActions;
+  selectedId: string | undefined;
+}) {
+  const { loading, cancelled, error, activeGroup } = state;
+  if (loading) {
+    return (
+      <DetailSkeleton pullRequestCount={state.pullRequestCount} progress={state.progress} onCancel={state.cancel} />
+    );
+  }
+  if (cancelled && activeGroup) {
+    const label = state.groups.find((group) => group.id === activeGroup)?.label ?? activeGroup;
+    return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
+  }
+  if (error) return <ErrorPane message={error} onRetry={state.retry} />;
+  return <MetricDetail dashboard={state.dashboard} selectedId={selectedId} />;
+}
+
 function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   const seen = useRef(false);
-  if (state.dashboard || state.error) seen.current = true;
+  if (state.dashboard || state.error || (state.groups.length > 0 && !state.loading)) seen.current = true;
   if (!state.query || !seen.current) return null;
   const maxMonths = state.dashboard?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
   return (
@@ -88,28 +90,6 @@ function AppLocalCacheStrip({
       error={state.localCacheError}
       onSave={state.saveRange}
       onAutoSave={state.turnAutoSave}
-      onManage={state.openStorage}
-    />
-  );
-}
-
-function AppDetail({
-  state,
-  selectedId,
-}: {
-  state: DashboardState & DashboardActions;
-  selectedId: string | undefined;
-}) {
-  return (
-    <DetailPane
-      dashboard={state.dashboard}
-      selectedId={selectedId}
-      loading={state.loading}
-      error={state.error}
-      pullRequestCount={state.pullRequestCount}
-      progress={state.progress}
-      onCancel={state.cancel}
-      onRetry={state.retry}
     />
   );
 }
@@ -129,24 +109,49 @@ function AppStorageDrawer({ state }: { state: DashboardState & DashboardActions 
   );
 }
 
+function GroupStart({ state }: { state: DashboardState & DashboardActions }) {
+  const anyAvailable = state.groups.some((group) => group.available);
+  if (!anyAvailable) return <NoGroupAvailable groups={state.groups} onRetry={state.retry} />;
+  return <Chooser groups={state.groups} onOpen={state.openGroup} />;
+}
+
+function isChoosing({ groups, activeGroup, loading, error }: DashboardState): boolean {
+  return groups.length > 0 && activeGroup === null && !loading && !error;
+}
+
+function AppBody({ state }: { state: DashboardState & DashboardActions }) {
+  const [selectedId, setSelectedId] = useState<string>();
+  const showing = state.loading || state.error || state.cancelled ? null : state.dashboard;
+  const metrics = showing ? inRailOrder(showing.metrics) : [];
+  if (isChoosing(state)) return <GroupStart state={state} />;
+  return (
+    <div className="layout">
+      <Rail
+        metrics={metrics}
+        selectedId={selectedId ?? metrics[0]?.id ?? ''}
+        onSelect={setSelectedId}
+        loading={state.loading}
+      />
+      <DetailPane state={state} selectedId={selectedId} />
+    </div>
+  );
+}
+
 export function App() {
   const state = useDashboard();
-  const [selectedId, setSelectedId] = useState<string>();
-  const showing = state.loading || state.error ? null : state.dashboard;
-  const metrics = showing ? inRailOrder(showing.metrics) : [];
+  const showing = state.loading || state.error || state.cancelled ? null : state.dashboard;
+  const strip = state.activeGroup === PULL_REQUESTS ? showing?.localCache : null;
   return (
     <div className="app">
-      <TopBar dashboard={showing} controls={<AppControls state={state} />} onRefresh={state.refresh} />
-      {showing?.localCache ? <AppLocalCacheStrip coverage={showing.localCache} state={state} /> : null}
-      <div className="layout">
-        <Rail
-          metrics={metrics}
-          selectedId={selectedId ?? metrics[0]?.id ?? ''}
-          onSelect={setSelectedId}
-          loading={state.loading}
-        />
-        <AppDetail state={state} selectedId={selectedId} />
-      </div>
+      <TopBar
+        dashboard={showing}
+        controls={<AppControls state={state} />}
+        onRefresh={state.refresh}
+        onStorage={state.openStorage}
+      />
+      <GroupTabs groups={state.groups} activeGroup={state.activeGroup} onOpen={state.openGroup} />
+      {strip ? <AppLocalCacheStrip coverage={strip} state={state} /> : null}
+      <AppBody state={state} />
       <AppStorageDrawer state={state} />
     </div>
   );

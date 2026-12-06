@@ -28,7 +28,9 @@ test('aGroupOwnsItsMetrics', () => {
 test('pullRequestsIsAvailableWhenGhServesEveryRepository', async () => {
   const { github } = accessOf(ready);
 
-  expect(await groupAvailability([app], github)).toEqual([{ id: 'pr', label: 'Pull requests', available: true }]);
+  expect(await groupAvailability([app], github)).toEqual([
+    { id: 'pr', label: 'Pull requests', description: expect.any(String), available: true },
+  ]);
 });
 
 test('missingGhMakesPullRequestsUnavailableWithItsReason', async () => {
@@ -82,4 +84,13 @@ test('hostNamesAreComparedWithoutRegardToCase', async () => {
   const [group] = await groupAvailability([{ name: 'acme/app', host: 'GitHub.com' }], github);
 
   expect(group?.available).toBe(true);
+});
+
+test('theReasonNamesEveryRepositoryThatCannotServeTheGroup', async () => {
+  const { github } = accessOf(ready);
+
+  const [group] = await groupAvailability([app, { name: 'acme/lib', host: 'gitlab.com' }, { name: 'notes' }], github);
+
+  expect(group?.reason).toContain('acme/lib');
+  expect(group?.reason).toContain('notes');
 });

@@ -14,7 +14,7 @@ async function startedLate({ server = null as string | null, stored = {} as Reco
   const loads: Query[] = [];
   const source: DashboardSource = {
     repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
-    groups: async () => [{ id: 'pr', label: 'Pull requests', available: true }],
+    groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
     timeZone: async () => server,
     count: async () => 5000,
     dashboard: (query) => (loads.push(query), new Promise<Dashboard>(() => undefined)),

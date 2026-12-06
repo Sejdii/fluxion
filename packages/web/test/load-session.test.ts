@@ -29,7 +29,7 @@ function fakeSource(count = 5) {
     deleteAll: () => new Promise(() => undefined),
     repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
     count: async () => count,
-    groups: async () => [{ id: 'pr', label: 'Pull requests', available: true }],
+    groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
     timeZone: async () => null,
     dashboard: (query, refresh, { signal, onProgress } = {}) =>
       new Promise((resolve, reject) => {
@@ -190,7 +190,7 @@ test('cancellingStopsTheLoadAndIgnoresItsResult', async () => {
   await settle();
 
   expect(load(0).signal?.aborted).toBe(true);
-  expect(session.getState()).toMatchObject({ loading: false, error: 'Loading cancelled.', dashboard: null });
+  expect(session.getState()).toMatchObject({ loading: false, cancelled: true, error: null, dashboard: null });
 });
 
 test('cancellingBeforeTheRepositoriesArriveStartsNoLoad', async () => {

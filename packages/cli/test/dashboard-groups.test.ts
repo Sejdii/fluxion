@@ -83,7 +83,7 @@ test('aSelectionGhCanServeLeavesPullRequestsAvailable', async () => {
 
   const [group] = await dashboard.groups({ repos: ['app'], refresh: false });
 
-  expect(group).toEqual({ id: 'pr', label: 'Pull requests', available: true });
+  expect(group).toEqual({ id: 'pr', label: 'Pull requests', description: expect.any(String), available: true });
 });
 
 test('ghIsAskedOnceForTheSession', async () => {
@@ -114,6 +114,6 @@ test('apiGroupsAnswersEachGroupForTheRequestedRepositories', async () => {
 
   expect([response.status, await response.json()]).toEqual([
     200,
-    { groups: [{ id: 'pr', label: 'Pull requests', available: true }] },
+    { groups: [{ id: 'pr', label: 'Pull requests', description: expect.any(String), available: true }] },
   ]);
 });

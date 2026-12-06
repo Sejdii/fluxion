@@ -43,7 +43,12 @@ function detail(overrides: Partial<Dashboard>): string {
 
 function topBar(overrides: Partial<Dashboard>): string {
   return renderToStaticMarkup(
-    <TopBar dashboard={dashboardWith(overrides)} controls={null} onRefresh={() => undefined} />,
+    <TopBar
+      dashboard={dashboardWith(overrides)}
+      controls={null}
+      onRefresh={() => undefined}
+      onStorage={() => undefined}
+    />,
   );
 }
 

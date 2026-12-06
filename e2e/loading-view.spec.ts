@@ -147,16 +147,16 @@ test('aSlowLoadThatFailsShowsTheErrorAndRetryLoadsTheData', async ({ page, data 
   await expect(metricRow(page, 'PR size')).toContainText('30');
 });
 
-test('cancellingASlowLoadEnablesTheControlsAndRetryLoadsTheData', async ({ page, data }) => {
+test('cancellingASlowLoadEnablesTheControlsAndLoadingAgainLoadsTheData', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   const release = data.holdCurrentMonth();
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Cancel' }).click();
 
-  await expect(page.getByRole('alert')).toContainText('Loading cancelled.');
+  await expect(page.getByText('Pull requests not loaded')).toBeVisible();
   await expect(period(page, 'Month')).toBeEnabled();
   release();
-  await page.getByRole('button', { name: 'Retry' }).click();
+  await page.getByRole('button', { name: 'Load pull requests' }).click();
   await expect(metricRow(page, 'PR size')).toContainText('30');
 });

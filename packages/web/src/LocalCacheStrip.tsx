@@ -70,21 +70,11 @@ function AutoSaveSwitch({ on, onChange }: { on: boolean; onChange(on: boolean): 
   );
 }
 
-function Storage({
-  summary,
-  onAutoSave,
-  onManage,
-}: {
-  summary: LocalCacheSummary;
-  onAutoSave(on: boolean): void;
-  onManage(): void;
-}) {
+function Storage({ summary, onAutoSave }: { summary: LocalCacheSummary; onAutoSave(on: boolean): void }) {
   return (
     <>
       <AutoSaveSwitch on={summary.autoSave} onChange={onAutoSave} />
-      <button type="button" className="link-button num" onClick={onManage}>
-        {formatBytes(summary.bytes)} on disk · Manage…
-      </button>
+      <span className="num">{formatBytes(summary.bytes)} on disk</span>
     </>
   );
 }
@@ -96,18 +86,9 @@ interface LocalCacheStripProps {
   error: string | null;
   onSave(): void;
   onAutoSave(on: boolean): void;
-  onManage(): void;
 }
 
-export function LocalCacheStrip({
-  coverage,
-  summary,
-  saving,
-  error,
-  onSave,
-  onAutoSave,
-  onManage,
-}: LocalCacheStripProps) {
+export function LocalCacheStrip({ coverage, summary, saving, error, onSave, onAutoSave }: LocalCacheStripProps) {
   const view = coverageViewOf(coverage);
   const canSave = view.needed > 0 && view.cached < view.needed;
   return (
@@ -121,7 +102,7 @@ export function LocalCacheStrip({
           {saving ? 'Saving…' : 'Save this range'}
         </button>
       ) : null}
-      {summary ? <Storage summary={summary} onAutoSave={onAutoSave} onManage={onManage} /> : null}
+      {summary ? <Storage summary={summary} onAutoSave={onAutoSave} /> : null}
     </div>
   );
 }

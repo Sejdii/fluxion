@@ -3,10 +3,11 @@ import { expect, test } from 'vitest';
 import { createLoadSession, type DashboardSource } from '../src/load-session.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
-const available: GroupAvailability = { id: 'pr', label: 'Pull requests', available: true };
+const available: GroupAvailability = { id: 'pr', label: 'Pull requests', description: 'PRs', available: true };
 const unavailable: GroupAvailability = {
   id: 'pr',
   label: 'Pull requests',
+  description: 'PRs',
   available: false,
   reason: 'acme/app needs gh to be logged in. Run `gh auth login`',
 };
@@ -71,10 +72,10 @@ test('nothingForAGroupIsFetchedWhileItIsUnavailable', async () => {
   expect(calls).toEqual(['groups:app,lib']);
 });
 
-test('anUnavailableGroupShowsItsReasonInsideTheGroup', async () => {
+test('whenNoGroupIsAvailableTheSessionStaysOnTheEmptyStateWithTheReasons', async () => {
   const { session } = await started(() => unavailable);
 
-  expect(session.getState()).toMatchObject({ loading: false, error: unavailable.reason });
+  expect(session.getState()).toMatchObject({ loading: false, error: null, activeGroup: null, groups: [unavailable] });
 });
 
 test('retryAsksForTheGroupsAgainWhenTheyWereNeverLoaded', async () => {
@@ -132,4 +133,108 @@ test('retryAsksTheServerToCheckTheGroupsAgainWhenNoneIsAvailable', async () => {
   await settle();
 
   expect(calls).toEqual(['groups:app,lib', 'groups:app,lib:refresh']);
+});
+
+const git: GroupAvailability = { id: 'git', label: 'Git', description: 'Commits', available: true };
+const lockedGit: GroupAvailability = { ...git, available: false, reason: 'acme/lib has no git history' };
+
+async function startedWith(groups: () => GroupAvailability[]) {
+  const { source, calls } = sourceWith(() => available);
+  const session = createLoadSession({
+    source: { ...source, groups: async () => groups() },
+    storage: undefined,
+    today: () => today,
+  });
+  session.start();
+  await settle();
+  return { session, calls };
+}
+
+test('withSeveralAvailableGroupsNothingIsFetchedUntilOneIsOpened', async () => {
+  const { session, calls } = await startedWith(() => [available, git]);
+
+  expect(calls).toEqual([]);
+  expect(session.getState()).toMatchObject({ loading: false, activeGroup: null, groups: [available, git] });
+});
+
+test('openingAGroupLoadsIt', async () => {
+  const { session, calls } = await startedWith(() => [available, git]);
+
+  session.openGroup('pr');
+  await settle();
+
+  expect(calls).toEqual(['count', 'dashboard', 'localCache']);
+  expect(session.getState()).toMatchObject({ loading: false, activeGroup: 'pr', error: null });
+});
+
+test('theOnlyAvailableGroupIsOpenedEvenWhenAnotherOneIsLocked', async () => {
+  const { session } = await startedWith(() => [available, lockedGit]);
+
+  expect(session.getState()).toMatchObject({ loading: false, activeGroup: 'pr' });
+});
+
+test('anUnavailableGroupCannotBeOpened', async () => {
+  const { session, calls } = await startedWith(() => [unavailable, { ...lockedGit }]);
+
+  session.openGroup('git');
+  await settle();
+
+  expect(calls).toEqual([]);
+  expect(session.getState()).toMatchObject({ activeGroup: null });
+});
+
+test('aLoadedGroupComesBackWithoutFetchingAgain', async () => {
+  const { session, calls } = await startedWith(() => [available, git]);
+  session.openGroup('pr');
+  await settle();
+  calls.length = 0;
+
+  session.openGroup('pr');
+  await settle();
+
+  expect(calls).toEqual(['localCache']);
+  expect(session.getState()).toMatchObject({ loading: false, activeGroup: 'pr' });
+});
+
+test('aChangedSelectionDoesNotLoadAGroupThatIsNotOpen', async () => {
+  const { session, calls } = await startedWith(() => [available, git]);
+
+  session.apply({ ...session.getState().query!, period: 'weekly' });
+  await settle();
+
+  expect(calls).toEqual([]);
+});
+
+test('aChangedSelectionReloadsTheOpenGroup', async () => {
+  const { session, calls } = await startedWith(() => [available, git]);
+  session.openGroup('pr');
+  await settle();
+  calls.length = 0;
+
+  session.apply({ ...session.getState().query!, period: 'weekly' });
+  await settle();
+
+  expect(calls).toEqual(['count', 'dashboard', 'localCache']);
+});
+
+test('theOpenGroupShowsItsReasonWhenAChangedSelectionMakesItUnavailable', async () => {
+  let groups = [available, git];
+  const { session } = await startedWith(() => groups);
+  session.openGroup('pr');
+  await settle();
+  groups = [unavailable, git];
+
+  session.apply({ ...session.getState().query!, repos: ['app'] });
+  await settle();
+
+  expect(session.getState()).toMatchObject({ loading: false, activeGroup: 'pr', error: unavailable.reason });
+});
+
+test('cancellingAnOpenedGroupLeavesItToBeLoadedAgain', async () => {
+  const { session } = await startedWith(() => [available, git]);
+  session.openGroup('pr');
+  session.cancel();
+  await settle();
+
+  expect(session.getState()).toMatchObject({ loading: false, cancelled: true, error: null, activeGroup: 'pr' });
 });
