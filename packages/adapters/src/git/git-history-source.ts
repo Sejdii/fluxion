@@ -61,7 +61,12 @@ export function parseCommits(log: string): CommitActivity[] {
   return commits;
 }
 
+async function shallowRepository(cwd: string): Promise<boolean> {
+  return (await git(cwd, ['rev-parse', '--is-shallow-repository'])).trim() === 'true';
+}
+
 export const gitHistorySource: GitHistorySource = {
+  isShallow: shallowRepository,
   problemWith: (path) =>
     problemOf(path).catch((error: unknown) => {
       if (error instanceof GitMissing) return 'noGit';

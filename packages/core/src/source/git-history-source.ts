@@ -17,5 +17,6 @@ export interface GitRepositoryFinder {
 
 export interface GitHistorySource {
   problemWith(path: string): Promise<GitProblem | null>;
+  isShallow(path: string): Promise<boolean>;
   defaultBranchCommits(path: string): Promise<CommitActivity[]>;
 }

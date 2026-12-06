@@ -30,10 +30,22 @@ export function metricOf(git: GitDashboard, part: LinePart): DashboardMetric {
   return { ...git.parts[part], id };
 }
 
+function ShallowNotes({ notes }: { notes: GitDashboard['shallowNotes'] }) {
+  if (notes.length === 0) return null;
+  return (
+    <div className="notice notice-warning" role="note" aria-label="Shallow clones">
+      {notes.map((note) => (
+        <p key={note.repository}>{note.text}</p>
+      ))}
+    </div>
+  );
+}
+
 export function GitHistory({ git }: { git: GitDashboard }) {
   const [part, setPart] = useState<LinePart>('changed');
   return (
     <div className="git-history">
+      <ShallowNotes notes={git.shallowNotes} />
       <PartButtons part={part} onChoose={setPart} />
       <Detail dashboard={git} metric={metricOf(git, part)} />
     </div>

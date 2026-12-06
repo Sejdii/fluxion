@@ -3,10 +3,19 @@ import type { CommitActivity, GitHistorySource, GitProblem } from './git-history
 export class InMemoryGitHistorySource implements GitHistorySource {
   private readonly commits = new Map<string, CommitActivity[]>();
   private readonly problems = new Map<string, GitProblem>();
+  private readonly shallow = new Set<string>();
 
   set(path: string, commits: CommitActivity[]): void {
     this.commits.set(path, commits);
     this.problems.delete(path);
+  }
+
+  markShallow(path: string): void {
+    this.shallow.add(path);
+  }
+
+  isShallow(path: string): Promise<boolean> {
+    return Promise.resolve(this.shallow.has(path));
   }
 
   failWith(path: string, problem: GitProblem): void {

@@ -61,6 +61,14 @@ period   prsMerged  n
 - `--repos a,b` (or a repeated flag) takes paths relative to the current folder instead.
 - Several repositories are pooled: their merged PRs are combined before statistics. So a median is over all PRs, not an average of per-repository medians. If one repository fails, the command fails (exit `2`) and names it on stderr.
 
+## Shallow clones
+
+Git history stays available for a shallow clone. History before the oldest commit present is incomplete, so Fluxion prints one note per shallow repository on stderr, and the dashboard's Git history view shows the same text. With `--json` the notes are in `shallowNotes`.
+
+```
+note: acme/app is a shallow clone: history before 2026-03-10, its oldest commit present, is incomplete, so earlier periods are not a quiet start
+```
+
 ## GitHub hosts
 
 - A remote counts as GitHub when `gh` is logged in to its host (`gh auth status`). `origin` is used if it is one, otherwise the first other remote that is.
