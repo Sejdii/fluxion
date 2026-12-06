@@ -33,7 +33,7 @@ export async function startInMemoryDashboard(
           .map((repository) => ({ path: repository.name, repository }))
           .filter(({ path }) => !paths || paths.includes(path)),
       ),
-      githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
+      githubAccess: async () => ({ state: 'ready', hosts: repositories.map(({ host }) => host) }),
       readMigrations: async () => migrations,
       exportStore: () => new InMemoryExportStore(),
       localCache,
