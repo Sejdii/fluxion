@@ -21,7 +21,7 @@ import type { CliIo } from './cli-io.js';
 import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
 import { formatJson } from './format-json.js';
 import type { Query } from './format-lines.js';
-import { formatLinesTable, formatTable, hasLines } from './format-table.js';
+import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
@@ -225,6 +225,8 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     };
     const result = await runners.metric(withRepos(request, options.repos));
     result.shallowNotes?.forEach((note) => io.stderr(`note: ${note.text}\n`));
+    const rateNote = family === 'git' ? noRateNote(result) : null;
+    if (rateNote) io.stderr(`note: ${rateNote}\n`);
     result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
     io.stdout(formatResult({ metric, statistic, period, ...partOption }, result, options.json === true));
   });

@@ -6,8 +6,12 @@ export const NO_VALUE = '—';
 export const PARTIAL_LABEL = 'partial (migration)';
 export const PARTIAL_PERIOD_LABEL = 'partial period';
 
+export function isLinesUnit(unit: string | undefined): boolean {
+  return unit === 'lines' || unit === 'lines/day';
+}
+
 export function partialLabelOf(unit: string | undefined): string {
-  return unit === 'lines' ? PARTIAL_PERIOD_LABEL : PARTIAL_LABEL;
+  return isLinesUnit(unit) ? PARTIAL_PERIOD_LABEL : PARTIAL_LABEL;
 }
 
 function hours(value: number): string {

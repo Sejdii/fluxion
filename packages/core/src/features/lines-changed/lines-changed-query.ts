@@ -1,9 +1,18 @@
 import { DataError, UsageError } from '../../errors.js';
 import type { DateRange } from '../../calendar/date-range.js';
-import { bucketsOf, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
+import { bucketsOf, checkPeriod, checkWorkingDays, type PeriodBucket } from '../../calendar/periods.js';
 import { resolveRange } from '../../calendar/range.js';
 import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
-import { gitProblemText, linesChanged, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
+import { countedDays } from '../../calendar/counted-days.js';
+import {
+  DAILY_RATE_UNIT,
+  dailyRate,
+  gitProblemText,
+  linesChanged,
+  linesOf,
+  LINE_PARTS,
+  type LinePart,
+} from '../../metrics/lines-changed.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
 import { statisticsOf } from '../../metrics/registry.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
@@ -93,6 +102,20 @@ export async function readCommits(
   return { commits, shallowNotes };
 }
 
+interface RateBasis {
+  today: string;
+  workSchedule: WorkSchedule | undefined;
+}
+
+function rowOf(bucket: PeriodBucket<CommitActivity>, part: LinePart, rate: RateBasis | null): MetricRow {
+  const totals = linesOf(bucket.items);
+  const perDay = rate && dailyRate(totals, part, countedDays(bucket.span, rate.today, rate.workSchedule));
+  const value = rate ? perDay : linesChanged.headline(totals, part);
+  const row = { period: bucket.label, n: bucket.items.length, value, ...totals };
+  const noValue = rate && perDay === null ? { noCountedDays: true as const } : {};
+  return { ...row, ...noValue, ...(bucket.inProgress ? { inProgress: true as const } : {}) };
+}
+
 export async function queryLinesChanged(
   ports: LinesChangedPorts,
   request: LinesChangedRequest,
@@ -108,14 +131,14 @@ export async function queryLinesChanged(
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
-  const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket): MetricRow => {
-    const totals = linesOf(bucket.items);
-    const row = { period: bucket.label, n: bucket.items.length, value: linesChanged.headline(totals, part), ...totals };
-    return bucket.inProgress ? { ...row, inProgress: true as const } : row;
-  });
+  const today = calendarDateOf(now, timeZone);
+  const perDay = request.statistic === 'perDay';
+  const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) =>
+    rowOf(bucket, part, perDay ? { today, workSchedule: request.workSchedule } : null),
+  );
   return {
     range,
-    unit: 'lines',
+    unit: perDay ? DAILY_RATE_UNIT : 'lines',
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     ...(shallowNotes.length > 0 ? { shallowNotes } : {}),
     rows,

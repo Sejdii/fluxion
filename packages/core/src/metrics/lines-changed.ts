@@ -24,11 +24,17 @@ export const linesChanged: CommitMetricDefinition = {
   id: 'linesChanged',
   family: 'git',
   description:
-    'Lines added plus lines deleted by the commits on the default branch; a total over the period, not PR size (use --part added|deleted|changed)',
-  statistics: ['total'],
+    'Lines added plus lines deleted by the commits on the default branch, not PR size; total over the period or perDay, the daily rate over its working days, or every calendar day without a work schedule (use --part added|deleted|changed)',
+  statistics: ['total', 'perDay'],
   unit: 'lines',
   headline: (totals, part) => totals[part],
 };
+
+export const DAILY_RATE_UNIT = 'lines/day';
+
+export function dailyRate(totals: LineTotals, part: LinePart, days: number): number | null {
+  return days === 0 ? null : totals[part] / days;
+}
 
 const REASONS: Record<GitProblem, (name: string) => string> = {
   noGit: (name) => `${name} needs git, which was not found`,

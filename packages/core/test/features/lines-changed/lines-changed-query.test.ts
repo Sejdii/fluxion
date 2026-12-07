@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource, queryLinesChanged, type CommitActivity } from '../../../src/index.js';
+import {
+  InMemoryGitHistorySource,
+  queryLinesChanged,
+  type CommitActivity,
+  type WorkSchedule,
+} from '../../../src/index.js';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
 const repository = { path: '/work/app', name: 'acme/app' };
@@ -65,4 +70,141 @@ test('aRepositoryTheHistoryKnowsNothingAboutHasNoCommits', async () => {
   const result = await queryLinesChanged(ports, { statistic: 'total', period: 'overall' }, NOW);
 
   expect(result.rows[0]).toMatchObject({ n: 0, value: 0 });
+});
+
+const WEEKDAYS: WorkSchedule = {
+  days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+  start: '09:00',
+  end: '17:00',
+  timeZone: 'UTC',
+};
+const perDay = { statistic: 'perDay' };
+
+test('theDailyRateDividesTheLinesByEveryCalendarDayWithoutAWorkSchedule', async () => {
+  const result = await query([commit('2026-03-10T10:00:00Z', 50, 12)], {
+    ...perDay,
+    period: 'monthly',
+    since: '2026-03-01',
+    until: '2026-03-31',
+  });
+
+  expect(result.unit).toBe('lines/day');
+  expect(result.rows).toEqual([{ period: '2026-03', n: 1, value: 2, added: 50, deleted: 12, changed: 62 }]);
+});
+
+test('theDailyRateDividesByTheWorkingDaysOfTheSchedule', async () => {
+  const result = await query([commit('2026-03-10T10:00:00Z', 40, 4)], {
+    ...perDay,
+    period: 'monthly',
+    since: '2026-03-01',
+    until: '2026-03-31',
+    workSchedule: WEEKDAYS,
+  });
+
+  expect(result.rows[0]).toMatchObject({ value: 2, changed: 44 });
+});
+
+test('theDailyRateIsTheExactQuotient', async () => {
+  const result = await query([commit('2026-03-10T10:00:00Z', 10, 0)], {
+    ...perDay,
+    period: 'monthly',
+    since: '2026-03-01',
+    until: '2026-03-31',
+  });
+
+  expect(result.rows[0]?.value).toBeCloseTo(10 / 31, 10);
+});
+
+test('theDailyRateFollowsThePartAndKeepsTheTotalsBesideIt', async () => {
+  const commits = [commit('2026-03-10T10:00:00Z', 31, 62)];
+  const march = { ...perDay, period: 'monthly', since: '2026-03-01', until: '2026-03-31' };
+
+  expect((await query(commits, { ...march, part: 'added' })).rows[0]).toMatchObject({ value: 1, changed: 93 });
+  expect((await query(commits, { ...march, part: 'deleted' })).rows[0]).toMatchObject({ value: 2 });
+  expect((await query(commits, { ...march, part: 'changed' })).rows[0]).toMatchObject({ value: 3 });
+});
+
+test('aFirstPeriodStartingMidPeriodDividesByItsDaysInsideTheRange', async () => {
+  const result = await query([commit('2026-03-20T10:00:00Z', 32, 0)], {
+    ...perDay,
+    period: 'monthly',
+    since: '2026-03-16',
+    until: '2026-04-30',
+  });
+
+  expect(result.rows[0]).toMatchObject({ period: '2026-03', value: 2 });
+});
+
+test('thePeriodInProgressDividesByTheDaysElapsedWithTodayAsAFullDay', async () => {
+  const result = await query([commit('2026-05-02T10:00:00Z', 40, 0)], {
+    ...perDay,
+    period: 'monthly',
+    since: '2026-05-01',
+    until: '2026-05-31',
+  });
+
+  expect(result.rows[0]).toMatchObject({ period: '2026-05', inProgress: true, value: 2 });
+});
+
+test('aPeriodWithoutDaysToDivideByHasNoValueInsteadOfZero', async () => {
+  const result = await query([commit('2026-03-07T10:00:00Z', 5, 5)], {
+    ...perDay,
+    period: 'weekly',
+    since: '2026-03-07',
+    until: '2026-03-15',
+    workSchedule: WEEKDAYS,
+  });
+
+  expect(result.rows[0]).toEqual({
+    period: '2026-03-02',
+    n: 1,
+    value: null,
+    noCountedDays: true,
+    added: 5,
+    deleted: 5,
+    changed: 10,
+  });
+  expect(result.rows[1]).toMatchObject({ period: '2026-03-09', value: 0 });
+});
+
+test('aRangeWithoutDaysToDivideByHasNoSingleValue', async () => {
+  const result = await query(undefined, {
+    ...perDay,
+    since: '2026-03-07',
+    until: '2026-03-08',
+    workSchedule: WEEKDAYS,
+  });
+
+  expect(result.rows).toEqual([
+    { period: 'overall', n: 0, value: null, noCountedDays: true, added: 0, deleted: 0, changed: 0 },
+  ]);
+});
+
+test('theDailyRateOfARangeIsItsTotalOverAllItsDays', async () => {
+  const result = await query([commit('2026-02-10T10:00:00Z', 59, 0)], {
+    ...perDay,
+    since: '2026-02-01',
+    until: '2026-03-31',
+  });
+
+  expect(result.rows[0]).toMatchObject({ period: 'overall', value: 1 });
+});
+
+test('commitsOnANonWorkingDayCountForTheWorkingDayBeforeUnderTheDayPeriod', async () => {
+  const result = await query([commit('2026-03-14T10:00:00Z', 7, 0), commit('2026-03-13T10:00:00Z', 3, 0)], {
+    ...perDay,
+    period: 'daily',
+    since: '2026-03-13',
+    until: '2026-03-16',
+    workSchedule: WEEKDAYS,
+  });
+
+  expect(result.rows.map(({ period, value }) => [period, value])).toEqual([
+    ['2026-03-13', 10],
+    ['2026-03-16', 0],
+  ]);
+});
+
+test('anUnknownStatisticListsTotalAndPerDay', async () => {
+  await expect(query(undefined, { statistic: 'median' })).rejects.toThrow('Allowed: total, perDay');
 });

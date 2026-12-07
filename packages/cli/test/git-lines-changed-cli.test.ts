@@ -164,7 +164,7 @@ test('aMedianIsNotOffered', async () => {
 
   const outcome = await run('git', 'linesChanged', 'median', 'monthly');
 
-  expect(outcome).toMatchObject({ code: 1, stderr: expect.stringContaining('Allowed: total') });
+  expect(outcome).toMatchObject({ code: 1, stderr: expect.stringContaining('Allowed: total, perDay') });
 });
 
 test('commitsOutsideTheRangeAreLeftOut', async () => {
@@ -268,5 +268,5 @@ test('helpListsLinesChangedAsATotalApartFromPrSize', async () => {
   const outcome = await run('git', '--help');
 
   expect(outcome.stdout).toContain('linesChanged');
-  expect(outcome.stdout).toContain('statistics: total');
+  expect(outcome.stdout).toContain('statistics: total, perDay');
 });

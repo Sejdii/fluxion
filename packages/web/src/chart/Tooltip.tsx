@@ -11,6 +11,7 @@ interface TooltipProps {
 
 function tag(period: ChartPeriod, unit: string | undefined): string {
   const state = period.inProgress ? ' · in progress' : period.lowSample ? ' · low n' : '';
+  if (period.noCountedDays && unit === 'lines/day') return `${state} · no working days`;
   return period.partial ? `${state} · ${partialLabelOf(unit)}` : state;
 }
 
