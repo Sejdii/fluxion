@@ -11,6 +11,9 @@ export const METRIC_NAMES: Record<string, string> = {
   linesChanged: 'Lines changed',
   linesAdded: 'Lines added',
   linesDeleted: 'Lines deleted',
+  linesChangedPerDay: 'Daily rate of lines changed',
+  linesAddedPerDay: 'Daily rate of lines added',
+  linesDeletedPerDay: 'Daily rate of lines deleted',
 };
 
 export type Preference = 'lower' | 'higher' | 'neutral';
@@ -31,6 +34,9 @@ const HELP: Record<string, string> = {
   linesChanged: 'added plus deleted, on the default branch',
   linesAdded: 'added, on the default branch',
   linesDeleted: 'deleted, on the default branch',
+  linesChangedPerDay: 'per day, added plus deleted; working days when a schedule is set',
+  linesAddedPerDay: 'per day, added; working days when a schedule is set',
+  linesDeletedPerDay: 'per day, deleted; working days when a schedule is set',
 };
 
 const MORE_FEWER: [string, string] = ['more', 'fewer'];

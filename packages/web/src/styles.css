@@ -1310,6 +1310,7 @@ table.data th {
   gap: 0.6em;
   min-height: 0;
 }
-.line-parts {
+.line-parts,
+.line-statistics {
   padding: 0 0.2em;
 }

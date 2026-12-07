@@ -118,6 +118,7 @@ export { queryGitDashboard } from './features/lines-changed/git-dashboard-query.
 export type {
   GitDashboard,
   GitDashboardPart,
+  GitDashboardStatistic,
   GitDashboardRequest,
   GitDashboardRow,
 } from './features/lines-changed/git-dashboard-query.js';

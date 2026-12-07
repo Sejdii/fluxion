@@ -3,7 +3,7 @@ import { isLowSample } from './low-sample.js';
 const P90_RANK = 0.9;
 const DECIMALS = 100;
 
-export type Statistic = 'median' | 'p90' | 'total';
+export type Statistic = 'median' | 'p90' | 'total' | 'perDay';
 
 function meanOf(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;

@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource, queryGitDashboard, type CommitActivity } from '../../../src/index.js';
+import {
+  InMemoryGitHistorySource,
+  queryGitDashboard,
+  type CommitActivity,
+  type WorkSchedule,
+} from '../../../src/index.js';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
 const repository = { path: '/work/app', name: 'acme/app' };
@@ -14,6 +19,8 @@ function ports(commitsByPath: Record<string, CommitActivity[]>, repositories = [
   Object.entries(commitsByPath).forEach(([path, commits]) => history.set(path, commits));
   return { history, repositories: { find: () => Promise.resolve(repositories) } };
 }
+
+const EARLIER = commit('2025-01-01T10:00:00Z', 1, 1);
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
 
@@ -126,7 +133,7 @@ test('aPeriodOnlyPartlyInsideTheRangeIsMarkedPartialAndLeftOutOfTheTrend', async
 });
 
 test('aUnavailableRepositoryFailsTheQueryWithItsReason', async () => {
-  const unavailable = ports({ [repository.path]: [] });
+  const unavailable = ports({ [repository.path]: [EARLIER] });
   unavailable.history.failWith(repository.path, 'noGit');
 
   await expect(queryGitDashboard(unavailable, request, NOW)).rejects.toThrow('acme/app needs git');
@@ -138,4 +145,95 @@ test('theDayPeriodNeedsARangeOfAtMostTheDayPeriodLimit', async () => {
   await expect(
     queryGitDashboard(history, { period: 'daily', since: '2025-01-01', until: '2026-01-01' }, NOW),
   ).rejects.toThrow('The day period needs a range of at most 12 months');
+});
+
+const WEEKDAYS: WorkSchedule = {
+  days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+  start: '09:00',
+  end: '17:00',
+  timeZone: 'UTC',
+};
+
+test('everyPartCarriesTheDailyRateOfEveryPeriodBesideTheTotal', async () => {
+  const dashboard = await queryGitDashboard(
+    ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 20, 8)] }),
+    request,
+    NOW,
+  );
+
+  const rates = (part: 'changed' | 'added' | 'deleted') =>
+    dashboard.parts[part].perDay.rows.map((row) => [row.period, row.values['perDay']]);
+  expect(rates('changed')).toEqual([
+    ['2026-01', 0],
+    ['2026-02', 1],
+    ['2026-03', 0],
+    ['2026-04', 0],
+  ]);
+  expect(rates('added')[1]).toEqual(['2026-02', 20 / 28]);
+  expect(rates('deleted')[1]).toEqual(['2026-02', 8 / 28]);
+  expect(dashboard.parts.changed.rows[1]?.values['total']).toBe(28);
+  expect(dashboard.parts.changed.perDay.unit).toBe('lines/day');
+});
+
+test('theDailyRateOfTheRangeIsItsTotalOverAllItsDaysNotAnAverageOfRates', async () => {
+  const dashboard = await queryGitDashboard(
+    ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 120, 0)] }),
+    request,
+    NOW,
+  );
+
+  expect(dashboard.parts.changed.perDay.singleValue).toMatchObject({ n: 1, values: { perDay: 1 } });
+  const rates = dashboard.parts.changed.perDay.rows.map((row) => row.values['perDay'] as number);
+  expect(rates.reduce((sum, rate) => sum + rate, 0) / rates.length).not.toBe(1);
+});
+
+test('aPartialPeriodTakesPartInTheDailyRateTrendButNotInTheTotalTrend', async () => {
+  const weeks = { period: 'weekly', since: '2026-01-07', until: '2026-02-28' };
+  const dashboard = await queryGitDashboard(ports({ [repository.path]: [EARLIER] }), weeks, NOW);
+
+  const { changed } = dashboard.parts;
+  expect(changed.perDay.trend).toMatchObject({ first: { periods: ['2026-01-05', '2026-01-12'] } });
+  expect(changed.trend).toMatchObject({ first: { periods: ['2026-01-12', '2026-01-19'] } });
+  expect(changed.perDay.rows[0]).toMatchObject({ period: '2026-01-05', partial: true, values: { perDay: 0 } });
+});
+
+test('thePeriodInProgressIsLeftOutOfTheDailyRateTrend', async () => {
+  const dashboard = await queryGitDashboard(
+    ports({ [repository.path]: [EARLIER] }),
+    { period: 'weekly', since: '2026-04-06', until: '2026-05-24' },
+    NOW,
+  );
+
+  const { trend, rows } = dashboard.parts.changed.perDay;
+  expect(rows[rows.length - 1]).toMatchObject({ period: '2026-05-18', inProgress: true });
+  expect(trend).toMatchObject({ last: { periods: ['2026-05-04', '2026-05-11'] } });
+});
+
+test('aPeriodWithoutWorkingDaysHasNoValueAndIsLeftOutOfTheTrend', async () => {
+  const weekend = '2026-01-03T10:00:00Z';
+  const dashboard = await queryGitDashboard(
+    ports({ [repository.path]: [commit(weekend, 4, 0)] }),
+    { period: 'weekly', since: '2026-01-03', until: '2026-02-28', workSchedule: WEEKDAYS },
+    NOW,
+  );
+
+  const { rows, trend } = dashboard.parts.changed.perDay;
+  expect(rows[0]).toEqual({
+    period: '2025-12-29',
+    n: 1,
+    values: { perDay: null },
+    partial: true,
+    noCountedDays: true,
+  });
+  expect(trend).toMatchObject({ first: { periods: ['2026-01-05', '2026-01-12'] } });
+});
+
+test('aRangeWithoutWorkingDaysHasNoSingleDailyRate', async () => {
+  const dashboard = await queryGitDashboard(
+    ports({ [repository.path]: [EARLIER] }),
+    { period: 'overall', since: '2026-03-07', until: '2026-03-08', workSchedule: WEEKDAYS },
+    NOW,
+  );
+
+  expect(dashboard.parts.changed.perDay.singleValue).toEqual({ n: 0, values: { perDay: null }, noCountedDays: true });
 });

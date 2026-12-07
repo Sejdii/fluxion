@@ -1,5 +1,5 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
-import { formatValue, NO_VALUE, partialLabelOf } from './format.js';
+import { formatValue, isLinesUnit, NO_VALUE, partialLabelOf } from './format.js';
 import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
@@ -17,7 +17,7 @@ function TotalRow({ row, unit }: { row: DashboardRow; unit: string | undefined }
     <tr>
       <td>{periodOf(row, unit)}</td>
       <td>{countOf(row)}</td>
-      {unit === 'lines' ? <td>{formatValue(unit, row.values['total'])}</td> : null}
+      {isLinesUnit(unit) ? <td>{formatValue(unit, row.values['total'])}</td> : null}
     </tr>
   );
 }
@@ -50,8 +50,8 @@ export function DataTable({ metric }: { metric: DashboardMetric }) {
       <thead>
         <tr>
           <th>Period</th>
-          <th>{metric.unit === 'lines' ? 'Commits' : 'n'}</th>
-          {total && metric.unit === 'lines' ? <th>{nameOf(metric)}</th> : null}
+          <th>{isLinesUnit(metric.unit) ? 'Commits' : 'n'}</th>
+          {total && isLinesUnit(metric.unit) ? <th>{nameOf(metric)}</th> : null}
           {total ? null : <th>Median</th>}
           {total ? null : <th>p90</th>}
           {withTotal ? <th>{nameOf(metric)}</th> : null}

@@ -1,4 +1,4 @@
-import type { DashboardMetric, GitDashboard, LinePart } from '@fluxion/core';
+import type { DashboardMetric, DashboardSummary, GitDashboard, LinePart } from '@fluxion/core';
 import { useState } from 'react';
 import { Detail } from './Detail.js';
 
@@ -25,9 +25,66 @@ function PartButtons({ part, onChoose }: { part: LinePart; onChoose(part: LinePa
   );
 }
 
-export function metricOf(git: GitDashboard, part: LinePart): DashboardMetric {
+export type LineStatistic = 'total' | 'perDay';
+
+const STATISTICS: { statistic: LineStatistic; label: string }[] = [
+  { statistic: 'total', label: 'Total' },
+  { statistic: 'perDay', label: 'Per day' },
+];
+
+function StatisticButtons({
+  statistic,
+  onChoose,
+}: {
+  statistic: LineStatistic;
+  onChoose(statistic: LineStatistic): void;
+}) {
+  return (
+    <div className="tools line-statistics" role="group" aria-label="Statistic">
+      {STATISTICS.map((candidate) => (
+        <button
+          key={candidate.statistic}
+          type="button"
+          aria-pressed={candidate.statistic === statistic}
+          onClick={() => onChoose(candidate.statistic)}
+        >
+          {candidate.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function asTotal<Summary extends DashboardSummary>(summary: Summary): Summary {
+  return { ...summary, values: { total: summary.values['perDay'] ?? null } };
+}
+
+export function metricOf(git: GitDashboard, part: LinePart, statistic: LineStatistic = 'total'): DashboardMetric {
   const id = PARTS.find((candidate) => candidate.part === part)?.id ?? 'linesChanged';
-  return { ...git.parts[part], id };
+  if (statistic === 'total') return { ...git.parts[part], id };
+  const { rows, singleValue, trend, unit } = git.parts[part].perDay;
+  return {
+    id: `${id}PerDay`,
+    unit,
+    rows: rows.map(asTotal),
+    singleValue: asTotal(singleValue),
+    trend,
+  };
+}
+
+function NoRateNote({ metric }: { metric: DashboardMetric }) {
+  if (metric.singleValue.noCountedDays)
+    return (
+      <p className="muted" role="note">
+        No working days in this range, so there is no daily rate
+      </p>
+    );
+  if (!metric.rows.some((row) => row.noCountedDays)) return null;
+  return (
+    <p className="muted" role="note">
+      Periods shown as a gap have no working days, so they have no daily rate
+    </p>
+  );
 }
 
 function ShallowNotes({ notes }: { notes: GitDashboard['shallowNotes'] }) {
@@ -43,11 +100,15 @@ function ShallowNotes({ notes }: { notes: GitDashboard['shallowNotes'] }) {
 
 export function GitHistory({ git }: { git: GitDashboard }) {
   const [part, setPart] = useState<LinePart>('changed');
+  const [statistic, setStatistic] = useState<LineStatistic>('total');
+  const metric = metricOf(git, part, statistic);
   return (
     <div className="git-history">
       <ShallowNotes notes={git.shallowNotes} />
       <PartButtons part={part} onChoose={setPart} />
-      <Detail dashboard={git} metric={metricOf(git, part)} />
+      <StatisticButtons statistic={statistic} onChoose={setStatistic} />
+      <NoRateNote metric={metric} />
+      <Detail dashboard={git} metric={metric} />
     </div>
   );
 }

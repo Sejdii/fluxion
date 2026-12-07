@@ -215,7 +215,7 @@ const REGISTERED_METRICS = [
     family: 'git',
     id: 'linesChanged',
     description: expect.stringContaining('not PR size'),
-    statistics: ['total'],
+    statistics: ['total', 'perDay'],
   },
 ];
 

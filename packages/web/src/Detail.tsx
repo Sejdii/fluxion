@@ -6,7 +6,7 @@ import { Chart, Distribution } from './chart/index.js';
 import { chartDistributionOf } from './distribution.js';
 import { DamagedEntriesNotice } from './DamagedEntries.js';
 import { DataTable } from './DataTable.js';
-import { formatValue, PARTIAL_LABEL } from './format.js';
+import { formatValue, isLinesUnit, PARTIAL_LABEL } from './format.js';
 import { MigrationNotice } from './Migration.js';
 import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf } from './metrics.js';
 import { Strip } from './Strip.js';
@@ -78,7 +78,7 @@ function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: Detai
 }
 
 function emptyText(metric: DashboardMetric): string {
-  if (metric.unit === 'lines') return 'No commits in this range';
+  if (isLinesUnit(metric.unit)) return 'No commits in this range';
   const { noCountedDays, partial } = metric.singleValue;
   if (noCountedDays) return `No counted days in this range: ${PARTIAL_LABEL}`;
   return partial ? `No merged PRs in this range, ${PARTIAL_LABEL}` : 'No merged PRs in this range';

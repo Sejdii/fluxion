@@ -104,6 +104,10 @@ _Avoid_: Insertions
 The deleted part of lines changed.
 _Avoid_: Removals
 
+**Daily rate**:
+Lines changed divided by the number of days of a period or range, so that periods of different length can be compared. A day is a working day when a work schedule is set, and a calendar day otherwise, and days without commits count. Only the days inside the range and up to today are counted, so a partial period still has a comparable rate. It is pooled over every selected repository, and the daily rate of a whole range is its total divided by all its days, never an average of the periods' rates. It applies to lines added and lines deleted as well. It is a statistic of lines changed, next to the total.
+_Avoid_: Velocity, productivity, throughput, average per day
+
 **Comments**:
 The number of human comments on a merged PR: issue comments, inline review comments and non-empty review bodies, including the author's replies. The number of comments in a period is the sum over the merged PRs of that period.
 _Avoid_: Discussion size
