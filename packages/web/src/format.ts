@@ -1,6 +1,7 @@
+import type { WorkingDay } from './working-day.js';
+
 const MINUTES_PER_HOUR = 60;
-const HOURS_PER_DAY = 24;
-const HOURS_SHOWN_AS_DAYS = 48;
+const DURATIONS_IN_DAYS_FROM = 2;
 const ONE_DECIMAL = 10;
 export const NO_VALUE = '—';
 export const PARTIAL_LABEL = 'partial (migration)';
@@ -14,15 +15,15 @@ export function partialLabelOf(unit: string | undefined): string {
   return isLinesUnit(unit) ? PARTIAL_PERIOD_LABEL : PARTIAL_LABEL;
 }
 
-function hours(value: number): string {
+function hours(value: number, day: WorkingDay): string {
   if (value < 1) return `${Math.round(value * MINUTES_PER_HOUR)}m`;
-  if (value >= HOURS_SHOWN_AS_DAYS) return `${(value / HOURS_PER_DAY).toFixed(1)}d`;
+  if (value >= DURATIONS_IN_DAYS_FROM * day.hours) return `${(value / day.hours).toFixed(1)}d`;
   return `${value < ONE_DECIMAL ? value.toFixed(1) : Math.round(value)}h`;
 }
 
-export function formatValue(unit: string | undefined, value: number | null | undefined): string {
+export function formatValue(unit: string | undefined, value: number | null | undefined, day: WorkingDay): string {
   if (value === null || value === undefined) return NO_VALUE;
-  if (unit === 'hours') return hours(value);
+  if (unit === 'hours') return hours(value, day);
   return Number.isInteger(value)
     ? value.toLocaleString('en-US')
     : String(Math.round(value * ONE_DECIMAL) / ONE_DECIMAL);

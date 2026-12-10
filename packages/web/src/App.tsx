@@ -1,4 +1,4 @@
-import type { Dashboard, LocalCacheCoverage } from '@fluxion/core';
+import type { Dashboard, DashboardMetric, LocalCacheCoverage } from '@fluxion/core';
 import { useRef, useState } from 'react';
 import { Controls } from './Controls.js';
 import { Alert, Detail } from './Detail.js';
@@ -13,6 +13,7 @@ import { Rail } from './Rail.js';
 import { GIT_HISTORY, PULL_REQUESTS, type DashboardActions, type DashboardState } from './load-session.js';
 import { TopBar } from './TopBar.js';
 import { useDashboard } from './useDashboard.js';
+import { workingDayOf, type WorkingDay } from './working-day.js';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
 
@@ -128,10 +129,17 @@ function isChoosing({ groups, activeGroup, loading, error }: DashboardState): bo
   return groups.length > 0 && activeGroup === null && !loading && !error;
 }
 
+function railOf(state: DashboardState): { metrics: DashboardMetric[]; day: WorkingDay } {
+  const showing = state.loading || state.error || state.cancelled ? null : state.dashboard;
+  return {
+    metrics: showing ? inRailOrder(showing.metrics) : [],
+    day: workingDayOf(showing?.workSchedule),
+  };
+}
+
 function AppBody({ state }: { state: DashboardState & DashboardActions }) {
   const [selectedId, setSelectedId] = useState<string>();
-  const showing = state.loading || state.error || state.cancelled ? null : state.dashboard;
-  const metrics = showing ? inRailOrder(showing.metrics) : [];
+  const { metrics, day } = railOf(state);
   if (isChoosing(state)) return <GroupStart state={state} />;
   if (state.activeGroup === GIT_HISTORY)
     return (
@@ -146,6 +154,7 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
         selectedId={selectedId ?? metrics[0]?.id ?? ''}
         onSelect={setSelectedId}
         loading={state.loading}
+        day={day}
       />
       <DetailPane state={state} selectedId={selectedId} />
     </div>

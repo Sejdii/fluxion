@@ -11,9 +11,16 @@ import { MigrationNotice } from './Migration.js';
 import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf } from './metrics.js';
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
+import { workingDayOf, type WorkingDay } from './working-day.js';
 
-function HeroTrend({ metric, dashboard }: { metric: DashboardMetric; dashboard: DetailFacts }) {
-  const { text, ends, note } = trendViewOf(metric, dashboard.period);
+interface MetricViewProps {
+  metric: DashboardMetric;
+  dashboard: DetailFacts;
+  day: WorkingDay;
+}
+
+function HeroTrend({ metric, dashboard, day }: MetricViewProps) {
+  const { text, ends, note } = trendViewOf(metric, dashboard.period, day);
   return (
     <>
       <div className="big num trend-verdict">{text}</div>
@@ -27,7 +34,7 @@ function HeroTrend({ metric, dashboard }: { metric: DashboardMetric; dashboard: 
   );
 }
 
-function Hero({ metric, dashboard }: { metric: DashboardMetric; dashboard: DetailFacts }) {
+function Hero({ metric, dashboard, day }: MetricViewProps) {
   const workingHours = metric.unit === 'hours' && dashboard.workSchedule;
   return (
     <div className="hero">
@@ -39,9 +46,11 @@ function Hero({ metric, dashboard }: { metric: DashboardMetric; dashboard: Detai
         </div>
       </div>
       <div className="hero-figure">
-        <HeroTrend metric={metric} dashboard={dashboard} />
+        <HeroTrend metric={metric} dashboard={dashboard} day={day} />
         <div className="hero-range">
-          <span className="range-value num">{formatValue(metric.unit, headlineOf(metric, metric.singleValue))}</span>
+          <span className="range-value num">
+            {formatValue(metric.unit, headlineOf(metric, metric.singleValue), day)}
+          </span>
           <span className="muted"> over the range</span>
         </div>
       </div>
@@ -49,12 +58,12 @@ function Hero({ metric, dashboard }: { metric: DashboardMetric; dashboard: Detai
   );
 }
 
-function WaitingDistribution({ metric }: { metric: DashboardMetric }) {
-  const distribution = chartDistributionOf(metric);
+function WaitingDistribution({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
+  const distribution = chartDistributionOf(metric, day);
   return distribution ? <Distribution {...distribution} /> : null;
 }
 
-function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: DetailFacts }) {
+function Body({ metric, dashboard, day }: MetricViewProps) {
   const [showData, setShowData] = useState(false);
   return (
     <>
@@ -63,16 +72,17 @@ function Body({ metric, dashboard }: { metric: DashboardMetric; dashboard: Detai
         periods={chartPeriodsOf(metric)}
         label={`${nameOf(metric)} per period`}
         commentTotals={hasTotalAlongside(metric)}
-        format={(value) => formatValue(metric.unit, value)}
+        format={(value) => formatValue(metric.unit, value, day)}
         unit={metric.unit}
+        dayHours={day.hours}
         trend={chartTrendOf(metric, dashboard.period)}
       />
-      <Strip metric={metric} />
-      <WaitingDistribution metric={metric} />
+      <Strip metric={metric} day={day} />
+      <WaitingDistribution metric={metric} day={day} />
       <button className="link-button" onClick={() => setShowData(!showData)}>
         {showData ? 'Hide data' : 'View data'}
       </button>
-      {showData ? <DataTable metric={metric} /> : null}
+      {showData ? <DataTable metric={metric} day={day} /> : null}
     </>
   );
 }
@@ -90,15 +100,16 @@ interface DetailProps {
 }
 
 export function Detail({ dashboard, metric }: DetailProps) {
+  const day = workingDayOf(dashboard.workSchedule);
   return (
-    <main className={`stage tone-${trendViewOf(metric, dashboard.period).tone}`}>
-      <Hero metric={metric} dashboard={dashboard} />
+    <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
+      <Hero metric={metric} dashboard={dashboard} day={day} />
       {dashboard.damaged ? <DamagedEntriesNotice damaged={dashboard.damaged} /> : null}
       {dashboard.migration ? <MigrationNotice migration={dashboard.migration} /> : null}
       {dashboard.n === 0 ? (
         <div className="empty">{emptyText(metric)}</div>
       ) : (
-        <Body key={metric.id} metric={metric} dashboard={dashboard} />
+        <Body key={metric.id} metric={metric} dashboard={dashboard} day={day} />
       )}
     </main>
   );

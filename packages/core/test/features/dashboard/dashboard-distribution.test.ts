@@ -78,7 +78,69 @@ test('withAWorkScheduleTheBinsCountWorkingTimeWaits', async () => {
 
   const distribution = await distributionFor([fridayToMonday], { workSchedule });
 
-  expect(distribution?.bins.map((bin) => bin.count)).toEqual([0, 1, 0, 0, 0, 0, 0]);
+  expect(distribution?.bins.map((bin) => bin.count)).toEqual([0, 1, 0, 0, 0, 0]);
+});
+
+function edgesOf(distribution: { bins: { lower: number; upper: number | null }[] } | undefined) {
+  return distribution?.bins.map(({ lower, upper }) => [lower, upper]);
+}
+
+test('withANineToFiveScheduleTheDayEdgesAreWorkingDaysOfEightHours', async () => {
+  const workSchedule = parseWorkSchedule({ hours: '09:00-17:00', timeZone: 'UTC' });
+
+  const distribution = await distributionFor(prsWaiting(2), { workSchedule });
+
+  expect(edgesOf(distribution)).toEqual([
+    [0, 1],
+    [1, 4],
+    [4, 8],
+    [8, 16],
+    [16, 40],
+    [40, null],
+  ]);
+});
+
+test('withASevenHourScheduleTheHourEdgesAtOrAboveOneWorkingDayAreDropped', async () => {
+  const workSchedule = parseWorkSchedule({ hours: '09:00-16:00', timeZone: 'UTC' });
+
+  const distribution = await distributionFor(prsWaiting(2), { workSchedule });
+
+  expect(edgesOf(distribution)).toEqual([
+    [0, 1],
+    [1, 4],
+    [4, 7],
+    [7, 14],
+    [14, 35],
+    [35, null],
+  ]);
+});
+
+test('withAShortWorkingDayEveryHourEdgeNotBelowItIsDropped', async () => {
+  const workSchedule = parseWorkSchedule({ hours: '09:00-12:00', timeZone: 'UTC' });
+
+  const distribution = await distributionFor(prsWaiting(2), { workSchedule });
+
+  expect(edgesOf(distribution)).toEqual([
+    [0, 1],
+    [1, 3],
+    [3, 6],
+    [6, 15],
+    [15, null],
+  ]);
+});
+
+test('withoutAWorkScheduleTheDayEdgesStayTwentyFourHours', async () => {
+  const distribution = await distributionFor(prsWaiting(2));
+
+  expect(edgesOf(distribution)).toEqual([
+    [0, 1],
+    [1, 4],
+    [4, 8],
+    [8, 24],
+    [24, 48],
+    [48, 120],
+    [120, null],
+  ]);
 });
 
 test('onlyReviewWaitingTimeCarriesADistribution', async () => {

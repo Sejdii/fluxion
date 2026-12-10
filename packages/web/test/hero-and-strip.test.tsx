@@ -1,6 +1,7 @@
 import type { Dashboard, DashboardMetric, DashboardSummary } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
 
@@ -54,7 +55,7 @@ function statText(markup: string, label: string): string {
 
 function rail(metric: DashboardMetric): string {
   return renderToStaticMarkup(
-    <Rail metrics={[metric]} selectedId={metric.id} onSelect={() => undefined} loading={false} />,
+    <Rail metrics={[metric]} selectedId={metric.id} onSelect={() => undefined} loading={false} day={CLOCK_DAY} />,
   );
 }
 

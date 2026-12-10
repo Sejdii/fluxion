@@ -7,7 +7,14 @@ const TICK_GAP = 10;
 const TICK_BASELINE = 4;
 const X_LABEL_OFFSET = 22;
 
-export function Grid({ frame, scale, unit }: { frame: Frame; scale: Scale; unit?: string | undefined }) {
+interface GridProps {
+  frame: Frame;
+  scale: Scale;
+  unit?: string | undefined;
+  dayHours?: number | undefined;
+}
+
+export function Grid({ frame, scale, unit, dayHours }: GridProps) {
   return (
     <>
       {scale.ticks.map((tick) => (
@@ -25,7 +32,7 @@ export function Grid({ frame, scale, unit }: { frame: Frame; scale: Scale; unit?
             y={yOf(frame, scale.max, tick) + TICK_BASELINE}
             textAnchor="end"
           >
-            {tickLabel(tick, scale.max, unit)}
+            {tickLabel(tick, scale.max, unit, dayHours)}
           </text>
         </g>
       ))}

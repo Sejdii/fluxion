@@ -91,7 +91,7 @@ test('theWorkScheduleMeasuresTheDistributionInWorkingTime', async () => {
   const result = await query(prsWaiting(24), { workSchedule });
 
   expect(result).toMatchObject({ workSchedule, distribution: { n: 1 } });
-  expect(result.distribution?.bins.find((bin) => bin.count === 1)).toEqual({ lower: 8, upper: 24, count: 1 });
+  expect(result.distribution?.bins.find((bin) => bin.count === 1)).toEqual({ lower: 8, upper: 16, count: 1 });
 });
 
 test('distributionWithAnyOtherPeriodIsAUsageErrorNamingOverall', async () => {

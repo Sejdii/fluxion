@@ -2,6 +2,7 @@ import type { DashboardMetric, TrendEnd, TrendFigure, TrendPoint } from '@fluxio
 import type { ChartTrend } from './chart/index.js';
 import { formatValue } from './format.js';
 import { preferenceOf, wordsOf } from './metrics.js';
+import type { WorkingDay } from './working-day.js';
 
 export type Tone = 'good' | 'bad' | 'neutral';
 
@@ -57,13 +58,19 @@ function endLabel(end: TrendEnd, metric: DashboardMetric, unit: string): string 
   return `${end.periods.length} ${spread > end.periods.length ? 'counted ' : ''}${unit}s`;
 }
 
-function endsOf(figure: TrendFigure, metric: DashboardMetric, period: string): TrendEnds {
+function endLabelsOf(figure: TrendFigure, metric: DashboardMetric, period: string): Pick<TrendEnds, 'first' | 'last'> {
   const unit = PERIOD_UNITS[period] ?? 'period';
-  const format = (value: number): string => formatValue(metric.unit, value);
   return {
     first: `first ${endLabel(figure.first, metric, unit)}`,
-    firstValue: format(figure.first.value),
     last: `last ${endLabel(figure.last, metric, unit)}`,
+  };
+}
+
+function endsOf(figure: TrendFigure, metric: DashboardMetric, period: string, day: WorkingDay): TrendEnds {
+  const format = (value: number): string => formatValue(metric.unit, value, day);
+  return {
+    ...endLabelsOf(figure, metric, period),
+    firstValue: format(figure.first.value),
     lastValue: format(figure.last.value),
   };
 }
@@ -79,7 +86,7 @@ function spanOf(metric: DashboardMetric, end: TrendEnd): { from: number; to: num
 function chartEndsOf(metric: DashboardMetric, period: string): Pick<ChartTrend, 'first' | 'last' | 'fit'> {
   const { trend } = metric;
   if (trend.verdict === 'notEnoughPeriods') return {};
-  const ends = endsOf(trend, metric, period);
+  const ends = endLabelsOf(trend, metric, period);
   const point = ({ period: at, value }: TrendPoint) => ({ index: indexOf(metric, at), value });
   const fit = trend.fit ? { fit: { from: point(trend.fit.from), to: point(trend.fit.to) } } : {};
   return {
@@ -100,7 +107,7 @@ export function trendLabelOf(metric: DashboardMetric): Pick<TrendView, 'tone' | 
   return { tone: toneOf(trend, metric), text: textOf(trend, metric) };
 }
 
-export function trendViewOf(metric: DashboardMetric, period: string): TrendView {
+export function trendViewOf(metric: DashboardMetric, period: string, day: WorkingDay): TrendView {
   const { trend } = metric;
   const label = trendLabelOf(metric);
   if (trend.verdict === 'notEnoughPeriods')
@@ -109,5 +116,5 @@ export function trendViewOf(metric: DashboardMetric, period: string): TrendView 
       ends: null,
       note: `A trend needs at least ${trend.needed} usable periods; this range has ${trend.usable}. ${LEFT_OUT}`,
     };
-  return { ...label, ends: endsOf(trend, metric, period), note: NOTES[trend.verdict] ?? null };
+  return { ...label, ends: endsOf(trend, metric, period, day), note: NOTES[trend.verdict] ?? null };
 }

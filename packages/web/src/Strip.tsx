@@ -1,6 +1,7 @@
 import type { DashboardMetric } from '@fluxion/core';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
 import { hasTotalAlongside, isTotal } from './metrics.js';
+import type { WorkingDay } from './working-day.js';
 
 interface StatProps {
   label: string;
@@ -18,7 +19,7 @@ function Stat({ label, value, notes }: StatProps) {
   );
 }
 
-export function Strip({ metric }: { metric: DashboardMetric }) {
+export function Strip({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
   if (isTotal(metric)) return null;
   const { n, values, lowSample, noCountedDays, partial } = metric.singleValue;
   const notesWith = (note: string | null = null): string =>
@@ -27,11 +28,11 @@ export function Strip({ metric }: { metric: DashboardMetric }) {
     <div className="strip">
       <Stat
         label="p90"
-        value={formatValue(metric.unit, values['p90'])}
+        value={formatValue(metric.unit, values['p90'], day)}
         notes={notesWith(lowSample ? 'low sample' : null)}
       />
       {hasTotalAlongside(metric) ? (
-        <Stat label="Total" value={formatValue(metric.unit, values['total'])} notes={notesWith()} />
+        <Stat label="Total" value={formatValue(metric.unit, values['total'], day)} notes={notesWith()} />
       ) : null}
       <Stat label="Merged PRs (n)" value={noCountedDays ? NO_VALUE : n.toLocaleString('en-US')} notes={notesWith()} />
     </div>

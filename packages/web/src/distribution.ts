@@ -2,33 +2,44 @@ import type { DashboardMetric } from '@fluxion/core';
 import type { ChartBinMarker, DistributionProps } from './chart/index.js';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { nameOf } from './metrics.js';
-
-const HOURS_PER_DAY = 24;
+import type { WorkingDay } from './working-day.js';
 
 interface Bin {
   lower: number;
   upper: number | null;
 }
 
-function binLabel({ lower, upper }: Bin): string {
-  if (upper === null) return `>${lower / HOURS_PER_DAY}d`;
-  const [unit, scale] = upper > HOURS_PER_DAY ? ['d', HOURS_PER_DAY] : ['h', 1];
-  return lower === 0 ? `<${upper / scale}${unit}` : `${lower / scale}–${upper / scale}${unit}`;
+function edgeOf(hours: number, unit: 'h' | 'd', day: WorkingDay): string {
+  return unit === 'd' ? `${+(hours / day.hours).toFixed(1)}` : `${+hours.toFixed(1)}`;
+}
+
+function upperUnitOf(upper: number, day: WorkingDay): 'h' | 'd' {
+  if (upper > day.hours) return 'd';
+  return upper === day.hours && day.scheduled ? 'd' : 'h';
+}
+
+function binLabel({ lower, upper }: Bin, day: WorkingDay): string {
+  if (upper === null) return `>${edgeOf(lower, 'd', day)}d`;
+  const unit = upperUnitOf(upper, day);
+  const last = `${edgeOf(upper, unit, day)}${unit}`;
+  if (lower === 0) return `<${last}`;
+  const lowerUnit = lower >= day.hours ? 'd' : 'h';
+  return `${edgeOf(lower, lowerUnit, day)}${lowerUnit === unit ? '' : lowerUnit}–${last}`;
 }
 
 const OPEN_BIN_CENTRE = 0.5;
 
-function markerOf(name: string, value: number | null | undefined, bins: Bin[]): ChartBinMarker[] {
+function markerOf(name: string, value: number | null | undefined, bins: Bin[], day: WorkingDay): ChartBinMarker[] {
   if (value === null || value === undefined) return [];
   const index = bins.findIndex(({ lower, upper }) => value >= lower && (upper === null || value < upper));
   const bin = bins[index];
   if (!bin) return [];
   if (bin.upper === null)
-    return [{ label: `${name} ${formatValue('hours', value)}`, binIndex: index, offsetInBin: OPEN_BIN_CENTRE }];
+    return [{ label: `${name} ${formatValue('hours', value, day)}`, binIndex: index, offsetInBin: OPEN_BIN_CENTRE }];
   return [{ label: name, binIndex: index, offsetInBin: (value - bin.lower) / (bin.upper - bin.lower) }];
 }
 
-export function chartDistributionOf(metric: DashboardMetric): DistributionProps | null {
+export function chartDistributionOf(metric: DashboardMetric, day: WorkingDay): DistributionProps | null {
   const { distribution } = metric;
   if (!distribution) return null;
   return {
@@ -36,13 +47,13 @@ export function chartDistributionOf(metric: DashboardMetric): DistributionProps 
     title: 'Distribution over the range',
     description: `How the ${distribution.n.toLocaleString('en-US')} merged ${distribution.n === 1 ? 'PR' : 'PRs'} of the range spread across ${nameOf(metric).toLowerCase()}`,
     bins: distribution.bins.map((bin) => ({
-      label: binLabel(bin),
+      label: binLabel(bin, day),
       count: bin.count,
       share: distribution.n === 0 ? 0 : bin.count / distribution.n,
     })),
     markers: [
-      ...markerOf('median', metric.singleValue.values['median'], distribution.bins),
-      ...(distribution.lowSample ? [] : markerOf('p90', metric.singleValue.values['p90'], distribution.bins)),
+      ...markerOf('median', metric.singleValue.values['median'], distribution.bins, day),
+      ...(distribution.lowSample ? [] : markerOf('p90', metric.singleValue.values['p90'], distribution.bins, day)),
     ],
     notes: [...(distribution.lowSample ? ['low sample'] : []), ...(distribution.partial ? [PARTIAL_LABEL] : [])],
   };

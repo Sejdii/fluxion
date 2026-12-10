@@ -1,6 +1,7 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
 import { formatValue, isLinesUnit, NO_VALUE, partialLabelOf } from './format.js';
 import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
+import type { WorkingDay } from './working-day.js';
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
   const inProgress = row.inProgress ? ' (in progress)' : '';
@@ -12,12 +13,12 @@ function countOf(row: DashboardRow): number | string {
   return row.noCountedDays ? NO_VALUE : row.n;
 }
 
-function TotalRow({ row, unit }: { row: DashboardRow; unit: string | undefined }) {
+function TotalRow({ row, unit, day }: { row: DashboardRow; unit: string | undefined; day: WorkingDay }) {
   return (
     <tr>
       <td>{periodOf(row, unit)}</td>
       <td>{countOf(row)}</td>
-      {isLinesUnit(unit) ? <td>{formatValue(unit, row.values['total'])}</td> : null}
+      {isLinesUnit(unit) ? <td>{formatValue(unit, row.values['total'], day)}</td> : null}
     </tr>
   );
 }
@@ -26,23 +27,25 @@ function DistributionRow({
   row,
   unit,
   withTotal,
+  day,
 }: {
   row: DashboardRow;
   unit: string | undefined;
   withTotal: boolean;
+  day: WorkingDay;
 }) {
   return (
     <tr>
       <td>{periodOf(row, unit)}</td>
       <td>{countOf(row)}</td>
-      <td>{formatValue(unit, row.values['median'])}</td>
-      <td>{formatValue(unit, row.values['p90'])}</td>
-      {withTotal ? <td>{formatValue(unit, row.values['total'])}</td> : null}
+      <td>{formatValue(unit, row.values['median'], day)}</td>
+      <td>{formatValue(unit, row.values['p90'], day)}</td>
+      {withTotal ? <td>{formatValue(unit, row.values['total'], day)}</td> : null}
     </tr>
   );
 }
 
-export function DataTable({ metric }: { metric: DashboardMetric }) {
+export function DataTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
   const total = isTotal(metric);
   const withTotal = !total && hasTotalAlongside(metric);
   return (
@@ -60,9 +63,9 @@ export function DataTable({ metric }: { metric: DashboardMetric }) {
       <tbody>
         {metric.rows.map((row) =>
           total ? (
-            <TotalRow key={row.period} row={row} unit={metric.unit} />
+            <TotalRow key={row.period} row={row} unit={metric.unit} day={day} />
           ) : (
-            <DistributionRow key={row.period} row={row} unit={metric.unit} withTotal={withTotal} />
+            <DistributionRow key={row.period} row={row} unit={metric.unit} withTotal={withTotal} day={day} />
           ),
         )}
       </tbody>
