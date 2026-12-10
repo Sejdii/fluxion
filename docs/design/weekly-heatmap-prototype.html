@@ -1,0 +1,456 @@
+<!doctype html>
+<!--
+  PROTOTYPE (throwaway) — issue #170, weekly heatmap.
+  Chosen direction: colour grid with marginal totals (former variant B) plus the peak box (from former variant C).
+  Stub data only. Not part of packages/web.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PROTOTYPE · Weekly heatmap</title>
+    <style>
+      :root {
+        --bg: #060910;
+        --panel: #0e1420;
+        --raised: #162032;
+        --line: #212c40;
+        --text: #f2f6fc;
+        --muted: #98a6bc;
+        --accent: #8fc4ff;
+        --u: clamp(14px, 0.55vw + 8px, 22px);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          var(--u)/1.4 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      main {
+        max-width: 1800px;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+      .proto-note {
+        color: var(--muted);
+        font-size: 0.8em;
+        margin-bottom: 1rem;
+      }
+      .controls {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+      .controls label {
+        color: var(--muted);
+        font-size: 0.85em;
+      }
+      select {
+        background: var(--raised);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 0.3em 0.5em;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1.2rem 1.4rem;
+      }
+      .panel h2 {
+        margin: 0 0 0.2rem;
+        font-size: 1.05em;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 0.8em;
+        margin: 0 0 1rem;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .seg button {
+        background: none;
+        border: 0;
+        padding: 0.3em 0.9em;
+        color: var(--muted);
+        font-size: 0.85em;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--raised);
+        color: var(--text);
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .outside {
+        color: var(--muted);
+        font-size: 0.8em;
+        margin-top: 0.9rem;
+      }
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 0.4em;
+        color: var(--muted);
+        font-size: 0.75em;
+        margin-top: 0.6rem;
+      }
+      .legend .ramp {
+        width: 120px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .wrap {
+        overflow-x: auto;
+      }
+      #tip {
+        position: fixed;
+        pointer-events: none;
+        background: var(--raised);
+        border: 1px solid var(--line);
+        padding: 0.35em 0.6em;
+        border-radius: 6px;
+        font-size: 0.78em;
+        display: none;
+        z-index: 10;
+      }
+      /* B */
+      .b-grid {
+        display: grid;
+        gap: 4px;
+        align-items: center;
+      }
+      .b-cell {
+        height: 2.8em;
+        border-radius: 4px;
+      }
+      .b-lbl {
+        color: var(--muted);
+        font-size: 0.85em;
+        text-align: right;
+        padding-right: 0.4em;
+      }
+      .b-col {
+        color: var(--muted);
+        font-size: 0.78em;
+        text-align: center;
+      }
+      .b-bar {
+        background: color-mix(in srgb, var(--muted) 35%, transparent);
+        border-radius: 2px;
+      }
+      .b-sum {
+        color: var(--muted);
+        font-size: 0.8em;
+        padding-left: 0.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      /* C */
+      .c-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 10rem;
+        gap: 1.2rem;
+        align-items: start;
+      }
+      .c-peak {
+        background: var(--raised);
+        border-radius: 8px;
+        padding: 0.6rem 0.7rem;
+        font-size: 0.8em;
+      }
+      .c-peak .big {
+        font-size: 1.15em;
+        font-weight: 600;
+      }
+      .c-peak p {
+        margin: 0.1rem 0 0.6rem;
+        color: var(--muted);
+        font-size: 0.85em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="proto-note">
+        PROTOTYPE · issue #170 · stub data (≈240 merged PRs, 3 repos pooled) · weekly heatmap panel of the pull request
+        group
+      </div>
+
+      <div class="controls">
+        <label
+          >Work schedule
+          <select id="schedule">
+            <option value="std">mon-fri 09:00-17:00 · Europe/Warsaw</option>
+            <option value="half">mon-fri 09:30-17:30 · Europe/Warsaw</option>
+            <option value="four">mon-thu 08:00-16:00 · Europe/Warsaw</option>
+            <option value="none">none (UTC, every hour)</option>
+          </select>
+        </label>
+        <label
+          >Range
+          <select disabled>
+            <option>2026-09-01 – 2026-12-10</option>
+          </select></label
+        >
+      </div>
+
+      <section class="panel" id="root"></section>
+    </main>
+    <div id="tip"></div>
+
+    <script>
+      const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const SCHEDULES = {
+        std: { days: [0, 1, 2, 3, 4], start: 9 * 60, end: 17 * 60, zone: 'Europe/Warsaw' },
+        half: { days: [0, 1, 2, 3, 4], start: 9 * 60 + 30, end: 17 * 60 + 30, zone: 'Europe/Warsaw' },
+        four: { days: [0, 1, 2, 3], start: 8 * 60, end: 16 * 60, zone: 'Europe/Warsaw' },
+        none: null,
+      };
+
+      // ---- stub data: moments as (weekday 0=Mon, minute of day) in Warsaw local time ----
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      function gauss(m, s) {
+        return m + s * Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+      }
+      function makeMoments(n, peaks, dayWeights) {
+        const out = [];
+        for (let i = 0; i < n; i++) {
+          let r = rnd(),
+            d = 0;
+          for (; d < 7; d++) {
+            r -= dayWeights[d];
+            if (r <= 0) break;
+          }
+          const p = peaks[Math.floor(rnd() * peaks.length)];
+          let m = Math.round(gauss(p[0], p[1]));
+          m = Math.max(0, Math.min(1439, m));
+          out.push({ day: Math.min(d, 6), minute: m });
+        }
+        return out;
+      }
+      const DATA = {
+        merged: makeMoments(
+          240,
+          [
+            [11 * 60, 70],
+            [15 * 60, 80],
+            [16 * 60 + 30, 50],
+            [20 * 60, 90],
+          ],
+          [0.2, 0.22, 0.2, 0.2, 0.14, 0.02, 0.02],
+        ),
+        ready: makeMoments(
+          240,
+          [
+            [10 * 60, 60],
+            [13 * 60 + 30, 90],
+            [16 * 60 + 45, 40],
+            [22 * 60, 70],
+          ],
+          [0.23, 0.21, 0.2, 0.19, 0.13, 0.02, 0.02],
+        ),
+      };
+
+      // ---- the rule set from the grilling ----
+      function heatmap(kind, schedKey) {
+        const s = SCHEDULES[schedKey];
+        let moments = DATA[kind];
+        if (!s)
+          moments = moments.map(({ day, minute }) => {
+            // UTC: Warsaw is UTC+1 in winter
+            let m = minute - 60,
+              d = day;
+            if (m < 0) {
+              m += 1440;
+              d = (d + 6) % 7;
+            }
+            return { day: d, minute: m };
+          });
+        const days = s ? s.days : [0, 1, 2, 3, 4, 5, 6];
+        const firstHour = s ? Math.floor(s.start / 60) : 0;
+        const lastHour = s ? Math.ceil(s.end / 60) - 1 : 23;
+        const hours = [];
+        for (let h = firstHour; h <= lastHour; h++) hours.push(h);
+        const partial = new Set(s ? hours.filter((h) => h * 60 < s.start || (h + 1) * 60 > s.end) : []);
+        const cells = days.map(() => hours.map(() => 0));
+        let outside = 0;
+        for (const { day, minute } of moments) {
+          const inside = !s || (s.days.includes(day) && minute >= s.start && minute < s.end);
+          if (!inside) {
+            outside++;
+            continue;
+          }
+          cells[days.indexOf(day)][hours.indexOf(Math.floor(minute / 60))]++;
+        }
+        const max = Math.max(1, ...cells.flat());
+        return {
+          days,
+          hours,
+          partial,
+          cells,
+          outside,
+          total: moments.length,
+          counted: moments.length - outside,
+          max,
+          zone: s ? s.zone : 'UTC',
+        };
+      }
+
+      // ---- colour: one sequential hue, zero stays blank ----
+      function colour(n, max) {
+        if (!n) return null;
+        const t = 0.15 + 0.85 * (n / max);
+        return `color-mix(in oklab, #8fc4ff ${Math.round(t * 100)}%, #0e1420)`;
+      }
+      const ink = (n, max) => (n / max > 0.55 ? '#06101e' : '#f2f6fc');
+      const hh = (h) => String(h).padStart(2, '0');
+      const label = { merged: 'Merged', ready: 'Ready for review' };
+
+      // ---- state ----
+      let kind = 'merged';
+      const schedSel = document.getElementById('schedule');
+      schedSel.onchange = render;
+
+      function header(hm) {
+        return `<div class="head">
+    <div><h2>Weekly heatmap</h2>
+      <p class="sub">${label[kind] === 'Merged' ? 'When merged PRs were merged' : 'When merged PRs became ready for review'} · totals over the range · ${hm.zone}</p></div>
+    <div class="seg" role="group" aria-label="Moment">
+      ${['merged', 'ready'].map((k) => `<button data-k="${k}" aria-pressed="${k === kind}">${label[k]}</button>`).join('')}
+    </div></div>`;
+      }
+      function footer(hm) {
+        const out = hm.outside
+          ? `${hm.outside} of ${hm.total} merged PRs were outside working hours and are not shown.`
+          : `All ${hm.total} merged PRs are shown.`;
+        const partialNote = hm.partial.size ? ' Dotted hours are only partly working time.' : '';
+        return `<div class="legend">1 <span class="ramp" style="background:linear-gradient(90deg, ${colour(1, 10)}, ${colour(10, 10)})"></span> ${hm.max} PRs · empty cell = 0</div>
+    <div class="outside">${out}${partialNote}</div>`;
+      }
+      function tipAttrs(day, h, n, hm) {
+        const pct = hm.counted ? Math.round((n / hm.counted) * 100) : 0;
+        return `data-tip="${DAYS[day]} ${hh(h)}:00–${hh(h)}:59 · ${n} PR${n === 1 ? '' : 's'} · ${pct}% of shown"`;
+      }
+
+      function peaks(hm, rowSums, colSums) {
+        if (!hm.counted) return '<aside class="c-peak"><p>No merged PRs in working hours.</p></aside>';
+        let best = { n: -1 };
+        hm.days.forEach((d, i) =>
+          hm.hours.forEach((h, j) => {
+            if (hm.cells[i][j] > best.n) best = { n: hm.cells[i][j], d, h };
+          }),
+        );
+        const dayMax = Math.max(...rowSums),
+          hourMax = Math.max(...colSums);
+        const busyDay = hm.days[rowSums.indexOf(dayMax)],
+          busyHour = hm.hours[colSums.indexOf(hourMax)];
+        const pct = (n) => Math.round((n / hm.counted) * 100) + '%';
+        return `<aside class="c-peak">
+      <div class="big">${SHORT[best.d]} ${hh(best.h)}:00</div><p>busiest hour of the week · ${best.n} PRs · ${pct(best.n)}</p>
+      <div class="big">${DAYS[busyDay]}</div><p>busiest day · ${dayMax} PRs · ${pct(dayMax)}</p>
+      <div class="big">${hh(busyHour)}:00</div><p>busiest hour of the day · ${hourMax} PRs · ${pct(hourMax)}</p>
+    </aside>`;
+      }
+
+      function heatmapPanel(hm) {
+        const colSums = hm.hours.map((_, j) => hm.cells.reduce((a, r) => a + r[j], 0));
+        const rowSums = hm.cells.map((r) => r.reduce((a, b) => a + b, 0));
+        const cMax = Math.max(1, ...colSums),
+          rMax = Math.max(1, ...rowSums);
+        const cols = `5.5em repeat(${hm.hours.length}, minmax(0, 1fr)) 6em`;
+        let g = `<div><div class="b-grid" style="grid-template-columns:${cols}">`;
+        g +=
+          '<div></div>' +
+          colSums
+            .map(
+              (n) =>
+                `<div style="height:4em;display:flex;align-items:flex-end"><div class="b-bar" style="width:100%;height:${(n / cMax) * 100}%" title="${n}"></div></div>`,
+            )
+            .join('') +
+          '<div></div>';
+        g += '<div></div>' + colSums.map((n) => `<div class="b-col">${n}</div>`).join('') + '<div></div>';
+        hm.days.forEach((d, i) => {
+          g +=
+            `<div class="b-lbl">${SHORT[d]}</div>` +
+            hm.hours
+              .map((h, j) => {
+                const n = hm.cells[i][j],
+                  c = colour(n, hm.max);
+                return `<div class="b-cell" style="${c ? `background:${c}` : 'outline:1px solid var(--line);outline-offset:-1px'}" ${tipAttrs(d, h, n, hm)}></div>`;
+              })
+              .join('') +
+            `<div class="b-sum"><span class="b-bar" style="display:inline-block;height:.6em;width:${(rowSums[i] / rMax) * 4}em"></span> ${rowSums[i]}</div>`;
+        });
+        g +=
+          '<div></div>' +
+          hm.hours
+            .map(
+              (h) =>
+                `<div class="b-col" style="${hm.partial.has(h) ? 'text-decoration:underline dotted' : ''}">${hh(h)}</div>`,
+            )
+            .join('') +
+          '<div></div>';
+        g += '</div></div>';
+        return header(hm) + `<div class="c-layout"><div>${g}</div>${peaks(hm, rowSums, colSums)}</div>` + footer(hm);
+      }
+
+      function render() {
+        const hm = heatmap(kind, schedSel.value);
+        const root = document.getElementById('root');
+        root.innerHTML = heatmapPanel(hm);
+        root.querySelectorAll('.seg button').forEach(
+          (b) =>
+            (b.onclick = () => {
+              kind = b.dataset.k;
+              render();
+            }),
+        );
+      }
+
+      // tooltip
+      const tip = document.getElementById('tip');
+      document.addEventListener('mousemove', (e) => {
+        const el = e.target.closest('[data-tip]');
+        if (!el) {
+          tip.style.display = 'none';
+          return;
+        }
+        tip.textContent = el.dataset.tip;
+        tip.style.display = 'block';
+        tip.style.left = e.clientX + 12 + 'px';
+        tip.style.top = e.clientY + 12 + 'px';
+      });
+
+      render();
+    </script>
+  </body>
+</html>
