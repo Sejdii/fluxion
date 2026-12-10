@@ -7,7 +7,7 @@ const MS_PER_DAY = HOURS_PER_CLOCK_DAY * MS_PER_HOUR;
 const MINUTES_PER_HOUR = 60;
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 type Weekday = (typeof WEEKDAYS)[number];
-const MONDAY_FIRST: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+export const MONDAY_FIRST: readonly Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const WEEK_LENGTH = WEEKDAYS.length;
 const DEFAULT_DAYS = 'mon-fri';
 const DEFAULT_HOURS = '09:00-17:00';
@@ -85,6 +85,10 @@ export function parseWorkSchedule(input: WorkScheduleInput): WorkSchedule {
   };
 }
 
+export function workingMinutesOf(schedule: WorkSchedule): { opens: number; closes: number } {
+  return { opens: minutesOf(schedule.start), closes: minutesOf(schedule.end) };
+}
+
 export function workingDayHours(schedule?: WorkSchedule): number {
   if (!schedule) return HOURS_PER_CLOCK_DAY;
   return (minutesOf(schedule.end) - minutesOf(schedule.start)) / MINUTES_PER_HOUR;
@@ -94,7 +98,7 @@ function utcWeekdayOf(day: Date): Weekday {
   return WEEKDAYS[day.getUTCDay()] as Weekday;
 }
 
-function weekdayOf(date: DateParts): Weekday {
+export function weekdayOf(date: DateParts): Weekday {
   return utcWeekdayOf(new Date(Date.UTC(date.year, date.month - 1, date.day)));
 }
 
@@ -115,8 +119,7 @@ export function workingHoursBetween(schedule: WorkSchedule, start: string, end: 
   const from = Date.parse(start);
   const to = Date.parse(end);
   if (to <= from) return 0;
-  const opens = minutesOf(schedule.start);
-  const closes = minutesOf(schedule.end);
+  const { opens, closes } = workingMinutesOf(schedule);
   const lastDate = datePartsAt(to, schedule.timeZone);
   let total = 0;
   for (let date = datePartsAt(from, schedule.timeZone); ; date = nextDate(date)) {

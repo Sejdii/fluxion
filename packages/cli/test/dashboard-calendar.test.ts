@@ -71,3 +71,17 @@ test('aDashboardStartedWithoutAScheduleHasNoTimeZone', async () => {
 
   expect(dashboard.timeZone).toBeNull();
 });
+
+test('theWeeklyHeatmapUsesTheScheduleOfTheRequestOverTheStartSchedule', async () => {
+  const dashboard = await dashboardStarted({ workSchedule: warsaw });
+  const utcEvenings = parseWorkSchedule({ days: 'mon-sun', hours: '22:00-23:00', timeZone: 'UTC' });
+
+  const { weeklyHeatmap } = await dashboard.query({
+    period: 'daily',
+    since: '2026-05-31',
+    until: '2026-06-01',
+    workSchedule: utcEvenings,
+  });
+
+  expect(weeklyHeatmap?.merged).toMatchObject({ timeZone: 'UTC', hours: [22], outside: 0, total: 1 });
+});

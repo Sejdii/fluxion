@@ -47,6 +47,18 @@ export function datePartsAt(instant: number, timeZone: string): DateParts {
   return { year, month, day };
 }
 
+export interface ClockReading {
+  date: DateParts;
+  minuteOfDay: number;
+}
+
+export const MINUTES_PER_HOUR = 60;
+
+export function clockAt(instant: number, timeZone: string): ClockReading {
+  const { year, month, day, hour, minute } = localFieldsAt(instant, timeZone);
+  return { date: { year, month, day }, minuteOfDay: hour * MINUTES_PER_HOUR + minute };
+}
+
 function offsetAt(instant: number, timeZone: string): number {
   const { year, month, day, hour, minute, second } = localFieldsAt(instant, timeZone);
   const wallClockAsUtc = Date.UTC(year, month - 1, day, hour, minute, second);

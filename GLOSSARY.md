@@ -150,6 +150,10 @@ _Avoid_: Worst case, maximum
 How the merged PRs of the whole range spread across fixed bins of a per-PR measure, as the number of PRs in each bin. It shows the real shape of the measure, which for review durations is skewed towards a long tail, and no curve is fitted to it.
 _Avoid_: Normal distribution, bell curve, histogram (for the concept)
 
+**Weekly heatmap**:
+The merged PRs of the whole range counted by the weekday and clock hour of one moment in their life, either their merge or their ready for review, read in the calendar's time zone. Each cell is a total over the range, never an average per week, and it is pooled over every selected repository. When a work schedule is set, only working days and the clock hours that overlap the working hours are shown. A PR whose moment falls outside the working hours is left out and counted as outside working hours, and it is never moved to the nearest working time. Without a work schedule, all seven days and 24 hours are shown in UTC.
+_Avoid_: Punch card, activity heatmap
+
 **Trend**:
 The direction of a metric across the usable periods of the range, read on its headline statistic (the median, or the total for PRs merged): the median of its first periods against the median of its last periods. Each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years, so a trend needs at least 6 usable periods. A period is usable unless it is in progress or a low sample, or, for a total, partial. When the first periods are left out, the ends can span more periods than they count.
 _Avoid_: Slope

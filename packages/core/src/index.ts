@@ -91,6 +91,7 @@ export type {
   TrendVerdict,
 } from './metrics/trend.js';
 export type { Distribution, DistributionBin } from './metrics/distribution.js';
+export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.js';
 export { parseWorkSchedule } from './metrics/work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';
 export { saveRangeToLocalCache } from './features/save-range/save-range.js';
