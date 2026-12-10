@@ -1,6 +1,6 @@
 import type { Dashboard, DashboardMetric } from '@fluxion/core';
 
-export type DetailFacts = Pick<Dashboard, 'period' | 'n' | 'workSchedule' | 'damaged' | 'migration'>;
+export type DetailFacts = Pick<Dashboard, 'period' | 'n' | 'workSchedule' | 'damaged' | 'migration' | 'weeklyHeatmap'>;
 import { useState } from 'react';
 import { Chart, Distribution } from './chart/index.js';
 import { chartDistributionOf } from './distribution.js';
@@ -12,6 +12,7 @@ import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf 
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
+import { WeeklyHeatmap } from './WeeklyHeatmap.js';
 
 interface MetricViewProps {
   metric: DashboardMetric;
@@ -111,6 +112,7 @@ export function Detail({ dashboard, metric }: DetailProps) {
       ) : (
         <Body key={metric.id} metric={metric} dashboard={dashboard} day={day} />
       )}
+      {dashboard.n > 0 && dashboard.weeklyHeatmap ? <WeeklyHeatmap heatmap={dashboard.weeklyHeatmap} /> : null}
     </main>
   );
 }

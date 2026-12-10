@@ -32,7 +32,7 @@ test('onlyReviewWaitingTimeShowsADistribution', async ({ page, data }) => {
   await metricRow(page, 'Total review time').click();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Total review time');
-  await expect(page.getByRole('figure')).toHaveCount(0);
+  await expect(distribution(page)).toHaveCount(0);
 });
 
 test('aBarTooltipShowsItsCountAndShareOfTheRange', async ({ page, data }) => {

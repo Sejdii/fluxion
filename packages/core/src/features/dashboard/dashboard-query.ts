@@ -15,6 +15,7 @@ import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
+import { weeklyHeatmapOf, type WeeklyHeatmap } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
 import { localCacheCoverageOf, type LocalCacheCoverage } from './local-cache-coverage.js';
 
@@ -57,6 +58,7 @@ export interface Dashboard {
   damaged?: DamagedEntries[];
   localCache?: LocalCacheCoverage;
   metrics: DashboardMetric[];
+  weeklyHeatmap?: WeeklyHeatmap;
 }
 
 interface Pools {
@@ -144,6 +146,7 @@ export async function queryDashboard(
     ...(history.migration ? { migration: history.migration } : {}),
     ...(localCache ? { localCache } : {}),
     metrics,
+    weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, request.workSchedule),
   };
 }
 
