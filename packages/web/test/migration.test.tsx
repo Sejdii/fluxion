@@ -1,6 +1,7 @@
 import type { Dashboard, DashboardMetric } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { CLOCK_DAY } from '../src/working-day.js';
 import { DataTable } from '../src/DataTable.js';
 import { Detail } from '../src/Detail.js';
 import { TopBar } from '../src/TopBar.js';
@@ -20,7 +21,7 @@ const comments: DashboardMetric = {
 };
 
 function strip(metric: DashboardMetric): string {
-  return renderToStaticMarkup(<Strip metric={metric} />);
+  return renderToStaticMarkup(<Strip metric={metric} day={CLOCK_DAY} />);
 }
 
 function dashboardWith(overrides: Partial<Dashboard>): Dashboard {
@@ -58,14 +59,14 @@ test('everyStatisticOfAPartialRangeSaysSo', () => {
 
 test('theRailSaysThatAValueIsPartial', () => {
   const markup = renderToStaticMarkup(
-    <Rail metrics={[comments]} selectedId="comments" onSelect={() => undefined} loading={false} />,
+    <Rail metrics={[comments]} selectedId="comments" onSelect={() => undefined} loading={false} day={CLOCK_DAY} />,
   );
 
   expect(markup).toContain('aria-label="Comments, 2, trend · not enough periods, partial (migration)"');
 });
 
 test('aPeriodWithNoCountedDaysShowsNoNumbersInTheDataTable', () => {
-  const markup = renderToStaticMarkup(<DataTable metric={comments} />);
+  const markup = renderToStaticMarkup(<DataTable metric={comments} day={CLOCK_DAY} />);
 
   expect(markup).toContain('<tr><td>2026-03 partial (migration)</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>');
 });

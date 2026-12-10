@@ -41,6 +41,7 @@ export interface ChartProps {
   label: string;
   format(value: number | null): string;
   unit?: string | undefined;
+  dayHours?: number | undefined;
   commentTotals?: boolean;
   trend?: ChartTrend | undefined;
   initialLayers?: Partial<Layers> | undefined;

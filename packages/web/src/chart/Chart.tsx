@@ -4,7 +4,7 @@ import { maxOf, PLOT_MARGIN, xOf, type Frame } from './geometry.js';
 import { HoverBands } from './HoverBands.js';
 import { Behind, captionsOf } from './Layers.js';
 import { PartialShades } from './Markers.js';
-import { scaleOf } from './scale.js';
+import { scaleOf, type Scale } from './scale.js';
 import { BarSeries, LineSeries } from './Series.js';
 import { Toolbar } from './Toolbar.js';
 import { Tooltip } from './Tooltip.js';
@@ -49,10 +49,15 @@ function frameOf(size: Size, props: ChartProps, layers: Layers): Frame {
   return { ...size, ...PLOT_MARGIN, top: PLOT_MARGIN.top + trendTopOf(props.trend, layers) };
 }
 
+function plotScaleOf(props: ChartProps, layers: Layers): Scale {
+  const peak = Math.max(maxOf(props.periods, layers.p90), trendPeakOf(props.trend));
+  return scaleOf(peak, props.unit, props.dayHours);
+}
+
 function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
   const glowId = `glow-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const frame = frameOf(size, props, layers);
-  const scale = scaleOf(Math.max(maxOf(props.periods, layers.p90), trendPeakOf(props.trend)), props.unit);
+  const scale = plotScaleOf(props, layers);
   const series = { periods: props.periods, frame, max: scale.max, glowId, format: props.format };
   const trend = props.trend
     ? { trend: props.trend, count: props.periods.length, frame, max: scale.max, format: props.format, layers }
@@ -68,7 +73,7 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
     >
       <Glow id={glowId} />
       <PartialShades periods={props.periods} frame={frame} />
-      <Grid frame={frame} scale={scale} unit={props.unit} />
+      <Grid frame={frame} scale={scale} unit={props.unit} dayHours={props.dayHours} />
       <PeriodLabels frame={frame} periods={props.periods} />
       {trend ? <TrendBehind {...trend} /> : null}
       {props.kind === 'line' ? <Behind periods={props.periods} frame={frame} max={scale.max} layers={layers} /> : null}

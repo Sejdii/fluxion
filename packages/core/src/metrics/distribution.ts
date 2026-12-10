@@ -1,9 +1,10 @@
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { isLowSample } from './low-sample.js';
-import type { WorkSchedule } from './work-schedule.js';
+import { workingDayHours, type WorkSchedule } from './work-schedule.js';
 
-const BIN_EDGES_IN_HOURS = [0, 1, 4, 8, 24, 48, 120] as const;
+const HOUR_EDGES = [1, 4, 8] as const;
+const DAY_EDGES = [1, 2, 5] as const;
 
 export interface DistributionBin {
   lower: number;
@@ -32,12 +33,18 @@ export function sampleDistributionOf(
   return distributionOf(
     pullRequests.map((pullRequest) => measure(pullRequest, schedule)),
     coverage,
+    workingDayHours(schedule),
   );
 }
 
-export function distributionOf(hours: number[], coverage: Coverage): Distribution {
-  const bins = BIN_EDGES_IN_HOURS.map((lower, index) => {
-    const upper = BIN_EDGES_IN_HOURS[index + 1] ?? null;
+function binEdgesInHours(dayHours: number): number[] {
+  return [0, ...HOUR_EDGES.filter((edge) => edge < dayHours), ...DAY_EDGES.map((days) => days * dayHours)];
+}
+
+function distributionOf(hours: number[], coverage: Coverage, dayHours: number): Distribution {
+  const edges = binEdgesInHours(dayHours);
+  const bins = edges.map((lower, index) => {
+    const upper = edges[index + 1] ?? null;
     const count = hours.filter((value) => value >= lower && (upper === null || value < upper)).length;
     return { lower, upper, count };
   });

@@ -2,7 +2,8 @@ import { instantOf, datePartsAt, type DateParts } from '../calendar/time-zone.js
 import { UsageError } from '../errors.js';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
-const MS_PER_DAY = 24 * MS_PER_HOUR;
+const HOURS_PER_CLOCK_DAY = 24;
+const MS_PER_DAY = HOURS_PER_CLOCK_DAY * MS_PER_HOUR;
 const MINUTES_PER_HOUR = 60;
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 type Weekday = (typeof WEEKDAYS)[number];
@@ -82,6 +83,11 @@ export function parseWorkSchedule(input: WorkScheduleInput): WorkSchedule {
     ...parseHours(input.hours ?? DEFAULT_HOURS),
     timeZone: checkedTimeZone(input.timeZone ?? machineTimeZone()),
   };
+}
+
+export function workingDayHours(schedule?: WorkSchedule): number {
+  if (!schedule) return HOURS_PER_CLOCK_DAY;
+  return (minutesOf(schedule.end) - minutesOf(schedule.start)) / MINUTES_PER_HOUR;
 }
 
 function utcWeekdayOf(day: Date): Weekday {

@@ -6,23 +6,26 @@ import { Sparkline } from './chart/index.js';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { chartPeriodsOf, headlineOf, isTotal, nameOf } from './metrics.js';
 import { trendLabelOf } from './trend.js';
+import type { WorkingDay } from './working-day.js';
 
 interface RailProps {
   metrics: DashboardMetric[];
   selectedId: string;
   onSelect(id: string): void;
   loading: boolean;
+  day: WorkingDay;
 }
 
 interface RowProps {
   metric: DashboardMetric;
   selected: boolean;
+  day: WorkingDay;
   onSelect(): void;
   setRef(element: HTMLDivElement | null): void;
 }
 
-function headlineValue(metric: DashboardMetric): string {
-  return formatValue(metric.unit, headlineOf(metric, metric.singleValue));
+function headlineValue(metric: DashboardMetric, day: WorkingDay): string {
+  return formatValue(metric.unit, headlineOf(metric, metric.singleValue), day);
 }
 
 function lowSampleNote(metric: DashboardMetric): string | null {
@@ -33,10 +36,10 @@ function partialNote(metric: DashboardMetric): string | null {
   return metric.singleValue.partial ? PARTIAL_LABEL : null;
 }
 
-function accessibleName(metric: DashboardMetric): string {
+function accessibleName(metric: DashboardMetric, day: WorkingDay): string {
   return [
     nameOf(metric),
-    headlineValue(metric),
+    headlineValue(metric, day),
     `trend ${trendLabelOf(metric).text}`,
     lowSampleNote(metric),
     partialNote(metric),
@@ -56,19 +59,19 @@ function CardTrend({ metric }: { metric: DashboardMetric }) {
   );
 }
 
-function RailRow({ metric, selected, onSelect, setRef }: RowProps) {
+function RailRow({ metric, selected, day, onSelect, setRef }: RowProps) {
   return (
     <div
       ref={setRef}
       role="option"
       aria-selected={selected}
-      aria-label={accessibleName(metric)}
+      aria-label={accessibleName(metric, day)}
       tabIndex={selected ? 0 : -1}
       className={`${selected ? 'card selected' : 'card'} tone-${trendLabelOf(metric).tone}`}
       onClick={onSelect}
     >
       <span className="card-name">{nameOf(metric)}</span>
-      <span className="card-value num">{headlineValue(metric)}</span>
+      <span className="card-value num">{headlineValue(metric, day)}</span>
       <CardTrend metric={metric} />
       <Sparkline kind={isTotal(metric) ? 'bars' : 'line'} periods={chartPeriodsOf(metric)} />
     </div>
@@ -97,7 +100,7 @@ function keyHandler(props: RailProps, rows: { current: (HTMLDivElement | null)[]
 }
 
 export function Rail(props: RailProps) {
-  const { metrics, selectedId, onSelect, loading } = props;
+  const { metrics, selectedId, onSelect, loading, day } = props;
   const rows = useRef<(HTMLDivElement | null)[]>([]);
   const onKeyDown = keyHandler(props, rows);
   return (
@@ -110,6 +113,7 @@ export function Rail(props: RailProps) {
               key={metric.id}
               metric={metric}
               selected={metric.id === selectedId}
+              day={day}
               onSelect={() => onSelect(metric.id)}
               setRef={(element) => {
                 rows.current[index] = element;

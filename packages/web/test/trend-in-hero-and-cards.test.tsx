@@ -1,6 +1,7 @@
 import type { Dashboard, DashboardMetric, Trend } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
 
@@ -30,7 +31,7 @@ function detail(shown: DashboardMetric, period = 'monthly'): string {
 
 function card(shown: DashboardMetric): string {
   return renderToStaticMarkup(
-    <Rail metrics={[shown]} selectedId={shown.id} onSelect={() => undefined} loading={false} />,
+    <Rail metrics={[shown]} selectedId={shown.id} onSelect={() => undefined} loading={false} day={CLOCK_DAY} />,
   );
 }
 
