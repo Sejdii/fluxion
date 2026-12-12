@@ -58,7 +58,11 @@ _Avoid_: First review, first comment
 
 **Metric group**:
 A named set of metrics that read from the same kind of data, such as pull requests or git history. The user chooses one group at a time. Each group is registered with an id, a label, an availability check and its metrics. A group is unavailable when the data it needs cannot be read for any one of the selected repositories, and the reason names that repository.
-_Avoid_: Statistic group, category, source
+_Avoid_: Statistic group, category, source, family
+
+**Panel**:
+An extra part of a group's result, next to its metrics, drawn by the dashboard according to its kind. The dashboard draws kinds of panel, never a particular group.
+_Avoid_: Widget, group view
 
 **Review waiting time**:
 The time from ready for review to the first response of a merged PR.
