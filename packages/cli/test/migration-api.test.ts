@@ -36,7 +36,7 @@ function appAnswering(query: (query: DashboardQuery) => Promise<Dashboard>) {
 test('theDashboardApiCarriesTheMigrationFacts', async () => {
   const app = appAnswering(() => Promise.resolve(migrated));
 
-  const response = await app.request('/api/pr?period=monthly');
+  const response = await app.request('/api/pr/jobs?period=monthly', { method: 'POST' });
 
   expect(await response.json()).toMatchObject({ migration: facts });
 });
@@ -44,7 +44,7 @@ test('theDashboardApiCarriesTheMigrationFacts', async () => {
 test('anUnreadableFormerRepositoryIsAnsweredAsADataProblem', async () => {
   const app = appAnswering(() => Promise.reject(new DataError('team/web: former repository a/b/c was not found')));
 
-  const response = await app.request('/api/pr?period=monthly');
+  const response = await app.request('/api/pr/jobs?period=monthly', { method: 'POST' });
 
   expect([response.status, await response.json()]).toEqual([
     502,

@@ -42,8 +42,8 @@ The default port is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`),
 
 The dashboard reads its data from a small local API.
 
-- `/api/pr` returns the dashboard data. Each metric carries its `rows`, its `singleValue` (the single value over the range: `n`, `values` per statistic and the low sample and partial flags) and its `trend`. The former `compare` and `largeLoadThreshold` parameters are ignored.
-- `/api/pr` accepts `workDays`, `workHours` and `timezone` query parameters that override the startup schedule, and `workSchedule=off`. It applies the schedule to the selected range, answers an invalid value with a `400`, and echoes `workSchedule` only when one is set.
+- `POST /api/pr/jobs` returns the dashboard data (see Jobs below). Each metric carries its `rows`, its `singleValue` (the single value over the range: `n`, `values` per statistic and the low sample and partial flags) and its `trend`. The former `compare` and `largeLoadThreshold` parameters are ignored.
+- `POST /api/pr/jobs` accepts `workDays`, `workHours` and `timezone` query parameters that override the startup schedule, and `workSchedule=off`. It applies the schedule to the selected range, answers an invalid value with a `400`, and echoes `workSchedule` only when one is set.
 - `/api/pr/count` gives the number of merged PRs to fetch. It takes the same work schedule parameters.
 - `/api/calendar` answers `{ timeZone }`: the time zone of the schedule the dashboard started with, or `null`.
 - `repos` in an API request may name repositories inside the current folder, and the ones given to `--repos`, even outside it. Any other path is answered with a `400`.
@@ -52,7 +52,7 @@ The dashboard reads its data from a small local API.
 
 The dashboard loads through a job, so that a large repository does not hit a gateway timeout.
 
-- `POST /api/pr/jobs` takes the same query parameters as `/api/pr`.
-- A query that finishes within a second is answered like `/api/pr`. Otherwise the answer is `202` with `{ jobId, progress: { fetchedMonths, totalMonths } }`.
+- `POST /api/pr/jobs` is the only route for the dashboard data. It takes the period, `repos`, `since`, `until`, `refresh` and the work schedule parameters.
+- A query that finishes within a second is answered by the start request itself, with the dashboard. Otherwise the answer is `202` with `{ jobId, progress: { fetchedMonths, totalMonths } }`.
 - `GET /api/pr/jobs/<jobId>` answers `202` with the progress while the job runs, then the dashboard or the error. The server keeps the 20 results that finished last.
 - Cancel in the loading view stops waiting. The server finishes the fetch, so a retry reuses the months it cached.
