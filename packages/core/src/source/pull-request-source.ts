@@ -39,6 +39,15 @@ export interface FetchedPullRequest extends Omit<PullRequestActivity, 'mergedAt'
   mergedAt: string | null;
 }
 
+export interface DamagedEntryReport {
+  record(location: RepositoryRef, days: DateRange): void;
+}
+
+export interface ReadOptions {
+  window?: ReadWindow;
+  damaged?: DamagedEntryReport;
+}
+
 export type MonthListener = (month: DateRange) => void;
 
 export interface PullRequestSource {
@@ -46,7 +55,7 @@ export interface PullRequestSource {
     repository: RepositoryRef,
     range: DateRange,
     onMonthFetched?: MonthListener,
-    window?: ReadWindow,
+    options?: ReadOptions,
   ): Promise<PullRequestActivity[]>;
   repositoryExists(repository: RepositoryRef): Promise<boolean>;
   countMergedPullRequests(repository: RepositoryRef, span: InstantRange): Promise<number>;

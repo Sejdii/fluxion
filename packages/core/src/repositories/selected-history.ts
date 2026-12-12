@@ -7,14 +7,14 @@ import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-
 import { findOnOneHost } from './hosts.js';
 import { coverageOf, type Coverage } from './migration-coverage.js';
 import { resolveHistories, type LocationRead, type MigrationFacts } from './migration.js';
-import { countMergedAcross, pooledPullRequests, type ReadMonthListener } from './pooled-reads.js';
+import { countMergedAcross, pooledPullRequests, type PooledReadListeners } from './pooled-reads.js';
 
 export interface SelectedHistory {
   repositories: RepositoryRef[];
   reads: LocationRead[];
   utcDatesOf(range: DateRange): DateRange;
   migration: MigrationFacts | null;
-  pullRequestsIn(range: DateRange, onMonthFetched?: ReadMonthListener): Promise<PullRequestActivity[]>;
+  pullRequestsIn(range: DateRange, listeners?: PooledReadListeners): Promise<PullRequestActivity[]>;
   countIn(range: DateRange): Promise<number>;
   coverageOf(span: DateRange): Coverage;
 }
@@ -29,10 +29,8 @@ export async function selectedHistoryOf(ports: MetricPorts, timeZone: string): P
     utcDatesOf,
     reads: histories.flatMap((history) => history.reads),
     migration: facts,
-    pullRequestsIn: async (range, onMonthFetched) =>
-      (await pooledPullRequests(source, histories, utcDatesOf(range), onMonthFetched)).filter(
-        mergedWithin(range, timeZone),
-      ),
+    pullRequestsIn: async (range, listeners) =>
+      (await pooledPullRequests(source, histories, utcDatesOf(range), listeners)).filter(mergedWithin(range, timeZone)),
     countIn: (range) => countMergedAcross(source, histories, instantsCovering(range, timeZone)),
     coverageOf: (span) => coverageOf(histories, span),
   };

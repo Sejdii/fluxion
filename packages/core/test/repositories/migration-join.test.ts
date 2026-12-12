@@ -223,7 +223,7 @@ test('theMonthCacheReadsNothingOutsideTheWindow', async () => {
   );
 
   const result = await cached.mergedPullRequests(web, { since: '2026-02-01', until: '2026-03-31' }, undefined, {
-    since: '2026-03-01',
+    window: { since: '2026-03-01' },
   });
 
   expect(result.map((pullRequest) => pullRequest.mergedAt)).toEqual(['2026-03-10T10:00:00Z']);

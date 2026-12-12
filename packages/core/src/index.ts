@@ -44,7 +44,7 @@ export type {
   WriteOptions,
 } from './caching/local-cache.js';
 export type { Cache } from './caching/cache.js';
-export { damagedEntriesWarning } from './caching/damaged-entries.js';
+export { damagedEntriesWarning, DamagedEntryLog } from './caching/damaged-entries.js';
 export type { DamagedEntries } from './caching/damaged-entries.js';
 export {
   BUILT_IN_PORT,
