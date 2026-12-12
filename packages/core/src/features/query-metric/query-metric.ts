@@ -5,9 +5,8 @@ import type { MetricPorts } from '../../metric-ports.js';
 import { summaryOf } from '../../metrics/sample-summary.js';
 import { UsageError } from '../../errors.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import { OVERALL_LABEL, bucketsOf, checkPeriod, checkWorkingDays, type PeriodBucket } from '../../calendar/periods.js';
-import { resolveRange } from '../../calendar/range.js';
-import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
+import { OVERALL_LABEL, bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
+import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import {
   DISTRIBUTION,
@@ -82,11 +81,7 @@ const mergedAt = ({ mergedAt }: PullRequestActivity): string => mergedAt;
 export async function queryMetric(ports: MetricPorts, request: MetricRequest, now: Date): Promise<MetricResult> {
   const selection = selectionFor(request);
   const { definition } = selection;
-  checkPeriod(request.period);
-  const timeZone = calendarZoneOf(request.workSchedule);
-  const range = resolveRange(request.period, request.since, request.until, calendarDateOf(now, timeZone));
-  const bucketing = { period: request.period, range, workSchedule: request.workSchedule };
-  checkWorkingDays(bucketing);
+  const { range, bucketing, timeZone } = resolvePeriods(request, now, false);
   const history = await selectedHistoryOf(ports, timeZone);
   const damagedLog = new DamagedEntryLog();
   const pullRequests = await history.pullRequestsIn(range, { damaged: damagedLog });

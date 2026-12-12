@@ -252,3 +252,13 @@ test('unmergedPullRequestsAreNotCountedInRangeQueries', async () => {
 
   expect(result.rows[0]?.value).toBe(0);
 });
+
+test('theDayPeriodIsAcceptedOverMoreThanTwelveMonths', async () => {
+  const result = await queryMetric(
+    portsWith(),
+    request({ period: 'daily', since: '2025-03-01', until: '2026-03-20' }),
+    now,
+  );
+
+  expect(result.rows.length).toBeGreaterThan(365);
+});

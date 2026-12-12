@@ -1,9 +1,8 @@
 import type { CommitActivity } from '../../source/git-history-source.js';
-import { UsageError } from '../../errors.js';
 import type { DateRange } from '../../calendar/date-range.js';
-import { bucketsOf, type Bucketing, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
-import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, resolveRange } from '../../calendar/range.js';
-import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
+import { bucketsOf, type Bucketing } from '../../calendar/periods.js';
+import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
+import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import { DAILY_RATE_UNIT, dailyRate, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
@@ -134,12 +133,6 @@ function panelsOf(shallowNotes: ShallowNote[], periods: PeriodTotals[], whole: P
   return [...shallow, ...noRateNoticeOf(periods, whole)];
 }
 
-function checkDayPeriodLimit(period: string, range: DateRange): void {
-  if (period === 'daily' && exceedsDayPeriodLimit(range)) {
-    throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
-  }
-}
-
 function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date, today: string): PeriodTotals[] {
   return bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) => ({
     period: bucket.label,
@@ -160,16 +153,10 @@ export async function queryGitDashboard(
   request: GitDashboardRequest,
   now: Date,
 ): Promise<GitDashboard> {
-  checkPeriod(request.period);
-  const timeZone = calendarZoneOf(request.workSchedule);
-  const range = resolveRange(request.period, request.since, request.until, calendarDateOf(now, timeZone));
-  const bucketing = { period: request.period, range, workSchedule: request.workSchedule };
-  checkDayPeriodLimit(request.period, range);
-  checkWorkingDays(bucketing);
+  const { range, bucketing, today, timeZone } = resolvePeriods(request, now, true);
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
-  const today = calendarDateOf(now, timeZone);
   const periods = periodsOf(bucketing, commits, now, today);
   const whole = wholeOf(request.period, commits, countedDays(range, today, request.workSchedule));
   return {

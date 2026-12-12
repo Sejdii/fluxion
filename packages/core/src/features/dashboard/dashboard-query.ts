@@ -5,13 +5,12 @@ import { summaryOf, type Sample, type SampleSummary } from '../../metrics/sample
 import { LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
 import type { MigrationFacts } from '../../repositories/migration.js';
 import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entries.js';
-import { UsageError } from '../../errors.js';
-import { bucketsOf, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
+import { bucketsOf } from '../../calendar/periods.js';
 import { displayName } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import type { MetricPorts } from '../../metric-ports.js';
-import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, resolveRange } from '../../calendar/range.js';
-import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
+import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
+import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
@@ -119,16 +118,6 @@ async function loadPools({ request, range, history }: LoadPlan, onProgress: Prog
   };
 }
 
-function checkedRange(request: DashboardRequest, today: string): DateRange {
-  checkPeriod(request.period);
-  const range = resolveRange(request.period, request.since, request.until, today);
-  if (request.period === 'daily' && exceedsDayPeriodLimit(range)) {
-    throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
-  }
-  checkWorkingDays({ period: request.period, range, workSchedule: request.workSchedule });
-  return range;
-}
-
 export async function queryDashboard(
   ports: DashboardPorts,
   request: DashboardRequest,
@@ -136,8 +125,7 @@ export async function queryDashboard(
   onProgress: ProgressListener = () => undefined,
 ): Promise<Dashboard> {
   const definitions = definitionsOf(request.family);
-  const timeZone = calendarZoneOf(request.workSchedule);
-  const range = checkedRange(request, calendarDateOf(now, timeZone));
+  const { range, timeZone } = resolvePeriods(request, now, true);
   const history = await selectedHistoryOf(ports, timeZone);
   const pools = await loadPools({ request, range, history }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
@@ -164,8 +152,7 @@ export async function queryLocalCacheCoverage(
   request: DashboardRequest,
   now: Date,
 ): Promise<LocalCacheCoverage> {
-  const timeZone = calendarZoneOf(request.workSchedule);
-  const range = checkedRange(request, calendarDateOf(now, timeZone));
+  const { range, timeZone } = resolvePeriods(request, now, true);
   return localCacheCoverageOf(ports.localCache, await selectedHistoryOf(ports, timeZone), range, now);
 }
 

@@ -208,3 +208,14 @@ test('commitsOnANonWorkingDayCountForTheWorkingDayBeforeUnderTheDayPeriod', asyn
 test('anUnknownStatisticListsTotalAndPerDay', async () => {
   await expect(query(undefined, { statistic: 'median' })).rejects.toThrow('Allowed: total, perDay');
 });
+
+test('theDayPeriodIsAcceptedOverMoreThanTwelveMonths', async () => {
+  const result = await query([commit('2026-03-10T10:00:00Z', 1, 0)], {
+    ...perDay,
+    period: 'daily',
+    since: '2025-03-01',
+    until: '2026-03-20',
+  });
+
+  expect(result.rows.length).toBeGreaterThan(365);
+});
