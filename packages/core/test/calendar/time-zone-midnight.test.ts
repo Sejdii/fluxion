@@ -1,10 +1,10 @@
+import { readPullRequests } from '../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
   InMemoryExportStore,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   parseWorkSchedule,
-  queryDashboard,
   queryPullRequestCount,
   type DashboardProgress,
   type MetricPorts,
@@ -106,7 +106,7 @@ test('aZoneBehindUtcCountsTheMergesOfItsCalendarDates', async () => {
 test('theDashboardOfAZoneBehindUtcLoadsTheMergesOfItsCalendarDates', async () => {
   const request = { family: 'pr', period: 'daily', ...juneFirstInNewYork };
 
-  const dashboard = await queryDashboard(portsOf(sourceWith(...aroundJuneFirstInNewYork)), request, now);
+  const dashboard = await readPullRequests(portsOf(sourceWith(...aroundJuneFirstInNewYork)), request, now);
 
   expect(dashboard.n).toBe(2);
 });
@@ -141,7 +141,7 @@ test('progressCountsTheUtcMonthsActuallyRead', async () => {
     workSchedule: scheduleIn('Europe/Warsaw'),
   };
 
-  await queryDashboard(portsOf(sourceWith()), request, now, (progress) => reported.push(progress));
+  await readPullRequests(portsOf(sourceWith()), request, now, (progress) => reported.push(progress));
 
   expect(reported[0]?.totalMonths).toBe(2);
 });

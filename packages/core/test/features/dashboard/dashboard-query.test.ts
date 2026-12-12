@@ -1,3 +1,4 @@
+import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
   DataError,
@@ -5,7 +6,6 @@ import {
   InMemoryRepositoryFinder,
   LOW_SAMPLE_THRESHOLD,
   UsageError,
-  queryDashboard,
   type DashboardRequest,
   type MetricPorts,
   type PullRequestActivity,
@@ -41,7 +41,7 @@ function request(overrides: Partial<DashboardRequest> = {}): DashboardRequest {
 }
 
 test('overviewHasOneEntryPerRegistryMetricOfTheFamily', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect(overview.metrics.map((metric) => metric.id)).toEqual([
     'prsMerged',
@@ -54,7 +54,7 @@ test('overviewHasOneEntryPerRegistryMetricOfTheFamily', async () => {
 });
 
 test('overviewCarriesRangeStatusFactsAndLowSampleThreshold', async () => {
-  const overview = await queryDashboard(portsWith(mergedAt('2026-03-01T10:00:00Z', 1)), request(), now);
+  const overview = await readPullRequests(portsWith(mergedAt('2026-03-01T10:00:00Z', 1)), request(), now);
 
   expect(overview).toMatchObject({
     range: { since: '2026-02-01', until: '2026-03-20' },
@@ -65,7 +65,7 @@ test('overviewCarriesRangeStatusFactsAndLowSampleThreshold', async () => {
 });
 
 test('overviewHasNoPreviousRange', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect(overview).not.toHaveProperty('previousRange');
 });
@@ -73,7 +73,7 @@ test('overviewHasNoPreviousRange', async () => {
 test('prsMergedRowsCarryTheTotalWithN', async () => {
   const ports = portsWith(mergedAt('2026-02-05T10:00:00Z', 1), mergedAt('2026-02-06T10:00:00Z', 2));
 
-  const overview = await queryDashboard(ports, request(), now);
+  const overview = await readPullRequests(ports, request(), now);
 
   expect(overview.metrics[0]?.rows[0]).toEqual({ period: '2026-02', n: 2, values: { total: 2 } });
 });
@@ -82,7 +82,7 @@ test('perPullRequestRowsCarryMedianAndP90', async () => {
   const sizes = [1, 2, 3, 4, 5];
   const ports = portsWith(...sizes.map((size) => mergedAt('2026-02-05T10:00:00Z', size, size)));
 
-  const overview = await queryDashboard(ports, request(), now);
+  const overview = await readPullRequests(ports, request(), now);
 
   expect(overview.metrics[3]?.rows[0]).toEqual({ period: '2026-02', n: 5, values: { median: 3, p90: 5 } });
 });
@@ -103,20 +103,20 @@ test('commentsRowsCarryTheTotalOfHumanCommentsIncludingAuthorRepliesAndExcluding
     withComments(mergedAt('2026-02-06T10:00:00Z', 2), 4),
   );
 
-  const comments = (await queryDashboard(ports, request(), now)).metrics[4];
+  const comments = (await readPullRequests(ports, request(), now)).metrics[4];
 
   expect(comments?.rows[0]).toMatchObject({ period: '2026-02', n: 2, values: { median: 3.5, total: 7 } });
   expect(comments?.singleValue.values['total']).toBe(7);
 });
 
 test('commentsTotalIsZeroForAPeriodWithoutMergedPullRequests', async () => {
-  const comments = (await queryDashboard(portsWith(), request(), now)).metrics[4];
+  const comments = (await readPullRequests(portsWith(), request(), now)).metrics[4];
 
   expect(comments?.rows[0]?.values['total']).toBe(0);
 });
 
 test('emptyPeriodIsARowWithoutValues', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect(overview.metrics[3]?.rows[0]).toEqual({
     period: '2026-02',
@@ -127,7 +127,7 @@ test('emptyPeriodIsARowWithoutValues', async () => {
 });
 
 test('unfinishedPeriodIsMarkedInProgress', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect(overview.metrics[0]?.rows[1]?.inProgress).toBe(true);
 });
@@ -139,13 +139,13 @@ test('theSingleValueCoversTheWholeRange', async () => {
     mergedAt('2026-01-10T10:00:00Z', 3, 40),
   );
 
-  const overview = await queryDashboard(ports, request(), now);
+  const overview = await readPullRequests(ports, request(), now);
 
   expect(overview.metrics[3]?.singleValue).toEqual({ n: 2, values: { median: 15, p90: null }, lowSample: true });
 });
 
 test('metricsCarryNoChangeAgainstAPreviousRange', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect(overview.metrics.filter((metric) => 'tiles' in metric)).toEqual([]);
 });
@@ -153,7 +153,7 @@ test('metricsCarryNoChangeAgainstAPreviousRange', async () => {
 async function loadedSource(): Promise<InMemoryPullRequestSource> {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [mergedAt('2026-03-01T10:00:00Z', 1)]);
-  await queryDashboard(
+  await readPullRequests(
     { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) },
     request(),
     now,
@@ -174,7 +174,7 @@ test('aLoadDoesNotCountMergedPullRequests', async () => {
 });
 
 test('metricsDeclareTheirUnit', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect(overview.metrics.map((metric) => metric.unit)).toEqual([
     undefined,
@@ -186,12 +186,8 @@ test('metricsDeclareTheirUnit', async () => {
   ]);
 });
 
-test('unknownFamilyIsAUsageError', async () => {
-  await expect(queryDashboard(portsWith(), request({ family: 'dora' }), now)).rejects.toThrow(UsageError);
-});
-
 test('unsupportedPeriodIsAUsageError', async () => {
-  await expect(queryDashboard(portsWith(), request({ period: 'hourly' }), now)).rejects.toThrow(UsageError);
+  await expect(readPullRequests(portsWith(), request({ period: 'hourly' }), now)).rejects.toThrow(UsageError);
 });
 
 test('failingRepositoryIsNamedInTheDataError', async () => {
@@ -203,23 +199,23 @@ test('failingRepositoryIsNamedInTheDataError', async () => {
   };
   const ports = { pullRequests: failing, repositories: new InMemoryRepositoryFinder(repository) };
 
-  await expect(queryDashboard(ports, request(), now)).rejects.toThrow('acme/app: boom');
+  await expect(readPullRequests(ports, request(), now)).rejects.toThrow('acme/app: boom');
 });
 
 test('overviewNamesThePooledRepositories', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect(overview.repositories).toEqual(['acme/app']);
 });
 
 test('overviewStatesTheLongestRangeThatAllowsTheDayPeriod', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect(overview.dayPeriodMaxMonths).toBe(12);
 });
 
 test('overviewRejectsTheDayPeriodOverTwelveMonths', async () => {
-  const overview = queryDashboard(
+  const overview = readPullRequests(
     portsWith(),
     request({ period: 'daily', since: '2025-03-01', until: '2026-03-20' }),
     now,
@@ -229,7 +225,7 @@ test('overviewRejectsTheDayPeriodOverTwelveMonths', async () => {
 });
 
 test('overviewAcceptsTheDayPeriodForExactlyTwelveMonths', async () => {
-  const overview = await queryDashboard(
+  const overview = await readPullRequests(
     portsWith(),
     request({ period: 'daily', since: '2025-04-01', until: '2026-03-31' }),
     now,
@@ -250,8 +246,8 @@ test('workScheduleIsAppliedToTheSingleValueAndRows', async () => {
   const schedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
   const ports = portsWith(reviewedOn('2026-03-06T17:00:00Z', '2026-03-09T10:00:00Z', '2026-03-10T10:00:00Z', 1));
 
-  const plain = await queryDashboard(ports, request(), now);
-  const working = await queryDashboard(ports, request({ workSchedule: schedule }), now);
+  const plain = await readPullRequests(ports, request(), now);
+  const working = await readPullRequests(ports, request({ workSchedule: schedule }), now);
   const waiting = (dashboard: typeof plain) => dashboard.metrics.find((metric) => metric.id === 'reviewWaitingTime');
 
   expect(waiting(plain)?.singleValue.values.median).toBe(65);
@@ -261,7 +257,7 @@ test('workScheduleIsAppliedToTheSingleValueAndRows', async () => {
 });
 
 test('overviewEchoesNoScheduleWhenNoneIsSet', async () => {
-  const overview = await queryDashboard(portsWith(), request(), now);
+  const overview = await readPullRequests(portsWith(), request(), now);
 
   expect('workSchedule' in overview).toBe(false);
 });

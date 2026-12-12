@@ -1,8 +1,8 @@
+import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  queryDashboard,
   parseWorkSchedule,
   type DashboardRequest,
   type PullRequestActivity,
@@ -38,7 +38,7 @@ async function metricsFor(pullRequests: PullRequestActivity[], overrides: Partia
   source.set(repository, pullRequests);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
   const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-03-20', ...overrides };
-  return (await queryDashboard(ports, request, now)).metrics;
+  return (await readPullRequests(ports, request, now)).metrics;
 }
 
 async function distributionFor(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {

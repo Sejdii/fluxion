@@ -1,5 +1,6 @@
+import { readPullRequests } from '../read-pull-requests.js';
 import { expect, test } from 'vitest';
-import { InMemoryRepositoryFinder, queryDashboard, queryMetric, type Migration } from '../../src/index.js';
+import { InMemoryRepositoryFinder, queryMetric, type Migration } from '../../src/index.js';
 import { api, hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './migration-fixtures.js';
 
 const onlyFrom: Migration = { repository: web, from: '2026-03-10' };
@@ -15,7 +16,7 @@ function history() {
 
 function dashboard(migrations: Migration[], since: string, until: string, source = history()) {
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), migrations };
-  return queryDashboard(ports, { family: 'pr', period: 'monthly', since, until }, now);
+  return readPullRequests(ports, { family: 'pr', period: 'monthly', since, until }, now);
 }
 
 async function metricOf(result: ReturnType<typeof dashboard>, id: string) {

@@ -1,8 +1,8 @@
+import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  queryDashboard,
   parseWorkSchedule,
   type DashboardRequest,
   type PullRequestActivity,
@@ -40,7 +40,7 @@ async function pooledHeatmapFor(
   pullRequests.forEach((activity, ref) => source.set(ref, activity));
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(...pullRequests.keys()) };
   const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-03-20', ...overrides };
-  return (await queryDashboard(ports, request, now)).weeklyHeatmap;
+  return (await readPullRequests(ports, request, now)).weeklyHeatmap;
 }
 
 function heatmapFor(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {

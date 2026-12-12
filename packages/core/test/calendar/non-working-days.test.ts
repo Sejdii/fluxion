@@ -1,10 +1,10 @@
+import { readPullRequests } from '../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   UsageError,
   parseWorkSchedule,
-  queryDashboard,
   queryMetric,
   type MetricPorts,
   type MetricRequest,
@@ -132,7 +132,7 @@ test('aMetricRangeWithoutAWorkingDayIsAUsageError', async () => {
 });
 
 test('aDashboardRangeWithoutAWorkingDayIsAUsageError', async () => {
-  const query = queryDashboard(portsWith(), request({ since: '2026-03-07', until: '2026-03-08' }), now);
+  const query = readPullRequests(portsWith(), request({ since: '2026-03-07', until: '2026-03-08' }), now);
 
   await expect(query).rejects.toThrow(new UsageError('The day period needs a range with at least one working day'));
 });
@@ -141,7 +141,7 @@ test('aWorkingDayIsSummarisedOverEveryPrCountedOnIt', async () => {
   const days = ['06', '06', '07', '07', '08'];
   const ports = portsWith(...days.map((day, index) => mergedAt(`2026-03-${day}T10:00:00Z`, index + 1, index + 1)));
 
-  const dashboard = await queryDashboard(ports, request(), now);
+  const dashboard = await readPullRequests(ports, request(), now);
 
   expect(dashboard.metrics.find((metric) => metric.id === 'prSize')?.rows).toEqual([
     { period: '2026-03-06', n: 5, values: { median: 3, p90: 5 } },
@@ -156,8 +156,8 @@ test('regroupingDaysLeavesTheSingleValueAndNUnchanged', async () => {
     mergedAt('2026-03-08T10:00:00Z', 3),
   );
 
-  const grouped = await queryDashboard(ports, request(), now);
-  const everyDay = await queryDashboard(ports, request({ workSchedule: undefined }), now);
+  const grouped = await readPullRequests(ports, request(), now);
+  const everyDay = await readPullRequests(ports, request({ workSchedule: undefined }), now);
 
   expect({ n: grouped.n, singleValue: grouped.metrics[0]?.singleValue }).toEqual({
     n: everyDay.n,

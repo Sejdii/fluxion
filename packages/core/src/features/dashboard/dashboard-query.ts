@@ -20,7 +20,7 @@ import type { LocalCacheReader } from '../../caching/local-cache.js';
 import { localCacheCoverageOf, type LocalCacheCoverage } from './local-cache-coverage.js';
 
 export interface DashboardPorts extends MetricPorts {
-  localCache?: LocalCacheReader;
+  localCache: LocalCacheReader;
 }
 
 export interface DashboardRequest {
@@ -136,13 +136,12 @@ export async function queryDashboard(
   onProgress: ProgressListener = () => undefined,
 ): Promise<Dashboard> {
   const definitions = definitionsOf(request.family);
-  if (definitions.length === 0) throw new UsageError(`Unknown family "${request.family}"`);
   const timeZone = calendarZoneOf(request.workSchedule);
   const range = checkedRange(request, calendarDateOf(now, timeZone));
   const history = await selectedHistoryOf(ports, timeZone);
   const pools = await loadPools({ request, range, history }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
-  const localCache = ports.localCache ? await localCacheCoverageOf(ports.localCache, history, range, now) : undefined;
+  const localCache = await localCacheCoverageOf(ports.localCache, history, range, now);
   return {
     period: request.period,
     range,
@@ -154,14 +153,14 @@ export async function queryDashboard(
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     ...(history.migration ? { migration: history.migration } : {}),
     ...(pools.damaged.length > 0 ? { damaged: pools.damaged } : {}),
-    ...(localCache ? { localCache } : {}),
+    localCache,
     metrics,
     weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, request.workSchedule),
   };
 }
 
 export async function queryLocalCacheCoverage(
-  ports: DashboardPorts & { localCache: LocalCacheReader },
+  ports: DashboardPorts,
   request: DashboardRequest,
   now: Date,
 ): Promise<LocalCacheCoverage> {

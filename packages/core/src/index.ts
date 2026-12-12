@@ -68,7 +68,7 @@ export type {
 export type { FirstResponse } from './metrics/review-time.js';
 export { queryPullRequestCount } from './features/count/count-query.js';
 export type { CountRequest, PullRequestCount } from './features/count/count-query.js';
-export { queryDashboard, queryLocalCacheCoverage } from './features/dashboard/dashboard-query.js';
+export { queryLocalCacheCoverage } from './features/dashboard/dashboard-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
 export type {
   Dashboard,

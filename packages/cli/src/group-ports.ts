@@ -26,6 +26,16 @@ export interface RequestedRepositories {
   options(): Promise<RepositoryOption[]>;
 }
 
+export function requestedOf(
+  selection: {
+    requested(repos: string[] | undefined): RepositoryFinder;
+    optionsOf(repos: string[] | undefined): Promise<RepositoryOption[]>;
+  },
+  repos: string[] | undefined,
+): RequestedRepositories {
+  return { finder: selection.requested(repos), options: () => selection.optionsOf(repos) };
+}
+
 export function groupPortsOf(context: GroupPortsContext, repositories: RequestedRepositories): GroupPorts {
   return {
     pullRequests: context.pullRequests,

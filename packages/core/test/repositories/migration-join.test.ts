@@ -1,9 +1,9 @@
+import { readPullRequests } from '../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
   CachingPullRequestSource,
   InMemoryCache,
   InMemoryRepositoryFinder,
-  queryDashboard,
   queryMetric,
   queryPullRequestCount,
   type DashboardProgress,
@@ -149,7 +149,7 @@ test('theDashboardReadsHistoryForTheSelectedRange', async () => {
   );
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
 
-  const result = await queryDashboard(
+  const result = await readPullRequests(
     ports,
     { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' },
     now,
@@ -182,7 +182,7 @@ test('theProgressCoversOnlyTheMonthsThatAreRead', async () => {
   const reported: DashboardProgress[] = [];
   const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' };
 
-  await queryDashboard(ports, request, now, (progress) => reported.push(progress));
+  await readPullRequests(ports, request, now, (progress) => reported.push(progress));
 
   expect([reported[0], reported.at(-1)]).toEqual([
     { fetchedMonths: 0, totalMonths: 2 },
