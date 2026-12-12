@@ -56,6 +56,13 @@ async function world() {
   return { history, calls, api: createDashboardApp(dashboard, '/srv/web') };
 }
 
+function metricOf(body: GitDashboard, part: 'added' | 'deleted' | 'changed') {
+  const id = `lines${part[0]?.toUpperCase()}${part.slice(1)}`;
+  const metric = body.metrics.find((candidate) => candidate.id === id);
+  if (!metric) throw new Error(`No metric ${id}`);
+  return metric;
+}
+
 const RANGE = 'period=monthly&since=2026-03-01&until=2026-04-30';
 
 async function gitJob(api: Awaited<ReturnType<typeof world>>['api'], query = RANGE): Promise<Response> {
@@ -70,7 +77,7 @@ test('theGitJobAnswersAddedDeletedAndChangedForEveryPeriod', async () => {
 
   expect(response.status).toBe(200);
   const totals = (part: 'added' | 'deleted' | 'changed') =>
-    body.parts[part].rows.map((row) => [row.period, row.values['total']]);
+    metricOf(body, part).rows.map((row) => [row.period, row.values['total']]);
   expect(totals('added')).toEqual([
     ['2026-03', 15],
     ['2026-04', 1],
@@ -90,9 +97,9 @@ test('theSingleValueAndTheTrendComeWithEachPart', async () => {
 
   const body = (await (await gitJob(api)).json()) as GitDashboard;
 
-  expect(body.parts.changed.singleValue).toMatchObject({ n: 3, values: { total: 22 } });
-  expect(body.parts.added.singleValue.values['total']).toBe(16);
-  expect(body.parts.deleted.trend.verdict).toBe('notEnoughPeriods');
+  expect(metricOf(body, 'changed').singleValue).toMatchObject({ n: 3, values: { total: 22 } });
+  expect(metricOf(body, 'added').singleValue.values['total']).toBe(16);
+  expect(metricOf(body, 'deleted').trend.verdict).toBe('notEnoughPeriods');
 });
 
 test('theReposParameterPoolsOnlyTheSelectedRepositories', async () => {
@@ -101,7 +108,7 @@ test('theReposParameterPoolsOnlyTheSelectedRepositories', async () => {
   const body = (await (await gitJob(api, `${RANGE}&repos=lib`)).json()) as GitDashboard;
 
   expect(body.repositories).toEqual(['acme/lib']);
-  expect(body.parts.added.singleValue.values['total']).toBe(10);
+  expect(metricOf(body, 'added').singleValue.values['total']).toBe(10);
 });
 
 test('theWorkScheduleOverridesPeriodsAndNonWorkingDays', async () => {
@@ -115,7 +122,7 @@ test('theWorkScheduleOverridesPeriodsAndNonWorkingDays', async () => {
   ).json()) as GitDashboard;
 
   expect(body.workSchedule).toMatchObject({ timeZone: 'UTC' });
-  expect(body.parts.added.rows.map((row) => row.period)).toEqual([
+  expect(metricOf(body, 'added').rows.map((row) => row.period)).toEqual([
     '2026-03-09',
     '2026-03-10',
     '2026-03-11',
@@ -129,7 +136,7 @@ test('aPeriodInProgressAndAPartialPeriodAreMarked', async () => {
 
   const body = (await (await gitJob(api, 'period=monthly&since=2026-04-10&until=2026-05-20')).json()) as GitDashboard;
 
-  expect(body.parts.changed.rows).toMatchObject([
+  expect(metricOf(body, 'changed').rows).toMatchObject([
     { period: '2026-04', partial: true },
     { period: '2026-05', partial: true, inProgress: true },
   ]);
@@ -151,7 +158,7 @@ test('theGitJobIsPolledByItsId', async () => {
   const { api } = await world();
   const started = (await (await gitJob(api, RANGE)).json()) as GitDashboard;
 
-  expect(started.parts).toBeDefined();
+  expect(started.metrics).toHaveLength(6);
   expect((await api.request('/api/git/jobs/unknown')).status).toBe(404);
 });
 
@@ -172,7 +179,7 @@ test('nothingIsReadFromGitHubOrGitUntilTheGroupIsOpened', async () => {
   expect(calls.github).toBe(githubAfterGroups);
 });
 
-test('aShallowRepositoryKeepsGitAvailableAndCarriesANoteWithItsOldestCommitDate', async () => {
+test('aShallowRepositoryKeepsGitAvailableAndCarriesAWarningNotice', async () => {
   const { api, history } = await world();
   history.markShallow('/work/app');
 
@@ -180,19 +187,15 @@ test('aShallowRepositoryKeepsGitAvailableAndCarriesANoteWithItsOldestCommitDate'
   const body = (await response.json()) as GitDashboard;
 
   expect(response.status).toBe(200);
-  expect(body.shallowNotes).toEqual([
-    {
-      repository: 'acme/app',
-      oldestCommit: '2026-03-10',
-      text: expect.stringContaining('acme/app is a shallow clone'),
-    },
+  expect(body.panels).toEqual([
+    { kind: 'notice', tone: 'warning', text: expect.stringContaining('acme/app is a shallow clone') },
   ]);
 });
 
-test('noNoteIsCarriedWhenNoRepositoryIsShallow', async () => {
+test('noNoticeIsCarriedWhenNoRepositoryIsShallow', async () => {
   const { api } = await world();
 
   const body = (await (await gitJob(api)).json()) as GitDashboard;
 
-  expect(body.shallowNotes).toEqual([]);
+  expect(body.panels).toEqual([]);
 });

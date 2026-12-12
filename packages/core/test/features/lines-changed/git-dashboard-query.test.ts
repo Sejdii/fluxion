@@ -1,53 +1,17 @@
 import { expect, test } from 'vitest';
+import type { CommitActivity } from '../../../src/index.js';
 import {
-  groupOf,
-  InMemoryExportStore,
-  InMemoryGitHistorySource,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
-  type CommitActivity,
-  type GitHistorySource,
-  type GitRepositoryFinder,
-  type GitDashboard,
-  type GroupReadRequest,
-  type WorkSchedule,
-} from '../../../src/index.js';
-
-const NOW = new Date('2026-05-20T10:00:00Z');
-const repository = { path: '/work/app', name: 'acme/app' };
-const other = { path: '/work/lib', name: 'acme/lib' };
-
-function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions };
-}
-
-function ports(commitsByPath: Record<string, CommitActivity[]>, repositories = [repository]) {
-  const history = new InMemoryGitHistorySource();
-  Object.entries(commitsByPath).forEach(([path, commits]) => history.set(path, commits));
-  return { history, repositories: { find: () => Promise.resolve(repositories) } };
-}
-
-function queryGitDashboard(
-  gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder },
-  request: GroupReadRequest,
-  now: Date,
-): Promise<GitDashboard> {
-  const pullRequests = new InMemoryPullRequestSource();
-  const read = groupOf('git')?.read;
-  if (!read) throw new Error('The git group is not registered');
-  return read(request, {
-    pullRequests,
-    repositories: { find: () => Promise.resolve([]) },
-    migrations: [],
-    exports: new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    gitHistory: gitPorts.history,
-    gitRepositories: gitPorts.repositories,
-    now: () => now,
-  }) as Promise<GitDashboard>;
-}
-
-const EARLIER = commit('2025-01-01T10:00:00Z', 1, 1);
+  commit,
+  EARLIER,
+  metricOf,
+  NOW,
+  ports,
+  queryGitDashboard,
+  repository,
+  WEEKDAYS,
+  other,
+  type Part,
+} from './git-read.js';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
 
@@ -58,8 +22,7 @@ test('everyPartCarriesTheTotalsOfEveryPeriod', async () => {
     NOW,
   );
 
-  const totals = (part: 'changed' | 'added' | 'deleted') =>
-    dashboard.parts[part].rows.map((row) => [row.period, row.values['total']]);
+  const totals = (part: Part) => metricOf(dashboard, part).rows.map((row) => [row.period, row.values['total']]);
   expect(totals('changed')).toEqual([
     ['2026-01', 7],
     ['2026-02', 5],
@@ -87,9 +50,9 @@ test('theSingleValueOfEachPartIsItsTotalOverTheRange', async () => {
     NOW,
   );
 
-  expect(dashboard.parts.changed.singleValue).toMatchObject({ n: 2, values: { total: 12 } });
-  expect(dashboard.parts.added.singleValue.values['total']).toBe(6);
-  expect(dashboard.parts.deleted.singleValue.values['total']).toBe(6);
+  expect(metricOf(dashboard, 'changed').singleValue).toMatchObject({ n: 2, values: { total: 12 } });
+  expect(metricOf(dashboard, 'added').singleValue.values['total']).toBe(6);
+  expect(metricOf(dashboard, 'deleted').singleValue.values['total']).toBe(6);
   expect(dashboard.n).toBe(2);
 });
 
@@ -106,7 +69,7 @@ test('repositoriesArePooled', async () => {
     NOW,
   );
 
-  expect(dashboard.parts.added.rows[0]?.values['total']).toBe(3);
+  expect(metricOf(dashboard, 'added').rows[0]?.values['total']).toBe(3);
   expect(dashboard.repositories).toEqual(['acme/app', 'acme/lib']);
 });
 
@@ -120,8 +83,8 @@ test('theTrendOfEachPartFollowsTheTotalRulesOfPullRequestsMerged', async () => {
     NOW,
   );
 
-  expect(dashboard.parts.added.trend).toMatchObject({ verdict: 'rising' });
-  expect(dashboard.parts.deleted.trend).toMatchObject({ verdict: 'steady' });
+  expect(metricOf(dashboard, 'added').trend).toMatchObject({ verdict: 'rising' });
+  expect(metricOf(dashboard, 'deleted').trend).toMatchObject({ verdict: 'steady' });
 });
 
 function monthly(months: number[]): CommitActivity[] {
@@ -129,7 +92,7 @@ function monthly(months: number[]): CommitActivity[] {
 }
 
 function endsOf(dashboard: Awaited<ReturnType<typeof queryGitDashboard>>): string[] {
-  const { trend } = dashboard.parts.added;
+  const { trend } = metricOf(dashboard, 'added');
   return trend.verdict === 'notEnoughPeriods' ? [] : [...trend.first.periods, ...trend.last.periods];
 }
 
@@ -141,7 +104,7 @@ test('aPeriodInProgressIsMarkedAndLeftOutOfTheTrend', async () => {
     NOW,
   );
 
-  const rows = dashboard.parts.added.rows;
+  const rows = metricOf(dashboard, 'added').rows;
   expect(rows[rows.length - 1]).toMatchObject({ period: '2026-05', inProgress: true });
   expect(endsOf(dashboard)).not.toContain('2026-05');
 });
@@ -153,7 +116,7 @@ test('aPeriodOnlyPartlyInsideTheRangeIsMarkedPartialAndLeftOutOfTheTrend', async
     NOW,
   );
 
-  const rows = dashboard.parts.added.rows;
+  const rows = metricOf(dashboard, 'added').rows;
   expect(rows[0]).toMatchObject({ period: '2025-01', partial: true });
   expect(rows[1]?.partial).toBeUndefined();
   expect(endsOf(dashboard)).not.toContain('2025-01');
@@ -174,13 +137,6 @@ test('theDayPeriodNeedsARangeOfAtMostTheDayPeriodLimit', async () => {
   ).rejects.toThrow('The day period needs a range of at most 12 months');
 });
 
-const WEEKDAYS: WorkSchedule = {
-  days: ['mon', 'tue', 'wed', 'thu', 'fri'],
-  start: '09:00',
-  end: '17:00',
-  timeZone: 'UTC',
-};
-
 test('everyPartCarriesTheDailyRateOfEveryPeriodBesideTheTotal', async () => {
   const dashboard = await queryGitDashboard(
     ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 20, 8)] }),
@@ -188,8 +144,7 @@ test('everyPartCarriesTheDailyRateOfEveryPeriodBesideTheTotal', async () => {
     NOW,
   );
 
-  const rates = (part: 'changed' | 'added' | 'deleted') =>
-    dashboard.parts[part].perDay.rows.map((row) => [row.period, row.values['perDay']]);
+  const rates = (part: Part) => metricOf(dashboard, part, true).rows.map((row) => [row.period, row.values['total']]);
   expect(rates('changed')).toEqual([
     ['2026-01', 0],
     ['2026-02', 1],
@@ -198,8 +153,8 @@ test('everyPartCarriesTheDailyRateOfEveryPeriodBesideTheTotal', async () => {
   ]);
   expect(rates('added')[1]).toEqual(['2026-02', 20 / 28]);
   expect(rates('deleted')[1]).toEqual(['2026-02', 8 / 28]);
-  expect(dashboard.parts.changed.rows[1]?.values['total']).toBe(28);
-  expect(dashboard.parts.changed.perDay.unit).toBe('lines/day');
+  expect(metricOf(dashboard, 'changed').rows[1]?.values['total']).toBe(28);
+  expect(metricOf(dashboard, 'changed', true).unit).toBe('lines/day');
 });
 
 test('theDailyRateOfTheRangeIsItsTotalOverAllItsDaysNotAnAverageOfRates', async () => {
@@ -209,8 +164,8 @@ test('theDailyRateOfTheRangeIsItsTotalOverAllItsDaysNotAnAverageOfRates', async 
     NOW,
   );
 
-  expect(dashboard.parts.changed.perDay.singleValue).toMatchObject({ n: 1, values: { perDay: 1 } });
-  const rates = dashboard.parts.changed.perDay.rows.map((row) => row.values['perDay'] as number);
+  expect(metricOf(dashboard, 'changed', true).singleValue).toMatchObject({ n: 1, values: { total: 1 } });
+  const rates = metricOf(dashboard, 'changed', true).rows.map((row) => row.values['total'] as number);
   expect(rates.reduce((sum, rate) => sum + rate, 0) / rates.length).not.toBe(1);
 });
 
@@ -218,10 +173,11 @@ test('aPartialPeriodTakesPartInTheDailyRateTrendButNotInTheTotalTrend', async ()
   const weeks = { period: 'weekly', since: '2026-01-07', until: '2026-02-28' };
   const dashboard = await queryGitDashboard(ports({ [repository.path]: [EARLIER] }), weeks, NOW);
 
-  const { changed } = dashboard.parts;
-  expect(changed.perDay.trend).toMatchObject({ first: { periods: ['2026-01-05', '2026-01-12'] } });
+  const changed = metricOf(dashboard, 'changed');
+  const changedPerDay = metricOf(dashboard, 'changed', true);
+  expect(changedPerDay.trend).toMatchObject({ first: { periods: ['2026-01-05', '2026-01-12'] } });
   expect(changed.trend).toMatchObject({ first: { periods: ['2026-01-12', '2026-01-19'] } });
-  expect(changed.perDay.rows[0]).toMatchObject({ period: '2026-01-05', partial: true, values: { perDay: 0 } });
+  expect(changedPerDay.rows[0]).toMatchObject({ period: '2026-01-05', partial: true, values: { total: 0 } });
 });
 
 test('thePeriodInProgressIsLeftOutOfTheDailyRateTrend', async () => {
@@ -231,7 +187,7 @@ test('thePeriodInProgressIsLeftOutOfTheDailyRateTrend', async () => {
     NOW,
   );
 
-  const { trend, rows } = dashboard.parts.changed.perDay;
+  const { trend, rows } = metricOf(dashboard, 'changed', true);
   expect(rows[rows.length - 1]).toMatchObject({ period: '2026-05-18', inProgress: true });
   expect(trend).toMatchObject({ last: { periods: ['2026-05-04', '2026-05-11'] } });
 });
@@ -244,11 +200,11 @@ test('aPeriodWithoutWorkingDaysHasNoValueAndIsLeftOutOfTheTrend', async () => {
     NOW,
   );
 
-  const { rows, trend } = dashboard.parts.changed.perDay;
+  const { rows, trend } = metricOf(dashboard, 'changed', true);
   expect(rows[0]).toEqual({
     period: '2025-12-29',
     n: 1,
-    values: { perDay: null },
+    values: { total: null },
     partial: true,
     noCountedDays: true,
   });
@@ -262,5 +218,9 @@ test('aRangeWithoutWorkingDaysHasNoSingleDailyRate', async () => {
     NOW,
   );
 
-  expect(dashboard.parts.changed.perDay.singleValue).toEqual({ n: 0, values: { perDay: null }, noCountedDays: true });
+  expect(metricOf(dashboard, 'changed', true).singleValue).toEqual({
+    n: 0,
+    values: { total: null },
+    noCountedDays: true,
+  });
 });

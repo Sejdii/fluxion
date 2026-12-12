@@ -126,12 +126,12 @@ export type {
 export { queryLinesChanged } from './features/lines-changed/lines-changed-query.js';
 export type {
   GitDashboard,
-  GitDashboardPart,
-  GitDashboardStatistic,
+  GitDashboardMetric,
   GitDashboardRequest,
   GitDashboardRow,
 } from './features/lines-changed/git-dashboard-query.js';
 export type { LinesChangedPorts, LinesChangedRequest } from './features/lines-changed/lines-changed-query.js';
 export { LINE_PARTS } from './metrics/lines-changed.js';
 export type { LinePart } from './metrics/lines-changed.js';
+export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';
 export type { ShallowNote } from './metrics/shallow-note.js';

@@ -1,28 +1,31 @@
-import type { GitDashboard, GitDashboardPart } from '@fluxion/core';
+import type { GitDashboard, GitDashboardMetric, Panel } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
-import { GitHistory, metricOf } from '../src/GitHistory.js';
+import { Rail } from '../src/Rail.js';
+import { inRailOrder } from '../src/metrics.js';
+import { CLOCK_DAY } from '../src/working-day.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
-function part(total: number, rows: [string, number][], extra: Partial<GitDashboardPart> = {}): GitDashboardPart {
-  return {
-    id: 'linesChanged',
-    unit: 'lines',
-    rows: rows.map(([period, value]) => ({ period, n: 3, values: { total: value } })),
-    singleValue: { n: 6, values: { total } },
-    trend: noTrend,
-    perDay: {
-      id: 'linesChanged',
-      unit: 'lines/day',
-      rows: rows.map(([period, value]) => ({ period, n: 3, values: { perDay: value / 10 } })),
-      singleValue: { n: 6, values: { perDay: total / 10 } },
-      trend: noTrend,
-    },
-    ...extra,
-  };
+function metric(id: string, unit: string, total: number, extra: Partial<GitDashboardMetric> = {}): GitDashboardMetric {
+  const rows = PAIRS.map(([period, value]) => ({ period, n: 3, values: { total: value } }));
+  return { id, unit, rows, singleValue: { n: 6, values: { total } }, trend: noTrend, ...extra };
 }
+
+const PAIRS: [string, number][] = [
+  ['2026-03', 17],
+  ['2026-04', 5],
+];
+
+const metrics = [
+  metric('linesChanged', 'lines', 22),
+  metric('linesAdded', 'lines', 16),
+  metric('linesDeleted', 'lines', 6),
+  metric('linesChangedPerDay', 'lines/day', 2.2),
+  metric('linesAddedPerDay', 'lines/day', 1.6),
+  metric('linesDeletedPerDay', 'lines/day', 0.6),
+];
 
 const git: GitDashboard = {
   period: 'monthly',
@@ -31,42 +34,48 @@ const git: GitDashboard = {
   fetchedAt: '2026-05-20T10:00:00.000Z',
   dayPeriodMaxMonths: 12,
   repositories: ['acme/app'],
-  shallowNotes: [],
-  parts: {
-    changed: part(22, [
-      ['2026-03', 17],
-      ['2026-04', 5],
-    ]),
-    added: part(16, [
-      ['2026-03', 15],
-      ['2026-04', 1],
-    ]),
-    deleted: part(6, [
-      ['2026-03', 2],
-      ['2026-04', 4],
-    ]),
-  },
+  metrics,
+  panels: [],
+  emptyMessage: 'No commits in this range',
 };
 
-function draw(overrides: Partial<GitDashboard> = {}): string {
-  return renderToStaticMarkup(<GitHistory git={{ ...git, ...overrides }} />);
+function draw(overrides: Partial<GitDashboard> = {}, shown = 0): string {
+  const dashboard = { ...git, ...overrides };
+  const selected = dashboard.metrics[shown];
+  if (!selected) throw new Error('No such metric');
+  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={selected} />);
 }
 
-test('threeButtonsChooseWhatTheBarsShowAndChangedIsPressedFirst', () => {
-  const markup = draw();
+function notice(tone: Panel['tone'], text: string): Panel {
+  return { kind: 'notice', tone, text };
+}
 
-  expect(
-    [...markup.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>(Changed|Added|Deleted)</g)].map((m) =>
-      m.slice(1),
-    ),
-  ).toEqual([
-    ['true', 'Changed'],
-    ['false', 'Added'],
-    ['false', 'Deleted'],
-  ]);
+test('theRailListsTheSixMetricsNamedLikeTheOtherMetrics', () => {
+  const markup = renderToStaticMarkup(
+    <Rail
+      metrics={inRailOrder(metrics)}
+      selectedId="linesChanged"
+      onSelect={() => undefined}
+      loading={false}
+      day={CLOCK_DAY}
+    />,
+  );
+
+  const names = [...markup.matchAll(/Lines (?:changed|added|deleted)|Daily rate of lines \w+/g)].map((m) => m[0]);
+  expect(names).toEqual(expect.arrayContaining(['Lines changed', 'Lines added', 'Lines deleted']));
+  expect(markup).toContain('Daily rate of lines changed');
+  expect(markup).toContain('Daily rate of lines added');
+  expect(markup).toContain('Daily rate of lines deleted');
 });
 
-test('theLinesAreDrawnAsBarsWithTheSingleValueOfTheActivePart', () => {
+test('thePartAndStatisticButtonsAreGone', () => {
+  const markup = draw();
+
+  expect(markup).not.toMatch(/aria-label="Lines"|aria-label="Statistic"/);
+  expect(markup).not.toMatch(/>(Changed|Added|Deleted|Total|Per day)</);
+});
+
+test('theLinesAreDrawnAsBarsWithTheSingleValueOfTheChosenMetric', () => {
   const markup = draw();
 
   expect(markup).toContain('class="count-bar');
@@ -75,87 +84,60 @@ test('theLinesAreDrawnAsBarsWithTheSingleValueOfTheActivePart', () => {
 });
 
 test('noMedianP90DistributionOrLowSampleControlsAreShown', () => {
-  const markup = draw();
-
-  expect(markup).not.toMatch(/median|p90|low sample(?!s)|distribution/i);
+  expect(draw()).not.toMatch(/median|p90|low sample(?!s)|distribution/i);
 });
 
-test('eachPartCarriesItsOwnBarsAndSingleValueSoSwitchingNeedsNoRequest', () => {
-  expect(metricOf(git, 'added')).toMatchObject({ id: 'linesAdded', singleValue: { values: { total: 16 } } });
-  expect(metricOf(git, 'deleted').rows.map((row) => row.values['total'])).toEqual([2, 4]);
-  expect(metricOf(git, 'changed').id).toBe('linesChanged');
+test('aDailyRateMetricShowsItsRateWithOneDecimal', () => {
+  const markup = draw({}, 3);
+
+  expect(markup).toContain('Daily rate of lines changed per period');
+  expect(markup).toContain('<span class="range-value num">2.2</span>');
 });
 
-test('aRangeWithoutCommitsSaysSo', () => {
+test('aRangeWithoutCommitsShowsTheGroupsOwnMessage', () => {
   expect(draw({ n: 0 })).toContain('No commits in this range');
+  expect(draw({ n: 0, emptyMessage: 'Nothing here' })).toContain('Nothing here');
 });
 
 test('aPeriodInProgressIsMarkedInTheDataTableRows', () => {
   const rows = [{ period: '2026-05', n: 0, values: { total: 0 }, inProgress: true as const }];
-  const markup = draw({ parts: { ...git.parts, changed: part(0, [], { rows }) } });
 
-  expect(markup).toContain('in progress');
+  expect(draw({ metrics: [metric('linesChanged', 'lines', 0, { rows })] })).toContain('in progress');
 });
 
 test('aPartialPeriodIsLabelledAsAPartialPeriodNotAMigration', () => {
   const rows = [{ period: '2026-03', n: 1, values: { total: 5 }, partial: true as const }];
-  const markup = draw({ parts: { ...git.parts, changed: part(5, [], { rows }) } });
+  const markup = draw({ metrics: [metric('linesChanged', 'lines', 5, { rows })] });
 
   expect(markup).toContain('Shaded: partial period');
   expect(markup).not.toContain('migration');
 });
 
-test('aShallowCloneIsNotedWithItsRepositoryAndOldestCommitDate', () => {
-  const markup = draw({
-    shallowNotes: [
-      {
-        repository: 'acme/app',
-        oldestCommit: '2026-03-10',
-        text: 'acme/app is a shallow clone: history before 2026-03-10 is incomplete',
-      },
-    ],
-  });
+test('aShallowCloneNoticeIsDrawnAsAWarning', () => {
+  const text = 'acme/app is a shallow clone: history before 2026-03-10 is incomplete';
+  const markup = draw({ panels: [notice('warning', text)] });
 
-  expect(markup).toContain('aria-label="Shallow clones"');
-  expect(markup).toContain('acme/app is a shallow clone');
-  expect(markup).toContain('2026-03-10');
+  expect(markup).toContain('notice notice-warning');
+  expect(markup).toContain(text);
 });
 
-test('noNoteAppearsWhenNoRepositoryIsShallow', () => {
-  expect(draw()).not.toContain('Shallow clones');
+test('aNoDailyRateNoticeIsDrawnAsAnInfoNote', () => {
+  const text = 'No working days in this range, so there is no daily rate';
+  const markup = draw({ panels: [notice('info', text)] });
+
+  expect(markup).toContain('notice notice-info');
+  expect(markup).toContain(text);
 });
 
-test('aTotalAndPerDayToggleSitsNextToThePartButtonsWithTotalPressedFirst', () => {
-  const markup = draw();
-
-  expect(
-    [...markup.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>(Total|Per day)</g)].map((m) => m.slice(1)),
-  ).toEqual([
-    ['true', 'Total'],
-    ['false', 'Per day'],
-  ]);
-  expect(markup).toContain('<span class="range-value num">22</span>');
-});
-
-test('thePerDayStatisticShowsTheRateOfThePartWithOneDecimal', () => {
-  const metric = metricOf(git, 'changed', 'perDay');
-  const markup = renderToStaticMarkup(<Detail dashboard={git} metric={metric} />);
-
-  expect(metric).toMatchObject({ id: 'linesChangedPerDay', unit: 'lines/day' });
-  expect(markup).toContain('Daily rate of lines changed per period');
-  expect(markup).toContain('<span class="range-value num">2.2</span>');
-  expect(metricOf(git, 'added', 'perDay').singleValue.values['total']).toBe(1.6);
+test('noNoticeAppearsWithoutPanels', () => {
+  expect(draw()).not.toContain('class="notice');
 });
 
 test('aPeriodWithoutAValueIsAGapNotAZero', () => {
   const rows = [
-    { period: '2026-03', n: 3, values: { perDay: 2 } },
-    { period: '2026-04', n: 0, values: { perDay: null }, noCountedDays: true as const },
+    { period: '2026-03', n: 3, values: { total: 2 } },
+    { period: '2026-04', n: 0, values: { total: null }, noCountedDays: true as const },
   ];
-  const changed = part(22, [], { perDay: { ...git.parts.changed.perDay, rows } });
-  const dashboard = { ...git, parts: { ...git.parts, changed } };
-  const metric = metricOf(dashboard, 'changed', 'perDay');
 
-  expect(metric.rows.map((row) => row.values['total'])).toEqual([2, null]);
-  expect(metric.rows[1]).toMatchObject({ noCountedDays: true });
+  expect(draw({ metrics: [metric('linesChangedPerDay', 'lines/day', 2, { rows })] })).toContain('Daily rate');
 });

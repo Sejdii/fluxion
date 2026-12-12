@@ -1,8 +1,7 @@
 import type { Dashboard, DashboardMetric, LocalCacheCoverage } from '@fluxion/core';
 import { useRef, useState } from 'react';
 import { Controls } from './Controls.js';
-import { Alert, Detail } from './Detail.js';
-import { GitHistory } from './GitHistory.js';
+import { Alert, Detail, type DetailFacts } from './Detail.js';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from './GroupPicker.js';
 import { DetailSkeleton } from './Loading.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
@@ -11,7 +10,7 @@ import { selectionKey } from './query.js';
 import { StorageDrawer } from './StorageDrawer.js';
 import { Rail } from './Rail.js';
 import { GIT_HISTORY, PULL_REQUESTS, type DashboardActions, type DashboardState } from './load-session.js';
-import { TopBar } from './TopBar.js';
+import { TopBar, type TopBarFacts } from './TopBar.js';
 import { useDashboard } from './useDashboard.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
 
@@ -30,7 +29,14 @@ function ErrorPane({ message, onRetry }: { message: string; onRetry(): void }) {
   );
 }
 
-function MetricDetail({ dashboard, selectedId }: { dashboard: Dashboard | null; selectedId: string | undefined }) {
+type Shown =
+  (DetailFacts & TopBarFacts & Pick<Dashboard, 'dayPeriodMaxMonths'> & { metrics: DashboardMetric[] }) | null;
+
+function shownOf(state: DashboardState): Shown {
+  return state.activeGroup === GIT_HISTORY ? state.gitDashboard : state.dashboard;
+}
+
+function MetricDetail({ dashboard, selectedId }: { dashboard: Shown; selectedId: string | undefined }) {
   const metrics = dashboard ? inRailOrder(dashboard.metrics) : [];
   const selected = metrics.find((metric) => metric.id === selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
@@ -60,16 +66,14 @@ function DetailPane({
     return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
   }
   if (error) return <ErrorPane message={error} onRetry={state.retry} />;
-  if (activeGroup === GIT_HISTORY)
-    return state.gitDashboard ? <GitHistory git={state.gitDashboard} /> : <main className="stage" />;
-  return <MetricDetail dashboard={state.dashboard} selectedId={selectedId} />;
+  return <MetricDetail dashboard={shownOf(state)} selectedId={selectedId} />;
 }
 
 function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   const seen = useRef(false);
   if (state.dashboard || state.error || (state.groups.length > 0 && !state.loading)) seen.current = true;
   if (!state.query || !seen.current) return null;
-  const shown = state.activeGroup === GIT_HISTORY ? state.gitDashboard : state.dashboard;
+  const shown = shownOf(state);
   const maxMonths = shown?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
   return (
     <Controls
@@ -130,7 +134,7 @@ function isChoosing({ groups, activeGroup, loading, error }: DashboardState): bo
 }
 
 function railOf(state: DashboardState): { metrics: DashboardMetric[]; day: WorkingDay } {
-  const showing = state.loading || state.error || state.cancelled ? null : state.dashboard;
+  const showing = state.loading || state.error || state.cancelled ? null : shownOf(state);
   return {
     metrics: showing ? inRailOrder(showing.metrics) : [],
     day: workingDayOf(showing?.workSchedule),
@@ -141,12 +145,6 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
   const [selectedId, setSelectedId] = useState<string>();
   const { metrics, day } = railOf(state);
   if (isChoosing(state)) return <GroupStart state={state} />;
-  if (state.activeGroup === GIT_HISTORY)
-    return (
-      <div className="layout solo">
-        <DetailPane state={state} selectedId={undefined} />
-      </div>
-    );
   return (
     <div className="layout">
       <Rail
@@ -165,7 +163,7 @@ export function App() {
   const state = useDashboard();
   const settled = !(state.loading || state.error || state.cancelled);
   const git = state.activeGroup === GIT_HISTORY;
-  const showing = settled ? (git ? state.gitDashboard : state.dashboard) : null;
+  const showing = settled ? shownOf(state) : null;
   const strip = state.activeGroup === PULL_REQUESTS && settled ? state.dashboard?.localCache : null;
   return (
     <div className="app">
