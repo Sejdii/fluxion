@@ -2,7 +2,6 @@ import type { Dashboard, DashboardMetric, GitDashboard, WeeklyHeatmap, WeeklyHea
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
-import { GitHistory } from '../src/GitHistory.js';
 import { WeeklyHeatmapFigure } from '../src/WeeklyHeatmap.js';
 import type { Moment } from '../src/weekly-heatmap.js';
 
@@ -180,7 +179,7 @@ test('aStoredDashboardWithoutAHeatmapShowsNoPanel', () => {
 });
 
 test('theGitHistoryGroupHasNoWeeklyHeatmap', () => {
-  const part = { ...waiting, id: 'linesChanged', unit: 'lines', perDay: { ...waiting, unit: 'lines/day' } };
+  const metric = { ...waiting, id: 'linesChanged', unit: 'lines' };
   const git: GitDashboard = {
     period: 'monthly',
     range: { since: '2026-10-01', until: '2026-10-31' },
@@ -188,9 +187,10 @@ test('theGitHistoryGroupHasNoWeeklyHeatmap', () => {
     fetchedAt: '2026-11-01T10:00:00Z',
     dayPeriodMaxMonths: 12,
     repositories: ['acme/app'],
-    shallowNotes: [],
-    parts: { changed: part, added: part, deleted: part },
+    metrics: [metric],
+    panels: [],
+    emptyMessage: 'No commits in this range',
   };
 
-  expect(renderToStaticMarkup(<GitHistory git={git} />)).not.toContain('Weekly heatmap');
+  expect(renderToStaticMarkup(<Detail dashboard={git} metric={metric} />)).not.toContain('Weekly heatmap');
 });

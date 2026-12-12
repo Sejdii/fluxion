@@ -29,7 +29,7 @@ function sourceWith(calls: string[]): DashboardSource {
     },
     gitDashboard: async () => {
       calls.push('git');
-      return { parts: {} } as GitDashboard;
+      return { metrics: [] } as unknown as GitDashboard;
     },
   };
 }
@@ -56,7 +56,7 @@ test('openingGitHistoryFetchesOnlyTheGitJobAndNoPullRequests', async () => {
 
   expect(calls).toEqual(['groups:app', 'git']);
   expect(session.getState()).toMatchObject({ activeGroup: 'git', loading: false, error: null });
-  expect(session.getState().gitDashboard).toEqual({ parts: {} });
+  expect(session.getState().gitDashboard).toEqual({ metrics: [] });
 });
 
 test('openingPullRequestsFetchesNothingForGitHistory', async () => {

@@ -28,21 +28,23 @@ const test = base.extend<{ dashboard: InMemoryDashboard }>({
   },
 });
 
-test('openingGitHistoryDrawsBarsAndTheButtonsSwitchWithoutARequest', async ({ page }) => {
+test('openingGitHistoryListsTheSixMetricsInTheRailAndChoosingOneSwitchesWithoutARequest', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto('/');
   await page.getByRole('button', { name: /Git history/ }).click();
   await expect(page.getByRole('img', { name: 'Lines changed per period' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Changed', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const rail = page.getByRole('listbox', { name: 'Metrics' });
+  await expect(rail.getByRole('option')).toHaveCount(6);
+  await expect(rail.getByRole('option', { selected: true })).toHaveText(/Lines changed/);
+  await expect(page.getByRole('group', { name: 'Lines' })).toHaveCount(0);
   expect(requests.some((path) => path.startsWith('/api/git/jobs'))).toBe(true);
   expect(requests.some((path) => path.startsWith('/api/pr'))).toBe(false);
   const before = requests.length;
 
-  await page.getByRole('button', { name: 'Added', exact: true }).click();
-
+  await rail.getByRole('option', { name: /^Lines added/ }).click();
   await expect(page.getByRole('img', { name: 'Lines added per period' })).toBeVisible();
-  await page.getByRole('button', { name: 'Deleted', exact: true }).click();
-  await expect(page.getByRole('img', { name: 'Lines deleted per period' })).toBeVisible();
+  await rail.getByRole('option', { name: /^Daily rate of lines deleted/ }).click();
+  await expect(page.getByRole('img', { name: 'Daily rate of lines deleted per period' })).toBeVisible();
   expect(requests).toHaveLength(before);
 });

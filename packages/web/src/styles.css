@@ -912,6 +912,9 @@ table.data th {
 .notice p {
   margin: 0;
 }
+.notice-info {
+  color: var(--muted);
+}
 .notice-warning {
   border-color: var(--line);
   border-left: 3px solid var(--worse);
@@ -1411,18 +1414,4 @@ table.data th {
 }
 .reasons {
   padding-left: 1.2em;
-}
-
-.layout.solo {
-  grid-template-columns: minmax(0, 1fr);
-}
-.git-history {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
-  min-height: 0;
-}
-.line-parts,
-.line-statistics {
-  padding: 0 0.2em;
 }
