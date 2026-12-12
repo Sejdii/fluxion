@@ -64,7 +64,7 @@ test('theDashboardAnswerReportsTheLocalCacheCoverageOfTheView', async () => {
   await localCache.write(web, april, [mergedOn('2026-04-10')]);
   const { json } = await dashboardOver(localCache);
 
-  const dashboard = await json<{ localCache: LocalCacheCoverage }>(`/api/pr?${view}`);
+  const dashboard = await json<{ localCache: LocalCacheCoverage }>(`/api/pr/jobs?${view}`, { method: 'POST' });
 
   expect(dashboard.localCache).toEqual({
     months: ['2026-03', '2026-04'],
@@ -75,7 +75,7 @@ test('theDashboardAnswerReportsTheLocalCacheCoverageOfTheView', async () => {
 
 test('savingTheRangeOfTheViewAnswersFullCoverage', async () => {
   const { json } = await dashboardOver();
-  await json(`/api/pr?${view}`);
+  await json(`/api/pr/jobs?${view}`, { method: 'POST' });
 
   const coverage = await json<LocalCacheCoverage>(`/api/local-cache/jobs?${view}`, { method: 'POST' });
 
@@ -94,7 +94,7 @@ test('turningAutoSaveOnPersistsTheSetting', async () => {
 
 test('turningAutoSaveOnWritesTheEndedMonthsTheDashboardAlreadyFetched', async () => {
   const { json, localCache } = await dashboardOver();
-  await json(`/api/pr?${view}`);
+  await json(`/api/pr/jobs?${view}`, { method: 'POST' });
 
   await json('/api/local-cache/auto-save', turnAutoSaveOn);
 

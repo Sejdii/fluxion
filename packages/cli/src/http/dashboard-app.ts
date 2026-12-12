@@ -189,11 +189,6 @@ export function createDashboardApp(
 ): Hono {
   if (!isAbsolute(staticRoot)) throw new Error(`Static root must be an absolute path, got "${staticRoot}"`);
   const app = new Hono();
-  app.get('/api/pr', async (context) => {
-    const { query, refresh } = dashboardRequestOf(context);
-    if (refresh) await useCase.refresh();
-    return context.json(await useCase.read('pr', query));
-  });
   addJobRoutes(app, useCase, quickAnswerMs);
   addLocalCacheRoutes(app, useCase, quickAnswerMs);
   app.get('/api/pr/count', async (context) =>

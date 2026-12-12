@@ -29,6 +29,7 @@ interface Harness {
   counts: CountQuery[];
   refreshes: number;
   request(path: string): Promise<Response>;
+  start(path: string): Promise<Response>;
 }
 
 function harness(
@@ -55,13 +56,16 @@ function harness(
     localCache: unusedLocalCache,
   };
   const app = createDashboardApp(useCase, staticRoot);
-  return Object.assign(state, { request: (path: string) => Promise.resolve(app.request(path)) });
+  return Object.assign(state, {
+    request: (path: string) => Promise.resolve(app.request(path)),
+    start: (path: string) => Promise.resolve(app.request(path, { method: 'POST' })),
+  });
 }
 
 test('apiPrReturnsTheDashboardAsJson', async () => {
   const api = harness();
 
-  const response = await api.request('/api/pr?period=monthly');
+  const response = await api.start('/api/pr/jobs?period=monthly');
 
   expect([response.status, await response.json()]).toEqual([200, dashboard]);
 });
@@ -69,7 +73,7 @@ test('apiPrReturnsTheDashboardAsJson', async () => {
 test('apiPrMapsQueryParametersToTheUseCaseRequest', async () => {
   const api = harness();
 
-  await api.request('/api/pr?repos=a,%20b&since=2026-01-01&until=2026-02-01&period=weekly');
+  await api.start('/api/pr/jobs?repos=a,%20b&since=2026-01-01&until=2026-02-01&period=weekly');
 
   expect(api.queries).toEqual([{ period: 'weekly', since: '2026-01-01', until: '2026-02-01', repos: ['a', 'b'] }]);
 });
@@ -77,7 +81,7 @@ test('apiPrMapsQueryParametersToTheUseCaseRequest', async () => {
 test('apiPrOmitsParametersThatWereNotGiven', async () => {
   const api = harness();
 
-  await api.request('/api/pr?period=monthly&repos=');
+  await api.start('/api/pr/jobs?period=monthly&repos=');
 
   expect(api.queries).toEqual([{ period: 'monthly' }]);
 });
@@ -85,8 +89,8 @@ test('apiPrOmitsParametersThatWereNotGiven', async () => {
 test('apiPrParsesTheWorkScheduleParametersWithDefaults', async () => {
   const api = harness();
 
-  await api.request('/api/pr?period=monthly&workDays=mon,wed&workHours=07:00-18:00&timezone=UTC');
-  await api.request('/api/pr?period=monthly&timezone=Europe/Warsaw');
+  await api.start('/api/pr/jobs?period=monthly&workDays=mon,wed&workHours=07:00-18:00&timezone=UTC');
+  await api.start('/api/pr/jobs?period=monthly&timezone=Europe/Warsaw');
 
   expect(api.queries[0]?.workSchedule).toEqual({ days: ['mon', 'wed'], start: '07:00', end: '18:00', timeZone: 'UTC' });
   expect(api.queries[1]?.workSchedule).toEqual({
@@ -100,7 +104,7 @@ test('apiPrParsesTheWorkScheduleParametersWithDefaults', async () => {
 test('apiPrWorkScheduleOffAsksForNoSchedule', async () => {
   const api = harness();
 
-  await api.request('/api/pr?period=monthly&workSchedule=off');
+  await api.start('/api/pr/jobs?period=monthly&workSchedule=off');
 
   expect(api.queries[0]?.workSchedule).toBeNull();
 });
@@ -108,7 +112,7 @@ test('apiPrWorkScheduleOffAsksForNoSchedule', async () => {
 test('apiPrInvalidWorkScheduleIsABadRequestWithoutQuerying', async () => {
   const api = harness();
 
-  const response = await api.request('/api/pr?period=monthly&workHours=18:00-07:00');
+  const response = await api.start('/api/pr/jobs?period=monthly&workHours=18:00-07:00');
 
   expect([response.status, await response.json(), api.queries]).toEqual([
     400,
@@ -123,7 +127,7 @@ test.each([
 ])('apiPrInvalidWorkScheduleParameter%#IsABadRequest', async (parameter, message) => {
   const api = harness();
 
-  const response = await api.request(`/api/pr?period=monthly&${parameter}`);
+  const response = await api.start(`/api/pr/jobs?period=monthly&${parameter}`);
 
   expect([response.status, await response.json()]).toEqual([400, { error: message }]);
 });
@@ -131,7 +135,7 @@ test.each([
 test('apiPrWithoutWorkScheduleParametersLeavesItOut', async () => {
   const api = harness();
 
-  await api.request('/api/pr?period=monthly');
+  await api.start('/api/pr/jobs?period=monthly');
 
   expect('workSchedule' in (api.queries[0] ?? {})).toBe(false);
 });
@@ -139,7 +143,7 @@ test('apiPrWithoutWorkScheduleParametersLeavesItOut', async () => {
 test('apiPrWithoutPeriodIsABadRequest', async () => {
   const api = harness();
 
-  const response = await api.request('/api/pr');
+  const response = await api.start('/api/pr/jobs');
 
   expect([response.status, await response.json()]).toEqual([400, { error: 'Missing query parameter "period"' }]);
 });
@@ -147,7 +151,7 @@ test('apiPrWithoutPeriodIsABadRequest', async () => {
 test('apiPrUsageErrorFromTheUseCaseIsABadRequest', async () => {
   const api = harness(() => Promise.reject(new UsageError('Invalid date "x". Use YYYY-MM-DD')));
 
-  const response = await api.request('/api/pr?period=monthly&since=x');
+  const response = await api.start('/api/pr/jobs?period=monthly&since=x');
 
   expect([response.status, await response.json()]).toEqual([400, { error: 'Invalid date "x". Use YYYY-MM-DD' }]);
 });
@@ -157,7 +161,7 @@ test('apiPrRateLimitFailureReturnsTheDataErrorWithTheResetTime', async () => {
     'acme/app: GitHub rate limit is too low to fetch the next page (3 remaining). It resets at 2026-03-20T11:00:00Z';
   const api = harness(() => Promise.reject(new DataError(message)));
 
-  const response = await api.request('/api/pr?period=monthly');
+  const response = await api.start('/api/pr/jobs?period=monthly');
 
   expect([response.status, await response.json()]).toEqual([502, { error: message }]);
 });
@@ -165,7 +169,7 @@ test('apiPrRateLimitFailureReturnsTheDataErrorWithTheResetTime', async () => {
 test('apiPrUnexpectedFailureIsAnInternalError', async () => {
   const api = harness(() => Promise.reject(new Error('secret detail')));
 
-  const response = await api.request('/api/pr?period=monthly');
+  const response = await api.start('/api/pr/jobs?period=monthly');
 
   expect([response.status, await response.json()]).toEqual([500, { error: 'Internal error' }]);
 });
@@ -173,7 +177,7 @@ test('apiPrUnexpectedFailureIsAnInternalError', async () => {
 test('apiPrRefreshClearsTheServerCacheBeforeQuerying', async () => {
   const api = harness();
 
-  await api.request('/api/pr?period=monthly&refresh=true');
+  await api.start('/api/pr/jobs?period=monthly&refresh=true');
 
   expect(api.refreshes).toBe(1);
 });
@@ -181,7 +185,7 @@ test('apiPrRefreshClearsTheServerCacheBeforeQuerying', async () => {
 test('apiPrWithoutRefreshKeepsTheServerCache', async () => {
   const api = harness();
 
-  await api.request('/api/pr?period=monthly');
+  await api.start('/api/pr/jobs?period=monthly');
 
   expect(api.refreshes).toBe(0);
 });
@@ -225,7 +229,7 @@ test.each(['compare=never', 'compare=sometimes', 'compare=', 'largeLoadThreshold
   async (parameter) => {
     const api = harness();
 
-    const response = await api.request(`/api/pr?period=monthly&${parameter}`);
+    const response = await api.start(`/api/pr/jobs?period=monthly&${parameter}`);
 
     expect([response.status, api.queries]).toEqual([200, [{ period: 'monthly' }]]);
   },
