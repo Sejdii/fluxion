@@ -1,8 +1,8 @@
 import { DataError, UsageError } from '../../errors.js';
 import type { DateRange } from '../../calendar/date-range.js';
-import { bucketsOf, checkPeriod, checkWorkingDays, type PeriodBucket } from '../../calendar/periods.js';
-import { resolveRange } from '../../calendar/range.js';
-import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
+import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
+import { resolvePeriods } from '../../calendar/resolve-periods.js';
+import { calendarDateOf } from '../../calendar/time-zone.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import {
   DAILY_RATE_UNIT,
@@ -123,15 +123,10 @@ export async function queryLinesChanged(
 ): Promise<MetricResult> {
   checkStatistic(request.statistic);
   const part = partOf(request.part);
-  checkPeriod(request.period);
-  const timeZone = calendarZoneOf(request.workSchedule);
-  const range = resolveRange(request.period, request.since, request.until, calendarDateOf(now, timeZone));
-  const bucketing = { period: request.period, range, workSchedule: request.workSchedule };
-  checkWorkingDays(bucketing);
+  const { range, bucketing, today, timeZone } = resolvePeriods(request, now, false);
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
-  const today = calendarDateOf(now, timeZone);
   const perDay = request.statistic === 'perDay';
   const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) =>
     rowOf(bucket, part, perDay ? { today, workSchedule: request.workSchedule } : null),
