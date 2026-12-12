@@ -1,8 +1,15 @@
 import { expect, test } from 'vitest';
 import {
+  groupOf,
+  InMemoryExportStore,
   InMemoryGitHistorySource,
-  queryGitDashboard,
+  InMemoryLocalCache,
+  InMemoryPullRequestSource,
   type CommitActivity,
+  type GitHistorySource,
+  type GitRepositoryFinder,
+  type GitDashboard,
+  type GroupReadRequest,
   type WorkSchedule,
 } from '../../../src/index.js';
 
@@ -18,6 +25,26 @@ function ports(commitsByPath: Record<string, CommitActivity[]>, repositories = [
   const history = new InMemoryGitHistorySource();
   Object.entries(commitsByPath).forEach(([path, commits]) => history.set(path, commits));
   return { history, repositories: { find: () => Promise.resolve(repositories) } };
+}
+
+function queryGitDashboard(
+  gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder },
+  request: GroupReadRequest,
+  now: Date,
+): Promise<GitDashboard> {
+  const pullRequests = new InMemoryPullRequestSource();
+  const read = groupOf('git')?.read;
+  if (!read) throw new Error('The git group is not registered');
+  return read(request, {
+    pullRequests,
+    repositories: { find: () => Promise.resolve([]) },
+    migrations: [],
+    exports: new InMemoryExportStore(),
+    localCache: new InMemoryLocalCache(),
+    gitHistory: gitPorts.history,
+    gitRepositories: gitPorts.repositories,
+    now: () => now,
+  }) as Promise<GitDashboard>;
 }
 
 const EARLIER = commit('2025-01-01T10:00:00Z', 1, 1);

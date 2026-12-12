@@ -4,8 +4,8 @@ import {
   DataError,
   UsageError,
   parseWorkSchedule,
-  type Dashboard,
-  type GitDashboard,
+  listGroups,
+  type GroupResult,
   type DashboardProgress,
   type GroupAvailability,
   type LocalCacheCoverage,
@@ -54,8 +54,7 @@ export interface DashboardUseCase {
   timeZone: string | null;
   localCache: LocalCacheUseCase;
   count(query: CountQuery): Promise<PullRequestCount>;
-  query(query: DashboardQuery, onProgress?: ProgressListener): Promise<Dashboard>;
-  gitHistory(query: DashboardQuery): Promise<GitDashboard>;
+  read(groupId: string, query: DashboardQuery, onProgress?: ProgressListener): Promise<GroupResult>;
   refresh(): Promise<void>;
   repositories(): Promise<RepositoryOption[]>;
   groups(query: GroupsQuery): Promise<GroupAvailability[]>;
@@ -119,31 +118,19 @@ function answerJob<Result, Progress>(context: Context, job: Job<Result, Progress
 }
 
 function addJobRoutes(app: Hono, useCase: DashboardUseCase, quickAnswerMs: number): void {
-  const jobs = new Jobs<Dashboard, DashboardProgress>();
-  app.post('/api/pr/jobs', async (context) => {
-    const { query, refresh } = dashboardRequestOf(context);
-    if (refresh) await useCase.refresh();
-    const job = jobs.start((onProgress) => useCase.query(query, onProgress));
-    await settledWithin(job, quickAnswerMs);
-    return answerJob(context, job);
-  });
-  app.get('/api/pr/jobs/:id', (context) => {
-    const job = jobs.find(context.req.param('id'));
-    return job ? answerJob(context, job) : context.json({ error: 'Unknown dashboard job' }, HTTP_NOT_FOUND);
-  });
-}
-
-function addGitRoutes(app: Hono, useCase: DashboardUseCase, quickAnswerMs: number): void {
-  const jobs = new Jobs<GitDashboard>();
-  app.post('/api/git/jobs', async (context) => {
-    const { query } = dashboardRequestOf(context);
-    const job = jobs.start(() => useCase.gitHistory(query));
-    await settledWithin(job, quickAnswerMs);
-    return answerJob(context, job);
-  });
-  app.get('/api/git/jobs/:id', (context) => {
-    const job = jobs.find(context.req.param('id'));
-    return job ? answerJob(context, job) : context.json({ error: 'Unknown git history job' }, HTTP_NOT_FOUND);
+  listGroups().forEach(({ id }) => {
+    const jobs = new Jobs<GroupResult, DashboardProgress>();
+    app.post(`/api/${id}/jobs`, async (context) => {
+      const { query, refresh } = dashboardRequestOf(context);
+      if (refresh) await useCase.refresh();
+      const job = jobs.start((onProgress) => useCase.read(id, query, onProgress));
+      await settledWithin(job, quickAnswerMs);
+      return answerJob(context, job);
+    });
+    app.get(`/api/${id}/jobs/:id`, (context) => {
+      const job = jobs.find(context.req.param('id'));
+      return job ? answerJob(context, job) : context.json({ error: 'Unknown dashboard job' }, HTTP_NOT_FOUND);
+    });
   });
 }
 
@@ -205,10 +192,9 @@ export function createDashboardApp(
   app.get('/api/pr', async (context) => {
     const { query, refresh } = dashboardRequestOf(context);
     if (refresh) await useCase.refresh();
-    return context.json(await useCase.query(query));
+    return context.json(await useCase.read('pr', query));
   });
   addJobRoutes(app, useCase, quickAnswerMs);
-  addGitRoutes(app, useCase, quickAnswerMs);
   addLocalCacheRoutes(app, useCase, quickAnswerMs);
   app.get('/api/pr/count', async (context) =>
     context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))),

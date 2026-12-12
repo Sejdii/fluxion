@@ -32,7 +32,7 @@ interface Harness {
 }
 
 function harness(
-  query: DashboardUseCase['query'] = () => Promise.resolve(dashboard),
+  query: (query: DashboardQuery) => Promise<Dashboard> = () => Promise.resolve(dashboard),
   staticRoot = '/srv/web',
 ): Harness {
   const state = { queries: [] as DashboardQuery[], counts: [] as CountQuery[], refreshes: 0 };
@@ -41,7 +41,7 @@ function harness(
       state.counts.push(request);
       return Promise.resolve({ range: { since: '2026-01-01', until: '2026-02-01' }, count: 7 });
     },
-    query: (request) => {
+    read: (_group, request) => {
       state.queries.push(request);
       return query(request);
     },
@@ -51,7 +51,6 @@ function harness(
     },
     repositories: () => Promise.resolve(options),
     groups: () => Promise.resolve([]),
-    gitHistory: () => Promise.reject(new Error('not used')),
     timeZone: 'Europe/Warsaw',
     localCache: unusedLocalCache,
   };

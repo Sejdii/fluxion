@@ -1,7 +1,15 @@
-import type { GitHistorySource } from '../source/git-history-source.js';
-import { gitProblemText } from './lines-changed.js';
-import type { MetricInfo } from './metric-info.js';
-import { infosOf } from './registry.js';
+import { queryDashboard, type Dashboard } from './features/dashboard/dashboard-query.js';
+import type { ProgressListener } from './features/dashboard/dashboard-progress.js';
+import { queryGitDashboard, type GitDashboard } from './features/lines-changed/git-dashboard-query.js';
+import type { LocalCacheReader } from './caching/local-cache.js';
+import type { ExportReader } from './repositories/export-store.js';
+import type { Migration } from './repositories/migration.js';
+import type { GitHistorySource, GitRepositoryFinder } from './source/git-history-source.js';
+import type { PullRequestSource, RepositoryFinder } from './source/pull-request-source.js';
+import type { WorkSchedule } from './metrics/work-schedule.js';
+import { gitProblemText } from './metrics/lines-changed.js';
+import type { MetricInfo } from './metrics/metric-info.js';
+import { infosOf } from './metrics/registry.js';
 
 export type GithubAccess = { state: 'missing' } | { state: 'loggedOut' } | { state: 'ready'; hosts: readonly string[] };
 
@@ -11,11 +19,32 @@ export interface GroupRepository {
   host?: string;
 }
 
+export interface GroupReadRequest {
+  period: string;
+  since?: string | undefined;
+  until?: string | undefined;
+  workSchedule?: WorkSchedule | undefined;
+}
+
+export interface GroupPorts {
+  pullRequests: PullRequestSource;
+  repositories: RepositoryFinder;
+  migrations: Migration[];
+  exports: ExportReader;
+  localCache: LocalCacheReader;
+  gitHistory: GitHistorySource;
+  gitRepositories: GitRepositoryFinder;
+  now(): Date;
+}
+
+export type GroupResult = Dashboard | GitDashboard;
+
 export interface MetricGroup {
   id: string;
   label: string;
   description: string;
   metrics(): MetricInfo[];
+  read(request: GroupReadRequest, ports: GroupPorts, onProgress?: ProgressListener): Promise<GroupResult>;
   unavailableReason(repository: GroupRepository, access: GroupAccess): Promise<string | null>;
 }
 
@@ -61,6 +90,19 @@ const groups: readonly MetricGroup[] = [
     description: 'Review waiting time, total review time and merged pull requests, read from GitHub through gh.',
     metrics: () => infosOf('pr'),
     unavailableReason: pullRequestsUnavailableReason,
+    read: (request, ports, onProgress) =>
+      queryDashboard(
+        {
+          pullRequests: ports.pullRequests,
+          repositories: ports.repositories,
+          migrations: ports.migrations,
+          exports: ports.exports,
+          localCache: ports.localCache,
+        },
+        { family: 'pr', ...request },
+        ports.now(),
+        onProgress,
+      ),
   },
   {
     id: 'git',
@@ -68,11 +110,17 @@ const groups: readonly MetricGroup[] = [
     description: 'Lines changed on the default branch, read from local git history without gh.',
     metrics: () => infosOf('git'),
     unavailableReason: gitHistoryUnavailableReason,
+    read: (request, ports) =>
+      queryGitDashboard({ history: ports.gitHistory, repositories: ports.gitRepositories }, request, ports.now()),
   },
 ];
 
 export function listGroups(): readonly MetricGroup[] {
   return groups;
+}
+
+export function groupOf(id: string): MetricGroup | undefined {
+  return groups.find((group) => group.id === id);
 }
 
 async function reasonsOf(
