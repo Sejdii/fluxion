@@ -1,9 +1,9 @@
+import { readPullRequests } from '../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   UsageError,
-  queryDashboard,
   queryMetric,
   queryPullRequestCount,
   type MetricPorts,
@@ -32,7 +32,7 @@ test('metricOverSeveralHostsIsAUsageError', async () => {
 });
 
 test('dashboardOverSeveralHostsIsAUsageError', async () => {
-  const result = queryDashboard(portsOf(app, internal, api), { family: 'pr', period: 'monthly' }, now);
+  const result = readPullRequests(portsOf(app, internal, api), { family: 'pr', period: 'monthly' }, now);
 
   await expect(result).rejects.toThrow(new UsageError(MIXED_MESSAGE));
 });

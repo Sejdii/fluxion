@@ -1,10 +1,10 @@
+import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test, vi } from 'vitest';
 import {
   CachingPullRequestSource,
   InMemoryCache,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  queryDashboard,
   type DashboardProgress,
   type RepositoryRef,
 } from '../../../src/index.js';
@@ -22,7 +22,7 @@ function setup(...repositories: RepositoryRef[]) {
   };
   const reported: DashboardProgress[] = [];
   const run = (since = request.since) =>
-    queryDashboard(ports, { ...request, since }, now, (progress) => reported.push(progress));
+    readPullRequests(ports, { ...request, since }, now, (progress) => reported.push(progress));
   return { source, reported, run };
 }
 

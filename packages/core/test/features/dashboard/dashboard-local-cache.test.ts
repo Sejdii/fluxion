@@ -1,10 +1,6 @@
+import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
-import {
-  InMemoryLocalCache,
-  InMemoryRepositoryFinder,
-  queryDashboard,
-  queryLocalCacheCoverage,
-} from '../../../src/index.js';
+import { InMemoryLocalCache, InMemoryRepositoryFinder, queryLocalCacheCoverage } from '../../../src/index.js';
 import { api, mergedOn, sourceWith, web } from '../../repositories/migration-fixtures.js';
 
 const now = new Date('2026-05-20T10:00:00Z');
@@ -25,7 +21,7 @@ test('theDashboardReportsWhichEndedMonthsOfEachRepositoryAreInTheLocalCache', as
   await localCache.write(web, april, []);
   await localCache.write(api, april, []);
 
-  const dashboard = await queryDashboard(ports, request, now);
+  const dashboard = await readPullRequests(ports, request, now);
 
   expect(dashboard.localCache).toEqual({
     months: ['2026-03', '2026-04'],
@@ -40,21 +36,9 @@ test('theDashboardReportsWhichEndedMonthsOfEachRepositoryAreInTheLocalCache', as
 test('aRangeThatEndedReportsNoMonthInProgress', async () => {
   const { ports } = world();
 
-  const dashboard = await queryDashboard(ports, { ...request, until: '2026-04-30' }, now);
+  const dashboard = await readPullRequests(ports, { ...request, until: '2026-04-30' }, now);
 
   expect(dashboard.localCache).toMatchObject({ months: ['2026-03', '2026-04'], inProgress: null });
-});
-
-test('withoutALocalCacheTheDashboardReportsNoCoverage', async () => {
-  const { ports } = world();
-
-  const dashboard = await queryDashboard(
-    { pullRequests: ports.pullRequests, repositories: ports.repositories },
-    request,
-    now,
-  );
-
-  expect(dashboard.localCache).toBeUndefined();
 });
 
 test('theCoverageOfARangeCanBeAskedForWithoutTheDashboard', async () => {

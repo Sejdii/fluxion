@@ -17,16 +17,15 @@ import {
   type AutoSaveSetting,
   type DefaultPort,
   type DefaultPortSetting,
-  type DashboardPorts,
   type DashboardRequest,
   type ExportStore,
   type GitHistorySource,
+  type GroupPorts,
   type GithubAccess,
   type LocalCache,
   type MetricPorts,
   type Migration,
   type PullRequestSource,
-  type RepositoryFinder,
   UsageError,
   type WorkSchedule,
 } from '@fluxion/core';
@@ -37,7 +36,7 @@ import {
   type GroupsQuery,
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
-import { groupPortsContextOf, groupPortsOf, type GroupPortsContext } from './group-ports.js';
+import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
 import { sessionCached } from './session-cached.js';
 import { gitProblems, linesChanged } from './git-history.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
@@ -74,35 +73,22 @@ function scheduleFor(
   return schedule ? { workSchedule: schedule } : {};
 }
 
-type LocalCachePorts = DashboardPorts & { localCache: LocalCache };
-
 interface DashboardRequests {
   selection: ReturnType<typeof dashboardRepositories>;
-  portsFor(repositories: RepositoryFinder): LocalCachePorts;
+  portsOf(repos: string[] | undefined): GroupPorts;
   scheduleOf(requested: WorkSchedule | null | undefined): { workSchedule?: WorkSchedule };
-  requestOf(query: DashboardQuery): { ports: LocalCachePorts; request: DashboardRequest };
+  requestOf(query: DashboardQuery): { ports: GroupPorts; request: DashboardRequest };
 }
 
-function dashboardRequests(
-  adapters: Adapters,
-  pullRequests: CachingPullRequestSource,
-  start: DashboardStart,
-  migrations: Migration[],
-): DashboardRequests {
+function dashboardRequests(adapters: Adapters, context: GroupPortsContext, start: DashboardStart): DashboardRequests {
   const selection = dashboardRepositories(adapters.repositories, start.repos);
-  const portsFor = (repositories: RepositoryFinder) => ({
-    pullRequests,
-    repositories,
-    migrations,
-    exports: adapters.exportStore(start.migration),
-    localCache: adapters.localCache,
-  });
+  const portsOf = (repos: string[] | undefined) => groupPortsOf(context, requestedOf(selection, repos));
   const scheduleOf = (requested: WorkSchedule | null | undefined) => scheduleFor(start, requested);
   const requestOf = ({ repos, workSchedule, ...query }: DashboardQuery) => ({
-    ports: portsFor(selection.requested(repos)),
-    request: { family: 'pr', ...query, ...scheduleOf(workSchedule) },
+    ports: portsOf(repos),
+    request: { family: 'pr' as const, ...query, ...scheduleOf(workSchedule) },
   });
-  return { selection, portsFor, scheduleOf, requestOf };
+  return { selection, portsOf, scheduleOf, requestOf };
 }
 
 type StorageUseCase = Pick<LocalCacheUseCase, 'storage' | 'deleteRepository' | 'deleteAll'>;
@@ -143,7 +129,11 @@ function localCacheUseCase(
     saveRange: async (query) => {
       const { ports, request } = requestOf(query);
       const { since, until, workSchedule } = request;
-      await saveRangeToLocalCache(ports, { since, until, timeZone: workSchedule?.timeZone }, now());
+      await saveRangeToLocalCache(
+        { ...ports, localCache: adapters.localCache },
+        { since, until, timeZone: workSchedule?.timeZone },
+        now(),
+      );
       return queryLocalCacheCoverage(ports, request, now());
     },
   };
@@ -160,12 +150,11 @@ function groupsOf(
   };
 }
 
-function readOf(context: GroupPortsContext, { selection, scheduleOf }: DashboardRequests): DashboardUseCase['read'] {
+function readOf({ portsOf, scheduleOf }: DashboardRequests): DashboardUseCase['read'] {
   return async (groupId, { repos, workSchedule, ...query }, onProgress) => {
     const group = groupOf(groupId);
     if (!group) throw new UsageError(`Unknown metric group "${groupId}"`);
-    const requested = { finder: selection.requested(repos), options: () => selection.optionsOf(repos) };
-    return group.read({ ...query, ...scheduleOf(workSchedule) }, groupPortsOf(context, requested), onProgress);
+    return group.read({ ...query, ...scheduleOf(workSchedule) }, portsOf(repos), onProgress);
   };
 }
 
@@ -176,16 +165,17 @@ function dashboardUseCase(
   migrations: Migration[],
 ): DashboardUseCase {
   const { now } = adapters;
-  const requests = dashboardRequests(adapters, pullRequests, start, migrations);
+  const context = groupPortsContextOf(adapters, pullRequests, start.migration, migrations);
+  const requests = dashboardRequests(adapters, context, start);
   const github = sessionCached(adapters.githubAccess);
-  const { selection, portsFor, scheduleOf } = requests;
+  const { selection, portsOf, scheduleOf } = requests;
   return {
     localCache: localCacheUseCase(adapters, pullRequests, requests),
     timeZone: start.workSchedule?.timeZone ?? null,
     repositories: selection.options,
     count: async ({ repos, workSchedule, ...query }) =>
-      queryPullRequestCount(portsFor(selection.requested(repos)), { ...query, ...scheduleOf(workSchedule) }, now()),
-    read: readOf(groupPortsContextOf(adapters, pullRequests, start.migration, migrations), requests),
+      queryPullRequestCount(portsOf(repos), { ...query, ...scheduleOf(workSchedule) }, now()),
+    read: readOf(requests),
     groups: groupsOf(adapters, requests, github),
     refresh: () => {
       github.clear();

@@ -1,3 +1,4 @@
+import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
   CachingPullRequestSource,
@@ -5,7 +6,6 @@ import {
   InMemoryCache,
   InMemoryExportStore,
   InMemoryRepositoryFinder,
-  queryDashboard,
   queryMetric,
   queryPullRequestCount,
   type DashboardProgress,
@@ -123,7 +123,7 @@ test('theDashboardProgressCompletesWhenHistoryComesFromAnExport', async () => {
   const reported: DashboardProgress[] = [];
   const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' };
 
-  await queryDashboard({ ...ports, pullRequests: cached }, request, now, (progress) => reported.push(progress));
+  await readPullRequests({ ...ports, pullRequests: cached }, request, now, (progress) => reported.push(progress));
 
   expect(reported.at(-1)).toEqual({ fetchedMonths: 3, totalMonths: 3 });
 });
