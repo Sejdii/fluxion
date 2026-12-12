@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   CachingPullRequestSource,
+  DamagedEntryLog,
   InMemoryCache,
   InMemoryLocalCache,
   withoutSaving,
@@ -92,9 +93,10 @@ test('damagedEntriesAreReportedOncePerRepositoryWithTheirMonths', async () => {
   const march = { since: '2026-03-01', until: '2026-03-31' };
   localCache.writeDamaged(repository, march);
   localCache.writeDamaged(repository, april);
-  await caching.mergedPullRequests(repository, { since: march.since, until: april.until });
+  const damaged = new DamagedEntryLog();
+  await caching.mergedPullRequests(repository, { since: march.since, until: april.until }, undefined, { damaged });
 
-  const reports = [caching.takeDamagedEntries(), caching.takeDamagedEntries()];
+  const reports = [damaged.take(), damaged.take()];
 
   expect(reports).toEqual([[{ repository: 'ghe.example.com/acme/app', months: ['2026-03', '2026-04'] }], []]);
 });
@@ -102,25 +104,44 @@ test('damagedEntriesAreReportedOncePerRepositoryWithTheirMonths', async () => {
 test('aReplacedDamagedEntryIsNotReportedAgainOnTheNextLoad', async () => {
   const { localCache, caching } = world();
   localCache.writeDamaged(repository, april);
-  await caching.mergedPullRequests(repository, april);
-  caching.takeDamagedEntries();
+  await caching.mergedPullRequests(repository, april, undefined, { damaged: new DamagedEntryLog() });
 
   await caching.clear();
-  await caching.mergedPullRequests(repository, april);
+  const damaged = new DamagedEntryLog();
+  await caching.mergedPullRequests(repository, april, undefined, { damaged });
 
-  expect(caching.takeDamagedEntries()).toEqual([]);
+  expect(damaged.take()).toEqual([]);
+});
+
+test('concurrentReadsEachReportOnlyTheirOwnDamagedEntries', async () => {
+  const { localCache, caching } = world();
+  const march = { since: '2026-03-01', until: '2026-03-31' };
+  localCache.writeDamaged(repository, march);
+  localCache.writeDamaged(repository, april);
+  const [inMarch, inApril] = [new DamagedEntryLog(), new DamagedEntryLog()];
+
+  await Promise.all([
+    caching.mergedPullRequests(repository, march, undefined, { damaged: inMarch }),
+    caching.mergedPullRequests(repository, april, undefined, { damaged: inApril }),
+  ]);
+
+  expect([inMarch.take(), inApril.take()]).toEqual([
+    [{ repository: 'ghe.example.com/acme/app', months: ['2026-03'] }],
+    [{ repository: 'ghe.example.com/acme/app', months: ['2026-04'] }],
+  ]);
 });
 
 test('anOutdatedEntryIsRefetchedFromTheHostWithoutAReport', async () => {
   const { source, localCache, caching } = world();
   localCache.writeOutdated(repository, april);
+  const damaged = new DamagedEntryLog();
 
-  const pullRequests = await caching.mergedPullRequests(repository, april);
+  const pullRequests = await caching.mergedPullRequests(repository, april, undefined, { damaged });
 
   expect({
     merged: pullRequests.map((pr) => pr.mergedAt),
     fetches: source.fetches,
-    reported: caching.takeDamagedEntries(),
+    reported: damaged.take(),
   }).toEqual({ merged: ['2026-04-10T10:00:00Z'], fetches: 1, reported: [] });
 });
 

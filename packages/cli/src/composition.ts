@@ -17,7 +17,6 @@ import {
   type AutoSaveSetting,
   type DefaultPort,
   type DefaultPortSetting,
-  type DamagedEntries,
   type DashboardPorts,
   type DashboardRequest,
   type ExportStore,
@@ -63,14 +62,6 @@ export type DashboardStart = Pick<ServeRequest, 'repos' | 'workSchedule' | 'migr
 
 function cachingSource({ pullRequests, now, localCache, autoSave: setting }: Adapters): CachingPullRequestSource {
   return new CachingPullRequestSource(pullRequests, new InMemoryCache(), now, autoSaving(localCache, setting));
-}
-
-function withDamaged<T extends object>(
-  result: T,
-  pullRequests: CachingPullRequestSource,
-): T & { damaged?: DamagedEntries[] } {
-  const damaged = pullRequests.takeDamagedEntries();
-  return damaged.length === 0 ? result : { ...result, damaged };
 }
 
 function scheduleFor(
@@ -195,7 +186,7 @@ function dashboardUseCase(
       queryPullRequestCount(portsFor(selection.requested(repos)), { ...query, ...scheduleOf(workSchedule) }, now()),
     query: async (query, onProgress) => {
       const { ports, request } = requestOf(query);
-      return withDamaged(await queryDashboard(ports, request, now(), onProgress), pullRequests);
+      return queryDashboard(ports, request, now(), onProgress);
     },
     gitHistory: gitHistoryOf(adapters, requests),
     groups: groupsOf(adapters, requests, github),
@@ -279,7 +270,7 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
     metric: async ({ repos, migration, part, ...request }) => {
       if (request.family === 'git') return linesChanged(adapters, repos, { ...request, part });
       const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
-      return withDamaged(await queryMetric(ports, request, now()), pullRequests);
+      return queryMetric(ports, request, now());
     },
     explain: ({ repos, ...request }) => explainPullRequest(portsFor(repos), request),
     exportHistory: async ({ repos, migration, force }, report) =>

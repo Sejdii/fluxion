@@ -1,6 +1,7 @@
 import type { DateRange } from '../calendar/date-range.js';
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { MigrationFacts } from '../repositories/migration.js';
+import type { DamagedEntries } from '../caching/damaged-entries.js';
 import type { ShallowNote } from './shallow-note.js';
 import type { Distribution } from './distribution.js';
 import type { WorkSchedule } from './work-schedule.js';
@@ -22,6 +23,7 @@ export interface MetricResult {
   workSchedule?: WorkSchedule;
   migration?: MigrationFacts;
   shallowNotes?: ShallowNote[];
+  damaged?: DamagedEntries[];
   rows: MetricRow[];
   distribution?: Distribution;
 }

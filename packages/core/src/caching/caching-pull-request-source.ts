@@ -4,17 +4,18 @@ import { isoDate } from '../calendar/dates.js';
 import { mergedWithin } from '../calendar/merged-within.js';
 import { monthChunks, monthHasEnded } from '../calendar/month-chunks.js';
 import { NO_LOCAL_MONTHS, type LocalMonths } from './auto-save.js';
-import { DamagedEntryLog, type DamagedEntries } from './damaged-entries.js';
 import { overlapOf } from '../calendar/read-window.js';
 import {
   repositoryKey,
+  type DamagedEntryReport,
   type FetchedPullRequest,
   type MonthListener,
   type PullRequestActivity,
   type PullRequestSource,
+  type ReadOptions,
   type RepositoryRef,
 } from '../source/pull-request-source.js';
-import type { DateRange, InstantRange, ReadWindow } from '../calendar/date-range.js';
+import type { DateRange, InstantRange } from '../calendar/date-range.js';
 
 export const IN_PROGRESS_TTL_MINUTES = 30;
 const MAX_CONCURRENT_MONTHS = 3;
@@ -43,7 +44,6 @@ function cacheKey(repository: RepositoryRef, month: DateRange): string {
 export class CachingPullRequestSource implements PullRequestSource {
   private readonly inFlight = new Map<string, Promise<PullRequestActivity[]>>();
   private generation = 0;
-  private readonly damaged = new DamagedEntryLog();
   private readonly fetchedEndedMonths = new Map<string, FetchedMonth>();
 
   constructor(
@@ -57,11 +57,11 @@ export class CachingPullRequestSource implements PullRequestSource {
     repository: RepositoryRef,
     range: DateRange,
     onMonthFetched?: MonthListener,
-    window: ReadWindow = {},
+    { window = {}, damaged }: ReadOptions = {},
   ): Promise<PullRequestActivity[]> {
     const months = await mapWithConcurrency(monthChunks(range), MAX_CONCURRENT_MONTHS, async (month) => {
       const readable = overlapOf(month, window);
-      const pullRequests = readable ? await this.cachedMonth(repository, readable) : [];
+      const pullRequests = readable ? await this.cachedMonth(repository, readable, damaged) : [];
       onMonthFetched?.(month);
       return pullRequests;
     });
@@ -80,10 +80,6 @@ export class CachingPullRequestSource implements PullRequestSource {
     return this.source.pullRequest(repository, number);
   }
 
-  takeDamagedEntries(): DamagedEntries[] {
-    return this.damaged.take();
-  }
-
   async saveFetchedMonths(): Promise<void> {
     const months = [...this.fetchedEndedMonths.values()];
     await mapWithConcurrency(months, MAX_CONCURRENT_MONTHS, ({ repository, month, pullRequests }) =>
@@ -98,11 +94,15 @@ export class CachingPullRequestSource implements PullRequestSource {
     await this.cache.clear();
   }
 
-  private async cachedMonth(repository: RepositoryRef, month: DateRange): Promise<PullRequestActivity[]> {
+  private async cachedMonth(
+    repository: RepositoryRef,
+    month: DateRange,
+    damaged?: DamagedEntryReport,
+  ): Promise<PullRequestActivity[]> {
     const key = cacheKey(repository, month);
     const cached = await this.cache.get(key);
     if (cached && this.isFresh(cached, month)) return cached.pullRequests;
-    const pending = this.inFlight.get(key) ?? this.fetchAndStore(key, repository, month);
+    const pending = this.inFlight.get(key) ?? this.fetchAndStore(key, repository, month, damaged);
     this.inFlight.set(key, pending);
     return pending;
   }
@@ -112,7 +112,11 @@ export class CachingPullRequestSource implements PullRequestSource {
     return fetchedAfterTheMonthEnded || this.now().getTime() - cached.fetchedAt < IN_PROGRESS_TTL_MINUTES * MINUTE_MS;
   }
 
-  private async localOrFetchedMonth(repository: RepositoryRef, month: DateRange): Promise<LoadedMonth> {
+  private async localOrFetchedMonth(
+    repository: RepositoryRef,
+    month: DateRange,
+    damaged?: DamagedEntryReport,
+  ): Promise<LoadedMonth> {
     if (!monthHasEnded(month, isoDate(this.now())))
       return { pullRequests: await this.source.mergedPullRequests(repository, month), unsavedFromHost: false };
     const saved = await this.localMonths.read(repository, month);
@@ -120,7 +124,7 @@ export class CachingPullRequestSource implements PullRequestSource {
     const fetched = await this.source.mergedPullRequests(repository, month);
     if (saved.state === 'damaged') {
       await this.localMonths.replaceDamaged(repository, month, fetched);
-      this.damaged.record(repository, month);
+      damaged?.record(repository, month);
       return { pullRequests: fetched, unsavedFromHost: false };
     }
     await this.localMonths.saveFetched(repository, month, fetched);
@@ -131,10 +135,11 @@ export class CachingPullRequestSource implements PullRequestSource {
     key: string,
     repository: RepositoryRef,
     month: DateRange,
+    damaged?: DamagedEntryReport,
   ): Promise<PullRequestActivity[]> {
     const generation = this.generation;
     try {
-      const { pullRequests, unsavedFromHost } = await this.localOrFetchedMonth(repository, month);
+      const { pullRequests, unsavedFromHost } = await this.localOrFetchedMonth(repository, month, damaged);
       if (generation === this.generation) {
         await this.cache.set(key, { fetchedAt: this.now().getTime(), pullRequests });
         if (unsavedFromHost) this.fetchedEndedMonths.set(key, { repository, month, pullRequests });

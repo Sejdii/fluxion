@@ -1,5 +1,6 @@
 import type { MetricResult, MetricRow } from '../../metrics/metric-result.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
+import { DamagedEntryLog } from '../../caching/damaged-entries.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { summaryOf } from '../../metrics/sample-summary.js';
 import { UsageError } from '../../errors.js';
@@ -87,12 +88,15 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   const bucketing = { period: request.period, range, workSchedule: request.workSchedule };
   checkWorkingDays(bucketing);
   const history = await selectedHistoryOf(ports, timeZone);
-  const pullRequests = await history.pullRequestsIn(range);
+  const damagedLog = new DamagedEntryLog();
+  const pullRequests = await history.pullRequestsIn(range, { damaged: damagedLog });
+  const damaged = damagedLog.take();
   const context = {
     range,
     ...(definition.unit ? { unit: definition.unit } : {}),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     ...(history.migration ? { migration: history.migration } : {}),
+    ...(damaged.length > 0 ? { damaged } : {}),
   };
   if ('measure' in selection) {
     const sample = { pullRequests, coverage: history.coverageOf(range) };

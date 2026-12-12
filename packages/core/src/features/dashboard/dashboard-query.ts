@@ -4,7 +4,7 @@ import { trackMonths, type ProgressListener } from './dashboard-progress.js';
 import { summaryOf, type Sample, type SampleSummary } from '../../metrics/sample-summary.js';
 import { LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
 import type { MigrationFacts } from '../../repositories/migration.js';
-import type { DamagedEntries } from '../../caching/damaged-entries.js';
+import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entries.js';
 import { UsageError } from '../../errors.js';
 import { bucketsOf, checkPeriod, checkWorkingDays } from '../../calendar/periods.js';
 import { displayName } from '../../source/pull-request-source.js';
@@ -67,6 +67,7 @@ interface Pools {
   history: SelectedHistory;
   selected: Sample;
   workSchedule: WorkSchedule | undefined;
+  damaged: DamagedEntries[];
 }
 
 function dashboardSummaryOf(definition: MetricDefinition, sample: Sample, pools: Pools): SampleSummary {
@@ -102,12 +103,20 @@ interface LoadPlan {
 }
 
 async function loadPools({ request, range, history }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
+  const damagedLog = new DamagedEntryLog();
   const onMonthFetched = trackMonths(history.utcDatesOf(range), history.reads, onProgress);
   const selected = {
-    pullRequests: await history.pullRequestsIn(range, onMonthFetched),
+    pullRequests: await history.pullRequestsIn(range, { onMonthFetched, damaged: damagedLog }),
     coverage: history.coverageOf(range),
   };
-  return { period: request.period, range, history, selected, workSchedule: request.workSchedule };
+  return {
+    period: request.period,
+    range,
+    history,
+    selected,
+    workSchedule: request.workSchedule,
+    damaged: damagedLog.take(),
+  };
 }
 
 function checkedRange(request: DashboardRequest, today: string): DateRange {
@@ -144,6 +153,7 @@ export async function queryDashboard(
     repositories: history.repositories.map(displayName),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     ...(history.migration ? { migration: history.migration } : {}),
+    ...(pools.damaged.length > 0 ? { damaged: pools.damaged } : {}),
     ...(localCache ? { localCache } : {}),
     metrics,
     weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, request.workSchedule),
