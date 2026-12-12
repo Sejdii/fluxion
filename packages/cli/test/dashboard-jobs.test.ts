@@ -15,6 +15,7 @@ const dashboard: Dashboard = {
 };
 
 interface PendingQuery {
+  groupId: string;
   query: DashboardQuery;
   progress: ProgressListener;
   succeed(): Promise<void>;
@@ -32,15 +33,14 @@ function harness({ quickAnswerMs = 0 } = {}) {
     count: () => Promise.reject(new Error('not used')),
     repositories: () => Promise.resolve([]),
     groups: () => Promise.resolve([]),
-    gitHistory: () => Promise.reject(new Error('not used')),
     timeZone: null,
     localCache: unusedLocalCache,
     refresh: () => Promise.resolve(void (state.refreshes += 1)),
-    query: (query, onProgress = () => undefined) =>
+    read: (groupId, query, onProgress = () => undefined) =>
       new Promise<Dashboard>((resolve, reject) => {
         const succeed = () => (resolve(dashboard), jobsSettled());
         const fail = (error: Error) => (reject(error), jobsSettled());
-        queries.push({ query, progress: onProgress, succeed, fail });
+        queries.push({ groupId, query, progress: onProgress, succeed, fail });
       }),
   };
   const app = createDashboardApp(useCase, '/srv/web', quickAnswerMs);
@@ -51,6 +51,7 @@ function harness({ quickAnswerMs = 0 } = {}) {
   return {
     queries,
     state,
+    send,
     start: (query = 'period=monthly') => send('POST', `/api/pr/jobs?${query}`),
     poll: (jobId: string) => send('GET', `/api/pr/jobs/${jobId}`),
   };
@@ -145,4 +146,19 @@ test('startingAJobIgnoresTheFormerComparisonParameters', async () => {
   const started = await api.start('period=monthly&compare=sometimes&largeLoadThreshold=1.5');
 
   expect([started.status, api.queries.map((pending) => pending.query)]).toEqual([202, [{ period: 'monthly' }]]);
+});
+
+test('theGitGroupIsServedByTheSameJobRoutes', async () => {
+  const api = harness();
+
+  const started = await api.send('POST', '/api/git/jobs?period=monthly');
+
+  expect(started.status).toBe(202);
+  expect(api.queries.map(({ groupId }) => groupId)).toEqual(['git']);
+});
+
+test('anUnknownGitJobIsNotFound', async () => {
+  const api = harness();
+
+  expect((await api.send('GET', '/api/git/jobs/unknown')).status).toBe(404);
 });

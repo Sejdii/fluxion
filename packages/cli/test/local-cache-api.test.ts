@@ -64,11 +64,10 @@ function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = 
   };
   const useCase: DashboardUseCase = {
     count: () => Promise.reject(new Error('not used')),
-    query: () => Promise.reject(new Error('not used')),
+    read: () => Promise.reject(new Error('not used')),
     refresh: () => Promise.resolve(),
     repositories: () => Promise.resolve([]),
     groups: () => Promise.resolve([]),
-    gitHistory: () => Promise.reject(new Error('not used')),
     timeZone: null,
     localCache,
   };

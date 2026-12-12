@@ -1,7 +1,7 @@
 import { DataError, type Dashboard } from '@fluxion/core';
 import { unusedLocalCache } from './unused-runners.js';
 import { expect, test } from 'vitest';
-import { createDashboardApp, type DashboardUseCase } from '../src/http/dashboard-app.js';
+import { createDashboardApp, type DashboardQuery } from '../src/http/dashboard-app.js';
 
 const facts = { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] };
 
@@ -17,16 +17,15 @@ const migrated: Dashboard = {
   metrics: [],
 };
 
-function appAnswering(query: DashboardUseCase['query']) {
+function appAnswering(query: (query: DashboardQuery) => Promise<Dashboard>) {
   const unused = () => Promise.reject(new Error('not used'));
   return createDashboardApp(
     {
-      query,
+      read: (_group, request) => query(request),
       count: unused,
       refresh: unused,
       repositories: unused,
       groups: unused,
-      gitHistory: unused,
       timeZone: null,
       localCache: unusedLocalCache,
     },

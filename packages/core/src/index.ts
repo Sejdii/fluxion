@@ -104,8 +104,17 @@ export type {
 } from './features/local-cache-storage/local-cache-status.js';
 export { clearLocalCache } from './features/local-cache-storage/clear-local-cache.js';
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';
-export { groupAvailability, listGroups } from './metrics/groups.js';
-export type { GithubAccess, GroupAccess, GroupAvailability, GroupRepository, MetricGroup } from './metrics/groups.js';
+export { groupAvailability, groupOf, listGroups } from './metric-groups.js';
+export type {
+  GithubAccess,
+  GroupAccess,
+  GroupAvailability,
+  GroupPorts,
+  GroupReadRequest,
+  GroupRepository,
+  GroupResult,
+  MetricGroup,
+} from './metric-groups.js';
 export { InMemoryGitHistorySource } from './source/in-memory-git-history-source.js';
 export type {
   CommitActivity,
@@ -115,7 +124,6 @@ export type {
   GitRepositoryFinder,
 } from './source/git-history-source.js';
 export { queryLinesChanged } from './features/lines-changed/lines-changed-query.js';
-export { queryGitDashboard } from './features/lines-changed/git-dashboard-query.js';
 export type {
   GitDashboard,
   GitDashboardPart,

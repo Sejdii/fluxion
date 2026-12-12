@@ -74,7 +74,7 @@ test('theDashboardRefusesToCountAnOutsideRepositoryThatWasNotGivenOnTheCommandLi
 test('theDashboardRefusesToQueryAnOutsideRepositoryThatWasNotGivenOnTheCommandLine', async () => {
   const dashboard = await composeDashboard(adapters(), {});
 
-  const result = dashboard.query({ period: 'monthly', repos: ['../sibling'] });
+  const result = dashboard.read('pr', { period: 'monthly', repos: ['../sibling'] });
 
   await expect(result).rejects.toThrow(new UsageError('Repository "../sibling" is outside /work/app'));
 });

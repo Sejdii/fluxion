@@ -9,7 +9,7 @@ import {
   explainPullRequest,
   exportFormerHistory,
   groupAvailability,
-  queryDashboard,
+  groupOf,
   queryLocalCacheCoverage,
   queryMetric,
   queryPullRequestCount,
@@ -27,6 +27,7 @@ import {
   type Migration,
   type PullRequestSource,
   type RepositoryFinder,
+  UsageError,
   type WorkSchedule,
 } from '@fluxion/core';
 import {
@@ -36,8 +37,9 @@ import {
   type GroupsQuery,
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
+import { groupPortsContextOf, groupPortsOf, type GroupPortsContext } from './group-ports.js';
 import { sessionCached } from './session-cached.js';
-import { gitDashboard, gitProblems, linesChanged } from './git-history.js';
+import { gitProblems, linesChanged } from './git-history.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
 import type { PortRunners, Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
@@ -158,13 +160,12 @@ function groupsOf(
   };
 }
 
-function gitHistoryOf(
-  adapters: Adapters,
-  { selection, scheduleOf }: DashboardRequests,
-): DashboardUseCase['gitHistory'] {
-  return async ({ repos, workSchedule, since, until, period }) => {
-    const paths = (await selection.optionsOf(repos)).map(({ path }) => path);
-    return gitDashboard(adapters, paths, { period, since, until, ...scheduleOf(workSchedule) });
+function readOf(context: GroupPortsContext, { selection, scheduleOf }: DashboardRequests): DashboardUseCase['read'] {
+  return async (groupId, { repos, workSchedule, ...query }, onProgress) => {
+    const group = groupOf(groupId);
+    if (!group) throw new UsageError(`Unknown metric group "${groupId}"`);
+    const requested = { finder: selection.requested(repos), options: () => selection.optionsOf(repos) };
+    return group.read({ ...query, ...scheduleOf(workSchedule) }, groupPortsOf(context, requested), onProgress);
   };
 }
 
@@ -177,18 +178,14 @@ function dashboardUseCase(
   const { now } = adapters;
   const requests = dashboardRequests(adapters, pullRequests, start, migrations);
   const github = sessionCached(adapters.githubAccess);
-  const { selection, portsFor, scheduleOf, requestOf } = requests;
+  const { selection, portsFor, scheduleOf } = requests;
   return {
     localCache: localCacheUseCase(adapters, pullRequests, requests),
     timeZone: start.workSchedule?.timeZone ?? null,
     repositories: selection.options,
     count: async ({ repos, workSchedule, ...query }) =>
       queryPullRequestCount(portsFor(selection.requested(repos)), { ...query, ...scheduleOf(workSchedule) }, now()),
-    query: async (query, onProgress) => {
-      const { ports, request } = requestOf(query);
-      return queryDashboard(ports, request, now(), onProgress);
-    },
-    gitHistory: gitHistoryOf(adapters, requests),
+    read: readOf(groupPortsContextOf(adapters, pullRequests, start.migration, migrations), requests),
     groups: groupsOf(adapters, requests, github),
     refresh: () => {
       github.clear();

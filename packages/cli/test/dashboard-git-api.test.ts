@@ -29,7 +29,7 @@ async function world() {
   const history = new InMemoryGitHistorySource();
   history.set('/work/app', [commit('2026-03-10T10:00:00Z', 5, 2), commit('2026-04-14T10:00:00Z', 1, 4)]);
   history.set('/work/lib', [commit('2026-03-12T10:00:00Z', 10, 0)]);
-  const calls = { pullRequests: 0 };
+  const calls = { pullRequests: 0, github: 0 };
   const pullRequests = new InMemoryPullRequestSource();
   const watched = {
     ...pullRequests,
@@ -43,7 +43,7 @@ async function world() {
       pullRequests: watched,
       gitHistory: history,
       repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
-      githubAccess: () => Promise.resolve({ state: 'missing' }),
+      githubAccess: () => (calls.github++, Promise.resolve({ state: 'missing' })),
       readMigrations: () => Promise.resolve([]),
       exportStore: () => new InMemoryExportStore(),
       localCache: new InMemoryLocalCache(),
@@ -164,10 +164,12 @@ test('nothingIsReadFromGitHubOrGitUntilTheGroupIsOpened', async () => {
   await api.request('/api/groups?repos=app');
   await api.request('/api/repositories');
   expect(reads).toBe(0);
+  const githubAfterGroups = calls.github;
 
   await gitJob(api);
   expect(reads).toBeGreaterThan(0);
   expect(calls.pullRequests).toBe(0);
+  expect(calls.github).toBe(githubAfterGroups);
 });
 
 test('aShallowRepositoryKeepsGitAvailableAndCarriesANoteWithItsOldestCommitDate', async () => {

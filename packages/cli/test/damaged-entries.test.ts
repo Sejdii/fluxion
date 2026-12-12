@@ -1,3 +1,4 @@
+import { readDashboard } from './read-dashboard.js';
 import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
@@ -87,7 +88,7 @@ test('theDashboardResponseCarriesTheDamagedEntries', async () => {
   world.localCache.writeDamaged(web, april);
   const dashboard = await composeDashboard(world, {});
 
-  const response = await dashboard.query({ period: 'monthly', since: '2026-04-01', until: '2026-04-30' });
+  const response = await readDashboard(dashboard, { period: 'monthly', since: '2026-04-01', until: '2026-04-30' });
 
   expect(response.damaged).toEqual([{ repository: 'github.com/acme/web', months: ['2026-04'] }]);
 });
@@ -97,10 +98,10 @@ test('theDashboardDoesNotReportAReplacedEntryOnTheNextLoad', async () => {
   world.localCache.writeDamaged(web, april);
   const dashboard = await composeDashboard(world, {});
   const query = { period: 'monthly', since: '2026-04-01', until: '2026-04-30' };
-  await dashboard.query(query);
+  await readDashboard(dashboard, query);
   await dashboard.refresh();
 
-  const response = await dashboard.query(query);
+  const response = await readDashboard(dashboard, query);
 
   expect(response.damaged).toBeUndefined();
 });

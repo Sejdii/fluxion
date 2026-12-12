@@ -1,3 +1,4 @@
+import { readDashboard } from './read-dashboard.js';
 import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
@@ -76,7 +77,7 @@ test('theWeeklyHeatmapUsesTheScheduleOfTheRequestOverTheStartSchedule', async ()
   const dashboard = await dashboardStarted({ workSchedule: warsaw });
   const utcEvenings = parseWorkSchedule({ days: 'mon-sun', hours: '22:00-23:00', timeZone: 'UTC' });
 
-  const { weeklyHeatmap } = await dashboard.query({
+  const { weeklyHeatmap } = await readDashboard(dashboard, {
     period: 'daily',
     since: '2026-05-31',
     until: '2026-06-01',
