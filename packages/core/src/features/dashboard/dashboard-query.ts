@@ -42,6 +42,7 @@ export interface DashboardMetric {
   singleValue: SampleSummary;
   trend: Trend;
   distribution?: Distribution;
+  weeklyHeatmap?: WeeklyHeatmap;
 }
 
 export interface Dashboard {
@@ -57,7 +58,6 @@ export interface Dashboard {
   damaged?: DamagedEntries[];
   localCache?: LocalCacheCoverage;
   metrics: DashboardMetric[];
-  weeklyHeatmap?: WeeklyHeatmap;
 }
 
 interface Pools {
@@ -91,6 +91,9 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
     trend,
     ...(definition.distribution
       ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, pools.workSchedule) }
+      : {}),
+    ...(definition.weeklyHeatmap
+      ? { weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, pools.workSchedule) }
       : {}),
   };
 }
@@ -143,7 +146,6 @@ export async function queryDashboard(
     ...(pools.damaged.length > 0 ? { damaged: pools.damaged } : {}),
     localCache,
     metrics,
-    weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, request.workSchedule),
   };
 }
 

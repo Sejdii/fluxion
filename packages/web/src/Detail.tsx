@@ -1,9 +1,6 @@
 import type { Dashboard, DashboardMetric, Panel } from '@fluxion/core';
 
-export type DetailFacts = Pick<
-  Dashboard,
-  'period' | 'n' | 'workSchedule' | 'damaged' | 'migration' | 'weeklyHeatmap'
-> & {
+export type DetailFacts = Pick<Dashboard, 'period' | 'n' | 'workSchedule' | 'damaged' | 'migration'> & {
   panels?: Panel[];
   emptyMessage?: string;
 };
@@ -19,7 +16,8 @@ import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf,
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
-import { WeeklyHeatmap } from './WeeklyHeatmap.js';
+import { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
+import type { Moment } from './weekly-heatmap.js';
 
 interface MetricViewProps {
   metric: DashboardMetric;
@@ -141,6 +139,7 @@ interface DetailProps {
 
 export function Detail({ dashboard, metric, onChoose = () => undefined }: DetailProps) {
   const day = workingDayOf(dashboard.workSchedule);
+  const [moment, setMoment] = useState<Moment>('merged');
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
       <Hero metric={metric} dashboard={dashboard} day={day} onChoose={onChoose} />
@@ -152,7 +151,9 @@ export function Detail({ dashboard, metric, onChoose = () => undefined }: Detail
       ) : (
         <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} />
       )}
-      {dashboard.n > 0 && dashboard.weeklyHeatmap ? <WeeklyHeatmap heatmap={dashboard.weeklyHeatmap} /> : null}
+      {dashboard.n > 0 && metric.weeklyHeatmap ? (
+        <WeeklyHeatmapFigure heatmap={metric.weeklyHeatmap} moment={moment} onMoment={setMoment} />
+      ) : null}
     </main>
   );
 }
