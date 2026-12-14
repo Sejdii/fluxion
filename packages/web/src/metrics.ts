@@ -1,5 +1,6 @@
 import type { DashboardMetric, DashboardRow, DashboardSummary } from '@fluxion/core';
 import type { ChartPeriod } from './chart/index.js';
+import { chartTitleOf, oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
 
 export const METRIC_NAMES: Record<string, string> = {
   reviewWaitingTime: 'Review waiting time',
@@ -69,6 +70,10 @@ export function nameOf(metric: DashboardMetric): string {
   return METRIC_NAMES[metric.id] ?? metric.id;
 }
 
+export function titleOf(metric: DashboardMetric): string {
+  return chartTitleOf(metric.id) ?? nameOf(metric);
+}
+
 export function isTotal(metric: DashboardMetric): boolean {
   return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
@@ -84,6 +89,10 @@ export function headlineOf(metric: DashboardMetric, singleValue: DashboardSummar
 export function inRailOrder(metrics: DashboardMetric[]): DashboardMetric[] {
   const position = (metric: DashboardMetric): number => Object.keys(METRIC_NAMES).indexOf(metric.id);
   return [...metrics].sort((a, b) => position(a) - position(b));
+}
+
+export function railMetricsOf(metrics: DashboardMetric[], chosen: ChosenVariants): DashboardMetric[] {
+  return oneVariantPerChart(inRailOrder(metrics), chosen);
 }
 
 export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {

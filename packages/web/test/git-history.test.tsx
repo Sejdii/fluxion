@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
 import { DataTable } from '../src/DataTable.js';
-import { inRailOrder } from '../src/metrics.js';
+import { railMetricsOf } from '../src/metrics.js';
 import { CLOCK_DAY } from '../src/working-day.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
@@ -53,10 +53,10 @@ function notice(tone: Panel['tone'], text: string): Panel {
   return { kind: 'notice', tone, text };
 }
 
-function rail(shown: GitDashboardMetric[]): string {
+function rail(chosen: Record<string, string> = {}): string {
   return renderToStaticMarkup(
     <Rail
-      metrics={inRailOrder(shown)}
+      metrics={railMetricsOf([...metrics].reverse(), chosen)}
       selectedId="linesChanged"
       onSelect={() => undefined}
       loading={false}
@@ -65,19 +65,42 @@ function rail(shown: GitDashboardMetric[]): string {
   );
 }
 
-test('theRailListsTheLineAndCommitTotalsBeforeTheirDailyRates', () => {
-  const names = [...rail([...metrics].reverse()).matchAll(/class="card-name">([^<]+)</g)].map((match) => match[1]);
+function cardNamesOf(markup: string): (string | undefined)[] {
+  return [...markup.matchAll(/class="card-name">([^<]+)</g)].map((match) => match[1]);
+}
 
-  expect(names).toEqual([
-    'Lines changed',
-    'Lines added',
-    'Lines deleted',
-    'Commits',
-    'Daily rate of lines changed',
-    'Daily rate of lines added',
-    'Daily rate of lines deleted',
-    'Daily rate of commits',
-  ]);
+function pressedOf(markup: string, group: string): (string | undefined)[] {
+  const buttons = new RegExp(`role="group" aria-label="${group}">(.*?)</div>`).exec(markup)?.[1] ?? '';
+  return [...buttons.matchAll(/aria-pressed="(true|false)"[^>]*>([^<]+)</g)].map(
+    ([, pressed, label]) => `${label}${pressed === 'true' ? '*' : ''}`,
+  );
+}
+
+test('theRailListsOneChartForLinesOfCodeAndOneForCommits', () => {
+  expect(cardNamesOf(rail())).toEqual(['Lines of code', 'Commits']);
+});
+
+test('aRailCardShowsTheValueOfTheChosenSwitches', () => {
+  const markup = rail({ 'Lines of code': 'linesAddedPerDay' });
+
+  expect(markup).toContain('<span class="card-value num">1.6</span>');
+  expect(markup).toContain('added, daily rate');
+});
+
+test('linesOfCodeSwitchesBetweenChangedAddedDeletedAndTheDailyRate', () => {
+  const markup = draw({}, 'linesAddedPerDay');
+
+  expect(markup).toContain('<h1>Lines of code</h1>');
+  expect(pressedOf(markup, 'Lines')).toEqual(['Changed', 'Added*', 'Deleted']);
+  expect(pressedOf(markup, 'Statistic')).toEqual(['Total', 'Daily rate*']);
+});
+
+test('commitsSwitchesOnlyBetweenTheTotalAndTheDailyRate', () => {
+  const markup = draw({}, 'commits');
+
+  expect(markup).toContain('<h1>Commits</h1>');
+  expect(markup).not.toContain('aria-label="Lines"');
+  expect(pressedOf(markup, 'Statistic')).toEqual(['Total*', 'Daily rate']);
 });
 
 test('commitsAndTheirDailyRateAreDrawnAsTheirOwnCharts', () => {
@@ -104,13 +127,6 @@ test('aRiseInCommitsAndInTheirDailyRateIsShownAsGood', () => {
 
 test('aRiseInLinesIsShownAsNeutral', () => {
   expect(toneOfARise('linesChanged')).toContain('stage tone-neutral');
-});
-
-test('thePartAndStatisticButtonsAreGone', () => {
-  const markup = draw();
-
-  expect(markup).not.toMatch(/aria-label="Lines"|aria-label="Statistic"/);
-  expect(markup).not.toMatch(/>(Changed|Added|Deleted|Total|Per day)</);
 });
 
 test('theLinesAreDrawnAsBarsWithTheSingleValueOfTheChosenMetric', () => {

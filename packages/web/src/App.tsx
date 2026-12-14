@@ -5,7 +5,8 @@ import { Alert, Detail, type DetailFacts } from './Detail.js';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from './GroupPicker.js';
 import { DetailSkeleton } from './Loading.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
-import { inRailOrder } from './metrics.js';
+import { chartTitleOf, type ChosenVariants } from './chart-variants.js';
+import { railMetricsOf } from './metrics.js';
 import { selectionKey } from './query.js';
 import { StorageDrawer } from './StorageDrawer.js';
 import { Rail } from './Rail.js';
@@ -36,20 +37,31 @@ function shownOf(state: DashboardState): Shown {
   return state.activeGroup === GIT_HISTORY ? state.gitDashboard : state.dashboard;
 }
 
-function MetricDetail({ dashboard, selectedId }: { dashboard: Shown; selectedId: string | undefined }) {
-  const metrics = dashboard ? inRailOrder(dashboard.metrics) : [];
-  const selected = metrics.find((metric) => metric.id === selectedId) ?? metrics[0];
-  if (!dashboard || !selected) return <main className="stage" />;
-  return <Detail dashboard={dashboard} metric={selected} />;
+interface Selection {
+  selectedId: string | undefined;
+  chosen: ChosenVariants;
+  choose(id: string): void;
 }
 
-function DetailPane({
-  state,
-  selectedId,
-}: {
-  state: DashboardState & DashboardActions;
-  selectedId: string | undefined;
-}) {
+function useSelection(): Selection {
+  const [selectedId, setSelectedId] = useState<string>();
+  const [chosen, setChosen] = useState<ChosenVariants>({});
+  const choose = (id: string): void => {
+    setSelectedId(id);
+    const chart = chartTitleOf(id);
+    if (chart) setChosen((previous) => ({ ...previous, [chart]: id }));
+  };
+  return { selectedId, chosen, choose };
+}
+
+function MetricDetail({ dashboard, selection }: { dashboard: Shown; selection: Selection }) {
+  const metrics = dashboard ? railMetricsOf(dashboard.metrics, selection.chosen) : [];
+  const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
+  if (!dashboard || !selected) return <main className="stage" />;
+  return <Detail dashboard={dashboard} metric={selected} onChoose={selection.choose} />;
+}
+
+function DetailPane({ state, selection }: { state: DashboardState & DashboardActions; selection: Selection }) {
   const { loading, cancelled, error, activeGroup } = state;
   if (loading) {
     return (
@@ -66,7 +78,7 @@ function DetailPane({
     return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
   }
   if (error) return <ErrorPane message={error} onRetry={state.retry} />;
-  return <MetricDetail dashboard={shownOf(state)} selectedId={selectedId} />;
+  return <MetricDetail dashboard={shownOf(state)} selection={selection} />;
 }
 
 function AppControls({ state }: { state: DashboardState & DashboardActions }) {
@@ -133,28 +145,28 @@ function isChoosing({ groups, activeGroup, loading, error }: DashboardState): bo
   return groups.length > 0 && activeGroup === null && !loading && !error;
 }
 
-function railOf(state: DashboardState): { metrics: DashboardMetric[]; day: WorkingDay } {
+function railOf(state: DashboardState, chosen: ChosenVariants): { metrics: DashboardMetric[]; day: WorkingDay } {
   const showing = state.loading || state.error || state.cancelled ? null : shownOf(state);
   return {
-    metrics: showing ? inRailOrder(showing.metrics) : [],
+    metrics: showing ? railMetricsOf(showing.metrics, chosen) : [],
     day: workingDayOf(showing?.workSchedule),
   };
 }
 
 function AppBody({ state }: { state: DashboardState & DashboardActions }) {
-  const [selectedId, setSelectedId] = useState<string>();
-  const { metrics, day } = railOf(state);
+  const selection = useSelection();
+  const { metrics, day } = railOf(state, selection.chosen);
   if (isChoosing(state)) return <GroupStart state={state} />;
   return (
     <div className="layout">
       <Rail
         metrics={metrics}
-        selectedId={selectedId ?? metrics[0]?.id ?? ''}
-        onSelect={setSelectedId}
+        selectedId={selection.selectedId ?? metrics[0]?.id ?? ''}
+        onSelect={selection.choose}
         loading={state.loading}
         day={day}
       />
-      <DetailPane state={state} selectedId={selectedId} />
+      <DetailPane state={state} selection={selection} />
     </div>
   );
 }
