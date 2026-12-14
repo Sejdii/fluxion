@@ -1,10 +1,5 @@
 import { resolve } from 'node:path';
-import {
-  queryLinesChanged,
-  type GitHistorySource,
-  type GitRepositoryFinder,
-  type LinesChangedRequest,
-} from '@fluxion/core';
+import { queryGitMetric, type GitHistorySource, type GitRepositoryFinder, type GitMetricRequest } from '@fluxion/core';
 import type { RepositoryLocator } from './repository-selection.js';
 
 interface GitAdapters {
@@ -27,7 +22,7 @@ export function gitProblems({ gitHistory, repositories }: GitAdapters): Pick<Git
   return { problemWith: (path) => gitHistory.problemWith(resolve(repositories.directory, path)) };
 }
 
-export function linesChanged(adapters: GitAdapters, repos: string[] | undefined, request: LinesChangedRequest) {
+export function gitMetric(adapters: GitAdapters, repos: string[] | undefined, request: GitMetricRequest) {
   const ports = { history: adapters.gitHistory, repositories: gitRepositories(adapters, repos) };
-  return queryLinesChanged(ports, request, adapters.now());
+  return queryGitMetric(ports, request, adapters.now());
 }

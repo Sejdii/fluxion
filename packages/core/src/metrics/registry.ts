@@ -5,6 +5,7 @@ import type { WorkSchedule } from './work-schedule.js';
 import type { DistributionMeasure } from './distribution.js';
 import { summarize, type Statistic } from './statistics.js';
 import { linesChanged } from './lines-changed.js';
+import { commits } from './commits.js';
 import type { MetricInfo } from './metric-info.js';
 
 export interface MetricDefinition extends MetricInfo {
@@ -92,7 +93,7 @@ export function statisticsOf({ statistics, distribution }: MetricInfo & { distri
   return distribution ? [...statistics, DISTRIBUTION] : statistics;
 }
 
-const allMetrics: readonly MetricInfo[] = [...registry, linesChanged];
+const allMetrics: readonly MetricInfo[] = [...registry, linesChanged, commits];
 
 export function listMetrics(): MetricSummary[] {
   return allMetrics.map((definition) => ({

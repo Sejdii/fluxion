@@ -75,6 +75,6 @@ export const gitHistorySource: GitHistorySource = {
   defaultBranchCommits: async (path) => {
     const branch = await defaultBranch(path);
     if (!branch) return [];
-    return parseCommits(await git(path, ['log', branch, '--numstat', '-M', '--format=%x00%cI']));
+    return parseCommits(await git(path, ['log', branch, '--no-merges', '--numstat', '-M', '--format=%x00%cI']));
   },
 };

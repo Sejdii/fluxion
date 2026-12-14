@@ -93,12 +93,16 @@ The lines added plus the lines deleted in a merged PR, with no exclusions.
 _Avoid_: Diff size, change size
 
 **Lines changed**:
-The lines added plus the lines deleted by the commits that landed on a repository's default branch in a period, with no exclusions. It is a total over the period and over every pooled repository, a measure of how much the code moved, and never a median or p90 per commit. A commit belongs to the period of its committer date, and each commit counts once. It is the metric of the git history group.
+The lines added plus the lines deleted by the commits that landed on a repository's default branch in a period, with no exclusions. It is a total over the period and over every pooled repository, a measure of how much the code moved, and never a median or p90 per commit. A commit belongs to the period of its committer date, and each commit counts once. It is a metric of the git history group.
 _Avoid_: Churn, code volume, PR size (a different measure, read per merged PR)
 
 **Default branch**:
 The branch whose history lines changed is read from: the one `origin/HEAD` points to, otherwise a local `main`, otherwise a local `master`. A repository with none of these has no default branch, and the git history group is unavailable for it. The checked-out branch is never used as a fallback. Only local history is read, so it is as fresh as the last fetch.
 _Avoid_: Main branch, trunk, current branch
+
+**Commits**:
+The number of commits that landed on a repository's default branch in a period, pooled over every selected repository and never broken down by author. A commit belongs to the period of its committer date, and each commit counts once. Merge commits are not counted. It is a metric of the git history group.
+_Avoid_: Commit frequency, activity, contributions
 
 **Lines added**:
 The added part of lines changed.
@@ -109,7 +113,7 @@ The deleted part of lines changed.
 _Avoid_: Removals
 
 **Daily rate**:
-Lines changed divided by the number of days of a period or range, so that periods of different length can be compared. A day is a working day when a work schedule is set, and a calendar day otherwise, and days without commits count. Only the days inside the range and up to today are counted, so a partial period still has a comparable rate. It is pooled over every selected repository, and the daily rate of a whole range is its total divided by all its days, never an average of the periods' rates. It applies to lines added and lines deleted as well. It is a statistic of lines changed, next to the total.
+Lines changed or commits divided by the number of days of a period or range, so that periods of different length can be compared. A day is a working day when a work schedule is set, and a calendar day otherwise, and days without commits count. Only the days inside the range and up to today are counted, so a partial period still has a comparable rate. It is pooled over every selected repository, and the daily rate of a whole range is its total divided by all its days, never an average of the periods' rates. It applies to lines added and lines deleted as well. It is a statistic of lines changed and of commits, next to the total.
 _Avoid_: Velocity, productivity, throughput, average per day
 
 **Comments**:
@@ -155,7 +159,7 @@ How the merged PRs of the whole range spread across fixed bins of a per-PR measu
 _Avoid_: Normal distribution, bell curve, histogram (for the concept)
 
 **Weekly heatmap**:
-The merged PRs of the whole range counted by the weekday and clock hour of one moment in their life, either their merge or their ready for review, read in the calendar's time zone. Each cell is a total over the range, never an average per week, and it is pooled over every selected repository. When a work schedule is set, only working days and the clock hours that overlap the working hours are shown. A PR whose moment falls outside the working hours is left out and counted as outside working hours, and it is never moved to the nearest working time. Without a work schedule, all seven days and 24 hours are shown in UTC.
+The merged PRs of the whole range counted by the weekday and clock hour of one moment in their life, either their merge or their ready for review, read in the calendar's time zone. Each cell is a total over the range, never an average per week, and it is pooled over every selected repository. When a work schedule is set, only working days and the clock hours that overlap the working hours are shown. A PR whose moment falls outside the working hours is left out and counted as outside working hours, and it is never moved to the nearest working time. Without a work schedule, all seven days and 24 hours are shown in UTC. It belongs to PRs merged and to no other metric.
 _Avoid_: Punch card, activity heatmap
 
 **Trend**:

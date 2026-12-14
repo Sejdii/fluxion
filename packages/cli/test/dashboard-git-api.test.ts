@@ -102,6 +102,21 @@ test('theSingleValueAndTheTrendComeWithEachPart', async () => {
   expect(metricOf(body, 'deleted').trend.verdict).toBe('notEnoughPeriods');
 });
 
+test('theGitJobAnswersCommitsAndTheirDailyRate', async () => {
+  const { api } = await world();
+
+  const body = (await (await gitJob(api)).json()) as GitDashboard;
+
+  const byId = (id: string) => body.metrics.find((metric) => metric.id === id);
+  expect(byId('commits')?.rows.map((row) => [row.period, row.values['total']])).toEqual([
+    ['2026-03', 2],
+    ['2026-04', 1],
+  ]);
+  expect(byId('commits')?.singleValue.values['total']).toBe(3);
+  expect(byId('commits')?.trend.verdict).toBe('notEnoughPeriods');
+  expect(byId('commitsPerDay')?.singleValue.values['total']).toBe(3 / 61);
+});
+
 test('theReposParameterPoolsOnlyTheSelectedRepositories', async () => {
   const { api } = await world();
 
@@ -158,7 +173,7 @@ test('theGitJobIsPolledByItsId', async () => {
   const { api } = await world();
   const started = (await (await gitJob(api, RANGE)).json()) as GitDashboard;
 
-  expect(started.metrics).toHaveLength(6);
+  expect(started.metrics).toHaveLength(8);
   expect((await api.request('/api/git/jobs/unknown')).status).toBe(404);
 });
 

@@ -61,6 +61,10 @@ period   prsMerged  n
 - `--repos a,b` (or a repeated flag) takes paths relative to the current folder instead.
 - Several repositories are pooled: their merged PRs are combined before statistics. So a median is over all PRs, not an average of per-repository medians. If one repository fails, the command fails (exit `2`) and names it on stderr.
 
+## Git history
+
+`fluxion git linesChanged|commits total|perDay <period>` reads local git history instead of pull requests. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted and `--part` works only with `linesChanged`. See [Git history](metrics.md#git-history-git-family).
+
 ## Shallow clones
 
 Git history stays available for a shallow clone. History before the oldest commit present is incomplete, so Fluxion prints one note per shallow repository on stderr, and the dashboard's Git history view shows the same text. With `--json` the notes are in `shallowNotes`.

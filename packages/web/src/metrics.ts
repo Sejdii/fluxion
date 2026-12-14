@@ -1,5 +1,6 @@
 import type { DashboardMetric, DashboardRow, DashboardSummary } from '@fluxion/core';
 import type { ChartPeriod } from './chart/index.js';
+import { chartTitleOf, oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
 
 export const METRIC_NAMES: Record<string, string> = {
   reviewWaitingTime: 'Review waiting time',
@@ -11,9 +12,11 @@ export const METRIC_NAMES: Record<string, string> = {
   linesChanged: 'Lines changed',
   linesAdded: 'Lines added',
   linesDeleted: 'Lines deleted',
+  commits: 'Commits',
   linesChangedPerDay: 'Daily rate of lines changed',
   linesAddedPerDay: 'Daily rate of lines added',
   linesDeletedPerDay: 'Daily rate of lines deleted',
+  commitsPerDay: 'Daily rate of commits',
 };
 
 export type Preference = 'lower' | 'higher' | 'neutral';
@@ -22,6 +25,8 @@ const PREFERENCES: Record<string, Preference> = {
   reviewWaitingTime: 'lower',
   totalReviewTime: 'lower',
   prsMerged: 'higher',
+  commits: 'higher',
+  commitsPerDay: 'higher',
 };
 
 const HELP: Record<string, string> = {
@@ -34,9 +39,11 @@ const HELP: Record<string, string> = {
   linesChanged: 'added plus deleted, on the default branch',
   linesAdded: 'added, on the default branch',
   linesDeleted: 'deleted, on the default branch',
+  commits: 'on the default branch, merge commits left out',
   linesChangedPerDay: 'per day, added plus deleted; working days when a schedule is set',
   linesAddedPerDay: 'per day, added; working days when a schedule is set',
   linesDeletedPerDay: 'per day, deleted; working days when a schedule is set',
+  commitsPerDay: 'per day, merge commits left out; working days when a schedule is set',
 };
 
 const MORE_FEWER: [string, string] = ['more', 'fewer'];
@@ -63,6 +70,10 @@ export function nameOf(metric: DashboardMetric): string {
   return METRIC_NAMES[metric.id] ?? metric.id;
 }
 
+export function titleOf(metric: DashboardMetric): string {
+  return chartTitleOf(metric.id) ?? nameOf(metric);
+}
+
 export function isTotal(metric: DashboardMetric): boolean {
   return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
@@ -78,6 +89,10 @@ export function headlineOf(metric: DashboardMetric, singleValue: DashboardSummar
 export function inRailOrder(metrics: DashboardMetric[]): DashboardMetric[] {
   const position = (metric: DashboardMetric): number => Object.keys(METRIC_NAMES).indexOf(metric.id);
   return [...metrics].sort((a, b) => position(a) - position(b));
+}
+
+export function railMetricsOf(metrics: DashboardMetric[], chosen: ChosenVariants): DashboardMetric[] {
+  return oneVariantPerChart(inRailOrder(metrics), chosen);
 }
 
 export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {

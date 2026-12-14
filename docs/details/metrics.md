@@ -2,7 +2,7 @@
 
 [← Back to README](../../README.md)
 
-The metrics below belong to the `pr` family and count **merged** pull requests. The `git` family is described [at the end](#lines-changed-git-family). Terms are defined in [GLOSSARY.md](../../GLOSSARY.md).
+The metrics below belong to the `pr` family and count **merged** pull requests. The `git` family is described [at the end](#git-history-git-family). Terms are defined in [GLOSSARY.md](../../GLOSSARY.md).
 
 | Metric              | Unit  | Statistics                      | What it measures                                         |
 | ------------------- | ----- | ------------------------------- | -------------------------------------------------------- |
@@ -105,13 +105,14 @@ values
 - A pull request number that does not exist in the repository is a data error (exit `2`).
 - `explain` looks only at the current repository, not at [migrated history](migration.md).
 
-## Lines changed (git family)
+## Git history (git family)
 
-`fluxion git linesChanged total <period>` reads **lines changed** from the local git history of each repository, so it works for repositories on GitLab, Bitbucket or with no remote and never calls `gh`.
+`fluxion git linesChanged|commits total|perDay <period>` reads **lines changed** and **commits** from the local git history of each repository, so it works for repositories on GitLab, Bitbucket or with no remote and never calls `gh`.
 
-| Metric         | Unit  | Statistics | What it measures                                                    |
-| -------------- | ----- | ---------- | ------------------------------------------------------------------- |
-| `linesChanged` | lines | `total`    | Lines added plus lines deleted by the commits on the default branch |
+| Metric         | Unit    | Statistics        | What it measures                                                    |
+| -------------- | ------- | ----------------- | ------------------------------------------------------------------- |
+| `linesChanged` | lines   | `total`, `perDay` | Lines added plus lines deleted by the commits on the default branch |
+| `commits`      | commits | `total`, `perDay` | Commits that landed on the default branch, merge commits left out   |
 
 ```bash
 fluxion git linesChanged total monthly --since 2026-01-01
@@ -123,9 +124,11 @@ period   linesChanged (lines)  added  deleted  n
 ```
 
 - It is a **total** over the period and over all pooled repositories, never a median per commit, and it is separate from `prSize`, which is read per merged PR.
-- `n` is the number of commits. Table and `--json` carry `added`, `deleted` and `changed` for every period; `--part changed|added|deleted` (default `changed`) chooses which one is the headline `value`.
+- `n` is the number of commits, without merge commits. For `linesChanged`, table and `--json` carry `added`, `deleted` and `changed` for every period; `--part changed|added|deleted` (default `changed`) chooses which one is the headline `value`.
 - The **default branch** is the one `origin/HEAD` points to, otherwise a local `main`, otherwise a local `master`. The checked-out branch is never used and `git fetch` is never run. See [ADR 0016](../adr/0016-lines-changed-are-read-from-the-default-branchs-history-by-committer-date.md).
 - A commit belongs to the period of its **committer date**, read as a calendar date in the work schedule time zone (UTC without one). With a work schedule, a commit on a non-working day belongs to the closest working day before it.
-- Merge commits add no lines, each commit counts once, bots and all files count, binary files count as 0 and a renamed file counts only its edited lines.
+- `perDay` is the **daily rate**: the total divided by the days of the period inside the range and up to today, working days with a work schedule and calendar days without one. A period with no such day shows `-`.
+- `commits` takes no `--part`, and its rows carry no `added`, `deleted` or `changed`.
+- Merge commits are not counted and add no lines. Each commit counts once, bots and all files count, binary files count as 0 and a renamed file counts only its edited lines.
 - If `git` is missing, a repository has no commits or no default branch is found, the group is unavailable: the command prints the reason naming the repository and exits with `2`. One unavailable repository makes the whole group unavailable.
 - It takes `--since`, `--until`, `--repos`, `--json` and the work schedule flags (not `--migration`). It waits as long as `git log` takes.

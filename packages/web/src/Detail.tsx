@@ -9,12 +9,13 @@ export type DetailFacts = Pick<
 };
 import { useState } from 'react';
 import { Chart, Distribution } from './chart/index.js';
+import { switchesOf } from './chart-variants.js';
 import { chartDistributionOf } from './distribution.js';
 import { DamagedEntriesNotice } from './DamagedEntries.js';
 import { DataTable } from './DataTable.js';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { MigrationNotice } from './Migration.js';
-import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf } from './metrics.js';
+import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.js';
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
@@ -41,16 +42,35 @@ function HeroTrend({ metric, dashboard, day }: MetricViewProps) {
   );
 }
 
-function Hero({ metric, dashboard, day }: MetricViewProps) {
+function Switches({ metric, onChoose }: { metric: DashboardMetric; onChoose(id: string): void }) {
+  const switches = switchesOf(metric.id);
+  if (switches.length === 0) return null;
+  return (
+    <div className="switches">
+      {switches.map(({ label, options }) => (
+        <div key={label} className="seg" role="group" aria-label={label}>
+          {options.map((option) => (
+            <button key={option.id} type="button" aria-pressed={option.pressed} onClick={() => onChoose(option.id)}>
+              {option.label}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Hero({ metric, dashboard, day, onChoose }: MetricViewProps & { onChoose(id: string): void }) {
   const workingHours = metric.unit === 'hours' && dashboard.workSchedule;
   return (
     <div className="hero">
       <div className="hero-title">
-        <h1>{nameOf(metric)}</h1>
+        <h1>{titleOf(metric)}</h1>
         <div className="muted">
           {helpOf(metric)}
           {workingHours ? <span className="working-hours"> · working hours</span> : null}
         </div>
+        <Switches metric={metric} onChoose={onChoose} />
       </div>
       <div className="hero-figure">
         <HeroTrend metric={metric} dashboard={dashboard} day={day} />
@@ -116,20 +136,21 @@ function emptyText(metric: DashboardMetric, message: string | undefined): string
 interface DetailProps {
   dashboard: DetailFacts;
   metric: DashboardMetric;
+  onChoose?(id: string): void;
 }
 
-export function Detail({ dashboard, metric }: DetailProps) {
+export function Detail({ dashboard, metric, onChoose = () => undefined }: DetailProps) {
   const day = workingDayOf(dashboard.workSchedule);
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
-      <Hero metric={metric} dashboard={dashboard} day={day} />
+      <Hero metric={metric} dashboard={dashboard} day={day} onChoose={onChoose} />
       {dashboard.damaged ? <DamagedEntriesNotice damaged={dashboard.damaged} /> : null}
       {dashboard.migration ? <MigrationNotice migration={dashboard.migration} /> : null}
       {dashboard.panels ? <Panels panels={dashboard.panels} /> : null}
       {dashboard.n === 0 ? (
         <div className="empty">{emptyText(metric, dashboard.emptyMessage)}</div>
       ) : (
-        <Body key={metric.id} metric={metric} dashboard={dashboard} day={day} />
+        <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} />
       )}
       {dashboard.n > 0 && dashboard.weeklyHeatmap ? <WeeklyHeatmap heatmap={dashboard.weeklyHeatmap} /> : null}
     </main>

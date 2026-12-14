@@ -28,23 +28,28 @@ const test = base.extend<{ dashboard: InMemoryDashboard }>({
   },
 });
 
-test('openingGitHistoryListsTheSixMetricsInTheRailAndChoosingOneSwitchesWithoutARequest', async ({ page }) => {
+test('gitHistoryHasTwoChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto('/');
   await page.getByRole('button', { name: /Git history/ }).click();
   await expect(page.getByRole('img', { name: 'Lines changed per period' })).toBeVisible();
   const rail = page.getByRole('listbox', { name: 'Metrics' });
-  await expect(rail.getByRole('option')).toHaveCount(6);
-  await expect(rail.getByRole('option', { selected: true })).toHaveText(/Lines changed/);
-  await expect(page.getByRole('group', { name: 'Lines' })).toHaveCount(0);
+  await expect(rail.getByRole('option')).toHaveCount(2);
+  await expect(rail.getByRole('option', { selected: true })).toHaveText(/Lines of code/);
   expect(requests.some((path) => path.startsWith('/api/git/jobs'))).toBe(true);
   expect(requests.some((path) => path.startsWith('/api/pr'))).toBe(false);
   const before = requests.length;
 
-  await rail.getByRole('option', { name: /^Lines added/ }).click();
-  await expect(page.getByRole('img', { name: 'Lines added per period' })).toBeVisible();
-  await rail.getByRole('option', { name: /^Daily rate of lines deleted/ }).click();
+  const lines = page.getByRole('group', { name: 'Lines' });
+  const statistic = page.getByRole('group', { name: 'Statistic' });
+  await lines.getByRole('button', { name: 'Deleted' }).click();
+  await statistic.getByRole('button', { name: 'Daily rate' }).click();
+  await expect(page.getByRole('img', { name: 'Daily rate of lines deleted per period' })).toBeVisible();
+  await rail.getByRole('option', { name: /^Commits/ }).click();
+  await expect(page.getByRole('img', { name: 'Commits per period' })).toBeVisible();
+  await expect(lines).toHaveCount(0);
+  await rail.getByRole('option', { name: /^Lines of code/ }).click();
   await expect(page.getByRole('img', { name: 'Daily rate of lines deleted per period' })).toBeVisible();
   expect(requests).toHaveLength(before);
 });

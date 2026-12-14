@@ -4,7 +4,8 @@ import { useRef } from 'react';
 import { RailSkeleton } from './Loading.js';
 import { Sparkline } from './chart/index.js';
 import { formatValue, PARTIAL_LABEL } from './format.js';
-import { chartPeriodsOf, headlineOf, isTotal, nameOf } from './metrics.js';
+import { variantNoteOf } from './chart-variants.js';
+import { chartPeriodsOf, headlineOf, isTotal, titleOf } from './metrics.js';
 import { trendLabelOf } from './trend.js';
 import type { WorkingDay } from './working-day.js';
 
@@ -38,7 +39,8 @@ function partialNote(metric: DashboardMetric): string | null {
 
 function accessibleName(metric: DashboardMetric, day: WorkingDay): string {
   return [
-    nameOf(metric),
+    titleOf(metric),
+    variantNoteOf(metric.id),
     headlineValue(metric, day),
     `trend ${trendLabelOf(metric).text}`,
     lowSampleNote(metric),
@@ -50,7 +52,7 @@ function accessibleName(metric: DashboardMetric, day: WorkingDay): string {
 
 function CardTrend({ metric }: { metric: DashboardMetric }) {
   const trend = trendLabelOf(metric);
-  const notes = [lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
+  const notes = [variantNoteOf(metric.id), lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
   return (
     <span className="card-foot">
       <span className={`card-trend change-${trend.tone}`}>{trend.text}</span>
@@ -70,7 +72,7 @@ function RailRow({ metric, selected, day, onSelect, setRef }: RowProps) {
       className={`${selected ? 'card selected' : 'card'} tone-${trendLabelOf(metric).tone}`}
       onClick={onSelect}
     >
-      <span className="card-name">{nameOf(metric)}</span>
+      <span className="card-name">{titleOf(metric)}</span>
       <span className="card-value num">{headlineValue(metric, day)}</span>
       <CardTrend metric={metric} />
       <Sparkline kind={isTotal(metric) ? 'bars' : 'line'} periods={chartPeriodsOf(metric)} />

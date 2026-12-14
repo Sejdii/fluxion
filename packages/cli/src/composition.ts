@@ -38,7 +38,7 @@ import {
 } from './http/dashboard-app.js';
 import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
 import { sessionCached } from './session-cached.js';
-import { gitProblems, linesChanged } from './git-history.js';
+import { gitMetric, gitProblems } from './git-history.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
 import type { PortRunners, Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
@@ -255,7 +255,7 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
   });
   return {
     metric: async ({ repos, migration, part, ...request }) => {
-      if (request.family === 'git') return linesChanged(adapters, repos, { ...request, part });
+      if (request.family === 'git') return gitMetric(adapters, repos, { ...request, part });
       const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
       return queryMetric(ports, request, now());
     },

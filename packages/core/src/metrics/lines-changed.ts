@@ -32,10 +32,6 @@ export const linesChanged: CommitMetricDefinition = {
 
 export const DAILY_RATE_UNIT = 'lines/day';
 
-export function dailyRate(totals: LineTotals, part: LinePart, days: number): number | null {
-  return days === 0 ? null : totals[part] / days;
-}
-
 const REASONS: Record<GitProblem, (name: string) => string> = {
   noGit: (name) => `${name} needs git, which was not found`,
   noCommits: (name) => `${name} has no commits yet, so there is no history to read`,

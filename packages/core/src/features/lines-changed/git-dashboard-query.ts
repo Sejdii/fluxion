@@ -4,13 +4,15 @@ import { bucketsOf, type Bucketing } from '../../calendar/periods.js';
 import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import { countedDays } from '../../calendar/counted-days.js';
-import { DAILY_RATE_UNIT, dailyRate, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
+import { DAILY_RATE_UNIT, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
+import { commits as commitsMetric, COMMITS_DAILY_RATE_UNIT, COMMITS_UNIT } from '../../metrics/commits.js';
+import { dailyRate } from '../../metrics/daily-rate.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
 import type { Panel } from '../../metrics/panel.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { SampleSummary } from '../../metrics/sample-summary.js';
 import { trendOf, type Trend } from '../../metrics/trend.js';
-import { checkAvailable, readCommits, type LinesChangedPorts } from './lines-changed-query.js';
+import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.js';
 
 export interface GitDashboardRequest {
   period: string;
@@ -70,12 +72,14 @@ function flagsOf({ inProgress, partial }: PeriodTotals) {
   return { ...(partial ? { partial: true as const } : {}), ...(inProgress ? { inProgress: true as const } : {}) };
 }
 
-function totalRowOf(totals: PeriodTotals, part: LinePart): GitDashboardRow {
-  return { period: totals.period, n: totals.n, values: { total: totals[part] }, ...flagsOf(totals) };
+type Measure = (totals: PeriodTotals) => number;
+
+function totalRowOf(totals: PeriodTotals, measure: Measure): GitDashboardRow {
+  return { period: totals.period, n: totals.n, values: { total: measure(totals) }, ...flagsOf(totals) };
 }
 
-function rateRowOf(totals: PeriodTotals, part: LinePart): GitDashboardRow {
-  const perDay = dailyRate(totals, part, totals.days);
+function rateRowOf(totals: PeriodTotals, measure: Measure): GitDashboardRow {
+  const perDay = dailyRate(measure(totals), totals.days);
   const noValue = perDay === null ? { noCountedDays: true as const } : {};
   return { period: totals.period, n: totals.n, values: { perDay }, ...noValue, ...flagsOf(totals) };
 }
@@ -106,18 +110,35 @@ function metricOf(
   return { id, unit, rows: rows.map(shown), singleValue: shown(singleValue), trend };
 }
 
-function metricsOf(periods: PeriodTotals[], whole: PeriodTotals, period: string): GitDashboardMetric[] {
-  const totals = LINE_PARTS.map((part) => ({
+interface Counted {
+  id: string;
+  unit: string;
+  rateUnit: string;
+  measure: Measure;
+}
+
+const COUNTED: Counted[] = [
+  ...LINE_PARTS.map((part) => ({
     id: PART_IDS[part],
     unit: 'lines',
+    rateUnit: DAILY_RATE_UNIT,
+    measure: (totals: PeriodTotals) => totals[part],
+  })),
+  { id: commitsMetric.id, unit: COMMITS_UNIT, rateUnit: COMMITS_DAILY_RATE_UNIT, measure: (totals) => totals.n },
+];
+
+function metricsOf(periods: PeriodTotals[], whole: PeriodTotals, period: string): GitDashboardMetric[] {
+  const totals = COUNTED.map(({ id, unit, measure }) => ({
+    id,
+    unit,
     key: 'total' as const,
-    rowOf: (row: PeriodTotals) => totalRowOf(row, part),
+    rowOf: (row: PeriodTotals) => totalRowOf(row, measure),
   }));
-  const rates = LINE_PARTS.map((part) => ({
-    id: `${PART_IDS[part]}PerDay`,
-    unit: DAILY_RATE_UNIT,
+  const rates = COUNTED.map(({ id, rateUnit, measure }) => ({
+    id: `${id}PerDay`,
+    unit: rateUnit,
     key: 'perDay' as const,
-    rowOf: (row: PeriodTotals) => rateRowOf(row, part),
+    rowOf: (row: PeriodTotals) => rateRowOf(row, measure),
   }));
   return [...totals, ...rates].map((statistic) => metricOf(statistic, periods, whole, period));
 }
@@ -149,7 +170,7 @@ function wholeOf(period: string, commits: CommitActivity[], days: number): Perio
 }
 
 export async function queryGitDashboard(
-  ports: LinesChangedPorts,
+  ports: GitHistoryPorts,
   request: GitDashboardRequest,
   now: Date,
 ): Promise<GitDashboard> {

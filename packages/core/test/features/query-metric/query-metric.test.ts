@@ -217,6 +217,12 @@ const REGISTERED_METRICS = [
     description: expect.stringContaining('not PR size'),
     statistics: ['total', 'perDay'],
   },
+  {
+    family: 'git',
+    id: 'commits',
+    description: expect.stringContaining('merge commits left out'),
+    statistics: ['total', 'perDay'],
+  },
 ];
 
 test('listMetricsDescribesRegisteredMetricsWithTheirStatistics', () => {
