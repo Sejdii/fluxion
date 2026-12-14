@@ -27,7 +27,7 @@ import type {
 } from '../../source/git-history-source.js';
 import type { MetricResult, MetricRow } from '../../metrics/metric-result.js';
 
-export interface LinesChangedPorts {
+export interface GitHistoryPorts {
   history: GitHistorySource;
   repositories: GitRepositoryFinder;
 }
@@ -160,7 +160,7 @@ function rowOf(bucket: PeriodBucket<CommitActivity>, measure: Measure, rate: Rat
 }
 
 export async function queryGitMetric(
-  ports: LinesChangedPorts,
+  ports: GitHistoryPorts,
   request: GitMetricRequest,
   now: Date,
 ): Promise<MetricResult> {

@@ -85,7 +85,7 @@ test('commitsAndTheirDailyRateAreDrawnAsTheirOwnCharts', () => {
   expect(draw({}, 'commitsPerDay')).toContain('Daily rate of commits per period');
 });
 
-test('aRiseInCommitsIsShownAsGoodAndARiseInLinesAsNeutral', () => {
+function toneOfARise(id: string): string {
   const rising = {
     verdict: 'rising' as const,
     percent: 40,
@@ -94,12 +94,16 @@ test('aRiseInCommitsIsShownAsGoodAndARiseInLinesAsNeutral', () => {
     smoothed: [],
     steps: [],
   };
-  const risen = ['linesChanged', 'commits', 'commitsPerDay'].map((id) => metric(id, 'commits', 1, { trend: rising }));
-  const toneOfRise = (id: string) => draw({ metrics: risen }, id);
+  return draw({ metrics: [metric(id, 'commits', 1, { trend: rising })] }, id);
+}
 
-  expect(toneOfRise('commits')).toContain('stage tone-good');
-  expect(toneOfRise('commitsPerDay')).toContain('stage tone-good');
-  expect(toneOfRise('linesChanged')).toContain('stage tone-neutral');
+test('aRiseInCommitsAndInTheirDailyRateIsShownAsGood', () => {
+  expect(toneOfARise('commits')).toContain('stage tone-good');
+  expect(toneOfARise('commitsPerDay')).toContain('stage tone-good');
+});
+
+test('aRiseInLinesIsShownAsNeutral', () => {
+  expect(toneOfARise('linesChanged')).toContain('stage tone-neutral');
 });
 
 test('thePartAndStatisticButtonsAreGone', () => {
@@ -198,4 +202,10 @@ test('theDataTableOfCommitsShowsTheCountOnce', () => {
   const table = renderToStaticMarkup(<DataTable metric={metric('commits', 'commits', 22)} day={CLOCK_DAY} />);
 
   expect(table.match(/<th>/g)).toHaveLength(2);
+});
+
+test('aSmallDailyRateOfCommitsIsNotShownAsZero', () => {
+  const markup = draw({ metrics: [metric('commitsPerDay', 'commits/day', 1 / 22)] }, 'commitsPerDay');
+
+  expect(markup).toContain('<span class="range-value num">0.05</span>');
 });

@@ -69,7 +69,7 @@ async function run(...args: string[]) {
   return outcome;
 }
 
-test('totalCountsTheCommitsOfTheDefaultBranchWithBotsAndWithoutMergeCommits', async () => {
+test('totalLeavesMergeCommitsOutAndCountsBotCommits', async () => {
   const outcome = await run('git', 'commits', 'total', 'monthly', ...MARCH);
 
   expect(outcome).toEqual({ code: 0, stderr: '', stdout: 'period   commits  n\n2026-03  2        2\n' });
@@ -87,10 +87,10 @@ test('mergeCommitsAreLeftOutOfTheNOfLinesChangedWhoseTotalsStayTheSame', async (
   expect(JSON.parse(outcome.stdout).rows[0]).toMatchObject({ n: 2, value: 5 });
 });
 
-test('perDayPrintsTheDailyRateWithOneDecimalAndTheCommitsPerDayUnit', async () => {
+test('perDayPrintsTheDailyRateWithTwoDecimalsAndTheCommitsPerDayUnit', async () => {
   const outcome = await run('git', 'commits', 'perDay', 'monthly', ...MARCH);
 
-  expect(outcome.stdout).toBe('period   commits (commits/day)  n\n2026-03  0.1                    2\n');
+  expect(outcome.stdout).toBe('period   commits (commits/day)  n\n2026-03  0.06                   2\n');
 });
 
 test('perDayCountsOnlyTheWorkingDaysWhenAWorkScheduleIsSet', async () => {

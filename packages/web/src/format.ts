@@ -3,6 +3,7 @@ import type { WorkingDay } from './working-day.js';
 const MINUTES_PER_HOUR = 60;
 const DURATIONS_IN_DAYS_FROM = 2;
 const ONE_DECIMAL = 10;
+const TWO_DECIMALS = 100;
 export const NO_VALUE = '—';
 export const PARTIAL_LABEL = 'partial (migration)';
 export const PARTIAL_PERIOD_LABEL = 'partial period';
@@ -30,9 +31,8 @@ function hours(value: number, day: WorkingDay): string {
 export function formatValue(unit: string | undefined, value: number | null | undefined, day: WorkingDay): string {
   if (value === null || value === undefined) return NO_VALUE;
   if (unit === 'hours') return hours(value, day);
-  return Number.isInteger(value)
-    ? value.toLocaleString('en-US')
-    : String(Math.round(value * ONE_DECIMAL) / ONE_DECIMAL);
+  const scale = unit === 'commits/day' ? TWO_DECIMALS : ONE_DECIMAL;
+  return Number.isInteger(value) ? value.toLocaleString('en-US') : String(Math.round(value * scale) / scale);
 }
 
 const KB = 1024;

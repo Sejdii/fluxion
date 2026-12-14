@@ -5,14 +5,14 @@ import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import { DAILY_RATE_UNIT, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
-import { commits as commitsMetric, COMMITS_DAILY_RATE_UNIT } from '../../metrics/commits.js';
+import { commits as commitsMetric, COMMITS_DAILY_RATE_UNIT, COMMITS_UNIT } from '../../metrics/commits.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
 import type { Panel } from '../../metrics/panel.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { SampleSummary } from '../../metrics/sample-summary.js';
 import { trendOf, type Trend } from '../../metrics/trend.js';
-import { checkAvailable, readCommits, type LinesChangedPorts } from './git-metric-query.js';
+import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.js';
 
 export interface GitDashboardRequest {
   period: string;
@@ -124,7 +124,7 @@ const COUNTED: Counted[] = [
     rateUnit: DAILY_RATE_UNIT,
     measure: (totals: PeriodTotals) => totals[part],
   })),
-  { id: commitsMetric.id, unit: 'commits', rateUnit: COMMITS_DAILY_RATE_UNIT, measure: (totals) => totals.n },
+  { id: commitsMetric.id, unit: COMMITS_UNIT, rateUnit: COMMITS_DAILY_RATE_UNIT, measure: (totals) => totals.n },
 ];
 
 function metricsOf(periods: PeriodTotals[], whole: PeriodTotals, period: string): GitDashboardMetric[] {
@@ -170,7 +170,7 @@ function wholeOf(period: string, commits: CommitActivity[], days: number): Perio
 }
 
 export async function queryGitDashboard(
-  ports: LinesChangedPorts,
+  ports: GitHistoryPorts,
   request: GitDashboardRequest,
   now: Date,
 ): Promise<GitDashboard> {

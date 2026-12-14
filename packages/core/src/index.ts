@@ -130,7 +130,7 @@ export type {
   GitDashboardRequest,
   GitDashboardRow,
 } from './features/lines-changed/git-dashboard-query.js';
-export type { LinesChangedPorts, GitMetricRequest } from './features/lines-changed/git-metric-query.js';
+export type { GitHistoryPorts, GitMetricRequest } from './features/lines-changed/git-metric-query.js';
 export { LINE_PARTS } from './metrics/lines-changed.js';
 export type { LinePart } from './metrics/lines-changed.js';
 export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';

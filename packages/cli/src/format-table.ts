@@ -9,9 +9,10 @@ function valueCell(row: MetricRow): string {
 }
 
 const ONE_DECIMAL = 10;
+const TWO_DECIMALS = 100;
 
-function rateCell(row: MetricRow): string {
-  return row.value === null ? NO_VALUE : String(Math.round(row.value * ONE_DECIMAL) / ONE_DECIMAL);
+function rateCell(row: MetricRow, scale: number): string {
+  return row.value === null ? NO_VALUE : String(Math.round(row.value * scale) / scale);
 }
 
 function periodCell(row: MetricRow): string {
@@ -26,7 +27,7 @@ function countCell(row: MetricRow): string {
 
 export function formatTable(query: Query, result: MetricResult): string {
   const heading = result.unit ? `${query.metric} (${result.unit})` : query.metric;
-  const cell = (row: MetricRow) => (query.statistic === 'perDay' ? rateCell(row) : valueCell(row));
+  const cell = (row: MetricRow) => (query.statistic === 'perDay' ? rateCell(row, TWO_DECIMALS) : valueCell(row));
   const cells = [['period', heading, 'n'], ...result.rows.map((r) => [periodCell(r), cell(r), countCell(r)])];
   return `${headerLines(result)}${columns(cells)}`;
 }
@@ -49,7 +50,7 @@ export function formatLinesTable(query: Query, result: MetricResult): string {
     ['period', heading, 'added', 'deleted', 'n'],
     ...result.rows.map((row) => [
       periodCell(row),
-      query.statistic === 'perDay' ? rateCell(row) : valueCell(row),
+      query.statistic === 'perDay' ? rateCell(row, ONE_DECIMAL) : valueCell(row),
       String(row.added ?? 0),
       String(row.deleted ?? 0),
       String(row.n),
