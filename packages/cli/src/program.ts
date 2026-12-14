@@ -76,7 +76,8 @@ const WORK_DAYS_HELP =
   'measure review times in working time on these days, e.g. mon-fri or mon,wed,fri (default with any work flag: mon-fri)';
 const WORK_HOURS_HELP = 'working hours as HH:MM-HH:MM (default with any work flag: 09:00-17:00)';
 const TIMEZONE_HELP = 'IANA time zone of the working hours (default with any work flag: this machine)';
-const PART_HELP = 'which lines are the headline: changed (added plus deleted), added or deleted (default: changed)';
+const PART_HELP =
+  'linesChanged only: which lines are the headline, changed (added plus deleted), added or deleted (default: changed)';
 const MIGRATION_HELP = 'file declaring migrated repositories (default: migration.yaml in this folder, if present)';
 const MAX_PORT = 65535;
 export const EXIT_OK = 0;
@@ -185,7 +186,7 @@ function formatResult(query: Query, result: MetricResult, json: boolean): string
   if (query.part !== undefined || hasLines(result))
     return json ? formatJson(query, result) : formatLinesTable(query, result);
   if (hasDistribution(result)) return json ? formatDistributionJson(query, result) : formatDistributionTable(result);
-  return json ? formatJson(query, result) : formatTable(query.metric, result);
+  return json ? formatJson(query, result) : formatTable(query, result);
 }
 
 function familyQuery(family: string, command: Command) {

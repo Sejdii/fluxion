@@ -8,6 +8,12 @@ function valueCell(row: MetricRow): string {
   return row.lowSample ? `${row.value} (low n)` : String(row.value);
 }
 
+const ONE_DECIMAL = 10;
+
+function rateCell(row: MetricRow): string {
+  return row.value === null ? NO_VALUE : String(Math.round(row.value * ONE_DECIMAL) / ONE_DECIMAL);
+}
+
 function periodCell(row: MetricRow): string {
   const inProgress = row.inProgress ? ' (in progress)' : '';
   const partial = row.partial ? ' partial (migration)' : '';
@@ -18,21 +24,15 @@ function countCell(row: MetricRow): string {
   return row.noCountedDays ? NO_VALUE : String(row.n);
 }
 
-export function formatTable(metric: string, result: MetricResult): string {
-  const heading = result.unit ? `${metric} (${result.unit})` : metric;
-  const cells = [['period', heading, 'n'], ...result.rows.map((r) => [periodCell(r), valueCell(r), countCell(r)])];
+export function formatTable(query: Query, result: MetricResult): string {
+  const heading = result.unit ? `${query.metric} (${result.unit})` : query.metric;
+  const cell = (row: MetricRow) => (query.statistic === 'perDay' ? rateCell(row) : valueCell(row));
+  const cells = [['period', heading, 'n'], ...result.rows.map((r) => [periodCell(r), cell(r), countCell(r)])];
   return `${headerLines(result)}${columns(cells)}`;
 }
 
 export function hasLines({ rows }: MetricResult): boolean {
   return rows.some((row) => row.added !== undefined);
-}
-
-const ONE_DECIMAL = 10;
-
-function linesValueCell(query: Query, row: MetricRow): string {
-  if (row.value === null) return NO_VALUE;
-  return query.statistic === 'perDay' ? String(Math.round(row.value * ONE_DECIMAL) / ONE_DECIMAL) : String(row.value);
 }
 
 export function noRateNote({ rows }: MetricResult): string | null {
@@ -49,7 +49,7 @@ export function formatLinesTable(query: Query, result: MetricResult): string {
     ['period', heading, 'added', 'deleted', 'n'],
     ...result.rows.map((row) => [
       periodCell(row),
-      linesValueCell(query, row),
+      query.statistic === 'perDay' ? rateCell(row) : valueCell(row),
       String(row.added ?? 0),
       String(row.deleted ?? 0),
       String(row.n),

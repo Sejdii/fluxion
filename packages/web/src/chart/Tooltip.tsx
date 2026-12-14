@@ -1,4 +1,4 @@
-import { NO_VALUE, partialLabelOf } from '../format.js';
+import { isDailyRateUnit, NO_VALUE, partialLabelOf } from '../format.js';
 import type { ChartPeriod } from './types.js';
 
 interface TooltipProps {
@@ -11,7 +11,7 @@ interface TooltipProps {
 
 function tag(period: ChartPeriod, unit: string | undefined): string {
   const state = period.inProgress ? ' · in progress' : period.lowSample ? ' · low n' : '';
-  if (period.noCountedDays && unit === 'lines/day') return `${state} · no working days`;
+  if (period.noCountedDays && isDailyRateUnit(unit)) return `${state} · no working days`;
   return period.partial ? `${state} · ${partialLabelOf(unit)}` : state;
 }
 

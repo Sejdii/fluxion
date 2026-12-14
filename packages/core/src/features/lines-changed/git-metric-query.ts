@@ -6,15 +6,18 @@ import { calendarDateOf } from '../../calendar/time-zone.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import {
   DAILY_RATE_UNIT,
-  dailyRate,
   gitProblemText,
   linesChanged,
   linesOf,
   LINE_PARTS,
   type LinePart,
+  type LineTotals,
 } from '../../metrics/lines-changed.js';
+import { commits as commitsMetric, COMMITS_DAILY_RATE_UNIT } from '../../metrics/commits.js';
+import { dailyRate } from '../../metrics/daily-rate.js';
+import type { MetricInfo } from '../../metrics/metric-info.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
-import { statisticsOf } from '../../metrics/registry.js';
+import { listMetricsOf, statisticsOf } from '../../metrics/registry.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type {
   CommitActivity,
@@ -29,7 +32,8 @@ export interface LinesChangedPorts {
   repositories: GitRepositoryFinder;
 }
 
-export interface LinesChangedRequest {
+export interface GitMetricRequest {
+  metric: string;
   statistic: string;
   period: string;
   part?: string | undefined;
@@ -45,13 +49,52 @@ function partOf(text: string | undefined): LinePart {
   return part;
 }
 
-function checkStatistic(statistic: string): void {
-  const allowed = statisticsOf(linesChanged);
+interface Measure {
+  unit: string | undefined;
+  rateUnit: string;
+  columnsOf(commits: CommitActivity[]): Partial<LineTotals>;
+  totalOf(commits: CommitActivity[]): number;
+}
+
+function linesMeasure(part: LinePart): Measure {
+  return {
+    unit: linesChanged.unit,
+    rateUnit: DAILY_RATE_UNIT,
+    columnsOf: linesOf,
+    totalOf: (commits) => linesChanged.headline(linesOf(commits), part),
+  };
+}
+
+const commitsMeasure: Measure = {
+  unit: undefined,
+  rateUnit: COMMITS_DAILY_RATE_UNIT,
+  columnsOf: () => ({}),
+  totalOf: (commits) => commits.length,
+};
+
+function checkStatistic(metric: MetricInfo, statistic: string): void {
+  const allowed = statisticsOf(metric);
   if (!allowed.includes(statistic)) {
     throw new UsageError(
-      `Metric "${linesChanged.id}" does not support statistic "${statistic}". Allowed: ${allowed.join(', ')}`,
+      `Metric "${metric.id}" does not support statistic "${statistic}". Allowed: ${allowed.join(', ')}`,
     );
   }
+}
+
+function measureOf({ metric, statistic, part }: GitMetricRequest): Measure {
+  if (metric === linesChanged.id) {
+    checkStatistic(linesChanged, statistic);
+    return linesMeasure(partOf(part));
+  }
+  if (metric === commitsMetric.id) {
+    checkStatistic(commitsMetric, statistic);
+    if (part !== undefined) throw new UsageError(`--part works only with "${linesChanged.id}"`);
+    return commitsMeasure;
+  }
+  const available = listMetricsOf('git')
+    .map(({ id }) => id)
+    .join(', ');
+  throw new UsageError(`Unknown metric "${metric}" for family "git". Available: ${available}`);
 }
 
 export async function checkAvailable(history: GitHistorySource, repositories: GitRepository[]): Promise<void> {
@@ -107,33 +150,33 @@ interface RateBasis {
   workSchedule: WorkSchedule | undefined;
 }
 
-function rowOf(bucket: PeriodBucket<CommitActivity>, part: LinePart, rate: RateBasis | null): MetricRow {
-  const totals = linesOf(bucket.items);
-  const perDay = rate && dailyRate(totals, part, countedDays(bucket.span, rate.today, rate.workSchedule));
-  const value = rate ? perDay : linesChanged.headline(totals, part);
-  const row = { period: bucket.label, n: bucket.items.length, value, ...totals };
+function rowOf(bucket: PeriodBucket<CommitActivity>, measure: Measure, rate: RateBasis | null): MetricRow {
+  const total = measure.totalOf(bucket.items);
+  const perDay = rate && dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule));
+  const value = rate ? perDay : total;
+  const row = { period: bucket.label, n: bucket.items.length, value, ...measure.columnsOf(bucket.items) };
   const noValue = rate && perDay === null ? { noCountedDays: true as const } : {};
   return { ...row, ...noValue, ...(bucket.inProgress ? { inProgress: true as const } : {}) };
 }
 
-export async function queryLinesChanged(
+export async function queryGitMetric(
   ports: LinesChangedPorts,
-  request: LinesChangedRequest,
+  request: GitMetricRequest,
   now: Date,
 ): Promise<MetricResult> {
-  checkStatistic(request.statistic);
-  const part = partOf(request.part);
+  const measure = measureOf(request);
   const { range, bucketing, today, timeZone } = resolvePeriods(request, now, false);
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const perDay = request.statistic === 'perDay';
   const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) =>
-    rowOf(bucket, part, perDay ? { today, workSchedule: request.workSchedule } : null),
+    rowOf(bucket, measure, perDay ? { today, workSchedule: request.workSchedule } : null),
   );
+  const unit = perDay ? measure.rateUnit : measure.unit;
   return {
     range,
-    unit: perDay ? DAILY_RATE_UNIT : 'lines',
+    ...(unit ? { unit } : {}),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
     ...(shallowNotes.length > 0 ? { shallowNotes } : {}),
     rows,

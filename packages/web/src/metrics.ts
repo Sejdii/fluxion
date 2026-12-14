@@ -11,9 +11,11 @@ export const METRIC_NAMES: Record<string, string> = {
   linesChanged: 'Lines changed',
   linesAdded: 'Lines added',
   linesDeleted: 'Lines deleted',
+  commits: 'Commits',
   linesChangedPerDay: 'Daily rate of lines changed',
   linesAddedPerDay: 'Daily rate of lines added',
   linesDeletedPerDay: 'Daily rate of lines deleted',
+  commitsPerDay: 'Daily rate of commits',
 };
 
 export type Preference = 'lower' | 'higher' | 'neutral';
@@ -22,6 +24,8 @@ const PREFERENCES: Record<string, Preference> = {
   reviewWaitingTime: 'lower',
   totalReviewTime: 'lower',
   prsMerged: 'higher',
+  commits: 'higher',
+  commitsPerDay: 'higher',
 };
 
 const HELP: Record<string, string> = {
@@ -34,9 +38,11 @@ const HELP: Record<string, string> = {
   linesChanged: 'added plus deleted, on the default branch',
   linesAdded: 'added, on the default branch',
   linesDeleted: 'deleted, on the default branch',
+  commits: 'on the default branch, merge commits left out',
   linesChangedPerDay: 'per day, added plus deleted; working days when a schedule is set',
   linesAddedPerDay: 'per day, added; working days when a schedule is set',
   linesDeletedPerDay: 'per day, deleted; working days when a schedule is set',
+  commitsPerDay: 'per day, merge commits left out; working days when a schedule is set',
 };
 
 const MORE_FEWER: [string, string] = ['more', 'fewer'];

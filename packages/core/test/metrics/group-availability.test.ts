@@ -28,10 +28,10 @@ test('aGroupOwnsItsMetrics', () => {
   expect(group?.metrics().map(({ id }) => id)).toContain('prsMerged');
 });
 
-test('gitHistoryOwnsLinesChanged', () => {
+test('gitHistoryOwnsLinesChangedAndCommits', () => {
   const group = listGroups().find(({ id }) => id === 'git');
 
-  expect(group?.metrics().map(({ id }) => id)).toEqual(['linesChanged']);
+  expect(group?.metrics().map(({ id }) => id)).toEqual(['linesChanged', 'commits']);
 });
 
 test('pullRequestsIsAvailableWhenGhServesEveryRepository', async () => {

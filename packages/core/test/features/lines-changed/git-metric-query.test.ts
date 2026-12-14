@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   InMemoryGitHistorySource,
-  queryLinesChanged,
+  queryGitMetric,
   type CommitActivity,
   type WorkSchedule,
 } from '../../../src/index.js';
@@ -19,14 +19,21 @@ async function query(commits: CommitActivity[] = [EARLIER_YEAR], request: Record
   const history = new InMemoryGitHistorySource();
   history.set(repository.path, commits);
   const ports = { history, repositories: { find: () => Promise.resolve([repository]) } };
-  return queryLinesChanged(
+  return queryGitMetric(
     ports,
-    { statistic: 'total', period: 'overall', since: '2026-01-01', until: '2026-12-31', ...request },
+    {
+      metric: 'linesChanged',
+      statistic: 'total',
+      period: 'overall',
+      since: '2026-01-01',
+      until: '2026-12-31',
+      ...request,
+    },
     NOW,
   );
 }
 
-test('aMergeCommitWithZeroLinesStillCountsAsACommitButAddsNoLines', async () => {
+test('aCommitWithoutLinesStillCountsAsACommit', async () => {
   const result = await query([commit('2026-03-10T10:00:00Z', 0, 0), commit('2026-03-11T10:00:00Z', 3, 1)]);
 
   expect(result.rows[0]).toMatchObject({ n: 2, value: 4, added: 3, deleted: 1, changed: 4 });
@@ -67,7 +74,7 @@ test('aRepositoryTheHistoryKnowsNothingAboutHasNoCommits', async () => {
     repositories: { find: () => Promise.resolve([repository]) },
   };
 
-  const result = await queryLinesChanged(ports, { statistic: 'total', period: 'overall' }, NOW);
+  const result = await queryGitMetric(ports, { metric: 'linesChanged', statistic: 'total', period: 'overall' }, NOW);
 
   expect(result.rows[0]).toMatchObject({ n: 0, value: 0 });
 });
@@ -218,4 +225,33 @@ test('theDayPeriodIsAcceptedOverMoreThanTwelveMonths', async () => {
   });
 
   expect(result.rows.length).toBeGreaterThan(365);
+});
+
+test('commitsDailyRateOfAPartialPeriodCountsOnlyItsDaysInsideTheRange', async () => {
+  const commits = [commit('2026-03-30T10:00:00Z', 1, 0), commit('2026-03-31T10:00:00Z', 1, 0)];
+
+  const result = await query(commits, {
+    metric: 'commits',
+    statistic: 'perDay',
+    period: 'monthly',
+    since: '2026-03-30',
+    until: '2026-04-02',
+  });
+
+  expect(result.rows).toEqual([
+    { period: '2026-03', n: 2, value: 1 },
+    { period: '2026-04', n: 0, value: 0 },
+  ]);
+});
+
+test('commitsDailyRateOfThePeriodInProgressCountsOnlyTheDaysUpToToday', async () => {
+  const result = await query([commit('2026-05-01T10:00:00Z', 1, 0)], {
+    metric: 'commits',
+    statistic: 'perDay',
+    period: 'monthly',
+    since: '2026-05-01',
+    until: '2026-05-31',
+  });
+
+  expect(result.rows).toEqual([{ period: '2026-05', n: 1, value: 1 / 20, inProgress: true }]);
 });

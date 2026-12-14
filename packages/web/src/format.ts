@@ -7,12 +7,18 @@ export const NO_VALUE = '—';
 export const PARTIAL_LABEL = 'partial (migration)';
 export const PARTIAL_PERIOD_LABEL = 'partial period';
 
-export function isLinesUnit(unit: string | undefined): boolean {
-  return unit === 'lines' || unit === 'lines/day';
+const GIT_UNITS = ['lines', 'lines/day', 'commits', 'commits/day'];
+
+export function isGitUnit(unit: string | undefined): boolean {
+  return unit !== undefined && GIT_UNITS.includes(unit);
+}
+
+export function isDailyRateUnit(unit: string | undefined): boolean {
+  return unit?.endsWith('/day') === true;
 }
 
 export function partialLabelOf(unit: string | undefined): string {
-  return isLinesUnit(unit) ? PARTIAL_PERIOD_LABEL : PARTIAL_LABEL;
+  return isGitUnit(unit) ? PARTIAL_PERIOD_LABEL : PARTIAL_LABEL;
 }
 
 function hours(value: number, day: WorkingDay): string {

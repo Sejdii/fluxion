@@ -1,5 +1,5 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
-import { formatValue, isLinesUnit, NO_VALUE, partialLabelOf } from './format.js';
+import { formatValue, isGitUnit, NO_VALUE, partialLabelOf } from './format.js';
 import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
@@ -13,12 +13,16 @@ function countOf(row: DashboardRow): number | string {
   return row.noCountedDays ? NO_VALUE : row.n;
 }
 
+function hasValueBesideCount(unit: string | undefined): boolean {
+  return isGitUnit(unit) && unit !== 'commits';
+}
+
 function TotalRow({ row, unit, day }: { row: DashboardRow; unit: string | undefined; day: WorkingDay }) {
   return (
     <tr>
       <td>{periodOf(row, unit)}</td>
       <td>{countOf(row)}</td>
-      {isLinesUnit(unit) ? <td>{formatValue(unit, row.values['total'], day)}</td> : null}
+      {hasValueBesideCount(unit) ? <td>{formatValue(unit, row.values['total'], day)}</td> : null}
     </tr>
   );
 }
@@ -53,8 +57,8 @@ export function DataTable({ metric, day }: { metric: DashboardMetric; day: Worki
       <thead>
         <tr>
           <th>Period</th>
-          <th>{isLinesUnit(metric.unit) ? 'Commits' : 'n'}</th>
-          {total && isLinesUnit(metric.unit) ? <th>{nameOf(metric)}</th> : null}
+          <th>{isGitUnit(metric.unit) ? 'Commits' : 'n'}</th>
+          {total && hasValueBesideCount(metric.unit) ? <th>{nameOf(metric)}</th> : null}
           {total ? null : <th>Median</th>}
           {total ? null : <th>p90</th>}
           {withTotal ? <th>{nameOf(metric)}</th> : null}

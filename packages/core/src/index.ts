@@ -123,14 +123,14 @@ export type {
   GitRepository,
   GitRepositoryFinder,
 } from './source/git-history-source.js';
-export { queryLinesChanged } from './features/lines-changed/lines-changed-query.js';
+export { queryGitMetric } from './features/lines-changed/git-metric-query.js';
 export type {
   GitDashboard,
   GitDashboardMetric,
   GitDashboardRequest,
   GitDashboardRow,
 } from './features/lines-changed/git-dashboard-query.js';
-export type { LinesChangedPorts, LinesChangedRequest } from './features/lines-changed/lines-changed-query.js';
+export type { LinesChangedPorts, GitMetricRequest } from './features/lines-changed/git-metric-query.js';
 export { LINE_PARTS } from './metrics/lines-changed.js';
 export type { LinePart } from './metrics/lines-changed.js';
 export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';

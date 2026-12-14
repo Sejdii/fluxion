@@ -50,9 +50,7 @@ export type Part = 'changed' | 'added' | 'deleted';
 
 export function metricOf(dashboard: GitDashboard, part: Part, perDay = false) {
   const id = `lines${part[0]?.toUpperCase()}${part.slice(1)}${perDay ? 'PerDay' : ''}`;
-  const metric = dashboard.metrics.find((candidate) => candidate.id === id);
-  if (!metric) throw new Error(`No metric ${id}`);
-  return metric;
+  return metricById(dashboard, id);
 }
 
 export const EARLIER = commit('2025-01-01T10:00:00Z', 1, 1);
@@ -63,3 +61,9 @@ export const WEEKDAYS: WorkSchedule = {
   end: '17:00',
   timeZone: 'UTC',
 };
+
+export function metricById(dashboard: GitDashboard, id: string) {
+  const metric = dashboard.metrics.find((candidate) => candidate.id === id);
+  if (!metric) throw new Error(`No metric ${id}`);
+  return metric;
+}

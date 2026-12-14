@@ -3,6 +3,7 @@ import type { CommitActivity } from '../../../src/index.js';
 import {
   commit,
   EARLIER,
+  metricById,
   metricOf,
   NOW,
   ports,
@@ -223,4 +224,36 @@ test('aRangeWithoutWorkingDaysHasNoSingleDailyRate', async () => {
     values: { total: null },
     noCountedDays: true,
   });
+});
+
+test('commitsCarryATotalPerPeriodARangeValueAndATrend', async () => {
+  const growing = [1, 2, 3, 4, 5, 6].flatMap((count, index) =>
+    Array.from({ length: count }, () => commit(`2025-${String(index + 1).padStart(2, '0')}-10T10:00:00Z`, 1, 0)),
+  );
+  const dashboard = await queryGitDashboard(
+    ports({ [repository.path]: growing }),
+    { period: 'monthly', since: '2025-01-01', until: '2025-06-30' },
+    NOW,
+  );
+
+  const metric = metricById(dashboard, 'commits');
+  expect(metric.unit).toBe('commits');
+  expect(metric.rows.map((row) => row.values['total'])).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(metric.singleValue.values['total']).toBe(21);
+  expect(metric.trend).toMatchObject({ verdict: 'rising' });
+  expect(metricById(dashboard, 'commitsPerDay').trend).toMatchObject({ verdict: 'rising' });
+});
+
+test('theDailyRateOfCommitsCountsWorkingDaysAndHasAGapWithoutThem', async () => {
+  const dashboard = await queryGitDashboard(
+    ports({ [repository.path]: [commit('2026-01-03T10:00:00Z', 4, 0)] }),
+    { period: 'weekly', since: '2026-01-03', until: '2026-01-16', workSchedule: WEEKDAYS },
+    NOW,
+  );
+
+  const { rows, unit, singleValue } = metricById(dashboard, 'commitsPerDay');
+  expect(unit).toBe('commits/day');
+  expect(rows.map((row) => row.values['total'])).toEqual([null, 0, 0]);
+  expect(rows[0]).toMatchObject({ noCountedDays: true });
+  expect(singleValue.values['total']).toBe(1 / 10);
 });

@@ -107,7 +107,7 @@ const groups: readonly MetricGroup[] = [
   {
     id: 'git',
     label: 'Git history',
-    description: 'Lines changed on the default branch, read from local git history without gh.',
+    description: 'Lines changed and commits on the default branch, read from local git history without gh.',
     metrics: () => infosOf('git'),
     unavailableReason: gitHistoryUnavailableReason,
     read: (request, ports) =>
