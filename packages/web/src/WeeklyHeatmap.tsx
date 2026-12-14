@@ -162,8 +162,3 @@ export function WeeklyHeatmapFigure({ heatmap, moment, onMoment }: FigureProps) 
     </figure>
   );
 }
-
-export function WeeklyHeatmap({ heatmap }: { heatmap: Heatmap }) {
-  const [moment, setMoment] = useState<Moment>('merged');
-  return <WeeklyHeatmapFigure heatmap={heatmap} moment={moment} onMoment={setMoment} />;
-}

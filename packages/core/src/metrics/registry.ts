@@ -11,6 +11,7 @@ import type { MetricInfo } from './metric-info.js';
 export interface MetricDefinition extends MetricInfo {
   perPullRequest: boolean;
   distribution?: DistributionMeasure;
+  weeklyHeatmap?: true;
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
 }
 
@@ -30,6 +31,7 @@ const registry: readonly MetricDefinition[] = [
     description: 'Pull requests merged per period',
     statistics: ['total'],
     perPullRequest: false,
+    weeklyHeatmap: true,
     calculate: (pullRequests) => pullRequests.length,
   },
   {

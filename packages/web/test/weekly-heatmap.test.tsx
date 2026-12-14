@@ -1,4 +1,4 @@
-import type { Dashboard, DashboardMetric, GitDashboard, WeeklyHeatmap, WeeklyHeatmapView } from '@fluxion/core';
+import type { Dashboard, DashboardMetric, GitDashboard, WeeklyHeatmapView } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
@@ -155,27 +155,38 @@ const waiting: DashboardMetric = {
   singleValue: { n: 6, values: { median: 2, p90: 4 } },
 };
 
-function detail(weeklyHeatmap?: WeeklyHeatmap): string {
+const merges: DashboardMetric = {
+  id: 'prsMerged',
+  rows: [{ period: '2026-10', n: 6, values: { total: 6 } }],
+  trend: noTrend,
+  singleValue: { n: 6, values: { total: 6 } },
+  weeklyHeatmap: { merged, readyForReview },
+};
+
+function detail(metric: DashboardMetric, n = 6): string {
   const dashboard: Dashboard = {
     period: 'monthly',
     range: { since: '2026-10-01', until: '2026-10-31' },
-    n: 6,
+    n,
     fetchedAt: '2026-11-01T10:00:00Z',
     lowSampleThreshold: 5,
     dayPeriodMaxMonths: 12,
     repositories: ['acme/app'],
-    metrics: [waiting],
-    ...(weeklyHeatmap ? { weeklyHeatmap } : {}),
+    metrics: [merges, waiting],
   };
-  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={waiting} />);
+  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} />);
 }
 
-test('thePullRequestDetailShowsTheWeeklyHeatmapBelowTheMetric', () => {
-  expect(detail({ merged, readyForReview })).toContain('aria-label="Weekly heatmap"');
+test('aMetricWithAWeeklyHeatmapShowsItBelowTheMetric', () => {
+  expect(detail(merges)).toContain('aria-label="Weekly heatmap"');
 });
 
-test('aStoredDashboardWithoutAHeatmapShowsNoPanel', () => {
-  expect(detail()).not.toContain('aria-label="Weekly heatmap"');
+test('anotherPullRequestMetricShowsNoWeeklyHeatmap', () => {
+  expect(detail(waiting)).not.toContain('aria-label="Weekly heatmap"');
+});
+
+test('aRangeWithNoMergedPrsShowsNoWeeklyHeatmap', () => {
+  expect(detail(merges, 0)).not.toContain('aria-label="Weekly heatmap"');
 });
 
 test('theGitHistoryGroupHasNoWeeklyHeatmap', () => {
