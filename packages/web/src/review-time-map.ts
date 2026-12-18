@@ -159,10 +159,6 @@ export function shareOfTotal(part: number, total: number): number {
   return total > 0 ? (part / total) * PERCENT : 0;
 }
 
-export function periodsOf(map: ReviewTimeMap): string[] {
-  return [...new Set(map.points.map((point) => point.period))];
-}
-
 export const CORNERS = {
   topLeft: 'Quick pickup, slow finish',
   topRight: 'Slow pickup, slow finish',

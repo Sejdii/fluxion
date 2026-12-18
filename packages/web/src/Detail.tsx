@@ -91,7 +91,8 @@ function WaitingDistribution({ metric, day }: { metric: DashboardMetric; day: Wo
 
 function Body({ metric, dashboard, day }: MetricViewProps) {
   const [showData, setShowData] = useState(false);
-  const [period, setPeriod] = useState<string | null>(null);
+  const [chosenPeriod, setPeriod] = useState<string | null>(null);
+  const period = metric.rows.some((row) => row.period === chosenPeriod) ? chosenPeriod : null;
   const map = metric.reviewTimeMap;
   return (
     <>
