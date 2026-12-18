@@ -84,6 +84,10 @@ _Avoid_: Business time
 The length of one day of the work schedule's daily working hours, such as 8 hours for 09:00–17:00. When review durations are measured in working time, a day of duration is a working day, not 24 hours.
 _Avoid_: Business day, workday (for the unit)
 
+**Review completion time**:
+The time from the first response to the merge of a merged PR, so that review waiting time and review completion time make up its total review time. A PR with no human response has none, which is not the same as zero.
+_Avoid_: Response-to-merge time, follow-up time, merge waiting time, discussion time
+
 **PRs merged**:
 The number of pull requests merged in a period. It counts by merge date.
 _Avoid_: Throughput
@@ -161,6 +165,10 @@ _Avoid_: Normal distribution, bell curve, histogram (for the concept)
 **Weekly heatmap**:
 The merged PRs of the whole range counted by the weekday and clock hour of one moment in their life, either their merge or their ready for review, read in the calendar's time zone. Each cell is a total over the range, never an average per week, and it is pooled over every selected repository. When a work schedule is set, only working days and the clock hours that overlap the working hours are shown. A PR whose moment falls outside the working hours is left out and counted as outside working hours, and it is never moved to the nearest working time. Without a work schedule, all seven days and 24 hours are shown in UTC. It belongs to PRs merged and to no other metric.
 _Avoid_: Punch card, activity heatmap
+
+**Review time map**:
+The merged PRs placed one by one by their review waiting time and their review completion time. A PR with no human response is placed apart, by its review waiting time alone. It belongs to total review time and to no other metric.
+_Avoid_: Review map, pickup map, scatter plot, quadrant chart
 
 **Trend**:
 The direction of a metric across the usable periods of the range, read on its headline statistic (the median, or the total for PRs merged): the median of its first periods against the median of its last periods. Each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years, so a trend needs at least 6 usable periods. A period is usable unless it is in progress or a low sample, or, for a total, partial. When the first periods are left out, the ends can span more periods than they count.

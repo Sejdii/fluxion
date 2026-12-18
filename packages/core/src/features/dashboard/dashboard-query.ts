@@ -6,7 +6,7 @@ import { LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
 import type { MigrationFacts } from '../../repositories/migration.js';
 import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entries.js';
 import { bucketsOf } from '../../calendar/periods.js';
-import { displayName } from '../../source/pull-request-source.js';
+import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
@@ -14,6 +14,7 @@ import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
+import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
 import { weeklyHeatmapOf, type WeeklyHeatmap } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
 import { localCacheCoverageOf, type LocalCacheCoverage } from './local-cache-coverage.js';
@@ -43,6 +44,7 @@ export interface DashboardMetric {
   trend: Trend;
   distribution?: Distribution;
   weeklyHeatmap?: WeeklyHeatmap;
+  reviewTimeMap?: ReviewTimeMap;
 }
 
 export interface Dashboard {
@@ -65,6 +67,7 @@ interface Pools {
   range: DateRange;
   history: SelectedHistory;
   selected: Sample;
+  locations: ReadonlyMap<PullRequestActivity, RepositoryRef>;
   workSchedule: WorkSchedule | undefined;
   damaged: DamagedEntries[];
 }
@@ -74,13 +77,12 @@ function dashboardSummaryOf(definition: MetricDefinition, sample: Sample, pools:
 }
 
 function metricOf(definition: MetricDefinition, pools: Pools, now: Date): DashboardMetric {
-  const rows = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt).map(
-    (bucket) => {
-      const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOf(bucket.span) };
-      const row: DashboardRow = { period: bucket.label, ...dashboardSummaryOf(definition, sample, pools) };
-      return bucket.inProgress ? { ...row, inProgress: true as const } : row;
-    },
-  );
+  const buckets = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt);
+  const rows = buckets.map((bucket) => {
+    const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOf(bucket.span) };
+    const row: DashboardRow = { period: bucket.label, ...dashboardSummaryOf(definition, sample, pools) };
+    return bucket.inProgress ? { ...row, inProgress: true as const } : row;
+  });
   const singleValue = dashboardSummaryOf(definition, pools.selected, pools);
   const trend = trendOf(rows, definition.statistics[0], pools.period);
   return {
@@ -95,6 +97,9 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
     ...(definition.weeklyHeatmap
       ? { weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, pools.workSchedule) }
       : {}),
+    ...(definition.reviewTimeMap
+      ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, schedule: pools.workSchedule }) }
+      : {}),
   };
 }
 
@@ -107,8 +112,9 @@ interface LoadPlan {
 async function loadPools({ request, range, history }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
   const damagedLog = new DamagedEntryLog();
   const onMonthFetched = trackMonths(history.utcDatesOf(range), history.reads, onProgress);
+  const located = await history.locatedPullRequestsIn(range, { onMonthFetched, damaged: damagedLog });
   const selected = {
-    pullRequests: await history.pullRequestsIn(range, { onMonthFetched, damaged: damagedLog }),
+    pullRequests: located.map(({ pullRequest }) => pullRequest),
     coverage: history.coverageOf(range),
   };
   return {
@@ -116,6 +122,7 @@ async function loadPools({ request, range, history }: LoadPlan, onProgress: Prog
     range,
     history,
     selected,
+    locations: new Map(located.map(({ pullRequest, location }) => [pullRequest, location])),
     workSchedule: request.workSchedule,
     damaged: damagedLog.take(),
   };

@@ -39,6 +39,11 @@ interface DrawingProps extends ChartProps {
   onHover(index: number | null): void;
 }
 
+interface BandsProps {
+  frame: Frame;
+  onHover(index: number | null): void;
+}
+
 interface HoverProps {
   size: Size;
   layers: Layers;
@@ -52,6 +57,18 @@ function frameOf(size: Size, props: ChartProps, layers: Layers): Frame {
 function plotScaleOf(props: ChartProps, layers: Layers): Scale {
   const peak = Math.max(maxOf(props.periods, layers.p90), trendPeakOf(props.trend));
   return scaleOf(peak, props.unit, props.dayHours);
+}
+
+function Bands({ periods, frame, onHover, selectedPeriod, onSelectPeriod }: ChartProps & BandsProps) {
+  return (
+    <HoverBands
+      keys={periods.map((period) => period.period)}
+      frame={frame}
+      onHover={onHover}
+      selected={selectedPeriod}
+      onSelect={onSelectPeriod}
+    />
+  );
 }
 
 function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
@@ -79,7 +96,7 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
       {props.kind === 'line' ? <Behind periods={props.periods} frame={frame} max={scale.max} layers={layers} /> : null}
       {props.kind === 'line' ? <LineSeries {...series} /> : <BarSeries {...series} />}
       {trend ? <TrendInFront {...trend} /> : null}
-      <HoverBands keys={props.periods.map((period) => period.period)} frame={frame} onHover={onHover} />
+      <Bands {...props} frame={frame} onHover={onHover} />
     </svg>
   );
 }

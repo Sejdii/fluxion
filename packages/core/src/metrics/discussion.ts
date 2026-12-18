@@ -1,15 +1,19 @@
 import { DELETED_ACCOUNT, isHuman, isHumanReviewer } from './human-reviewer.js';
-import type { FetchedPullRequest, PullRequestActivity } from '../source/pull-request-source.js';
+import type { FetchedPullRequest, PullRequestActivity, ReviewActivity } from '../source/pull-request-source.js';
 
 export function prSize(pullRequest: PullRequestActivity): number {
   return pullRequest.additions + pullRequest.deletions;
 }
 
-export function commentCount(pullRequest: FetchedPullRequest): number {
+export function humanComments(pullRequest: FetchedPullRequest): ReviewActivity[] {
   const reviewBodies = pullRequest.reviews.filter((review) => review.hasBody);
   return [...pullRequest.comments, ...pullRequest.reviewComments, ...reviewBodies].filter((activity) =>
     isHuman(activity.actor),
-  ).length;
+  );
+}
+
+export function commentCount(pullRequest: FetchedPullRequest): number {
+  return humanComments(pullRequest).length;
 }
 
 export function reviewerLogins(pullRequest: FetchedPullRequest): string[] {

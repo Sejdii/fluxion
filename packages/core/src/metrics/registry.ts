@@ -12,6 +12,7 @@ export interface MetricDefinition extends MetricInfo {
   perPullRequest: boolean;
   distribution?: DistributionMeasure;
   weeklyHeatmap?: true;
+  reviewTimeMap?: true;
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
 }
 
@@ -55,6 +56,7 @@ const registry: readonly MetricDefinition[] = [
     statistics: ['median', 'p90'],
     unit: 'hours',
     perPullRequest: true,
+    reviewTimeMap: true,
     calculate: (pullRequests, statistic, schedule) =>
       summarize(
         pullRequests.map((pullRequest) => totalReviewHours(pullRequest, schedule)),
