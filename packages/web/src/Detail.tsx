@@ -16,6 +16,7 @@ import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf,
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
+import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
 import { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
 import type { Moment } from './weekly-heatmap.js';
 
@@ -90,6 +91,8 @@ function WaitingDistribution({ metric, day }: { metric: DashboardMetric; day: Wo
 
 function Body({ metric, dashboard, day }: MetricViewProps) {
   const [showData, setShowData] = useState(false);
+  const [period, setPeriod] = useState<string | null>(null);
+  const map = metric.reviewTimeMap;
   return (
     <>
       <Chart
@@ -101,9 +104,13 @@ function Body({ metric, dashboard, day }: MetricViewProps) {
         unit={metric.unit}
         dayHours={day.hours}
         trend={chartTrendOf(metric, dashboard.period)}
+        {...(map
+          ? { selectedPeriod: period, onSelectPeriod: (chosen: string) => setPeriod(chosen === period ? null : chosen) }
+          : {})}
       />
       <Strip metric={metric} day={day} />
       <WaitingDistribution metric={metric} day={day} />
+      {map ? <ReviewTimeMapFigure map={map} period={period} day={day} /> : null}
       <button className="link-button" onClick={() => setShowData(!showData)}>
         {showData ? 'Hide data' : 'View data'}
       </button>

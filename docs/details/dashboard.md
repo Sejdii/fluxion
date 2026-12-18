@@ -35,6 +35,7 @@ The default port is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`),
 - The dashboard always opens on the last 12 months by month. Each load fetches only the selected range.
 - While it loads, it says how many merged PRs it is fetching.
 - Each metric shows its trend across the periods of the range.
+- Under Total review time, the review time map places every merged PR of the range by its review waiting time (across) and its review completion time (up), both on a log scale, sized by its comments. Dashed lines mark the medians of the PRs shown. PRs with no human response sit in a lane of their own. Click a period on the chart to narrow the map to it, and again to return; click a dot for the PR's timeline and a link to it. The map shows no author names.
 - When the repositories are on several GitHub hosts, it groups them by host and selects the host with the most of them. Choosing a repository on another host switches the selection to it.
 - A single value over a range with migration gap days is marked `partial (migration)`.
 

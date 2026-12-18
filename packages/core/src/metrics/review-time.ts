@@ -42,3 +42,12 @@ export function reviewWaitingHours(pullRequest: PullRequestActivity, schedule?: 
 export function totalReviewHours(pullRequest: PullRequestActivity, schedule?: WorkSchedule): number {
   return hoursBetween(readyForReviewAt(pullRequest), pullRequest.mergedAt, schedule);
 }
+
+export function reviewCompletionHours(pullRequest: PullRequestActivity, schedule?: WorkSchedule): number | null {
+  const first = firstHumanResponse(pullRequest);
+  return first ? hoursBetween(first.at, pullRequest.mergedAt, schedule) : null;
+}
+
+export function hoursSinceReady(pullRequest: PullRequestActivity, at: string, schedule?: WorkSchedule): number {
+  return hoursBetween(readyForReviewAt(pullRequest), at, schedule);
+}
