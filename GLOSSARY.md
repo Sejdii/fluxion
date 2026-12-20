@@ -174,6 +174,10 @@ _Avoid_: Punch card, activity heatmap
 The merged PRs placed one by one by their review waiting time and their review completion time. A PR with no human response is placed apart, by its review waiting time alone. It belongs to total review time and to no other metric.
 _Avoid_: Review map, pickup map, scatter plot, quadrant chart
 
+**Commented PRs**:
+The share of a period's merged PRs that have at least one human response, a comment or review by a human reviewer before the merge. The author's own comments and bots do not count. The uncommented share is the remainder. It belongs to comments and to no other metric.
+_Avoid_: Review coverage, reviewed PRs, comment rate
+
 **Trend**:
 The direction of a metric across the usable periods of the range, read on its headline statistic (the median, or the total for PRs merged): the median of its first periods against the median of its last periods. Each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years, so a trend needs at least 6 usable periods. A period is usable unless it is in progress or a low sample, or, for a total, partial. When the first periods are left out, the ends can span more periods than they count.
 _Avoid_: Slope

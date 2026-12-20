@@ -6,6 +6,7 @@ import type { DistributionMeasure } from './distribution.js';
 import { summarize, type Statistic } from './statistics.js';
 import { linesChanged } from './lines-changed.js';
 import { commits } from './commits.js';
+import { commentedShare } from './commented-prs.js';
 import type { MetricInfo } from './metric-info.js';
 
 export interface MetricDefinition extends MetricInfo {
@@ -13,6 +14,8 @@ export interface MetricDefinition extends MetricInfo {
   distribution?: DistributionMeasure;
   weeklyHeatmap?: true;
   reviewTimeMap?: true;
+  commentedPrsPanel?: true;
+  panelOnly?: true;
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
 }
 
@@ -78,6 +81,7 @@ const registry: readonly MetricDefinition[] = [
     description: 'Human comments per pull request; total is the sum over the period',
     statistics: ['median', 'p90', 'total'],
     perPullRequest: true,
+    commentedPrsPanel: true,
     calculate: (pullRequests, statistic) => {
       const counts = pullRequests.map(commentCount);
       return statistic === 'total' ? counts.reduce((sum, count) => sum + count, 0) : summarize(counts, statistic);
@@ -90,6 +94,16 @@ const registry: readonly MetricDefinition[] = [
     statistics: ['median', 'p90'],
     perPullRequest: true,
     calculate: (pullRequests, statistic) => summarize(pullRequests.map(reviewerCount), statistic),
+  },
+  {
+    id: 'commentedPrs',
+    family: 'pr',
+    description: 'Share of merged pull requests with at least one human comment or review, in percent',
+    statistics: ['share'],
+    unit: 'share',
+    perPullRequest: true,
+    panelOnly: true,
+    calculate: (pullRequests) => commentedShare(pullRequests),
   },
 ];
 

@@ -12,6 +12,7 @@ The metrics below belong to the `pr` family and count **merged** pull requests. 
 | `prSize`            | lines | `median`, `p90`                 | Additions plus deletions                                 |
 | `comments`          | count | `median`, `p90`                 | Human comments on the PR                                 |
 | `reviewers`         | count | `median`, `p90`                 | Distinct human reviewers                                 |
+| `commentedPrs`      | share | `share`                         | Percent of merged PRs with a human comment or review     |
 
 ## Low sample
 
@@ -69,7 +70,17 @@ bin      n  share
 - `prSize` (lines): additions plus deletions, no exclusions.
 - `comments`: human issue comments, inline review comments and non-empty review bodies, including the author's replies. Bots are excluded.
 - `reviewers`: distinct humans other than the author who commented or submitted a review. People who were only asked to review do not count.
-- Only the first 100 comments and reviews, and the first 20 inline review threads (20 comments each), of a PR are read.
+- Only the first 100 comments and reviews, and the first 20 inline review threads (20 comments each), of a PR are read. A PR with more than that can, rarely, be missed as commented.
+
+## Commented PRs
+
+`commentedPrs` is the share, in percent, of a period's merged PRs that have at least one comment or review from a human reviewer (not the author, not a bot; a deleted account counts as human) before the merge. It is the same rule as a first response that is not the merge itself. The uncommented share is `100` minus it. A period with fewer than 5 merged PRs is a low sample, and a period with none shows `-`.
+
+```bash
+fluxion pr commentedPrs share monthly
+```
+
+On the dashboard it is not in the metric picker: it is a panel under Comments.
 
 ## Explaining one pull request
 
@@ -96,6 +107,7 @@ values
   prSize             425 lines
   comments           0
   reviewers          0
+  commentedPrs       0 share
 ```
 
 - `--json` prints the same facts and values as JSON.

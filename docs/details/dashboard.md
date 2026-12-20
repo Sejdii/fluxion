@@ -36,6 +36,7 @@ The default port is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`),
 - While it loads, it says how many merged PRs it is fetching.
 - Each metric shows its trend across the periods of the range.
 - Under Total review time, the review time map places every merged PR of the range by its review waiting time (across) and its review completion time (up), both on a log scale, sized by its comments. Dashed lines mark the medians of the PRs shown. PRs with no human response sit in a lane of their own. Click a period on the chart to narrow the map to it, and again to return; click a dot for the PR's timeline and a link to it. The map shows no author names.
+- Under Comments, the Commented PRs panel shows the share of merged PRs with at least one human comment or review: one stacked bar per period (commented and not commented, with the share above it), the share over the whole range, and a trend verdict. Hover or focus a bar for "N of M PRs". Periods with fewer than 5 PRs are marked `*` and left out of the trend. It follows the period, range, repositories and work schedule time zone of the dashboard, and it is not a metric in the picker.
 - When the repositories are on several GitHub hosts, it groups them by host and selects the host with the most of them. Choosing a repository on another host switches the selection to it.
 - A single value over a range with migration gap days is marked `partial (migration)`.
 

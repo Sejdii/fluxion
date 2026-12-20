@@ -61,6 +61,10 @@ period   prsMerged  n
 - `--repos a,b` (or a repeated flag) takes paths relative to the current folder instead.
 - Several repositories are pooled: their merged PRs are combined before statistics. So a median is over all PRs, not an average of per-repository medians. If one repository fails, the command fails (exit `2`) and names it on stderr.
 
+## Commented PRs
+
+`fluxion pr commentedPrs share <period>` prints the percentage of merged PRs with a human comment or review, with one decimal, as `-` for a period with no merged PRs and `(low n)` below 5. It works with `explain` too.
+
 ## Git history
 
 `fluxion git linesChanged|commits total|perDay <period>` reads local git history instead of pull requests. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted and `--part` works only with `linesChanged`. See [Git history](metrics.md#git-history-git-family).
