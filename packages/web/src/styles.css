@@ -1562,3 +1562,71 @@ table.data th {
   margin: 0;
   font-size: 0.85em;
 }
+
+.commented-prs {
+  margin: 1.2em 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 1em;
+  padding: 1em 1.2em 0.8em;
+  background: var(--panel);
+}
+.commented-verdict {
+  font-size: 1.2em;
+  white-space: nowrap;
+}
+.commented-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0.4em;
+  height: 12em;
+}
+.commented-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  text-align: center;
+  font-size: 0.8em;
+  cursor: default;
+}
+.commented-stack {
+  display: flex;
+  flex-direction: column;
+  min-height: 2px;
+  border-radius: 0.3em;
+  overflow: hidden;
+}
+.commented-stack .commented,
+.swatch.commented {
+  background: var(--better);
+}
+.commented-stack .uncommented,
+.swatch.uncommented {
+  background: var(--bar);
+}
+.commented-bar.low .commented-stack {
+  opacity: 0.55;
+}
+.commented-bar.in-progress .commented-stack {
+  opacity: 0.4;
+}
+.commented-bar:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.commented-period {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.commented-tooltip {
+  margin: 0;
+  min-height: 1.4em;
+}

@@ -53,6 +53,7 @@ test('explainsEveryMetricValueOfAMergedPullRequest', async () => {
     { metric: 'prSize', unit: 'lines', value: 42 },
     { metric: 'comments', value: 1 },
     { metric: 'reviewers', value: 1 },
+    { metric: 'commentedPrs', unit: 'share', value: 100 },
   ]);
 });
 

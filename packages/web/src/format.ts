@@ -31,6 +31,7 @@ function hours(value: number, day: WorkingDay): string {
 export function formatValue(unit: string | undefined, value: number | null | undefined, day: WorkingDay): string {
   if (value === null || value === undefined) return NO_VALUE;
   if (unit === 'hours') return hours(value, day);
+  if (unit === 'share') return `${value}%`;
   const scale = unit === 'commits/day' ? TWO_DECIMALS : ONE_DECIMAL;
   return Number.isInteger(value) ? value.toLocaleString('en-US') : String(Math.round(value * scale) / scale);
 }

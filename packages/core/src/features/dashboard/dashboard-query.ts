@@ -5,16 +5,17 @@ import { summaryOf, type Sample, type SampleSummary } from '../../metrics/sample
 import { LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
 import type { MigrationFacts } from '../../repositories/migration.js';
 import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entries.js';
-import { bucketsOf } from '../../calendar/periods.js';
+import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
-import { definitionsOf, type MetricDefinition } from '../../metrics/registry.js';
+import { definitionsOf, findMetric, type MetricDefinition } from '../../metrics/registry.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
 import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
+import { commentedPrsOf, type CommentedPrs } from '../../metrics/commented-prs-panel.js';
 import { weeklyHeatmapOf, type WeeklyHeatmap } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
 import { localCacheCoverageOf, type LocalCacheCoverage } from './local-cache-coverage.js';
@@ -45,6 +46,7 @@ export interface DashboardMetric {
   distribution?: Distribution;
   weeklyHeatmap?: WeeklyHeatmap;
   reviewTimeMap?: ReviewTimeMap;
+  commentedPrs?: CommentedPrs;
 }
 
 export interface Dashboard {
@@ -100,7 +102,23 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
     ...(definition.reviewTimeMap
       ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, schedule: pools.workSchedule }) }
       : {}),
+    ...(definition.commentedPrsPanel ? commentedPrsPanelOf(buckets, pools) : {}),
   };
+}
+
+function commentedPrsPanelOf(
+  buckets: PeriodBucket<PullRequestActivity>[],
+  pools: Pools,
+): { commentedPrs: CommentedPrs } {
+  const commentedPrs = commentedPrsOf({
+    definition: findMetric('pr', 'commentedPrs') as MetricDefinition,
+    buckets,
+    selected: pools.selected,
+    coverageOf: (span) => pools.history.coverageOf(span),
+    period: pools.period,
+    schedule: pools.workSchedule,
+  });
+  return { commentedPrs };
 }
 
 interface LoadPlan {
@@ -134,7 +152,7 @@ export async function queryDashboard(
   now: Date,
   onProgress: ProgressListener = () => undefined,
 ): Promise<Dashboard> {
-  const definitions = definitionsOf(request.family);
+  const definitions = definitionsOf(request.family).filter((definition) => !definition.panelOnly);
   const { range, timeZone } = resolvePeriods(request, now, true);
   const history = await selectedHistoryOf(ports, timeZone);
   const pools = await loadPools({ request, range, history }, onProgress);
