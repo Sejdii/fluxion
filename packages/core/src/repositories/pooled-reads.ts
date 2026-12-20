@@ -1,7 +1,12 @@
 import type { DateRange, InstantRange } from '../calendar/date-range.js';
 import { calendarDateOf, instantsCovering, UTC } from '../calendar/time-zone.js';
 import { namingFailures, type LocationRead, type RepositoryHistory } from './migration.js';
-import type { DamagedEntryReport, PullRequestActivity, PullRequestSource } from '../source/pull-request-source.js';
+import type {
+  DamagedEntryReport,
+  PullRequestActivity,
+  PullRequestSource,
+  RepositoryRef,
+} from '../source/pull-request-source.js';
 import { overlapOf } from '../calendar/read-window.js';
 import { mergedBetween, mergedWithin } from '../calendar/merged-within.js';
 import { monthChunks } from '../calendar/month-chunks.js';
@@ -49,17 +54,23 @@ function fromExport(
   return Promise.resolve(exported.filter(mergedWithin(readable)));
 }
 
+export interface LocatedPullRequest {
+  pullRequest: PullRequestActivity;
+  location: RepositoryRef;
+}
+
 export async function pooledPullRequests(
   source: PullRequestSource,
   histories: RepositoryHistory[],
   range: DateRange,
   { onMonthFetched, damaged }: PooledReadListeners = {},
-): Promise<PullRequestActivity[]> {
-  const perRead = await fromEachReadableRead(histories, range, (read, readable) => {
+): Promise<LocatedPullRequest[]> {
+  const perRead = await fromEachReadableRead(histories, range, async (read, readable) => {
     const onMonthRead = (month: DateRange) => onMonthFetched?.(read, month);
-    return read.exported
+    const pullRequests = await (read.exported
       ? fromExport(read.exported, readable, onMonthRead)
-      : source.mergedPullRequests(read.location, readable, onMonthRead, { window: read.window, damaged });
+      : source.mergedPullRequests(read.location, readable, onMonthRead, { window: read.window, damaged }));
+    return pullRequests.map((pullRequest) => ({ pullRequest, location: read.location }));
   });
   return perRead.flat();
 }

@@ -1,11 +1,11 @@
 import { cruise } from 'dependency-cruiser';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import config from '../../../.dependency-cruiser.mjs';
 
 function project(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), 'dependency-rules-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'dependency-rules-')));
   for (const [path, source] of Object.entries(files)) {
     mkdirSync(join(root, path, '..'), { recursive: true });
     writeFileSync(join(root, path), source);

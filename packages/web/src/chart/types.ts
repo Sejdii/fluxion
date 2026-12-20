@@ -45,6 +45,8 @@ export interface ChartProps {
   commentTotals?: boolean;
   trend?: ChartTrend | undefined;
   initialLayers?: Partial<Layers> | undefined;
+  selectedPeriod?: string | null | undefined;
+  onSelectPeriod?: ((period: string) => void) | undefined;
 }
 
 export interface SparklineProps {
