@@ -108,6 +108,14 @@ _Avoid_: Main branch, trunk, current branch
 The number of commits that landed on a repository's default branch in a period, pooled over every selected repository and never broken down by author. A commit belongs to the period of its committer date, and each commit counts once. Merge commits are not counted. It is a metric of the git history group.
 _Avoid_: Commit frequency, activity, contributions
 
+**Revert commit**:
+A commit on a repository's default branch that undoes an earlier one, recognised by a subject that starts with `Revert "`, which is what `git revert` and the GitHub Revert button write. A revert of a revert is a revert commit too. Merge commits are never revert commits.
+_Avoid_: Rollback, undo commit
+
+**Revert rate**:
+The share of the commits of a period that are revert commits: the number of revert commits divided by **Commits**, as a percentage, pooled over every selected repository. A commit belongs to the period of its committer date. A period or range with no commits has no revert rate, which is not the same as 0 %, and it is left out of the **trend**. There is no minimum number of commits, so a quiet period can show a high rate; the revert count and the commit count are shown with it. It is a metric of the git history group with one statistic, the rate, and no daily rate.
+_Avoid_: Rollback rate, revert count, revert share
+
 **Lines added**:
 The added part of lines changed.
 _Avoid_: Insertions
