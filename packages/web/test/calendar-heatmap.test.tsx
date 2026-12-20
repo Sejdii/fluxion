@@ -110,3 +110,16 @@ test('theNoteSaysHowManyMergedPrsFellOutsideWorkingDays', () => {
 test('theNoteSaysEverythingIsShownWhenNothingFellOutside', () => {
   expect(texts(figure(), 'calendar-outside')).toEqual(['All 11 merged PRs are shown.']);
 });
+
+test('aJanuaryOfALaterYearIsLabelledAgain', () => {
+  const markup = figure({
+    cells: [
+      { date: '2025-01-06', count: 1 },
+      { date: '2026-01-05', count: 1 },
+    ],
+    first: '2025-01-06',
+    last: '2026-01-05',
+  });
+
+  expect(texts(markup, 'calendar-month')).toEqual(['Jan', 'Jan']);
+});

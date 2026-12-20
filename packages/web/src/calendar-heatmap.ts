@@ -27,6 +27,7 @@ export interface CalendarCell {
 
 export interface CalendarWeek {
   month: string | null;
+  monthKey: string | null;
   cells: CalendarCell[];
 }
 
@@ -125,7 +126,7 @@ function weekOf(monday: string, heatmap: CalendarHeatmap, counts: Map<string, nu
     };
   });
   const first = cells.find((cell) => cell.count !== null);
-  return { month: first ? monthName(first.date) : null, cells };
+  return { month: first ? monthName(first.date) : null, monthKey: first ? first.date.slice(0, 7) : null, cells };
 }
 
 export function calendarModelOf(heatmap: CalendarHeatmap): CalendarModel {
@@ -140,8 +141,8 @@ export function calendarModelOf(heatmap: CalendarHeatmap): CalendarModel {
   }
   let previous: string | null = null;
   const labelled = weeks.map((week) => {
-    const month = week.month !== previous ? week.month : null;
-    previous = week.month ?? previous;
+    const month = week.monthKey !== previous ? week.month : null;
+    previous = week.monthKey ?? previous;
     return { ...week, month };
   });
   return {
