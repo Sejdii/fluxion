@@ -6,6 +6,7 @@ import type { DistributionMeasure } from './distribution.js';
 import { summarize, type Statistic } from './statistics.js';
 import { linesChanged } from './lines-changed.js';
 import { commits } from './commits.js';
+import { revertRate } from './revert-rate.js';
 import { commentedShare } from './commented-prs.js';
 import type { MetricInfo } from './metric-info.js';
 
@@ -111,7 +112,7 @@ export function statisticsOf({ statistics, distribution }: MetricInfo & { distri
   return distribution ? [...statistics, DISTRIBUTION] : statistics;
 }
 
-const allMetrics: readonly MetricInfo[] = [...registry, linesChanged, commits];
+const allMetrics: readonly MetricInfo[] = [...registry, linesChanged, commits, revertRate];
 
 export function listMetrics(): MetricSummary[] {
   return allMetrics.map((definition) => ({

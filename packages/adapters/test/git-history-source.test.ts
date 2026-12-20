@@ -37,3 +37,65 @@ test('mergeCommitsAreNotReturned', async () => {
 
   expect(commits.map(({ committedAt }) => committedAt.slice(0, 10))).toEqual(['2026-03-03', '2026-03-02']);
 });
+
+async function revertFlags(): Promise<boolean[]> {
+  const commits = await gitHistorySource.defaultBranchCommits(workDir);
+  return commits.map(({ isRevert }) => isRevert);
+}
+
+function commitWithSubject(date: string, subject: string): void {
+  git(date, 'commit', '-q', '--allow-empty', '-m', subject);
+}
+
+test('aCommitWhoseSubjectStartsWithRevertIsFlagged', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Revert "Add login"');
+
+  expect(await revertFlags()).toEqual([true]);
+});
+
+test('anOrdinaryCommitIsNotFlagged', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Add login');
+
+  expect(await revertFlags()).toEqual([false]);
+});
+
+test('aRevertOfARevertIsFlagged', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Revert "Revert "Add login""');
+
+  expect(await revertFlags()).toEqual([true]);
+});
+
+test('aRevertOfAMergeCommitIsFlagged', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Revert "Merge pull request #7 from acme/login"');
+
+  expect(await revertFlags()).toEqual([true]);
+});
+
+test('aMergeCommitIsNeverCounted', async () => {
+  emptyCommit('2026-03-02T10:00:00Z');
+  git('2026-03-03T10:00:00Z', 'checkout', '-q', '-b', 'feature');
+  emptyCommit('2026-03-03T10:00:00Z');
+  git('2026-03-04T10:00:00Z', 'checkout', '-q', 'main');
+  git('2026-03-04T10:00:00Z', 'merge', '-q', '--no-ff', '-m', 'Revert "Merge pull request #7"', 'feature');
+
+  expect(await revertFlags()).toEqual([false, false]);
+});
+
+test('aSubjectThatOnlyMentionsRevertIsNotFlagged', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Do not revert "this" by accident');
+  commitWithSubject('2026-03-03T10:00:00Z', 'revert "lowercase"');
+
+  expect(await revertFlags()).toEqual([false, false]);
+});
+
+test('unusualSubjectsStillReadTheCommitDate', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Revert "a\tb"\n\nbody line');
+  git('2026-03-03T10:00:00Z', 'commit', '-q', '--allow-empty', '--allow-empty-message', '-m', '');
+
+  const commits = await gitHistorySource.defaultBranchCommits(workDir);
+
+  expect(commits.map(({ committedAt, isRevert }) => [committedAt.slice(0, 10), isRevert])).toEqual([
+    ['2026-03-03', false],
+    ['2026-03-02', true],
+  ]);
+});

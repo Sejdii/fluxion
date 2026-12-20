@@ -22,7 +22,7 @@ const checkouts = [
 ];
 
 function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions };
+  return { committedAt, additions, deletions, isRevert: false };
 }
 
 async function world() {
@@ -173,7 +173,7 @@ test('theGitJobIsPolledByItsId', async () => {
   const { api } = await world();
   const started = (await (await gitJob(api, RANGE)).json()) as GitDashboard;
 
-  expect(started.metrics).toHaveLength(8);
+  expect(started.metrics).toHaveLength(9);
   expect((await api.request('/api/git/jobs/unknown')).status).toBe(404);
 });
 

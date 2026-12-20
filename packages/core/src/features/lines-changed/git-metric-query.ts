@@ -14,6 +14,7 @@ import {
   type LineTotals,
 } from '../../metrics/lines-changed.js';
 import { commits as commitsMetric, COMMITS_DAILY_RATE_UNIT } from '../../metrics/commits.js';
+import { revertDetail, revertRate, revertShare } from '../../metrics/revert-rate.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { MetricInfo } from '../../metrics/metric-info.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
@@ -53,7 +54,8 @@ interface Measure {
   unit: string | undefined;
   rateUnit: string;
   columnsOf(commits: CommitActivity[]): Partial<LineTotals>;
-  totalOf(commits: CommitActivity[]): number;
+  totalOf(commits: CommitActivity[]): number | null;
+  detailOf?(commits: CommitActivity[]): string | undefined;
 }
 
 function linesMeasure(part: LinePart): Measure {
@@ -70,6 +72,14 @@ const commitsMeasure: Measure = {
   rateUnit: COMMITS_DAILY_RATE_UNIT,
   columnsOf: () => ({}),
   totalOf: (commits) => commits.length,
+};
+
+const revertRateMeasure: Measure = {
+  unit: revertRate.unit,
+  rateUnit: '',
+  columnsOf: () => ({}),
+  totalOf: revertShare,
+  detailOf: revertDetail,
 };
 
 function checkStatistic(metric: MetricInfo, statistic: string): void {
@@ -90,6 +100,11 @@ function measureOf({ metric, statistic, part }: GitMetricRequest): Measure {
     checkStatistic(commitsMetric, statistic);
     if (part !== undefined) throw new UsageError(`--part works only with "${linesChanged.id}"`);
     return commitsMeasure;
+  }
+  if (metric === revertRate.id) {
+    checkStatistic(revertRate, statistic);
+    if (part !== undefined) throw new UsageError(`--part works only with "${linesChanged.id}"`);
+    return revertRateMeasure;
   }
   const available = listMetricsOf('git')
     .map(({ id }) => id)
@@ -152,9 +167,17 @@ interface RateBasis {
 
 function rowOf(bucket: PeriodBucket<CommitActivity>, measure: Measure, rate: RateBasis | null): MetricRow {
   const total = measure.totalOf(bucket.items);
-  const perDay = rate && dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule));
+  const perDay =
+    rate && total !== null ? dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule)) : null;
   const value = rate ? perDay : total;
-  const row = { period: bucket.label, n: bucket.items.length, value, ...measure.columnsOf(bucket.items) };
+  const detail = measure.detailOf?.(bucket.items);
+  const row = {
+    period: bucket.label,
+    n: bucket.items.length,
+    value,
+    ...(detail ? { detail } : {}),
+    ...measure.columnsOf(bucket.items),
+  };
   const noValue = rate && perDay === null ? { noCountedDays: true as const } : {};
   return { ...row, ...noValue, ...(bucket.inProgress ? { inProgress: true as const } : {}) };
 }

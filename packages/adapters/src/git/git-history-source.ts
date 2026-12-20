@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import type { CommitActivity, GitHistorySource, GitProblem } from '@fluxion/core';
+import { isRevertSubject, type CommitActivity, type GitHistorySource, type GitProblem } from '@fluxion/core';
 
 const COMMIT_MARK = '\u0000';
 const NO_LIMIT = Infinity;
@@ -48,7 +48,8 @@ export function parseCommits(log: string): CommitActivity[] {
   const commits: CommitActivity[] = [];
   for (const line of log.split('\n')) {
     if (line.startsWith(COMMIT_MARK)) {
-      commits.push({ committedAt: line.slice(COMMIT_MARK.length), additions: 0, deletions: 0 });
+      const [committedAt = '', ...subject] = line.slice(COMMIT_MARK.length).split(' ');
+      commits.push({ committedAt, additions: 0, deletions: 0, isRevert: isRevertSubject(subject.join(' ')) });
       continue;
     }
     const [added, deleted] = line.split('\t');
@@ -75,6 +76,6 @@ export const gitHistorySource: GitHistorySource = {
   defaultBranchCommits: async (path) => {
     const branch = await defaultBranch(path);
     if (!branch) return [];
-    return parseCommits(await git(path, ['log', branch, '--no-merges', '--numstat', '-M', '--format=%x00%cI']));
+    return parseCommits(await git(path, ['log', branch, '--no-merges', '--numstat', '-M', '--format=%x00%cI %s']));
   },
 };

@@ -67,7 +67,7 @@ period   prsMerged  n
 
 ## Git history
 
-`fluxion git linesChanged|commits total|perDay <period>` reads local git history instead of pull requests. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted and `--part` works only with `linesChanged`. See [Git history](metrics.md#git-history-git-family).
+`fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate share <period>` read local git history instead of pull requests. `revertRate` is the share of commits that are revert commits. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted and `--part` works only with `linesChanged`. See [Git history](metrics.md#git-history-git-family).
 
 ## Shallow clones
 

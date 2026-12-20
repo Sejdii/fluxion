@@ -2,6 +2,8 @@ export interface ChartPeriod {
   period: string;
   n: number;
   commentTotal?: number;
+  detail?: string;
+  valueLabel?: string;
   median: number | null;
   p90: number | null;
   lowSample: boolean;

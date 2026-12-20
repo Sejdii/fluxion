@@ -22,7 +22,7 @@ const checkouts = [
 ];
 
 function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions };
+  return { committedAt, additions, deletions, isRevert: false };
 }
 
 function world() {

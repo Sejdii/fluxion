@@ -119,12 +119,13 @@ values
 
 ## Git history (git family)
 
-`fluxion git linesChanged|commits total|perDay <period>` reads **lines changed** and **commits** from the local git history of each repository, so it works for repositories on GitLab, Bitbucket or with no remote and never calls `gh`.
+`fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate share <period>` read **lines changed**, **commits** and the **revert rate** from the local git history of each repository, so it works for repositories on GitLab, Bitbucket or with no remote and never calls `gh`.
 
 | Metric         | Unit    | Statistics        | What it measures                                                    |
 | -------------- | ------- | ----------------- | ------------------------------------------------------------------- |
 | `linesChanged` | lines   | `total`, `perDay` | Lines added plus lines deleted by the commits on the default branch |
 | `commits`      | commits | `total`, `perDay` | Commits that landed on the default branch, merge commits left out   |
+| `revertRate`   | share   | `share`           | Percentage of those commits that are revert commits                 |
 
 ```bash
 fluxion git linesChanged total monthly --since 2026-01-01
@@ -141,6 +142,7 @@ period   linesChanged (lines)  added  deleted  n
 - A commit belongs to the period of its **committer date**, read as a calendar date in the work schedule time zone (UTC without one). With a work schedule, a commit on a non-working day belongs to the closest working day before it.
 - `perDay` is the **daily rate**: the total divided by the days of the period inside the range and up to today, working days with a work schedule and calendar days without one. A period with no such day shows `-`.
 - `commits` takes no `--part`, and its rows carry no `added`, `deleted` or `changed`.
+- `revertRate` is the revert commits divided by the commits of the period, pooled over the repositories. A **revert commit** has a subject that starts with `Revert "`, which is what `git revert` and the GitHub Revert button write; a revert of a revert counts too. `n` is the commit count and `--json` rows carry `detail`, for example `4 of 125 commits`. A period without commits shows `-`, not 0 %, and is left out of the trend. It has no daily rate, no minimum number of commits and takes no `--part`.
 - Merge commits are not counted and add no lines. Each commit counts once, bots and all files count, binary files count as 0 and a renamed file counts only its edited lines.
 - If `git` is missing, a repository has no commits or no default branch is found, the group is unavailable: the command prints the reason naming the repository and exits with `2`. One unavailable repository makes the whole group unavailable.
 - It takes `--since`, `--until`, `--repos`, `--json` and the work schedule flags (not `--migration`). It waits as long as `git log` takes.

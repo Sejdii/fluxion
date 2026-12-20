@@ -1,6 +1,6 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
 import { formatValue, isGitUnit, NO_VALUE, partialLabelOf } from './format.js';
-import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
+import { hasTotalAlongside, isShare, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
@@ -49,7 +49,33 @@ function DistributionRow({
   );
 }
 
+function ShareTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
+  return (
+    <table className="data">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Commits</th>
+          <th>{nameOf(metric)}</th>
+          <th>Revert commits</th>
+        </tr>
+      </thead>
+      <tbody>
+        {metric.rows.map((row) => (
+          <tr key={row.period}>
+            <td>{periodOf(row, metric.unit)}</td>
+            <td>{row.n}</td>
+            <td>{formatValue(metric.unit, row.values['share'], day)}</td>
+            <td>{row.detail ?? NO_VALUE}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function DataTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
+  if (isShare(metric)) return <ShareTable metric={metric} day={day} />;
   const total = isTotal(metric);
   const withTotal = !total && hasTotalAlongside(metric);
   return (

@@ -17,6 +17,7 @@ export const METRIC_NAMES: Record<string, string> = {
   linesAddedPerDay: 'Daily rate of lines added',
   linesDeletedPerDay: 'Daily rate of lines deleted',
   commitsPerDay: 'Daily rate of commits',
+  revertRate: 'Revert rate',
 };
 
 export type Preference = 'lower' | 'higher' | 'neutral';
@@ -27,6 +28,7 @@ const PREFERENCES: Record<string, Preference> = {
   prsMerged: 'higher',
   commits: 'higher',
   commitsPerDay: 'higher',
+  revertRate: 'lower',
 };
 
 const HELP: Record<string, string> = {
@@ -44,6 +46,7 @@ const HELP: Record<string, string> = {
   linesAddedPerDay: 'per day, added; working days when a schedule is set',
   linesDeletedPerDay: 'per day, deleted; working days when a schedule is set',
   commitsPerDay: 'per day, merge commits left out; working days when a schedule is set',
+  revertRate: 'share of commits that are reverts, merge commits left out',
 };
 
 const MORE_FEWER: [string, string] = ['more', 'fewer'];
@@ -52,6 +55,7 @@ const WORDS: Record<string, [string, string]> = {
   reviewWaitingTime: ['slower', 'faster'],
   totalReviewTime: ['slower', 'faster'],
   prSize: ['larger', 'smaller'],
+  revertRate: ['higher', 'lower'],
 };
 
 export function helpOf(metric: DashboardMetric): string {
@@ -78,12 +82,21 @@ export function isTotal(metric: DashboardMetric): boolean {
   return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
 
+export function isShare(metric: DashboardMetric): boolean {
+  return metric.id === 'revertRate';
+}
+
+function valueKeyOf(metric: DashboardMetric): 'total' | 'share' | 'median' {
+  if (isShare(metric)) return 'share';
+  return isTotal(metric) ? 'total' : 'median';
+}
+
 export function hasTotalAlongside(metric: DashboardMetric): boolean {
   return metric.singleValue.values['median'] !== undefined && metric.singleValue.values['total'] !== undefined;
 }
 
 export function headlineOf(metric: DashboardMetric, singleValue: DashboardSummary): number | null {
-  return singleValue.values[isTotal(metric) ? 'total' : 'median'] ?? null;
+  return singleValue.values[valueKeyOf(metric)] ?? null;
 }
 
 export function inRailOrder(metrics: DashboardMetric[]): DashboardMetric[] {
@@ -96,15 +109,16 @@ export function railMetricsOf(metrics: DashboardMetric[], chosen: ChosenVariants
 }
 
 export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {
-  const total = isTotal(metric);
+  const key = valueKeyOf(metric);
   const commentTotals = hasTotalAlongside(metric);
   return metric.rows.map((row: DashboardRow) => ({
     period: row.period,
     n: row.n,
     ...(commentTotals && !row.noCountedDays ? { commentTotal: row.values['total'] ?? 0 } : {}),
+    ...(row.detail ? { detail: row.detail, valueLabel: 'Rate' } : {}),
     ...(row.partial ? { partial: true } : {}),
     ...(row.noCountedDays ? { noCountedDays: true } : {}),
-    median: row.values[total ? 'total' : 'median'] ?? null,
+    median: row.values[key] ?? null,
     p90: row.values['p90'] ?? null,
     lowSample: row.lowSample === true,
     inProgress: row.inProgress === true,
