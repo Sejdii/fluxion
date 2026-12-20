@@ -128,6 +128,10 @@ _Avoid_: Discussion size
 The number of distinct human reviewers of a merged PR. A person who was asked to review but never responded does not count.
 _Avoid_: Participants
 
+**Commented PRs**:
+The share of the merged PRs of a period that have at least one human response: a comment or a review by a **human reviewer**. The author's own comments and bots do not count, so a PR with only those is not commented. It is the number of commented merged PRs divided by all merged PRs of the period, and it does not depend on the work schedule beyond the period a PR belongs to. A **low sample** period is flagged and left out of its **trend**. It is read from the same comments as **Comments**, so it has the same limit on how many of them are read. The dashboard shows it as a panel under Comments, not as a metric of its own.
+_Avoid_: Review coverage, reviewed PRs, comment rate
+
 ## Reading metrics
 
 **Calendar date**:
