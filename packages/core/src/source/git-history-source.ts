@@ -2,6 +2,7 @@ export interface CommitActivity {
   committedAt: string;
   additions: number;
   deletions: number;
+  isRevert: boolean;
 }
 
 export type GitProblem = 'noGit' | 'noCommits' | 'noDefaultBranch';

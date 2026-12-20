@@ -14,6 +14,7 @@ export interface MetricRow extends Coverage {
   deleted?: number;
   changed?: number;
   lowSample?: true;
+  detail?: string;
   inProgress?: true;
 }
 

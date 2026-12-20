@@ -10,7 +10,7 @@ const NOW = new Date('2026-05-20T10:00:00Z');
 const repository = { path: '/work/app', name: 'acme/app' };
 
 function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions };
+  return { committedAt, additions, deletions, isRevert: false };
 }
 
 const EARLIER_YEAR = commit('2025-01-01T10:00:00Z', 1, 1);
@@ -254,4 +254,45 @@ test('commitsDailyRateOfThePeriodInProgressCountsOnlyTheDaysUpToToday', async ()
   });
 
   expect(result.rows).toEqual([{ period: '2026-05', n: 1, value: 1 / 20, inProgress: true }]);
+});
+
+test('theRevertRateOfEachPeriodComesWithItsRevertAndCommitCounts', async () => {
+  const commits = [
+    { ...commit('2026-03-10T10:00:00Z', 1, 0), isRevert: true },
+    commit('2026-03-11T10:00:00Z', 1, 0),
+    commit('2026-03-12T10:00:00Z', 1, 0),
+    commit('2026-03-13T10:00:00Z', 1, 0),
+  ];
+
+  const result = await query(commits, {
+    metric: 'revertRate',
+    statistic: 'share',
+    period: 'monthly',
+    since: '2026-02-01',
+    until: '2026-03-31',
+  });
+
+  expect(result.unit).toBe('share');
+  expect(result.rows).toEqual([
+    { period: '2026-02', n: 0, value: null },
+    { period: '2026-03', n: 4, value: 25, detail: '1 of 4 commits' },
+  ]);
+});
+
+test('theRevertRateHasNoDailyRate', async () => {
+  await expect(
+    query([], {
+      metric: 'revertRate',
+      statistic: 'perDay',
+      period: 'monthly',
+      since: '2026-03-01',
+      until: '2026-03-31',
+    }),
+  ).rejects.toThrow('does not support statistic "perDay"');
+});
+
+test('theRevertRateTakesNoPart', async () => {
+  await expect(query([], { metric: 'revertRate', statistic: 'share', part: 'added' })).rejects.toThrow(
+    '--part works only with "linesChanged"',
+  );
 });

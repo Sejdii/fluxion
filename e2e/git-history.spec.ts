@@ -11,6 +11,7 @@ function commitsPerMonth(additions: number[]) {
     committedAt: new Date(Date.now() - (additions.length - index) * 30 * DAY_MS).toISOString(),
     additions: lines,
     deletions: 1,
+    isRevert: false,
   }));
 }
 
@@ -28,14 +29,14 @@ const test = base.extend<{ dashboard: InMemoryDashboard }>({
   },
 });
 
-test('gitHistoryHasTwoChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', async ({ page }) => {
+test('gitHistoryHasThreeChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto('/');
   await page.getByRole('button', { name: /Git history/ }).click();
   await expect(page.getByRole('img', { name: 'Lines changed per period' })).toBeVisible();
   const rail = page.getByRole('listbox', { name: 'Metrics' });
-  await expect(rail.getByRole('option')).toHaveCount(2);
+  await expect(rail.getByRole('option')).toHaveCount(3);
   await expect(rail.getByRole('option', { selected: true })).toHaveText(/Lines of code/);
   expect(requests.some((path) => path.startsWith('/api/git/jobs'))).toBe(true);
   expect(requests.some((path) => path.startsWith('/api/pr'))).toBe(false);

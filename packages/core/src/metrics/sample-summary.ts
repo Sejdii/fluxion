@@ -14,6 +14,7 @@ export interface SampleSummary<Name extends string = string> extends Coverage {
   n: number;
   values: Record<Name, number | null>;
   lowSample?: true;
+  detail?: string;
 }
 
 export function summaryOf<Name extends Statistic>(

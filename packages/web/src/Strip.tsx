@@ -1,6 +1,6 @@
 import type { DashboardMetric } from '@fluxion/core';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
-import { hasTotalAlongside, isTotal } from './metrics.js';
+import { hasTotalAlongside, isShare, isTotal } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 interface StatProps {
@@ -20,6 +20,13 @@ function Stat({ label, value, notes }: StatProps) {
 }
 
 export function Strip({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
+  if (isShare(metric)) {
+    return (
+      <div className="strip">
+        <Stat label="Revert commits" value={metric.singleValue.detail ?? NO_VALUE} notes="" />
+      </div>
+    );
+  }
   if (isTotal(metric)) return null;
   const { n, values, lowSample, noCountedDays, partial } = metric.singleValue;
   const notesWith = (note: string | null = null): string =>

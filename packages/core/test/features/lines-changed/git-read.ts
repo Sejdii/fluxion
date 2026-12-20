@@ -16,8 +16,8 @@ export const NOW = new Date('2026-05-20T10:00:00Z');
 export const repository = { path: '/work/app', name: 'acme/app' };
 export const other = { path: '/work/lib', name: 'acme/lib' };
 
-export function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions };
+export function commit(committedAt: string, additions: number, deletions: number, isRevert = false): CommitActivity {
+  return { committedAt, additions, deletions, isRevert };
 }
 
 export function ports(commitsByPath: Record<string, CommitActivity[]>, repositories = [repository]) {

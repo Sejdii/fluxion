@@ -229,6 +229,12 @@ const REGISTERED_METRICS = [
     description: expect.stringContaining('merge commits left out'),
     statistics: ['total', 'perDay'],
   },
+  {
+    family: 'git',
+    id: 'revertRate',
+    description: expect.stringContaining('revert commits'),
+    statistics: ['share'],
+  },
 ];
 
 test('listMetricsDescribesRegisteredMetricsWithTheirStatistics', () => {

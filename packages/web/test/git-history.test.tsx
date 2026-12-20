@@ -225,3 +225,42 @@ test('aSmallDailyRateOfCommitsIsNotShownAsZero', () => {
 
   expect(markup).toContain('<span class="range-value num">0.05</span>');
 });
+
+function revertRate(): GitDashboardMetric {
+  const rows = [
+    { period: '2026-03', n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
+    { period: '2026-04', n: 0, values: { share: null } },
+  ];
+  return {
+    id: 'revertRate',
+    unit: 'share',
+    rows,
+    singleValue: { n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
+    trend: noTrend,
+  };
+}
+
+test('theRevertRateIsShownAsAPercentageWithItsCounts', () => {
+  const markup = draw({ metrics: [revertRate()] }, 'revertRate');
+
+  expect(markup).toContain('Revert rate');
+  expect(markup).toContain('<span class="range-value num">3.2%</span>');
+  expect(markup).toContain('4 of 125 commits');
+});
+
+test('theDataTableOfTheRevertRateShowsAGapForAPeriodWithoutCommits', () => {
+  const table = renderToStaticMarkup(<DataTable metric={revertRate()} day={CLOCK_DAY} />);
+
+  expect(table).toContain('<td>2026-03</td><td>125</td><td>3.2%</td><td>4 of 125 commits</td>');
+  expect(table).toContain('<td>2026-04</td><td>0</td><td>—</td><td>—</td>');
+});
+
+test('aShareMetricOfPullRequestsIsNotDrawnAsTheRevertRate', () => {
+  const commented = {
+    ...metric('commentedPrs', 'share', 50),
+    singleValue: { n: 4, values: { share: 50 } },
+  };
+  const table = renderToStaticMarkup(<DataTable metric={commented} day={CLOCK_DAY} />);
+
+  expect(table).not.toContain('Revert commits');
+});

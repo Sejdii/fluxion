@@ -6,6 +6,7 @@ import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import { DAILY_RATE_UNIT, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
 import { commits as commitsMetric, COMMITS_DAILY_RATE_UNIT, COMMITS_UNIT } from '../../metrics/commits.js';
+import { revertDetail, revertRate, revertShare } from '../../metrics/revert-rate.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
 import type { Panel } from '../../metrics/panel.js';
@@ -60,6 +61,7 @@ const PART_IDS: Record<LinePart, string> = {
 interface PeriodTotals {
   period: string;
   n: number;
+  commits: CommitActivity[];
   added: number;
   deleted: number;
   changed: number;
@@ -127,6 +129,25 @@ const COUNTED: Counted[] = [
   { id: commitsMetric.id, unit: COMMITS_UNIT, rateUnit: COMMITS_DAILY_RATE_UNIT, measure: (totals) => totals.n },
 ];
 
+function shareRowOf(totals: PeriodTotals): GitDashboardRow {
+  const detail = revertDetail(totals.commits);
+  const inProgress = totals.inProgress ? { inProgress: true as const } : {};
+  return {
+    period: totals.period,
+    n: totals.n,
+    values: { share: revertShare(totals.commits) },
+    ...(detail ? { detail } : {}),
+    ...inProgress,
+  };
+}
+
+function revertRateOf(periods: PeriodTotals[], whole: PeriodTotals, period: string): GitDashboardMetric {
+  const rows = periods.map(shareRowOf);
+  const { n, values, detail } = shareRowOf(whole);
+  const singleValue = { n, values, ...(detail ? { detail } : {}) };
+  return { id: revertRate.id, unit: 'share', rows, singleValue, trend: trendOf(rows, 'share', period) };
+}
+
 function metricsOf(periods: PeriodTotals[], whole: PeriodTotals, period: string): GitDashboardMetric[] {
   const totals = COUNTED.map(({ id, unit, measure }) => ({
     id,
@@ -140,7 +161,8 @@ function metricsOf(periods: PeriodTotals[], whole: PeriodTotals, period: string)
     key: 'perDay' as const,
     rowOf: (row: PeriodTotals) => rateRowOf(row, measure),
   }));
-  return [...totals, ...rates].map((statistic) => metricOf(statistic, periods, whole, period));
+  const counted = [...totals, ...rates].map((statistic) => metricOf(statistic, periods, whole, period));
+  return [...counted, revertRateOf(periods, whole, period)];
 }
 
 function noRateNoticeOf(periods: PeriodTotals[], whole: PeriodTotals): Panel[] {
@@ -158,6 +180,7 @@ function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date, t
   return bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) => ({
     period: bucket.label,
     n: bucket.items.length,
+    commits: bucket.items,
     ...linesOf(bucket.items),
     inProgress: bucket.inProgress,
     partial: !bucket.whole,
@@ -166,7 +189,7 @@ function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date, t
 }
 
 function wholeOf(period: string, commits: CommitActivity[], days: number): PeriodTotals {
-  return { period, n: commits.length, ...linesOf(commits), inProgress: false, partial: false, days };
+  return { period, n: commits.length, commits, ...linesOf(commits), inProgress: false, partial: false, days };
 }
 
 export async function queryGitDashboard(
