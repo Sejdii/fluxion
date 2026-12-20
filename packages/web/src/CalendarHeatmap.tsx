@@ -1,12 +1,20 @@
 import type { CalendarHeatmap } from '@fluxion/core';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties, type MouseEvent } from 'react';
 import { calendarModelOf, type CalendarCell, type CalendarModel, type CalendarWeek } from './calendar-heatmap.js';
 
 function placement(column: number, row: number): CSSProperties {
   return { gridColumn: column + 2, gridRow: row + 2 };
 }
 
-function Cell({ cell, column }: { cell: CalendarCell; column: number }) {
+interface Hovered {
+  label: string;
+  left: number;
+  top: number;
+}
+
+type OnHover = (hovered: Hovered | null) => void;
+
+function Cell({ cell, column, onHover }: { cell: CalendarCell; column: number; onHover: OnHover }) {
   if (cell.count === null) return <div className="calendar-cell empty" style={placement(column, cell.row)} />;
   return (
     <div
@@ -15,12 +23,16 @@ function Cell({ cell, column }: { cell: CalendarCell; column: number }) {
       style={{ ...placement(column, cell.row), ...(cell.fill ? { background: cell.fill } : {}) }}
       role="img"
       aria-label={cell.label}
-      title={cell.label}
+      onMouseEnter={(event: MouseEvent<HTMLDivElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        onHover({ label: cell.label, left: box.left + box.width / 2, top: box.top });
+      }}
+      onMouseLeave={() => onHover(null)}
     />
   );
 }
 
-function Week({ week, column }: { week: CalendarWeek; column: number }) {
+function Week({ week, column, onHover }: { week: CalendarWeek; column: number; onHover: OnHover }) {
   return (
     <>
       {week.month ? (
@@ -29,13 +41,32 @@ function Week({ week, column }: { week: CalendarWeek; column: number }) {
         </span>
       ) : null}
       {week.cells.map((cell) => (
-        <Cell key={cell.date} cell={cell} column={column} />
+        <Cell key={cell.date} cell={cell} column={column} onHover={onHover} />
       ))}
     </>
   );
 }
 
+function Tooltip({ hovered }: { hovered: Hovered }) {
+  return (
+    <div
+      role="tooltip"
+      className="chart-tooltip"
+      style={{
+        position: 'fixed',
+        left: hovered.left,
+        top: hovered.top,
+        transform: 'translate(-50%, -120%)',
+        pointerEvents: 'none',
+      }}
+    >
+      {hovered.label}
+    </div>
+  );
+}
+
 function Grid({ model }: { model: CalendarModel }) {
+  const [hovered, setHovered] = useState<Hovered | null>(null);
   const size = { '--weeks': model.weeks.length, '--days': model.days.length } as CSSProperties;
   return (
     <div className="calendar-scroll">
@@ -46,9 +77,10 @@ function Grid({ model }: { model: CalendarModel }) {
           </span>
         ))}
         {model.weeks.map((week, column) => (
-          <Week key={week.cells[0]?.date} week={week} column={column} />
+          <Week key={week.cells[0]?.date} week={week} column={column} onHover={setHovered} />
         ))}
       </div>
+      {hovered ? <Tooltip hovered={hovered} /> : null}
     </div>
   );
 }
