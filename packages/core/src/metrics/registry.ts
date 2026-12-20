@@ -14,6 +14,7 @@ export interface MetricDefinition extends MetricInfo {
   perPullRequest: boolean;
   distribution?: DistributionMeasure;
   weeklyHeatmap?: true;
+  calendarHeatmap?: true;
   reviewTimeMap?: true;
   commentedPrsPanel?: true;
   panelOnly?: true;
@@ -37,6 +38,7 @@ const registry: readonly MetricDefinition[] = [
     statistics: ['total'],
     perPullRequest: false,
     weeklyHeatmap: true,
+    calendarHeatmap: true,
     calculate: (pullRequests) => pullRequests.length,
   },
   {

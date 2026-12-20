@@ -18,6 +18,7 @@ import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
 import { CommentedPrsFigure } from './CommentedPrs.js';
 import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
+import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
 import { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
 import type { Moment } from './weekly-heatmap.js';
 
@@ -174,6 +175,7 @@ export function Detail({ dashboard, metric, onChoose = () => undefined }: Detail
       {dashboard.n > 0 && metric.weeklyHeatmap ? (
         <WeeklyHeatmapFigure heatmap={metric.weeklyHeatmap} moment={moment} onMoment={setMoment} />
       ) : null}
+      {dashboard.n > 0 && metric.calendarHeatmap ? <CalendarHeatmapFigure heatmap={metric.calendarHeatmap} /> : null}
     </main>
   );
 }
