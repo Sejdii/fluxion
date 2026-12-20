@@ -16,6 +16,7 @@ import { definitionsOf, findMetric, type MetricDefinition } from '../../metrics/
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
 import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
 import { commentedPrsOf, type CommentedPrs } from '../../metrics/commented-prs-panel.js';
+import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
 import { weeklyHeatmapOf, type WeeklyHeatmap } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
 import { localCacheCoverageOf, type LocalCacheCoverage } from './local-cache-coverage.js';
@@ -45,6 +46,7 @@ export interface DashboardMetric {
   trend: Trend;
   distribution?: Distribution;
   weeklyHeatmap?: WeeklyHeatmap;
+  calendarHeatmap?: CalendarHeatmap;
   reviewTimeMap?: ReviewTimeMap;
   commentedPrs?: CommentedPrs;
 }
@@ -99,11 +101,21 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
     ...(definition.weeklyHeatmap
       ? { weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, pools.workSchedule) }
       : {}),
+    ...(definition.calendarHeatmap ? { calendarHeatmap: calendarHeatmapOf(pools, now) } : {}),
     ...(definition.reviewTimeMap
       ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, schedule: pools.workSchedule }) }
       : {}),
     ...(definition.commentedPrsPanel ? commentedPrsPanelOf(buckets, pools) : {}),
   };
+}
+
+function calendarHeatmapOf(pools: Pools, now: Date): CalendarHeatmap {
+  return calendarHeatmapFor({
+    pullRequests: pools.selected.pullRequests,
+    range: pools.range,
+    now,
+    schedule: pools.workSchedule,
+  });
 }
 
 function commentedPrsPanelOf(
