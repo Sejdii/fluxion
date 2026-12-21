@@ -238,16 +238,15 @@ function portRunners(setting: DefaultPortSetting): PortRunners {
 }
 
 function sprintRunners(setting: SprintSetting, now: () => Date): SprintRunners {
-  const today = () => now().toISOString().slice(0, 10);
   return {
-    showSprint: async () => {
+    showSprint: async (timeZone) => {
       const sprint = await setting.get();
-      return sprint && shownSprint(sprint, today());
+      return sprint && shownSprint(sprint, now(), timeZone);
     },
-    setSprint: async (start, end) => {
+    setSprint: async (start, end, timeZone) => {
       const sprint = sprintFrom(start, end);
       await setting.set(sprint);
-      return shownSprint(sprint, today());
+      return shownSprint(sprint, now(), timeZone);
     },
     resetSprint: () => setting.reset(),
   };
@@ -274,9 +273,9 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
     repositories: locatedRepositories(repositories, repos),
   });
   return {
-    metric: async ({ repos, migration, part, ...asked }) => {
-      const sprint = asked.period === 'sprint' ? await adapters.sprint.get() : undefined;
-      const request = sprint ? { ...asked, sprint } : asked;
+    metric: async ({ repos, migration, part, ...queried }) => {
+      const sprint = queried.period === 'sprint' ? await adapters.sprint.get() : undefined;
+      const request = sprint ? { ...queried, sprint } : queried;
       if (request.family === 'git') return gitMetric(adapters, repos, { ...request, part });
       const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
       return queryMetric(ports, request, now());

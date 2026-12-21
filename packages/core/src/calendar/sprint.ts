@@ -1,16 +1,11 @@
 import { UsageError } from '../errors.js';
-import { dayCount, isoDate, utcDay } from './dates.js';
+import { DAY_MS, dayCount, isoDate, utcDay } from './dates.js';
 import type { DateRange } from './date-range.js';
+import { UTC, calendarDateOf } from './time-zone.js';
 
 export interface Sprint {
   start: string;
   end: string;
-}
-
-export interface SprintSetting {
-  get(): Promise<Sprint | undefined>;
-  set(sprint: Sprint): Promise<void>;
-  reset(): Promise<void>;
 }
 
 export interface ShownSprint {
@@ -22,26 +17,7 @@ export interface ShownSprint {
 export const SPRINTS_BY_DEFAULT = 12;
 export const NO_SPRINT_MESSAGE = 'No sprint is set. Run fluxion sprint set <start> <end> first';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_PER_WEEK = 7;
-
-export class InMemorySprintSetting implements SprintSetting {
-  constructor(private sprint?: Sprint) {}
-
-  get(): Promise<Sprint | undefined> {
-    return Promise.resolve(this.sprint);
-  }
-
-  set(sprint: Sprint): Promise<void> {
-    this.sprint = sprint;
-    return Promise.resolve();
-  }
-
-  reset(): Promise<void> {
-    delete this.sprint;
-    return Promise.resolve();
-  }
-}
 
 export function isValidDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -88,6 +64,7 @@ export function defaultSprintStart(sprint: Sprint, end: string): string {
   return isoDate(new Date(last.getTime() - (SPRINTS_BY_DEFAULT - 1) * sprintLength(sprint) * DAY_MS));
 }
 
-export function shownSprint(sprint: Sprint, today: string): ShownSprint {
+export function shownSprint(sprint: Sprint, now: Date, timeZone?: string): ShownSprint {
+  const today = calendarDateOf(now, timeZone ?? UTC);
   return { sprint, current: sprintContaining(sprint, today), days: sprintLength(sprint) };
 }

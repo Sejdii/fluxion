@@ -8,7 +8,7 @@ const SIGNIFICANT_SCORE = 1.96;
 const ENDS_SHARE = 3;
 const MIN_END_PERIODS = 2;
 
-const MAX_END_PERIODS: Record<string, number> = { daily: 10, weekly: 8, monthly: 3, yearly: 2, sprint: 4 };
+const MAX_END_PERIODS: Record<string, number> = { daily: 10, weekly: 8, monthly: 3, yearly: 2 };
 const MONTHS_PER_QUARTER = 3;
 const SMOOTHING_PERIODS: Record<string, number> = { daily: 7, weekly: 7, monthly: 3, yearly: 3 };
 

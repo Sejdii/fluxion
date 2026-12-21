@@ -1,18 +1,24 @@
 import type { Command } from '@commander-js/extra-typings';
-import type { ShownSprint } from '@fluxion/core';
+import { parseWorkSchedule, type ShownSprint } from '@fluxion/core';
 import type { CliIo } from './cli-io.js';
 
 export interface SprintRunners {
-  showSprint: () => Promise<ShownSprint | undefined>;
-  setSprint: (start: string, end: string) => Promise<ShownSprint>;
+  showSprint: (timeZone?: string) => Promise<ShownSprint | undefined>;
+  setSprint: (start: string, end: string, timeZone?: string) => Promise<ShownSprint>;
   resetSprint: () => Promise<void>;
 }
 
-function describe({ sprint, current, days }: ShownSprint): string {
+function spanOf({ sprint, current, days }: ShownSprint): string {
   return (
     `Sprint: ${sprint.start} to ${sprint.end}, repeating every ${days} days\n` +
     `Current sprint: ${current.since} to ${current.until}\n`
   );
+}
+
+const TIMEZONE_HELP = 'IANA time zone that decides which sprint is current (default: UTC)';
+
+function zoneOf(timezone: string | undefined): string | undefined {
+  return timezone === undefined ? undefined : parseWorkSchedule({ timeZone: timezone }).timeZone;
 }
 
 export function addSprint(program: Command, runners: SprintRunners, io: CliIo): void {
@@ -21,9 +27,10 @@ export function addSprint(program: Command, runners: SprintRunners, io: CliIo): 
     .description(
       'Show the sprint, or set it from the first and last day of any one sprint. Sprints repeat back to back before and after it, so any metric can be queried with the sprint period',
     )
-    .action(async () => {
-      const shown = await runners.showSprint();
-      io.stdout(shown ? describe(shown) : 'No sprint is set. Run fluxion sprint set <start> <end>\n');
+    .option('--timezone <zone>', TIMEZONE_HELP)
+    .action(async (options) => {
+      const shown = await runners.showSprint(zoneOf(options.timezone));
+      io.stdout(shown ? spanOf(shown) : 'No sprint is set. Run fluxion sprint set <start> <end>\n');
     });
   sprint
     .command('set')
@@ -32,7 +39,10 @@ export function addSprint(program: Command, runners: SprintRunners, io: CliIo): 
     )
     .argument('<start>', 'first day of the sprint, YYYY-MM-DD')
     .argument('<end>', 'last day of the sprint, YYYY-MM-DD')
-    .action(async (start, end) => io.stdout(`Sprint is now set.\n${describe(await runners.setSprint(start, end))}`));
+    .option('--timezone <zone>', TIMEZONE_HELP)
+    .action(async (start, end, options) =>
+      io.stdout(`Sprint is now set.\n${spanOf(await runners.setSprint(start, end, zoneOf(options.timezone)))}`),
+    );
   sprint
     .command('reset')
     .description('Remove the sprint')
