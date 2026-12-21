@@ -16,8 +16,6 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 `TICKET_NR` is the GitHub issue number. Leave it out when there is no issue for the work.
 
-Do not commit on `main`. The `.githooks/pre-commit` hook refuses it; `pnpm install` turns the hook on. Bypass it only on purpose, with `git commit --no-verify`.
-
 ## Before committing
 
 After finishing work and before every commit, run `pnpm gate` and make it pass. It runs typecheck, lint, format, dependency-cruiser, secretlint, the unit tests with coverage, the web build and the Playwright e2e tests. When it fails, read the logs in `.gate-logs/` and fix the cause. Never commit or open a PR on a red gate.
