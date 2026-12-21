@@ -147,8 +147,12 @@ The date that a moment falls on in the work schedule time zone, or in UTC withou
 _Avoid_: Local date (without a work schedule it is not local)
 
 **Period**:
-A calendar bucket (day, ISO week, month or year) that a merged PR belongs to by the calendar date of its merge. When a work schedule is set, there are no day periods for non-working days: a PR merged on one belongs to the closest working day before it, or to the first working day of the range when the range has none before it. Weeks, months and years are not affected.
+A calendar bucket (day, ISO week, month, year or **sprint**) that a merged PR belongs to by the calendar date of its merge. When a work schedule is set, there are no day periods for non-working days: a PR merged on one belongs to the closest working day before it, or to the first working day of the range when the range has none before it. Weeks, months and years are not affected.
 _Avoid_: Interval, window
+
+**Sprint**:
+A **period** of a fixed length that repeats back to back. The user gives the first and last day of any one sprint, past, current or future, and every other sprint follows from it. One sprint cadence applies to every pooled repository.
+_Avoid_: Iteration, cycle
 
 **Range**:
 The span of calendar dates, from a first day to a last day inclusive, that the dashboard analyses. A range can be chosen as whole calendar years, in which case a current year that has not ended runs only to today.

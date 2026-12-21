@@ -90,7 +90,7 @@ period   reviewWaitingTime (hours)  n
 ```
 
 - **Statistics:** `total`, `median`, `p90`, `distribution`.
-- **Periods:** `daily`, `weekly`, `monthly`, `yearly`, `overall`.
+- **Periods:** `daily`, `weekly`, `monthly`, `yearly`, `sprint`, `overall`. Set the sprint once with `fluxion sprint set <start> <end>`, the first and last day of any one sprint. Sprints repeat back to back from it, each labelled by its start date. Without `--since` a sprint query covers the last 12 sprints. `fluxion sprint` shows the current sprint and `fluxion sprint reset` removes it.
 - **Useful options:** `--since`, `--until`, `--repos`, `--json`.
 
 ### Working time

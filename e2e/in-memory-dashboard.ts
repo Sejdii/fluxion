@@ -4,6 +4,7 @@ import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
+  InMemorySprintSetting,
   InMemoryLocalCache,
   InMemoryGitHistorySource,
   InMemoryPullRequestSource,
@@ -28,6 +29,14 @@ function withoutGit(repositories: RepositoryRef[]): InMemoryGitHistorySource {
   return gitHistory;
 }
 
+function locatedIn(repositories: RepositoryRef[]) {
+  return locatorOf(process.cwd(), (paths) =>
+    repositories
+      .map((repository) => ({ path: repository.name, repository }))
+      .filter(({ path }) => !paths || paths.includes(path)),
+  );
+}
+
 export async function startInMemoryDashboard(
   repositories: RepositoryRef[],
   migrations: Migration[] = [],
@@ -39,11 +48,7 @@ export async function startInMemoryDashboard(
   const dashboard = await composeDashboard(
     {
       pullRequests: source,
-      repositories: locatorOf(process.cwd(), (paths) =>
-        repositories
-          .map((repository) => ({ path: repository.name, repository }))
-          .filter(({ path }) => !paths || paths.includes(path)),
-      ),
+      repositories: locatedIn(repositories),
       gitHistory,
       githubAccess: async () => ({ state: 'ready', hosts: repositories.map(({ host }) => host) }),
       readMigrations: async () => migrations,
@@ -51,6 +56,7 @@ export async function startInMemoryDashboard(
       localCache,
       autoSave,
       defaultPort: new InMemoryDefaultPortSetting(),
+      sprint: new InMemorySprintSetting(),
       now: () => new Date(),
     },
     {},

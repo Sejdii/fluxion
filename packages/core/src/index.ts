@@ -20,6 +20,8 @@ export type {
 } from './source/pull-request-source.js';
 export type { DateRange, InstantRange, ReadWindow } from './calendar/date-range.js';
 export { PERIODS } from './calendar/range.js';
+export { InMemorySprintSetting, NO_SPRINT_MESSAGE, isValidSprint, shownSprint, sprintFrom } from './calendar/sprint.js';
+export type { ShownSprint, Sprint, SprintSetting } from './calendar/sprint.js';
 export { queryMetric } from './features/query-metric/query-metric.js';
 export type { MetricPorts } from './metric-ports.js';
 export type { MetricRequest } from './features/query-metric/query-metric.js';

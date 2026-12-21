@@ -8,11 +8,11 @@ export const MONTHLY_RANGE_MONTHS = 12;
 export const YEARLY_RANGE_YEARS = 4;
 export const DAY_PERIOD_MAX_MONTHS = 12;
 export const EARLIEST_DATE = '2008-01-01';
-export const PERIODS = ['daily', 'weekly', 'monthly', 'yearly', 'overall'] as const;
+export const PERIODS = ['daily', 'weekly', 'monthly', 'yearly', 'sprint', 'overall'] as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function validDate(text: string): string {
+export function validDate(text: string): string {
   const parsed = new Date(`${text}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime()) || isoDate(parsed) !== text) {
     throw new UsageError(`Invalid date "${text}". Use YYYY-MM-DD`);

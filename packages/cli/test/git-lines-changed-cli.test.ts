@@ -1,6 +1,7 @@
 import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
+  InMemorySprintSetting,
   InMemoryExportStore,
   InMemoryGitHistorySource,
   InMemoryLocalCache,
@@ -37,6 +38,7 @@ function world() {
     localCache: new InMemoryLocalCache(),
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort: new InMemoryDefaultPortSetting(),
+    sprint: new InMemorySprintSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   });
   const run = async (...args: string[]) => {
