@@ -7,6 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
     "gate": "tsx scripts/gate.ts",
     "depcruise": "depcruise packages --config .dependency-cruiser.mjs",
     "depcruise:graph": "depcruise packages --config .dependency-cruiser.graph.mjs --output-type dot | dot -T svg -o dependency-graph.svg",

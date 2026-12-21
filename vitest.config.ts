@@ -10,6 +10,7 @@ export default defineConfig({
       { extends: true, test: { name: 'adapters', include: ['packages/adapters/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'web', include: ['packages/web/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'cli', include: ['packages/cli/test/**/*.test.{ts,tsx}'] } },
+      { extends: true, test: { name: 'scripts', include: ['scripts/test/**/*.test.ts'] } },
     ],
     coverage: {
       provider: 'v8',
