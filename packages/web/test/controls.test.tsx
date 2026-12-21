@@ -116,3 +116,10 @@ test('yearChoicesFollowTodayInTheServerTimeZone', () => {
 
   expect(markup).toContain('<option value="2027">2027</option>');
 });
+
+test('sprintIsOfferedNextToDayWeekMonthAndYear', () => {
+  const markup = controls({ period: 'sprint' });
+
+  expect(markup).toMatch(/aria-pressed="true"[^>]*>Sprint</);
+  expect(markup).toMatch(/aria-pressed="false"[^>]*>Year</);
+});

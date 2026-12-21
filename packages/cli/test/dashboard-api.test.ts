@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { unusedLocalCache } from './unused-runners.js';
+import { unusedDashboardParts } from './unused-runners.js';
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type Dashboard, type RepositoryOption } from '@fluxion/core';
 import {
@@ -53,7 +53,7 @@ function harness(
     repositories: () => Promise.resolve(options),
     groups: () => Promise.resolve([]),
     timeZone: 'Europe/Warsaw',
-    localCache: unusedLocalCache,
+    ...unusedDashboardParts,
   };
   const app = createDashboardApp(useCase, staticRoot);
   return Object.assign(state, {

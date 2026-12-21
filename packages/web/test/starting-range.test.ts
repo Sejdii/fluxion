@@ -16,6 +16,8 @@ async function startedLate({ server = null as string | null, stored = {} as Reco
     repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
     groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
     timeZone: async () => server,
+    sprint: async () => null,
+    saveSprint: () => Promise.reject(new Error('not used')),
     count: async () => 5000,
     gitDashboard: () => Promise.reject(new Error('not used')),
     dashboard: (query) => (loads.push(query), new Promise<Dashboard>(() => undefined)),

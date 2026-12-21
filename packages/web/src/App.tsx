@@ -10,6 +10,7 @@ import { railMetricsOf } from './metrics.js';
 import { selectionKey } from './query.js';
 import { StorageDrawer } from './StorageDrawer.js';
 import { Rail } from './Rail.js';
+import { SprintPanel } from './SprintPanel.js';
 import { GIT_HISTORY, PULL_REQUESTS, type DashboardActions, type DashboardState } from './load-session.js';
 import { TopBar, type TopBarFacts } from './TopBar.js';
 import { useDashboard } from './useDashboard.js';
@@ -171,6 +172,13 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
   );
 }
 
+function AppSprintPanel({ state }: { state: DashboardState & DashboardActions }) {
+  if (state.query?.period !== 'sprint' || state.groups.length === 0) return null;
+  return (
+    <SprintPanel sprint={state.sprint} error={state.sprintError} disabled={state.loading} onSave={state.saveSprint} />
+  );
+}
+
 export function App() {
   const state = useDashboard();
   const settled = !(state.loading || state.error || state.cancelled);
@@ -188,6 +196,7 @@ export function App() {
       />
       <GroupTabs groups={state.groups} activeGroup={state.activeGroup} onOpen={state.openGroup} />
       {strip ? <AppLocalCacheStrip coverage={strip} state={state} /> : null}
+      <AppSprintPanel state={state} />
       <AppBody state={state} />
       <AppStorageDrawer state={state} />
     </div>

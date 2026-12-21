@@ -6,6 +6,7 @@ import {
   type DashboardUseCase,
   type LocalCacheUseCase,
 } from '../src/http/dashboard-app.js';
+import { unusedSprint } from './unused-runners.js';
 
 const coverage: LocalCacheCoverage = {
   months: ['2026-04'],
@@ -69,6 +70,7 @@ function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = 
     repositories: () => Promise.resolve([]),
     groups: () => Promise.resolve([]),
     timeZone: null,
+    sprint: unusedSprint,
     localCache,
   };
   const app = createDashboardApp(useCase, '/srv/web', quickAnswerMs);

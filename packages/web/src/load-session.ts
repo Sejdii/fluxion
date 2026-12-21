@@ -7,6 +7,7 @@ import type {
   LocalCacheStorage,
   LocalCacheSummary,
   RepositoryOption,
+  ShownSprint,
 } from '@fluxion/core';
 import type { LoadOptions } from './api.js';
 import { calendarToday, calendarZone } from './calendar-today.js';
@@ -17,6 +18,7 @@ import { createStore, createTickets, type Store, type Ticket } from './session-s
 import { afterDelete, saveRange, showLocalCacheSummary, turnAutoSave } from './local-cache-session.js';
 import { openGitHistory } from './git-history-session.js';
 import { openStorage } from './storage-session.js';
+import { afterSprint, saveSprint } from './sprint-session.js';
 
 export interface DashboardState {
   options: RepositoryOption[];
@@ -36,6 +38,8 @@ export interface DashboardState {
   localCacheError: string | null;
   storageOpen: boolean;
   storage: LocalCacheStorage | null;
+  sprint: ShownSprint | null;
+  sprintError: string | null;
 }
 
 export interface DashboardActions {
@@ -50,11 +54,14 @@ export interface DashboardActions {
   closeStorage(): void;
   deleteRepository(name: string): void;
   deleteAll(): void;
+  saveSprint(start: string, end: string): void;
 }
 
 export interface DashboardSource {
   repositories(): Promise<RepositoryOption[]>;
   timeZone(): Promise<string | null>;
+  sprint(timeZone?: string): Promise<ShownSprint | null>;
+  saveSprint(start: string, end: string, timeZone?: string): Promise<ShownSprint>;
   groups(repos: string[], refresh: boolean): Promise<GroupAvailability[]>;
   count(query: Query): Promise<number>;
   dashboard(query: Query, refresh: boolean, options?: LoadOptions): Promise<Dashboard>;
@@ -97,6 +104,8 @@ const INITIAL: DashboardState = {
   localCacheError: null,
   storageOpen: false,
   storage: null,
+  sprint: null,
+  sprintError: null,
 };
 export const PULL_REQUESTS = 'pr';
 export { GIT_HISTORY } from './git-history-session.js';
@@ -178,8 +187,13 @@ function afterGroups(context: Context, query: Query, refresh: boolean, ticket: T
 }
 
 function load(context: Context, query: Query, refresh: boolean): void {
-  context.store.update({ query, ...LOADING });
+  context.store.update({ query, ...LOADING, sprintError: null });
   const ticket = context.tickets.next();
+  if (query.period !== 'sprint') return loadGroups(context, query, refresh, ticket);
+  afterSprint(context, query, ticket, () => loadGroups(context, query, refresh, ticket));
+}
+
+function loadGroups(context: Context, query: Query, refresh: boolean, ticket: Ticket<DashboardState>): void {
   const key = groupsKey(query);
   if (!refresh && context.groupsCache.has(key)) return afterGroups(context, query, refresh, ticket);
   context.source.groups(query.repos, refresh).then(
@@ -274,6 +288,7 @@ export function createLoadSession(environment: Environment): LoadSession {
     start: () => void start(context),
     ...loadActions(context),
     saveRange: () => saveRange(context),
+    saveSprint: (start, end) => saveSprint(context, start, end, (query) => load(context, query, false)),
     turnAutoSave: (on) => turnAutoSave(context, on),
     ...storageActions(context),
   };

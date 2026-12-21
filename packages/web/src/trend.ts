@@ -20,7 +20,13 @@ export interface TrendView {
   note: string | null;
 }
 
-const PERIOD_UNITS: Record<string, string> = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
+const PERIOD_UNITS: Record<string, string> = {
+  daily: 'day',
+  weekly: 'week',
+  monthly: 'month',
+  yearly: 'year',
+  sprint: 'sprint',
+};
 
 const NOTES: Record<string, string> = {
   steady: 'The ends differ by less than 10%.',

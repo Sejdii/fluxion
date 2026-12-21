@@ -23,6 +23,8 @@ function sourceWith(calls: string[]): DashboardSource {
     },
     count: async () => 3,
     timeZone: async () => null,
+    sprint: async () => null,
+    saveSprint: () => Promise.reject(new Error('not used')),
     dashboard: async () => {
       calls.push('dashboard');
       return {} as Dashboard;

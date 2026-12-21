@@ -98,7 +98,7 @@ test('tabOrderIsTopBarThenGroupTabsThenLocalCacheStripThenRailThenStage', async 
 
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Refresh' })).toBeFocused();
-  await page.getByRole('group', { name: 'Period' }).getByRole('button', { name: 'Year' }).focus();
+  await page.getByRole('group', { name: 'Period' }).getByRole('button', { name: 'Sprint' }).focus();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');

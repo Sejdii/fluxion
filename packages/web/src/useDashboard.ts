@@ -10,7 +10,9 @@ import {
   fetchPullRequestCount,
   fetchRepositories,
   fetchServerTimeZone,
+  fetchSprint,
   saveRange,
+  saveSprint,
   turnAutoSave,
 } from './api.js';
 import { createLoadSession, type DashboardActions, type DashboardState } from './load-session.js';
@@ -18,6 +20,8 @@ import { createLoadSession, type DashboardActions, type DashboardState } from '.
 const SOURCE = {
   repositories: fetchRepositories,
   timeZone: fetchServerTimeZone,
+  sprint: fetchSprint,
+  saveSprint,
   groups: fetchGroups,
   count: fetchPullRequestCount,
   dashboard: fetchDashboard,

@@ -7,6 +7,7 @@ import type {
   LocalCacheStorage,
   LocalCacheSummary,
   RepositoryOption,
+  ShownSprint,
 } from '@fluxion/core';
 import { countQueryString, queryString, type Query } from './query.js';
 
@@ -142,4 +143,21 @@ export async function fetchGroups(repos: string[], refresh: boolean): Promise<Gr
   const params = new URLSearchParams({ repos: repos.join(',') });
   if (refresh) params.set('refresh', 'true');
   return (await bodyOf<{ groups: GroupAvailability[] }>(await fetch(`/api/groups?${params}`))).groups;
+}
+
+function sprintPath(timeZone: string | undefined): string {
+  return timeZone ? `/api/sprint?${new URLSearchParams({ timezone: timeZone })}` : '/api/sprint';
+}
+
+export async function fetchSprint(timeZone?: string): Promise<ShownSprint | null> {
+  return (await bodyOf<{ sprint: ShownSprint | null }>(await fetch(sprintPath(timeZone)))).sprint;
+}
+
+export async function saveSprint(start: string, end: string, timeZone?: string): Promise<ShownSprint> {
+  const response = await fetch(sprintPath(timeZone), {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ start, end }),
+  });
+  return (await bodyOf<{ sprint: ShownSprint }>(response)).sprint;
 }

@@ -21,6 +21,7 @@ const PERIOD_CHOICES: { value: Period; label: string }[] = [
   { value: 'weekly', label: 'Week' },
   { value: 'monthly', label: 'Month' },
   { value: 'yearly', label: 'Year' },
+  { value: 'sprint', label: 'Sprint' },
 ];
 
 interface ControlsProps {

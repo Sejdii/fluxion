@@ -1,6 +1,6 @@
 import { settingsKey, settingsParams, type DashboardSettings } from './dashboard-settings.js';
 
-export type Period = 'daily' | 'weekly' | 'monthly' | 'yearly';
+export type Period = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'sprint';
 
 export interface Range {
   since: string;

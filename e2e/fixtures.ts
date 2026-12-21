@@ -48,6 +48,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     await use({ setPullRequests, failWith, holdCurrentMonth, fetches: () => dashboard.source.fetches });
     releases.forEach((release) => release());
     failWith(null);
+    await dashboard.sprint.reset();
   },
 });
 
