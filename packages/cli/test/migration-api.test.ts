@@ -1,5 +1,5 @@
 import { DataError, type Dashboard } from '@fluxion/core';
-import { unusedLocalCache } from './unused-runners.js';
+import { unusedDashboardParts } from './unused-runners.js';
 import { expect, test } from 'vitest';
 import { createDashboardApp, type DashboardQuery } from '../src/http/dashboard-app.js';
 
@@ -27,7 +27,7 @@ function appAnswering(query: (query: DashboardQuery) => Promise<Dashboard>) {
       repositories: unused,
       groups: unused,
       timeZone: null,
-      localCache: unusedLocalCache,
+      ...unusedDashboardParts,
     },
     '/nowhere',
   );

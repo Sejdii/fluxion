@@ -20,6 +20,8 @@ const unusedStorage = {
   storage: () => new Promise<never>(() => undefined),
   deleteRepository: () => new Promise<never>(() => undefined),
   deleteAll: () => new Promise<never>(() => undefined),
+  sprint: async () => null,
+  saveSprint: () => Promise.reject(new Error('not used')),
 };
 
 function sourceWith(group: () => GroupAvailability) {

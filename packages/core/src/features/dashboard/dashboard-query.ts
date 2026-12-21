@@ -12,6 +12,7 @@ import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
+import type { Sprint } from '../../calendar/sprint.js';
 import { definitionsOf, findMetric, type MetricDefinition } from '../../metrics/registry.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
 import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
@@ -31,6 +32,7 @@ export interface DashboardRequest {
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
+  sprint?: Sprint | undefined;
 }
 
 export interface DashboardRow extends SampleSummary {
@@ -73,6 +75,7 @@ interface Pools {
   selected: Sample;
   locations: ReadonlyMap<PullRequestActivity, RepositoryRef>;
   workSchedule: WorkSchedule | undefined;
+  sprint: Sprint | undefined;
   damaged: DamagedEntries[];
 }
 
@@ -154,6 +157,7 @@ async function loadPools({ request, range, history }: LoadPlan, onProgress: Prog
     selected,
     locations: new Map(located.map(({ pullRequest, location }) => [pullRequest, location])),
     workSchedule: request.workSchedule,
+    sprint: request.sprint,
     damaged: damagedLog.take(),
   };
 }

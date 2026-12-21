@@ -16,6 +16,7 @@ import {
   type ProgressListener,
   type PullRequestCount,
   type RepositoryOption,
+  type ShownSprint,
   type WorkSchedule,
 } from '@fluxion/core';
 import { Hono, type Context } from 'hono';
@@ -50,8 +51,14 @@ export interface GroupsQuery {
   refresh: boolean;
 }
 
+export interface SprintUseCase {
+  show(timeZone?: string): Promise<ShownSprint | undefined>;
+  set(start: string, end: string, timeZone?: string): Promise<ShownSprint>;
+}
+
 export interface DashboardUseCase {
   timeZone: string | null;
+  sprint: SprintUseCase;
   localCache: LocalCacheUseCase;
   count(query: CountQuery): Promise<PullRequestCount>;
   read(groupId: string, query: DashboardQuery, onProgress?: ProgressListener): Promise<GroupResult>;
@@ -167,6 +174,18 @@ function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, quickA
   });
 }
 
+function addSprintRoutes(app: Hono, { sprint, timeZone }: DashboardUseCase): void {
+  const zoneOf = (context: Context) => context.req.query('timezone') || timeZone || undefined;
+  app.get('/api/sprint', async (context) => context.json({ sprint: (await sprint.show(zoneOf(context))) ?? null }));
+  app.put('/api/sprint', async (context) => {
+    const body: unknown = await context.req.json().catch(() => undefined);
+    const { start, end } = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+    if (typeof start !== 'string' || typeof end !== 'string')
+      throw new UsageError('The body must be {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"}');
+    return context.json({ sprint: await sprint.set(start, end, zoneOf(context)) });
+  });
+}
+
 function addGroupsRoute(app: Hono, useCase: DashboardUseCase): void {
   app.get('/api/groups', async (context) => {
     const params = new URL(context.req.url).searchParams;
@@ -196,6 +215,7 @@ export function createDashboardApp(
   );
   app.get('/api/calendar', (context) => context.json({ timeZone: useCase.timeZone }));
   addGroupsRoute(app, useCase);
+  addSprintRoutes(app, useCase);
   app.get('/api/repositories', async (context) => context.json({ repositories: await useCase.repositories() }));
   app.onError((error, context) => {
     if (error instanceof UsageError) return context.json({ error: error.message }, HTTP_BAD_REQUEST);

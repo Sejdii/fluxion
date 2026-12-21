@@ -19,6 +19,7 @@ export interface InMemoryDashboard {
   gitHistory: InMemoryGitHistorySource;
   localCache: InMemoryLocalCache;
   autoSave: InMemoryAutoSaveSetting;
+  sprint: InMemorySprintSetting;
   refresh(): Promise<void>;
   close(): Promise<void>;
 }
@@ -45,6 +46,7 @@ export async function startInMemoryDashboard(
   const source = new InMemoryPullRequestSource();
   const localCache = new InMemoryLocalCache();
   const autoSave = new InMemoryAutoSaveSetting();
+  const sprint = new InMemorySprintSetting();
   const dashboard = await composeDashboard(
     {
       pullRequests: source,
@@ -56,11 +58,11 @@ export async function startInMemoryDashboard(
       localCache,
       autoSave,
       defaultPort: new InMemoryDefaultPortSetting(),
-      sprint: new InMemorySprintSetting(),
+      sprint,
       now: () => new Date(),
     },
     {},
   );
   const { url, close } = await startDashboard(dashboard);
-  return { url, source, gitHistory, localCache, autoSave, refresh: () => dashboard.refresh(), close };
+  return { url, source, gitHistory, localCache, autoSave, sprint, refresh: () => dashboard.refresh(), close };
 }

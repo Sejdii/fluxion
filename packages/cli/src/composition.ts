@@ -12,8 +12,6 @@ import {
   groupOf,
   queryLocalCacheCoverage,
   queryMetric,
-  shownSprint,
-  sprintFrom,
   queryPullRequestCount,
   saveRangeToLocalCache,
   type AutoSaveSetting,
@@ -28,6 +26,7 @@ import {
   type MetricPorts,
   type Migration,
   type PullRequestSource,
+  type Sprint,
   type SprintSetting,
   UsageError,
   type WorkSchedule,
@@ -40,10 +39,11 @@ import {
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
 import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
+import { sprintRunners, sprintUseCase } from './sprint-use-case.js';
 import { sessionCached } from './session-cached.js';
 import { gitMetric, gitProblems } from './git-history.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
-import type { PortRunners, Runners, ServeRequest, SprintRunners } from './program.js';
+import type { PortRunners, Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
@@ -81,18 +81,23 @@ interface DashboardRequests {
   selection: ReturnType<typeof dashboardRepositories>;
   portsOf(repos: string[] | undefined): GroupPorts;
   scheduleOf(requested: WorkSchedule | null | undefined): { workSchedule?: WorkSchedule };
-  requestOf(query: DashboardQuery): { ports: GroupPorts; request: DashboardRequest };
+  requestOf(query: DashboardQuery): Promise<{ ports: GroupPorts; request: DashboardRequest }>;
+  sprintFor(period: string): Promise<{ sprint?: Sprint }>;
 }
 
 function dashboardRequests(adapters: Adapters, context: GroupPortsContext, start: DashboardStart): DashboardRequests {
   const selection = dashboardRepositories(adapters.repositories, start.repos);
   const portsOf = (repos: string[] | undefined) => groupPortsOf(context, requestedOf(selection, repos));
   const scheduleOf = (requested: WorkSchedule | null | undefined) => scheduleFor(start, requested);
-  const requestOf = ({ repos, workSchedule, ...query }: DashboardQuery) => ({
+  const sprintFor = async (period: string) => {
+    const sprint = period === 'sprint' ? await adapters.sprint.get() : undefined;
+    return sprint ? { sprint } : {};
+  };
+  const requestOf = async ({ repos, workSchedule, ...query }: DashboardQuery) => ({
     ports: portsOf(repos),
-    request: { family: 'pr' as const, ...query, ...scheduleOf(workSchedule) },
+    request: { family: 'pr' as const, ...query, ...scheduleOf(workSchedule), ...(await sprintFor(query.period)) },
   });
-  return { selection, portsOf, scheduleOf, requestOf };
+  return { selection, portsOf, scheduleOf, requestOf, sprintFor };
 }
 
 type StorageUseCase = Pick<LocalCacheUseCase, 'storage' | 'deleteRepository' | 'deleteAll'>;
@@ -131,7 +136,7 @@ function localCacheUseCase(
       return status();
     },
     saveRange: async (query) => {
-      const { ports, request } = requestOf(query);
+      const { ports, request } = await requestOf(query);
       const { since, until, workSchedule } = request;
       await saveRangeToLocalCache(
         { ...ports, localCache: adapters.localCache },
@@ -154,11 +159,12 @@ function groupsOf(
   };
 }
 
-function readOf({ portsOf, scheduleOf }: DashboardRequests): DashboardUseCase['read'] {
+function readOf({ portsOf, scheduleOf, sprintFor }: DashboardRequests): DashboardUseCase['read'] {
   return async (groupId, { repos, workSchedule, ...query }, onProgress) => {
     const group = groupOf(groupId);
     if (!group) throw new UsageError(`Unknown metric group "${groupId}"`);
-    return group.read({ ...query, ...scheduleOf(workSchedule) }, portsOf(repos), onProgress);
+    const request = { ...query, ...scheduleOf(workSchedule), ...(await sprintFor(query.period)) };
+    return group.read(request, portsOf(repos), onProgress);
   };
 }
 
@@ -176,6 +182,7 @@ function dashboardUseCase(
   return {
     localCache: localCacheUseCase(adapters, pullRequests, requests),
     timeZone: start.workSchedule?.timeZone ?? null,
+    sprint: sprintUseCase(adapters.sprint, now),
     repositories: selection.options,
     count: async ({ repos, workSchedule, ...query }) =>
       queryPullRequestCount(portsOf(repos), { ...query, ...scheduleOf(workSchedule) }, now()),
@@ -234,21 +241,6 @@ function portRunners(setting: DefaultPortSetting): PortRunners {
     },
     setDefaultPort: (port) => setting.set(port),
     resetDefaultPort: () => setting.reset(),
-  };
-}
-
-function sprintRunners(setting: SprintSetting, now: () => Date): SprintRunners {
-  return {
-    showSprint: async (timeZone) => {
-      const sprint = await setting.get();
-      return sprint && shownSprint(sprint, now(), timeZone);
-    },
-    setSprint: async (start, end, timeZone) => {
-      const sprint = sprintFrom(start, end);
-      await setting.set(sprint);
-      return shownSprint(sprint, now(), timeZone);
-    },
-    resetSprint: () => setting.reset(),
   };
 }
 

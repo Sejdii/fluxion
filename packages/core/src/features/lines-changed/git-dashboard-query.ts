@@ -11,6 +11,7 @@ import { dailyRate } from '../../metrics/daily-rate.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
 import type { Panel } from '../../metrics/panel.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
+import type { Sprint } from '../../calendar/sprint.js';
 import type { SampleSummary } from '../../metrics/sample-summary.js';
 import { trendOf, type Trend } from '../../metrics/trend.js';
 import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.js';
@@ -20,6 +21,7 @@ export interface GitDashboardRequest {
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
+  sprint?: Sprint | undefined;
 }
 
 export interface GitDashboardRow extends SampleSummary {
