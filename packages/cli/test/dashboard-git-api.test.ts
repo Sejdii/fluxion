@@ -1,6 +1,7 @@
 import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
+  InMemorySprintSetting,
   InMemoryExportStore,
   InMemoryGitHistorySource,
   InMemoryLocalCache,
@@ -25,19 +26,22 @@ function commit(committedAt: string, additions: number, deletions: number): Comm
   return { committedAt, additions, deletions, isRevert: false };
 }
 
-async function world() {
-  const history = new InMemoryGitHistorySource();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 5, 2), commit('2026-04-14T10:00:00Z', 1, 4)]);
-  history.set('/work/lib', [commit('2026-03-12T10:00:00Z', 10, 0)]);
-  const calls = { pullRequests: 0, github: 0 };
-  const pullRequests = new InMemoryPullRequestSource();
-  const watched = {
-    ...pullRequests,
+function watching(calls: { pullRequests: number }) {
+  return {
+    ...new InMemoryPullRequestSource(),
     mergedPullRequests: () => (calls.pullRequests++, Promise.resolve([])),
     repositoryExists: () => (calls.pullRequests++, Promise.resolve(true)),
     countMergedPullRequests: () => (calls.pullRequests++, Promise.resolve(0)),
     pullRequest: () => (calls.pullRequests++, Promise.reject(new Error('not used'))),
   };
+}
+
+async function world() {
+  const history = new InMemoryGitHistorySource();
+  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 5, 2), commit('2026-04-14T10:00:00Z', 1, 4)]);
+  history.set('/work/lib', [commit('2026-03-12T10:00:00Z', 10, 0)]);
+  const calls = { pullRequests: 0, github: 0 };
+  const watched = watching(calls);
   const dashboard = await composeDashboard(
     {
       pullRequests: watched,
@@ -49,6 +53,7 @@ async function world() {
       localCache: new InMemoryLocalCache(),
       autoSave: new InMemoryAutoSaveSetting(),
       defaultPort: new InMemoryDefaultPortSetting(),
+      sprint: new InMemorySprintSetting(),
       now: () => new Date('2026-05-20T10:00:00Z'),
     },
     {},

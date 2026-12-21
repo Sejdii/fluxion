@@ -1,6 +1,7 @@
 import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
+  InMemorySprintSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
   InMemoryGitHistorySource,
@@ -45,6 +46,7 @@ async function dashboardWith(checkAccess: () => Promise<GithubAccess>) {
       localCache: new InMemoryLocalCache(),
       autoSave: new InMemoryAutoSaveSetting(),
       defaultPort: new InMemoryDefaultPortSetting(),
+      sprint: new InMemorySprintSetting(),
       now: () => new Date('2026-06-20T10:00:00Z'),
     },
     {},

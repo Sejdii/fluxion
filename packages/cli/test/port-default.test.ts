@@ -14,6 +14,7 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
+  InMemorySprintSetting,
   InMemoryGitHistorySource,
   InMemoryPullRequestSource,
 } from '@fluxion/core';
@@ -31,6 +32,7 @@ function adaptersOver(defaultPort: DefaultPortSetting): Adapters {
     localCache: new InMemoryLocalCache(),
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort,
+    sprint: new InMemorySprintSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   };
 }

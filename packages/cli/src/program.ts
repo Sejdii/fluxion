@@ -15,6 +15,7 @@ import {
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
 import { addCache, type CacheRunners } from './cache-command.js';
 import { addPort, type PortRunners } from './port-command.js';
+import { addSprint, type SprintRunners } from './sprint-command.js';
 import { addMigration, type RunExportHistory } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
@@ -26,6 +27,7 @@ import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-ta
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
 export type { PortRunners, ShownDefaultPort } from './port-command.js';
+export type { SprintRunners } from './sprint-command.js';
 export type {
   CacheRunners,
   RunClearLocalCache,
@@ -65,7 +67,7 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners extends CacheRunners, PortRunners {
+export interface Runners extends CacheRunners, PortRunners, SprintRunners {
   exportHistory: RunExportHistory;
   metric: RunMetric;
   explain: RunExplain;
@@ -246,6 +248,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
   addMigration(program, runners.exportHistory, io);
   addCache(program, runners, io);
   addPort(program, runners, io);
+  addSprint(program, runners, io);
   return program;
 }
 

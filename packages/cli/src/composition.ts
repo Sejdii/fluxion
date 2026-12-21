@@ -12,6 +12,8 @@ import {
   groupOf,
   queryLocalCacheCoverage,
   queryMetric,
+  shownSprint,
+  sprintFrom,
   queryPullRequestCount,
   saveRangeToLocalCache,
   type AutoSaveSetting,
@@ -26,6 +28,7 @@ import {
   type MetricPorts,
   type Migration,
   type PullRequestSource,
+  type SprintSetting,
   UsageError,
   type WorkSchedule,
 } from '@fluxion/core';
@@ -40,7 +43,7 @@ import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext 
 import { sessionCached } from './session-cached.js';
 import { gitMetric, gitProblems } from './git-history.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
-import type { PortRunners, Runners, ServeRequest } from './program.js';
+import type { PortRunners, Runners, ServeRequest, SprintRunners } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
@@ -56,6 +59,7 @@ export interface Adapters {
   localCache: LocalCache;
   autoSave: AutoSaveSetting;
   defaultPort: DefaultPortSetting;
+  sprint: SprintSetting;
   now(): Date;
 }
 
@@ -233,6 +237,21 @@ function portRunners(setting: DefaultPortSetting): PortRunners {
   };
 }
 
+function sprintRunners(setting: SprintSetting, now: () => Date): SprintRunners {
+  return {
+    showSprint: async (timeZone) => {
+      const sprint = await setting.get();
+      return sprint && shownSprint(sprint, now(), timeZone);
+    },
+    setSprint: async (start, end, timeZone) => {
+      const sprint = sprintFrom(start, end);
+      await setting.set(sprint);
+      return shownSprint(sprint, now(), timeZone);
+    },
+    resetSprint: () => setting.reset(),
+  };
+}
+
 function serveRunner(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
@@ -254,7 +273,9 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
     repositories: locatedRepositories(repositories, repos),
   });
   return {
-    metric: async ({ repos, migration, part, ...request }) => {
+    metric: async ({ repos, migration, part, ...queried }) => {
+      const sprint = queried.period === 'sprint' ? await adapters.sprint.get() : undefined;
+      const request = sprint ? { ...queried, sprint } : queried;
       if (request.family === 'git') return gitMetric(adapters, repos, { ...request, part });
       const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
       return queryMetric(ports, request, now());
@@ -270,6 +291,7 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
     clearLocalCache: (repository) => clearLocalCache(adapters.localCache, repository),
     turnAutoSave: (on) => adapters.autoSave.turn(on),
     ...portRunners(adapters.defaultPort),
+    ...sprintRunners(adapters.sprint, now),
     serve: serveRunner(adapters, pullRequests, start),
   };
 }

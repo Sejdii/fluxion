@@ -2,6 +2,7 @@ import {
   InMemoryExportStore,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
+  InMemorySprintSetting,
   InMemoryLocalCache,
   InMemoryGitHistorySource,
   InMemoryPullRequestSource,
@@ -30,6 +31,7 @@ function runnerOf(localCache: LocalCache) {
     localCache,
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort: new InMemoryDefaultPortSetting(),
+    sprint: new InMemorySprintSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   });
   return async (...args: string[]) => {

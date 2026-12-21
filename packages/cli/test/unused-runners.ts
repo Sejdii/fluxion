@@ -14,6 +14,9 @@ export const unusedRunners: Runners = {
   showDefaultPort: unused,
   setDefaultPort: unused,
   resetDefaultPort: unused,
+  showSprint: unused,
+  setSprint: unused,
+  resetSprint: unused,
   serve: unused,
 };
 

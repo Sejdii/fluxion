@@ -4,6 +4,7 @@ import {
   fileAutoSaveSetting,
   fileDefaultPortSetting,
   fileLocalCache,
+  fileSprintSetting,
   fluxionHome,
   githubAccess,
   GithubCliExecutor,
@@ -35,6 +36,7 @@ export function createRunners(directory: string, now: () => Date): Runners {
     localCache: fileLocalCache(home),
     autoSave: fileAutoSaveSetting(home),
     defaultPort: fileDefaultPortSetting(home),
+    sprint: fileSprintSetting(home),
     now,
   });
 }

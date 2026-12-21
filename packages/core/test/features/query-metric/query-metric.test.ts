@@ -156,7 +156,7 @@ test('unsupportedPeriodIsAUsageError', async () => {
   const result = queryMetric(ports, request({ period: 'hourly' }), now);
 
   await expect(result).rejects.toThrow(
-    new UsageError('Unsupported period "hourly". Allowed: daily, weekly, monthly, yearly, overall'),
+    new UsageError('Unsupported period "hourly". Allowed: daily, weekly, monthly, yearly, sprint, overall'),
   );
 });
 

@@ -2,6 +2,7 @@ import { DataError, UsageError } from '../../errors.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
+import type { Sprint } from '../../calendar/sprint.js';
 import { calendarDateOf } from '../../calendar/time-zone.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import {
@@ -41,6 +42,7 @@ export interface GitMetricRequest {
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
+  sprint?: Sprint | undefined;
 }
 
 function partOf(text: string | undefined): LinePart {

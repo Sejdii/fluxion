@@ -7,6 +7,7 @@ import { UsageError } from '../../errors.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import { OVERALL_LABEL, bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
+import type { Sprint } from '../../calendar/sprint.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import {
   DISTRIBUTION,
@@ -26,6 +27,7 @@ export interface MetricRequest {
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
+  sprint?: Sprint | undefined;
 }
 
 type Selection =

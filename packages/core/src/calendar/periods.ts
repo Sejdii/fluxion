@@ -1,9 +1,10 @@
 import { UsageError } from '../errors.js';
 import { PERIODS } from './range.js';
-import { dayBefore, isoDate, utcDay } from './dates.js';
+import { DAY_MS, dayBefore, isoDate, utcDay } from './dates.js';
 import type { DateRange } from './date-range.js';
 import { overlapOf } from './read-window.js';
 import { isWorkingWeekday, type WorkSchedule } from '../metrics/work-schedule.js';
+import { nextSprintStart, sprintStartOn, type Sprint } from './sprint.js';
 import { calendarDateOf, calendarZoneOf } from './time-zone.js';
 
 export function checkPeriod(period: string): void {
@@ -18,6 +19,7 @@ export interface Bucketing {
   period: string;
   range: DateRange;
   workSchedule?: WorkSchedule | undefined;
+  sprint?: Sprint | undefined;
 }
 
 export interface PeriodBucket<T> {
@@ -30,11 +32,11 @@ export interface PeriodBucket<T> {
 
 type Calendar = Exclude<(typeof PERIODS)[number], typeof OVERALL_LABEL>;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_PER_WEEK = 7;
 const MONDAY_OFFSET = 6;
 
-function startOf(calendar: Calendar, day: Date): Date {
+function startOf(calendar: Calendar, day: Date, sprint: Sprint | undefined): Date {
+  if (calendar === 'sprint' && sprint) return sprintStartOn(sprint, day);
   const year = day.getUTCFullYear();
   const month = day.getUTCMonth();
   if (calendar === 'yearly') return new Date(Date.UTC(year, 0, 1));
@@ -44,7 +46,8 @@ function startOf(calendar: Calendar, day: Date): Date {
   return day;
 }
 
-function nextStart(calendar: Calendar, start: Date): Date {
+function nextStart(calendar: Calendar, start: Date, sprint: Sprint | undefined): Date {
+  if (calendar === 'sprint' && sprint) return nextSprintStart(sprint, start);
   const year = start.getUTCFullYear();
   const month = start.getUTCMonth();
   if (calendar === 'yearly') return new Date(Date.UTC(year + 1, 0, 1));
@@ -58,16 +61,20 @@ function labelOf(calendar: Calendar, start: Date): string {
   return calendar === 'monthly' ? iso.slice(0, 7) : iso.slice(0, 10);
 }
 
-function startsOf(calendar: Calendar, range: DateRange): Date[] {
+function startsOf(calendar: Calendar, range: DateRange, sprint: Sprint | undefined): Date[] {
   const starts: Date[] = [];
   const last = utcDay(range.until);
-  for (let start = startOf(calendar, utcDay(range.since)); start <= last; start = nextStart(calendar, start))
+  for (
+    let start = startOf(calendar, utcDay(range.since), sprint);
+    start <= last;
+    start = nextStart(calendar, start, sprint)
+  )
     starts.push(start);
   return starts;
 }
 
-function rowStartsOf({ period, range, workSchedule }: Bucketing): Date[] {
-  const starts = startsOf(period as Calendar, range);
+function rowStartsOf({ period, range, workSchedule, sprint }: Bucketing): Date[] {
+  const starts = startsOf(period as Calendar, range, sprint);
   if (period !== 'daily' || !workSchedule) return starts;
   return starts.filter((day) => isWorkingWeekday(workSchedule, day));
 }
@@ -96,7 +103,7 @@ function calendarBuckets<T>(
   const assigned = items.map((item) => ({ item, rowStart: rowStartOf(item) }));
   return starts.map((start) => {
     const inPeriod = assigned.filter(({ rowStart }) => rowStart === start).map(({ item }) => item);
-    const end = nextStart(calendar, start);
+    const end = nextStart(calendar, start, bucketing.sprint);
     const span = overlapOf(bucketing.range, { since: isoDate(start), until: dayBefore(isoDate(end)) }) as DateRange;
     const whole = span.since === isoDate(start) && span.until === dayBefore(isoDate(end));
     return { label: labelOf(calendar, start), items: inPeriod, span, inProgress: end > today, whole };
