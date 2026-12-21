@@ -44,7 +44,7 @@ You need:
 gh auth login                    # add --hostname <host> for GitHub Enterprise
 git clone https://github.com/Sejdii/fluxion.git
 cd fluxion
-pnpm install
+pnpm install                     # also turns on the git hooks in .githooks
 ```
 
 Make the `fluxion` command available everywhere:

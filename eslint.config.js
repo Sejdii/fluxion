@@ -12,7 +12,7 @@ const limits = {
   complexity: ['error', 10],
 };
 
-const testCode = ['packages/*/test/**/*.{ts,tsx}', 'e2e/**/*.ts'];
+const testCode = ['packages/*/test/**/*.{ts,tsx}', 'scripts/test/**/*.ts', 'e2e/**/*.ts'];
 
 const NO_DELAY = 'Fixed delays are banned in tests. Wait for a condition with a timeout.';
 const NO_WILDCARD = 'Wildcards hide wrong arguments. Use the exact expected values.';

@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ "$(git symbolic-ref --quiet --short HEAD)" = main ]; then
+  echo "Commit refused: do not commit on main." >&2
+  echo "Switch to a feature/, bugfix/ or prototype/ branch (see the branch convention in CLAUDE.md)." >&2
+  exit 1
+fi
