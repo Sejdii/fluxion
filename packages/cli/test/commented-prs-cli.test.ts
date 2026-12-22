@@ -36,6 +36,7 @@ async function run(pullRequests: PullRequestActivity[], ...args: string[]) {
   const runners = composeRunners(
     adaptersOver({
       pullRequests: source,
+      gitHistory: { read: () => Promise.reject(new Error('unused')) } as never,
       repositories: locatorOf('/work', () => [checkout]),
       githubAccess: () => Promise.resolve({ state: 'missing' }),
       now: () => new Date('2026-04-20T10:00:00Z'),
