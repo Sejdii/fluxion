@@ -44,7 +44,13 @@ test('withAutoSaveTurnedOnAQueryWritesTheEndedMonthsItFetches', async () => {
   await outcomeOf(runners, ['cache', 'auto', 'on']);
   const outcome = await outcomeOf(runners, ['pr', 'prsMerged', 'total', 'monthly', '--since', '2026-04-01']);
 
-  expect([outcome.code, await adapters.autoSave.isOn()]).toEqual([0, true]);
+  expect(outcome).toEqual({
+    code: 0,
+    stderr: '',
+    stdout:
+      'period                 prsMerged  n\n2026-04                1          1\n2026-05 (in progress)  1          1\n',
+  });
+  expect(await adapters.autoSave.isOn()).toBe(true);
   expect((await adapters.localCache.usage()).map((usage) => [usage.repository, usage.months])).toEqual([[web, 1]]);
   expect(adapters.localCache.savedPullRequests(web, april)).toEqual([mergedOn('2026-04-10')]);
 });

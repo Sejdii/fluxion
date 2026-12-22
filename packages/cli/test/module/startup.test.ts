@@ -1,11 +1,15 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test } from 'vitest';
 import { createRunners } from '../../src/config.js';
 import { outcomeOf } from '../run-cli.js';
 import { gitCheckout } from './git-checkout.js';
 
-const checkout = gitCheckout();
+let checkout: ReturnType<typeof gitCheckout>;
 
-afterEach(checkout.remove);
+beforeEach(() => {
+  checkout = gitCheckout();
+});
+
+afterEach(() => checkout.remove());
 
 test('theRealRunnersAnswerAQueryOverTheRepositoriesOfTheFolder', async () => {
   checkout.commitFile('2026-03-02T10:00:00Z', 'a.txt', 3);

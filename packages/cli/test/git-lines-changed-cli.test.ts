@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/core';
-import { queryAnswering } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.js';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -13,7 +13,7 @@ const result: MetricResult = {
 };
 
 test('printsTheTotalsOfEveryMonthWithAddedDeletedAndChanged', async () => {
-  const outcome = await queryAnswering(result, ['git', 'linesChanged', 'total', 'monthly']);
+  const outcome = await runWithMetricResult(result, ['git', 'linesChanged', 'total', 'monthly']);
 
   expect(outcome).toMatchObject({
     code: 0,
@@ -26,7 +26,7 @@ test('printsTheTotalsOfEveryMonthWithAddedDeletedAndChanged', async () => {
 test('theGitFlagsReachTheUseCase', async () => {
   const flags = ['--part', 'added', '--repos', 'app', '--since', '2026-03-01', '--until', '2026-04-30'];
 
-  const outcome = await queryAnswering(result, ['git', 'linesChanged', 'total', 'monthly', ...flags]);
+  const outcome = await runWithMetricResult(result, ['git', 'linesChanged', 'total', 'monthly', ...flags]);
 
   expect(outcome.requests).toEqual([
     {

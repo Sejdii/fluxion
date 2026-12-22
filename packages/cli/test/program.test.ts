@@ -28,7 +28,6 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
     args,
     fakeRunners({
       metric: recording,
-      serve: () => Promise.resolve(''),
     }),
     {
       stdout: (text) => (outcome.stdout += text),

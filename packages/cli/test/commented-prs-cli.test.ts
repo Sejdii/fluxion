@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/core';
-import { queryAnswering } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.js';
 
 const result: MetricResult = {
   range: { since: '2026-01-01', until: '2026-04-20' },
@@ -15,7 +15,7 @@ const result: MetricResult = {
 const query = ['pr', 'commentedPrs', 'share', 'monthly'];
 
 test('printsThePercentageWithOneDecimalAndFlagsLowSamples', async () => {
-  const outcome = await queryAnswering(result, query);
+  const outcome = await runWithMetricResult(result, query);
 
   expect(outcome.stdout).toBe(
     [
@@ -30,7 +30,7 @@ test('printsThePercentageWithOneDecimalAndFlagsLowSamples', async () => {
 });
 
 test('theJsonRowsCarryTheShare', async () => {
-  const outcome = await queryAnswering(result, [...query, '--json']);
+  const outcome = await runWithMetricResult(result, [...query, '--json']);
 
   expect(JSON.parse(outcome.stdout).rows).toEqual(result.rows);
 });

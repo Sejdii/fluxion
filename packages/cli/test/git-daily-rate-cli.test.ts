@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/core';
-import { queryAnswering } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.js';
 
 const range = { since: '2026-03-07', until: '2026-03-15' };
 const perDay = (rows: MetricResult['rows']): MetricResult => ({ range, unit: 'lines/day', rows });
@@ -9,7 +9,7 @@ const noDays = { n: 0, value: null, noCountedDays: true as const, added: 0, dele
 test('perDayPrintsTheDailyRateWithOneDecimalAndTheLinesPerDayUnit', async () => {
   const result = perDay([{ period: '2026-03', n: 1, value: 10 / 31, added: 10, deleted: 0, changed: 10 }]);
 
-  const outcome = await queryAnswering(result, ['git', 'linesChanged', 'perDay', 'monthly']);
+  const outcome = await runWithMetricResult(result, ['git', 'linesChanged', 'perDay', 'monthly']);
 
   expect(outcome).toMatchObject({
     code: 0,
@@ -20,7 +20,7 @@ test('perDayPrintsTheDailyRateWithOneDecimalAndTheLinesPerDayUnit', async () => 
 });
 
 test('aRangeWithoutWorkingDaysSaysWhyThereIsNoRate', async () => {
-  const outcome = await queryAnswering(perDay([{ period: 'overall', ...noDays }]), [
+  const outcome = await runWithMetricResult(perDay([{ period: 'overall', ...noDays }]), [
     'git',
     'linesChanged',
     'perDay',
@@ -40,7 +40,7 @@ test('aPeriodWithoutWorkingDaysIsExplainedToo', async () => {
     { period: '2026-03-09', n: 0, value: 0, added: 0, deleted: 0, changed: 0 },
   ]);
 
-  const outcome = await queryAnswering(result, ['git', 'linesChanged', 'perDay', 'weekly']);
+  const outcome = await runWithMetricResult(result, ['git', 'linesChanged', 'perDay', 'weekly']);
 
   expect(outcome.stderr).toBe('note: periods marked - have no working days, so they have no daily rate\n');
 });

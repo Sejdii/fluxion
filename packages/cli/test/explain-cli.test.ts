@@ -43,7 +43,6 @@ async function run(args: string[], explainCase: RunExplain = () => Promise.resol
       outcome.explained.push(request);
       return explainCase(request);
     },
-    serve: () => Promise.resolve(''),
   });
   outcome.code = await runCli(args, runners, {
     stdout: (text) => (outcome.stdout += text),

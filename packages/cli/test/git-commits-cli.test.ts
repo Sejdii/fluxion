@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/core';
-import { queryAnswering } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.js';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -9,7 +9,7 @@ const totals: MetricResult = { range, rows: [{ period: '2026-03', n: 2, value: 2
 const MARCH = ['--since', '2026-03-01', '--until', '2026-03-31'];
 
 test('theJsonRowsCarryNoLineFields', async () => {
-  const outcome = await queryAnswering(totals, ['git', 'commits', 'total', 'monthly', ...MARCH, '--json']);
+  const outcome = await runWithMetricResult(totals, ['git', 'commits', 'total', 'monthly', ...MARCH, '--json']);
 
   expect(JSON.parse(outcome.stdout).rows).toEqual([{ period: '2026-03', n: 2, value: 2 }]);
 });
@@ -17,7 +17,7 @@ test('theJsonRowsCarryNoLineFields', async () => {
 test('perDayPrintsTheDailyRateWithTwoDecimalsAndTheCommitsPerDayUnit', async () => {
   const rate: MetricResult = { range, unit: 'commits/day', rows: [{ period: '2026-03', n: 2, value: 2 / 31 }] };
 
-  const outcome = await queryAnswering(rate, ['git', 'commits', 'perDay', 'monthly', ...MARCH]);
+  const outcome = await runWithMetricResult(rate, ['git', 'commits', 'perDay', 'monthly', ...MARCH]);
 
   expect(outcome.stdout).toBe('period   commits (commits/day)  n\n2026-03  0.06                   2\n');
 });
@@ -25,7 +25,7 @@ test('perDayPrintsTheDailyRateWithTwoDecimalsAndTheCommitsPerDayUnit', async () 
 test('aRangeWithoutWorkingDaysSaysWhyThereIsNoRate', async () => {
   const noDays: MetricResult = { range, rows: [{ period: 'overall', n: 0, value: null, noCountedDays: true }] };
 
-  const outcome = await queryAnswering(noDays, ['git', 'commits', 'perDay', 'overall']);
+  const outcome = await runWithMetricResult(noDays, ['git', 'commits', 'perDay', 'overall']);
 
   expect(outcome.code).toBe(0);
   expect(outcome.stderr).toBe('note: no working days in this range, so there is no daily rate\n');

@@ -40,7 +40,6 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
       outcome.requests.push(request);
       return useCase(request);
     },
-    serve: () => Promise.resolve(''),
   });
   outcome.code = await runCli(args, runners, {
     stdout: (text) => (outcome.stdout += text),

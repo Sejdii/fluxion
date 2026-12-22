@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { MetricResult, ShallowNote } from '@fluxion/core';
-import { queryAnswering } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.js';
 
 const result: MetricResult = {
   range: { since: '2026-03-01', until: '2026-03-31' },
@@ -11,26 +11,26 @@ const shallow: MetricResult = { ...result, shallowNotes: [note] };
 const query = ['git', 'linesChanged', 'total', 'overall'];
 
 test('aShallowNoteIsPrintedOnStderr', async () => {
-  const outcome = await queryAnswering(shallow, query);
+  const outcome = await runWithMetricResult(shallow, query);
 
   expect(outcome.stderr).toBe('note: acme/app is a shallow clone\n');
 });
 
 test('aShallowRepositoryStillGetsItsTable', async () => {
-  const outcome = await queryAnswering(shallow, query);
+  const outcome = await runWithMetricResult(shallow, query);
 
   expect(outcome.code).toBe(0);
   expect(outcome.stdout).toContain('overall');
 });
 
 test('noNoteIsPrintedForARepositoryThatIsNotShallow', async () => {
-  const outcome = await queryAnswering(result, query);
+  const outcome = await runWithMetricResult(result, query);
 
   expect(outcome.stderr).toBe('');
 });
 
 test('theJsonOutputCarriesTheShallowNotes', async () => {
-  const outcome = await queryAnswering(shallow, [...query, '--json']);
+  const outcome = await runWithMetricResult(shallow, [...query, '--json']);
 
   expect(JSON.parse(outcome.stdout).shallowNotes).toEqual([note]);
 });

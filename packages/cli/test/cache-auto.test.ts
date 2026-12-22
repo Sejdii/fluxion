@@ -4,7 +4,12 @@ import { outcomeOf } from './run-cli.js';
 
 async function turn(state: string) {
   const turned: boolean[] = [];
-  const runners = fakeRunners({ turnAutoSave: (on) => Promise.resolve(void turned.push(on)) });
+  const runners = fakeRunners({
+    turnAutoSave: (on) => {
+      turned.push(on);
+      return Promise.resolve();
+    },
+  });
   return { ...(await outcomeOf(runners, ['cache', 'auto', state])), turned };
 }
 

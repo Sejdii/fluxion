@@ -1,16 +1,7 @@
 import { expect, test } from 'vitest';
-import {
-  groupAvailability,
-  InMemoryExportStore,
-  InMemoryGitHistorySource,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
-  groupOf,
-  DataError,
-  type RepositoryRef,
-} from '../../src/index.js';
+import { groupAvailability, InMemoryGitHistorySource, InMemoryPullRequestSource, DataError } from '../../src/index.js';
+import { queryGitDashboard } from '../features/lines-changed/git-read.js';
 
-const app: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'app' };
 const option = { path: '/work/app', name: 'acme/app', host: 'gitlab.com' };
 
 test('listingTheGroupsReadsNoCommits', async () => {
@@ -26,19 +17,10 @@ test('readingTheGitGroupAsksNothingOfThePullRequestSource', async () => {
   const pullRequests = new InMemoryPullRequestSource();
   pullRequests.failWith(new DataError('pull requests were read'));
 
-  const result = await groupOf('git')?.read(
-    { period: 'monthly', since: '2026-03-01', until: '2026-03-31' },
-    {
-      pullRequests,
-      repositories: { find: () => Promise.resolve([app]) },
-      migrations: [],
-      exports: new InMemoryExportStore(),
-      localCache: new InMemoryLocalCache(),
-      gitHistory: new InMemoryGitHistorySource(),
-      gitRepositories: { find: () => Promise.resolve([option]) },
-      now: () => new Date('2026-05-20T10:00:00Z'),
-    },
-  );
+  const history = { history: new InMemoryGitHistorySource(), repositories: { find: () => Promise.resolve([option]) } };
+  const request = { period: 'monthly', since: '2026-03-01', until: '2026-03-31' };
+
+  const result = await queryGitDashboard(history, request, new Date('2026-05-20T10:00:00Z'), pullRequests);
 
   expect(result).toMatchObject({ repositories: ['acme/app'] });
 });

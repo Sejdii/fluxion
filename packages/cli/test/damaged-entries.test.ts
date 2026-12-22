@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { CliMetricResult } from '../src/program.js';
-import { queryAnswering } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.js';
 
 const result: CliMetricResult = {
   range: { since: '2026-03-01', until: '2026-04-30' },
@@ -9,7 +9,7 @@ const result: CliMetricResult = {
 };
 
 test('aMetricQueryWarnsOnStderrOncePerRepositoryAboutDamagedEntries', async () => {
-  const outcome = await queryAnswering(result, ['pr', 'prsMerged', 'total', 'monthly']);
+  const outcome = await runWithMetricResult(result, ['pr', 'prsMerged', 'total', 'monthly']);
 
   expect({ code: outcome.code, stderr: outcome.stderr }).toEqual({
     code: 0,

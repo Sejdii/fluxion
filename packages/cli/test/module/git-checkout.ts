@@ -13,10 +13,10 @@ export function gitCheckout() {
   const repoDir = join(workDir, 'app');
   execFileSync('git', ['init', '-q', '-b', 'main', repoDir]);
   const run = (date: string, ...args: string[]) => git(repoDir, date, ...args);
-  const commitFile = (date: string, file: string, lines: number) => {
+  const commitFile = (date: string, file: string, lines: number, ...args: string[]) => {
     writeFileSync(join(repoDir, file), 'line\n'.repeat(lines));
     run(date, 'add', file);
-    run(date, 'commit', '-q', '-m', file);
+    run(date, 'commit', '-q', '-m', file, ...args);
   };
   const remove = () => rmSync(workDir, { recursive: true, force: true });
   return { workDir, git: run, commitFile, remove };
