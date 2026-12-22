@@ -1,18 +1,9 @@
-import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemoryExportStore,
-  InMemoryGitHistorySource,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
-  InMemorySprintSetting,
-  type PullRequestActivity,
-} from '@fluxion/core';
+import { InMemoryAgentListSetting, InMemoryPullRequestSource, type PullRequestActivity } from '@fluxion/core';
 import { composeDashboard, composeRunners } from '../src/composition.js';
 import { createDashboardApp } from '../src/http/dashboard-app.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const checkout = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
 
@@ -40,27 +31,19 @@ export const MIXED = [
   pullRequest(5, 'ann', 'ann'),
 ];
 
-function adaptersOver(agentList: InMemoryAgentListSetting) {
+function agentAdapters(agentList: InMemoryAgentListSetting) {
   const source = new InMemoryPullRequestSource();
   source.set(checkout.repository, MIXED);
-  return {
+  return adaptersOver({
     pullRequests: source,
-    gitHistory: new InMemoryGitHistorySource(),
     repositories: locatorOf('/work', () => [checkout]),
-    githubAccess: () => Promise.resolve({ state: 'ready' as const, hosts: ['github.com'] }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
     agentList,
     now: () => new Date('2026-02-20T10:00:00Z'),
-  };
+  });
 }
 
 export function cliWorld(agentList = new InMemoryAgentListSetting()) {
-  const runners = composeRunners(adaptersOver(agentList));
+  const runners = composeRunners(agentAdapters(agentList));
   return async (...args: string[]) => {
     const outcome = { code: -1, stdout: '', stderr: '' };
     outcome.code = await runCli(args, runners, {
@@ -72,5 +55,5 @@ export function cliWorld(agentList = new InMemoryAgentListSetting()) {
 }
 
 export async function apiWorld(agentList = new InMemoryAgentListSetting()) {
-  return createDashboardApp(await composeDashboard(adaptersOver(agentList), {}), '/srv/web');
+  return createDashboardApp(await composeDashboard(agentAdapters(agentList), {}), '/srv/web');
 }

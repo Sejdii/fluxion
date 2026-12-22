@@ -1,11 +1,5 @@
 import {
   InMemoryExportStore,
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryLocalCache,
-  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   DataError,
   type Migration,
@@ -15,6 +9,7 @@ import { expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const web: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'web' };
 const api: RepositoryRef = { ...web, name: 'api' };
@@ -29,22 +24,17 @@ function world() {
   const source = new InMemoryPullRequestSource();
   source.set(oldWeb, []);
   const store = new InMemoryExportStore();
-  const runners = composeRunners({
-    pullRequests: source,
-    repositories: locatorOf('/work', (paths = []) =>
-      paths.map((path) => ({ path, repository: path === 'api' ? api : web })),
-    ),
-    gitHistory: new InMemoryGitHistorySource(),
-    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
-    readMigrations: (path) => Promise.resolve(path === 'config/moves.yaml' ? [] : store.declared([migration])),
-    exportStore: () => store,
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    now: () => new Date('2026-06-20T10:00:00Z'),
-  });
+  const runners = composeRunners(
+    adaptersOver({
+      pullRequests: source,
+      repositories: locatorOf('/work', (paths = []) =>
+        paths.map((path) => ({ path, repository: path === 'api' ? api : web })),
+      ),
+      readMigrations: (path) => Promise.resolve(path === 'config/moves.yaml' ? [] : store.declared([migration])),
+      exportStore: () => store,
+      now: () => new Date('2026-06-20T10:00:00Z'),
+    }),
+  );
   const run = async (...args: string[]) => {
     const outcome = { code: -1, stdout: '', stderr: '' };
     outcome.code = await runCli(['migration', 'export', ...args], runners, {

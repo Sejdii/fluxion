@@ -1,20 +1,14 @@
 import { readDashboard } from './read-dashboard.js';
 import {
-  InMemoryExportStore,
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryLocalCache,
-  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   parseWorkSchedule,
   type FetchedPullRequest,
   type RepositoryRef,
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard, type Adapters, type DashboardStart } from '../src/composition.js';
+import { composeDashboard, type DashboardStart } from '../src/composition.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const warsaw = parseWorkSchedule({ timeZone: 'Europe/Warsaw' });
@@ -36,20 +30,11 @@ const justAfterWarsawMidnight: FetchedPullRequest = {
 function dashboardStarted(start: DashboardStart) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [justAfterWarsawMidnight]);
-  const adapters: Adapters = {
+  const adapters = adaptersOver({
     pullRequests: source,
     repositories: locatorOf('/work', () => [{ path: 'app', repository }]),
-    gitHistory: new InMemoryGitHistorySource(),
-    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
-    readMigrations: async () => [],
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-06-20T10:00:00Z'),
-  };
+  });
   return composeDashboard(adapters, start);
 }
 

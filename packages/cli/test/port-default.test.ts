@@ -6,38 +6,12 @@ import {
   type DefaultPortSetting,
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeRunners, type Adapters } from '../src/composition.js';
+import { composeRunners } from '../src/composition.js';
 import type { DashboardUseCase } from '../src/http/dashboard-app.js';
 import { runCli } from '../src/program.js';
-import { locatorOf } from './fake-locator.js';
-import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryExportStore,
-  InMemoryLocalCache,
-  InMemorySprintSetting,
-  InMemoryGitHistorySource,
-  InMemoryPullRequestSource,
-} from '@fluxion/core';
+import { adaptersOver } from './adapters-over.js';
 
 const notSet = (): DefaultPortSetting => new InMemoryDefaultPortSetting();
-
-function adaptersOver(defaultPort: DefaultPortSetting): Adapters {
-  return {
-    pullRequests: new InMemoryPullRequestSource(),
-    repositories: locatorOf('/work', () => []),
-    gitHistory: new InMemoryGitHistorySource(),
-    githubAccess: () => Promise.resolve({ state: 'ready', hosts: [] }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort,
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
-  };
-}
 
 function world(defaultPort: DefaultPortSetting = notSet(), failToStart?: Error) {
   const served: number[] = [];
@@ -47,7 +21,7 @@ function world(defaultPort: DefaultPortSetting = notSet(), failToStart?: Error) 
       ? Promise.reject(failToStart)
       : Promise.resolve({ url: `http://127.0.0.1:${port}`, close: () => Promise.resolve() });
   };
-  const runners = composeRunners(adaptersOver(defaultPort), start);
+  const runners = composeRunners(adaptersOver({ defaultPort }), start);
   const run = async (...args: string[]) => {
     const outcome = { code: -1, stdout: '', stderr: '' };
     outcome.code = await runCli(args, runners, {

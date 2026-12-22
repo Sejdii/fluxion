@@ -1,17 +1,9 @@
-import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
-  type PullRequestActivity,
-} from '@fluxion/core';
+import { InMemoryPullRequestSource, type PullRequestActivity } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const checkout = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
 const ann = { login: 'ann', isBot: false };
@@ -41,20 +33,15 @@ function mergedIn(month: string, commented: number, uncommented: number): PullRe
 async function run(pullRequests: PullRequestActivity[], ...args: string[]) {
   const source = new InMemoryPullRequestSource();
   source.set(checkout.repository, pullRequests);
-  const runners = composeRunners({
-    pullRequests: source,
-    gitHistory: { read: () => Promise.reject(new Error('unused')) } as never,
-    repositories: locatorOf('/work', () => [checkout]),
-    githubAccess: () => Promise.resolve({ state: 'missing' }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    now: () => new Date('2026-04-20T10:00:00Z'),
-  });
+  const runners = composeRunners(
+    adaptersOver({
+      pullRequests: source,
+      gitHistory: { read: () => Promise.reject(new Error('unused')) } as never,
+      repositories: locatorOf('/work', () => [checkout]),
+      githubAccess: () => Promise.resolve({ state: 'missing' }),
+      now: () => new Date('2026-04-20T10:00:00Z'),
+    }),
+  );
   const outcome = { code: -1, stdout: '', stderr: '' };
   outcome.code = await runCli(
     ['pr', 'commentedPrs', 'share', 'monthly', '--since', '2026-01-01', '--until', '2026-04-20', ...args],

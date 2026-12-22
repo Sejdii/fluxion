@@ -3,19 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gitHistorySource } from '@fluxion/adapters';
-import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
-} from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const checkout = { path: 'app', repository: { host: 'gitlab.com', owner: 'acme', name: 'app' } };
 const MARCH = ['--since', '2026-03-01', '--until', '2026-03-31'];
@@ -51,20 +43,13 @@ afterEach(() => {
 });
 
 async function run(...args: string[]) {
-  const runners = composeRunners({
-    pullRequests: new InMemoryPullRequestSource(),
-    gitHistory: gitHistorySource,
-    repositories: locatorOf(workDir, () => [checkout]),
-    githubAccess: () => Promise.resolve({ state: 'missing' }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
-  });
+  const runners = composeRunners(
+    adaptersOver({
+      gitHistory: gitHistorySource,
+      repositories: locatorOf(workDir, () => [checkout]),
+      githubAccess: () => Promise.resolve({ state: 'missing' }),
+    }),
+  );
   const outcome = { code: -1, stdout: '', stderr: '' };
   outcome.code = await runCli(args, runners, {
     stdout: (text) => (outcome.stdout += text),

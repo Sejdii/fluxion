@@ -1,61 +1,8 @@
-import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
-  InMemoryGitHistorySource,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
-  type CommitActivity,
-  type RepositoryRef,
-} from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeRunners } from '../src/composition.js';
-import { runCli } from '../src/program.js';
-import { locatorOf } from './fake-locator.js';
-
-const app: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'app' };
-const lib: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'lib' };
-
-const checkouts = [
-  { path: 'app', repository: app },
-  { path: 'lib', repository: lib },
-];
-
-function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions, isRevert: false };
-}
-
-function world() {
-  const history = new InMemoryGitHistorySource();
-  const runners = composeRunners({
-    pullRequests: new InMemoryPullRequestSource(),
-    gitHistory: history,
-    repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
-    githubAccess: () => Promise.resolve({ state: 'missing' }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
-  });
-  const run = async (...args: string[]) => {
-    const outcome = { code: -1, stdout: '', stderr: '' };
-    outcome.code = await runCli(args, runners, {
-      stdout: (text) => (outcome.stdout += text),
-      stderr: (text) => (outcome.stderr += text),
-    });
-    return outcome;
-  };
-  return { history, run };
-}
+import { commit, gitWorld } from './git-world.js';
 
 test('perDayPrintsTheDailyRateWithOneDecimalAndTheLinesPerDayUnit', async () => {
-  const { history, run } = world();
+  const { history, run } = gitWorld();
   history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 0)]);
   history.set('/work/lib', []);
 
@@ -81,7 +28,7 @@ test('perDayPrintsTheDailyRateWithOneDecimalAndTheLinesPerDayUnit', async () => 
 });
 
 test('perDayCountsOnlyTheWorkingDaysWhenAWorkScheduleIsSet', async () => {
-  const { history, run } = world();
+  const { history, run } = gitWorld();
   history.set('/work/app', [commit('2026-03-10T10:00:00Z', 44, 0)]);
 
   const outcome = await run(
@@ -104,7 +51,7 @@ test('perDayCountsOnlyTheWorkingDaysWhenAWorkScheduleIsSet', async () => {
 });
 
 test('perDayFollowsThePart', async () => {
-  const { history, run } = world();
+  const { history, run } = gitWorld();
   history.set('/work/app', [commit('2026-03-10T10:00:00Z', 31, 62)]);
 
   const outcome = await run(
@@ -127,7 +74,7 @@ test('perDayFollowsThePart', async () => {
 });
 
 test('aRangeWithoutWorkingDaysSaysWhyThereIsNoRate', async () => {
-  const { history, run } = world();
+  const { history, run } = gitWorld();
   history.set('/work/app', [commit('2026-01-01T10:00:00Z', 1, 1)]);
 
   const outcome = await run(
@@ -153,7 +100,7 @@ test('aRangeWithoutWorkingDaysSaysWhyThereIsNoRate', async () => {
 });
 
 test('aPeriodWithoutWorkingDaysIsExplainedToo', async () => {
-  const { history, run } = world();
+  const { history, run } = gitWorld();
   history.set('/work/app', [commit('2026-01-01T10:00:00Z', 1, 1)]);
 
   const outcome = await run(
