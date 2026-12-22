@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import { InMemoryGitHistorySource } from '../packages/core/src/index.js';
 import { repository } from './fixtures.js';
+import { holdRequests } from './pull-requests.js';
 import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
 import { resolve } from 'node:path';
 
@@ -56,14 +57,7 @@ test('gitHistoryHasThreeChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', as
 });
 
 test('theGitHistoryLoadingScreenShowsAsManyMetricsAsTheRail', async ({ page }) => {
-  let release = (): void => undefined;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route('**/api/git/jobs?*', async (route) => {
-    await gate;
-    await route.continue();
-  });
+  const release = await holdRequests(page, '**/api/git/jobs?*');
   await page.goto('/');
   await page.getByRole('button', { name: /Git history/ }).click();
   await expect(page.getByRole('status')).toBeVisible();

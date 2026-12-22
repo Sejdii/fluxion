@@ -31,7 +31,14 @@ function detail(shown: DashboardMetric, period: QueryPeriod = 'monthly'): string
 
 function card(shown: DashboardMetric): string {
   return renderToStaticMarkup(
-    <Rail metrics={[shown]} selectedId={shown.id} onSelect={() => undefined} loading={false} day={CLOCK_DAY} />,
+    <Rail
+      metrics={[shown]}
+      selectedId={shown.id}
+      onSelect={() => undefined}
+      loading={false}
+      git={false}
+      day={CLOCK_DAY}
+    />,
   );
 }
 

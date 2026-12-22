@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DataError } from '../packages/core/src/index.js';
 import { expect, test } from './fixtures.js';
-import { metricRow, openDashboard, openSettings, recentPullRequests } from './pull-requests.js';
+import { holdRequests, metricRow, openDashboard, openSettings, recentPullRequests } from './pull-requests.js';
 
 const API = '**/api/pr/jobs?*';
 const PROGRESS = /\d+ of \d+ months fetched/;
@@ -10,25 +10,11 @@ function period(page: Page, name: string) {
   return page.getByRole('group', { name: 'Period' }).getByRole('button', { name });
 }
 
-async function holdLoads(page: Page): Promise<() => Promise<void>> {
-  let release = (): void => undefined;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route(API, async (route) => {
-    await gate;
-    await route.continue();
-  });
-  return async () => {
-    release();
-  };
-}
-
 test('refreshingClearsOldRowsAndChartsAndDisablesTheControlsUntilTheLoadEnds', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
   await openSettings(page);
-  const release = await holdLoads(page);
+  const release = await holdRequests(page, API);
 
   await page.getByRole('button', { name: 'Refresh' }).click();
 
@@ -44,7 +30,7 @@ test('refreshingClearsOldRowsAndChartsAndDisablesTheControlsUntilTheLoadEnds', a
 
 test('theFirstLoadShowsTheSkeletonWithoutSettings', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
-  const release = await holdLoads(page);
+  const release = await holdRequests(page, API);
 
   await page.goto('/');
 
@@ -57,7 +43,7 @@ test('theFirstLoadShowsTheSkeletonWithoutSettings', async ({ page, data }) => {
 test('aLoadFasterThanTheDelayNeverShowsTheSkeleton', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
-  const release = await holdLoads(page);
+  const release = await holdRequests(page, API);
 
   await page.getByRole('button', { name: 'Refresh' }).click();
 
@@ -69,7 +55,7 @@ test('aLoadFasterThanTheDelayNeverShowsTheSkeleton', async ({ page, data }) => {
 
 test('theStatusLineCyclesThroughTheMessages', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
-  const release = await holdLoads(page);
+  const release = await holdRequests(page, API);
 
   await page.goto('/');
 
@@ -80,7 +66,7 @@ test('theStatusLineCyclesThroughTheMessages', async ({ page, data }) => {
 
 test('theLoadingScreenShowsAsManyMetricsAsTheRail', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
-  const release = await holdLoads(page);
+  const release = await holdRequests(page, API);
   await page.goto('/');
   const status = await page.getByRole('status').innerText();
   const placeholders = await page.getByTestId('metric-placeholder').count();

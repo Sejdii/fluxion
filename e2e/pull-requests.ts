@@ -65,3 +65,15 @@ export async function openSettings(page: Page): Promise<void> {
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await expect(page.getByRole('region', { name: 'Settings' })).toBeVisible();
 }
+
+export async function holdRequests(page: Page, url: string): Promise<() => void> {
+  let release = (): void => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(url, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  return () => release();
+}

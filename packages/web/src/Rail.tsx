@@ -14,7 +14,7 @@ interface RailProps {
   selectedId: string;
   onSelect(id: string): void;
   loading: boolean;
-  git?: boolean;
+  git: boolean;
   day: WorkingDay;
 }
 
@@ -103,7 +103,7 @@ function keyHandler(props: RailProps, rows: { current: (HTMLDivElement | null)[]
 }
 
 export function Rail(props: RailProps) {
-  const { metrics, selectedId, onSelect, loading, git = false, day } = props;
+  const { metrics, selectedId, onSelect, loading, git, day } = props;
   const rows = useRef<(HTMLDivElement | null)[]>([]);
   const onKeyDown = keyHandler(props, rows);
   return (
