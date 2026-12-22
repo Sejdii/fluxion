@@ -1,6 +1,7 @@
 import type { Dashboard, LocalCacheCoverage, LocalCacheStorage } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createLoadSession, type DashboardSource } from '../src/load-session.js';
+import { createLoadSession } from '../src/load-session.js';
+import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 
 const coverage = (cached: string[]): LocalCacheCoverage => ({
@@ -43,14 +44,7 @@ function storageSource(summary: { bytes: number }) {
 
 async function loaded(shown: Partial<Dashboard> = { localCache: coverage([]) }, { failAutoSave = false } = {}) {
   const summary = { autoSave: false, bytes: 0 };
-  const source: DashboardSource = {
-    repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
-    count: async () => 5,
-    groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
-    timeZone: async () => null,
-    sprint: async () => null,
-    saveSprint: () => Promise.reject(new Error('not used')),
-    gitDashboard: () => Promise.reject(new Error('not used')),
+  const source = fakeSource({
     dashboard: async () =>
       ({ ...shown, ...(summary.autoSave ? { localCache: coverage(['2026-10']) } : {}) }) as Dashboard,
     localCache: async () => ({ ...summary }),
@@ -64,7 +58,7 @@ async function loaded(shown: Partial<Dashboard> = { localCache: coverage([]) }, 
       summary.bytes = 4096;
       return coverage(['2026-10']);
     },
-  };
+  });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => new Date('2026-11-22') });
   session.start();
   await settle();

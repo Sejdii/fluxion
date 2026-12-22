@@ -1,5 +1,4 @@
 import type { Runners } from '../src/program.js';
-import type { LocalCacheUseCase, SprintUseCase } from '../src/http/dashboard-app.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 
@@ -19,16 +18,3 @@ export const unusedRunners: Runners = {
   resetSprint: unused,
   serve: unused,
 };
-
-export const unusedLocalCache: LocalCacheUseCase = {
-  status: unused,
-  storage: unused,
-  deleteRepository: unused,
-  deleteAll: unused,
-  turnAutoSave: unused,
-  saveRange: unused,
-};
-
-export const unusedSprint: SprintUseCase = { show: unused, set: unused };
-
-export const unusedDashboardParts = { localCache: unusedLocalCache, sprint: unusedSprint };

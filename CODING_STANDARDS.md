@@ -92,6 +92,11 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 
 ## Practices to Avoid
 
+### Duplicated Test Doubles
+
+- A test double for a port should be defined once and shared by the tests. A test shouldn't build its own copy of the whole interface.
+- Fix: add a shared builder with defaults that a test can leave alone, and override in each test only the members that the test uses.
+
 ### Interaction Verification
 
 - A test shouldn't verify calls on mocks or fakes, unless the call is the observable result (for example, a "fire and forget" message). This also applies to a lint suppression for a mock call matcher.

@@ -1,6 +1,7 @@
 import type { Dashboard, ShownSprint } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createLoadSession, type DashboardSource } from '../src/load-session.js';
+import { createLoadSession } from '../src/load-session.js';
+import { fakeSource } from './fake-source.js';
 import type { Query } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
 
@@ -10,27 +11,14 @@ const shown: ShownSprint = {
   current: { since: '2026-05-18', until: '2026-05-31' },
   days: 14,
 };
-const unusedSource = {
-  localCache: async () => ({ autoSave: false, bytes: 0 }),
-  turnAutoSave: () => Promise.reject(new Error('not used')),
-  saveRange: () => Promise.reject(new Error('not used')),
-  storage: () => Promise.reject(new Error('not used')),
-  deleteRepository: () => Promise.reject(new Error('not used')),
-  deleteAll: () => Promise.reject(new Error('not used')),
-};
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 function world(initial: ShownSprint | null, timeZone: string | null) {
   let sprint = initial;
   const loaded: string[] = [];
   const asked: (string | undefined)[] = [];
-  const source: DashboardSource = {
-    ...unusedSource,
-    repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
-    count: async () => 5,
-    groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
+  const source = fakeSource({
     timeZone: async () => timeZone,
-    gitDashboard: () => Promise.reject(new Error('not used')),
     sprint: async (zone) => {
       asked.push(zone);
       return sprint;
@@ -44,7 +32,7 @@ function world(initial: ShownSprint | null, timeZone: string | null) {
       loaded.push(query.period);
       return { period: query.period, metrics: [] } as unknown as Dashboard;
     },
-  };
+  });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   return { session, loaded, asked };
 }
