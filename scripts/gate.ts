@@ -30,7 +30,7 @@ function showInCi(step: Step, log: string): void {
   console.log('::endgroup::');
 }
 
-async function runStep(step: Step): Promise<boolean> {
+async function runLoggedStep(step: Step): Promise<boolean> {
   const log = logPath(step);
   const start = performance.now();
   const ok = await spawnToLog(step.run, log);
@@ -40,12 +40,21 @@ async function runStep(step: Step): Promise<boolean> {
   return ok;
 }
 
+async function runStep(step: Step): Promise<boolean> {
+  try {
+    return await runLoggedStep(step);
+  } catch (error) {
+    console.log(`${step.name} ... FAILED: ${String(error)}`);
+    return false;
+  }
+}
+
 async function main(): Promise<void> {
   const { stages } = parse(readFileSync('gate.yml', 'utf8')) as { stages: Stage[] };
   rmSync(LOG_DIR, { recursive: true, force: true });
   mkdirSync(LOG_DIR);
-  const { passed, failedSteps, skippedStages } = await runStages(stages, runStep);
-  for (const { stage, failedStage } of skippedStages) console.log(`${stage} ... skipped (${failedStage} failed)`);
+  const { passed, failedSteps, failedStage, skippedStages } = await runStages(stages, runStep);
+  for (const stage of skippedStages) console.log(`${stage} ... skipped (${failedStage} failed)`);
   console.log(passed ? 'GATE PASSED' : `GATE FAILED: ${failedSteps.join(', ')}`);
   if (!passed) process.exitCode = 1;
 }

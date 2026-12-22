@@ -11,25 +11,26 @@ export interface Stage {
 export interface GateResult {
   passed: boolean;
   failedSteps: string[];
-  skippedStages: { stage: string; failedStage: string }[];
+  failedStage?: string;
+  skippedStages: string[];
 }
 
 export type StepRunner = (step: Step) => Promise<boolean>;
 
 export async function runStages(stages: Stage[], runStep: StepRunner): Promise<GateResult> {
-  const result: GateResult = { passed: true, failedSteps: [], skippedStages: [] };
+  const failedSteps: string[] = [];
+  const skippedStages: string[] = [];
   let failedStage: string | undefined;
   for (const { name, steps } of stages) {
     if (failedStage !== undefined) {
-      result.skippedStages.push({ stage: name, failedStage });
+      skippedStages.push(name);
       continue;
     }
     const outcomes = await Promise.all(steps.map((step) => runStep(step)));
     const failed = steps.filter((_, i) => !outcomes[i]).map((step) => step.name);
     if (failed.length === 0) continue;
-    result.failedSteps.push(...failed);
+    failedSteps.push(...failed);
     failedStage = name;
   }
-  result.passed = failedStage === undefined;
-  return result;
+  return { passed: failedSteps.length === 0, failedSteps, failedStage, skippedStages };
 }
