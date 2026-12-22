@@ -294,6 +294,6 @@ export function createLoadSession(environment: Environment): LoadSession {
     saveSprint: (start, end) => saveSprint(context, start, end, (query) => load(context, query, false)),
     turnAutoSave: (on) => turnAutoSave(context, on),
     ...storageActions(context),
-    ...agentActions(context),
+    ...agentActions({ ...context, restart: (query) => load(context, query, false) }),
   };
 }

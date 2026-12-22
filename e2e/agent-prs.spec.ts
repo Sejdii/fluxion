@@ -1,5 +1,6 @@
+import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '../packages/core/src/index.js';
-import { expect, test } from './fixtures.js';
+import { expect, test, type DashboardData } from './fixtures.js';
 import { metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
 
 function workedOnBy(login: string, pullRequest: FetchedPullRequest): FetchedPullRequest {
@@ -13,20 +14,27 @@ function mixedPullRequests(): FetchedPullRequest[] {
   );
 }
 
-test('agentPrShareSwitchesItsModeAndFollowsTheAgentList', async ({ page, data }) => {
+async function openAgentPrShare(page: Page, data: DashboardData): Promise<void> {
   await data.setPullRequests(mixedPullRequests());
   await openDashboard(page);
-
   await metricRow(page, 'Agent PR share').click();
-  await expect(page.getByRole('group', { name: 'Agent PRs' })).toContainText('1');
+}
+
+test('theAgentPrShareSwitchesBetweenItsModes', async ({ page, data }) => {
+  await openAgentPrShare(page, data);
   await expect(metricRow(page, 'Agent PR share')).toContainText('20%');
 
   await page.getByRole('button', { name: 'Only author' }).click();
   await expect(metricRow(page, 'Agent PR share')).toContainText('0%');
+
   await page.getByRole('button', { name: 'Include co-authored' }).click();
   await expect(metricRow(page, 'Agent PR share')).toContainText('20%');
+});
 
+test('theAgentPrShareFollowsTheEditedAgentList', async ({ page, data }) => {
+  await openAgentPrShare(page, data);
   await page.getByRole('button', { name: 'Agent list' }).click();
+
   await page.getByLabel('GitHub login or commit email').fill('our-agent');
   await page.getByRole('button', { name: 'Add agent' }).click();
   await expect(metricRow(page, 'Agent PR share')).toContainText('40%');

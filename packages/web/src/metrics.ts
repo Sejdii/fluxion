@@ -88,7 +88,7 @@ export function isTotal(metric: DashboardMetric): boolean {
   return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
 
-export function isShare(metric: DashboardMetric): boolean {
+export function isRevertRate(metric: DashboardMetric): boolean {
   return metric.id === 'revertRate';
 }
 

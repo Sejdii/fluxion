@@ -113,7 +113,7 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
       distribution: sampleDistributionOf(selection.measure, sample, request.workSchedule),
     };
   }
-  const agents = await agentRuleOf(ports.agentList, request.onlyAuthor);
+  const agents = await agentRuleOf(definition.tally ? ports.agentList : undefined, request.onlyAuthor);
   const measurement = { schedule: request.workSchedule, agents };
   const calculation = { definition, statistic: selection.statistic, measurement, history };
   return { ...context, rows: bucketsOf(bucketing, pullRequests, now, mergedAt).map((b) => rowOf(calculation, b)) };

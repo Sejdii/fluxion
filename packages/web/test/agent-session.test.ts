@@ -58,3 +58,15 @@ test('aRejectedEntryIsReportedAndTheDashboardStays', async () => {
 
   expect(session.getState()).toMatchObject({ agentsError: 'Invalid agent', dashboard: { n: 0 } });
 });
+
+test('anAgentListChangeAnsweredDuringALoadStillFinishesLoading', async () => {
+  const session = await started();
+  const { query } = session.getState();
+
+  session.addAgent('our-agent');
+  session.apply({ ...query!, period: 'weekly' });
+  await settle();
+  await settle();
+
+  expect(session.getState()).toMatchObject({ loading: false, dashboard: { period: 'weekly', n: 1 } });
+});

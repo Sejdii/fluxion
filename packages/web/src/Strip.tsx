@@ -1,6 +1,6 @@
 import type { DashboardMetric } from '@fluxion/core';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
-import { hasTotalAlongside, isAgentShare, isShare, isTotal } from './metrics.js';
+import { hasTotalAlongside, isAgentShare, isRevertRate, isTotal } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 interface StatProps {
@@ -35,7 +35,7 @@ function AgentStrip({ metric }: { metric: DashboardMetric }) {
 
 export function Strip({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
   if (isAgentShare(metric)) return <AgentStrip metric={metric} />;
-  if (isShare(metric)) {
+  if (isRevertRate(metric)) {
     return (
       <div className="strip">
         <Stat label="Revert commits" value={metric.singleValue.detail ?? NO_VALUE} notes="" />

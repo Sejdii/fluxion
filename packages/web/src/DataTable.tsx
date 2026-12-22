@@ -1,6 +1,6 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
 import { formatValue, isGitUnit, NO_VALUE, partialLabelOf } from './format.js';
-import { hasTotalAlongside, isAgentShare, isShare, isTotal, nameOf } from './metrics.js';
+import { hasTotalAlongside, isAgentShare, isRevertRate, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
@@ -104,7 +104,7 @@ function AgentTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay 
 
 export function DataTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
   if (isAgentShare(metric)) return <AgentTable metric={metric} day={day} />;
-  if (isShare(metric)) return <ShareTable metric={metric} day={day} />;
+  if (isRevertRate(metric)) return <ShareTable metric={metric} day={day} />;
   const total = isTotal(metric);
   const withTotal = !total && hasTotalAlongside(metric);
   return (

@@ -5,6 +5,7 @@ import type { Ticket } from './session-store.js';
 
 export interface AgentState {
   query: Query | null;
+  loading: boolean;
   dashboard: Dashboard | null;
   agents: AgentEntry[] | null;
   agentsError: string | null;
@@ -30,6 +31,7 @@ export interface AgentContext {
   store: { getState(): AgentState; update(change: Partial<AgentState>): void };
   tickets: { next(): Ticket<AgentState> };
   cache: Map<string, Dashboard>;
+  restart(query: Query): void;
 }
 
 function reloadInPlace({ source, cache, tickets }: AgentContext, query: Query): void {
@@ -55,8 +57,10 @@ function change(context: AgentContext, changed: Promise<AgentEntry[]>): void {
   changed.then((agents) => {
     context.cache.clear();
     context.store.update({ agents, agentsError: null });
-    const { query } = context.store.getState();
-    if (query) reloadInPlace(context, query);
+    const { query, loading } = context.store.getState();
+    if (!query) return;
+    if (loading) context.restart(query);
+    else reloadInPlace(context, query);
   }, fail(context));
 }
 

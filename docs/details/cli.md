@@ -78,7 +78,7 @@ fluxion agent remove claude             # disables a built-in entry, removes an 
 fluxion agent reset                     # back to the built-in entries
 ```
 
-Only your changes are kept, in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`), so built-in entries added by later versions reach you. If the stored value is invalid, commands stop with an error naming the file; `fluxion agent reset` repairs it.
+Only your changes are kept, in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`), so built-in entries added by later versions reach you. If the stored value is invalid, the `agentPrs` query, `explain`, the pull request dashboard and `fluxion agent` stop with an error naming the file; `fluxion agent reset` repairs it.
 
 ## Git history
 
