@@ -1,4 +1,4 @@
-import type { Dashboard, DashboardMetric, Trend } from '@fluxion/core';
+import type { Dashboard, DashboardMetric, QueryPeriod, Trend } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
@@ -15,7 +15,7 @@ function metric(id: string, trend: Trend): DashboardMetric {
   return { id, unit: 'hours', rows: [], trend, singleValue: { n: 40, values: { median: 20, p90: 40 } } };
 }
 
-function detail(shown: DashboardMetric, period = 'monthly'): string {
+function detail(shown: DashboardMetric, period: QueryPeriod = 'monthly'): string {
   const dashboard: Dashboard = {
     period,
     range: { since: '2026-01-01', until: '2026-12-31' },

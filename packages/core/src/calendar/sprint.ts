@@ -25,6 +25,11 @@ export function isValidDate(value: unknown): value is string {
   return !Number.isNaN(parsed.getTime()) && isoDate(parsed) === value;
 }
 
+export function requireSprint(sprint: Sprint | undefined): Sprint {
+  if (!sprint) throw new UsageError(NO_SPRINT_MESSAGE);
+  return sprint;
+}
+
 export function isValidSprint(value: unknown): value is Sprint {
   if (typeof value !== 'object' || value === null) return false;
   const { start, end } = value as Record<string, unknown>;

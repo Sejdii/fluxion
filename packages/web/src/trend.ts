@@ -1,4 +1,4 @@
-import type { DashboardMetric, Period, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
+import type { DashboardMetric, QueryPeriod, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
 import type { ChartTrend } from './chart/index.js';
 import { formatValue } from './format.js';
 import { preferenceOf, wordsOf } from './metrics.js';
@@ -20,13 +20,14 @@ export interface TrendView {
   note: string | null;
 }
 
-const PERIOD_UNITS: Readonly<Record<string, string>> = {
+const PERIOD_UNITS: Record<QueryPeriod, string> = {
   daily: 'day',
   weekly: 'week',
   monthly: 'month',
   yearly: 'year',
   sprint: 'sprint',
-} satisfies Record<Period, string>;
+  overall: 'period',
+};
 
 const NOTES: Record<string, string> = {
   steady: 'The ends differ by less than 10%.',
@@ -64,15 +65,19 @@ function endLabel(end: TrendEnd, metric: DashboardMetric, unit: string): string 
   return `${end.periods.length} ${spread > end.periods.length ? 'counted ' : ''}${unit}s`;
 }
 
-function endLabelsOf(figure: TrendFigure, metric: DashboardMetric, period: string): Pick<TrendEnds, 'first' | 'last'> {
-  const unit = PERIOD_UNITS[period] ?? 'period';
+function endLabelsOf(
+  figure: TrendFigure,
+  metric: DashboardMetric,
+  period: QueryPeriod,
+): Pick<TrendEnds, 'first' | 'last'> {
+  const unit = PERIOD_UNITS[period];
   return {
     first: `first ${endLabel(figure.first, metric, unit)}`,
     last: `last ${endLabel(figure.last, metric, unit)}`,
   };
 }
 
-function endsOf(figure: TrendFigure, metric: DashboardMetric, period: string, day: WorkingDay): TrendEnds {
+function endsOf(figure: TrendFigure, metric: DashboardMetric, period: QueryPeriod, day: WorkingDay): TrendEnds {
   const format = (value: number): string => formatValue(metric.unit, value, day);
   return {
     ...endLabelsOf(figure, metric, period),
@@ -89,7 +94,7 @@ function spanOf(metric: DashboardMetric, end: TrendEnd): { from: number; to: num
   };
 }
 
-function chartEndsOf(metric: DashboardMetric, period: string): Pick<ChartTrend, 'first' | 'last' | 'fit'> {
+function chartEndsOf(metric: DashboardMetric, period: QueryPeriod): Pick<ChartTrend, 'first' | 'last' | 'fit'> {
   const { trend } = metric;
   if (trend.verdict === 'notEnoughPeriods') return {};
   const ends = endLabelsOf(trend, metric, period);
@@ -102,7 +107,7 @@ function chartEndsOf(metric: DashboardMetric, period: string): Pick<ChartTrend, 
   };
 }
 
-export function chartTrendOf(metric: DashboardMetric, period: string): ChartTrend {
+export function chartTrendOf(metric: DashboardMetric, period: QueryPeriod): ChartTrend {
   const steps = metric.trend.steps.map((step) => spanOf(metric, step));
   return { smoothed: metric.trend.smoothed, steps, ...chartEndsOf(metric, period) };
 }
@@ -113,7 +118,7 @@ export function trendLabelOf(metric: DashboardMetric): Pick<TrendView, 'tone' | 
   return { tone: toneOf(trend, metric), text: textOf(trend, metric) };
 }
 
-export function trendViewOf(metric: DashboardMetric, period: string, day: WorkingDay): TrendView {
+export function trendViewOf(metric: DashboardMetric, period: QueryPeriod, day: WorkingDay): TrendView {
   const { trend } = metric;
   const label = trendLabelOf(metric);
   if (trend.verdict === 'notEnoughPeriods')

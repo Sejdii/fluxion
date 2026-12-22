@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { CommentedPrs } from '@fluxion/core';
+import type { CommentedPrs, QueryPeriod } from '@fluxion/core';
 import { barsOf, shareText, trendSubjectOf, type CommentedBar } from './commented-prs.js';
 import { trendViewOf } from './trend.js';
 import type { WorkingDay } from './working-day.js';
@@ -30,7 +30,7 @@ function Bar({ bar, onHover }: { bar: CommentedBar; onHover(bar: CommentedBar | 
 
 interface FigureProps {
   panel: CommentedPrs;
-  period: string;
+  period: QueryPeriod;
   day: WorkingDay;
 }
 
