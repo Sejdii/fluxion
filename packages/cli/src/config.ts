@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import {
   exportStore,
+  fileAgentListSetting,
   fileAutoSaveSetting,
   fileDefaultPortSetting,
   fileLocalCache,
@@ -37,6 +38,7 @@ export function createRunners(directory: string, now: () => Date): Runners {
     autoSave: fileAutoSaveSetting(home),
     defaultPort: fileDefaultPortSetting(home),
     sprint: fileSprintSetting(home),
+    agentList: fileAgentListSetting(home),
     now,
   });
 }

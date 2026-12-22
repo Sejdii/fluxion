@@ -223,7 +223,8 @@ function useControls({
   const todayFor = ({ workSchedule }: Query) => calendarToday(today, calendarZone(workSchedule, serverTimeZone));
   const apply = () => {
     setOpen(false);
-    onApply(applyChoice({ ...draft, period: applied.period }, dayPeriodMaxMonths, todayFor(draft)));
+    const chosen = { ...draft, period: applied.period, onlyAuthor: applied.onlyAuthor === true };
+    onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(draft)));
   };
   const pickPeriod = (period: Period) => {
     const snapped = period === 'yearly' ? snapToYears(applied, todayFor(applied)) : {};

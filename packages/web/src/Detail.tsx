@@ -16,6 +16,7 @@ import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf,
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
+import { AgentListPanel, AgentModeSwitch, type AgentControls } from './AgentPrs.js';
 import { CommentedPrsFigure } from './CommentedPrs.js';
 import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
 import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
@@ -61,7 +62,12 @@ function Switches({ metric, onChoose }: { metric: DashboardMetric; onChoose(id: 
   );
 }
 
-function Hero({ metric, dashboard, day, onChoose }: MetricViewProps & { onChoose(id: string): void }) {
+interface HeroProps extends MetricViewProps {
+  onChoose(id: string): void;
+  agents: AgentControls | undefined;
+}
+
+function Hero({ metric, dashboard, day, onChoose, agents }: HeroProps) {
   const workingHours = metric.unit === 'hours' && dashboard.workSchedule;
   return (
     <div className="hero">
@@ -72,6 +78,7 @@ function Hero({ metric, dashboard, day, onChoose }: MetricViewProps & { onChoose
           {workingHours ? <span className="working-hours"> · working hours</span> : null}
         </div>
         <Switches metric={metric} onChoose={onChoose} />
+        <AgentModeSwitch metric={metric} controls={agents} />
       </div>
       <div className="hero-figure">
         <HeroTrend metric={metric} dashboard={dashboard} day={day} />
@@ -145,6 +152,18 @@ function Panels({ panels }: { panels: Panel[] }) {
   );
 }
 
+function Heatmaps({ metric }: { metric: DashboardMetric }) {
+  const [moment, setMoment] = useState<Moment>('merged');
+  return (
+    <>
+      {metric.weeklyHeatmap ? (
+        <WeeklyHeatmapFigure heatmap={metric.weeklyHeatmap} moment={moment} onMoment={setMoment} />
+      ) : null}
+      {metric.calendarHeatmap ? <CalendarHeatmapFigure heatmap={metric.calendarHeatmap} /> : null}
+    </>
+  );
+}
+
 function emptyText(metric: DashboardMetric, message: string | undefined): string {
   if (message) return message;
   const { noCountedDays, partial } = metric.singleValue;
@@ -156,14 +175,14 @@ interface DetailProps {
   dashboard: DetailFacts;
   metric: DashboardMetric;
   onChoose?(id: string): void;
+  agents?: AgentControls;
 }
 
-export function Detail({ dashboard, metric, onChoose = () => undefined }: DetailProps) {
+export function Detail({ dashboard, metric, onChoose = () => undefined, agents }: DetailProps) {
   const day = workingDayOf(dashboard.workSchedule);
-  const [moment, setMoment] = useState<Moment>('merged');
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
-      <Hero metric={metric} dashboard={dashboard} day={day} onChoose={onChoose} />
+      <Hero metric={metric} dashboard={dashboard} day={day} onChoose={onChoose} agents={agents} />
       {dashboard.damaged ? <DamagedEntriesNotice damaged={dashboard.damaged} /> : null}
       {dashboard.migration ? <MigrationNotice migration={dashboard.migration} /> : null}
       {dashboard.panels ? <Panels panels={dashboard.panels} /> : null}
@@ -172,10 +191,8 @@ export function Detail({ dashboard, metric, onChoose = () => undefined }: Detail
       ) : (
         <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} />
       )}
-      {dashboard.n > 0 && metric.weeklyHeatmap ? (
-        <WeeklyHeatmapFigure heatmap={metric.weeklyHeatmap} moment={moment} onMoment={setMoment} />
-      ) : null}
-      {dashboard.n > 0 && metric.calendarHeatmap ? <CalendarHeatmapFigure heatmap={metric.calendarHeatmap} /> : null}
+      {dashboard.n > 0 ? <Heatmaps metric={metric} /> : null}
+      <AgentListPanel metric={metric} controls={agents} />
     </main>
   );
 }

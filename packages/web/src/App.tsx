@@ -1,5 +1,6 @@
 import type { Dashboard, DashboardMetric, LocalCacheCoverage } from '@fluxion/core';
 import { useRef, useState } from 'react';
+import type { AgentControls } from './AgentPrs.js';
 import { Controls } from './Controls.js';
 import { Alert, Detail, type DetailFacts } from './Detail.js';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from './GroupPicker.js';
@@ -55,11 +56,29 @@ function useSelection(): Selection {
   return { selectedId, chosen, choose };
 }
 
-function MetricDetail({ dashboard, selection }: { dashboard: Shown; selection: Selection }) {
+function agentControlsOf(state: DashboardState & DashboardActions): AgentControls {
+  return {
+    entries: state.agents,
+    error: state.agentsError,
+    onMode: state.chooseAgentMode,
+    onShow: state.showAgents,
+    onAdd: state.addAgent,
+    onRemove: state.removeAgent,
+    onReset: state.resetAgents,
+  };
+}
+
+interface MetricDetailProps {
+  dashboard: Shown;
+  selection: Selection;
+  agents: AgentControls;
+}
+
+function MetricDetail({ dashboard, selection, agents }: MetricDetailProps) {
   const metrics = dashboard ? railMetricsOf(dashboard.metrics, selection.chosen) : [];
   const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
-  return <Detail dashboard={dashboard} metric={selected} onChoose={selection.choose} />;
+  return <Detail dashboard={dashboard} metric={selected} onChoose={selection.choose} agents={agents} />;
 }
 
 function DetailPane({ state, selection }: { state: DashboardState & DashboardActions; selection: Selection }) {
@@ -79,7 +98,7 @@ function DetailPane({ state, selection }: { state: DashboardState & DashboardAct
     return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
   }
   if (error) return <ErrorPane message={error} onRetry={state.retry} />;
-  return <MetricDetail dashboard={shownOf(state)} selection={selection} />;
+  return <MetricDetail dashboard={shownOf(state)} selection={selection} agents={agentControlsOf(state)} />;
 }
 
 function AppControls({ state }: { state: DashboardState & DashboardActions }) {

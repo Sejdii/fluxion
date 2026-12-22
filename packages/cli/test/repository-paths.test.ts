@@ -1,5 +1,6 @@
 import {
   InMemoryExportStore,
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemorySprintSetting,
@@ -37,6 +38,7 @@ function adapters(): Adapters {
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort: new InMemoryDefaultPortSetting(),
     sprint: new InMemorySprintSetting(),
+    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-03-20T10:00:00Z'),
   };
 }

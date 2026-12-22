@@ -13,6 +13,7 @@ The metrics below belong to the `pr` family and count **merged** pull requests. 
 | `comments`          | count | `median`, `p90`                 | Human comments on the PR                                 |
 | `reviewers`         | count | `median`, `p90`                 | Distinct human reviewers                                 |
 | `commentedPrs`      | share | `share`                         | Percent of merged PRs with a human comment or review     |
+| `agentPrs`          | share | `share`                         | Percent of merged PRs that a coding agent worked on      |
 
 ## Low sample
 
@@ -82,6 +83,22 @@ fluxion pr commentedPrs share monthly
 
 On the dashboard it is not in the metric picker: it is a panel under Comments.
 
+## Agent PR share
+
+`agentPrs` is the share, in percent, of a period's merged PRs that are **agent PRs**.
+
+```bash
+fluxion pr agentPrs share monthly
+fluxion pr agentPrs share monthly --only-author
+```
+
+- By default a PR counts when an agent opened it, or at least one of its commits has an agent as author or co-author. `--only-author` counts just the PRs that an agent account opened. PR descriptions, footers and branch names are never read.
+- Agents are the entries of the **agent list**: GitHub logins and commit emails, matched ignoring case, with or without the `[bot]` ending of a login. Dependency bots such as Dependabot and Renovate are not on it. See [the commands](cli.md#agents).
+- `n` is the number of merged PRs that could be judged, and the table adds the number of agent PRs. `--json` rows carry `agents` as `{ agent, judged, unjudged }`.
+- A PR from a version 1 [export](migration.md) has no commit authors. It counts if an agent opened it. Otherwise it cannot be judged unless `--only-author` is set, is left out of both numbers, and is reported in a `not judged` column.
+- A period with fewer than 5 judged PRs is a low sample, and one with none shows `-`, not 0 %.
+- GitHub returns at most 250 commits of a PR, so an agent that appears only in later commits of a larger PR is missed.
+
 ## Explaining one pull request
 
 `fluxion pr explain <number>` prints every metric's value for one pull request, with the facts behind them. Use it to check a number by hand:
@@ -99,6 +116,7 @@ facts
   merged             2026-11-21T15:49:07Z
   comments counted   0
   reviewers counted  0
+  agent PR           yes (claude)
 
 values
   prsMerged          1
@@ -108,6 +126,7 @@ values
   comments           0
   reviewers          0
   commentedPrs       0 share
+  agentPrs           100 share
 ```
 
 - `--json` prints the same facts and values as JSON.

@@ -38,6 +38,14 @@ _Avoid_: Auto export
 
 ## Pull request lifecycle
 
+**Agent**:
+A coding tool that writes commits or opens pull requests, such as Claude or Copilot, known by a GitHub login or a commit email on the **agent list**. Dependency bots such as Dependabot and Renovate are not agents.
+_Avoid_: AI, bot, assistant
+
+**Agent list**:
+The logins and commit emails that identify **agents**, matched ignoring case. It has built-in entries, to which the user can add and whose entries the user can disable. It is one list for every pooled repository.
+_Avoid_: Bot list, AI accounts
+
 **Merged PR**:
 A pull request that was merged. It is the only kind of pull request that the v1 metrics describe.
 _Avoid_: Closed PR, finished PR
@@ -140,6 +148,14 @@ _Avoid_: Participants
 The share of the merged PRs of a period that have at least one human response: a comment or a review by a **human reviewer**. The author's own comments and bots do not count, so a PR with only those is not commented. It is the number of commented merged PRs divided by all merged PRs of the period, and it does not depend on the work schedule beyond the period a PR belongs to. A **low sample** period is flagged and left out of its **trend**. It is read from the same comments as **Comments**, so it has the same limit on how many of them are read. The dashboard shows it as a panel under Comments, not as a metric of its own.
 _Avoid_: Review coverage, reviewed PRs, comment rate
 
+**Agent PR**:
+A **merged PR** that an **agent** worked on. **Include co-authored**, the default, counts a PR that an agent opened or that has at least one commit with an agent as author or co-author. **Only author** counts just the PRs that an agent account opened. Descriptions and branch names are never read.
+_Avoid_: AI PR, assisted PR, bot PR
+
+**Agent PR share**:
+The share of the merged PRs of a period that are **agent PRs**. It is the number of agent PRs divided by the merged PRs that can be judged. A PR from an export without commit authors cannot be judged with **Include co-authored** unless an agent opened it, and is left out of both numbers. A **low sample** period is flagged and left out of its **trend**.
+_Avoid_: AI adoption, agent rate, agent count
+
 ## Reading metrics
 
 **Calendar date**:
@@ -191,7 +207,7 @@ The direction of a metric across the usable periods of the range, read on its he
 _Avoid_: Slope
 
 **Trend verdict**:
-What a trend says. **Rising** or **falling** when the ends differ by 10% or more and a Mann-Kendall test over the usable periods agrees at 95%; **steady** when they differ by less than 10%; **no clear trend** when the test does not agree; **not enough periods** when there are fewer than 6 usable periods. When the first end is zero there is no percent, and only the test decides. The test is not corrected for checking six metrics at once, and it treats periods as independent.
+What a trend says. **Rising** or **falling** when the ends differ by 10% or more and a Mann-Kendall test over the usable periods agrees at 95%; **steady** when they differ by less than 10%; **no clear trend** when the test does not agree; **not enough periods** when there are fewer than 6 usable periods. When the first end is zero there is no percent, and only the test decides. The test is not corrected for checking seven metrics at once, and it treats periods as independent.
 _Avoid_: Status, result, significance
 
 ## Dashboard

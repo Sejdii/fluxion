@@ -1,4 +1,4 @@
-import type { Explanation, MetricValue, FirstResponse, WorkSchedule } from '@fluxion/core';
+import type { Explanation, MetricValue, FirstResponse, PullRequestFacts, WorkSchedule } from '@fluxion/core';
 
 const NOT_MERGED_NO_VALUES = 'not merged, no values';
 
@@ -9,6 +9,12 @@ function firstResponseText(response: FirstResponse | null): string {
 
 function reviewersText(reviewers: string[]): string {
   return reviewers.length === 0 ? '0' : `${reviewers.length} (${reviewers.join(', ')})`;
+}
+
+function agentPrText({ agentPr, openedByAgent, agents }: PullRequestFacts): string {
+  if (agentPr === null) return 'unknown, its commit authors are not known';
+  if (!agentPr) return 'no';
+  return `yes${openedByAgent ? ', opened by an agent' : ''} (${agents.join(', ')})`;
 }
 
 function aligned(rows: [string, string][]): string[] {
@@ -49,6 +55,7 @@ export function formatExplanation(explanation: Explanation): string {
     ['merged', facts.mergedAt ?? 'not merged'],
     ['comments counted', String(facts.comments)],
     ['reviewers counted', reviewersText(facts.reviewers)],
+    ['agent PR', agentPrText(facts)],
   ];
   const heading = `pull request #${explanation.number} (${facts.mergedAt === null ? 'not merged' : 'merged'})`;
   const schedule = explanation.workSchedule ? [`working time: ${scheduleText(explanation.workSchedule)}`, ''] : [];

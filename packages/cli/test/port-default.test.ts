@@ -11,6 +11,7 @@ import type { DashboardUseCase } from '../src/http/dashboard-app.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
 import {
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
@@ -33,6 +34,7 @@ function adaptersOver(defaultPort: DefaultPortSetting): Adapters {
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort,
     sprint: new InMemorySprintSetting(),
+    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   };
 }

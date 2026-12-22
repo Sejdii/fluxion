@@ -135,7 +135,7 @@ test('unknownMetricIsAUsageError', async () => {
 
   await expect(result).rejects.toThrow(
     new UsageError(
-      'Unknown metric "nope" for family "pr". Available: prsMerged, reviewWaitingTime, totalReviewTime, prSize, comments, reviewers, commentedPrs',
+      'Unknown metric "nope" for family "pr". Available: prsMerged, reviewWaitingTime, totalReviewTime, prSize, comments, reviewers, commentedPrs, agentPrs',
     ),
   );
 });
@@ -215,6 +215,12 @@ const REGISTERED_METRICS = [
     family: 'pr',
     id: 'commentedPrs',
     description: 'Share of merged pull requests with at least one human comment or review, in percent',
+    statistics: ['share'],
+  },
+  {
+    family: 'pr',
+    id: 'agentPrs',
+    description: 'Share of merged pull requests an agent opened or has a commit in, in percent',
     statistics: ['share'],
   },
   {

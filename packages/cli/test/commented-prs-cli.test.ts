@@ -1,4 +1,5 @@
 import {
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemorySprintSetting,
@@ -51,6 +52,7 @@ async function run(pullRequests: PullRequestActivity[], ...args: string[]) {
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort: new InMemoryDefaultPortSetting(),
     sprint: new InMemorySprintSetting(),
+    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-04-20T10:00:00Z'),
   });
   const outcome = { code: -1, stdout: '', stderr: '' };

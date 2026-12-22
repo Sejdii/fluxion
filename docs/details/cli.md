@@ -65,6 +65,21 @@ period   prsMerged  n
 
 `fluxion pr commentedPrs share <period>` prints the percentage of merged PRs with a human comment or review, with one decimal, as `-` for a period with no merged PRs and `(low n)` below 5. It works with `explain` too.
 
+## Agents
+
+`fluxion pr agentPrs share <period> [--only-author]` prints the share of merged PRs that are agent PRs. See [Agent PR share](metrics.md#agent-pr-share).
+
+The agent list says which logins and commit emails are agents. It has built-in entries for common coding agents, and applies to every repository. A change shows up in the numbers without fetching history again.
+
+```bash
+fluxion agent list                      # every entry: built in, added or disabled
+fluxion agent add our-agent             # a GitHub login or a commit email
+fluxion agent remove claude             # disables a built-in entry, removes an added one
+fluxion agent reset                     # back to the built-in entries
+```
+
+Only your changes are kept, in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`), so built-in entries added by later versions reach you. If the stored value is invalid, the `agentPrs` query, `explain`, the pull request dashboard and `fluxion agent` stop with an error naming the file; `fluxion agent reset` repairs it.
+
 ## Git history
 
 `fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate share <period>` read local git history instead of pull requests. `revertRate` is the share of commits that are revert commits. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted and `--part` works only with `linesChanged`. See [Git history](metrics.md#git-history-git-family).
@@ -149,7 +164,7 @@ fluxion cache auto off
 Auto-save is on: ended months that Fluxion fetches are written to the local cache.
 ```
 
-- Auto-save is off until you turn it on, because the files hold pull request titles and logins. The setting is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`).
+- Auto-save is off until you turn it on, because the files hold logins and commit emails from your repositories. The setting is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`).
 - With auto-save on, the metric commands and the dashboard write every ended month that they fetch from the host. The month in progress is never written. `explain` fetches one pull request, not whole months, so it writes nothing.
 - The local cache is read whether auto-save is on or off.
 

@@ -1,4 +1,5 @@
 import {
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryExportStore,
@@ -55,6 +56,7 @@ function adaptersOver(
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort: new InMemoryDefaultPortSetting(),
     sprint,
+    agentList: new InMemoryAgentListSetting(),
     now: () => now,
   };
 }

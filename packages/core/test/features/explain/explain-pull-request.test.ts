@@ -54,6 +54,7 @@ test('explainsEveryMetricValueOfAMergedPullRequest', async () => {
     { metric: 'comments', value: 1 },
     { metric: 'reviewers', value: 1 },
     { metric: 'commentedPrs', unit: 'share', value: 100 },
+    { metric: 'agentPrs', unit: 'share', value: null },
   ]);
 });
 
@@ -118,7 +119,27 @@ test('unmergedPullRequestStillShowsItsFacts', async () => {
     mergedAt: null,
     comments: 1,
     reviewers: ['bob'],
+    agentPr: null,
+    openedByAgent: false,
+    agents: [],
   });
+});
+
+test('showsWhichAgentsMakeAPullRequestAnAgentPr', async () => {
+  const commitAuthors = [
+    { login: 'ann', email: 'ann@acme.dev' },
+    { login: null, email: 'noreply@anthropic.com' },
+  ];
+
+  const explanation = await explain(7, pullRequest({ commitAuthors }));
+
+  expect(explanation.facts).toMatchObject({ agentPr: true, openedByAgent: false, agents: ['noreply@anthropic.com'] });
+});
+
+test('aPullRequestWithoutAgentsIsNotAnAgentPr', async () => {
+  const explanation = await explain(7, pullRequest({ commitAuthors: [{ login: 'ann', email: 'ann@acme.dev' }] }));
+
+  expect(explanation.facts.agentPr).toBe(false);
 });
 
 test('unmergedPullRequestWithoutResponseHasNoFirstResponse', async () => {
@@ -200,4 +221,18 @@ test('aResponseOutsideWorkingTimeIsZeroWorkingHours', async () => {
   const explanation = await explainWith({ number: 7, workSchedule: schedule }, pr);
 
   expect(explanation.facts.firstResponseWorkingHours).toBe(0);
+});
+
+test('anAgentIsNamedByItsLoginWhenItHasOne', async () => {
+  const commitAuthors = [{ login: 'claude', email: 'noreply@anthropic.com' }];
+
+  const explanation = await explain(7, pullRequest({ author: { login: 'claude', isBot: true }, commitAuthors }));
+
+  expect(explanation.facts).toMatchObject({ openedByAgent: true, agents: ['claude'] });
+});
+
+test('aPullRequestOfADeletedAccountWasNotOpenedByAnAgent', async () => {
+  const explanation = await explain(7, pullRequest({ author: null }));
+
+  expect(explanation.facts.openedByAgent).toBe(false);
 });

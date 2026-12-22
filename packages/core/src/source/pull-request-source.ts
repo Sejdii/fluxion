@@ -22,6 +22,11 @@ export interface ReviewSubmission extends ReviewActivity {
   hasBody: boolean;
 }
 
+export interface CommitAuthor {
+  login: string | null;
+  email: string;
+}
+
 export interface PullRequestActivity {
   number: number;
   author: Actor;
@@ -33,6 +38,7 @@ export interface PullRequestActivity {
   comments: ReviewActivity[];
   reviewComments: ReviewActivity[];
   reviews: ReviewSubmission[];
+  commitAuthors?: CommitAuthor[];
 }
 
 export interface FetchedPullRequest extends Omit<PullRequestActivity, 'mergedAt'> {

@@ -5,6 +5,7 @@ export interface Query {
   statistic: string;
   period: string;
   part?: string;
+  onlyAuthor?: boolean;
 }
 
 function scheduleLine(schedule: WorkSchedule): string {

@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { composeDashboard, startDashboard } from '../packages/cli/src/index.js';
 import {
   InMemoryExportStore,
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemorySprintSetting,
@@ -20,6 +21,7 @@ export interface InMemoryDashboard {
   localCache: InMemoryLocalCache;
   autoSave: InMemoryAutoSaveSetting;
   sprint: InMemorySprintSetting;
+  agentList: InMemoryAgentListSetting;
   refresh(): Promise<void>;
   close(): Promise<void>;
 }
@@ -38,15 +40,23 @@ function locatedIn(repositories: RepositoryRef[]) {
   );
 }
 
+function inMemoryStores() {
+  return {
+    source: new InMemoryPullRequestSource(),
+    localCache: new InMemoryLocalCache(),
+    autoSave: new InMemoryAutoSaveSetting(),
+    sprint: new InMemorySprintSetting(),
+    agentList: new InMemoryAgentListSetting(),
+  };
+}
+
 export async function startInMemoryDashboard(
   repositories: RepositoryRef[],
   migrations: Migration[] = [],
   gitHistory: InMemoryGitHistorySource = withoutGit(repositories),
 ): Promise<InMemoryDashboard> {
-  const source = new InMemoryPullRequestSource();
-  const localCache = new InMemoryLocalCache();
-  const autoSave = new InMemoryAutoSaveSetting();
-  const sprint = new InMemorySprintSetting();
+  const stores = inMemoryStores();
+  const { source, localCache, autoSave, sprint, agentList } = stores;
   const dashboard = await composeDashboard(
     {
       pullRequests: source,
@@ -59,10 +69,11 @@ export async function startInMemoryDashboard(
       autoSave,
       defaultPort: new InMemoryDefaultPortSetting(),
       sprint,
+      agentList,
       now: () => new Date(),
     },
     {},
   );
   const { url, close } = await startDashboard(dashboard);
-  return { url, source, gitHistory, localCache, autoSave, sprint, refresh: () => dashboard.refresh(), close };
+  return { url, ...stores, gitHistory, refresh: () => dashboard.refresh(), close };
 }

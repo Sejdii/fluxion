@@ -9,6 +9,12 @@ import { commits } from './commits.js';
 import { revertRate } from './revert-rate.js';
 import { commentedShare } from './commented-prs.js';
 import type { MetricInfo } from './metric-info.js';
+import { agentShare, agentTally, type AgentRule, type AgentTally } from './agent-prs.js';
+
+export interface Measurement {
+  schedule?: WorkSchedule | undefined;
+  agents: AgentRule;
+}
 
 export interface MetricDefinition extends MetricInfo {
   perPullRequest: boolean;
@@ -18,7 +24,8 @@ export interface MetricDefinition extends MetricInfo {
   reviewTimeMap?: true;
   commentedPrsPanel?: true;
   panelOnly?: true;
-  calculate(pullRequests: PullRequestActivity[], statistic: Statistic, schedule?: WorkSchedule): number | null;
+  tally?(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally;
+  calculate(pullRequests: PullRequestActivity[], statistic: Statistic, measurement: Measurement): number | null;
 }
 
 export const DISTRIBUTION = 'distribution';
@@ -28,6 +35,10 @@ export interface MetricSummary {
   id: string;
   description: string;
   statistics: readonly string[];
+}
+
+function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally {
+  return agentTally(pullRequests, measurement.agents);
 }
 
 const registry: readonly MetricDefinition[] = [
@@ -49,9 +60,9 @@ const registry: readonly MetricDefinition[] = [
     unit: 'hours',
     perPullRequest: true,
     distribution: reviewWaitingHours,
-    calculate: (pullRequests, statistic, schedule) =>
+    calculate: (pullRequests, statistic, measurement) =>
       summarize(
-        pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, schedule)),
+        pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, measurement.schedule)),
         statistic,
       ),
   },
@@ -63,9 +74,9 @@ const registry: readonly MetricDefinition[] = [
     unit: 'hours',
     perPullRequest: true,
     reviewTimeMap: true,
-    calculate: (pullRequests, statistic, schedule) =>
+    calculate: (pullRequests, statistic, measurement) =>
       summarize(
-        pullRequests.map((pullRequest) => totalReviewHours(pullRequest, schedule)),
+        pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.schedule)),
         statistic,
       ),
   },
@@ -107,6 +118,16 @@ const registry: readonly MetricDefinition[] = [
     perPullRequest: true,
     panelOnly: true,
     calculate: (pullRequests) => commentedShare(pullRequests),
+  },
+  {
+    id: 'agentPrs',
+    family: 'pr',
+    description: 'Share of merged pull requests an agent opened or has a commit in, in percent',
+    statistics: ['share'],
+    unit: 'share',
+    perPullRequest: true,
+    tally: tallyOf,
+    calculate: (pullRequests, _statistic, measurement) => agentShare(tallyOf(pullRequests, measurement)),
   },
 ];
 
@@ -150,12 +171,12 @@ export interface MetricValue {
 export function valuesOfPullRequest(
   family: string,
   pullRequest: PullRequestActivity,
-  schedule?: WorkSchedule,
+  measurement: Measurement,
 ): MetricValue[] {
   return registry
     .filter((definition) => definition.family === family)
     .map((definition) => {
-      const value = definition.calculate([pullRequest], definition.statistics[0], schedule);
+      const value = definition.calculate([pullRequest], definition.statistics[0], measurement);
       return definition.unit
         ? { metric: definition.id, unit: definition.unit, value }
         : { metric: definition.id, value };

@@ -11,6 +11,9 @@ const mergedExplanation: Explanation = {
     mergedAt: '2026-01-05T18:00:00Z',
     comments: 3,
     reviewers: ['bob', 'cy'],
+    agentPr: true,
+    openedByAgent: false,
+    agents: ['claude'],
   },
   values: [
     { metric: 'reviewWaitingTime', unit: 'hours', value: 2 },
@@ -20,7 +23,16 @@ const mergedExplanation: Explanation = {
 
 const unmergedExplanation: Explanation = {
   number: 8,
-  facts: { readyForReviewAt: '2026-01-05T08:00:00Z', firstResponse: null, mergedAt: null, comments: 0, reviewers: [] },
+  facts: {
+    readyForReviewAt: '2026-01-05T08:00:00Z',
+    firstResponse: null,
+    mergedAt: null,
+    comments: 0,
+    reviewers: [],
+    agentPr: null,
+    openedByAgent: false,
+    agents: [],
+  },
   values: null,
 };
 
@@ -54,6 +66,7 @@ test('explainPrintsTheFactsAndValuesOfAMergedPullRequest', async () => {
       '  merged             2026-01-05T18:00:00Z',
       '  comments counted   3',
       '  reviewers counted  2 (bob, cy)',
+      '  agent PR           yes (claude)',
       '',
       'values',
       '  reviewWaitingTime  2 hours',
@@ -88,6 +101,7 @@ test('explainPrintsNotMergedNoValuesForAnUnmergedPullRequest', async () => {
       '  merged             not merged',
       '  comments counted   0',
       '  reviewers counted  0',
+      '  agent PR           unknown, its commit authors are not known',
       '',
       'not merged, no values',
       '',

@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import type {
+  AgentListSetting,
   ExportStore,
   GitHistorySource,
   GroupPorts,
@@ -15,6 +16,7 @@ export interface GroupPortsContext {
   pullRequests: PullRequestSource;
   gitHistory: GitHistorySource;
   localCache: LocalCache;
+  agentList: AgentListSetting;
   locator: RepositoryLocator;
   migrations: Migration[];
   exportStore(): ExportStore;
@@ -45,6 +47,7 @@ export function groupPortsOf(context: GroupPortsContext, repositories: Requested
       return context.exportStore();
     },
     localCache: context.localCache,
+    agentList: context.agentList,
     gitHistory: context.gitHistory,
     gitRepositories: {
       find: async () =>
@@ -60,6 +63,7 @@ export function groupPortsOf(context: GroupPortsContext, repositories: Requested
 export interface GroupPortsAdapters {
   gitHistory: GitHistorySource;
   localCache: LocalCache;
+  agentList: AgentListSetting;
   repositories: RepositoryLocator;
   exportStore(migrationPath?: string): ExportStore;
   now(): Date;
@@ -75,6 +79,7 @@ export function groupPortsContextOf(
     pullRequests,
     gitHistory: adapters.gitHistory,
     localCache: adapters.localCache,
+    agentList: adapters.agentList,
     locator: adapters.repositories,
     migrations,
     exportStore: () => adapters.exportStore(migration),

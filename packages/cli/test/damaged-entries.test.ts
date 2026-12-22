@@ -1,5 +1,6 @@
 import { readDashboard } from './read-dashboard.js';
 import {
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemorySprintSetting,
@@ -48,6 +49,7 @@ function adapters(): Adapters & { localCache: InMemoryLocalCache } {
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort: new InMemoryDefaultPortSetting(),
     sprint: new InMemorySprintSetting(),
+    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   };
 }

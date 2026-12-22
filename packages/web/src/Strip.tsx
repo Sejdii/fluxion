@@ -1,6 +1,6 @@
 import type { DashboardMetric } from '@fluxion/core';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
-import { hasTotalAlongside, isShare, isTotal } from './metrics.js';
+import { hasTotalAlongside, isAgentShare, isRevertRate, isTotal } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 interface StatProps {
@@ -19,8 +19,23 @@ function Stat({ label, value, notes }: StatProps) {
   );
 }
 
+function AgentStrip({ metric }: { metric: DashboardMetric }) {
+  const { agents, lowSample, partial } = metric.singleValue;
+  const notes = [lowSample ? 'low sample' : null, partial ? PARTIAL_LABEL : null].filter(Boolean).join(', ');
+  return (
+    <div className="strip">
+      <Stat label="Agent PRs" value={(agents?.agent ?? 0).toLocaleString('en-US')} notes={notes} />
+      <Stat label="Merged PRs judged" value={(agents?.judged ?? 0).toLocaleString('en-US')} notes={notes} />
+      {agents?.unjudged ? (
+        <Stat label="Not judged" value={agents.unjudged.toLocaleString('en-US')} notes="commit authors unknown" />
+      ) : null}
+    </div>
+  );
+}
+
 export function Strip({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  if (isShare(metric)) {
+  if (isAgentShare(metric)) return <AgentStrip metric={metric} />;
+  if (isRevertRate(metric)) {
     return (
       <div className="strip">
         <Stat label="Revert commits" value={metric.singleValue.detail ?? NO_VALUE} notes="" />

@@ -4,7 +4,7 @@ import { formatBytes } from './format.js';
 
 const COLOURS = ['#8fc4ff', '#3fe0a4', '#c9a2ff', '#ffd36e', '#ff8d5c'];
 const AUTO_SAVE_HINT =
-  'Saves every ended month fetched while you use Fluxion to ~/.fluxion. Off by default: the files hold PR titles and logins.';
+  'Saves every ended month fetched while you use Fluxion to ~/.fluxion. Off by default: the files hold logins and commit emails.';
 
 function locationName({ host, owner, name }: RepositoryUsage['repository']): string {
   return `${host}/${owner}/${name}`;

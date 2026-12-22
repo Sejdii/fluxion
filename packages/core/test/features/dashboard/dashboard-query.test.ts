@@ -50,6 +50,7 @@ test('overviewHasOneEntryPerRegistryMetricOfTheFamily', async () => {
     'prSize',
     'comments',
     'reviewers',
+    'agentPrs',
   ]);
 });
 
@@ -183,6 +184,7 @@ test('metricsDeclareTheirUnit', async () => {
     'lines',
     undefined,
     undefined,
+    'share',
   ]);
 });
 

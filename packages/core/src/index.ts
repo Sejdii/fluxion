@@ -9,6 +9,7 @@ export type { ExportOutcome, ExportPorts, ExportRequest } from './features/expor
 export { InMemoryPullRequestSource, InMemoryRepositoryFinder } from './source/in-memory-pull-request-source.js';
 export type {
   Actor,
+  CommitAuthor,
   DraftEvent,
   FetchedPullRequest,
   PullRequestActivity,
@@ -144,3 +145,13 @@ export { LINE_PARTS } from './metrics/lines-changed.js';
 export type { LinePart } from './metrics/lines-changed.js';
 export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';
 export type { ShallowNote } from './metrics/shallow-note.js';
+export {
+  agentEntries,
+  BUILT_IN_AGENTS,
+  InMemoryAgentListSetting,
+  NO_AGENT_CHANGES,
+  withAgent,
+  withoutAgent,
+} from './agent-list.js';
+export type { AgentEntry, AgentListChanges, AgentListSetting } from './agent-list.js';
+export type { AgentTally } from './metrics/agent-prs.js';

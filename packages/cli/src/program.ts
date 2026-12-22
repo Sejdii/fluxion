@@ -16,6 +16,7 @@ import { formatExplanation, formatExplanationJson } from './format-explanation.j
 import { addCache, type CacheRunners } from './cache-command.js';
 import { addPort, type PortRunners } from './port-command.js';
 import { addSprint, type SprintRunners } from './sprint-command.js';
+import { addAgentList, type AgentRunners } from './agent-command.js';
 import { addMigration, type RunExportHistory } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
@@ -28,6 +29,7 @@ export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
 export type { PortRunners, ShownDefaultPort } from './port-command.js';
 export type { SprintRunners } from './sprint-command.js';
+export type { AgentRunners } from './agent-command.js';
 export type {
   CacheRunners,
   RunClearLocalCache,
@@ -67,7 +69,7 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners extends CacheRunners, PortRunners, SprintRunners {
+export interface Runners extends CacheRunners, PortRunners, SprintRunners, AgentRunners {
   exportHistory: RunExportHistory;
   metric: RunMetric;
   explain: RunExplain;
@@ -81,6 +83,7 @@ const TIMEZONE_HELP = 'IANA time zone of the working hours (default with any wor
 const PART_HELP =
   'linesChanged only: which lines are the headline, changed (added plus deleted), added or deleted (default: changed)';
 const MIGRATION_HELP = 'file declaring migrated repositories (default: migration.yaml in this folder, if present)';
+const ONLY_AUTHOR_HELP = 'agentPrs only: count just the pull requests an agent account opened';
 const MAX_PORT = 65535;
 export const EXIT_OK = 0;
 export const EXIT_USAGE = 1;
@@ -207,7 +210,27 @@ function familyQuery(family: string, command: Command) {
     .option('--timezone <zone>', TIMEZONE_HELP);
   return family === 'git'
     ? query.option('--part <part>', PART_HELP)
-    : query.option('--migration <path>', MIGRATION_HELP);
+    : query.option('--migration <path>', MIGRATION_HELP).option('--only-author', ONLY_AUTHOR_HELP);
+}
+
+type FamilyOptions = { part?: string; migration?: string; onlyAuthor?: true };
+
+function extrasOf({ part, migration, onlyAuthor }: FamilyOptions) {
+  return {
+    request: {
+      ...migrationOf({ migration }),
+      ...(part === undefined ? {} : { part }),
+      ...(onlyAuthor ? { onlyAuthor } : {}),
+    },
+    query: { ...(part === undefined ? {} : { part }), ...(onlyAuthor ? { onlyAuthor } : {}) },
+  };
+}
+
+function printNotes(family: string, result: CliMetricResult, io: CliIo): void {
+  result.shallowNotes?.forEach((note) => io.stderr(`note: ${note.text}\n`));
+  const rateNote = family === 'git' ? noRateNote(result) : null;
+  if (rateNote) io.stderr(`note: ${rateNote}\n`);
+  result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
 }
 
 function addFamily(program: Command, family: string, runners: Runners, io: CliIo): void {
@@ -216,22 +239,13 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     .description(`Metrics of the "${family}" family`)
     .addHelpText('after', familyHelp(family));
   familyQuery(family, command).action(async (metric, statistic, period, options) => {
-    const { part, migration } = options as { part?: string; migration?: string };
+    const extras = extrasOf(options as FamilyOptions);
     const workSchedule = workScheduleOf(options);
     const asked = { family, metric, statistic, period, since: options.since, until: options.until };
-    const partOption = part === undefined ? {} : { part };
-    const request = {
-      ...asked,
-      ...(workSchedule ? { workSchedule } : {}),
-      ...migrationOf({ migration }),
-      ...partOption,
-    };
+    const request = { ...asked, ...(workSchedule ? { workSchedule } : {}), ...extras.request };
     const result = await runners.metric(withRepos(request, options.repos));
-    result.shallowNotes?.forEach((note) => io.stderr(`note: ${note.text}\n`));
-    const rateNote = family === 'git' ? noRateNote(result) : null;
-    if (rateNote) io.stderr(`note: ${rateNote}\n`);
-    result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
-    io.stdout(formatResult({ metric, statistic, period, ...partOption }, result, options.json === true));
+    printNotes(family, result, io);
+    io.stdout(formatResult({ metric, statistic, period, ...extras.query }, result, options.json === true));
   });
   if (family === 'pr') addExplain(command, runners.explain, io);
 }
@@ -249,6 +263,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
   addCache(program, runners, io);
   addPort(program, runners, io);
   addSprint(program, runners, io);
+  addAgentList(program, runners, io);
   return program;
 }
 

@@ -1,6 +1,6 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
 import { formatValue, isGitUnit, NO_VALUE, partialLabelOf } from './format.js';
-import { hasTotalAlongside, isShare, isTotal, nameOf } from './metrics.js';
+import { hasTotalAlongside, isAgentShare, isRevertRate, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
@@ -74,8 +74,37 @@ function ShareTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay 
   );
 }
 
+function AgentTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
+  const unjudged = metric.rows.some((row) => row.agents?.unjudged);
+  return (
+    <table className="data">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Merged PRs judged</th>
+          <th>Agent PRs</th>
+          <th>{nameOf(metric)}</th>
+          {unjudged ? <th>Not judged</th> : null}
+        </tr>
+      </thead>
+      <tbody>
+        {metric.rows.map((row) => (
+          <tr key={row.period}>
+            <td>{periodOf(row, metric.unit)}</td>
+            <td>{countOf(row)}</td>
+            <td>{row.agents?.agent}</td>
+            <td>{formatValue(metric.unit, row.values['share'], day)}</td>
+            {unjudged ? <td>{row.agents?.unjudged}</td> : null}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function DataTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  if (isShare(metric)) return <ShareTable metric={metric} day={day} />;
+  if (isAgentShare(metric)) return <AgentTable metric={metric} day={day} />;
+  if (isRevertRate(metric)) return <ShareTable metric={metric} day={day} />;
   const total = isTotal(metric);
   const withTotal = !total && hasTotalAlongside(metric);
   return (

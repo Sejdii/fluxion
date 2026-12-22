@@ -32,6 +32,14 @@ function thread(id: string, comments: Page<ReturnType<typeof commentAt>>) {
   return { id, comments };
 }
 
+function commit(id: string, authors: Page<ReturnType<typeof author>>) {
+  return { commit: { id, authors } };
+}
+
+function author(login: string | null, email: string) {
+  return { email, user: login === null ? null : { login } };
+}
+
 function pullRequestNode(connections: Record<string, unknown> = {}) {
   return {
     id: 'PR_7',
@@ -45,6 +53,7 @@ function pullRequestNode(connections: Record<string, unknown> = {}) {
     comments: lastPage([]),
     reviews: lastPage([]),
     reviewThreads: lastPage([]),
+    commits: lastPage([]),
     ...connections,
   };
 }
@@ -212,4 +221,32 @@ test('aPageThatPromisesMoreWithoutACursorIsReportedInsteadOfDropped', async () =
   await expect(source.mergedPullRequests(repository, range)).rejects.toThrow(
     'GitHub said PR_7 has more comments but gave no cursor to read them',
   );
+});
+
+test('aPullRequestWithMoreCommitsThanOnePageKeepsEveryAuthorOnce', async () => {
+  const first = commit('C_1', lastPage([author('cy', 'cy@team.dev')]));
+  const second = commit('C_2', lastPage([author('cy', 'cy@team.dev'), author(null, 'noreply@anthropic.com')]));
+  const source = sourceAnswering({
+    searchPages: [searchPage(pullRequestNode({ commits: pageBefore('k1', [first]) }))],
+    followUps: { 'PR_7 after k1': followUpPage('commits', lastPage([second])) },
+  });
+
+  const [pullRequest] = await source.mergedPullRequests(repository, range);
+
+  expect(pullRequest?.commitAuthors).toEqual([
+    { login: 'cy', email: 'cy@team.dev' },
+    { login: null, email: 'noreply@anthropic.com' },
+  ]);
+});
+
+test('aCommitWithMoreAuthorsThanOnePageKeepsAllOfThem', async () => {
+  const crowded = commit('C_1', pageBefore('a1', [author('cy', 'cy@team.dev')]));
+  const source = sourceAnswering({
+    pullRequest: pullRequestNode({ commits: lastPage([crowded]) }),
+    followUps: { 'C_1 after a1': followUpPage('authors', lastPage([author('claude', 'noreply@anthropic.com')])) },
+  });
+
+  const pullRequest = await source.pullRequest(repository, 7);
+
+  expect(pullRequest?.commitAuthors?.map(({ login }) => login)).toEqual(['cy', 'claude']);
 });

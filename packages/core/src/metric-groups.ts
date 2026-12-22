@@ -2,6 +2,7 @@ import { queryDashboard, type Dashboard } from './features/dashboard/dashboard-q
 import type { ProgressListener } from './features/dashboard/dashboard-progress.js';
 import { queryGitDashboard, type GitDashboard } from './features/lines-changed/git-dashboard-query.js';
 import type { LocalCacheReader } from './caching/local-cache.js';
+import type { AgentListSetting } from './agent-list.js';
 import type { ExportReader } from './repositories/export-store.js';
 import type { Migration } from './repositories/migration.js';
 import type { GitHistorySource, GitRepositoryFinder } from './source/git-history-source.js';
@@ -26,6 +27,7 @@ export interface GroupReadRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
+  onlyAuthor?: boolean | undefined;
 }
 
 export interface GroupPorts {
@@ -34,6 +36,7 @@ export interface GroupPorts {
   migrations: Migration[];
   exports: ExportReader;
   localCache: LocalCacheReader;
+  agentList?: Pick<AgentListSetting, 'get'>;
   gitHistory: GitHistorySource;
   gitRepositories: GitRepositoryFinder;
   now(): Date;
@@ -100,6 +103,7 @@ const groups: readonly MetricGroup[] = [
           migrations: ports.migrations,
           exports: ports.exports,
           localCache: ports.localCache,
+          ...(ports.agentList ? { agentList: ports.agentList } : {}),
         },
         { family: 'pr', ...request },
         ports.now(),

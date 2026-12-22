@@ -1,0 +1,72 @@
+import type { AgentEntry, Dashboard } from '@fluxion/core';
+import { expect, test } from 'vitest';
+import { createLoadSession } from '../src/load-session.js';
+import { fakeSource } from './fake-source.js';
+import { memoryStorage } from './memory-storage.js';
+
+const today = new Date('2026-05-20T15:00:00Z');
+const added: AgentEntry = { entry: 'our-agent', builtIn: false, disabled: false };
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+async function started() {
+  let entries: AgentEntry[] = [];
+  const source = fakeSource({
+    agents: async () => entries,
+    addAgent: async (entry) => {
+      if (entry.includes(' ')) throw new Error('Invalid agent');
+      entries = [added];
+      return entries;
+    },
+    dashboard: async (query) =>
+      ({ period: query.period, n: entries.length, onlyAuthor: query.onlyAuthor ?? false }) as unknown as Dashboard,
+  });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+  return session;
+}
+
+test('choosingAModeLoadsItWithoutLeavingTheDashboard', async () => {
+  const session = await started();
+
+  session.chooseAgentMode(true);
+  const meanwhile = session.getState().loading;
+  await settle();
+
+  expect({ meanwhile, ...session.getState() }).toMatchObject({
+    meanwhile: false,
+    query: { onlyAuthor: true },
+    dashboard: { onlyAuthor: true },
+  });
+});
+
+test('aChangedAgentListShowsUpInTheNumbers', async () => {
+  const session = await started();
+
+  session.addAgent('our-agent');
+  await settle();
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agents: [added], dashboard: { n: 1 } });
+});
+
+test('aRejectedEntryIsReportedAndTheDashboardStays', async () => {
+  const session = await started();
+
+  session.addAgent('two words');
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agentsError: 'Invalid agent', dashboard: { n: 0 } });
+});
+
+test('anAgentListChangeAnsweredDuringALoadStillFinishesLoading', async () => {
+  const session = await started();
+  const { query } = session.getState();
+
+  session.addAgent('our-agent');
+  session.apply({ ...query!, period: 'weekly' });
+  await settle();
+  await settle();
+
+  expect(session.getState()).toMatchObject({ loading: false, dashboard: { period: 'weekly', n: 1 } });
+});
