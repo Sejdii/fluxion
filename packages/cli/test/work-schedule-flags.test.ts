@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Explanation, MetricResult } from '@fluxion/core';
 import { runCli, type CliMetricRequest, type ExplainRequest, type RunExplain, type RunMetric } from '../src/program.js';
-import { unusedRunners } from './unused-runners.js';
+import { fakeRunners } from './fake-runners.js';
 
 const explanation: Explanation = {
   number: 7,
@@ -30,14 +30,13 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as CliMetricRequest[] };
   outcome.code = await runCli(
     args,
-    {
-      ...unusedRunners,
+    fakeRunners({
       metric: (request) => {
         outcome.requests.push(request);
         return useCase(request);
       },
       serve: () => Promise.resolve(''),
-    },
+    }),
     { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) },
   );
   return outcome;
@@ -116,14 +115,13 @@ async function explain(args: string[], useCase: RunExplain = () => Promise.resol
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as ExplainRequest[] };
   outcome.code = await runCli(
     ['pr', 'explain', '7', ...args],
-    {
-      ...unusedRunners,
+    fakeRunners({
       explain: (request) => {
         outcome.requests.push(request);
         return useCase(request);
       },
       serve: () => Promise.resolve(''),
-    },
+    }),
     { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) },
   );
   return outcome;

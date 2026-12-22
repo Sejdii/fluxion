@@ -1,61 +1,21 @@
-import { InMemoryPullRequestSource, type PullRequestActivity } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeRunners } from '../src/composition.js';
-import { runCli } from '../src/program.js';
-import { locatorOf } from './fake-locator.js';
-import { adaptersOver } from './adapters-over.js';
+import type { MetricResult } from '@fluxion/core';
+import { queryAnswering } from './cli-metric.js';
 
-const checkout = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
-const ann = { login: 'ann', isBot: false };
-const bob = { login: 'bob', isBot: false };
-
-function pullRequest(number: number, mergedAt: string, commented: boolean): PullRequestActivity {
-  return {
-    number,
-    author: ann,
-    createdAt: '2026-01-01T00:00:00Z',
-    mergedAt,
-    additions: 1,
-    deletions: 0,
-    draftEvents: [],
-    comments: commented ? [{ actor: bob, at: new Date(Date.parse(mergedAt) - 3_600_000).toISOString() }] : [],
-    reviewComments: [],
-    reviews: [],
-  };
-}
-
-function mergedIn(month: string, commented: number, uncommented: number): PullRequestActivity[] {
-  return Array.from({ length: commented + uncommented }, (_, index) =>
-    pullRequest(Number(month.replace('-', '')) * 100 + index, `${month}-10T12:00:00Z`, index < commented),
-  );
-}
-
-async function run(pullRequests: PullRequestActivity[], ...args: string[]) {
-  const source = new InMemoryPullRequestSource();
-  source.set(checkout.repository, pullRequests);
-  const runners = composeRunners(
-    adaptersOver({
-      pullRequests: source,
-      gitHistory: { read: () => Promise.reject(new Error('unused')) } as never,
-      repositories: locatorOf('/work', () => [checkout]),
-      githubAccess: () => Promise.resolve({ state: 'missing' }),
-      now: () => new Date('2026-04-20T10:00:00Z'),
-    }),
-  );
-  const outcome = { code: -1, stdout: '', stderr: '' };
-  outcome.code = await runCli(
-    ['pr', 'commentedPrs', 'share', 'monthly', '--since', '2026-01-01', '--until', '2026-04-20', ...args],
-    runners,
-    {
-      stdout: (text) => (outcome.stdout += text),
-      stderr: (text) => (outcome.stderr += text),
-    },
-  );
-  return outcome;
-}
+const result: MetricResult = {
+  range: { since: '2026-01-01', until: '2026-04-20' },
+  unit: 'share',
+  rows: [
+    { period: '2026-01', n: 7, value: 14.3 },
+    { period: '2026-02', n: 2, value: 50, lowSample: true },
+    { period: '2026-03', n: 0, value: null },
+    { period: '2026-04', n: 0, value: null, inProgress: true },
+  ],
+};
+const query = ['pr', 'commentedPrs', 'share', 'monthly'];
 
 test('printsThePercentageWithOneDecimalAndFlagsLowSamples', async () => {
-  const outcome = await run([...mergedIn('2026-01', 1, 6), ...mergedIn('2026-02', 1, 1)]);
+  const outcome = await queryAnswering(result, query);
 
   expect(outcome.stdout).toBe(
     [
@@ -70,7 +30,7 @@ test('printsThePercentageWithOneDecimalAndFlagsLowSamples', async () => {
 });
 
 test('theJsonRowsCarryTheShare', async () => {
-  const outcome = await run(mergedIn('2026-01', 4, 1), '--json');
+  const outcome = await queryAnswering(result, [...query, '--json']);
 
-  expect(JSON.parse(outcome.stdout).rows[0]).toMatchObject({ period: '2026-01', n: 5, value: 80 });
+  expect(JSON.parse(outcome.stdout).rows).toEqual(result.rows);
 });

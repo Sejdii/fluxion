@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type MetricResult } from '@fluxion/core';
 import { runCli, type CliMetricRequest, type RunMetric } from '../src/program.js';
-import { unusedRunners } from './unused-runners.js';
+import { fakeRunners } from './fake-runners.js';
 
 interface Outcome {
   code: number;
@@ -26,11 +26,10 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
   };
   outcome.code = await runCli(
     args,
-    {
-      ...unusedRunners,
+    fakeRunners({
       metric: recording,
       serve: () => Promise.resolve(''),
-    },
+    }),
     {
       stdout: (text) => (outcome.stdout += text),
       stderr: (text) => (outcome.stderr += text),

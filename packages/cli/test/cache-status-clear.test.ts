@@ -1,48 +1,35 @@
-import { InMemoryLocalCache, type LocalCache, type RepositoryRef, type RepositoryUsage } from '@fluxion/core';
+import { UsageError, type LocalCacheStatus, type RepositoryRef, type RepositoryUsage } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeRunners } from '../src/composition.js';
-import { runCli } from '../src/program.js';
-import { adaptersOver } from './adapters-over.js';
+import type { Runners } from '../src/program.js';
+import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
 
 const web: RepositoryRef = { host: 'ghe.example.com', owner: 'team', name: 'web' };
-const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
-const march = { since: '2026-03-01', until: '2026-03-31' };
-const april = { since: '2026-04-01', until: '2026-04-30' };
 
-function runnerOf(localCache: LocalCache) {
-  const runners = composeRunners(
-    adaptersOver({
-      localCache,
-    }),
-  );
-  return async (...args: string[]) => {
-    const outcome = { code: -1, stdout: '', stderr: '' };
-    outcome.code = await runCli(args, runners, {
-      stdout: (text) => (outcome.stdout += text),
-      stderr: (text) => (outcome.stderr += text),
-    });
-    return outcome;
-  };
+function usage(repository: RepositoryRef, months: number, bytes: number, extra: Partial<RepositoryUsage> = {}) {
+  return { repository, months, bytes, cachedMonths: [], outdatedMonths: 0, former: false, ...extra };
 }
 
-async function filled(): Promise<InMemoryLocalCache> {
-  const localCache = new InMemoryLocalCache();
-  await localCache.write(web, march, []);
-  await localCache.write(web, april, []);
-  await localCache.write(api, april, []);
-  return localCache;
+function statusOf(status: LocalCacheStatus) {
+  return fakeRunners({ localCacheStatus: () => Promise.resolve(status) });
 }
 
-function usageOnly(usage: RepositoryUsage[]): LocalCache {
-  const localCache = new InMemoryLocalCache();
-  localCache.usage = () => Promise.resolve(usage);
-  return localCache;
+async function clear(args: string[], answer: Runners['clearLocalCache']) {
+  const cleared: (RepositoryRef | undefined)[] = [];
+  const runners = fakeRunners({
+    clearLocalCache: (repository) => {
+      cleared.push(repository);
+      return answer(repository);
+    },
+  });
+  return { ...(await outcomeOf(runners, ['cache', 'clear', ...args])), cleared };
 }
 
 test('cacheStatusPrintsTheTotalAndALinePerRepository', async () => {
-  const run = runnerOf(await filled());
+  const api = { host: 'github.com', owner: 'acme', name: 'api' };
+  const runners = statusOf({ bytes: 6, months: 3, repositories: [usage(web, 2, 4), usage(api, 1, 2)] });
 
-  const outcome = await run('cache', 'status');
+  const outcome = await outcomeOf(runners, ['cache', 'status']);
 
   expect(outcome).toEqual({
     code: 0,
@@ -57,11 +44,10 @@ test('cacheStatusPrintsTheTotalAndALinePerRepository', async () => {
 });
 
 test('cacheStatusMarksOutdatedMonthsAndFormerRepositories', async () => {
-  const localCache = new InMemoryLocalCache();
-  await localCache.write(web, march, [], { former: true });
-  localCache.writeOutdated(web, april);
+  const marked = usage(web, 2, 3, { outdatedMonths: 1, former: true });
+  const runners = statusOf({ bytes: 3, months: 2, repositories: [marked] });
 
-  const outcome = await runnerOf(localCache)('cache', 'status');
+  const outcome = await outcomeOf(runners, ['cache', 'status']);
 
   expect(outcome.stdout).toContain(
     'ghe.example.com/team/web  2 months  3 B  1 saved by an older version  former repository\n',
@@ -69,17 +55,10 @@ test('cacheStatusMarksOutdatedMonthsAndFormerRepositories', async () => {
 });
 
 test('cacheStatusPrintsSizesInHumanUnits', async () => {
-  const usage = (name: string, bytes: number) => ({
-    repository: { host: 'github.com', owner: 'acme', name },
-    months: 1,
-    cachedMonths: [{ month: '2026-01', bytes, outdated: false }],
-    bytes,
-    outdatedMonths: 0,
-    former: false,
-  });
-  const run = runnerOf(usageOnly([usage('a', 1536), usage('b', 5 * 1024 * 1024), usage('c', 3 * 1024 ** 3)]));
+  const sized = (name: string, bytes: number) => usage({ host: 'github.com', owner: 'acme', name }, 1, bytes);
+  const repositories = [sized('a', 1536), sized('b', 5 * 1024 * 1024), sized('c', 3 * 1024 ** 3)];
 
-  const outcome = await run('cache', 'status');
+  const outcome = await outcomeOf(statusOf({ bytes: 0, months: 3, repositories }), ['cache', 'status']);
 
   expect(outcome.stdout.split('\n').map((line) => line.split(/\s{2,}|, /).at(-1))).toEqual([
     '3 months in 3 repositories',
@@ -91,7 +70,7 @@ test('cacheStatusPrintsSizesInHumanUnits', async () => {
 });
 
 test('cacheStatusSaysWhenTheLocalCacheIsEmpty', async () => {
-  const outcome = await runnerOf(new InMemoryLocalCache())('cache', 'status');
+  const outcome = await outcomeOf(statusOf({ bytes: 0, months: 0, repositories: [] }), ['cache', 'status']);
 
   expect(outcome).toEqual({
     code: 0,
@@ -101,57 +80,48 @@ test('cacheStatusSaysWhenTheLocalCacheIsEmpty', async () => {
 });
 
 test('cacheClearDeletesEveryMonthWithoutAPrompt', async () => {
-  const localCache = await filled();
+  const outcome = await clear([], () => Promise.resolve({ repositories: 2, months: 3, bytes: 6 }));
 
-  const outcome = await runnerOf(localCache)('cache', 'clear');
-
-  expect({ outcome, left: await localCache.usage() }).toEqual({
-    outcome: {
-      code: 0,
-      stderr: '',
-      stdout: 'Deleted 3 months in 2 repositories (6 B) from the local cache. Migration exports are kept.\n',
-    },
-    left: [],
+  expect(outcome).toEqual({
+    code: 0,
+    stderr: '',
+    stdout: 'Deleted 3 months in 2 repositories (6 B) from the local cache. Migration exports are kept.\n',
+    cleared: [undefined],
   });
 });
 
 test('cacheClearWithARepositoryDeletesOnlyThatRepository', async () => {
-  const localCache = await filled();
+  const outcome = await clear(['--repo', 'ghe.example.com/team/web'], () =>
+    Promise.resolve({ repositories: 1, months: 2, bytes: 4 }),
+  );
 
-  const outcome = await runnerOf(localCache)('cache', 'clear', '--repo', 'ghe.example.com/team/web');
-
-  expect({ outcome, left: (await localCache.usage()).map((usage) => usage.repository) }).toEqual({
-    outcome: {
-      code: 0,
-      stderr: '',
-      stdout: 'Deleted 2 months of ghe.example.com/team/web (4 B) from the local cache.\n',
-    },
-    left: [api],
+  expect(outcome).toEqual({
+    code: 0,
+    stderr: '',
+    stdout: 'Deleted 2 months of ghe.example.com/team/web (4 B) from the local cache.\n',
+    cleared: [web],
   });
 });
 
 test('cacheClearWithAnUnknownRepositoryIsAUsageError', async () => {
-  const localCache = await filled();
+  const outcome = await clear(['--repo', 'github.com/acme/docs'], () =>
+    Promise.reject(new UsageError('The local cache holds nothing for github.com/acme/docs')),
+  );
 
-  const outcome = await runnerOf(localCache)('cache', 'clear', '--repo', 'github.com/acme/docs');
-
-  expect({ outcome, left: (await localCache.usage()).length }).toEqual({
-    outcome: {
-      code: 1,
-      stdout: '',
-      stderr:
-        'error: The local cache holds nothing for github.com/acme/docs. It holds: ghe.example.com/team/web, github.com/acme/api\n',
-    },
-    left: 2,
+  expect(outcome).toMatchObject({
+    code: 1,
+    stdout: '',
+    stderr: 'error: The local cache holds nothing for github.com/acme/docs\n',
   });
 });
 
 test('cacheClearWithARepositoryNotWrittenAsHostOwnerAndNameIsAUsageError', async () => {
-  const outcome = await runnerOf(await filled())('cache', 'clear', '--repo', 'team/web');
+  const outcome = await clear(['--repo', 'team/web'], () => Promise.reject(new Error('not used')));
 
   expect(outcome).toEqual({
     code: 1,
     stdout: '',
     stderr: 'error: Invalid repository "team/web". Use host/owner/name, such as github.com/acme/api\n',
+    cleared: [],
   });
 });

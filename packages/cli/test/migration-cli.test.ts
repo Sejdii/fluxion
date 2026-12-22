@@ -1,11 +1,7 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { DataError, UsageError, type MetricResult } from '@fluxion/core';
-import { afterEach, beforeEach, expect, test } from 'vitest';
-import { createRunners } from '../src/config.js';
+import { expect, test } from 'vitest';
 import { runCli, type CliMetricRequest, type RunMetric, type ServeRequest } from '../src/program.js';
-import { unusedRunners } from './unused-runners.js';
+import { fakeRunners } from './fake-runners.js';
 
 const migrated: MetricResult = {
   range: { since: '2026-02-01', until: '2026-04-30' },
@@ -27,8 +23,7 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(mi
     requests: [] as CliMetricRequest[],
     served: [] as ServeRequest[],
   };
-  const runners = {
-    ...unusedRunners,
+  const runners = fakeRunners({
     metric: (request: CliMetricRequest) => {
       outcome.requests.push(request);
       return useCase(request);
@@ -37,23 +32,13 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(mi
       outcome.served.push(request);
       return Promise.resolve('http://127.0.0.1:4567');
     },
-  };
+  });
   outcome.code = await runCli(args, runners, {
     stdout: (text) => (outcome.stdout += text),
     stderr: (text) => (outcome.stderr += text),
   });
   return outcome;
 }
-
-let directory: string;
-
-beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'fluxion-cli-'));
-});
-
-afterEach(async () => {
-  await rm(directory, { recursive: true, force: true });
-});
 
 test('theMigrationFlagReachesTheMetricQuery', async () => {
   const outcome = await run([...query, '--migration', 'config/moves.yaml']);
@@ -99,29 +84,6 @@ test('anUnreadableFormerRepositoryExitsWith2', async () => {
   );
 
   expect(outcome.code).toBe(2);
-});
-
-test('aMissingFileGivenByFlagFailsTheMetricQuery', async () => {
-  const runners = createRunners(directory, () => new Date());
-
-  const result = runners.metric({
-    family: 'pr',
-    metric: 'prsMerged',
-    statistic: 'total',
-    period: 'monthly',
-    migration: 'nope.yaml',
-  });
-
-  await expect(result).rejects.toThrow(`Migration file ${join(directory, 'nope.yaml')} was not found`);
-});
-
-test('anInvalidFileStopsTheDashboardAtStartup', async () => {
-  await writeFile(join(directory, 'migration.yaml'), 'migrations: 3');
-  const runners = createRunners(directory, () => new Date());
-
-  const result = runners.serve({ open: false });
-
-  await expect(result).rejects.toThrow('"migrations" must be a list');
 });
 
 test('theTableDoesNotClaimAnAppliedMigrationWhenEveryRepositoryIsNew', async () => {

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/core';
 import { runCli, type CliMetricRequest, type RunMetric } from '../src/program.js';
-import { unusedRunners } from './unused-runners.js';
+import { fakeRunners } from './fake-runners.js';
 
 const result: MetricResult = {
   range: { since: '2026-01-01', until: '2026-02-28' },
@@ -35,14 +35,13 @@ const table =
 
 async function run(args: string[], useCase: RunMetric = () => Promise.resolve(result)) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as CliMetricRequest[] };
-  const runners = {
-    ...unusedRunners,
+  const runners = fakeRunners({
     metric: (request: CliMetricRequest) => {
       outcome.requests.push(request);
       return useCase(request);
     },
     serve: () => Promise.resolve(''),
-  };
+  });
   outcome.code = await runCli(args, runners, {
     stdout: (text) => (outcome.stdout += text),
     stderr: (text) => (outcome.stderr += text),

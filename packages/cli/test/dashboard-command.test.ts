@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { runCli, type ServeRequest } from '../src/program.js';
-import { unusedRunners } from './unused-runners.js';
+import { fakeRunners } from './fake-runners.js';
 
 interface Outcome {
   code: number;
@@ -11,13 +11,12 @@ interface Outcome {
 
 async function run(args: string[]): Promise<Outcome> {
   const outcome: Outcome = { code: -1, stdout: '', stderr: '', served: [] };
-  const runners = {
-    ...unusedRunners,
+  const runners = fakeRunners({
     serve: (request: ServeRequest) => {
       outcome.served.push(request);
       return Promise.resolve('http://127.0.0.1:4567');
     },
-  };
+  });
   outcome.code = await runCli(args, runners, {
     stdout: (text) => (outcome.stdout += text),
     stderr: (text) => (outcome.stderr += text),
