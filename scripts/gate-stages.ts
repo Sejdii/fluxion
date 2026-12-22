@@ -24,8 +24,8 @@ export async function runStages(stages: Stage[], runStep: StepRunner): Promise<G
       result.skippedStages.push({ stage: name, failedStage });
       continue;
     }
-    const passed = await Promise.all(steps.map((step) => runStep(step)));
-    const failed = steps.filter((_, i) => !passed[i]).map((step) => step.name);
+    const outcomes = await Promise.all(steps.map((step) => runStep(step)));
+    const failed = steps.filter((_, i) => !outcomes[i]).map((step) => step.name);
     if (failed.length === 0) continue;
     result.failedSteps.push(...failed);
     failedStage = name;
