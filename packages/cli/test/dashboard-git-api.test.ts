@@ -1,11 +1,5 @@
 import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
   InMemoryGitHistorySource,
-  InMemoryLocalCache,
   InMemoryPullRequestSource,
   type CommitActivity,
   type GitDashboard,
@@ -15,6 +9,7 @@ import { expect, test } from 'vitest';
 import { composeDashboard } from '../src/composition.js';
 import { createDashboardApp } from '../src/http/dashboard-app.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const app: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'app' };
 const lib: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'lib' };
@@ -44,20 +39,13 @@ async function world() {
   const calls = { pullRequests: 0, github: 0 };
   const watched = watching(calls);
   const dashboard = await composeDashboard(
-    {
+    adaptersOver({
       pullRequests: watched,
       gitHistory: history,
       repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
       githubAccess: () => (calls.github++, Promise.resolve({ state: 'missing' })),
-      readMigrations: () => Promise.resolve([]),
-      exportStore: () => new InMemoryExportStore(),
-      localCache: new InMemoryLocalCache(),
-      autoSave: new InMemoryAutoSaveSetting(),
-      defaultPort: new InMemoryDefaultPortSetting(),
-      sprint: new InMemorySprintSetting(),
-      agentList: new InMemoryAgentListSetting(),
       now: () => new Date('2026-05-20T10:00:00Z'),
-    },
+    }),
     {},
   );
   return { history, calls, api: createDashboardApp(dashboard, '/srv/web') };

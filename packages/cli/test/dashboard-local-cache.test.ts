@@ -1,11 +1,6 @@
 import {
-  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
   InMemoryLocalCache,
-  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type LocalCacheCoverage,
   type LocalCacheSummary,
@@ -16,6 +11,7 @@ import { expect, test } from 'vitest';
 import { composeDashboard } from '../src/composition.js';
 import { createDashboardApp } from '../src/http/dashboard-app.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
@@ -41,20 +37,13 @@ async function dashboardOver(localCache = new InMemoryLocalCache()) {
   source.set(web, [mergedOn('2026-03-10'), mergedOn('2026-04-10'), mergedOn('2026-05-10')]);
   const autoSave = new InMemoryAutoSaveSetting();
   const useCase = await composeDashboard(
-    {
+    adaptersOver({
       pullRequests: source,
       repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
-      gitHistory: new InMemoryGitHistorySource(),
-      githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
-      readMigrations: () => Promise.resolve([]),
-      exportStore: () => new InMemoryExportStore(),
       localCache,
       autoSave,
-      defaultPort: new InMemoryDefaultPortSetting(),
-      sprint: new InMemorySprintSetting(),
-      agentList: new InMemoryAgentListSetting(),
       now: () => new Date('2026-05-20T10:00:00Z'),
-    },
+    }),
     {},
   );
   const app = createDashboardApp(useCase, '/srv/web');

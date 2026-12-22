@@ -1,18 +1,8 @@
-import {
-  InMemoryExportStore,
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryLocalCache,
-  InMemoryGitHistorySource,
-  InMemoryPullRequestSource,
-  UsageError,
-  type RepositoryRef,
-} from '@fluxion/core';
+import { UsageError, type RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeDashboard, composeRunners, type Adapters } from '../src/composition.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const sibling: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'sibling' };
@@ -25,22 +15,12 @@ const checkouts = new Map([
 ]);
 
 function adapters(): Adapters {
-  return {
-    pullRequests: new InMemoryPullRequestSource(),
+  return adaptersOver({
     repositories: locatorOf('/work/app', (paths = ['.']) =>
       paths.map((path) => ({ path, repository: checkouts.get(path)! })),
     ),
-    gitHistory: new InMemoryGitHistorySource(),
-    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-03-20T10:00:00Z'),
-  };
+  });
 }
 
 test('theDashboardListsTheRepositoriesGivenOnTheCommandLine', async () => {

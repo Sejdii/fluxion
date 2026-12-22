@@ -1,10 +1,5 @@
 import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemoryExportStore,
   InMemoryGitHistorySource,
-  InMemoryLocalCache,
   InMemoryPullRequestSource,
   InMemorySprintSetting,
   type CommitActivity,
@@ -14,6 +9,7 @@ import {
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const checkout = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
 const ann = { login: 'ann', isBot: false };
@@ -39,32 +35,26 @@ function commit(committedAt: string): CommitActivity {
   return { committedAt, additions: 1, deletions: 0, isRevert: false };
 }
 
-function adaptersOver(
+function sprintAdapters(
   source: InMemoryPullRequestSource,
   history: InMemoryGitHistorySource,
   sprint: SprintSetting,
   now: Date,
 ) {
-  return {
+  return adaptersOver({
     pullRequests: source,
     gitHistory: history,
     repositories: locatorOf('/work', () => [checkout]),
-    githubAccess: () => Promise.resolve({ state: 'missing' as const }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
+    githubAccess: () => Promise.resolve({ state: 'missing' }),
     sprint,
-    agentList: new InMemoryAgentListSetting(),
     now: () => now,
-  };
+  });
 }
 
 export function world(sprint: SprintSetting = new InMemorySprintSetting(), now = new Date('2026-05-20T10:00:00Z')) {
   const source = new InMemoryPullRequestSource();
   const history = new InMemoryGitHistorySource();
-  const runners = composeRunners(adaptersOver(source, history, sprint, now));
+  const runners = composeRunners(sprintAdapters(source, history, sprint, now));
   const run = async (...args: string[]) => {
     const outcome = { code: -1, stdout: '', stderr: '' };
     outcome.code = await runCli(args, runners, {

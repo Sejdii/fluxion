@@ -1,10 +1,8 @@
 import { resolve } from 'node:path';
 import { composeDashboard, startDashboard } from '../packages/cli/src/index.js';
 import {
-  InMemoryExportStore,
   InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
   InMemorySprintSetting,
   InMemoryLocalCache,
   InMemoryGitHistorySource,
@@ -13,6 +11,7 @@ import {
   type RepositoryRef,
 } from '../packages/core/src/index.js';
 import { locatorOf } from '../packages/cli/test/fake-locator.js';
+import { adaptersOver } from '../packages/cli/test/adapters-over.js';
 
 export interface InMemoryDashboard {
   url: string;
@@ -58,20 +57,18 @@ export async function startInMemoryDashboard(
   const stores = inMemoryStores();
   const { source, localCache, autoSave, sprint, agentList } = stores;
   const dashboard = await composeDashboard(
-    {
+    adaptersOver({
       pullRequests: source,
       repositories: locatedIn(repositories),
       gitHistory,
       githubAccess: async () => ({ state: 'ready', hosts: repositories.map(({ host }) => host) }),
       readMigrations: async () => migrations,
-      exportStore: () => new InMemoryExportStore(),
       localCache,
       autoSave,
-      defaultPort: new InMemoryDefaultPortSetting(),
       sprint,
       agentList,
       now: () => new Date(),
-    },
+    }),
     {},
   );
   const { url, close } = await startDashboard(dashboard);

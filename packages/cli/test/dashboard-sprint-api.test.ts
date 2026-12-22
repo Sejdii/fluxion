@@ -1,10 +1,5 @@
 import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemoryExportStore,
   InMemoryGitHistorySource,
-  InMemoryLocalCache,
   InMemoryPullRequestSource,
   InMemorySprintSetting,
   type CommitActivity,
@@ -16,6 +11,7 @@ import { expect, test } from 'vitest';
 import { composeDashboard } from '../src/composition.js';
 import { createDashboardApp } from '../src/http/dashboard-app.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const checkout = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
 const ann = { login: 'ann', isBot: false };
@@ -42,28 +38,21 @@ function commit(committedAt: string): CommitActivity {
   return { committedAt, additions: 1, deletions: 0, isRevert: false };
 }
 
-function adaptersOver(source: InMemoryPullRequestSource, sprint: InMemorySprintSetting) {
+function sprintAdapters(source: InMemoryPullRequestSource, sprint: InMemorySprintSetting) {
   const history = new InMemoryGitHistorySource();
   history.set('/work/app', [commit('2026-05-06T10:00:00Z'), commit('2026-05-20T10:00:00Z')]);
-  return {
+  return adaptersOver({
     pullRequests: source,
     gitHistory: history,
     repositories: locatorOf('/work', () => [checkout]),
-    githubAccess: () => Promise.resolve({ state: 'ready' as const, hosts: ['github.com'] }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
     sprint,
-    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
-  };
+  });
 }
 
 async function world(sprint = new InMemorySprintSetting()) {
   const source = new InMemoryPullRequestSource();
-  const api = createDashboardApp(await composeDashboard(adaptersOver(source, sprint), {}), '/srv/web');
+  const api = createDashboardApp(await composeDashboard(sprintAdapters(source, sprint), {}), '/srv/web');
   const put = (body: unknown) =>
     api.request('/api/sprint', {
       method: 'PUT',

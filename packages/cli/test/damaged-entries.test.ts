@@ -1,12 +1,6 @@
 import { readDashboard } from './read-dashboard.js';
 import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
   InMemoryLocalCache,
-  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type PullRequestActivity,
   type RepositoryRef,
@@ -15,6 +9,7 @@ import { expect, test } from 'vitest';
 import { composeDashboard, composeRunners, type Adapters } from '../src/composition.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 const march = { since: '2026-03-01', until: '2026-03-31' };
@@ -38,20 +33,12 @@ function mergedOn(date: string): PullRequestActivity {
 function adapters(): Adapters & { localCache: InMemoryLocalCache } {
   const source = new InMemoryPullRequestSource();
   source.set(web, [mergedOn('2026-03-10'), mergedOn('2026-04-10')]);
-  return {
+  return adaptersOver({
     pullRequests: source,
     repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
-    gitHistory: new InMemoryGitHistorySource(),
-    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
     localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-05-20T10:00:00Z'),
-  };
+  });
 }
 
 async function run(world: Adapters, ...args: string[]) {

@@ -1,11 +1,6 @@
 import {
-  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
   InMemoryLocalCache,
-  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type PullRequestActivity,
   type RepositoryRef,
@@ -14,6 +9,7 @@ import { expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const web: RepositoryRef = { host: 'ghe.example.com', owner: 'team', name: 'web' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
@@ -37,20 +33,15 @@ function world(autoSave = new InMemoryAutoSaveSetting()) {
   const source = new InMemoryPullRequestSource();
   source.set(web, [mergedOn('2026-04-10'), mergedOn('2026-05-10')]);
   const localCache = new InMemoryLocalCache();
-  const runners = composeRunners({
-    pullRequests: source,
-    repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
-    gitHistory: new InMemoryGitHistorySource(),
-    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache,
-    autoSave,
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
-  });
+  const runners = composeRunners(
+    adaptersOver({
+      pullRequests: source,
+      repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
+      localCache,
+      autoSave,
+      now: () => new Date('2026-05-20T10:00:00Z'),
+    }),
+  );
   const run = async (...args: string[]) => {
     const outcome = { code: -1, stdout: '', stderr: '' };
     outcome.code = await runCli(args, runners, {

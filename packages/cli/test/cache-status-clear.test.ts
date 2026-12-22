@@ -1,20 +1,8 @@
-import {
-  InMemoryExportStore,
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryLocalCache,
-  InMemoryGitHistorySource,
-  InMemoryPullRequestSource,
-  type LocalCache,
-  type RepositoryRef,
-  type RepositoryUsage,
-} from '@fluxion/core';
+import { InMemoryLocalCache, type LocalCache, type RepositoryRef, type RepositoryUsage } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
-import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const web: RepositoryRef = { host: 'ghe.example.com', owner: 'team', name: 'web' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
@@ -22,20 +10,11 @@ const march = { since: '2026-03-01', until: '2026-03-31' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
 
 function runnerOf(localCache: LocalCache) {
-  const runners = composeRunners({
-    pullRequests: new InMemoryPullRequestSource(),
-    repositories: locatorOf('/work', () => []),
-    gitHistory: new InMemoryGitHistorySource(),
-    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache,
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
-  });
+  const runners = composeRunners(
+    adaptersOver({
+      localCache,
+    }),
+  );
   return async (...args: string[]) => {
     const outcome = { code: -1, stdout: '', stderr: '' };
     outcome.code = await runCli(args, runners, {

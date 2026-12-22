@@ -1,11 +1,4 @@
 import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
-  InMemoryLocalCache,
-  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type GithubAccess,
   type PullRequestSource,
@@ -15,6 +8,7 @@ import { expect, test } from 'vitest';
 import { composeDashboard } from '../src/composition.js';
 import { createDashboardApp } from '../src/http/dashboard-app.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const lib: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'lib' };
@@ -37,20 +31,12 @@ const checkouts = [
 async function dashboardWith(checkAccess: () => Promise<GithubAccess>) {
   const sourceCalls: string[] = [];
   const dashboard = await composeDashboard(
-    {
+    adaptersOver({
       pullRequests: watched(new InMemoryPullRequestSource(), sourceCalls),
       repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
-      gitHistory: new InMemoryGitHistorySource(),
       githubAccess: checkAccess,
-      readMigrations: async () => [],
-      exportStore: () => new InMemoryExportStore(),
-      localCache: new InMemoryLocalCache(),
-      autoSave: new InMemoryAutoSaveSetting(),
-      defaultPort: new InMemoryDefaultPortSetting(),
-      sprint: new InMemorySprintSetting(),
-      agentList: new InMemoryAgentListSetting(),
       now: () => new Date('2026-06-20T10:00:00Z'),
-    },
+    }),
     {},
   );
   return { dashboard, sourceCalls };

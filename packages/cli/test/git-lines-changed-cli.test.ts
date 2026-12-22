@@ -1,19 +1,9 @@
-import {
-  InMemoryAgentListSetting,
-  InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
-  InMemorySprintSetting,
-  InMemoryExportStore,
-  InMemoryGitHistorySource,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
-  type CommitActivity,
-  type RepositoryRef,
-} from '@fluxion/core';
+import { InMemoryGitHistorySource, type CommitActivity, type RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeRunners } from '../src/composition.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
+import { adaptersOver } from './adapters-over.js';
 
 const app: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'app' };
 const lib: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'lib' };
@@ -29,20 +19,14 @@ function commit(committedAt: string, additions: number, deletions: number): Comm
 
 function world() {
   const history = new InMemoryGitHistorySource();
-  const runners = composeRunners({
-    pullRequests: new InMemoryPullRequestSource(),
-    gitHistory: history,
-    repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
-    githubAccess: () => Promise.resolve({ state: 'missing' }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    defaultPort: new InMemoryDefaultPortSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
-  });
+  const runners = composeRunners(
+    adaptersOver({
+      gitHistory: history,
+      repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
+      githubAccess: () => Promise.resolve({ state: 'missing' }),
+      now: () => new Date('2026-05-20T10:00:00Z'),
+    }),
+  );
   const run = async (...args: string[]) => {
     const outcome = { code: -1, stdout: '', stderr: '' };
     outcome.code = await runCli(args, runners, {
