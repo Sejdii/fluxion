@@ -1,53 +1,30 @@
-import {
-  InMemoryExportStore,
-  InMemoryPullRequestSource,
-  DataError,
-  type Migration,
-  type RepositoryRef,
-} from '@fluxion/core';
+import type { ExportOutcome } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeRunners } from '../src/composition.js';
-import { runCli } from '../src/program.js';
-import { locatorOf } from './fake-locator.js';
-import { adaptersOver } from './adapters-over.js';
+import type { ExportHistoryRequest } from '../src/migration-command.js';
+import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
 
-const web: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'web' };
-const api: RepositoryRef = { ...web, name: 'api' };
-const oldWeb: RepositoryRef = { ...web, host: 'old.example.com' };
-const migration: Migration = {
-  host: 'new.ghe.com',
-  from: '2026-03-10',
-  former: [{ host: 'old.example.com', until: '2026-03-07' }],
-};
+const names = { repository: 'team/web', former: 'old.example.com/team/web' };
+const file = 'exports/old.example.com/team/web.json';
+const saved: ExportOutcome = { status: 'saved', ...names, pullRequests: 0, until: '2026-03-07', file };
+const failed: ExportOutcome = { status: 'failed', ...names, reason: 'rate limit' };
 
-function world() {
-  const source = new InMemoryPullRequestSource();
-  source.set(oldWeb, []);
-  const store = new InMemoryExportStore();
-  const runners = composeRunners(
-    adaptersOver({
-      pullRequests: source,
-      repositories: locatorOf('/work', (paths = []) =>
-        paths.map((path) => ({ path, repository: path === 'api' ? api : web })),
-      ),
-      readMigrations: (path) => Promise.resolve(path === 'config/moves.yaml' ? [] : store.declared([migration])),
-      exportStore: () => store,
-      now: () => new Date('2026-06-20T10:00:00Z'),
-    }),
-  );
-  const run = async (...args: string[]) => {
-    const outcome = { code: -1, stdout: '', stderr: '' };
-    outcome.code = await runCli(['migration', 'export', ...args], runners, {
-      stdout: (text) => (outcome.stdout += text),
-      stderr: (text) => (outcome.stderr += text),
-    });
-    return outcome;
-  };
-  return { source, run };
+async function exportWith(outcomes: ExportOutcome[], ...args: string[]) {
+  const requests: ExportHistoryRequest[] = [];
+  const runners = fakeRunners({
+    exportHistory: (request, report) => {
+      requests.push(request);
+      outcomes.forEach(report);
+      return Promise.resolve(outcomes);
+    },
+  });
+  return { ...(await outcomeOf(runners, ['migration', 'export', ...args])), requests };
 }
 
 test('exportSaysWhatItSavedAndDidNotFind', async () => {
-  const outcome = await world().run('--repos', 'web,api');
+  const notFound: ExportOutcome = { status: 'notFound', repository: 'team/api', former: 'old.example.com/team/api' };
+
+  const outcome = await exportWith([saved, notFound], '--repos', 'web,api');
 
   expect(outcome).toEqual({
     code: 0,
@@ -56,36 +33,28 @@ test('exportSaysWhatItSavedAndDidNotFind', async () => {
       'team/web: saved old.example.com/team/web, 0 merged pull requests through 2026-03-07, to exports/old.example.com/team/web.json\n' +
       'team/api: old.example.com/team/api was not found\n' +
       'Saved 1, skipped 0, not found 1, failed 0\n',
+    requests: [{ repos: ['web', 'api'], force: false }],
   });
 });
 
 test('aRerunSaysWhatItSkipped', async () => {
-  const { run } = world();
-  await run('--repos', 'web');
+  const outcome = await exportWith([{ status: 'skipped', ...names }], '--repos', 'web');
 
-  const rerun = await run('--repos', 'web');
-
-  expect(rerun.stdout).toBe(
+  expect(outcome.stdout).toBe(
     'team/web: skipped old.example.com/team/web, already recorded (--force exports it again)\nSaved 0, skipped 1, not found 0, failed 0\n',
   );
 });
 
-test('forceExportsAgain', async () => {
-  const { run } = world();
-  await run('--repos', 'web');
+test('forceAsksToExportAgain', async () => {
+  const outcome = await exportWith([saved], '--repos', 'web', '--force');
 
-  const forced = await run('--repos', 'web', '--force');
-
-  expect(forced.stdout).toContain('Saved 1, skipped 0');
+  expect(outcome.requests).toEqual([{ repos: ['web'], force: true }]);
 });
 
 test('aFailedExportIsReportedAndExitsWithTheDataError', async () => {
-  const { source, run } = world();
-  source.failRepository(oldWeb, new DataError('rate limit'));
+  const outcome = await exportWith([failed], '--repos', 'web');
 
-  const outcome = await run('--repos', 'web');
-
-  expect(outcome).toEqual({
+  expect(outcome).toMatchObject({
     code: 2,
     stdout:
       'team/web: failed to export old.example.com/team/web: rate limit\nSaved 0, skipped 0, not found 0, failed 1\n',
@@ -94,22 +63,19 @@ test('aFailedExportIsReportedAndExitsWithTheDataError', async () => {
 });
 
 test('severalFailuresAreCounted', async () => {
-  const { source, run } = world();
-  source.failWith(new DataError('rate limit'));
-
-  const outcome = await run('--repos', 'web,api');
+  const outcome = await exportWith([failed, failed], '--repos', 'web,api');
 
   expect(outcome.stderr).toBe('error: 2 former repositories could not be exported\n');
 });
 
 test('theMigrationFlagNamesTheFile', async () => {
-  const outcome = await world().run('--repos', 'web', '--migration', 'config/moves.yaml');
+  const outcome = await exportWith([saved], '--repos', 'web', '--migration', 'config/moves.yaml');
 
-  expect(outcome.stderr).toContain('No migration is declared');
+  expect(outcome.requests[0]?.migration).toBe('config/moves.yaml');
 });
 
 test.each([[[]], [['--repos', ',']]])('exportWithoutRepositoriesIsAUsageError %#', async (args) => {
-  const outcome = await world().run(...args);
+  const outcome = await exportWith([], ...args);
 
-  expect([outcome.code, outcome.stderr]).toEqual([1, expect.stringContaining('--repos')]);
+  expect([outcome.code, outcome.stderr, outcome.requests]).toEqual([1, expect.stringContaining('--repos'), []]);
 });

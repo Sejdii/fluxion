@@ -1,0 +1,24 @@
+import { InMemoryPullRequestSource } from '@fluxion/core';
+import { expect, test } from 'vitest';
+import { composeRunners } from '../../src/composition.js';
+import { adaptersOver } from '../adapters-over.js';
+import { locatorOf } from '../fake-locator.js';
+import { outcomeOf } from '../run-cli.js';
+import { mergedOn, web } from './merged-pull-request.js';
+
+test('aPullRequestQueryPrintsTheMergedPullRequestsOfEveryMonth', async () => {
+  const source = new InMemoryPullRequestSource();
+  source.set(web, [mergedOn('2026-03-10', 1), mergedOn('2026-04-10', 2), mergedOn('2026-04-11', 3)]);
+  const runners = composeRunners(
+    adaptersOver({ pullRequests: source, repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]) }),
+  );
+  const range = ['--since', '2026-03-01', '--until', '2026-04-30'];
+
+  const outcome = await outcomeOf(runners, ['pr', 'prsMerged', 'total', 'monthly', ...range]);
+
+  expect(outcome).toEqual({
+    code: 0,
+    stderr: '',
+    stdout: 'period   prsMerged  n\n2026-03  1          1\n2026-04  2          2\n',
+  });
+});

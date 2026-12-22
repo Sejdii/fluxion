@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { DataError, type Explanation } from '@fluxion/core';
-import { runCli, type ExplainRequest, type RunExplain } from '../src/program.js';
-import { unusedRunners } from './unused-runners.js';
+import type { ExplainRequest, RunExplain } from '../src/program.js';
+import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
 
 const mergedExplanation: Explanation = {
   number: 7,
@@ -38,19 +39,13 @@ const unmergedExplanation: Explanation = {
 
 async function run(args: string[], explainCase: RunExplain = () => Promise.resolve(mergedExplanation)) {
   const outcome = { code: -1, stdout: '', stderr: '', explained: [] as ExplainRequest[] };
-  const runners = {
-    ...unusedRunners,
+  const runners = fakeRunners({
     explain: (request: ExplainRequest) => {
       outcome.explained.push(request);
       return explainCase(request);
     },
-    serve: () => Promise.resolve(''),
-  };
-  outcome.code = await runCli(args, runners, {
-    stdout: (text) => (outcome.stdout += text),
-    stderr: (text) => (outcome.stderr += text),
   });
-  return outcome;
+  return Object.assign(outcome, await outcomeOf(runners, args));
 }
 
 test('explainPrintsTheFactsAndValuesOfAMergedPullRequest', async () => {

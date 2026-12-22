@@ -1,25 +1,21 @@
 import { expect, test } from 'vitest';
-import { commit, gitWorld } from './git-world.js';
+import type { MetricResult } from '@fluxion/core';
+import { runWithMetricResult } from './cli-metric.js';
+import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
+
+const result: MetricResult = {
+  range: { since: '2026-03-01', until: '2026-04-30' },
+  rows: [
+    { period: '2026-03', n: 2, value: 22, added: 15, deleted: 7, changed: 22 },
+    { period: '2026-04', n: 0, value: 0, added: 0, deleted: 0, changed: 0 },
+  ],
+};
 
 test('printsTheTotalsOfEveryMonthWithAddedDeletedAndChanged', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 2), commit('2026-03-20T10:00:00Z', 5, 5)]);
-  history.set('/work/lib', []);
+  const outcome = await runWithMetricResult(result, ['git', 'linesChanged', 'total', 'monthly']);
 
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'total',
-    'monthly',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-01',
-    '--until',
-    '2026-04-30',
-  );
-
-  expect(outcome).toEqual({
+  expect(outcome).toMatchObject({
     code: 0,
     stderr: '',
     stdout:
@@ -27,196 +23,27 @@ test('printsTheTotalsOfEveryMonthWithAddedDeletedAndChanged', async () => {
   });
 });
 
-test('poolsTheTotalsOverEverySelectedRepository', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 2)]);
-  history.set('/work/lib', [commit('2026-03-11T10:00:00Z', 1, 1)]);
+test('theGitFlagsReachTheUseCase', async () => {
+  const flags = ['--part', 'added', '--repos', 'app', '--since', '2026-03-01', '--until', '2026-04-30'];
 
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'total',
-    'monthly',
-    '--since',
-    '2026-03-01',
-    '--until',
-    '2026-03-31',
-    '--json',
-  );
+  const outcome = await runWithMetricResult(result, ['git', 'linesChanged', 'total', 'monthly', ...flags]);
 
-  expect(JSON.parse(outcome.stdout).rows).toEqual([
-    { period: '2026-03', n: 2, value: 14, added: 11, deleted: 3, changed: 14 },
+  expect(outcome.requests).toEqual([
+    {
+      family: 'git',
+      metric: 'linesChanged',
+      statistic: 'total',
+      period: 'monthly',
+      part: 'added',
+      repos: ['app'],
+      since: '2026-03-01',
+      until: '2026-04-30',
+    },
   ]);
-});
-
-test('partAddedMakesTheAddedLinesTheHeadline', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 2)]);
-
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'total',
-    'monthly',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-01',
-    '--until',
-    '2026-03-31',
-    '--part',
-    'added',
-    '--json',
-  );
-
-  expect(JSON.parse(outcome.stdout).rows[0]).toEqual({
-    period: '2026-03',
-    n: 1,
-    value: 10,
-    added: 10,
-    deleted: 2,
-    changed: 12,
-  });
-});
-
-test('partDeletedMakesTheDeletedLinesTheHeadline', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 2)]);
-
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'total',
-    'monthly',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-01',
-    '--until',
-    '2026-03-31',
-    '--part',
-    'deleted',
-    '--json',
-  );
-
-  expect(JSON.parse(outcome.stdout).rows[0].value).toBe(2);
-});
-
-test('anUnknownPartIsAUsageError', async () => {
-  const { run } = gitWorld();
-
-  const outcome = await run('git', 'linesChanged', 'total', 'monthly', '--part', 'everything');
-
-  expect(outcome).toMatchObject({ code: 1, stderr: expect.stringContaining('everything') });
-});
-
-test('aMedianIsNotOffered', async () => {
-  const { run } = gitWorld();
-
-  const outcome = await run('git', 'linesChanged', 'median', 'monthly');
-
-  expect(outcome).toMatchObject({ code: 1, stderr: expect.stringContaining('Allowed: total, perDay') });
-});
-
-test('commitsOutsideTheRangeAreLeftOut', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-02-28T23:00:00Z', 100, 0), commit('2026-03-01T00:00:00Z', 1, 0)]);
-
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'total',
-    'overall',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-01',
-    '--until',
-    '2026-03-31',
-    '--json',
-  );
-
-  expect(JSON.parse(outcome.stdout).rows[0]).toMatchObject({ n: 1, value: 1 });
-});
-
-test('aCommitBelongsToTheDayOfItsCommitterDateInTheWorkScheduleTimeZone', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-10T23:30:00Z', 4, 0)]);
-
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'total',
-    'daily',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-10',
-    '--until',
-    '2026-03-11',
-    '--timezone',
-    'Europe/Warsaw',
-    '--json',
-  );
-
-  expect(
-    JSON.parse(outcome.stdout).rows.map(({ period, value }: { period: string; value: number }) => [period, value]),
-  ).toEqual([
-    ['2026-03-10', 0],
-    ['2026-03-11', 4],
-  ]);
-});
-
-test('aCommitOnANonWorkingDayGoesToTheClosestWorkingDayBefore', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-14T10:00:00Z', 7, 0)]);
-
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'total',
-    'daily',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-09',
-    '--until',
-    '2026-03-15',
-    '--timezone',
-    'UTC',
-    '--json',
-  );
-
-  const rows: { period: string; value: number }[] = JSON.parse(outcome.stdout).rows;
-  expect(rows.filter(({ value }) => value > 0)).toEqual([expect.objectContaining({ period: '2026-03-13', value: 7 })]);
-});
-
-test('anUnavailableGroupFailsWithTheReasonNamingTheRepository', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', []);
-
-  const outcome = await run('git', 'linesChanged', 'total', 'monthly', '--repos', 'app');
-
-  expect(outcome).toEqual({
-    code: 2,
-    stdout: '',
-    stderr: expect.stringContaining('acme/app has no commits'),
-  });
-});
-
-test('aRepositoryWithoutADefaultBranchIsNamedInTheError', async () => {
-  const { history, run } = gitWorld();
-  history.failWith('/work/lib', 'noDefaultBranch');
-
-  const outcome = await run('git', 'linesChanged', 'total', 'monthly', '--repos', 'lib');
-
-  expect(outcome).toMatchObject({ code: 2, stderr: expect.stringContaining('acme/lib has no default branch') });
 });
 
 test('helpListsLinesChangedAsATotalApartFromPrSize', async () => {
-  const { run } = gitWorld();
-
-  const outcome = await run('git', '--help');
+  const outcome = await outcomeOf(fakeRunners(), ['git', '--help']);
 
   expect(outcome.stdout).toContain('linesChanged');
   expect(outcome.stdout).toContain('statistics: total, perDay');

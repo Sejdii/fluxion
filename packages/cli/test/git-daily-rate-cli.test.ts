@@ -1,25 +1,17 @@
 import { expect, test } from 'vitest';
-import { commit, gitWorld } from './git-world.js';
+import type { MetricResult } from '@fluxion/core';
+import { runWithMetricResult } from './cli-metric.js';
+
+const range = { since: '2026-03-07', until: '2026-03-15' };
+const perDay = (rows: MetricResult['rows']): MetricResult => ({ range, unit: 'lines/day', rows });
+const noDays = { n: 0, value: null, noCountedDays: true as const, added: 0, deleted: 0, changed: 0 };
 
 test('perDayPrintsTheDailyRateWithOneDecimalAndTheLinesPerDayUnit', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 0)]);
-  history.set('/work/lib', []);
+  const result = perDay([{ period: '2026-03', n: 1, value: 10 / 31, added: 10, deleted: 0, changed: 10 }]);
 
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'perDay',
-    'monthly',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-01',
-    '--until',
-    '2026-03-31',
-  );
+  const outcome = await runWithMetricResult(result, ['git', 'linesChanged', 'perDay', 'monthly']);
 
-  expect(outcome).toEqual({
+  expect(outcome).toMatchObject({
     code: 0,
     stderr: '',
     stdout:
@@ -27,96 +19,28 @@ test('perDayPrintsTheDailyRateWithOneDecimalAndTheLinesPerDayUnit', async () => 
   });
 });
 
-test('perDayCountsOnlyTheWorkingDaysWhenAWorkScheduleIsSet', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 44, 0)]);
-
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'perDay',
-    'monthly',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-01',
-    '--until',
-    '2026-03-31',
-    '--timezone',
-    'UTC',
-    '--json',
-  );
-
-  expect(JSON.parse(outcome.stdout).rows[0]).toMatchObject({ value: 2 });
-});
-
-test('perDayFollowsThePart', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 31, 62)]);
-
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'perDay',
-    'monthly',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-01',
-    '--until',
-    '2026-03-31',
-    '--part',
-    'deleted',
-    '--json',
-  );
-
-  expect(JSON.parse(outcome.stdout).rows[0]).toMatchObject({ value: 2, added: 31, deleted: 62, changed: 93 });
-});
-
 test('aRangeWithoutWorkingDaysSaysWhyThereIsNoRate', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-01-01T10:00:00Z', 1, 1)]);
-
-  const outcome = await run(
+  const outcome = await runWithMetricResult(perDay([{ period: 'overall', ...noDays }]), [
     'git',
     'linesChanged',
     'perDay',
     'overall',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-07',
-    '--until',
-    '2026-03-08',
-    '--timezone',
-    'UTC',
-  );
+  ]);
 
   expect(outcome.code).toBe(0);
   expect(outcome.stdout).toBe(
-    'working time: mon,tue,wed,thu,fri 09:00-17:00 UTC\nperiod   linesChanged (lines/day)  added  deleted  n\noverall  -                         0      0        0\n',
+    'period   linesChanged (lines/day)  added  deleted  n\noverall  -                         0      0        0\n',
   );
   expect(outcome.stderr).toBe('note: no working days in this range, so there is no daily rate\n');
 });
 
 test('aPeriodWithoutWorkingDaysIsExplainedToo', async () => {
-  const { history, run } = gitWorld();
-  history.set('/work/app', [commit('2026-01-01T10:00:00Z', 1, 1)]);
+  const result = perDay([
+    { period: '2026-03-02', ...noDays },
+    { period: '2026-03-09', n: 0, value: 0, added: 0, deleted: 0, changed: 0 },
+  ]);
 
-  const outcome = await run(
-    'git',
-    'linesChanged',
-    'perDay',
-    'weekly',
-    '--repos',
-    'app',
-    '--since',
-    '2026-03-07',
-    '--until',
-    '2026-03-15',
-    '--timezone',
-    'UTC',
-  );
+  const outcome = await runWithMetricResult(result, ['git', 'linesChanged', 'perDay', 'weekly']);
 
   expect(outcome.stderr).toBe('note: periods marked - have no working days, so they have no daily rate\n');
 });

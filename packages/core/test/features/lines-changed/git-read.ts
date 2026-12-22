@@ -30,8 +30,8 @@ export function queryGitDashboard(
   gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder },
   request: GroupReadRequest,
   now: Date,
+  pullRequests = new InMemoryPullRequestSource(),
 ): Promise<GitDashboard> {
-  const pullRequests = new InMemoryPullRequestSource();
   const read = groupOf('git')?.read;
   if (!read) throw new Error('The git group is not registered');
   return read(request, {
