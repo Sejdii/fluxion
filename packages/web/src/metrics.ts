@@ -2,7 +2,7 @@ import type { DashboardMetric, DashboardRow, DashboardSummary } from '@fluxion/c
 import type { ChartPeriod } from './chart/index.js';
 import { chartTitleOf, oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
 
-export const METRIC_NAMES: Record<string, string> = {
+const PULL_REQUEST_METRIC_NAMES = {
   reviewWaitingTime: 'Review waiting time',
   totalReviewTime: 'Total review time',
   prsMerged: 'PRs merged',
@@ -10,6 +10,9 @@ export const METRIC_NAMES: Record<string, string> = {
   comments: 'Comments',
   reviewers: 'Reviewers',
   agentPrs: 'Agent PR share',
+};
+
+const GIT_METRIC_NAMES = {
   linesChanged: 'Lines changed',
   linesAdded: 'Lines added',
   linesDeleted: 'Lines deleted',
@@ -20,6 +23,18 @@ export const METRIC_NAMES: Record<string, string> = {
   commitsPerDay: 'Daily rate of commits',
   revertRate: 'Revert rate',
 };
+
+export const METRIC_NAMES: Record<string, string> = { ...PULL_REQUEST_METRIC_NAMES, ...GIT_METRIC_NAMES };
+
+function railCountOf(names: Record<string, string>): number {
+  return oneVariantPerChart(
+    Object.keys(names).map((id) => ({ id })),
+    {},
+  ).length;
+}
+
+export const PULL_REQUEST_RAIL_COUNT = railCountOf(PULL_REQUEST_METRIC_NAMES);
+export const GIT_RAIL_COUNT = railCountOf(GIT_METRIC_NAMES);
 
 export type Preference = 'lower' | 'higher' | 'neutral';
 

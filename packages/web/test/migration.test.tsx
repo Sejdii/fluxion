@@ -59,7 +59,14 @@ test('everyStatisticOfAPartialRangeSaysSo', () => {
 
 test('theRailSaysThatAValueIsPartial', () => {
   const markup = renderToStaticMarkup(
-    <Rail metrics={[comments]} selectedId="comments" onSelect={() => undefined} loading={false} day={CLOCK_DAY} />,
+    <Rail
+      metrics={[comments]}
+      selectedId="comments"
+      onSelect={() => undefined}
+      loading={false}
+      git={false}
+      day={CLOCK_DAY}
+    />,
   );
 
   expect(markup).toContain('aria-label="Comments, 2, trend · not enough periods, partial (migration)"');

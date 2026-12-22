@@ -73,7 +73,7 @@ export function variantNoteOf(id: string): string | null {
   return changed.length > 0 ? changed.join(', ') : null;
 }
 
-export function oneVariantPerChart(metrics: DashboardMetric[], chosen: ChosenVariants): DashboardMetric[] {
+export function oneVariantPerChart<T extends Pick<DashboardMetric, 'id'>>(metrics: T[], chosen: ChosenVariants): T[] {
   return metrics.filter(({ id }) => {
     const chart = chartWith(id);
     return !chart || id === (chosen[chart.title] ?? chart.ids[0]);

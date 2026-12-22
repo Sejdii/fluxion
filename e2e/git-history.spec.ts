@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import { InMemoryGitHistorySource } from '../packages/core/src/index.js';
 import { repository } from './fixtures.js';
+import { holdRequests } from './pull-requests.js';
 import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
 import { resolve } from 'node:path';
 
@@ -53,4 +54,16 @@ test('gitHistoryHasThreeChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', as
   await rail.getByRole('option', { name: /^Lines of code/ }).click();
   await expect(page.getByRole('img', { name: 'Daily rate of lines deleted per period' })).toBeVisible();
   expect(requests).toHaveLength(before);
+});
+
+test('theGitHistoryLoadingScreenShowsAsManyMetricsAsTheRail', async ({ page }) => {
+  const release = await holdRequests(page, '**/api/git/jobs?*');
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+  const placeholders = await page.getByTestId('metric-placeholder').count();
+
+  release();
+
+  await expect(page.getByRole('option')).toHaveCount(placeholders);
 });

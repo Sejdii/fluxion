@@ -1,5 +1,6 @@
 import type { DashboardProgress } from '@fluxion/core';
 import { useEffect, useState, type CSSProperties } from 'react';
+import { GIT_RAIL_COUNT, PULL_REQUEST_RAIL_COUNT } from './metrics.js';
 
 export const SKELETON_DELAY_MS = 150;
 const MESSAGE_INTERVAL_MS = 1800;
@@ -11,9 +12,8 @@ function messagesFor(pullRequestCount: number | null, git: boolean): string[] {
     pullRequestCount === null
       ? 'Fetching pull requests…'
       : `Fetching ${pullRequestCount.toLocaleString('en-US')} merged pull requests…`;
-  return ['Loading all six metrics…', fetching, 'Computing medians…', 'Building charts…'];
+  return [`Loading all ${PULL_REQUEST_RAIL_COUNT} metrics…`, fetching, 'Computing medians…', 'Building charts…'];
 }
-const SIX = [0, 1, 2, 3, 4, 5];
 const THREE = [0, 1, 2];
 const LAYER_STYLE = { '--delay': `${SKELETON_DELAY_MS}ms` } as CSSProperties;
 
@@ -27,11 +27,12 @@ function useCyclingMessage(pullRequestCount: number | null, git: boolean): strin
   return messages[index] ?? '';
 }
 
-export function RailSkeleton() {
+export function RailSkeleton({ git }: { git: boolean }) {
+  const slots = Array.from({ length: git ? GIT_RAIL_COUNT : PULL_REQUEST_RAIL_COUNT }, (_, slot) => slot);
   return (
     <div className="metric-list loading-layer" style={LAYER_STYLE} aria-hidden="true">
-      {SIX.map((slot) => (
-        <div key={slot} className="card skel">
+      {slots.map((slot) => (
+        <div key={slot} className="card skel" data-testid="metric-placeholder">
           <span className="sk t sk-name" />
           <span className="sk sk-value" />
           <span className="sk t sk-change" />

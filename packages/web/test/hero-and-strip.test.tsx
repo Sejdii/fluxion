@@ -55,7 +55,14 @@ function statText(markup: string, label: string): string {
 
 function rail(metric: DashboardMetric): string {
   return renderToStaticMarkup(
-    <Rail metrics={[metric]} selectedId={metric.id} onSelect={() => undefined} loading={false} day={CLOCK_DAY} />,
+    <Rail
+      metrics={[metric]}
+      selectedId={metric.id}
+      onSelect={() => undefined}
+      loading={false}
+      git={false}
+      day={CLOCK_DAY}
+    />,
   );
 }
 

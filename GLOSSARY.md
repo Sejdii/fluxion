@@ -207,7 +207,7 @@ The direction of a metric across the usable periods of the range, read on its he
 _Avoid_: Slope
 
 **Trend verdict**:
-What a trend says. **Rising** or **falling** when the ends differ by 10% or more and a Mann-Kendall test over the usable periods agrees at 95%; **steady** when they differ by less than 10%; **no clear trend** when the test does not agree; **not enough periods** when there are fewer than 6 usable periods. When the first end is zero there is no percent, and only the test decides. The test is not corrected for checking seven metrics at once, and it treats periods as independent.
+What a trend says. **Rising** or **falling** when the ends differ by 10% or more and a Mann-Kendall test over the usable periods agrees at 95%; **steady** when they differ by less than 10%; **no clear trend** when the test does not agree; **not enough periods** when there are fewer than 6 usable periods. When the first end is zero there is no percent, and only the test decides. The test is not corrected for checking several metrics at once, and it treats periods as independent.
 _Avoid_: Status, result, significance
 
 ## Dashboard

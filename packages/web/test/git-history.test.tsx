@@ -60,6 +60,7 @@ function rail(chosen: Record<string, string> = {}): string {
       selectedId="linesChanged"
       onSelect={() => undefined}
       loading={false}
+      git={false}
       day={CLOCK_DAY}
     />,
   );
