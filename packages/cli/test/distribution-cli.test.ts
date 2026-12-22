@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/core';
-import { runCli, type CliMetricRequest, type RunMetric } from '../src/program.js';
+import type { CliMetricRequest, RunMetric } from '../src/program.js';
 import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
 
 const result: MetricResult = {
   range: { since: '2026-01-01', until: '2026-02-28' },
@@ -41,11 +42,7 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(re
       return useCase(request);
     },
   });
-  outcome.code = await runCli(args, runners, {
-    stdout: (text) => (outcome.stdout += text),
-    stderr: (text) => (outcome.stderr += text),
-  });
-  return outcome;
+  return Object.assign(outcome, await outcomeOf(runners, args));
 }
 
 function withDistribution(

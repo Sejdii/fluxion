@@ -11,16 +11,23 @@ function commit(committedAt: string, additions: number, deletions: number): Comm
   return { committedAt, additions, deletions, isRevert: false };
 }
 
-async function startGitJob(query: string): Promise<Response> {
-  const history = new InMemoryGitHistorySource();
-  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 5, 2), commit('2026-04-14T10:00:00Z', 1, 4)]);
-  const adapters = adaptersOver({ gitHistory: history, repositories: locatorOf('/work', () => [app]) });
-  const api = createDashboardApp(await composeDashboard(adapters, {}), '/srv/web');
-  return api.request(`/api/git/jobs?${query}`, { method: 'POST' });
+async function dashboardOver(history: InMemoryGitHistorySource) {
+  const adapters = adaptersOver({
+    gitHistory: history,
+    repositories: locatorOf('/work', () => [app]),
+    githubAccess: () => Promise.reject(new Error('gh was asked')),
+  });
+  return createDashboardApp(await composeDashboard(adapters, {}), '/srv/web');
 }
 
 test('aDashboardJobAnswersTheLinesOfEveryPeriod', async () => {
-  const response = await startGitJob('period=monthly&since=2026-03-01&until=2026-04-30');
+  const history = new InMemoryGitHistorySource();
+  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 5, 2), commit('2026-04-14T10:00:00Z', 1, 4)]);
+  const api = await dashboardOver(history);
+
+  const response = await api.request('/api/git/jobs?period=monthly&since=2026-03-01&until=2026-04-30', {
+    method: 'POST',
+  });
   const body = (await response.json()) as GitDashboard;
 
   expect(response.status).toBe(200);
@@ -29,4 +36,14 @@ test('aDashboardJobAnswersTheLinesOfEveryPeriod', async () => {
     ['2026-03', 7],
     ['2026-04', 5],
   ]);
+});
+
+test('listingTheRepositoriesReadsNoCommits', async () => {
+  const history = new InMemoryGitHistorySource();
+  history.defaultBranchCommits = () => Promise.reject(new Error('commits were read'));
+  const api = await dashboardOver(history);
+
+  const response = await api.request('/api/repositories');
+
+  expect(response.status).toBe(200);
 });

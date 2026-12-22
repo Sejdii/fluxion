@@ -1,5 +1,8 @@
+import { DataError } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { composeRunners } from '../../src/composition.js';
 import { createRunners } from '../../src/config.js';
+import { adaptersOver } from '../adapters-over.js';
 import { outcomeOf } from '../run-cli.js';
 import { gitCheckout } from './git-checkout.js';
 
@@ -23,4 +26,13 @@ test('theRealRunnersAnswerAQueryOverTheRepositoriesOfTheFolder', async () => {
     stderr: '',
     stdout: 'period   linesChanged (lines)  added  deleted  n\noverall  3                     3      0        1\n',
   });
+});
+
+test('anUnreadableMigrationFileStopsTheDashboardBeforeItStarts', async () => {
+  const adapters = adaptersOver({ readMigrations: () => Promise.reject(new DataError('invalid migration file')) });
+  const runners = composeRunners(adapters, () => Promise.reject(new Error('the dashboard started')));
+
+  const served = runners.serve({ open: false });
+
+  await expect(served).rejects.toThrow('invalid migration file');
 });

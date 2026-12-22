@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { runCli, type ServeRequest } from '../src/program.js';
+import type { ServeRequest } from '../src/program.js';
 import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
 
 interface Outcome {
   code: number;
@@ -17,11 +18,7 @@ async function run(args: string[]): Promise<Outcome> {
       return Promise.resolve('http://127.0.0.1:4567');
     },
   });
-  outcome.code = await runCli(args, runners, {
-    stdout: (text) => (outcome.stdout += text),
-    stderr: (text) => (outcome.stderr += text),
-  });
-  return outcome;
+  return Object.assign(outcome, await outcomeOf(runners, args));
 }
 
 test('plainFluxionStartsTheDashboardAndPrintsItsUrl', async () => {

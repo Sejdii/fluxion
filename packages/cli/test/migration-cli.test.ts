@@ -1,7 +1,8 @@
 import { DataError, UsageError, type MetricResult } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { runCli, type CliMetricRequest, type RunMetric, type ServeRequest } from '../src/program.js';
+import type { CliMetricRequest, RunMetric, ServeRequest } from '../src/program.js';
 import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
 
 const migrated: MetricResult = {
   range: { since: '2026-02-01', until: '2026-04-30' },
@@ -33,11 +34,7 @@ async function run(args: string[], useCase: RunMetric = () => Promise.resolve(mi
       return Promise.resolve('http://127.0.0.1:4567');
     },
   });
-  outcome.code = await runCli(args, runners, {
-    stdout: (text) => (outcome.stdout += text),
-    stderr: (text) => (outcome.stderr += text),
-  });
-  return outcome;
+  return Object.assign(outcome, await outcomeOf(runners, args));
 }
 
 test('theMigrationFlagReachesTheMetricQuery', async () => {

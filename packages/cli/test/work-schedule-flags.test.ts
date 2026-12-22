@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import type { Explanation, MetricResult } from '@fluxion/core';
-import { runCli, type CliMetricRequest, type ExplainRequest, type RunExplain, type RunMetric } from '../src/program.js';
+import type { CliMetricRequest, ExplainRequest, RunExplain, RunMetric } from '../src/program.js';
 import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
 
 const explanation: Explanation = {
   number: 7,
@@ -28,17 +29,13 @@ const result: MetricResult = {
 
 async function run(args: string[], useCase: RunMetric = () => Promise.resolve(result)) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as CliMetricRequest[] };
-  outcome.code = await runCli(
-    args,
-    fakeRunners({
-      metric: (request) => {
-        outcome.requests.push(request);
-        return useCase(request);
-      },
-    }),
-    { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) },
-  );
-  return outcome;
+  const runners = fakeRunners({
+    metric: (request) => {
+      outcome.requests.push(request);
+      return useCase(request);
+    },
+  });
+  return Object.assign(outcome, await outcomeOf(runners, args));
 }
 
 test('noWorkFlagsLeaveTheScheduleOutOfTheRequest', async () => {
@@ -112,17 +109,13 @@ test('tableOutputStatesTheAppliedScheduleIncludingDefaults', async () => {
 
 async function explain(args: string[], useCase: RunExplain = () => Promise.resolve(explanation)) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as ExplainRequest[] };
-  outcome.code = await runCli(
-    ['pr', 'explain', '7', ...args],
-    fakeRunners({
-      explain: (request) => {
-        outcome.requests.push(request);
-        return useCase(request);
-      },
-    }),
-    { stdout: (text) => (outcome.stdout += text), stderr: (text) => (outcome.stderr += text) },
-  );
-  return outcome;
+  const runners = fakeRunners({
+    explain: (request) => {
+      outcome.requests.push(request);
+      return useCase(request);
+    },
+  });
+  return Object.assign(outcome, await outcomeOf(runners, ['pr', 'explain', '7', ...args]));
 }
 
 test('explainWithoutWorkFlagsLeavesTheScheduleOutOfTheRequest', async () => {
