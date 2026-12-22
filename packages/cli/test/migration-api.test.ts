@@ -1,5 +1,5 @@
 import { DataError, type Dashboard } from '@fluxion/core';
-import { unusedDashboardParts } from './unused-runners.js';
+import { fakeDashboard } from './fake-dashboard.js';
 import { expect, test } from 'vitest';
 import { createDashboardApp, type DashboardQuery } from '../src/http/dashboard-app.js';
 
@@ -18,19 +18,7 @@ const migrated: Dashboard = {
 };
 
 function appAnswering(query: (query: DashboardQuery) => Promise<Dashboard>) {
-  const unused = () => Promise.reject(new Error('not used'));
-  return createDashboardApp(
-    {
-      read: (_group, request) => query(request),
-      count: unused,
-      refresh: unused,
-      repositories: unused,
-      groups: unused,
-      timeZone: null,
-      ...unusedDashboardParts,
-    },
-    '/nowhere',
-  );
+  return createDashboardApp(fakeDashboard({ read: (_group, request) => query(request) }), '/nowhere');
 }
 
 test('theDashboardApiCarriesTheMigrationFacts', async () => {

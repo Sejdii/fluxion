@@ -1,12 +1,7 @@
 import { expect, test } from 'vitest';
 import type { LocalCacheCoverage, LocalCacheStorage } from '@fluxion/core';
-import {
-  createDashboardApp,
-  type DashboardQuery,
-  type DashboardUseCase,
-  type LocalCacheUseCase,
-} from '../src/http/dashboard-app.js';
-import { unusedSprint } from './unused-runners.js';
+import { createDashboardApp, type DashboardQuery, type LocalCacheUseCase } from '../src/http/dashboard-app.js';
+import { fakeDashboard, fakeLocalCache } from './fake-dashboard.js';
 
 const coverage: LocalCacheCoverage = {
   months: ['2026-04'],
@@ -51,7 +46,7 @@ function storageStub(deleted: string[]): Pick<LocalCacheUseCase, 'storage' | 'de
 
 function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = {}) {
   const state = { autoSave: false, saved: [] as DashboardQuery[], deleted: [] as string[] };
-  const localCache: LocalCacheUseCase = {
+  const localCache: LocalCacheUseCase = fakeLocalCache({
     status: () => Promise.resolve({ autoSave: state.autoSave, bytes: 2048 }),
     ...storageStub(state.deleted),
     turnAutoSave: (on) => {
@@ -62,17 +57,8 @@ function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = 
       state.saved.push(query);
       return saving;
     },
-  };
-  const useCase: DashboardUseCase = {
-    count: () => Promise.reject(new Error('not used')),
-    read: () => Promise.reject(new Error('not used')),
-    refresh: () => Promise.resolve(),
-    repositories: () => Promise.resolve([]),
-    groups: () => Promise.resolve([]),
-    timeZone: null,
-    sprint: unusedSprint,
-    localCache,
-  };
+  });
+  const useCase = fakeDashboard({ localCache });
   const app = createDashboardApp(useCase, '/srv/web', quickAnswerMs);
   const request = (path: string, init?: RequestInit) => Promise.resolve(app.request(path, init));
   return Object.assign(state, { request });

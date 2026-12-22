@@ -1,7 +1,7 @@
-import { unusedDashboardParts } from './unused-runners.js';
+import { fakeDashboard } from './fake-dashboard.js';
 import { expect, test, vi } from 'vitest';
 import { DataError, type Dashboard, type ProgressListener } from '@fluxion/core';
-import { createDashboardApp, type DashboardQuery, type DashboardUseCase } from '../src/http/dashboard-app.js';
+import { createDashboardApp, type DashboardQuery } from '../src/http/dashboard-app.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
@@ -29,12 +29,9 @@ function jobsSettled(): Promise<void> {
 function harness({ quickAnswerMs = 0 } = {}) {
   const queries: PendingQuery[] = [];
   const state = { refreshes: 0 };
-  const useCase: DashboardUseCase = {
-    count: () => Promise.reject(new Error('not used')),
+  const useCase = fakeDashboard({
     repositories: () => Promise.resolve([]),
     groups: () => Promise.resolve([]),
-    timeZone: null,
-    ...unusedDashboardParts,
     refresh: () => Promise.resolve(void (state.refreshes += 1)),
     read: (groupId, query, onProgress = () => undefined) =>
       new Promise<Dashboard>((resolve, reject) => {
@@ -42,7 +39,7 @@ function harness({ quickAnswerMs = 0 } = {}) {
         const fail = (error: Error) => (reject(error), jobsSettled());
         queries.push({ groupId, query, progress: onProgress, succeed, fail });
       }),
-  };
+  });
   const app = createDashboardApp(useCase, '/srv/web', quickAnswerMs);
   const send = async (method: string, path: string) => {
     const response = await app.request(path, { method });

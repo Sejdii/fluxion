@@ -1,7 +1,8 @@
 import type { Dashboard, DashboardProgress } from '@fluxion/core';
 import { expect, test, vi } from 'vitest';
 import { loadSettings } from '../src/dashboard-settings.js';
-import { createLoadSession, type DashboardSource } from '../src/load-session.js';
+import { createLoadSession } from '../src/load-session.js';
+import { fakeSource } from './fake-source.js';
 import type { Query } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
 
@@ -18,22 +19,10 @@ interface Pending {
   reject(error: Error): void;
 }
 
-function fakeSource(count = 5) {
+function pendingSource(count = 5) {
   const loads: Pending[] = [];
-  const source: DashboardSource = {
-    localCache: async () => ({ autoSave: false, bytes: 0 }),
-    turnAutoSave: () => Promise.reject(new Error('not used')),
-    saveRange: () => Promise.reject(new Error('not used')),
-    storage: () => new Promise(() => undefined),
-    deleteRepository: () => new Promise(() => undefined),
-    deleteAll: () => new Promise(() => undefined),
-    repositories: async () => [{ path: 'app', name: 'acme/app', host: 'github.com' }],
+  const source = fakeSource({
     count: async () => count,
-    groups: async () => [{ id: 'pr', label: 'Pull requests', description: 'PRs', available: true }],
-    timeZone: async () => null,
-    sprint: async () => null,
-    saveSprint: () => Promise.reject(new Error('not used')),
-    gitDashboard: () => Promise.reject(new Error('not used')),
     dashboard: (query, refresh, { signal, onProgress } = {}) =>
       new Promise((resolve, reject) => {
         loads.push({
@@ -45,14 +34,14 @@ function fakeSource(count = 5) {
           reject,
         });
       }),
-  };
+  });
   return { source, loads };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 async function started(count?: number, storage = memoryStorage()) {
-  const { source, loads } = fakeSource(count);
+  const { source, loads } = pendingSource(count);
   const session = createLoadSession({ source, storage, today: () => today });
   session.start();
   await settle();
@@ -197,7 +186,7 @@ test('cancellingStopsTheLoadAndIgnoresItsResult', async () => {
 });
 
 test('cancellingBeforeTheRepositoriesArriveStartsNoLoad', async () => {
-  const { source, loads } = fakeSource();
+  const { source, loads } = pendingSource();
   const session = createLoadSession({ source, storage: undefined, today: () => today });
 
   session.start();
@@ -243,7 +232,7 @@ test('retryingAfterAFailureLoadsTheSameQueryAgain', async () => {
 });
 
 async function failedStart() {
-  const { source, loads } = fakeSource();
+  const { source, loads } = pendingSource();
   const repositories = source.repositories;
   source.repositories = () => Promise.reject(new Error('offline'));
   const session = createLoadSession({ source, storage: undefined, today: () => today });

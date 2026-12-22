@@ -1,6 +1,7 @@
 import type { Dashboard, GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession, type DashboardSource } from '../src/load-session.js';
+import { fakeSource } from './fake-source.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const available: GroupAvailability = { id: 'pr', label: 'Pull requests', description: 'PRs', available: true };
@@ -14,24 +15,13 @@ const unavailable: GroupAvailability = {
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-const unusedStorage = {
-  turnAutoSave: () => Promise.reject(new Error('not used')),
-  saveRange: () => Promise.reject(new Error('not used')),
-  storage: () => new Promise<never>(() => undefined),
-  deleteRepository: () => new Promise<never>(() => undefined),
-  deleteAll: () => new Promise<never>(() => undefined),
-  sprint: async () => null,
-  saveSprint: () => Promise.reject(new Error('not used')),
-};
-
 function sourceWith(group: () => GroupAvailability) {
   const calls: string[] = [];
-  const source: DashboardSource = {
+  const source = fakeSource({
     localCache: async () => {
       calls.push('localCache');
       return { autoSave: false, bytes: 0 };
     },
-    ...unusedStorage,
     repositories: async () => [
       { path: 'app', name: 'acme/app', host: 'github.com' },
       { path: 'lib', name: 'acme/lib', host: 'github.com' },
@@ -44,13 +34,11 @@ function sourceWith(group: () => GroupAvailability) {
       calls.push('count');
       return 3;
     },
-    timeZone: async () => null,
-    gitDashboard: () => Promise.reject(new Error('not used')),
     dashboard: async () => {
       calls.push('dashboard');
       return {} as Dashboard;
     },
-  };
+  });
   return { source, calls };
 }
 
