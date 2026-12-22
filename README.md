@@ -129,6 +129,8 @@ pnpm test        # unit and integration tests with coverage
 pnpm lint
 pnpm format      # format all files with Prettier
 pnpm typecheck
+pnpm build       # build the web app
+pnpm e2e         # Playwright tests; builds the web app first
 pnpm gate        # the full quality gate
 ```
 

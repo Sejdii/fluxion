@@ -47,7 +47,7 @@ const steps: Step[] = [
   scriptStep('eslint', 'lint'),
   scriptStep('typecheck', 'typecheck'),
   scriptStep('unit tests', 'test'),
-  scriptStep('frontend build', 'build:web'),
+  scriptStep('frontend build', 'build'),
   scriptStep('playwright', 'e2e'),
 ];
 
