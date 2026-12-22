@@ -10,6 +10,7 @@ export const YEARLY_RANGE_YEARS = 4;
 export const DAY_PERIOD_MAX_MONTHS = 12;
 export const EARLIEST_DATE = '2008-01-01';
 export const PERIODS = ['daily', 'weekly', 'monthly', 'yearly', 'sprint', 'overall'] as const;
+export type Period = Exclude<(typeof PERIODS)[number], 'overall'>;
 
 export function validDate(text: string): string {
   if (!isValidDate(text)) throw new UsageError(`Invalid date "${text}". Use YYYY-MM-DD`);

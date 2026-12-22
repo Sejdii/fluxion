@@ -1,4 +1,4 @@
-import type { DashboardMetric, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
+import type { DashboardMetric, Period, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
 import type { ChartTrend } from './chart/index.js';
 import { formatValue } from './format.js';
 import { preferenceOf, wordsOf } from './metrics.js';
@@ -20,13 +20,13 @@ export interface TrendView {
   note: string | null;
 }
 
-const PERIOD_UNITS: Record<string, string> = {
+const PERIOD_UNITS: Readonly<Record<string, string>> = {
   daily: 'day',
   weekly: 'week',
   monthly: 'month',
   yearly: 'year',
   sprint: 'sprint',
-};
+} satisfies Record<Period, string>;
 
 const NOTES: Record<string, string> = {
   steady: 'The ends differ by less than 10%.',

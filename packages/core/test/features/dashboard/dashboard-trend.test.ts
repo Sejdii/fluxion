@@ -274,3 +274,21 @@ test('aChangeJustUnderTenPercentIsSteadyBeforeRounding', async () => {
 
   expect(trend).toMatchObject({ verdict: 'steady', percent: 10 });
 });
+
+test('theSmoothedLineIsAMedianOverThreeSprintsAroundEachPeriod', async () => {
+  const pullRequests = [
+    ...merged('2025-01-07', 5, 10),
+    ...merged('2025-01-21', 5, 30),
+    ...merged('2025-02-04', 5, 12),
+    ...merged('2025-02-18', 5, 14),
+  ];
+
+  const trend = await trendOf('prSize', pullRequests, {
+    period: 'sprint',
+    sprint: { start: '2025-01-06', end: '2025-01-19' },
+    since: '2025-01-06',
+    until: '2025-03-02',
+  });
+
+  expect(trend?.smoothed).toEqual([20, 12, 14, 13]);
+});

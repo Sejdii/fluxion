@@ -1,6 +1,7 @@
 import { mannKendallScore, theilSenLine } from './trend-statistics.js';
 import { rounded, summarize, type Statistic } from './statistics.js';
 import type { SampleSummary } from './sample-summary.js';
+import type { Period } from '../calendar/range.js';
 
 const PERCENT = 100;
 const STEADY_PERCENT = 10;
@@ -8,9 +9,21 @@ const SIGNIFICANT_SCORE = 1.96;
 const ENDS_SHARE = 3;
 const MIN_END_PERIODS = 2;
 
-const MAX_END_PERIODS: Record<string, number> = { daily: 10, weekly: 8, monthly: 3, yearly: 2, sprint: 4 };
+const MAX_END_PERIODS: Readonly<Record<string, number>> = {
+  daily: 10,
+  weekly: 8,
+  monthly: 3,
+  yearly: 2,
+  sprint: 4,
+} satisfies Record<Period, number>;
 const MONTHS_PER_QUARTER = 3;
-const SMOOTHING_PERIODS: Record<string, number> = { daily: 7, weekly: 7, monthly: 3, yearly: 3 };
+const SMOOTHING_PERIODS: Readonly<Record<string, number>> = {
+  daily: 7,
+  weekly: 7,
+  monthly: 3,
+  yearly: 3,
+  sprint: 3,
+} satisfies Record<Period, number>;
 
 export interface TrendRow extends SampleSummary {
   period: string;

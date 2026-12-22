@@ -16,13 +16,14 @@ import {
   type Range,
 } from './query.js';
 
-const PERIOD_CHOICES: { value: Period; label: string }[] = [
-  { value: 'daily', label: 'Day' },
-  { value: 'weekly', label: 'Week' },
-  { value: 'monthly', label: 'Month' },
-  { value: 'yearly', label: 'Year' },
-  { value: 'sprint', label: 'Sprint' },
-];
+const PERIOD_LABELS: Record<Period, string> = {
+  daily: 'Day',
+  weekly: 'Week',
+  monthly: 'Month',
+  yearly: 'Year',
+  sprint: 'Sprint',
+};
+const PERIOD_CHOICES = Object.keys(PERIOD_LABELS) as Period[];
 
 interface ControlsProps {
   options: RepositoryOption[];
@@ -123,7 +124,7 @@ function Periods({ applied, dayAllowed, maxMonths, disabled, onPick }: PeriodsPr
   return (
     <>
       <div role="group" aria-label="Period" className="seg">
-        {PERIOD_CHOICES.map(({ value, label }) => (
+        {PERIOD_CHOICES.map((value) => (
           <button
             key={value}
             type="button"
@@ -131,7 +132,7 @@ function Periods({ applied, dayAllowed, maxMonths, disabled, onPick }: PeriodsPr
             disabled={disabled || (value === 'daily' && !dayAllowed)}
             onClick={() => onPick(value)}
           >
-            {label}
+            {PERIOD_LABELS[value]}
           </button>
         ))}
       </div>

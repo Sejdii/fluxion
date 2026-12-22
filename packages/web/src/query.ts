@@ -1,6 +1,7 @@
+import type { Period } from '@fluxion/core';
 import { settingsKey, settingsParams, type DashboardSettings } from './dashboard-settings.js';
 
-export type Period = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'sprint';
+export type { Period };
 
 export interface Range {
   since: string;
