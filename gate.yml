@@ -1,0 +1,17 @@
+stages:
+  - name: static checks
+    steps:
+      - { name: dependency-cruiser, run: pnpm exec tsx scripts/depcruise-check.ts }
+      - { name: secretlint, run: pnpm run secretlint }
+      - { name: prettier, run: pnpm run format:check }
+      - { name: eslint, run: pnpm run lint }
+      - { name: typecheck, run: pnpm run typecheck }
+  - name: unit tests
+    steps:
+      - { name: unit tests, run: pnpm run test }
+  - name: web build
+    steps:
+      - { name: web build, run: pnpm run build }
+  - name: e2e
+    steps:
+      - { name: playwright, run: pnpm run e2e }
