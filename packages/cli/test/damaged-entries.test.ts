@@ -37,7 +37,6 @@ function adapters(): Adapters & { localCache: InMemoryLocalCache } {
     pullRequests: source,
     repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
     localCache: new InMemoryLocalCache(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
   });
 }
 

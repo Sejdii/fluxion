@@ -37,7 +37,6 @@ function world() {
       pullRequests: source,
       repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
       localCache,
-      now: () => new Date('2026-05-20T10:00:00Z'),
     }),
   );
   const run = async (...args: string[]) => {

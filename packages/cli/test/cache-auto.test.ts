@@ -39,7 +39,6 @@ function world(autoSave = new InMemoryAutoSaveSetting()) {
       repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
       localCache,
       autoSave,
-      now: () => new Date('2026-05-20T10:00:00Z'),
     }),
   );
   const run = async (...args: string[]) => {

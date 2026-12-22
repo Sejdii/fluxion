@@ -1,45 +1,8 @@
-import { InMemoryGitHistorySource, type CommitActivity, type RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeRunners } from '../src/composition.js';
-import { runCli } from '../src/program.js';
-import { locatorOf } from './fake-locator.js';
-import { adaptersOver } from './adapters-over.js';
-
-const app: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'app' };
-const lib: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'lib' };
-
-const checkouts = [
-  { path: 'app', repository: app },
-  { path: 'lib', repository: lib },
-];
-
-function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions, isRevert: false };
-}
-
-function world() {
-  const history = new InMemoryGitHistorySource();
-  const runners = composeRunners(
-    adaptersOver({
-      gitHistory: history,
-      repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
-      githubAccess: () => Promise.resolve({ state: 'missing' }),
-      now: () => new Date('2026-05-20T10:00:00Z'),
-    }),
-  );
-  const run = async (...args: string[]) => {
-    const outcome = { code: -1, stdout: '', stderr: '' };
-    outcome.code = await runCli(args, runners, {
-      stdout: (text) => (outcome.stdout += text),
-      stderr: (text) => (outcome.stderr += text),
-    });
-    return outcome;
-  };
-  return { history, run };
-}
+import { commit, gitWorld } from './git-world.js';
 
 function shallowWorld() {
-  const { history, run } = world();
+  const { history, run } = gitWorld();
   history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 2), commit('2026-03-20T10:00:00Z', 5, 5)]);
   history.set('/work/lib', [commit('2026-03-11T10:00:00Z', 1, 1)]);
   history.markShallow('/work/app');
@@ -68,7 +31,7 @@ test('aShallowRepositoryStillGetsItsTable', async () => {
 });
 
 test('noNoteIsPrintedForARepositoryThatIsNotShallow', async () => {
-  const { history, run } = world();
+  const { history, run } = gitWorld();
   history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 2)]);
 
   const outcome = await run('git', 'linesChanged', 'total', 'overall', '--repos', 'app');
@@ -77,7 +40,7 @@ test('noNoteIsPrintedForARepositoryThatIsNotShallow', async () => {
 });
 
 test('theJsonOutputCarriesTheShallowNotes', async () => {
-  const { history, run } = world();
+  const { history, run } = gitWorld();
   history.set('/work/app', [commit('2026-03-10T10:00:00Z', 10, 2)]);
   history.markShallow('/work/app');
 

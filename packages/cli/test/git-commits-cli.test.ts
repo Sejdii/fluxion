@@ -48,7 +48,6 @@ async function run(...args: string[]) {
       gitHistory: gitHistorySource,
       repositories: locatorOf(workDir, () => [checkout]),
       githubAccess: () => Promise.resolve({ state: 'missing' }),
-      now: () => new Date('2026-05-20T10:00:00Z'),
     }),
   );
   const outcome = { code: -1, stdout: '', stderr: '' };

@@ -42,7 +42,6 @@ async function dashboardOver(localCache = new InMemoryLocalCache()) {
       repositories: locatorOf('/work', () => [{ path: 'web', repository: web }]),
       localCache,
       autoSave,
-      now: () => new Date('2026-05-20T10:00:00Z'),
     }),
     {},
   );

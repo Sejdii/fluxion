@@ -44,7 +44,6 @@ async function world() {
       gitHistory: history,
       repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
       githubAccess: () => (calls.github++, Promise.resolve({ state: 'missing' })),
-      now: () => new Date('2026-05-20T10:00:00Z'),
     }),
     {},
   );

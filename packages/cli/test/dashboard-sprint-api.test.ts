@@ -10,10 +10,8 @@ import {
 import { expect, test } from 'vitest';
 import { composeDashboard } from '../src/composition.js';
 import { createDashboardApp } from '../src/http/dashboard-app.js';
-import { locatorOf } from './fake-locator.js';
-import { adaptersOver } from './adapters-over.js';
+import { sprintAdapters, checkout } from './sprint-world.js';
 
-const checkout = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
 const ann = { login: 'ann', isBot: false };
 const bob = { login: 'bob', isBot: false };
 const RANGE = 'period=sprint&since=2026-05-04&until=2026-05-31';
@@ -38,21 +36,16 @@ function commit(committedAt: string): CommitActivity {
   return { committedAt, additions: 1, deletions: 0, isRevert: false };
 }
 
-function sprintAdapters(source: InMemoryPullRequestSource, sprint: InMemorySprintSetting) {
+function historyWithTwoCommits(): InMemoryGitHistorySource {
   const history = new InMemoryGitHistorySource();
   history.set('/work/app', [commit('2026-05-06T10:00:00Z'), commit('2026-05-20T10:00:00Z')]);
-  return adaptersOver({
-    pullRequests: source,
-    gitHistory: history,
-    repositories: locatorOf('/work', () => [checkout]),
-    sprint,
-    now: () => new Date('2026-05-20T10:00:00Z'),
-  });
+  return history;
 }
 
 async function world(sprint = new InMemorySprintSetting()) {
   const source = new InMemoryPullRequestSource();
-  const api = createDashboardApp(await composeDashboard(sprintAdapters(source, sprint), {}), '/srv/web');
+  const adapters = sprintAdapters({ pullRequests: source, gitHistory: historyWithTwoCommits(), sprint });
+  const api = createDashboardApp(await composeDashboard(adapters, {}), '/srv/web');
   const put = (body: unknown) =>
     api.request('/api/sprint', {
       method: 'PUT',

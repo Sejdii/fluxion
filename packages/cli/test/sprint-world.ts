@@ -6,12 +6,12 @@ import {
   type PullRequestActivity,
   type SprintSetting,
 } from '@fluxion/core';
-import { composeRunners } from '../src/composition.js';
+import { composeRunners, type Adapters } from '../src/composition.js';
 import { runCli } from '../src/program.js';
 import { locatorOf } from './fake-locator.js';
 import { adaptersOver } from './adapters-over.js';
 
-const checkout = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
+export const checkout = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
 const ann = { login: 'ann', isBot: false };
 const bob = { login: 'bob', isBot: false };
 export const TWO_WEEKS = new InMemorySprintSetting({ start: '2026-05-04', end: '2026-05-15' });
@@ -35,26 +35,31 @@ function commit(committedAt: string): CommitActivity {
   return { committedAt, additions: 1, deletions: 0, isRevert: false };
 }
 
-function sprintAdapters(
+export function sprintAdapters<Overrides extends Partial<Adapters>>(overrides: Overrides) {
+  return adaptersOver({ repositories: locatorOf('/work', () => [checkout]), ...overrides });
+}
+
+function sprintRunners(
   source: InMemoryPullRequestSource,
   history: InMemoryGitHistorySource,
   sprint: SprintSetting,
   now: Date,
 ) {
-  return adaptersOver({
-    pullRequests: source,
-    gitHistory: history,
-    repositories: locatorOf('/work', () => [checkout]),
-    githubAccess: () => Promise.resolve({ state: 'missing' }),
-    sprint,
-    now: () => now,
-  });
+  return composeRunners(
+    sprintAdapters({
+      pullRequests: source,
+      gitHistory: history,
+      githubAccess: () => Promise.resolve({ state: 'missing' }),
+      sprint,
+      now: () => now,
+    }),
+  );
 }
 
 export function world(sprint: SprintSetting = new InMemorySprintSetting(), now = new Date('2026-05-20T10:00:00Z')) {
   const source = new InMemoryPullRequestSource();
   const history = new InMemoryGitHistorySource();
-  const runners = composeRunners(sprintAdapters(source, history, sprint, now));
+  const runners = sprintRunners(source, history, sprint, now);
   const run = async (...args: string[]) => {
     const outcome = { code: -1, stdout: '', stderr: '' };
     outcome.code = await runCli(args, runners, {
