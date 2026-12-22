@@ -184,6 +184,7 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
         selectedId={selection.selectedId ?? metrics[0]?.id ?? ''}
         onSelect={selection.choose}
         loading={state.loading}
+        git={state.activeGroup === GIT_HISTORY}
         day={day}
       />
       <DetailPane state={state} selection={selection} />

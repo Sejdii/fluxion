@@ -185,7 +185,8 @@ test('railRowsCarryDecorativeSparklines', async ({ page, data }) => {
 
   await openDashboard(page);
 
-  await expect(page.locator('[role="option"] svg[aria-hidden="true"]')).toHaveCount(7);
+  const metrics = await page.getByRole('option').count();
+  await expect(page.locator('[role="option"] svg[aria-hidden="true"]')).toHaveCount(metrics);
 });
 
 test('mergedPrsBarsAppearWhenShownAndTooltipShowsBothNAndTheCommentTotal', async ({ page, data }) => {

@@ -89,7 +89,8 @@ test('railIsASingleTabStop', async ({ page, data }) => {
   await openDashboard(page);
 
   await expect(page.locator('[role="option"][tabindex="0"]')).toHaveCount(1);
-  await expect(page.locator('[role="option"][tabindex="-1"]')).toHaveCount(6);
+  const metrics = await page.getByRole('option').count();
+  await expect(page.locator('[role="option"][tabindex="-1"]')).toHaveCount(metrics - 1);
 });
 
 test('tabOrderIsTopBarThenGroupTabsThenLocalCacheStripThenRailThenStage', async ({ page, data }) => {

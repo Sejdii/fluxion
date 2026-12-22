@@ -14,6 +14,7 @@ interface RailProps {
   selectedId: string;
   onSelect(id: string): void;
   loading: boolean;
+  git?: boolean;
   day: WorkingDay;
 }
 
@@ -102,12 +103,12 @@ function keyHandler(props: RailProps, rows: { current: (HTMLDivElement | null)[]
 }
 
 export function Rail(props: RailProps) {
-  const { metrics, selectedId, onSelect, loading, day } = props;
+  const { metrics, selectedId, onSelect, loading, git = false, day } = props;
   const rows = useRef<(HTMLDivElement | null)[]>([]);
   const onKeyDown = keyHandler(props, rows);
   return (
     <aside className="rail">
-      {loading ? <RailSkeleton /> : null}
+      {loading ? <RailSkeleton git={git} /> : null}
       {loading || metrics.length === 0 ? null : (
         <div role="listbox" aria-label="Metrics" className="metric-list" onKeyDown={onKeyDown}>
           {metrics.map((metric, index) => (

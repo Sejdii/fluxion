@@ -73,9 +73,22 @@ test('theStatusLineCyclesThroughTheMessages', async ({ page, data }) => {
 
   await page.goto('/');
 
-  await expect(page.getByRole('status')).toHaveText('Loading all six metrics…');
+  await expect(page.getByRole('status')).toHaveText(/^Loading all \d+ metrics…$/);
   await expect(page.getByRole('status')).toHaveText('Fetching 5 merged pull requests…');
   await release();
+});
+
+test('theLoadingScreenShowsAsManyMetricsAsTheRail', async ({ page, data }) => {
+  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
+  const release = await holdLoads(page);
+  await page.goto('/');
+  const status = await page.getByRole('status').innerText();
+  const placeholders = await page.getByTestId('metric-placeholder').count();
+
+  await release();
+
+  await expect(page.getByRole('option')).toHaveCount(placeholders);
+  expect(status).toBe(`Loading all ${placeholders} metrics…`);
 });
 
 test('aFailedReloadShowsTheErrorWithoutOldDataAndRetryLoadsTheData', async ({ page, data }) => {

@@ -54,3 +54,22 @@ test('gitHistoryHasThreeChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', as
   await expect(page.getByRole('img', { name: 'Daily rate of lines deleted per period' })).toBeVisible();
   expect(requests).toHaveLength(before);
 });
+
+test('theGitHistoryLoadingScreenShowsAsManyMetricsAsTheRail', async ({ page }) => {
+  let release = (): void => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/git/jobs?*', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+  const placeholders = await page.getByTestId('metric-placeholder').count();
+
+  release();
+
+  await expect(page.getByRole('option')).toHaveCount(placeholders);
+});
