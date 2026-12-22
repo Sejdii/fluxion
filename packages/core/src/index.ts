@@ -20,6 +20,7 @@ export type {
 } from './source/pull-request-source.js';
 export type { DateRange, InstantRange, ReadWindow } from './calendar/date-range.js';
 export { PERIODS } from './calendar/range.js';
+export type { Period, QueryPeriod } from './calendar/range.js';
 export { NO_SPRINT_MESSAGE, isValidSprint, shownSprint, sprintFrom } from './calendar/sprint.js';
 export type { ShownSprint, Sprint } from './calendar/sprint.js';
 export { InMemorySprintSetting } from './sprint-setting.js';

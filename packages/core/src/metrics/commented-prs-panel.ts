@@ -1,3 +1,4 @@
+import type { QueryPeriod } from '../calendar/range.js';
 import type { PeriodBucket } from '../calendar/periods.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { commentedCount } from './commented-prs.js';
@@ -27,7 +28,7 @@ export interface CommentedPrsInput {
   buckets: PeriodBucket<PullRequestActivity>[];
   selected: Sample;
   coverageOf(span: PeriodBucket<PullRequestActivity>['span']): Coverage;
-  period: string;
+  period: QueryPeriod;
   schedule: WorkSchedule | undefined;
 }
 

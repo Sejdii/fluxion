@@ -9,7 +9,7 @@ import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import type { MetricPorts } from '../../metric-ports.js';
-import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
+import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
@@ -54,7 +54,7 @@ export interface DashboardMetric {
 }
 
 export interface Dashboard {
-  period: string;
+  period: QueryPeriod;
   range: DateRange;
   n: number;
   fetchedAt: string;
@@ -69,7 +69,7 @@ export interface Dashboard {
 }
 
 interface Pools {
-  period: string;
+  period: QueryPeriod;
   range: DateRange;
   history: SelectedHistory;
   selected: Sample;
@@ -138,11 +138,12 @@ function commentedPrsPanelOf(
 
 interface LoadPlan {
   request: DashboardRequest;
+  period: QueryPeriod;
   range: DateRange;
   history: SelectedHistory;
 }
 
-async function loadPools({ request, range, history }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
+async function loadPools({ request, period, range, history }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
   const damagedLog = new DamagedEntryLog();
   const onMonthFetched = trackMonths(history.utcDatesOf(range), history.reads, onProgress);
   const located = await history.locatedPullRequestsIn(range, { onMonthFetched, damaged: damagedLog });
@@ -151,7 +152,7 @@ async function loadPools({ request, range, history }: LoadPlan, onProgress: Prog
     coverage: history.coverageOf(range),
   };
   return {
-    period: request.period,
+    period,
     range,
     history,
     selected,
@@ -169,13 +170,14 @@ export async function queryDashboard(
   onProgress: ProgressListener = () => undefined,
 ): Promise<Dashboard> {
   const definitions = definitionsOf(request.family).filter((definition) => !definition.panelOnly);
-  const { range, timeZone } = resolvePeriods(request, now, true);
+  const { range, bucketing, timeZone } = resolvePeriods(request, now, true);
+  const { period } = bucketing;
   const history = await selectedHistoryOf(ports, timeZone);
-  const pools = await loadPools({ request, range, history }, onProgress);
+  const pools = await loadPools({ request, period, range, history }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
   const localCache = await localCacheCoverageOf(ports.localCache, history, range, now);
   return {
-    period: request.period,
+    period,
     range,
     n: pools.selected.pullRequests.length,
     fetchedAt: now.toISOString(),

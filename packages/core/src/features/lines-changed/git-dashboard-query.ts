@@ -1,7 +1,7 @@
 import type { CommitActivity } from '../../source/git-history-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import { bucketsOf, type Bucketing } from '../../calendar/periods.js';
-import { DAY_PERIOD_MAX_MONTHS } from '../../calendar/range.js';
+import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import { DAILY_RATE_UNIT, linesOf, LINE_PARTS, type LinePart } from '../../metrics/lines-changed.js';
@@ -38,7 +38,7 @@ export interface GitDashboardMetric {
 }
 
 export interface GitDashboard {
-  period: string;
+  period: QueryPeriod;
   range: DateRange;
   n: number;
   fetchedAt: string;
@@ -103,7 +103,7 @@ function metricOf(
   { id, unit, key, rowOf }: Statistic,
   periods: PeriodTotals[],
   whole: PeriodTotals,
-  period: string,
+  period: QueryPeriod,
 ): GitDashboardMetric {
   const rows = periods.map(rowOf);
   const { n, values, noCountedDays } = rowOf(whole);
@@ -143,14 +143,14 @@ function shareRowOf(totals: PeriodTotals): GitDashboardRow {
   };
 }
 
-function revertRateOf(periods: PeriodTotals[], whole: PeriodTotals, period: string): GitDashboardMetric {
+function revertRateOf(periods: PeriodTotals[], whole: PeriodTotals, period: QueryPeriod): GitDashboardMetric {
   const rows = periods.map(shareRowOf);
   const { n, values, detail } = shareRowOf(whole);
   const singleValue = { n, values, ...(detail ? { detail } : {}) };
   return { id: revertRate.id, unit: 'share', rows, singleValue, trend: trendOf(rows, 'share', period) };
 }
 
-function metricsOf(periods: PeriodTotals[], whole: PeriodTotals, period: string): GitDashboardMetric[] {
+function metricsOf(periods: PeriodTotals[], whole: PeriodTotals, period: QueryPeriod): GitDashboardMetric[] {
   const totals = COUNTED.map(({ id, unit, measure }) => ({
     id,
     unit,
@@ -204,16 +204,17 @@ export async function queryGitDashboard(
   await checkAvailable(ports.history, repositories);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const periods = periodsOf(bucketing, commits, now, today);
-  const whole = wholeOf(request.period, commits, countedDays(range, today, request.workSchedule));
+  const { period } = bucketing;
+  const whole = wholeOf(period, commits, countedDays(range, today, request.workSchedule));
   return {
-    period: request.period,
+    period,
     range,
     n: commits.length,
     fetchedAt: now.toISOString(),
     dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: repositories.map(({ name }) => name),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
-    metrics: metricsOf(periods, whole, request.period),
+    metrics: metricsOf(periods, whole, period),
     panels: panelsOf(shallowNotes, periods, whole),
     emptyMessage: EMPTY_MESSAGE,
   };

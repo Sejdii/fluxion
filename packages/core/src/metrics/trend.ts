@@ -1,6 +1,7 @@
 import { mannKendallScore, theilSenLine } from './trend-statistics.js';
 import { rounded, summarize, type Statistic } from './statistics.js';
 import type { SampleSummary } from './sample-summary.js';
+import type { QueryPeriod } from '../calendar/range.js';
 
 const PERCENT = 100;
 const STEADY_PERCENT = 10;
@@ -8,9 +9,21 @@ const SIGNIFICANT_SCORE = 1.96;
 const ENDS_SHARE = 3;
 const MIN_END_PERIODS = 2;
 
-const MAX_END_PERIODS: Record<string, number> = { daily: 10, weekly: 8, monthly: 3, yearly: 2, sprint: 4 };
 const MONTHS_PER_QUARTER = 3;
-const SMOOTHING_PERIODS: Record<string, number> = { daily: 7, weekly: 7, monthly: 3, yearly: 3 };
+
+interface TrendWindow {
+  maxEndPeriods: number;
+  smoothingPeriods: number;
+}
+
+const TREND_WINDOWS: Record<QueryPeriod, TrendWindow> = {
+  daily: { maxEndPeriods: 10, smoothingPeriods: 7 },
+  weekly: { maxEndPeriods: 8, smoothingPeriods: 7 },
+  monthly: { maxEndPeriods: 3, smoothingPeriods: 3 },
+  yearly: { maxEndPeriods: 2, smoothingPeriods: 3 },
+  sprint: { maxEndPeriods: 4, smoothingPeriods: 3 },
+  overall: { maxEndPeriods: 0, smoothingPeriods: 1 },
+};
 
 export interface TrendRow extends SampleSummary {
   period: string;
@@ -119,8 +132,8 @@ function figureOf(usable: UsablePeriod[], size: number): TrendFigure {
   return verdict === 'rising' || verdict === 'falling' ? { ...figure, fit: fitOf(usable) } : figure;
 }
 
-function smoothedOf(rows: TrendRow[], statistic: Statistic, period: string): (number | null)[] {
-  const reach = Math.floor((SMOOTHING_PERIODS[period] ?? 1) / 2);
+function smoothedOf(rows: TrendRow[], statistic: Statistic, period: QueryPeriod): (number | null)[] {
+  const reach = Math.floor(TREND_WINDOWS[period].smoothingPeriods / 2);
   const values = rows.map((row) => valueOf(row, statistic));
   return rows.map((row, index) => {
     const near = values
@@ -150,15 +163,15 @@ function stepsOf(rows: TrendRow[], statistic: Statistic): TrendEnd[] {
   });
 }
 
-function verdictPartOf(rows: TrendRow[], statistic: Statistic, period: string): TrendFigure | NotEnoughPeriods {
+function verdictPartOf(rows: TrendRow[], statistic: Statistic, period: QueryPeriod): TrendFigure | NotEnoughPeriods {
   const usable = usablePeriodsOf(rows, statistic);
-  const size = Math.min(MAX_END_PERIODS[period] ?? 0, Math.floor(usable.length / ENDS_SHARE));
+  const size = Math.min(TREND_WINDOWS[period].maxEndPeriods, Math.floor(usable.length / ENDS_SHARE));
   if (size < MIN_END_PERIODS)
     return { verdict: 'notEnoughPeriods', usable: usable.length, needed: MIN_END_PERIODS * ENDS_SHARE };
   return figureOf(usable, size);
 }
 
-export function trendOf(rows: TrendRow[], statistic: Statistic, period: string): Trend {
+export function trendOf(rows: TrendRow[], statistic: Statistic, period: QueryPeriod): Trend {
   return {
     ...verdictPartOf(rows, statistic, period),
     smoothed: smoothedOf(rows, statistic, period),
