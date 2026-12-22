@@ -1,3 +1,4 @@
+import type { AgentTally } from './agent-prs.js';
 import type { DateRange } from '../calendar/date-range.js';
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { MigrationFacts } from '../repositories/migration.js';
@@ -15,6 +16,7 @@ export interface MetricRow extends Coverage {
   changed?: number;
   lowSample?: true;
   detail?: string;
+  agents?: AgentTally;
   inProgress?: true;
 }
 

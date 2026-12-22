@@ -1,5 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
+  addAgent,
+  fetchAgents,
+  removeAgent,
+  resetAgents,
   deleteLocalCache,
   deleteLocalCacheRepository,
   fetchDashboard,
@@ -32,6 +36,10 @@ const SOURCE = {
   deleteAll: deleteLocalCache,
   turnAutoSave,
   saveRange,
+  agents: fetchAgents,
+  addAgent,
+  removeAgent,
+  resetAgents,
 };
 
 function browserStorage(): Storage | undefined {

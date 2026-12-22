@@ -1,0 +1,70 @@
+import { expect, test } from 'vitest';
+import {
+  InMemoryAgentListSetting,
+  InMemoryPullRequestSource,
+  InMemoryRepositoryFinder,
+  UsageError,
+  queryMetric,
+  type MetricRequest,
+  type PullRequestActivity,
+  type RepositoryRef,
+} from '../../../src/index.js';
+
+const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
+const now = new Date('2026-03-20T10:00:00Z');
+
+function mergedBy(number: number, login: string): PullRequestActivity {
+  return {
+    number,
+    author: { login, isBot: false },
+    createdAt: '2025-01-01T00:00:00Z',
+    mergedAt: '2026-02-10T12:00:00Z',
+    additions: 1,
+    deletions: 0,
+    draftEvents: [],
+    comments: [],
+    reviewComments: [],
+    reviews: [],
+    commitAuthors: [{ login: 'claude', email: 'noreply@anthropic.com' }],
+  };
+}
+
+function query(overrides: Partial<MetricRequest> = {}) {
+  const source = new InMemoryPullRequestSource();
+  source.set(repository, [mergedBy(1, 'claude'), mergedBy(2, 'ann')]);
+  const ports = {
+    pullRequests: source,
+    repositories: new InMemoryRepositoryFinder(repository),
+    agentList: new InMemoryAgentListSetting(),
+  };
+  const request = {
+    family: 'pr',
+    metric: 'agentPrs',
+    statistic: 'share',
+    period: 'monthly',
+    since: '2026-02-01',
+    until: '2026-02-28',
+    ...overrides,
+  };
+  return queryMetric(ports, request, now);
+}
+
+test('aRowCarriesTheShareAndTheCounts', async () => {
+  const result = await query();
+
+  expect(result.rows).toEqual([
+    { period: '2026-02', n: 2, value: 100, lowSample: true, agents: { agent: 2, judged: 2, unjudged: 0 } },
+  ]);
+});
+
+test('onlyAuthorCountsWhatAgentsOpened', async () => {
+  const result = await query({ onlyAuthor: true });
+
+  expect(result.rows[0]?.value).toBe(50);
+});
+
+test('onlyAuthorIsAUsageErrorForOtherMetrics', async () => {
+  const result = query({ metric: 'prSize', statistic: 'median', onlyAuthor: true });
+
+  await expect(result).rejects.toThrow(new UsageError('--only-author works only with agentPrs'));
+});

@@ -19,8 +19,9 @@ import { afterDelete, saveRange, showLocalCacheSummary, turnAutoSave } from './l
 import { openGitHistory } from './git-history-session.js';
 import { openStorage } from './storage-session.js';
 import { afterSprint, saveSprint } from './sprint-session.js';
+import { agentActions, type AgentActions, type AgentSource, type AgentState } from './agent-session.js';
 
-export interface DashboardState {
+export interface DashboardState extends Pick<AgentState, 'agents' | 'agentsError'> {
   options: RepositoryOption[];
   serverTimeZone: string | null;
   groups: GroupAvailability[];
@@ -42,7 +43,7 @@ export interface DashboardState {
   sprintError: string | null;
 }
 
-export interface DashboardActions {
+export interface DashboardActions extends AgentActions {
   apply(query: Query): void;
   openGroup(id: string): void;
   refresh(): void;
@@ -57,7 +58,7 @@ export interface DashboardActions {
   saveSprint(start: string, end: string): void;
 }
 
-export interface DashboardSource {
+export interface DashboardSource extends AgentSource {
   repositories(): Promise<RepositoryOption[]>;
   timeZone(): Promise<string | null>;
   sprint(timeZone?: string): Promise<ShownSprint | null>;
@@ -106,6 +107,8 @@ const INITIAL: DashboardState = {
   storage: null,
   sprint: null,
   sprintError: null,
+  agents: null,
+  agentsError: null,
 };
 export const PULL_REQUESTS = 'pr';
 export { GIT_HISTORY } from './git-history-session.js';
@@ -291,5 +294,6 @@ export function createLoadSession(environment: Environment): LoadSession {
     saveSprint: (start, end) => saveSprint(context, start, end, (query) => load(context, query, false)),
     turnAutoSave: (on) => turnAutoSave(context, on),
     ...storageActions(context),
+    ...agentActions(context),
   };
 }

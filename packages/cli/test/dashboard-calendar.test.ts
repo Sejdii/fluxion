@@ -1,6 +1,7 @@
 import { readDashboard } from './read-dashboard.js';
 import {
   InMemoryExportStore,
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemorySprintSetting,
@@ -46,6 +47,7 @@ function dashboardStarted(start: DashboardStart) {
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort: new InMemoryDefaultPortSetting(),
     sprint: new InMemorySprintSetting(),
+    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-06-20T10:00:00Z'),
   };
   return composeDashboard(adapters, start);

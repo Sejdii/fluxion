@@ -16,5 +16,9 @@ export const unusedRunners: Runners = {
   showSprint: unused,
   setSprint: unused,
   resetSprint: unused,
+  listAgents: unused,
+  addAgent: unused,
+  removeAgent: unused,
+  resetAgents: unused,
   serve: unused,
 };

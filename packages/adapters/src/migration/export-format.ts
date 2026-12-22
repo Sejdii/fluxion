@@ -2,7 +2,8 @@ import { DataError, locationName, type PullRequestActivity, type RepositoryExpor
 import { isObject, isPullRequest, recordOf } from '../activity-records.js';
 import { repositoryOf } from './fields.js';
 
-const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 2;
+const READ_VERSIONS: unknown[] = [1, FORMAT_VERSION];
 
 const isDay = (value: unknown): boolean =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
@@ -25,9 +26,9 @@ function documentOf(text: string, file: string): Record<string, unknown> {
 export function exportOf(text: string, file: string): RepositoryExport {
   const document = documentOf(text, file);
   const { version, until, pullRequests } = document;
-  if (version !== FORMAT_VERSION)
+  if (!READ_VERSIONS.includes(version))
     throw new DataError(
-      `Export ${file} has format version ${String(version)}, but this Fluxion reads version ${FORMAT_VERSION}`,
+      `Export ${file} has format version ${String(version)}, but this Fluxion reads versions ${READ_VERSIONS.join(' and ')}`,
     );
   if (!isDay(until) || !Array.isArray(pullRequests) || !pullRequests.every(isPullRequest)) {
     throw new DataError(`Export ${file} is broken: it has missing or invalid fields`);

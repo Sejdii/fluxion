@@ -20,6 +20,7 @@ const pullRequests: PullRequestActivity[] = [
     comments: [{ actor: null, at: '2026-04-02T00:00:00Z' }],
     reviewComments: [{ actor: { login: 'ci', isBot: true }, at: '2026-04-02T01:00:00Z' }],
     reviews: [{ actor: { login: 'bob', isBot: false }, at: '2026-04-02T02:00:00Z', hasBody: true }],
+    commitAuthors: [{ login: null, email: 'noreply@anthropic.com' }],
   },
 ];
 
@@ -71,7 +72,7 @@ test('aFileThatIsNotAnObjectIsDamaged', async () => {
 });
 
 test('aFileWithInvalidRecordsIsDamaged', async () => {
-  expect(await readingOf(JSON.stringify({ version: 1, pullRequests: [{ number: 'seven' }] }))).toEqual({
+  expect(await readingOf(JSON.stringify({ version: 2, pullRequests: [{ number: 'seven' }] }))).toEqual({
     state: 'damaged',
   });
 });
@@ -110,4 +111,8 @@ test('concurrentWritesOfOneMonthLeaveOneWholeEntry', async () => {
     expect.toBeOneOf([1, 200]),
     ['2026-04-01..2026-04-30.json'],
   ]);
+});
+
+test('aMonthSavedBeforeCommitAuthorsWereKeptIsOutdated', async () => {
+  expect(await readingOf(JSON.stringify({ version: 1, pullRequests: [] }))).toEqual({ state: 'outdated' });
 });

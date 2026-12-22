@@ -77,4 +77,4 @@ migrations:
 - From then on, a recorded export is read instead of the former host, with the same results and without logging in to it. A repository under `notFound` is treated as new for that location.
 - A missing or broken export, or one that ends before `until`, fails the query (exit `2`).
 - Each repository is recorded as it finishes, so running the command again continues where it stopped. A failure exits `2`, leaves no partial file and keeps an existing export.
-- An export holds no titles, code or comment text. It does hold user logins. It may become the only copy of that history, so keep it somewhere safe.
+- An export holds no titles, code or comment text. It does hold user logins and the emails of commit authors. Exports recorded before commit authors were kept (format version 1) are still read; record them again with `--force`, while the former host still exists, to judge them for [Agent PR share](metrics.md#agent-pr-share). It may become the only copy of that history, so keep it somewhere safe.

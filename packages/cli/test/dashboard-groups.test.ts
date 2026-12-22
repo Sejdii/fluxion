@@ -1,4 +1,5 @@
 import {
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemorySprintSetting,
@@ -47,6 +48,7 @@ async function dashboardWith(checkAccess: () => Promise<GithubAccess>) {
       autoSave: new InMemoryAutoSaveSetting(),
       defaultPort: new InMemoryDefaultPortSetting(),
       sprint: new InMemorySprintSetting(),
+      agentList: new InMemoryAgentListSetting(),
       now: () => new Date('2026-06-20T10:00:00Z'),
     },
     {},

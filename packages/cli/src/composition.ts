@@ -29,6 +29,7 @@ import {
   type Sprint,
   type SprintSetting,
   UsageError,
+  type AgentListSetting,
   type WorkSchedule,
 } from '@fluxion/core';
 import {
@@ -39,6 +40,7 @@ import {
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
 import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
+import { agentListUseCase, agentRunners } from './agent-use-case.js';
 import { sprintRunners, sprintUseCase } from './sprint-use-case.js';
 import { sessionCached } from './session-cached.js';
 import { gitMetric, gitProblems } from './git-history.js';
@@ -60,6 +62,7 @@ export interface Adapters {
   autoSave: AutoSaveSetting;
   defaultPort: DefaultPortSetting;
   sprint: SprintSetting;
+  agentList: AgentListSetting;
   now(): Date;
 }
 
@@ -183,6 +186,7 @@ function dashboardUseCase(
     localCache: localCacheUseCase(adapters, pullRequests, requests),
     timeZone: start.workSchedule?.timeZone ?? null,
     sprint: sprintUseCase(adapters.sprint, now),
+    agents: agentListUseCase(adapters.agentList),
     repositories: selection.options,
     count: async ({ repos, workSchedule, ...query }) =>
       queryPullRequestCount(portsOf(repos), { ...query, ...scheduleOf(workSchedule) }, now()),
@@ -244,6 +248,10 @@ function portRunners(setting: DefaultPortSetting): PortRunners {
   };
 }
 
+function settingRunners({ defaultPort, sprint, agentList, now }: Adapters) {
+  return { ...portRunners(defaultPort), ...sprintRunners(sprint, now), ...agentRunners(agentList) };
+}
+
 function serveRunner(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
@@ -263,6 +271,7 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
   const portsFor = (repos: string[] | undefined): MetricPorts => ({
     pullRequests,
     repositories: locatedRepositories(repositories, repos),
+    agentList: adapters.agentList,
   });
   return {
     metric: async ({ repos, migration, part, ...queried }) => {
@@ -282,8 +291,7 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
     localCacheStatus: () => localCacheStatus(adapters.localCache),
     clearLocalCache: (repository) => clearLocalCache(adapters.localCache, repository),
     turnAutoSave: (on) => adapters.autoSave.turn(on),
-    ...portRunners(adapters.defaultPort),
-    ...sprintRunners(adapters.sprint, now),
+    ...settingRunners(adapters),
     serve: serveRunner(adapters, pullRequests, start),
   };
 }

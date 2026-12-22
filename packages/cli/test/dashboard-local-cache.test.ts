@@ -1,4 +1,5 @@
 import {
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemorySprintSetting,
@@ -51,6 +52,7 @@ async function dashboardOver(localCache = new InMemoryLocalCache()) {
       autoSave,
       defaultPort: new InMemoryDefaultPortSetting(),
       sprint: new InMemorySprintSetting(),
+      agentList: new InMemoryAgentListSetting(),
       now: () => new Date('2026-05-20T10:00:00Z'),
     },
     {},

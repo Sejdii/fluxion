@@ -29,13 +29,26 @@ function countCell(row: MetricRow): string {
   return row.noCountedDays ? NO_VALUE : String(row.n);
 }
 
+function agentColumns({ rows }: MetricResult): { heading: string[]; cellsOf(row: MetricRow): string[] } {
+  if (!rows.some((row) => row.agents)) return { heading: [], cellsOf: () => [] };
+  const unjudged = rows.some((row) => row.agents?.unjudged);
+  return {
+    heading: ['agent PRs', ...(unjudged ? ['not judged'] : [])],
+    cellsOf: ({ agents }) => [String(agents?.agent), ...(unjudged ? [String(agents?.unjudged)] : [])],
+  };
+}
+
 export function formatTable(query: Query, result: MetricResult): string {
   const heading = result.unit ? `${query.metric} (${result.unit})` : query.metric;
   const cell = (row: MetricRow) => {
     if (query.statistic === 'perDay') return rateCell(row, TWO_DECIMALS);
     return query.statistic === 'share' ? valueCell(row, percentOf) : valueCell(row);
   };
-  const cells = [['period', heading, 'n'], ...result.rows.map((r) => [periodCell(r), cell(r), countCell(r)])];
+  const agents = agentColumns(result);
+  const cells = [
+    ['period', heading, 'n', ...agents.heading],
+    ...result.rows.map((r) => [periodCell(r), cell(r), countCell(r), ...agents.cellsOf(r)]),
+  ];
   return `${headerLines(result)}${columns(cells)}`;
 }
 

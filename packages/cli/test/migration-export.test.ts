@@ -1,5 +1,6 @@
 import {
   InMemoryExportStore,
+  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemorySprintSetting,
@@ -41,6 +42,7 @@ function world() {
     autoSave: new InMemoryAutoSaveSetting(),
     defaultPort: new InMemoryDefaultPortSetting(),
     sprint: new InMemorySprintSetting(),
+    agentList: new InMemoryAgentListSetting(),
     now: () => new Date('2026-06-20T10:00:00Z'),
   });
   const run = async (...args: string[]) => {

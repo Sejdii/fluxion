@@ -24,7 +24,7 @@ function layer(page: Page, name: string) {
   return page.getByRole('group', { name: 'Chart layers' }).getByRole('button', { name });
 }
 
-test('railListsAllSixMetrics', async ({ page, data }) => {
+test('railListsAllSevenMetrics', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
 
   await openDashboard(page);
@@ -36,6 +36,7 @@ test('railListsAllSixMetrics', async ({ page, data }) => {
     /PR size/,
     /Comments/,
     /Reviewers/,
+    /Agent PR share/,
   ]);
 });
 
@@ -184,7 +185,7 @@ test('railRowsCarryDecorativeSparklines', async ({ page, data }) => {
 
   await openDashboard(page);
 
-  await expect(page.locator('[role="option"] svg[aria-hidden="true"]')).toHaveCount(6);
+  await expect(page.locator('[role="option"] svg[aria-hidden="true"]')).toHaveCount(7);
 });
 
 test('mergedPrsBarsAppearWhenShownAndTooltipShowsBothNAndTheCommentTotal', async ({ page, data }) => {

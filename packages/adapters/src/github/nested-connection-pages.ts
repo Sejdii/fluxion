@@ -6,12 +6,15 @@ import {
   DRAFT_EVENT_TYPES,
   REVIEW_NODES,
   THREAD_NODES,
+  COMMIT_NODES,
+  AUTHOR_NODES,
   NESTED_PAGE_SIZE,
   PAGE_INFO,
   RATE_LIMIT,
   type Connection,
   type PullRequestNode,
   type ThreadNode,
+  type CommitNode,
   type RateLimit,
 } from './merged-pull-requests-search.js';
 
@@ -20,7 +23,7 @@ interface FollowUp {
   document: string;
 }
 
-type NodeType = 'PullRequest' | 'PullRequestReviewThread';
+type NodeType = 'PullRequest' | 'PullRequestReviewThread' | 'Commit';
 
 function followUp(nodeType: NodeType, field: string, selection: string, extraArguments: string[] = []): FollowUp {
   const connectionArguments = [`first: ${NESTED_PAGE_SIZE}`, 'after: $cursor', ...extraArguments].join(', ');
@@ -42,6 +45,8 @@ const COMMENTS = followUp('PullRequest', 'comments', COMMENT_NODES);
 const REVIEWS = followUp('PullRequest', 'reviews', REVIEW_NODES);
 const REVIEW_THREADS = followUp('PullRequest', 'reviewThreads', THREAD_NODES);
 const THREAD_COMMENTS = followUp('PullRequestReviewThread', 'comments', COMMENT_NODES);
+const COMMITS = followUp('PullRequest', 'commits', COMMIT_NODES);
+const COMMIT_AUTHORS = followUp('Commit', 'authors', AUTHOR_NODES);
 const DRAFT_EVENTS = followUp('PullRequest', 'timelineItems', DRAFT_EVENT_NODES, [DRAFT_EVENT_TYPES]);
 
 interface FollowUpData {
@@ -88,6 +93,7 @@ export class NestedConnectionPages {
       comments: await this.allPages(node.id, COMMENTS, node.comments),
       reviews: await this.allPages(node.id, REVIEWS, node.reviews),
       reviewThreads: await this.threads(node.id, node.reviewThreads),
+      commits: await this.commits(node.id, node.commits),
     };
   }
 
@@ -96,6 +102,14 @@ export class NestedConnectionPages {
     const nodes: ThreadNode[] = [];
     for (const thread of all.nodes)
       nodes.push({ ...thread, comments: await this.allPages(thread.id, THREAD_COMMENTS, thread.comments) });
+    return { ...all, nodes };
+  }
+
+  private async commits(id: string, firstPage: Connection<CommitNode>): Promise<Connection<CommitNode>> {
+    const all = await this.allPages(id, COMMITS, firstPage);
+    const nodes: CommitNode[] = [];
+    for (const { commit } of all.nodes)
+      nodes.push({ commit: { ...commit, authors: await this.allPages(commit.id, COMMIT_AUTHORS, commit.authors) } });
     return { ...all, nodes };
   }
 

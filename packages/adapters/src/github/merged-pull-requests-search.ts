@@ -1,5 +1,6 @@
 import type {
   Actor,
+  CommitAuthor,
   DateRange,
   DraftEvent,
   FetchedPullRequest,
@@ -14,6 +15,8 @@ import type { GraphqlVariables } from './github-api.js';
 const PAGE_SIZE = 50;
 export const NESTED_PAGE_SIZE = 100;
 const THREAD_PAGE_SIZE = 20;
+const COMMIT_PAGE_SIZE = 20;
+const COMMIT_AUTHOR_PAGE_SIZE = 10;
 
 export const GITHUB_SEARCH_RESULT_LIMIT = 1000;
 
@@ -22,6 +25,8 @@ export const PAGE_INFO = 'pageInfo { hasNextPage endCursor }';
 export const COMMENT_NODES = 'nodes { createdAt author { login __typename } }';
 export const REVIEW_NODES = 'nodes { submittedAt body author { login __typename } }';
 export const THREAD_NODES = `nodes { id comments(first: ${NESTED_PAGE_SIZE}) { ${PAGE_INFO} ${COMMENT_NODES} } }`;
+export const AUTHOR_NODES = 'nodes { email user { login } }';
+export const COMMIT_NODES = `nodes { commit { id authors(first: ${COMMIT_AUTHOR_PAGE_SIZE}) { ${PAGE_INFO} ${AUTHOR_NODES} } } }`;
 export const DRAFT_EVENT_TYPES = 'itemTypes: [READY_FOR_REVIEW_EVENT, CONVERT_TO_DRAFT_EVENT]';
 export const DRAFT_EVENT_NODES = `nodes {
             __typename
@@ -43,7 +48,8 @@ const PULL_REQUEST_FIELDS = `
         }
         comments(first: ${NESTED_PAGE_SIZE}) { ${PAGE_INFO} ${COMMENT_NODES} }
         reviews(first: ${NESTED_PAGE_SIZE}) { ${PAGE_INFO} ${REVIEW_NODES} }
-        reviewThreads(first: ${THREAD_PAGE_SIZE}) { ${PAGE_INFO} ${THREAD_NODES} }`;
+        reviewThreads(first: ${THREAD_PAGE_SIZE}) { ${PAGE_INFO} ${THREAD_NODES} }
+        commits(first: ${COMMIT_PAGE_SIZE}) { ${PAGE_INFO} ${COMMIT_NODES} }`;
 
 export const MERGED_PULL_REQUESTS_DOCUMENT = `
 query($searchQuery: String!, $cursor: String) {
@@ -117,6 +123,15 @@ export interface ThreadNode {
   comments: Connection<CommentNode>;
 }
 
+export interface CommitAuthorNode {
+  email: string;
+  user: { login: string } | null;
+}
+
+export interface CommitNode {
+  commit: { id: string; authors: Connection<CommitAuthorNode> };
+}
+
 export interface PullRequestNode {
   id: string;
   number: number;
@@ -129,6 +144,7 @@ export interface PullRequestNode {
   comments: Connection<CommentNode>;
   reviews: Connection<ReviewNode>;
   reviewThreads: Connection<ThreadNode>;
+  commits: Connection<CommitNode>;
 }
 
 export type SearchNode = PullRequestNode & { mergedAt: string };
@@ -200,6 +216,13 @@ function toReviewComments(threads: ThreadNode[]): ReviewActivity[] {
   );
 }
 
+function toCommitAuthors(commits: CommitNode[]): CommitAuthor[] {
+  const authors = commits.flatMap(({ commit }) =>
+    commit.authors.nodes.map(({ email, user }) => ({ login: user?.login ?? null, email })),
+  );
+  return [...new Map(authors.map((author) => [`${author.login} ${author.email}`, author])).values()];
+}
+
 export function toFetched(node: PullRequestNode): FetchedPullRequest {
   return {
     number: node.number,
@@ -212,6 +235,7 @@ export function toFetched(node: PullRequestNode): FetchedPullRequest {
     comments: node.comments.nodes.map((comment) => ({ actor: toActor(comment.author), at: comment.createdAt })),
     reviewComments: toReviewComments(node.reviewThreads.nodes),
     reviews: toReviews(node.reviews.nodes),
+    commitAuthors: toCommitAuthors(node.commits.nodes),
   };
 }
 

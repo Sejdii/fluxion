@@ -1,4 +1,4 @@
-import type { Actor, PullRequestActivity, ReviewActivity } from '@fluxion/core';
+import type { Actor, CommitAuthor, PullRequestActivity, ReviewActivity } from '@fluxion/core';
 
 type Check = (value: unknown) => boolean;
 
@@ -17,6 +17,13 @@ const listOf =
   (value) =>
     Array.isArray(value) && value.every(check);
 
+const isCommitAuthor: Check = (value) =>
+  isObject(value) && (value['login'] === null || isText(value['login'])) && isText(value['email']);
+const optional =
+  (check: Check): Check =>
+  (value) =>
+    value === undefined || check(value);
+
 const FIELDS: Record<keyof PullRequestActivity, Check> = {
   number: isCount,
   author: isActor,
@@ -28,6 +35,7 @@ const FIELDS: Record<keyof PullRequestActivity, Check> = {
   comments: listOf(isActivity),
   reviewComments: listOf(isActivity),
   reviews: listOf((value) => isActivity(value) && typeof (value as Record<string, unknown>)['hasBody'] === 'boolean'),
+  commitAuthors: optional(listOf(isCommitAuthor)),
 };
 
 export const isPullRequest: Check = (value) =>
@@ -41,9 +49,14 @@ function activityOf({ actor, at }: ReviewActivity): ReviewActivity {
   return { actor: actorOf(actor), at };
 }
 
+function commitAuthorsOf(authors: CommitAuthor[] | undefined): { commitAuthors?: CommitAuthor[] } {
+  return authors ? { commitAuthors: authors.map(({ login, email }) => ({ login, email })) } : {};
+}
+
 export function recordOf(pullRequest: PullRequestActivity): PullRequestActivity {
   const { number, author, createdAt, mergedAt, additions, deletions, draftEvents, comments, reviewComments, reviews } =
     pullRequest;
+  const commitAuthors = commitAuthorsOf(pullRequest.commitAuthors);
   return {
     number,
     author: actorOf(author),
@@ -55,5 +68,6 @@ export function recordOf(pullRequest: PullRequestActivity): PullRequestActivity 
     comments: comments.map(activityOf),
     reviewComments: reviewComments.map(activityOf),
     reviews: reviews.map((review) => ({ ...activityOf(review), hasBody: review.hasBody })),
+    ...commitAuthors,
   };
 }

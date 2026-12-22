@@ -69,7 +69,7 @@ test('endJumpsToTheLastMetric', async ({ page, data }) => {
 
   await page.keyboard.press('End');
 
-  await expect(page.getByRole('option', { selected: true })).toHaveText(/Reviewers/);
+  await expect(page.getByRole('option', { selected: true })).toHaveText(/Agent PR share/);
 });
 
 test('homeJumpsToTheFirstMetric', async ({ page, data }) => {
@@ -89,7 +89,7 @@ test('railIsASingleTabStop', async ({ page, data }) => {
   await openDashboard(page);
 
   await expect(page.locator('[role="option"][tabindex="0"]')).toHaveCount(1);
-  await expect(page.locator('[role="option"][tabindex="-1"]')).toHaveCount(5);
+  await expect(page.locator('[role="option"][tabindex="-1"]')).toHaveCount(6);
 });
 
 test('tabOrderIsTopBarThenGroupTabsThenLocalCacheStripThenRailThenStage', async ({ page, data }) => {

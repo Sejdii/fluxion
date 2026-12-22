@@ -4,6 +4,7 @@ import {
   DataError,
   UsageError,
   parseWorkSchedule,
+  type AgentEntry,
   listGroups,
   type GroupResult,
   type DashboardProgress,
@@ -28,6 +29,7 @@ export interface DashboardQuery {
   until?: string;
   repos?: string[];
   workSchedule?: WorkSchedule | null;
+  onlyAuthor?: boolean;
 }
 
 export interface CountQuery {
@@ -56,7 +58,15 @@ export interface SprintUseCase {
   set(start: string, end: string, timeZone?: string): Promise<ShownSprint>;
 }
 
+export interface AgentListUseCase {
+  list(): Promise<AgentEntry[]>;
+  add(entry: string): Promise<AgentEntry[]>;
+  remove(entry: string): Promise<AgentEntry[]>;
+  reset(): Promise<AgentEntry[]>;
+}
+
 export interface DashboardUseCase {
+  agents: AgentListUseCase;
   timeZone: string | null;
   sprint: SprintUseCase;
   localCache: LocalCacheUseCase;
@@ -101,6 +111,7 @@ function queryOf(params: URLSearchParams): DashboardQuery {
   if (since) query.since = since;
   if (until) query.until = until;
   if (repos) query.repos = repos;
+  if (params.get('onlyAuthor') === 'true') query.onlyAuthor = true;
   return query;
 }
 
@@ -186,6 +197,19 @@ function addSprintRoutes(app: Hono, { sprint, timeZone }: DashboardUseCase): voi
   });
 }
 
+function addAgentRoutes(app: Hono, { agents }: DashboardUseCase): void {
+  const answer = async (context: Context, entries: Promise<AgentEntry[]>) => context.json({ agents: await entries });
+  app.get('/api/agents', (context) => answer(context, agents.list()));
+  app.delete('/api/agents', (context) => answer(context, agents.reset()));
+  app.post('/api/agents/entries', async (context) => {
+    const body: unknown = await context.req.json().catch(() => undefined);
+    const { entry } = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+    if (typeof entry !== 'string') throw new UsageError('The body must be {"entry": "login or email"}');
+    return answer(context, agents.add(entry));
+  });
+  app.delete('/api/agents/entries', (context) => answer(context, agents.remove(context.req.query('name') ?? '')));
+}
+
 function addGroupsRoute(app: Hono, useCase: DashboardUseCase): void {
   app.get('/api/groups', async (context) => {
     const params = new URL(context.req.url).searchParams;
@@ -216,6 +240,7 @@ export function createDashboardApp(
   app.get('/api/calendar', (context) => context.json({ timeZone: useCase.timeZone }));
   addGroupsRoute(app, useCase);
   addSprintRoutes(app, useCase);
+  addAgentRoutes(app, useCase);
   app.get('/api/repositories', async (context) => context.json({ repositories: await useCase.repositories() }));
   app.onError((error, context) => {
     if (error instanceof UsageError) return context.json({ error: error.message }, HTTP_BAD_REQUEST);

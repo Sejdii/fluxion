@@ -9,6 +9,7 @@ export const METRIC_NAMES: Record<string, string> = {
   prSize: 'PR size',
   comments: 'Comments',
   reviewers: 'Reviewers',
+  agentPrs: 'Agent PR share',
   linesChanged: 'Lines changed',
   linesAdded: 'Lines added',
   linesDeleted: 'Lines deleted',
@@ -47,6 +48,7 @@ const HELP: Record<string, string> = {
   linesDeletedPerDay: 'per day, deleted; working days when a schedule is set',
   commitsPerDay: 'per day, merge commits left out; working days when a schedule is set',
   revertRate: 'share of commits that are reverts, merge commits left out',
+  agentPrs: 'share of merged PRs an agent opened or has a commit in, as author or co-author',
 };
 
 const MORE_FEWER: [string, string] = ['more', 'fewer'];
@@ -56,9 +58,13 @@ const WORDS: Record<string, [string, string]> = {
   totalReviewTime: ['slower', 'faster'],
   prSize: ['larger', 'smaller'],
   revertRate: ['higher', 'lower'],
+  agentPrs: ['higher', 'lower'],
 };
 
+const ONLY_AUTHOR_HELP = 'share of merged PRs that an agent account opened';
+
 export function helpOf(metric: DashboardMetric): string {
+  if (isAgentShare(metric) && metric.onlyAuthor) return ONLY_AUTHOR_HELP;
   return HELP[metric.id] ?? '';
 }
 
@@ -86,8 +92,16 @@ export function isShare(metric: DashboardMetric): boolean {
   return metric.id === 'revertRate';
 }
 
+export function isAgentShare(metric: DashboardMetric): boolean {
+  return metric.id === 'agentPrs';
+}
+
+export function agentCountText({ agents }: DashboardSummary): string | undefined {
+  return agents ? `${agents.agent} of ${agents.judged} agent PRs` : undefined;
+}
+
 function valueKeyOf(metric: DashboardMetric): 'total' | 'share' | 'median' {
-  if (isShare(metric)) return 'share';
+  if (metric.unit === 'share') return 'share';
   return isTotal(metric) ? 'total' : 'median';
 }
 
@@ -112,6 +126,7 @@ export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {
   const key = valueKeyOf(metric);
   const commentTotals = hasTotalAlongside(metric);
   return metric.rows.map((row: DashboardRow) => ({
+    ...(row.agents ? { detail: agentCountText(row) as string, valueLabel: 'Share' } : {}),
     period: row.period,
     n: row.n,
     ...(commentTotals && !row.noCountedDays ? { commentTotal: row.values['total'] ?? 0 } : {}),

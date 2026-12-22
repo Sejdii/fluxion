@@ -1,9 +1,9 @@
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { isLowSample } from './low-sample.js';
-import type { MetricDefinition } from './registry.js';
+import type { Measurement, MetricDefinition } from './registry.js';
+import type { AgentTally } from './agent-prs.js';
 import type { Statistic } from './statistics.js';
-import type { WorkSchedule } from './work-schedule.js';
 
 export interface Sample {
   pullRequests: PullRequestActivity[];
@@ -15,21 +15,29 @@ export interface SampleSummary<Name extends string = string> extends Coverage {
   values: Record<Name, number | null>;
   lowSample?: true;
   detail?: string;
+  agents?: AgentTally;
 }
 
 export function summaryOf<Name extends Statistic>(
   definition: MetricDefinition,
   { pullRequests, coverage }: Sample,
   statistics: readonly Name[],
-  schedule?: WorkSchedule,
+  measurement: Measurement,
 ): SampleSummary<Name> {
-  const n = pullRequests.length;
+  const agents = definition.tally?.(pullRequests, measurement);
+  const n = agents ? agents.judged : pullRequests.length;
   const valueOf = (statistic: Name): number | null =>
-    coverage.noCountedDays ? null : definition.calculate(pullRequests, statistic, schedule);
+    coverage.noCountedDays ? null : definition.calculate(pullRequests, statistic, measurement);
   const values = Object.fromEntries(statistics.map((statistic) => [statistic, valueOf(statistic)])) as Record<
     Name,
     number | null
   >;
   const lowSample = definition.perPullRequest && isLowSample(n) && !coverage.noCountedDays;
-  return { n, values, ...coverage, ...(lowSample ? { lowSample: true as const } : {}) };
+  return {
+    n,
+    values,
+    ...coverage,
+    ...(lowSample ? { lowSample: true as const } : {}),
+    ...(agents ? { agents } : {}),
+  };
 }

@@ -18,6 +18,7 @@ export function fakeDashboard(overrides: Partial<DashboardUseCase> = {}): Dashbo
   return {
     timeZone: null,
     sprint: { show: unused, set: unused },
+    agents: { list: unused, add: unused, remove: unused, reset: unused },
     localCache: fakeLocalCache(),
     count: unused,
     read: unused,

@@ -20,6 +20,7 @@ const exported: RepositoryExport = {
       comments: [{ actor: null, at: '2026-02-02T00:00:00Z' }],
       reviewComments: [{ actor: { login: 'ci', isBot: true }, at: '2026-02-02T01:00:00Z' }],
       reviews: [{ actor: { login: 'bob', isBot: false }, at: '2026-02-02T02:00:00Z', hasBody: true }],
+      commitAuthors: [{ login: 'claude', email: 'noreply@anthropic.com' }],
     },
   ],
 };
@@ -63,7 +64,7 @@ test('theFileIsVersioned', async () => {
 
   const written = JSON.parse(await readFile(join(directory, file), 'utf8')) as object;
 
-  expect(written).toMatchObject({ version: 1, repository: 'old.example.com/team/web', until: '2026-03-07' });
+  expect(written).toMatchObject({ version: 2, repository: 'old.example.com/team/web', until: '2026-03-07' });
 });
 
 test('onlyTheActivityRecordsAreWritten', async () => {
@@ -94,7 +95,7 @@ const envelope = '"version":1,"repository":"a.com/b/c","until":"2026-01-01"';
 test.each([
   ['is cut off', '{"version":1,', 'is broken'],
   ['is not an object', '[]', 'is broken'],
-  ['has a newer version', '{"version":2}', 'has format version 2'],
+  ['has a newer version', '{"version":3}', 'has format version 3'],
   ['names no repository', '{"version":1,"until":"2026-01-01","pullRequests":[]}', 'is broken'],
   ['has no pull requests', `{${envelope}}`, 'is broken'],
   ['has an incomplete pull request', `{${envelope},"pullRequests":[{"number":1}]}`, 'is broken'],
@@ -118,4 +119,16 @@ test.each([
 
   expect(error).toBeInstanceOf(DataError);
   expect((error as Error).message).toContain(message);
+});
+
+test('aVersionOneExportIsStillReadWithItsCommitAuthorsUnknown', async () => {
+  const old = exported.pullRequests.map((pullRequest) => ({ ...pullRequest, commitAuthors: undefined }));
+  await writeFile(
+    join(directory, 'old.json'),
+    JSON.stringify({ version: 1, repository: 'old.example.com/team/web', until: '2026-03-07', pullRequests: old }),
+  );
+
+  const loaded = await exportStore(directory).load('old.json');
+
+  expect(loaded.pullRequests.map((pullRequest) => 'commitAuthors' in pullRequest)).toEqual([false]);
 });

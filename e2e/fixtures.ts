@@ -49,6 +49,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     releases.forEach((release) => release());
     failWith(null);
     await dashboard.sprint.reset();
+    await dashboard.agentList.reset();
   },
 });
 

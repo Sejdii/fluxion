@@ -11,6 +11,7 @@ export interface Range {
 export interface Query extends Range, DashboardSettings {
   repos: string[];
   period: Period;
+  onlyAuthor?: boolean;
 }
 
 const DEFAULT_MONTHS = 12;
@@ -35,11 +36,13 @@ export function countQueryString(query: Query): string {
 }
 
 export function queryKey(query: Query): string {
-  return [[...query.repos].sort().join(','), query.since, query.until, query.period, settingsKey(query)].join('|');
+  const repos = [...query.repos].sort().join(',');
+  const key = [repos, query.since, query.until, query.period, settingsKey(query)].join('|');
+  return query.onlyAuthor ? `${key}|onlyAuthor` : key;
 }
 
 export function selectionKey(query: Query): string {
-  return queryKey({ ...query, period: 'monthly' });
+  return queryKey({ ...query, period: 'monthly', onlyAuthor: false });
 }
 
 export function queryString(query: Query, refresh: boolean): string {
@@ -50,6 +53,7 @@ export function queryString(query: Query, refresh: boolean): string {
     period: query.period,
     ...settingsParams(query),
   });
+  if (query.onlyAuthor) params.set('onlyAuthor', 'true');
   if (refresh) params.set('refresh', 'true');
   return params.toString();
 }

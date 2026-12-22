@@ -8,6 +8,8 @@ import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entr
 import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
+import { agentRuleOf } from '../../agent-rule.js';
+import type { AgentRule } from '../../metrics/agent-prs.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
@@ -33,6 +35,7 @@ export interface DashboardRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
+  onlyAuthor?: boolean | undefined;
 }
 
 export interface DashboardRow extends SampleSummary {
@@ -51,6 +54,7 @@ export interface DashboardMetric {
   calendarHeatmap?: CalendarHeatmap;
   reviewTimeMap?: ReviewTimeMap;
   commentedPrs?: CommentedPrs;
+  onlyAuthor?: boolean;
 }
 
 export interface Dashboard {
@@ -77,10 +81,11 @@ interface Pools {
   workSchedule: WorkSchedule | undefined;
   sprint: Sprint | undefined;
   damaged: DamagedEntries[];
+  agents: AgentRule;
 }
 
 function dashboardSummaryOf(definition: MetricDefinition, sample: Sample, pools: Pools): SampleSummary {
-  return summaryOf(definition, sample, definition.statistics, pools.workSchedule);
+  return summaryOf(definition, sample, definition.statistics, { schedule: pools.workSchedule, agents: pools.agents });
 }
 
 function metricOf(definition: MetricDefinition, pools: Pools, now: Date): DashboardMetric {
@@ -109,6 +114,7 @@ function metricOf(definition: MetricDefinition, pools: Pools, now: Date): Dashbo
       ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, schedule: pools.workSchedule }) }
       : {}),
     ...(definition.commentedPrsPanel ? commentedPrsPanelOf(buckets, pools) : {}),
+    ...(definition.tally ? { onlyAuthor: pools.agents.onlyAuthor } : {}),
   };
 }
 
@@ -131,7 +137,7 @@ function commentedPrsPanelOf(
     selected: pools.selected,
     coverageOf: (span) => pools.history.coverageOf(span),
     period: pools.period,
-    schedule: pools.workSchedule,
+    measurement: { schedule: pools.workSchedule, agents: pools.agents },
   });
   return { commentedPrs };
 }
@@ -141,9 +147,13 @@ interface LoadPlan {
   period: QueryPeriod;
   range: DateRange;
   history: SelectedHistory;
+  agents: AgentRule;
 }
 
-async function loadPools({ request, period, range, history }: LoadPlan, onProgress: ProgressListener): Promise<Pools> {
+async function loadPools(
+  { request, period, range, history, agents }: LoadPlan,
+  onProgress: ProgressListener,
+): Promise<Pools> {
   const damagedLog = new DamagedEntryLog();
   const onMonthFetched = trackMonths(history.utcDatesOf(range), history.reads, onProgress);
   const located = await history.locatedPullRequestsIn(range, { onMonthFetched, damaged: damagedLog });
@@ -160,6 +170,7 @@ async function loadPools({ request, period, range, history }: LoadPlan, onProgre
     workSchedule: request.workSchedule,
     sprint: request.sprint,
     damaged: damagedLog.take(),
+    agents,
   };
 }
 
@@ -173,7 +184,8 @@ export async function queryDashboard(
   const { range, bucketing, timeZone } = resolvePeriods(request, now, true);
   const { period } = bucketing;
   const history = await selectedHistoryOf(ports, timeZone);
-  const pools = await loadPools({ request, period, range, history }, onProgress);
+  const agents = await agentRuleOf(ports.agentList, request.onlyAuthor);
+  const pools = await loadPools({ request, period, range, history, agents }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
   const localCache = await localCacheCoverageOf(ports.localCache, history, range, now);
   return {

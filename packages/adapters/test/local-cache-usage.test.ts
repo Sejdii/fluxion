@@ -10,7 +10,7 @@ const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
 const march = { since: '2026-03-01', until: '2026-03-31' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
 const webFolder = join('cache', 'ghe.example.com', 'team', 'web');
-const current = JSON.stringify({ version: 1, repository: 'ghe.example.com/team/web', days: april, pullRequests: [] });
+const current = JSON.stringify({ version: 2, repository: 'ghe.example.com/team/web', days: april, pullRequests: [] });
 const outdated = JSON.stringify({ version: 0, pullRequests: [] });
 
 let home: string;

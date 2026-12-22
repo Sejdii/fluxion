@@ -1,4 +1,5 @@
 import type {
+  AgentEntry,
   Dashboard,
   DashboardProgress,
   GitDashboard,
@@ -160,4 +161,29 @@ export async function saveSprint(start: string, end: string, timeZone?: string):
     body: JSON.stringify({ start, end }),
   });
   return (await bodyOf<{ sprint: ShownSprint }>(response)).sprint;
+}
+
+async function agentsFrom(response: Response): Promise<AgentEntry[]> {
+  return (await bodyOf<{ agents: AgentEntry[] }>(response)).agents;
+}
+
+export async function fetchAgents(): Promise<AgentEntry[]> {
+  return agentsFrom(await fetch('/api/agents'));
+}
+
+export async function addAgent(entry: string): Promise<AgentEntry[]> {
+  const response = await fetch('/api/agents/entries', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ entry }),
+  });
+  return agentsFrom(response);
+}
+
+export async function removeAgent(entry: string): Promise<AgentEntry[]> {
+  return agentsFrom(await fetch(`/api/agents/entries?name=${encodeURIComponent(entry)}`, { method: 'DELETE' }));
+}
+
+export async function resetAgents(): Promise<AgentEntry[]> {
+  return agentsFrom(await fetch('/api/agents', { method: 'DELETE' }));
 }

@@ -17,7 +17,7 @@ import {
 import { isObject, isPullRequest, recordOf } from '../activity-records.js';
 import { writeAtomically } from '../write-atomically.js';
 
-const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 2;
 const CACHE_FOLDER = 'cache';
 const HOME_FOLDER = '.fluxion';
 const ENTRY_EXTENSION = '.json';
