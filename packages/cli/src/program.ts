@@ -3,7 +3,6 @@ import {
   DataError,
   damagedEntriesWarning,
   UsageError,
-  OptionNotAcceptedError,
   listFamilies,
   parseWorkSchedule,
   listMetricOptions,
@@ -26,7 +25,8 @@ import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
 import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
 import { formatJson } from './format-json.js';
-import { chosenVariant, flagSyntaxOf, givenOptions, refusalText, usageHint } from './metric-options.js';
+import { chosenVariant, flagSyntaxOf, givenOptions, usageHint } from './metric-options.js';
+import { errorText } from './error-text.js';
 import type { Query } from './format-lines.js';
 import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-table.js';
 
@@ -278,8 +278,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
 function exitCodeOf(error: unknown, io: CliIo): number {
   if (error instanceof CommanderError) return error.exitCode === 0 ? EXIT_OK : EXIT_USAGE;
   if (!(error instanceof UsageError || error instanceof DataError)) throw error;
-  const message = error instanceof OptionNotAcceptedError ? refusalText(error) : error.message;
-  io.stderr(`error: ${message}\n`);
+  io.stderr(`error: ${errorText(error)}\n`);
   return error instanceof UsageError ? EXIT_USAGE : EXIT_DATA;
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { DataError, InMemoryRepositoryFinder, UsageError, queryMetric, type Migration } from '../../src/index.js';
+import { DataError, InMemoryRepositoryFinder, queryMetric, type Migration } from '../../src/index.js';
 import { api, hostWide, mergedOn, mergedPerPeriod, oldWeb, sourceWith, web } from './migration-fixtures.js';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
@@ -79,11 +79,16 @@ test('currentRepositoriesStillNeedOneHostAndAFormerOneIsPointedOut', async () =>
   );
 
   await expect(result).rejects.toThrow(
-    new UsageError(
-      'Repositories must all be on the same host. new.ghe.com: team/api; old.example.com: team/web. Choose one host with --repos. ' +
-        'The migration declaration names old.example.com/team/web as a former repository; point the remote of its clone to the current repository',
-    ),
+    'Repositories must all be on the same host. new.ghe.com: team/api; old.example.com: team/web. Choose repositories from one host. ' +
+      'The migration declaration names old.example.com/team/web as a former repository; point the remote of its clone to the current repository',
   );
+  await expect(result).rejects.toMatchObject({
+    byHost: new Map([
+      ['new.ghe.com', [api]],
+      ['old.example.com', [oldWeb]],
+    ]),
+    former: [oldWeb],
+  });
 });
 
 test('aClonePointingAtANamedFormerRepositoryIsPointedOut', async () => {
@@ -116,5 +121,5 @@ test('anEntryWithoutFormerRepositoriesAddsNoHintToTheMixedHostsError', async () 
     new Date('2026-06-20T00:00:00Z'),
   );
 
-  await expect(result).rejects.toThrow(/Choose one host with --repos$/);
+  await expect(result).rejects.toThrow(/Choose repositories from one host$/);
 });

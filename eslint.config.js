@@ -63,6 +63,14 @@ const bannedInTests = [
   },
 ];
 
+const NO_CLI_SYNTAX =
+  'Core names no flag or command of the CLI. Report the facts in an error and let the adapter word it.';
+const cliSyntax = '/--([a-z]|$)|\\bfluxion /';
+const cliSyntaxInCore = [
+  { selector: `Literal[value=${cliSyntax}]`, message: NO_CLI_SYNTAX },
+  { selector: `TemplateElement[value.raw=${cliSyntax}]`, message: NO_CLI_SYNTAX },
+];
+
 const callMatchers = [
   'toHaveBeenCalled',
   'toHaveBeenCalledTimes',
@@ -111,6 +119,7 @@ export default defineConfig(
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
+  { files: ['packages/core/src/**/*.ts'], rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] } },
   {
     files: testCode,
     rules: {

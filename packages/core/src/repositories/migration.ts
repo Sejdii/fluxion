@@ -8,7 +8,7 @@ import {
 } from '../source/pull-request-source.js';
 import type { DateRange, ReadWindow } from '../calendar/date-range.js';
 import type { ExportReader } from './export-store.js';
-import { exportedPullRequests } from './exported-history.js';
+import { exportedPullRequests, StaleExportError } from './exported-history.js';
 import { locationName, sameText } from './location.js';
 
 export interface FormerHost {
@@ -167,9 +167,10 @@ function readsOf(current: RepositoryRef, entry: Migration, found: FoundLocation[
 
 function namingLocation<T>(current: RepositoryRef, former: RepositoryRef | null, task: () => Promise<T>): Promise<T> {
   const formerName = former ? `: former repository ${locationName(former)}` : '';
+  const subject = `${displayName(current)}${formerName}: `;
   return task().catch((error: unknown) => {
-    if (error instanceof DataError)
-      throw new DataError(`${displayName(current)}${formerName}: ${error.message}`, { cause: error });
+    if (error instanceof StaleExportError) throw error.about(subject);
+    if (error instanceof DataError) throw new DataError(subject + error.message, { cause: error });
     throw error;
   });
 }

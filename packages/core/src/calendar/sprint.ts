@@ -15,9 +15,14 @@ export interface ShownSprint {
 }
 
 export const SPRINTS_BY_DEFAULT = 12;
-export const NO_SPRINT_MESSAGE = 'No sprint is set. Run fluxion sprint set <start> <end> first';
 
 const DAYS_PER_WEEK = 7;
+
+export class NoSprintError extends UsageError {
+  constructor() {
+    super('No sprint is set. Set a sprint first');
+  }
+}
 
 export function isValidDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -26,7 +31,7 @@ export function isValidDate(value: unknown): value is string {
 }
 
 export function requireSprint(sprint: Sprint | undefined): Sprint {
-  if (!sprint) throw new UsageError(NO_SPRINT_MESSAGE);
+  if (!sprint) throw new NoSprintError();
   return sprint;
 }
 

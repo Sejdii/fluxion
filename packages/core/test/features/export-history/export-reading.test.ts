@@ -6,6 +6,7 @@ import {
   InMemoryCache,
   InMemoryExportStore,
   InMemoryRepositoryFinder,
+  StaleExportError,
   queryMetric,
   queryPullRequestCount,
   type DashboardProgress,
@@ -61,8 +62,14 @@ test('anExportThatEndsBeforeUntilFailsTheQuery', async () => {
   const result = queryMetric(portsWith(storeWith('2026-03-06')), monthly, now);
 
   await expect(result).rejects.toThrow(
-    'Export web.json is complete through 2026-03-06, but is needed through 2026-03-07',
+    new StaleExportError(
+      { file, completeThrough: '2026-03-06', neededThrough: '2026-03-07' },
+      'team/web: former repository old.example.com/team/web: ',
+    ),
   );
+  await expect(result).rejects.toMatchObject({
+    stale: { file, completeThrough: '2026-03-06', neededThrough: '2026-03-07' },
+  });
 });
 
 test('anExportOfAnotherRepositoryFailsTheQuery', async () => {

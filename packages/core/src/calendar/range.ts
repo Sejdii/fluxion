@@ -14,6 +14,15 @@ export const PERIODS = ['daily', 'weekly', 'monthly', 'yearly', 'sprint', OVERAL
 export type QueryPeriod = (typeof PERIODS)[number];
 export type Period = Exclude<QueryPeriod, typeof OVERALL_LABEL>;
 
+export class ReversedRangeError extends UsageError {
+  constructor(
+    readonly firstDay: string,
+    readonly lastDay: string,
+  ) {
+    super(`The first day ${firstDay} is after the last day ${lastDay}`);
+  }
+}
+
 export function parsePeriod(period: string): QueryPeriod {
   const known = PERIODS.find((candidate) => candidate === period);
   if (!known) throw new UsageError(`Unsupported period "${period}". Allowed: ${PERIODS.join(', ')}`);
@@ -49,7 +58,7 @@ export function resolveRange(
 ): DateRange {
   const end = validDate(until ?? today);
   const start = validDate(since ?? DEFAULT_STARTS[period](new Date(`${end}T00:00:00Z`)));
-  if (start > end) throw new UsageError(`--since ${start} is after --until ${end}`);
+  if (start > end) throw new ReversedRangeError(start, end);
   return { since: start, until: end };
 }
 

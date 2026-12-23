@@ -22,7 +22,11 @@ export type {
 export type { DateRange, InstantRange, ReadWindow } from './calendar/date-range.js';
 export { PERIODS } from './calendar/range.js';
 export type { Period, QueryPeriod } from './calendar/range.js';
-export { NO_SPRINT_MESSAGE, isValidSprint } from './calendar/sprint.js';
+export { NoSprintError, isValidSprint } from './calendar/sprint.js';
+export { ReversedRangeError } from './calendar/range.js';
+export { MixedHostsError } from './repositories/hosts.js';
+export { StaleExportError } from './repositories/exported-history.js';
+export type { StaleExport } from './repositories/exported-history.js';
 export { resetSprint, setSprint, showSprint, sprintOfPeriod } from './features/sprint/sprint-use-cases.js';
 export { addAgent, listAgents, removeAgent, resetAgents } from './features/agent-list/agent-list-use-cases.js';
 export type { ShownSprint, Sprint } from './calendar/sprint.js';
