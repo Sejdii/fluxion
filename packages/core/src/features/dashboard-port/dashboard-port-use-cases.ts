@@ -1,6 +1,4 @@
-import { BUILT_IN_PORT, type DefaultPort, type DefaultPortSetting } from '../../default-port.js';
-
-const ANY_FREE_PORT = 0;
+import { ANY_FREE_PORT, BUILT_IN_PORT, type DefaultPort, type DefaultPortSetting } from '../../default-port.js';
 
 export interface ShownDefaultPort {
   port: DefaultPort;

@@ -55,6 +55,7 @@ export type { Cache } from './caching/cache.js';
 export { damagedEntriesWarning, DamagedEntryLog } from './caching/damaged-entries.js';
 export type { DamagedEntries } from './caching/damaged-entries.js';
 export {
+  ANY_FREE_PORT,
   BUILT_IN_PORT,
   InMemoryDefaultPortSetting,
   MAX_PORT,

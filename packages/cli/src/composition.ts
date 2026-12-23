@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import {
+  ANY_FREE_PORT,
   autoSaving,
   chooseDashboardPort,
   CachingPullRequestSource,
@@ -49,7 +50,6 @@ import type { Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
-const FREE_PORT = 0;
 
 export interface Adapters {
   pullRequests: PullRequestSource;
@@ -213,7 +213,7 @@ export function composeDashboard(adapters: Adapters, start: DashboardStart): Pro
 
 export type StartDashboard = (dashboard: DashboardUseCase, port: number) => Promise<RunningServer>;
 
-export function startDashboard(dashboard: DashboardUseCase, port = FREE_PORT): Promise<RunningServer> {
+export function startDashboard(dashboard: DashboardUseCase, port = ANY_FREE_PORT): Promise<RunningServer> {
   return startServer(createDashboardApp(dashboard, WEB_ROOT), port);
 }
 

@@ -27,10 +27,18 @@ test('apiGroupsAnswersTheGroups', async () => {
   expect([response.status, await response.json()]).toEqual([200, { groups }]);
 });
 
-test('apiGroupsAsksForTheRequestedRepositoriesAndARefresh', async () => {
+test('apiGroupsAsksForTheRequestedRepositories', async () => {
   const { api, queries } = world();
 
-  await api.request('/api/groups?repos=app,lib&refresh=true');
+  await api.request('/api/groups?repos=app,lib');
 
-  expect(queries).toEqual([{ repos: ['app', 'lib'], refresh: true }]);
+  expect(queries).toEqual([{ repos: ['app', 'lib'], refresh: false }]);
+});
+
+test('apiGroupsPassesARefreshOn', async () => {
+  const { api, queries } = world();
+
+  await api.request('/api/groups?refresh=true');
+
+  expect(queries).toEqual([{ refresh: true }]);
 });
