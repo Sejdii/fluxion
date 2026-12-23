@@ -50,6 +50,7 @@ export interface MetricGroup {
   label: string;
   description: string;
   metrics(): MetricInfo[];
+  chartCount(): number;
   read(request: GroupReadRequest, ports: GroupPorts, onProgress?: ProgressListener): Promise<GroupResult>;
   unavailableReason(repository: GroupRepository, access: GroupAccess): Promise<string | null>;
 }
@@ -96,6 +97,7 @@ const groups: readonly MetricGroup[] = [
     label: 'Pull requests',
     description: 'Review waiting time, total review time and merged pull requests, read from GitHub through gh.',
     metrics: () => infosOf('pr'),
+    chartCount: () => chartCountOf('pr'),
     unavailableReason: pullRequestsUnavailableReason,
     read: (request, ports, onProgress) =>
       queryDashboard(
@@ -117,6 +119,7 @@ const groups: readonly MetricGroup[] = [
     label: 'Git history',
     description: 'Lines changed and commits on the default branch, read from local git history without gh.',
     metrics: () => infosOf('git'),
+    chartCount: () => chartCountOf('git'),
     unavailableReason: gitHistoryUnavailableReason,
     read: (request, ports) =>
       queryGitDashboard(
@@ -154,7 +157,7 @@ export async function groupAvailability(
   return Promise.all(
     groups.map(async (group) => {
       const { id, label, description } = group;
-      const listed = { id, label, description, chartCount: chartCountOf(id) };
+      const listed = { id, label, description, chartCount: group.chartCount() };
       const reason = await reasonsOf(group, repositories, access);
       return reason ? { ...listed, available: false, reason } : { ...listed, available: true };
     }),

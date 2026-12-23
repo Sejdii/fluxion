@@ -149,7 +149,7 @@ test('theLegendRunsFromOneToTheHighestCell', () => {
 });
 
 const waiting: DashboardMetric = {
-  ...presented('reviewWaitingTime'),
+  ...presented('reviewWaitingTime', { name: 'Review waiting time' }),
   unit: 'hours',
   rows: [{ period: '2026-10', n: 6, values: { median: 2, p90: 4 } }],
   trend: noTrend,
@@ -157,7 +157,7 @@ const waiting: DashboardMetric = {
 };
 
 const merges: DashboardMetric = {
-  ...presented('prsMerged'),
+  ...presented('prsMerged', { name: 'PRs merged' }),
   rows: [{ period: '2026-10', n: 6, values: { total: 6 } }],
   trend: noTrend,
   singleValue: { n: 6, values: { total: 6 } },

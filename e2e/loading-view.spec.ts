@@ -68,6 +68,7 @@ test('theLoadingScreenShowsAsManyMetricsAsTheRail', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   const release = await holdRequests(page, API);
   await page.goto('/');
+  await expect(page.getByTestId('metric-placeholder').first()).toBeAttached();
   const status = await page.getByRole('status').innerText();
   const placeholders = await page.getByTestId('metric-placeholder').count();
 

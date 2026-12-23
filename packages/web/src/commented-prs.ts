@@ -49,7 +49,7 @@ export function barsOf(panel: CommentedPrs): CommentedBar[] {
 export function trendSubjectOf(panel: CommentedPrs): TrendSubject {
   return {
     unit: 'share',
-    presentation: { preference: 'neutral', words: ['more', 'fewer'] },
+    presentation: panel.presentation,
     rows: panel.rows,
     trend: panel.trend,
   };

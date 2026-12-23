@@ -11,9 +11,21 @@ export interface MetricChart {
   ids: string[];
 }
 
+export function readingsOf({ id, value, presentation, dailyRate, variants = [] }: SummedCommitMetric) {
+  const own = {
+    id,
+    dailyRateId: dailyRate.id,
+    value,
+    presentation,
+    dailyRatePresentation: dailyRate.presentation,
+  };
+  return [own, ...variants];
+}
+
 const STATISTIC: ChartDimension = { label: 'Statistic', options: ['Total', 'Daily rate'] };
 
-export function chartOf({ id, dailyRate, chart, variants = [] }: SummedCommitMetric): MetricChart {
+export function chartOf(definition: SummedCommitMetric): MetricChart {
+  const { chart, variants = [] } = definition;
   const { title, variantSwitch } = chart;
   const switched = variantSwitch
     ? [
@@ -23,6 +35,6 @@ export function chartOf({ id, dailyRate, chart, variants = [] }: SummedCommitMet
         },
       ]
     : [];
-  const ids = [{ id, dailyRateId: dailyRate.id }, ...variants].flatMap((reading) => [reading.id, reading.dailyRateId]);
+  const ids = readingsOf(definition).flatMap((reading) => [reading.id, reading.dailyRateId]);
   return { title, dimensions: [...switched, STATISTIC], ids };
 }

@@ -16,6 +16,7 @@ function row(period: string, commented: number, n: number, extra: Partial<Commen
 
 function panelOf(rows: CommentedPrsRow[]): CommentedPrs {
   return {
+    presentation: { preference: 'neutral', words: ['more', 'fewer'] },
     rows,
     singleValue: { n: 12, commented: 9, values: { share: 75 } },
     trend: { verdict: 'notEnoughPeriods', usable: 1, needed: 6, smoothed: [], steps: [] },

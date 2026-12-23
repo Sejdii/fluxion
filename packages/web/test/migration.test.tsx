@@ -12,7 +12,7 @@ import { presented } from './presented.js';
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
 const comments: DashboardMetric = {
-  ...presented('comments'),
+  ...presented('comments', { name: 'Comments' }),
   rows: [
     { period: '2026-02', n: 10, values: { median: 2, p90: 4, total: 20 } },
     { period: '2026-03', n: 0, values: { median: null, p90: null, total: null }, partial: true, noCountedDays: true },

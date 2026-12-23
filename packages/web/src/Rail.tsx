@@ -12,7 +12,7 @@ import type { WorkingDay } from './working-day.js';
 interface RailProps {
   metrics: DashboardMetric[];
   selectedId: string;
-  onSelect(id: string): void;
+  onSelect(metric: DashboardMetric): void;
   loading: boolean;
   placeholders: number;
   day: WorkingDay;
@@ -97,7 +97,7 @@ function keyHandler(props: RailProps, rows: { current: (HTMLDivElement | null)[]
     const next = target === null ? undefined : props.metrics[target];
     if (target === null || !next) return;
     event.preventDefault();
-    props.onSelect(next.id);
+    props.onSelect(next);
     rows.current[target]?.focus();
   };
 }
@@ -117,7 +117,7 @@ export function Rail(props: RailProps) {
               metric={metric}
               selected={metric.id === selectedId}
               day={day}
-              onSelect={() => onSelect(metric.id)}
+              onSelect={() => onSelect(metric)}
               setRef={(element) => {
                 rows.current[index] = element;
               }}

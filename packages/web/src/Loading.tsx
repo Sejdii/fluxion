@@ -7,7 +7,7 @@ const GIT_MESSAGES = ['Reading git history…', 'Adding up lines…', 'Building 
 
 export interface LoadingFacts {
   git: boolean;
-  chartCount: number;
+  chartCount: number | undefined;
 }
 
 function messagesFor(pullRequestCount: number | null, { git, chartCount }: LoadingFacts): string[] {
@@ -16,7 +16,8 @@ function messagesFor(pullRequestCount: number | null, { git, chartCount }: Loadi
     pullRequestCount === null
       ? 'Fetching pull requests…'
       : `Fetching ${pullRequestCount.toLocaleString('en-US')} merged pull requests…`;
-  return [`Loading all ${chartCount} metrics…`, fetching, 'Computing medians…', 'Building charts…'];
+  const loading = chartCount === undefined ? 'Loading metrics…' : `Loading all ${chartCount} metrics…`;
+  return [loading, fetching, 'Computing medians…', 'Building charts…'];
 }
 const THREE = [0, 1, 2];
 const LAYER_STYLE = { '--delay': `${SKELETON_DELAY_MS}ms` } as CSSProperties;

@@ -18,11 +18,10 @@ import { useDashboard } from './useDashboard.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
-const FALLBACK_CHART_COUNT = 7;
 
 function loadingFactsOf({ groups, activeGroup }: DashboardState): LoadingFacts {
   const group = groups.find(({ id }) => id === (activeGroup ?? PULL_REQUESTS));
-  return { git: activeGroup === GIT_HISTORY, chartCount: group?.chartCount ?? FALLBACK_CHART_COUNT };
+  return { git: activeGroup === GIT_HISTORY, chartCount: group?.chartCount };
 }
 
 function ErrorPane({ message, onRetry }: { message: string; onRetry(): void }) {
@@ -188,12 +187,9 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
       <Rail
         metrics={metrics}
         selectedId={selection.selectedId ?? metrics[0]?.id ?? ''}
-        onSelect={(id) => {
-          const metric = metrics.find((candidate) => candidate.id === id);
-          if (metric) selection.choose(metric);
-        }}
+        onSelect={selection.choose}
         loading={state.loading}
-        placeholders={loadingFactsOf(state).chartCount}
+        placeholders={loadingFactsOf(state).chartCount ?? 0}
         day={day}
       />
       <DetailPane state={state} selection={selection} />

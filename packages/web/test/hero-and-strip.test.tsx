@@ -13,7 +13,10 @@ function summary(n: number, values: Record<string, number | null>, lowSample = f
 }
 
 const waiting: DashboardMetric = {
-  ...presented('reviewWaitingTime'),
+  ...presented('reviewWaitingTime', {
+    name: 'Review waiting time',
+    help: 'median, ready for review → first response',
+  }),
   unit: 'hours',
   rows: [{ period: '2026-10', n: 40, values: { median: 20, p90: 40 } }],
   trend: noTrend,
@@ -21,7 +24,7 @@ const waiting: DashboardMetric = {
 };
 
 const comments: DashboardMetric = {
-  ...presented('comments'),
+  ...presented('comments', { name: 'Comments' }),
   rows: [{ period: '2026-10', n: 10, values: { median: 2, p90: 4, total: 20 } }],
   trend: noTrend,
   singleValue: summary(10, { median: 2, p90: 4, total: 20 }),
