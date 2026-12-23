@@ -4,7 +4,7 @@ import type { AgentRule, AgentTally } from '../agent-prs.js';
 import type { DistributionMeasure } from '../distribution.js';
 import type { LineTotals } from '../lines-changed.js';
 import type { MetricInfo } from '../metric-info.js';
-import type { Presentation } from '../presentation.js';
+import type { Presentation, UnplacedPresentation } from '../presentation.js';
 import type { Statistic } from '../statistics.js';
 import type { WorkSchedule } from '../work-schedule.js';
 
@@ -40,7 +40,7 @@ export type CommitCount = (commits: readonly CommitActivity[]) => number;
 export interface DailyRateVariant {
   id: string;
   unit: string;
-  presentation: Presentation;
+  presentation: UnplacedPresentation;
 }
 
 export interface CommitVariant {
@@ -48,8 +48,8 @@ export interface CommitVariant {
   dailyRateId: string;
   selectedBy: { option: string; value: string };
   switchLabel: string;
-  presentation: Presentation;
-  dailyRatePresentation: Presentation;
+  presentation: UnplacedPresentation;
+  dailyRatePresentation: UnplacedPresentation;
   value: CommitCount;
 }
 
