@@ -91,14 +91,14 @@ test('onlyAuthorCountsJustThePrsAnAgentOpened', async () => {
   const opened = pullRequest({ author: 'claude' });
   const coAuthored = pullRequest({ commits: [ann, claude] });
 
-  const range = await rangeOf([opened, coAuthored], { request: { onlyAuthor: true } });
+  const range = await rangeOf([opened, coAuthored], { request: { options: { onlyAuthor: true } } });
 
   expect(range?.agents).toEqual({ agent: 1, judged: 2, unjudged: 0 });
 });
 
 test('theMetricSaysWhichModeItWasCountedIn', async () => {
   const included = await agentMetricOf(many(1));
-  const onlyAuthor = await agentMetricOf(many(1), { request: { onlyAuthor: true } });
+  const onlyAuthor = await agentMetricOf(many(1), { request: { options: { onlyAuthor: true } } });
 
   expect([included?.onlyAuthor, onlyAuthor?.onlyAuthor]).toEqual([false, true]);
 });
@@ -160,7 +160,7 @@ test('aPrWithUnknownCommitAuthorsThatAnAgentOpenedCounts', async () => {
 });
 
 test('onlyAuthorJudgesEveryPrWithUnknownCommitAuthors', async () => {
-  const range = await rangeOf([withoutCommitAuthors()], { request: { onlyAuthor: true } });
+  const range = await rangeOf([withoutCommitAuthors()], { request: { options: { onlyAuthor: true } } });
 
   expect(range?.agents).toEqual({ agent: 0, judged: 1, unjudged: 0 });
 });

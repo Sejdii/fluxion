@@ -1,7 +1,16 @@
 import type { CommitActivity } from '../../source/git-history-source.js';
-import { linesOf } from '../lines-changed.js';
+import { LINE_PARTS, linesOf } from '../lines-changed.js';
+import type { MetricOption } from '../metric-option.js';
 import { revertDetail, revertShare } from '../revert-rate.js';
 import type { CommitMetricDefinition } from './types.js';
+
+const PART: MetricOption = {
+  name: 'part',
+  flag: '--part <part>',
+  help: 'which lines are the headline, changed (added plus deleted), added or deleted (default: changed)',
+  allowed: LINE_PARTS,
+  selectsVariant: true,
+};
 
 export const gitMetrics: readonly CommitMetricDefinition[] = [
   {
@@ -14,12 +23,18 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
     dailyRate: { id: 'linesChangedPerDay', unit: 'lines/day' },
     value: (commits: readonly CommitActivity[]) => linesOf(commits).changed,
     columns: linesOf,
+    options: [PART],
     variants: [
-      { id: 'linesAdded', dailyRateId: 'linesAddedPerDay', part: 'added', value: (commits) => linesOf(commits).added },
+      {
+        id: 'linesAdded',
+        dailyRateId: 'linesAddedPerDay',
+        selectedBy: { option: PART.name, value: 'added' },
+        value: (commits) => linesOf(commits).added,
+      },
       {
         id: 'linesDeleted',
         dailyRateId: 'linesDeletedPerDay',
-        part: 'deleted',
+        selectedBy: { option: PART.name, value: 'deleted' },
         value: (commits) => linesOf(commits).deleted,
       },
     ],

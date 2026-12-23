@@ -58,13 +58,13 @@ test('aRowCarriesTheShareAndTheCounts', async () => {
 });
 
 test('onlyAuthorCountsWhatAgentsOpened', async () => {
-  const result = await query({ onlyAuthor: true });
+  const result = await query({ options: { onlyAuthor: true } });
 
   expect(result.rows[0]?.value).toBe(50);
 });
 
 test('onlyAuthorIsAUsageErrorForOtherMetrics', async () => {
-  const result = query({ metric: 'prSize', statistic: 'median', onlyAuthor: true });
+  const result = query({ metric: 'prSize', statistic: 'median', options: { onlyAuthor: true } });
 
   await expect(result).rejects.toThrow(new UsageError('--only-author works only with agentPrs'));
 });

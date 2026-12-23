@@ -1,7 +1,6 @@
 import type { CommitActivity, GitProblem } from '../source/git-history-source.js';
 
 export const LINE_PARTS = ['changed', 'added', 'deleted'] as const;
-export type LinePart = (typeof LINE_PARTS)[number];
 
 export interface LineTotals {
   added: number;

@@ -56,13 +56,13 @@ test('aCommitBelongsToTheDayOfItsCommitterDateInTheWorkScheduleTimeZone', async 
 });
 
 test('anUnknownPartIsAUsageError', async () => {
-  const query = queryGitMetric(ports({}), { ...march, part: 'everything' }, NOW);
+  const query = queryGitMetric(ports({}), { ...march, options: { part: 'everything' } }, NOW);
 
   await expect(query).rejects.toThrow('Unknown part "everything". Allowed: changed, added, deleted');
 });
 
 test('partIsAUsageErrorForCommits', async () => {
-  const query = queryGitMetric(ports({}), { ...march, metric: 'commits', part: 'added' }, NOW);
+  const query = queryGitMetric(ports({}), { ...march, metric: 'commits', options: { part: 'added' } }, NOW);
 
   await expect(query).rejects.toThrow('--part works only with "linesChanged"');
 });

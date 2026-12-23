@@ -1,12 +1,10 @@
-import type { MetricResult, MigrationFacts, WorkSchedule } from '@fluxion/core';
+import type { MetricOptions, MetricResult, MigrationFacts, WorkSchedule } from '@fluxion/core';
 
-export interface Query {
+export type Query = MetricOptions & {
   metric: string;
   statistic: string;
   period: string;
-  part?: string;
-  onlyAuthor?: boolean;
-}
+};
 
 function scheduleLine(schedule: WorkSchedule): string {
   return `working time: ${schedule.days.join(',')} ${schedule.start}-${schedule.end} ${schedule.timeZone}\n`;

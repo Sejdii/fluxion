@@ -63,8 +63,8 @@ export function noRateNote({ rows }: MetricResult): string | null {
   return 'periods marked - have no working days, so they have no daily rate';
 }
 
-export function formatLinesTable(query: Query, result: MetricResult): string {
-  const name = query.part === undefined || query.part === 'changed' ? query.metric : `${query.metric}[${query.part}]`;
+export function formatLinesTable(query: Query, result: MetricResult, variant?: string): string {
+  const name = variant ? `${query.metric}[${variant}]` : query.metric;
   const heading = `${name} (${result.unit ?? 'lines'})`;
   const cells = [
     ['period', heading, 'added', 'deleted', 'n'],
