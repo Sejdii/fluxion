@@ -12,7 +12,7 @@ export interface Measurement {
   agents: AgentRule;
 }
 
-export interface MetricDefinition extends MetricInfo {
+export interface PullRequestMetricDefinition extends MetricInfo {
   perPullRequest: boolean;
   inWorkingTime?: true;
   distribution?: DistributionMeasure;
@@ -25,29 +25,38 @@ export interface MetricDefinition extends MetricInfo {
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, measurement: Measurement): number | null;
 }
 
-export type CommitTotal = (commits: readonly CommitActivity[]) => number;
+export type CommitValue = (commits: readonly CommitActivity[]) => number | null;
+export type CommitCount = (commits: readonly CommitActivity[]) => number;
+
+export interface DailyRateVariant {
+  id: string;
+  unit: string;
+}
 
 export interface CommitVariant {
   id: string;
+  dailyRateId: string;
   part: LinePart;
-  total: CommitTotal;
+  value: CommitCount;
 }
 
-export interface SummedCommitMetric extends MetricInfo {
-  kind: 'sum';
+interface CommitMetricBase extends MetricInfo {
   unit: string;
   queryOmitsUnit?: true;
-  dailyRateUnit: string;
-  total: CommitTotal;
+  detail?(commits: readonly CommitActivity[]): string | undefined;
   columns?(commits: readonly CommitActivity[]): LineTotals;
+}
+
+export interface SummedCommitMetric extends CommitMetricBase {
+  value: CommitCount;
+  dailyRate: DailyRateVariant;
   variants?: readonly CommitVariant[];
 }
 
-export interface ShareCommitMetric extends MetricInfo {
-  kind: 'share';
-  unit: string;
-  share(commits: readonly CommitActivity[]): number | null;
-  detail(commits: readonly CommitActivity[]): string | undefined;
+export interface WholeRangeCommitMetric extends CommitMetricBase {
+  value: CommitValue;
+  dailyRate?: never;
+  variants?: never;
 }
 
-export type CommitMetricDefinition = SummedCommitMetric | ShareCommitMetric;
+export type CommitMetricDefinition = SummedCommitMetric | WholeRangeCommitMetric;

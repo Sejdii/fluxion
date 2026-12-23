@@ -33,7 +33,7 @@ const WORKING_TIME_LABEL = '(working time)';
 
 function valueText(entry: MetricValue, schedule: WorkSchedule | undefined): string {
   if (!entry.unit) return String(entry.value);
-  const label = schedule && isInWorkingTime(entry.metric) ? ` ${WORKING_TIME_LABEL}` : '';
+  const label = schedule && isInWorkingTime('pr', entry.metric) ? ` ${WORKING_TIME_LABEL}` : '';
   return `${entry.value} ${entry.unit}${label}`;
 }
 

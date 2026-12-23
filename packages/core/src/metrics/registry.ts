@@ -1,10 +1,8 @@
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { gitMetrics } from './definitions/git.js';
 import { pullRequestMetrics } from './definitions/pull-request.js';
-import type { Measurement, MetricDefinition } from './definitions/types.js';
+import type { Measurement, PullRequestMetricDefinition } from './definitions/types.js';
 import type { MetricInfo } from './metric-info.js';
-
-export type { Measurement, MetricDefinition };
 
 export const DISTRIBUTION = 'distribution';
 
@@ -34,7 +32,7 @@ export function listMetricsOf(family: string): MetricSummary[] {
   return listMetrics().filter((metric) => metric.family === family);
 }
 
-export function definitionsOf(family: string): MetricDefinition[] {
+export function definitionsOf(family: string): PullRequestMetricDefinition[] {
   return pullRequestMetrics.filter((metric) => metric.family === family);
 }
 
@@ -42,12 +40,12 @@ export function listFamilies(): string[] {
   return [...new Set(allMetrics.map((metric) => metric.family))];
 }
 
-export function findMetric(family: string, id: string): MetricDefinition | undefined {
+export function findMetric(family: string, id: string): PullRequestMetricDefinition | undefined {
   return pullRequestMetrics.find((metric) => metric.family === family && metric.id === id);
 }
 
-export function isInWorkingTime(id: string): boolean {
-  return pullRequestMetrics.some((definition) => definition.id === id && definition.inWorkingTime);
+export function isInWorkingTime(family: string, id: string): boolean {
+  return findMetric(family, id)?.inWorkingTime ?? false;
 }
 
 export interface MetricValue {

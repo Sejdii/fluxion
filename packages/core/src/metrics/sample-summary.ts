@@ -1,7 +1,7 @@
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { isLowSample } from './low-sample.js';
-import type { Measurement, MetricDefinition } from './registry.js';
+import type { Measurement, PullRequestMetricDefinition } from './definitions/types.js';
 import type { AgentTally } from './agent-prs.js';
 import type { Statistic } from './statistics.js';
 
@@ -19,7 +19,7 @@ export interface SampleSummary<Name extends string = string> extends Coverage {
 }
 
 export function summaryOf<Name extends Statistic>(
-  definition: MetricDefinition,
+  definition: PullRequestMetricDefinition,
   { pullRequests, coverage }: Sample,
   statistics: readonly Name[],
   measurement: Measurement,

@@ -4,13 +4,13 @@ import { commentedShare } from '../commented-prs.js';
 import { commentCount, prSize, reviewerCount } from '../discussion.js';
 import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
 import { summarize } from '../statistics.js';
-import type { Measurement, MetricDefinition } from './types.js';
+import type { Measurement, PullRequestMetricDefinition } from './types.js';
 
 function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally {
   return agentTally(pullRequests, measurement.agents);
 }
 
-export const pullRequestMetrics: readonly MetricDefinition[] = [
+export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
     id: 'prsMerged',
     family: 'pr',

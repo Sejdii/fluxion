@@ -7,7 +7,7 @@ import { calendarDateOf } from '../../calendar/time-zone.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import { gitProblemText, LINE_PARTS, type LinePart, type LineTotals } from '../../metrics/lines-changed.js';
 import { gitMetrics } from '../../metrics/definitions/git.js';
-import type { CommitMetricDefinition, CommitTotal } from '../../metrics/definitions/types.js';
+import type { CommitMetricDefinition, CommitValue } from '../../metrics/definitions/types.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { MetricInfo } from '../../metrics/metric-info.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
@@ -46,10 +46,10 @@ function partOf(text: string | undefined): LinePart {
 
 interface Measure {
   unit: string | undefined;
-  rateUnit: string;
+  rateUnit: string | undefined;
   columnsOf(commits: CommitActivity[]): Partial<LineTotals>;
   totalOf(commits: CommitActivity[]): number | null;
-  detailOf?(commits: CommitActivity[]): string | undefined;
+  detailOf(commits: CommitActivity[]): string | undefined;
 }
 
 function checkStatistic(metric: MetricInfo, statistic: string): void {
@@ -70,29 +70,25 @@ function definitionFor(metric: string): CommitMetricDefinition {
   throw new UsageError(`Unknown metric "${metric}" for family "git". Available: ${available}`);
 }
 
-function totalOfPart(definition: CommitMetricDefinition, part: string | undefined): CommitTotal | undefined {
-  if (definition.kind !== 'sum' || !definition.variants) {
-    if (part === undefined) return undefined;
-    const accepting = gitMetrics.filter((metric) => metric.kind === 'sum' && metric.variants);
-    throw new UsageError(`--part works only with "${accepting.map(({ id }) => id).join(', ')}"`);
+function valueOfPart({ value, variants }: CommitMetricDefinition, part: string | undefined): CommitValue {
+  if (!variants) {
+    if (part === undefined) return value;
+    const accepting = gitMetrics.filter((metric) => metric.variants).map(({ id }) => id);
+    throw new UsageError(`--part works only with "${accepting.join(', ')}"`);
   }
   const wanted = partOf(part);
-  return definition.variants.find((variant) => variant.part === wanted)?.total;
+  return variants.find((variant) => variant.part === wanted)?.value ?? value;
 }
 
 function measureOf({ metric, statistic, part }: GitMetricRequest): Measure {
   const definition = definitionFor(metric);
   checkStatistic(definition, statistic);
-  const partTotal = totalOfPart(definition, part);
-  if (definition.kind === 'share') {
-    const { unit, share, detail } = definition;
-    return { unit, rateUnit: '', columnsOf: () => ({}), totalOf: share, detailOf: detail };
-  }
   return {
     unit: definition.queryOmitsUnit ? undefined : definition.unit,
-    rateUnit: definition.dailyRateUnit,
+    rateUnit: definition.dailyRate?.unit,
     columnsOf: (commits) => definition.columns?.(commits) ?? {},
-    totalOf: partTotal ?? definition.total,
+    totalOf: valueOfPart(definition, part),
+    detailOf: (commits) => definition.detail?.(commits),
   };
 }
 
@@ -154,7 +150,7 @@ function rowOf(bucket: PeriodBucket<CommitActivity>, measure: Measure, rate: Rat
   const perDay =
     rate && total !== null ? dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule)) : null;
   const value = rate ? perDay : total;
-  const detail = measure.detailOf?.(bucket.items);
+  const detail = measure.detailOf(bucket.items);
   const row = {
     period: bucket.label,
     n: bucket.items.length,
