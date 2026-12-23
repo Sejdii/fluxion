@@ -1,18 +1,8 @@
 import type { CommitActivity } from '../source/git-history-source.js';
-import type { MetricInfo } from './metric-info.js';
 
 const PERCENT = 100;
 const DECIMALS = 10;
 const REVERT_SUBJECT_START = 'Revert "';
-
-export const revertRate: MetricInfo = {
-  id: 'revertRate',
-  family: 'git',
-  description:
-    'Share of the commits on the default branch that are revert commits, in percent; a period with no commits has no value',
-  statistics: ['share'],
-  unit: 'share',
-};
 
 export function isRevertSubject(subject: string): boolean {
   return subject.startsWith(REVERT_SUBJECT_START);

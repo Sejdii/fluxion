@@ -32,7 +32,7 @@ export { queryMetric } from './features/query-metric/query-metric.js';
 export type { MetricPorts } from './metric-ports.js';
 export type { MetricRequest } from './features/query-metric/query-metric.js';
 export type { MetricResult, MetricRow } from './metrics/metric-result.js';
-export { listFamilies, listMetrics, listMetricsOf } from './metrics/registry.js';
+export { isInWorkingTime, listFamilies, listMetrics, listMetricsOf } from './metrics/registry.js';
 export type { MetricSummary, MetricValue } from './metrics/registry.js';
 export { InMemoryCache } from './caching/cache.js';
 export {

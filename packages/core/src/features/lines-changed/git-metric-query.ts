@@ -5,17 +5,9 @@ import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import { calendarDateOf } from '../../calendar/time-zone.js';
 import { countedDays } from '../../calendar/counted-days.js';
-import {
-  DAILY_RATE_UNIT,
-  gitProblemText,
-  linesChanged,
-  linesOf,
-  LINE_PARTS,
-  type LinePart,
-  type LineTotals,
-} from '../../metrics/lines-changed.js';
-import { commits as commitsMetric, COMMITS_DAILY_RATE_UNIT } from '../../metrics/commits.js';
-import { revertDetail, revertRate, revertShare } from '../../metrics/revert-rate.js';
+import { gitProblemText, LINE_PARTS, type LinePart, type LineTotals } from '../../metrics/lines-changed.js';
+import { gitMetrics } from '../../metrics/definitions/git.js';
+import type { CommitMetricDefinition, CommitTotal } from '../../metrics/definitions/types.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { MetricInfo } from '../../metrics/metric-info.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
@@ -60,30 +52,6 @@ interface Measure {
   detailOf?(commits: CommitActivity[]): string | undefined;
 }
 
-function linesMeasure(part: LinePart): Measure {
-  return {
-    unit: linesChanged.unit,
-    rateUnit: DAILY_RATE_UNIT,
-    columnsOf: linesOf,
-    totalOf: (commits) => linesChanged.headline(linesOf(commits), part),
-  };
-}
-
-const commitsMeasure: Measure = {
-  unit: undefined,
-  rateUnit: COMMITS_DAILY_RATE_UNIT,
-  columnsOf: () => ({}),
-  totalOf: (commits) => commits.length,
-};
-
-const revertRateMeasure: Measure = {
-  unit: revertRate.unit,
-  rateUnit: '',
-  columnsOf: () => ({}),
-  totalOf: revertShare,
-  detailOf: revertDetail,
-};
-
 function checkStatistic(metric: MetricInfo, statistic: string): void {
   const allowed = statisticsOf(metric);
   if (!allowed.includes(statistic)) {
@@ -93,25 +61,39 @@ function checkStatistic(metric: MetricInfo, statistic: string): void {
   }
 }
 
-function measureOf({ metric, statistic, part }: GitMetricRequest): Measure {
-  if (metric === linesChanged.id) {
-    checkStatistic(linesChanged, statistic);
-    return linesMeasure(partOf(part));
-  }
-  if (metric === commitsMetric.id) {
-    checkStatistic(commitsMetric, statistic);
-    if (part !== undefined) throw new UsageError(`--part works only with "${linesChanged.id}"`);
-    return commitsMeasure;
-  }
-  if (metric === revertRate.id) {
-    checkStatistic(revertRate, statistic);
-    if (part !== undefined) throw new UsageError(`--part works only with "${linesChanged.id}"`);
-    return revertRateMeasure;
-  }
+function definitionFor(metric: string): CommitMetricDefinition {
+  const definition = gitMetrics.find(({ id }) => id === metric);
+  if (definition) return definition;
   const available = listMetricsOf('git')
     .map(({ id }) => id)
     .join(', ');
   throw new UsageError(`Unknown metric "${metric}" for family "git". Available: ${available}`);
+}
+
+function totalOfPart(definition: CommitMetricDefinition, part: string | undefined): CommitTotal | undefined {
+  if (definition.kind !== 'sum' || !definition.variants) {
+    if (part === undefined) return undefined;
+    const accepting = gitMetrics.filter((metric) => metric.kind === 'sum' && metric.variants);
+    throw new UsageError(`--part works only with "${accepting.map(({ id }) => id).join(', ')}"`);
+  }
+  const wanted = partOf(part);
+  return definition.variants.find((variant) => variant.part === wanted)?.total;
+}
+
+function measureOf({ metric, statistic, part }: GitMetricRequest): Measure {
+  const definition = definitionFor(metric);
+  checkStatistic(definition, statistic);
+  const partTotal = totalOfPart(definition, part);
+  if (definition.kind === 'share') {
+    const { unit, share, detail } = definition;
+    return { unit, rateUnit: '', columnsOf: () => ({}), totalOf: share, detailOf: detail };
+  }
+  return {
+    unit: definition.unitInName ? undefined : definition.unit,
+    rateUnit: definition.dailyRateUnit,
+    columnsOf: (commits) => definition.columns?.(commits) ?? {},
+    totalOf: partTotal ?? definition.total,
+  };
 }
 
 export async function checkAvailable(history: GitHistorySource, repositories: GitRepository[]): Promise<void> {

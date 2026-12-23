@@ -1,0 +1,103 @@
+import type { PullRequestActivity } from '../../source/pull-request-source.js';
+import { agentShare, agentTally, type AgentTally } from '../agent-prs.js';
+import { commentedShare } from '../commented-prs.js';
+import { commentCount, prSize, reviewerCount } from '../discussion.js';
+import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
+import { summarize } from '../statistics.js';
+import type { Measurement, MetricDefinition } from './types.js';
+
+function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally {
+  return agentTally(pullRequests, measurement.agents);
+}
+
+export const pullRequestMetrics: readonly MetricDefinition[] = [
+  {
+    id: 'prsMerged',
+    family: 'pr',
+    description: 'Pull requests merged per period',
+    statistics: ['total'],
+    perPullRequest: false,
+    weeklyHeatmap: true,
+    calendarHeatmap: true,
+    calculate: (pullRequests) => pullRequests.length,
+  },
+  {
+    id: 'reviewWaitingTime',
+    family: 'pr',
+    description: 'Hours from ready for review to first response',
+    statistics: ['median', 'p90'],
+    unit: 'hours',
+    inWorkingTime: true,
+    perPullRequest: true,
+    distribution: reviewWaitingHours,
+    calculate: (pullRequests, statistic, measurement) =>
+      summarize(
+        pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, measurement.schedule)),
+        statistic,
+      ),
+  },
+  {
+    id: 'totalReviewTime',
+    family: 'pr',
+    description: 'Hours from ready for review to merge',
+    statistics: ['median', 'p90'],
+    unit: 'hours',
+    inWorkingTime: true,
+    perPullRequest: true,
+    reviewTimeMap: true,
+    calculate: (pullRequests, statistic, measurement) =>
+      summarize(
+        pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.schedule)),
+        statistic,
+      ),
+  },
+  {
+    id: 'prSize',
+    family: 'pr',
+    description: 'Lines added plus lines deleted',
+    statistics: ['median', 'p90'],
+    unit: 'lines',
+    perPullRequest: true,
+    calculate: (pullRequests, statistic) => summarize(pullRequests.map(prSize), statistic),
+  },
+  {
+    id: 'comments',
+    family: 'pr',
+    description: 'Human comments per pull request; total is the sum over the period',
+    statistics: ['median', 'p90', 'total'],
+    perPullRequest: true,
+    commentedPrsPanel: true,
+    calculate: (pullRequests, statistic) => {
+      const counts = pullRequests.map(commentCount);
+      return statistic === 'total' ? counts.reduce((sum, count) => sum + count, 0) : summarize(counts, statistic);
+    },
+  },
+  {
+    id: 'reviewers',
+    family: 'pr',
+    description: 'Distinct human reviewers per pull request',
+    statistics: ['median', 'p90'],
+    perPullRequest: true,
+    calculate: (pullRequests, statistic) => summarize(pullRequests.map(reviewerCount), statistic),
+  },
+  {
+    id: 'commentedPrs',
+    family: 'pr',
+    description: 'Share of merged pull requests with at least one human comment or review, in percent',
+    statistics: ['share'],
+    unit: 'share',
+    perPullRequest: true,
+    panelOnly: true,
+    calculate: (pullRequests) => commentedShare(pullRequests),
+  },
+  {
+    id: 'agentPrs',
+    family: 'pr',
+    description: 'Share of merged pull requests an agent opened or has a commit in, in percent',
+    statistics: ['share'],
+    unit: 'share',
+    perPullRequest: true,
+    tally: tallyOf,
+    calculate: (pullRequests, _statistic, measurement) => agentShare(tallyOf(pullRequests, measurement)),
+  },
+];

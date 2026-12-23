@@ -68,6 +68,22 @@ _Avoid_: First review, first comment
 A named set of metrics that read from the same kind of data, such as pull requests or git history. The user chooses one group at a time. Each group is registered with an id, a label, an availability check and its metrics. A group is unavailable when the data it needs cannot be read for any one of the selected repositories, and the reason names that repository.
 _Avoid_: Statistic group, category, source, family
 
+**Metric definition**:
+The one place that says what a metric is and how it differs from other metrics: its calculation, its statistics, how it is presented, its **view kind**, its **metric options** and its **variants**. Nothing outside it names a particular metric.
+_Avoid_: Metric config, metric metadata
+
+**View kind**:
+The way the dashboard draws a metric that the usual chart, strip and table do not fit, declared by the metric definition. The dashboard draws kinds, never a particular metric.
+_Avoid_: Metric type, special view
+
+**Metric option**:
+A choice that only some metrics accept, such as counting only the pull requests an agent opened. The metric definition declares it.
+_Avoid_: Flag (for the concept), parameter
+
+**Variant**:
+Another reading of a metric that the dashboard offers as a switch on one chart, such as lines added or the daily rate. It is not a metric of its own on the command line.
+_Avoid_: Sub-metric, derived metric
+
 **Panel**:
 An extra part of a group's result, next to its metrics, drawn by the dashboard according to its kind. The dashboard draws kinds of panel, never a particular group.
 _Avoid_: Widget, group view
