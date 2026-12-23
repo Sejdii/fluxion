@@ -24,9 +24,10 @@ test('anAddedAgentChangesTheNumbers', async () => {
   };
   const before = await share();
 
-  await outcomeOf(runners, ['agent', 'add', 'our-agent']);
+  const added = await outcomeOf(runners, ['agent', 'add', 'our-agent']);
 
-  expect({ stored: await agentList.get(), before, after: await share() }).toEqual({
+  expect({ added, stored: await agentList.get(), before, after: await share() }).toEqual({
+    added: { code: 0, stderr: '', stdout: 'our-agent now counts as an agent.\n' },
     stored: { added: ['our-agent'], disabled: [] },
     before: 0,
     after: 50,

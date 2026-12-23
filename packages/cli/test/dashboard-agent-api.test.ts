@@ -1,15 +1,13 @@
 import type { AgentEntry } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createDashboardApp, type AgentListUseCase, type DashboardQuery } from '../src/http/dashboard-app.js';
-import { fakeDashboard } from './fake-dashboard.js';
+import { fakeAgents, fakeDashboard } from './fake-dashboard.js';
+import { recordingChange } from './recording-change.js';
 
 const ENTRIES: AgentEntry[] = [{ entry: 'claude', builtIn: true, disabled: false }];
 
-const unused = () => Promise.reject(new Error('not used'));
-
 function apiOver(agents: Partial<AgentListUseCase>) {
-  const fake = { list: unused, add: unused, remove: unused, reset: unused, ...agents };
-  return createDashboardApp(fakeDashboard({ agents: fake }), '/srv/web');
+  return createDashboardApp(fakeDashboard({ agents: fakeAgents(agents) }), '/srv/web');
 }
 
 async function answerOf(response: Response) {
@@ -17,15 +15,6 @@ async function answerOf(response: Response) {
 }
 
 const listed = { status: 200, body: { agents: ENTRIES } };
-
-function recording() {
-  const entries: string[] = [];
-  const change = (entry: string) => {
-    entries.push(entry);
-    return Promise.resolve(ENTRIES);
-  };
-  return { entries, change };
-}
 
 test('theModeIsARequestParameter', async () => {
   const queries: DashboardQuery[] = [];
@@ -47,7 +36,7 @@ test('theListIsRead', async () => {
 });
 
 test('anEntryIsAdded', async () => {
-  const { entries, change } = recording();
+  const { entries, change } = recordingChange(ENTRIES);
   const api = apiOver({ add: change });
 
   const response = await api.request('/api/agents/entries', {
@@ -59,7 +48,7 @@ test('anEntryIsAdded', async () => {
 });
 
 test('anEntryIsRemoved', async () => {
-  const { entries, change } = recording();
+  const { entries, change } = recordingChange(ENTRIES);
   const api = apiOver({ remove: change });
 
   const response = await api.request('/api/agents/entries?name=claude', { method: 'DELETE' });

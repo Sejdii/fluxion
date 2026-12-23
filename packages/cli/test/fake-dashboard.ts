@@ -1,4 +1,9 @@
-import type { DashboardUseCase, LocalCacheUseCase } from '../src/http/dashboard-app.js';
+import type {
+  AgentListUseCase,
+  DashboardUseCase,
+  LocalCacheUseCase,
+  SprintUseCase,
+} from '../src/http/dashboard-app.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 
@@ -14,11 +19,19 @@ export function fakeLocalCache(overrides: Partial<LocalCacheUseCase> = {}): Loca
   };
 }
 
+export function fakeSprint(overrides: Partial<SprintUseCase> = {}): SprintUseCase {
+  return { show: unused, set: unused, ...overrides };
+}
+
+export function fakeAgents(overrides: Partial<AgentListUseCase> = {}): AgentListUseCase {
+  return { list: unused, add: unused, remove: unused, reset: unused, ...overrides };
+}
+
 export function fakeDashboard(overrides: Partial<DashboardUseCase> = {}): DashboardUseCase {
   return {
     timeZone: null,
-    sprint: { show: unused, set: unused },
-    agents: { list: unused, add: unused, remove: unused, reset: unused },
+    sprint: fakeSprint(),
+    agents: fakeAgents(),
     localCache: fakeLocalCache(),
     count: unused,
     read: unused,

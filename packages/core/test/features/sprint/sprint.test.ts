@@ -6,7 +6,6 @@ import {
   setSprint,
   showSprint,
   sprintOfPeriod,
-  type SprintSetting,
 } from '../../../src/index.js';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
@@ -92,11 +91,8 @@ test('theSprintPeriodUsesTheSetSprint', async () => {
 
 describe('aStoredSprintThatIsInvalid', () => {
   const invalid = new UsageError('Invalid sprint in settings.json');
-  const damaged: SprintSetting = {
-    get: () => Promise.reject(invalid),
-    set: () => Promise.resolve(),
-    reset: () => Promise.resolve(),
-  };
+  const damaged = new InMemorySprintSetting();
+  damaged.get = () => Promise.reject(invalid);
 
   test('isReportedWhenShowingTheSprint', async () => {
     await expect(showSprint(damaged, NOW)).rejects.toThrow(invalid);

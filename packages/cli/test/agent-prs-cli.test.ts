@@ -4,6 +4,7 @@ import { runWithMetricResult } from './cli-metric.js';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 import type { CliMetricResult, Runners } from '../src/program.js';
+import { recordingChange } from './recording-change.js';
 
 const QUERY = ['pr', 'agentPrs', 'share', 'monthly', '--since', '2026-02-01'];
 
@@ -20,15 +21,6 @@ const ENTRIES: AgentEntry[] = [
 ];
 
 const run = (runners: Partial<Runners>, ...args: string[]) => outcomeOf(fakeRunners(runners), args);
-
-function recording() {
-  const entries: string[] = [];
-  const change = (entry: string) => {
-    entries.push(entry);
-    return Promise.resolve(ENTRIES);
-  };
-  return { entries, change };
-}
 
 test('printsTheShareWithTheAgentPrsAndTheTotal', async () => {
   const outcome = await runWithMetricResult(SHARE, QUERY);
@@ -65,7 +57,7 @@ test('listShowsWhichEntriesAreBuiltInAddedOrDisabled', async () => {
 });
 
 test('addPassesTheEntryOnAndSaysItCounts', async () => {
-  const { entries, change } = recording();
+  const { entries, change } = recordingChange(ENTRIES);
 
   const outcome = await run({ addAgent: change }, 'agent', 'add', 'Our-Agent');
 
@@ -76,7 +68,7 @@ test('addPassesTheEntryOnAndSaysItCounts', async () => {
 });
 
 test('removePassesTheEntryOnAndSaysItNoLongerCounts', async () => {
-  const { entries, change } = recording();
+  const { entries, change } = recordingChange(ENTRIES);
 
   const outcome = await run({ removeAgent: change }, 'agent', 'remove', 'claude');
 
