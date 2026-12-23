@@ -1,0 +1,37 @@
+import { expect, test } from 'vitest';
+import { InMemoryAgentListSetting, InMemoryPullRequestSource, InMemoryRepositoryFinder } from '../../../src/index.js';
+import { readPullRequests } from '../../read-pull-requests.js';
+
+const repository = { host: 'github.com', owner: 'acme', name: 'app' };
+const now = new Date('2026-03-20T10:00:00Z');
+
+async function metricOf(id: string, onlyAuthor = false) {
+  const ports = {
+    pullRequests: new InMemoryPullRequestSource(),
+    repositories: new InMemoryRepositoryFinder(repository),
+    agentList: new InMemoryAgentListSetting(),
+  };
+  const request = { period: 'monthly', since: '2026-01-01', until: '2026-03-20', options: { onlyAuthor } };
+  const dashboard = await readPullRequests(ports, request, now);
+  return dashboard.metrics.find((metric) => metric.id === id);
+}
+
+test('aMetricCarriesItsPresentation', async () => {
+  expect((await metricOf('reviewWaitingTime'))?.presentation).toEqual({
+    name: 'Review waiting time',
+    help: 'median, ready for review → first response',
+    preference: 'lower',
+    words: ['slower', 'faster'],
+    position: 0,
+  });
+});
+
+test('aMetricWithoutAPreferenceOrTrendWordsIsNeutralAndCountsMore', async () => {
+  expect((await metricOf('comments'))?.presentation).toMatchObject({ preference: 'neutral', words: ['more', 'fewer'] });
+});
+
+test('theHelpTextDescribesTheOnlyAuthorReading', async () => {
+  expect((await metricOf('agentPrs', true))?.presentation.help).toBe(
+    'share of merged PRs that an agent account opened',
+  );
+});

@@ -7,12 +7,14 @@ const pullRequests: GroupAvailability = {
   id: 'pr',
   label: 'Pull requests',
   description: 'Merged pull requests from GitHub',
+  chartCount: 7,
   available: true,
 };
 const git: GroupAvailability = {
   id: 'git',
   label: 'Git',
   description: 'Commits from local history',
+  chartCount: 7,
   available: false,
   reason: 'acme/lib has no git history',
 };

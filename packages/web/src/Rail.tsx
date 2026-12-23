@@ -14,7 +14,7 @@ interface RailProps {
   selectedId: string;
   onSelect(id: string): void;
   loading: boolean;
-  git: boolean;
+  placeholders: number;
   day: WorkingDay;
 }
 
@@ -41,7 +41,7 @@ function partialNote(metric: DashboardMetric): string | null {
 function accessibleName(metric: DashboardMetric, day: WorkingDay): string {
   return [
     titleOf(metric),
-    variantNoteOf(metric.id),
+    variantNoteOf(metric),
     headlineValue(metric, day),
     `trend ${trendLabelOf(metric).text}`,
     lowSampleNote(metric),
@@ -53,7 +53,7 @@ function accessibleName(metric: DashboardMetric, day: WorkingDay): string {
 
 function CardTrend({ metric }: { metric: DashboardMetric }) {
   const trend = trendLabelOf(metric);
-  const notes = [variantNoteOf(metric.id), lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
+  const notes = [variantNoteOf(metric), lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
   return (
     <span className="card-foot">
       <span className={`card-trend change-${trend.tone}`}>{trend.text}</span>
@@ -103,12 +103,12 @@ function keyHandler(props: RailProps, rows: { current: (HTMLDivElement | null)[]
 }
 
 export function Rail(props: RailProps) {
-  const { metrics, selectedId, onSelect, loading, git, day } = props;
+  const { metrics, selectedId, onSelect, loading, placeholders, day } = props;
   const rows = useRef<(HTMLDivElement | null)[]>([]);
   const onKeyDown = keyHandler(props, rows);
   return (
     <aside className="rail">
-      {loading ? <RailSkeleton git={git} /> : null}
+      {loading ? <RailSkeleton count={placeholders} /> : null}
       {loading || metrics.length === 0 ? null : (
         <div role="listbox" aria-label="Metrics" className="metric-list" onKeyDown={onKeyDown}>
           {metrics.map((metric, index) => (

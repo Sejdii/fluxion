@@ -4,11 +4,18 @@ import { createLoadSession, type DashboardSource } from '../src/load-session.js'
 import { fakeSource } from './fake-source.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
-const available: GroupAvailability = { id: 'pr', label: 'Pull requests', description: 'PRs', available: true };
+const available: GroupAvailability = {
+  id: 'pr',
+  label: 'Pull requests',
+  description: 'PRs',
+  chartCount: 7,
+  available: true,
+};
 const unavailable: GroupAvailability = {
   id: 'pr',
   label: 'Pull requests',
   description: 'PRs',
+  chartCount: 7,
   available: false,
   reason: 'acme/app needs gh to be logged in. Run `gh auth login`',
 };
@@ -126,7 +133,7 @@ test('retryAsksTheServerToCheckTheGroupsAgainWhenNoneIsAvailable', async () => {
   expect(calls).toEqual(['groups:app,lib', 'groups:app,lib:refresh']);
 });
 
-const git: GroupAvailability = { id: 'git', label: 'Git', description: 'Commits', available: true };
+const git: GroupAvailability = { id: 'git', label: 'Git', description: 'Commits', chartCount: 7, available: true };
 const lockedGit: GroupAvailability = { ...git, available: false, reason: 'acme/lib has no git history' };
 
 async function startedWith(groups: () => GroupAvailability[]) {

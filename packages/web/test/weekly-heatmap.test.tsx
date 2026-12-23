@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
 import { WeeklyHeatmapFigure } from '../src/WeeklyHeatmap.js';
 import type { Moment } from '../src/weekly-heatmap.js';
+import { presented } from './presented.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
@@ -148,7 +149,7 @@ test('theLegendRunsFromOneToTheHighestCell', () => {
 });
 
 const waiting: DashboardMetric = {
-  id: 'reviewWaitingTime',
+  ...presented('reviewWaitingTime'),
   unit: 'hours',
   rows: [{ period: '2026-10', n: 6, values: { median: 2, p90: 4 } }],
   trend: noTrend,
@@ -156,7 +157,7 @@ const waiting: DashboardMetric = {
 };
 
 const merges: DashboardMetric = {
-  id: 'prsMerged',
+  ...presented('prsMerged'),
   rows: [{ period: '2026-10', n: 6, values: { total: 6 } }],
   trend: noTrend,
   singleValue: { n: 6, values: { total: 6 } },

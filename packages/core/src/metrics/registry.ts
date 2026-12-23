@@ -45,6 +45,11 @@ export function listFamilies(): string[] {
   return [...new Set(allMetrics.map((metric) => metric.family))];
 }
 
+export function chartCountOf(family: string): number {
+  const pullRequestCharts = definitionsOf(family).filter((metric) => !metric.panelOnly).length;
+  return pullRequestCharts + gitMetrics.filter((metric) => metric.family === family).length;
+}
+
 export function findMetric(family: string, id: string): PullRequestMetricDefinition | undefined {
   return pullRequestMetrics.find((metric) => metric.family === family && metric.id === id);
 }

@@ -7,11 +7,12 @@ import { Detail } from '../src/Detail.js';
 import { TopBar } from '../src/TopBar.js';
 import { Rail } from '../src/Rail.js';
 import { Strip } from '../src/Strip.js';
+import { presented } from './presented.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
 const comments: DashboardMetric = {
-  id: 'comments',
+  ...presented('comments'),
   rows: [
     { period: '2026-02', n: 10, values: { median: 2, p90: 4, total: 20 } },
     { period: '2026-03', n: 0, values: { median: null, p90: null, total: null }, partial: true, noCountedDays: true },
@@ -64,7 +65,7 @@ test('theRailSaysThatAValueIsPartial', () => {
       selectedId="comments"
       onSelect={() => undefined}
       loading={false}
-      git={false}
+      placeholders={7}
       day={CLOCK_DAY}
     />,
   );

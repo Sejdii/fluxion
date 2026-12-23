@@ -16,6 +16,8 @@ import { dailyRate } from '../../metrics/daily-rate.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
 import type { Panel } from '../../metrics/panel.js';
 import type { MetricOptions } from '../../metrics/metric-option.js';
+import { chartOf, type MetricChart } from '../../metrics/metric-chart.js';
+import { presentationOf, type MetricPresentation, type Presentation } from '../../metrics/presentation.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { SampleSummary } from '../../metrics/sample-summary.js';
@@ -40,6 +42,8 @@ export interface GitDashboardRow extends SampleSummary {
 export interface GitDashboardMetric {
   id: string;
   unit: string;
+  presentation: MetricPresentation;
+  chart?: MetricChart;
   rows: GitDashboardRow[];
   singleValue: SampleSummary;
   trend: Trend;
@@ -75,6 +79,8 @@ interface PeriodTotals {
 interface Reading {
   id: string;
   unit: string;
+  presentation: Presentation;
+  chart?: MetricChart;
   key: Statistic;
   rowOf(totals: PeriodTotals): GitDashboardRow;
 }
@@ -129,7 +135,7 @@ function metricOf(
   periods: PeriodTotals[],
   whole: PeriodTotals,
   period: QueryPeriod,
-): GitDashboardMetric {
+): Omit<GitDashboardMetric, 'presentation' | 'chart'> {
   const rows = periods.map(rowOf);
   const { n, values, noCountedDays, detail } = rowOf(whole);
   const singleValue = { n, values, ...(noCountedDays ? { noCountedDays } : {}), ...(detail ? { detail } : {}) };
@@ -139,12 +145,24 @@ function metricOf(
   return { id, unit, rows: rows.map(shown), singleValue: shown(singleValue), trend };
 }
 
-function totalAndRateOf({ id, unit, value, dailyRate: rate, variants = [] }: SummedCommitMetric) {
-  return [{ id, dailyRateId: rate.id, value }, ...variants].map((reading) => ({
-    total: { id: reading.id, unit, key: 'total' as const, rowOf: (row: PeriodTotals) => sumRowOf(row, reading.value) },
+function totalAndRateOf(definition: SummedCommitMetric) {
+  const { id, unit, value, presentation, dailyRate: rate, variants = [] } = definition;
+  const chart = chartOf(definition);
+  const own = { id, dailyRateId: rate.id, value, presentation, dailyRatePresentation: rate.presentation };
+  return [own, ...variants].map((reading) => ({
+    total: {
+      id: reading.id,
+      unit,
+      presentation: reading.presentation,
+      chart,
+      key: 'total' as const,
+      rowOf: (row: PeriodTotals) => sumRowOf(row, reading.value),
+    },
     rate: {
       id: reading.dailyRateId,
       unit: rate.unit,
+      presentation: reading.dailyRatePresentation,
+      chart,
       key: 'perDay' as const,
       rowOf: (row: PeriodTotals) => rateRowOf(row, reading.value),
     },
@@ -152,8 +170,8 @@ function totalAndRateOf({ id, unit, value, dailyRate: rate, variants = [] }: Sum
 }
 
 function wholeRangeReadingOf(definition: CommitMetricDefinition, measurement: CommitMeasurement): Reading {
-  const { id, unit, statistics } = definition;
-  return { id, unit, key: statistics[0], rowOf: (row) => wholeRangeRowOf(row, definition, measurement) };
+  const { id, unit, presentation, statistics } = definition;
+  return { id, unit, presentation, key: statistics[0], rowOf: (row) => wholeRangeRowOf(row, definition, measurement) };
 }
 
 function modeOf(id: string, { agents }: CommitMeasurement) {
@@ -174,6 +192,8 @@ function metricsOf(
   const readings = [...summed.map(({ total }) => total), ...summed.map(({ rate }) => rate), ...others];
   return readings.map((reading) => ({
     ...metricOf(reading, periods, whole, period),
+    presentation: presentationOf(reading.presentation, measurement.agents.onlyAuthor),
+    ...(reading.chart ? { chart: reading.chart } : {}),
     ...modeOf(reading.id, measurement),
   }));
 }

@@ -4,7 +4,14 @@ import { createDashboardApp, type GroupsQuery } from '../src/http/dashboard-app.
 import { fakeDashboard } from './fake-dashboard.js';
 
 const groups: GroupAvailability[] = [
-  { id: 'pr', label: 'Pull requests', description: 'Merged pull requests', available: false, reason: 'No gh' },
+  {
+    id: 'pr',
+    label: 'Pull requests',
+    description: 'Merged pull requests',
+    chartCount: 7,
+    available: false,
+    reason: 'No gh',
+  },
 ];
 
 function world() {

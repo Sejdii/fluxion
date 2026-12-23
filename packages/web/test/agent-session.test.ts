@@ -71,7 +71,13 @@ test('anAgentListChangeAnsweredDuringALoadStillFinishesLoading', async () => {
   expect(session.getState()).toMatchObject({ loading: false, dashboard: { period: 'weekly', n: 1 } });
 });
 
-const gitGroup: GroupAvailability = { id: 'git', label: 'Git history', description: 'Git', available: true };
+const gitGroup: GroupAvailability = {
+  id: 'git',
+  label: 'Git history',
+  description: 'Git',
+  chartCount: 7,
+  available: true,
+};
 
 async function startedOnGitHistory() {
   let entries: AgentEntry[] = [];

@@ -12,7 +12,7 @@ import type { Sprint } from './calendar/sprint.js';
 import { gitProblemText } from './metrics/lines-changed.js';
 import type { MetricOptions } from './metrics/metric-option.js';
 import type { MetricInfo } from './metrics/metric-info.js';
-import { infosOf } from './metrics/registry.js';
+import { chartCountOf, infosOf } from './metrics/registry.js';
 
 export type GithubAccess = { state: 'missing' } | { state: 'loggedOut' } | { state: 'ready'; hosts: readonly string[] };
 
@@ -63,6 +63,7 @@ export interface GroupAvailability {
   id: string;
   label: string;
   description: string;
+  chartCount: number;
   available: boolean;
   reason?: string;
 }
@@ -153,10 +154,9 @@ export async function groupAvailability(
   return Promise.all(
     groups.map(async (group) => {
       const { id, label, description } = group;
+      const listed = { id, label, description, chartCount: chartCountOf(id) };
       const reason = await reasonsOf(group, repositories, access);
-      return reason
-        ? { id, label, description, available: false, reason }
-        : { id, label, description, available: true };
+      return reason ? { ...listed, available: false, reason } : { ...listed, available: true };
     }),
   );
 }

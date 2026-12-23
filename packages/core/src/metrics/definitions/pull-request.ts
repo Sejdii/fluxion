@@ -14,6 +14,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
     id: 'prsMerged',
     family: 'pr',
+    presentation: { name: 'PRs merged', help: 'merged in the range', preference: 'higher', position: 2 },
     description: 'Pull requests merged per period',
     statistics: ['total'],
     perPullRequest: false,
@@ -24,6 +25,13 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
     id: 'reviewWaitingTime',
     family: 'pr',
+    presentation: {
+      name: 'Review waiting time',
+      help: 'median, ready for review → first response',
+      preference: 'lower',
+      words: ['slower', 'faster'],
+      position: 0,
+    },
     description: 'Hours from ready for review to first response',
     statistics: ['median', 'p90'],
     unit: 'hours',
@@ -39,6 +47,13 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
     id: 'totalReviewTime',
     family: 'pr',
+    presentation: {
+      name: 'Total review time',
+      help: 'median, ready for review → merge',
+      preference: 'lower',
+      words: ['slower', 'faster'],
+      position: 1,
+    },
     description: 'Hours from ready for review to merge',
     statistics: ['median', 'p90'],
     unit: 'hours',
@@ -54,6 +69,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
     id: 'prSize',
     family: 'pr',
+    presentation: { name: 'PR size', help: 'median lines changed', words: ['larger', 'smaller'], position: 3 },
     description: 'Lines added plus lines deleted',
     statistics: ['median', 'p90'],
     unit: 'lines',
@@ -63,6 +79,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
     id: 'comments',
     family: 'pr',
+    presentation: { name: 'Comments', help: 'median per merged PR', position: 4 },
     description: 'Human comments per pull request; total is the sum over the period',
     statistics: ['median', 'p90', 'total'],
     perPullRequest: true,
@@ -75,6 +92,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
     id: 'reviewers',
     family: 'pr',
+    presentation: { name: 'Reviewers', help: 'median per merged PR', position: 5 },
     description: 'Distinct human reviewers per pull request',
     statistics: ['median', 'p90'],
     perPullRequest: true,
@@ -93,6 +111,13 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
     id: 'agentPrs',
     family: 'pr',
+    presentation: {
+      name: 'Agent PR share',
+      help: 'share of merged PRs an agent opened or has a commit in, as author or co-author',
+      onlyAuthorHelp: 'share of merged PRs that an agent account opened',
+      words: ['higher', 'lower'],
+      position: 6,
+    },
     description: 'Share of merged pull requests an agent opened or has a commit in, in percent',
     statistics: ['share'],
     unit: 'share',

@@ -1,4 +1,5 @@
-import type { CommentedPrs, DashboardMetric } from '@fluxion/core';
+import type { CommentedPrs } from '@fluxion/core';
+import type { TrendSubject } from './trend.js';
 
 const PERCENT = 100;
 
@@ -45,12 +46,11 @@ export function barsOf(panel: CommentedPrs): CommentedBar[] {
   });
 }
 
-export function trendSubjectOf(panel: CommentedPrs): DashboardMetric {
+export function trendSubjectOf(panel: CommentedPrs): TrendSubject {
   return {
-    id: 'commentedPrs',
     unit: 'share',
+    presentation: { preference: 'neutral', words: ['more', 'fewer'] },
     rows: panel.rows,
-    singleValue: panel.singleValue,
     trend: panel.trend,
   };
 }

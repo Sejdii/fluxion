@@ -6,12 +6,13 @@ import { Rail } from '../src/Rail.js';
 import { DataTable } from '../src/DataTable.js';
 import { railMetricsOf } from '../src/metrics.js';
 import { CLOCK_DAY } from '../src/working-day.js';
+import { presented } from './presented.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
 function metric(id: string, unit: string, total: number, extra: Partial<GitDashboardMetric> = {}): GitDashboardMetric {
   const rows = PAIRS.map(([period, value]) => ({ period, n: 3, values: { total: value } }));
-  return { id, unit, rows, singleValue: { n: 6, values: { total } }, trend: noTrend, ...extra };
+  return { ...presented(id), unit, rows, singleValue: { n: 6, values: { total } }, trend: noTrend, ...extra };
 }
 
 const PAIRS: [string, number][] = [
@@ -60,7 +61,7 @@ function rail(chosen: Record<string, string> = {}): string {
       selectedId="linesChanged"
       onSelect={() => undefined}
       loading={false}
-      git={false}
+      placeholders={7}
       day={CLOCK_DAY}
     />,
   );
@@ -233,7 +234,7 @@ function revertRate(): GitDashboardMetric {
     { period: '2026-04', n: 0, values: { share: null } },
   ];
   return {
-    id: 'revertRate',
+    ...presented('revertRate'),
     unit: 'share',
     rows,
     singleValue: { n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
