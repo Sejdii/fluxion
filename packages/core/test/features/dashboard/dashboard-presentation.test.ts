@@ -35,3 +35,7 @@ test('theHelpTextDescribesTheOnlyAuthorReading', async () => {
     'share of merged PRs that an agent account opened',
   );
 });
+
+test('agentPrShareIsViewedAsAnAgentShare', async () => {
+  expect((await metricOf('agentPrs'))?.view).toEqual({ kind: 'agentShare' });
+});

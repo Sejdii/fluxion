@@ -265,9 +265,11 @@ function revertRate(): GitDashboardMetric {
     { period: '2026-03', n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
     { period: '2026-04', n: 0, values: { share: null } },
   ];
+  const view = { kind: 'commitShare' as const, countLabel: 'Revert commits', valueLabel: 'Rate' };
   return {
     ...charted('revertRate'),
     unit: 'share',
+    view,
     rows,
     singleValue: { n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
     trend: noTrend,
@@ -290,10 +292,7 @@ test('theDataTableOfTheRevertRateShowsAGapForAPeriodWithoutCommits', () => {
 });
 
 test('aShareMetricOfPullRequestsIsNotDrawnAsTheRevertRate', () => {
-  const commented = {
-    ...metric('commentedPrs', 'share', 50),
-    singleValue: { n: 4, values: { share: 50 } },
-  };
+  const commented = { ...metric('commentedPrs', 'share', 50), singleValue: { n: 4, values: { share: 50 } } };
   const table = renderToStaticMarkup(<DataTable metric={commented} day={CLOCK_DAY} />);
 
   expect(table).not.toContain('Revert commits');

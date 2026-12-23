@@ -118,3 +118,20 @@ test('theRailKeepsTheLowSampleNote', () => {
 test('theRailShowsNoNoteForAnOrdinarySample', () => {
   expect(rail(waiting)).not.toContain('card-note');
 });
+
+const agentShare: DashboardMetric = {
+  ...presented('anyShare', { name: 'Any share' }),
+  view: { kind: 'agentShare' },
+  unit: 'share',
+  rows: [{ period: '2026-10', n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } }],
+  trend: noTrend,
+  singleValue: { n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } },
+};
+
+test('anAgentShareViewShowsItsAgentCounts', () => {
+  const markup = detail(agentShare);
+
+  expect(statText(markup, 'Agent PRs')).toBe('Agent PRs 2');
+  expect(statText(markup, 'Merged PRs judged')).toBe('Merged PRs judged 8');
+  expect(statText(markup, 'Not judged')).toBe('Not judged 1 commit authors unknown');
+});

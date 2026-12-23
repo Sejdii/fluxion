@@ -1,6 +1,5 @@
 import type { AgentEntry, DashboardMetric } from '@fluxion/core';
 import { useState, type SyntheticEvent } from 'react';
-import { readsAgents } from './metrics.js';
 
 export interface AgentControls {
   entries: AgentEntry[] | null;
@@ -20,6 +19,10 @@ const MODES = [
 interface AgentPartProps {
   metric: DashboardMetric;
   controls: AgentControls | undefined;
+}
+
+function readsAgents(metric: DashboardMetric): boolean {
+  return metric.onlyAuthor !== undefined;
 }
 
 export function AgentModeSwitch({ metric, controls }: AgentPartProps) {
