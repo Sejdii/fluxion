@@ -9,6 +9,8 @@ export interface Presentation {
   position: number;
 }
 
+export type UnplacedPresentation = Omit<Presentation, 'position'>;
+
 export interface MetricPresentation {
   name: string;
   help: string;

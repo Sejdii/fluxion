@@ -33,7 +33,6 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
       presentation: {
         name: 'Daily rate of lines changed',
         help: 'per day, added plus deleted; working days when a schedule is set',
-        position: 4,
       },
     },
     chart: { title: 'Lines of code', variantSwitch: { label: 'Lines', ownLabel: 'Changed' } },
@@ -46,11 +45,10 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
         dailyRateId: 'linesAddedPerDay',
         selectedBy: { option: PART.name, value: 'added' },
         switchLabel: 'Added',
-        presentation: { name: 'Lines added', help: 'added, on the default branch', position: 1 },
+        presentation: { name: 'Lines added', help: 'added, on the default branch' },
         dailyRatePresentation: {
           name: 'Daily rate of lines added',
           help: 'per day, added; working days when a schedule is set',
-          position: 5,
         },
         value: (commits) => linesOf(commits).added,
       },
@@ -59,11 +57,10 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
         dailyRateId: 'linesDeletedPerDay',
         selectedBy: { option: PART.name, value: 'deleted' },
         switchLabel: 'Deleted',
-        presentation: { name: 'Lines deleted', help: 'deleted, on the default branch', position: 2 },
+        presentation: { name: 'Lines deleted', help: 'deleted, on the default branch' },
         dailyRatePresentation: {
           name: 'Daily rate of lines deleted',
           help: 'per day, deleted; working days when a schedule is set',
-          position: 6,
         },
         value: (commits) => linesOf(commits).deleted,
       },
@@ -76,7 +73,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
       name: 'Commits',
       help: 'on the default branch, merge commits left out',
       preference: 'higher',
-      position: 3,
+      position: 1,
     },
     description:
       'Commits on the default branch, merge commits left out; total over the period or perDay, the daily rate over its working days, or every calendar day without a work schedule',
@@ -90,7 +87,6 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
         name: 'Daily rate of commits',
         help: 'per day, merge commits left out; working days when a schedule is set',
         preference: 'higher',
-        position: 7,
       },
     },
     chart: { title: 'Commits' },
@@ -104,7 +100,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
       help: 'share of commits that are reverts, merge commits left out',
       preference: 'lower',
       words: ['higher', 'lower'],
-      position: 8,
+      position: 2,
     },
     description:
       'Share of the commits on the default branch that are revert commits, in percent; a period with no commits has no value',
@@ -121,7 +117,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
       help: 'share of commits an agent authored or co-authored, merge commits left out',
       onlyAuthorHelp: 'share of commits with an agent as author, merge commits left out',
       words: ['higher', 'lower'],
-      position: 9,
+      position: 3,
     },
     description:
       'Share of the commits on the default branch that an agent authored or co-authored, in percent; a period with no commits has no value',

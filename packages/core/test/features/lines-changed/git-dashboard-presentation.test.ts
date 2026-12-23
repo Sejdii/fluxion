@@ -32,3 +32,17 @@ test('aMetricWithoutVariantsIsGroupedWithItsDailyRate', async () => {
     ids: ['commits', 'commitsPerDay'],
   });
 });
+
+test.each([
+  ['linesChanged', 'commits'],
+  ['linesChangedPerDay', 'commits'],
+  ['linesAddedPerDay', 'commits'],
+  ['linesDeletedPerDay', 'commitsPerDay'],
+])('choosingVariantsKeepsTheRailOrder %s %s', async (lines, commits) => {
+  const chosen = [lines, commits, 'revertRate', 'agentCommits'];
+  const metrics = await Promise.all(chosen.map(metricOf));
+
+  const rail = [...metrics].reverse().sort((a, b) => (a?.presentation.position ?? 0) - (b?.presentation.position ?? 0));
+
+  expect(rail.map((metric) => metric?.id)).toEqual(chosen);
+});

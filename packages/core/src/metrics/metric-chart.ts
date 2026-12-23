@@ -19,7 +19,12 @@ export function readingsOf({ id, value, presentation, dailyRate, variants = [] }
     presentation,
     dailyRatePresentation: dailyRate.presentation,
   };
-  return [own, ...variants];
+  const { position } = presentation;
+  return [own, ...variants].map((reading) => ({
+    ...reading,
+    presentation: { ...reading.presentation, position },
+    dailyRatePresentation: { ...reading.dailyRatePresentation, position },
+  }));
 }
 
 const STATISTIC: ChartDimension = { label: 'Statistic', options: ['Total', 'Daily rate'] };
