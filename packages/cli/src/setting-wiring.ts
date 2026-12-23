@@ -1,11 +1,13 @@
 import {
   addAgent,
-  BUILT_IN_PORT,
   listAgents,
   removeAgent,
   resetAgents,
+  resetDefaultPort,
   resetSprint,
+  setDefaultPort,
   setSprint,
+  showDefaultPort,
   showSprint,
   type AgentListSetting,
   type DefaultPortSetting,
@@ -42,12 +44,9 @@ function agentRunners(setting: AgentListSetting): AgentRunners {
 
 function portRunners(setting: DefaultPortSetting): PortRunners {
   return {
-    showDefaultPort: async () => {
-      const port = await setting.get();
-      return { port: port ?? BUILT_IN_PORT, builtIn: port === undefined };
-    },
-    setDefaultPort: (port) => setting.set(port),
-    resetDefaultPort: () => setting.reset(),
+    showDefaultPort: () => showDefaultPort(setting),
+    setDefaultPort: (port) => setDefaultPort(setting, port),
+    resetDefaultPort: () => resetDefaultPort(setting),
   };
 }
 

@@ -27,7 +27,7 @@ import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-ta
 
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
-export type { PortRunners, ShownDefaultPort } from './port-command.js';
+export type { PortRunners } from './port-command.js';
 export type { SprintRunners } from './sprint-command.js';
 export type { AgentRunners } from './agent-command.js';
 export type {

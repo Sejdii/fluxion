@@ -1,11 +1,12 @@
 import { fileURLToPath } from 'node:url';
 import {
   autoSaving,
-  BUILT_IN_PORT,
+  chooseDashboardPort,
   CachingPullRequestSource,
   clearLocalCache,
   InMemoryCache,
   localCacheStatus,
+  overrideWorkSchedule,
   explainPullRequest,
   exportFormerHistory,
   groupAvailability,
@@ -16,7 +17,6 @@ import {
   sprintOfPeriod,
   saveRangeToLocalCache,
   type AutoSaveSetting,
-  type DefaultPort,
   type DefaultPortSetting,
   type DashboardRequest,
   type ExportStore,
@@ -76,8 +76,8 @@ function scheduleFor(
   start: DashboardStart,
   requested: WorkSchedule | null | undefined,
 ): { workSchedule?: WorkSchedule } {
-  const schedule = requested === undefined ? start.workSchedule : requested;
-  return schedule ? { workSchedule: schedule } : {};
+  const workSchedule = overrideWorkSchedule(start.workSchedule, requested);
+  return workSchedule ? { workSchedule } : {};
 }
 
 interface DashboardRequests {
@@ -232,18 +232,13 @@ async function hostPorts(adapters: Adapters, repos: string[] | undefined, migrat
   };
 }
 
-function portOf(defaultPort: DefaultPort | undefined): number {
-  if (defaultPort === undefined) return BUILT_IN_PORT;
-  return defaultPort === 'random' ? FREE_PORT : defaultPort;
-}
-
 function serveRunner(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
   start: StartDashboard,
 ): Runners['serve'] {
   return async ({ port, open, ...startOptions }) => {
-    const chosen = port ?? portOf(await adapters.defaultPort.get());
+    const chosen = await chooseDashboardPort(adapters.defaultPort, port);
     const { url } = await start(await loadDashboard(adapters, pullRequests, startOptions), chosen);
     if (open) openBrowser(url);
     return url;

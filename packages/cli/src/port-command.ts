@@ -6,13 +6,9 @@ import {
   UsageError,
   isValidDefaultPort,
   type DefaultPort,
+  type ShownDefaultPort,
 } from '@fluxion/core';
 import type { CliIo } from './cli-io.js';
-
-export interface ShownDefaultPort {
-  port: DefaultPort;
-  builtIn: boolean;
-}
 
 export interface PortRunners {
   showDefaultPort: () => Promise<ShownDefaultPort>;

@@ -8,6 +8,12 @@ export default {
       to: { path: '^packages/[^/]+/test/' },
     },
     {
+      name: 'cli-adapter-tests-never-compose',
+      severity: 'error',
+      from: { path: '^packages/cli/test/', pathNot: '^packages/cli/test/module/' },
+      to: { path: '^packages/cli/src/(composition|config|index)\\.ts$', dependencyTypesNot: ['type-only'] },
+    },
+    {
       name: 'core-tests-only-via-index',
       severity: 'error',
       from: { path: '^packages/core/test/' },

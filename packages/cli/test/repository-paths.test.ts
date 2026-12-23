@@ -1,8 +1,7 @@
 import { UsageError, type RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard, composeRunners, type Adapters } from '../src/composition.js';
+import { dashboardRepositories, locatedRepositories } from '../src/repository-selection.js';
 import { locatorOf } from './fake-locator.js';
-import { adaptersOver } from './adapters-over.js';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const sibling: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'sibling' };
@@ -14,81 +13,60 @@ const checkouts = new Map([
   ['../sibling', sibling],
 ]);
 
-function adapters(): Adapters {
-  return adaptersOver({
-    repositories: locatorOf('/work/app', (paths = ['.']) =>
-      paths.map((path) => ({ path, repository: checkouts.get(path)! })),
-    ),
-    now: () => new Date('2026-03-20T10:00:00Z'),
-  });
-}
+const locator = locatorOf('/work/app', (paths = ['.']) =>
+  paths.map((path) => ({ path, repository: checkouts.get(path)! })),
+);
+
+const outside = (path: string) => new UsageError(`Repository "${path}" is outside /work/app`);
 
 test('theDashboardListsTheRepositoriesGivenOnTheCommandLine', async () => {
-  const dashboard = await composeDashboard(adapters(), { repos: ['../sibling'] });
-
-  const options = await dashboard.repositories();
+  const options = await dashboardRepositories(locator, ['../sibling']).options();
 
   expect(options).toEqual([{ path: '../sibling', name: 'acme/sibling', host: 'github.com' }]);
 });
 
-test('theDashboardCountsARepositoryOutsideTheFolderThatWasGivenOnTheCommandLine', async () => {
-  const dashboard = await composeDashboard(adapters(), { repos: ['../sibling'] });
+test('anOutsideRepositoryGivenOnTheCommandLineCanBeRequested', async () => {
+  const selection = dashboardRepositories(locator, ['../sibling']);
 
-  const count = await dashboard.count({ repos: ['../sibling'] });
-
-  expect(count.count).toBe(0);
+  expect(await selection.requested(['../sibling']).find()).toEqual([sibling]);
 });
 
 test('aStartingRepositoryCanBeRequestedByAnotherSpellingOfItsPath', async () => {
-  const dashboard = await composeDashboard(adapters(), { repos: ['/work/sibling'] });
+  const selection = dashboardRepositories(locator, ['/work/sibling']);
 
-  const count = await dashboard.count({ repos: ['../sibling'] });
-
-  expect(count.count).toBe(0);
+  expect(await selection.requested(['../sibling']).find()).toEqual([sibling]);
 });
 
-test('theDashboardRefusesToCountAnOutsideRepositoryThatWasNotGivenOnTheCommandLine', async () => {
-  const dashboard = await composeDashboard(adapters(), { repos: ['../sibling'] });
+test('anOutsideRepositoryThatWasNotGivenOnTheCommandLineIsRefused', () => {
+  const selection = dashboardRepositories(locator, ['../sibling']);
 
-  const result = dashboard.count({ repos: ['../secret'] });
-
-  await expect(result).rejects.toThrow(new UsageError('Repository "../secret" is outside /work/app'));
+  expect(() => selection.requested(['../secret'])).toThrow(outside('../secret'));
 });
 
-test('theDashboardRefusesToQueryAnOutsideRepositoryThatWasNotGivenOnTheCommandLine', async () => {
-  const dashboard = await composeDashboard(adapters(), {});
+test('anOutsideRepositoryIsRefusedWhenNoneWasGivenOnTheCommandLine', () => {
+  const selection = dashboardRepositories(locator, undefined);
 
-  const result = dashboard.read('pr', { period: 'monthly', repos: ['../sibling'] });
-
-  await expect(result).rejects.toThrow(new UsageError('Repository "../sibling" is outside /work/app'));
+  expect(() => selection.requested(['../sibling'])).toThrow(outside('../sibling'));
 });
 
-test('aCommandLineMetricReadsARepositoryOutsideTheFolder', async () => {
-  const runners = composeRunners(adapters());
+test('theOptionsOfAnOutsideRepositoryAreRefused', () => {
+  const selection = dashboardRepositories(locator, undefined);
 
-  const result = await runners.metric({
-    family: 'pr',
-    metric: 'prsMerged',
-    statistic: 'total',
-    period: 'overall',
-    repos: ['../sibling'],
-  });
-
-  expect(result.rows).toMatchObject([{ n: 0 }]);
+  expect(() => selection.optionsOf(['../sibling'])).toThrow(outside('../sibling'));
 });
 
-test('theDashboardCountsAnInsideRepositoryWhoseNameStartsWithTwoDots', async () => {
-  const dashboard = await composeDashboard(adapters(), {});
+test('anInsideRepositoryWhoseNameStartsWithTwoDotsIsAccepted', async () => {
+  const selection = dashboardRepositories(locator, undefined);
 
-  const count = await dashboard.count({ repos: ['..tools'] });
-
-  expect(count.count).toBe(0);
+  expect(await selection.requested(['..tools']).find()).toEqual([sibling]);
 });
 
-test('theDashboardRefusesToCountTheParentFolder', async () => {
-  const dashboard = await composeDashboard(adapters(), {});
+test('theParentFolderIsRefused', () => {
+  const selection = dashboardRepositories(locator, undefined);
 
-  const result = dashboard.count({ repos: ['..'] });
+  expect(() => selection.requested(['..'])).toThrow(outside('..'));
+});
 
-  await expect(result).rejects.toThrow(new UsageError('Repository ".." is outside /work/app'));
+test('aCommandLineQueryReadsARepositoryOutsideTheFolder', async () => {
+  expect(await locatedRepositories(locator, ['../sibling']).find()).toEqual([sibling]);
 });
