@@ -1,11 +1,37 @@
-import { InMemoryAgentListSetting } from '@fluxion/core';
+import type { AgentEntry } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { cliWorld } from './agent-world.js';
+import { runWithMetricResult } from './cli-metric.js';
+import { fakeRunners } from './fake-runners.js';
+import { outcomeOf } from './run-cli.js';
+import type { CliMetricResult, Runners } from '../src/program.js';
 
 const QUERY = ['pr', 'agentPrs', 'share', 'monthly', '--since', '2026-02-01'];
 
+const SHARE: CliMetricResult = {
+  unit: 'share',
+  range: { since: '2026-02-01', until: '2026-02-20' },
+  rows: [{ period: '2026-02', n: 5, value: 40, inProgress: true, agents: { agent: 2, judged: 5, unjudged: 0 } }],
+};
+
+const ENTRIES: AgentEntry[] = [
+  { entry: 'claude', builtIn: true, disabled: true },
+  { entry: 'cursor', builtIn: true, disabled: false },
+  { entry: 'our-agent', builtIn: false, disabled: false },
+];
+
+const run = (runners: Partial<Runners>, ...args: string[]) => outcomeOf(fakeRunners(runners), args);
+
+function recording() {
+  const entries: string[] = [];
+  const change = (entry: string) => {
+    entries.push(entry);
+    return Promise.resolve(ENTRIES);
+  };
+  return { entries, change };
+}
+
 test('printsTheShareWithTheAgentPrsAndTheTotal', async () => {
-  const outcome = await cliWorld()(...QUERY);
+  const outcome = await runWithMetricResult(SHARE, QUERY);
 
   expect(outcome.stdout).toBe(
     ['period                 agentPrs (share)  n  agent PRs', '2026-02 (in progress)  40.0%             5  2', ''].join(
@@ -14,66 +40,54 @@ test('printsTheShareWithTheAgentPrsAndTheTotal', async () => {
   );
 });
 
-test('onlyAuthorCountsWhatAgentsOpened', async () => {
-  const outcome = await cliWorld()(...QUERY, '--only-author', '--json');
+test('onlyAuthorIsAskedForAndSaidInTheJson', async () => {
+  const outcome = await runWithMetricResult(SHARE, [...QUERY, '--only-author', '--json']);
 
+  expect(outcome.requests[0]).toMatchObject({ metric: 'agentPrs', onlyAuthor: true });
   expect(JSON.parse(outcome.stdout)).toMatchObject({
     onlyAuthor: true,
-    rows: [{ value: 20, agents: { agent: 1, judged: 5, unjudged: 0 } }],
+    rows: [{ value: 40, agents: { agent: 2, judged: 5, unjudged: 0 } }],
   });
 });
 
 test('theHelpListsTheMetric', async () => {
-  const outcome = await cliWorld()('pr', '--help');
+  const outcome = await run({}, 'pr', '--help');
 
   expect(outcome.stdout).toContain('agentPrs');
 });
 
-test('explainShowsWhyAPullRequestIsAnAgentPr', async () => {
-  const outcome = await cliWorld()('pr', 'explain', '2');
-
-  expect(outcome.stdout).toContain('agent PR           yes (claude)');
-});
-
-test('anAddedEntryShowsUpInTheNumbers', async () => {
-  const run = cliWorld();
-  await run('agent', 'add', 'Our-Agent');
-
-  const outcome = await run(...QUERY, '--json');
-
-  expect(JSON.parse(outcome.stdout).rows[0].value).toBe(60);
-});
-
 test('listShowsWhichEntriesAreBuiltInAddedOrDisabled', async () => {
-  const run = cliWorld();
-  await run('agent', 'add', 'our-agent');
-  await run('agent', 'remove', 'claude');
-
-  const outcome = await run('agent', 'list');
+  const outcome = await run({ listAgents: () => Promise.resolve(ENTRIES) }, 'agent', 'list');
 
   expect(outcome.stdout).toMatch(/^claude +built in, disabled$/m);
   expect(outcome.stdout).toMatch(/^cursor +built in$/m);
   expect(outcome.stdout).toMatch(/^our-agent +added$/m);
 });
 
-test('addingADisabledEntryEnablesItAgain', async () => {
-  const agentList = new InMemoryAgentListSetting({ added: [], disabled: ['claude'] });
+test('addPassesTheEntryOnAndSaysItCounts', async () => {
+  const { entries, change } = recording();
 
-  await cliWorld(agentList)('agent', 'add', 'Claude');
+  const outcome = await run({ addAgent: change }, 'agent', 'add', 'Our-Agent');
 
-  expect(await agentList.get()).toEqual({ added: [], disabled: [] });
+  expect({ outcome, entries }).toEqual({
+    outcome: { code: 0, stderr: '', stdout: 'Our-Agent now counts as an agent.\n' },
+    entries: ['Our-Agent'],
+  });
 });
 
-test('resetDropsEveryChange', async () => {
-  const agentList = new InMemoryAgentListSetting({ added: ['our-agent'], disabled: ['claude'] });
+test('removePassesTheEntryOnAndSaysItNoLongerCounts', async () => {
+  const { entries, change } = recording();
 
-  await cliWorld(agentList)('agent', 'reset');
+  const outcome = await run({ removeAgent: change }, 'agent', 'remove', 'claude');
 
-  expect(await agentList.get()).toEqual({ added: [], disabled: [] });
+  expect({ outcome, entries }).toEqual({
+    outcome: { code: 0, stderr: '', stdout: 'claude no longer counts as an agent.\n' },
+    entries: ['claude'],
+  });
 });
 
-test('removingAnUnknownEntryIsAUsageError', async () => {
-  const outcome = await cliWorld()('agent', 'remove', 'nobody');
+test('resetSaysTheListIsBackToTheBuiltInEntries', async () => {
+  const outcome = await run({ resetAgents: () => Promise.resolve(ENTRIES) }, 'agent', 'reset');
 
-  expect(outcome).toMatchObject({ code: 1, stderr: 'error: "nobody" is not on the agent list\n' });
+  expect(outcome).toEqual({ code: 0, stderr: '', stdout: 'The agent list is back to the built-in entries.\n' });
 });

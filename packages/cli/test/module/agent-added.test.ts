@@ -1,0 +1,34 @@
+import { InMemoryAgentListSetting, InMemoryPullRequestSource } from '@fluxion/core';
+import { expect, test } from 'vitest';
+import { composeRunners } from '../../src/composition.js';
+import { adaptersOver } from '../adapters-over.js';
+import { locatorOf } from '../fake-locator.js';
+import { outcomeOf } from '../run-cli.js';
+import { mergedOn, web } from './merged-pull-request.js';
+
+test('anAddedAgentChangesTheNumbers', async () => {
+  const source = new InMemoryPullRequestSource();
+  const by = (login: string, day: string, number: number) => ({
+    ...mergedOn(day, number),
+    author: { login, isBot: false },
+    commitAuthors: [],
+  });
+  source.set(web, [by('ann', '2026-03-10', 1), by('our-agent', '2026-03-11', 2)]);
+  const agentList = new InMemoryAgentListSetting();
+  const repositories = locatorOf('/work', () => [{ path: 'web', repository: web }]);
+  const runners = composeRunners(adaptersOver({ pullRequests: source, repositories, agentList }));
+  const range = ['--since', '2026-03-01', '--until', '2026-03-31', '--json'];
+  const share = async () => {
+    const outcome = await outcomeOf(runners, ['pr', 'agentPrs', 'share', 'monthly', ...range]);
+    return (JSON.parse(outcome.stdout) as { rows: { value: number }[] }).rows[0]?.value;
+  };
+  const before = await share();
+
+  await outcomeOf(runners, ['agent', 'add', 'our-agent']);
+
+  expect({ stored: await agentList.get(), before, after: await share() }).toEqual({
+    stored: { added: ['our-agent'], disabled: [] },
+    before: 0,
+    after: 50,
+  });
+});

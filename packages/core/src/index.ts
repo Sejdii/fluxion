@@ -22,7 +22,9 @@ export type {
 export type { DateRange, InstantRange, ReadWindow } from './calendar/date-range.js';
 export { PERIODS } from './calendar/range.js';
 export type { Period, QueryPeriod } from './calendar/range.js';
-export { NO_SPRINT_MESSAGE, isValidSprint, shownSprint, sprintFrom } from './calendar/sprint.js';
+export { NO_SPRINT_MESSAGE, isValidSprint } from './calendar/sprint.js';
+export { resetSprint, setSprint, showSprint, sprintOfPeriod } from './features/sprint/sprint-use-cases.js';
+export { addAgent, listAgents, removeAgent, resetAgents } from './features/agent-list/agent-list-use-cases.js';
 export type { ShownSprint, Sprint } from './calendar/sprint.js';
 export { InMemorySprintSetting } from './sprint-setting.js';
 export type { SprintSetting } from './sprint-setting.js';
@@ -145,13 +147,6 @@ export { LINE_PARTS } from './metrics/lines-changed.js';
 export type { LinePart } from './metrics/lines-changed.js';
 export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';
 export type { ShallowNote } from './metrics/shallow-note.js';
-export {
-  agentEntries,
-  BUILT_IN_AGENTS,
-  InMemoryAgentListSetting,
-  NO_AGENT_CHANGES,
-  withAgent,
-  withoutAgent,
-} from './agent-list.js';
+export { BUILT_IN_AGENTS, InMemoryAgentListSetting, NO_AGENT_CHANGES } from './agent-list.js';
 export type { AgentEntry, AgentListChanges, AgentListSetting } from './agent-list.js';
 export type { AgentTally } from './metrics/agent-prs.js';
