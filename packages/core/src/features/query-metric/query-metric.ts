@@ -11,7 +11,8 @@ import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
-import { DISTRIBUTION, findMetric, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
+import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
+import { DISTRIBUTION, findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
 import type { Measurement, PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
 import { sampleDistributionOf, type DistributionMeasure } from '../../metrics/distribution.js';
 import type { Statistic } from '../../metrics/statistics.js';
@@ -25,7 +26,7 @@ export interface MetricRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
-  onlyAuthor?: boolean | undefined;
+  options?: MetricOptions | undefined;
 }
 
 type Selection =
@@ -46,7 +47,8 @@ function definitionFor(request: MetricRequest): PullRequestMetricDefinition {
       .join(', ');
     throw new UsageError(`Unknown metric "${request.metric}" for family "${request.family}". Available: ${available}`);
   }
-  if (request.onlyAuthor && !definition.tally) throw new UsageError('--only-author works only with agentPrs');
+  const family = infosOf(request.family);
+  checkOptions({ family, metric: definition, options: request.options });
   return definition;
 }
 
@@ -107,7 +109,7 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
       distribution: sampleDistributionOf(selection.measure, sample, request.workSchedule),
     };
   }
-  const agents = await agentRuleOf(definition.tally ? ports.agentList : undefined, request.onlyAuthor);
+  const agents = await agentRuleOf(definition.tally ? ports.agentList : undefined, request.options);
   const measurement = { schedule: request.workSchedule, agents };
   const calculation = { definition, statistic: selection.statistic, measurement, history };
   return { ...context, rows: bucketsOf(bucketing, pullRequests, now, mergedAt).map((b) => rowOf(calculation, b)) };

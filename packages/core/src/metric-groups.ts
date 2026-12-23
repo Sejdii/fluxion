@@ -10,6 +10,7 @@ import type { PullRequestSource, RepositoryFinder } from './source/pull-request-
 import type { WorkSchedule } from './metrics/work-schedule.js';
 import type { Sprint } from './calendar/sprint.js';
 import { gitProblemText } from './metrics/lines-changed.js';
+import type { MetricOptions } from './metrics/metric-option.js';
 import type { MetricInfo } from './metrics/metric-info.js';
 import { infosOf } from './metrics/registry.js';
 
@@ -27,7 +28,7 @@ export interface GroupReadRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
-  onlyAuthor?: boolean | undefined;
+  options?: MetricOptions | undefined;
 }
 
 export interface GroupPorts {

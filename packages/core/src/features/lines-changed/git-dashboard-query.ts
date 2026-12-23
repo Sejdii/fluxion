@@ -15,6 +15,7 @@ import type {
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
 import type { Panel } from '../../metrics/panel.js';
+import type { MetricOptions } from '../../metrics/metric-option.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { SampleSummary } from '../../metrics/sample-summary.js';
@@ -28,7 +29,7 @@ export interface GitDashboardRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
-  onlyAuthor?: boolean | undefined;
+  options?: MetricOptions | undefined;
 }
 
 export interface GitDashboardRow extends SampleSummary {
@@ -214,7 +215,7 @@ export async function queryGitDashboard(
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const periods = periodsOf(bucketing, commits, now, today);
   const { period } = bucketing;
-  const measurement = { agents: await agentRuleOf(ports.agentList, request.onlyAuthor) };
+  const measurement = { agents: await agentRuleOf(ports.agentList, request.options) };
   const whole = wholeOf(period, commits, countedDays(range, today, request.workSchedule));
   return {
     period,

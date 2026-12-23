@@ -26,7 +26,7 @@ test('theModeIsARequestParameter', async () => {
 
   await api.request('/api/pr/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
 
-  expect(queries).toEqual([{ period: 'monthly', onlyAuthor: true }]);
+  expect(queries).toEqual([{ period: 'monthly', options: { onlyAuthor: true } }]);
 });
 
 test('theGitHistoryModeIsARequestParameter', async () => {
@@ -39,7 +39,7 @@ test('theGitHistoryModeIsARequestParameter', async () => {
 
   await api.request('/api/git/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
 
-  expect(reads).toEqual([['git', { period: 'monthly', onlyAuthor: true }]]);
+  expect(reads).toEqual([['git', { period: 'monthly', options: { onlyAuthor: true } }]]);
 });
 
 test('theListIsRead', async () => {

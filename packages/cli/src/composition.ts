@@ -254,10 +254,10 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
     agentList: adapters.agentList,
   });
   return {
-    metric: async ({ repos, migration, part, ...queried }) => {
+    metric: async ({ repos, migration, ...queried }) => {
       const sprint = await sprintOfPeriod(adapters.sprint, queried.period);
       const request = sprint ? { ...queried, sprint } : queried;
-      if (request.family === 'git') return gitMetric(adapters, repos, { ...request, part });
+      if (request.family === 'git') return gitMetric(adapters, repos, request);
       const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
       return queryMetric(ports, request, now());
     },

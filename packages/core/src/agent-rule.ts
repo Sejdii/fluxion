@@ -1,9 +1,13 @@
 import { agentMatcher, NO_AGENT_CHANGES, type AgentListSetting } from './agent-list.js';
-import type { AgentRule } from './metrics/agent-prs.js';
+import { ONLY_AUTHOR, type AgentRule } from './metrics/agent-prs.js';
+import type { MetricOptions } from './metrics/metric-option.js';
 
 export async function agentRuleOf(
   setting: Pick<AgentListSetting, 'get'> | undefined,
-  onlyAuthor = false,
+  options: MetricOptions = {},
 ): Promise<AgentRule> {
-  return { isAgent: agentMatcher((await setting?.get()) ?? NO_AGENT_CHANGES), onlyAuthor };
+  return {
+    isAgent: agentMatcher((await setting?.get()) ?? NO_AGENT_CHANGES),
+    onlyAuthor: options[ONLY_AUTHOR.name] === true,
+  };
 }

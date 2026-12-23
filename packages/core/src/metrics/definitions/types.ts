@@ -2,7 +2,7 @@ import type { CommitActivity } from '../../source/git-history-source.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import type { AgentRule, AgentTally } from '../agent-prs.js';
 import type { DistributionMeasure } from '../distribution.js';
-import type { LinePart, LineTotals } from '../lines-changed.js';
+import type { LineTotals } from '../lines-changed.js';
 import type { MetricInfo } from '../metric-info.js';
 import type { Statistic } from '../statistics.js';
 import type { WorkSchedule } from '../work-schedule.js';
@@ -40,7 +40,7 @@ export interface DailyRateVariant {
 export interface CommitVariant {
   id: string;
   dailyRateId: string;
-  part: LinePart;
+  selectedBy: { option: string; value: string };
   value: CommitCount;
 }
 

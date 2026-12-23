@@ -3,11 +3,15 @@ import {
   DataError,
   damagedEntriesWarning,
   UsageError,
+  OptionNotAcceptedError,
   listFamilies,
   parseWorkSchedule,
+  listMetricOptions,
   listMetricsOf,
   type DamagedEntries,
   type Explanation,
+  type MetricOption,
+  type MetricOptions,
   type MetricRequest,
   type MetricResult,
   type WorkSchedule,
@@ -22,6 +26,7 @@ import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
 import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
 import { formatJson } from './format-json.js';
+import { chosenVariant, flagSyntaxOf, givenOptions, refusalText, usageHint } from './metric-options.js';
 import type { Query } from './format-lines.js';
 import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-table.js';
 
@@ -42,7 +47,6 @@ export type {
 export interface CliMetricRequest extends MetricRequest {
   repos?: string[];
   migration?: string;
-  part?: string;
 }
 
 export interface CliMetricResult extends MetricResult {
@@ -80,20 +84,19 @@ const WORK_DAYS_HELP =
   'measure review times in working time on these days, e.g. mon-fri or mon,wed,fri (default with any work flag: mon-fri)';
 const WORK_HOURS_HELP = 'working hours as HH:MM-HH:MM (default with any work flag: 09:00-17:00)';
 const TIMEZONE_HELP = 'IANA time zone of the working hours (default with any work flag: this machine)';
-const PART_HELP =
-  'linesChanged only: which lines are the headline, changed (added plus deleted), added or deleted (default: changed)';
 const MIGRATION_HELP = 'file declaring migrated repositories (default: migration.yaml in this folder, if present)';
-const ONLY_AUTHOR_HELP = 'agentPrs only: count just the pull requests an agent account opened';
-const GIT_ONLY_AUTHOR_HELP = 'agentCommits only: count just the commits with an agent as author';
 const MAX_PORT = 65535;
 export const EXIT_OK = 0;
 export const EXIT_USAGE = 1;
 export const EXIT_DATA = 2;
 
 function familyHelp(family: string): string {
-  const lines = listMetricsOf(family).map(
-    (metric) => `  ${metric.id.padEnd(14)} ${metric.description} (statistics: ${metric.statistics.join(', ')})`,
-  );
+  const declared = listMetricOptions(family);
+  const lines = listMetricsOf(family).map(({ id, description, statistics }) => {
+    const accepted = declared.filter((option) => option.acceptedBy.includes(id));
+    const hints = accepted.map(usageHint).join('');
+    return `  ${id.padEnd(14)} ${description}${hints} (statistics: ${statistics.join(', ')})`;
+  });
   return `\nMetrics:\n${lines.join('\n')}\n`;
 }
 
@@ -188,9 +191,18 @@ function addExplain(family: Command, run: RunExplain, io: CliIo): void {
     });
 }
 
-function formatResult(query: Query, result: MetricResult, json: boolean): string {
-  if (query.part !== undefined || hasLines(result))
-    return json ? formatJson(query, result) : formatLinesTable(query, result);
+interface Printed {
+  result: MetricResult;
+  declared: readonly MetricOption[];
+  json: boolean;
+}
+
+function formatResult(query: Query, { result, declared, json }: Printed): string {
+  const variant = chosenVariant(declared, query);
+  if (variant || hasLines(result)) {
+    const shown = variant && !variant.isDefault ? variant.value : undefined;
+    return json ? formatJson(query, result) : formatLinesTable(query, result, shown);
+  }
   if (hasDistribution(result)) return json ? formatDistributionJson(query, result) : formatDistributionTable(result);
   return json ? formatJson(query, result) : formatTable(query, result);
 }
@@ -209,22 +221,15 @@ function familyQuery(family: string, command: Command) {
     .option('--work-days <days>', WORK_DAYS_HELP)
     .option('--work-hours <hours>', WORK_HOURS_HELP)
     .option('--timezone <zone>', TIMEZONE_HELP);
-  return family === 'git'
-    ? query.option('--part <part>', PART_HELP).option('--only-author', GIT_ONLY_AUTHOR_HELP)
-    : query.option('--migration <path>', MIGRATION_HELP).option('--only-author', ONLY_AUTHOR_HELP);
+  if (family !== 'git') query.option('--migration <path>', MIGRATION_HELP);
+  listMetricOptions(family).forEach((option) => query.option(flagSyntaxOf(option), option.help));
+  return query;
 }
 
-type FamilyOptions = { part?: string; migration?: string; onlyAuthor?: true };
-
-function extrasOf({ part, migration, onlyAuthor }: FamilyOptions) {
-  return {
-    request: {
-      ...migrationOf({ migration }),
-      ...(part === undefined ? {} : { part }),
-      ...(onlyAuthor ? { onlyAuthor } : {}),
-    },
-    query: { ...(part === undefined ? {} : { part }), ...(onlyAuthor ? { onlyAuthor } : {}) },
-  };
+function extrasOf(declared: readonly MetricOption[], parsed: MetricOptions & { migration?: string }) {
+  const options = givenOptions(declared, ({ name }) => parsed[name]);
+  const chosen = Object.keys(options).length > 0 ? { options } : {};
+  return { request: { ...migrationOf(parsed), ...chosen }, options };
 }
 
 function printNotes(family: string, result: CliMetricResult, io: CliIo): void {
@@ -239,14 +244,16 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     .command(family)
     .description(`Metrics of the "${family}" family`)
     .addHelpText('after', familyHelp(family));
+  const declared = listMetricOptions(family);
   familyQuery(family, command).action(async (metric, statistic, period, options) => {
-    const extras = extrasOf(options as FamilyOptions);
+    const extras = extrasOf(declared, options as MetricOptions & { migration?: string });
     const workSchedule = workScheduleOf(options);
     const asked = { family, metric, statistic, period, since: options.since, until: options.until };
     const request = { ...asked, ...(workSchedule ? { workSchedule } : {}), ...extras.request };
     const result = await runners.metric(withRepos(request, options.repos));
     printNotes(family, result, io);
-    io.stdout(formatResult({ metric, statistic, period, ...extras.query }, result, options.json === true));
+    const query = { metric, statistic, period, ...extras.options };
+    io.stdout(formatResult(query, { result, declared, json: options.json === true }));
   });
   if (family === 'pr') addExplain(command, runners.explain, io);
 }
@@ -271,7 +278,8 @@ function buildProgram(runners: Runners, io: CliIo): Command {
 function exitCodeOf(error: unknown, io: CliIo): number {
   if (error instanceof CommanderError) return error.exitCode === 0 ? EXIT_OK : EXIT_USAGE;
   if (!(error instanceof UsageError || error instanceof DataError)) throw error;
-  io.stderr(`error: ${error.message}\n`);
+  const message = error instanceof OptionNotAcceptedError ? refusalText(error) : error.message;
+  io.stderr(`error: ${message}\n`);
   return error instanceof UsageError ? EXIT_USAGE : EXIT_DATA;
 }
 

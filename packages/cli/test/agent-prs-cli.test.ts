@@ -35,7 +35,7 @@ test('printsTheShareWithTheAgentPrsAndTheTotal', async () => {
 test('onlyAuthorIsAskedForAndSaidInTheJson', async () => {
   const outcome = await runWithMetricResult(SHARE, [...QUERY, '--only-author', '--json']);
 
-  expect(outcome.requests[0]).toMatchObject({ metric: 'agentPrs', onlyAuthor: true });
+  expect(outcome.requests[0]).toMatchObject({ metric: 'agentPrs', options: { onlyAuthor: true } });
   expect(JSON.parse(outcome.stdout)).toMatchObject({
     onlyAuthor: true,
     rows: [{ value: 40, agents: { agent: 2, judged: 5, unjudged: 0 } }],

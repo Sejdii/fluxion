@@ -71,7 +71,7 @@ test('theAgentCommitShareFollowsTheAgentList', async () => {
 });
 
 test('onlyAuthorIgnoresCoAuthors', async () => {
-  const metric = await agentMetricOf([by(CLAUDE), by(ANN, CLAUDE)], { request: { onlyAuthor: true } });
+  const metric = await agentMetricOf([by(CLAUDE), by(ANN, CLAUDE)], { request: { options: { onlyAuthor: true } } });
 
   expect(metric).toMatchObject({ onlyAuthor: true, singleValue: { detail: '1 of 2 commits' } });
 });

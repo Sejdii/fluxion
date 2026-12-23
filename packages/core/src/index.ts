@@ -32,7 +32,9 @@ export { queryMetric } from './features/query-metric/query-metric.js';
 export type { MetricPorts } from './metric-ports.js';
 export type { MetricRequest } from './features/query-metric/query-metric.js';
 export type { MetricResult, MetricRow } from './metrics/metric-result.js';
-export { isInWorkingTime, listFamilies, listMetrics, listMetricsOf } from './metrics/registry.js';
+export { OptionNotAcceptedError } from './metrics/metric-option.js';
+export type { DeclaredMetricOption, MetricOption, MetricOptions } from './metrics/metric-option.js';
+export { isInWorkingTime, listFamilies, listMetricOptions, listMetrics, listMetricsOf } from './metrics/registry.js';
 export type { MetricSummary, MetricValue } from './metrics/registry.js';
 export { InMemoryCache } from './caching/cache.js';
 export {
@@ -152,8 +154,6 @@ export type {
 } from './features/lines-changed/git-dashboard-query.js';
 export type { GitHistoryPorts, GitMetricRequest } from './features/lines-changed/git-metric-query.js';
 export { isRevertSubject } from './metrics/revert-rate.js';
-export { LINE_PARTS } from './metrics/lines-changed.js';
-export type { LinePart } from './metrics/lines-changed.js';
 export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';
 export type { ShallowNote } from './metrics/shallow-note.js';
 export { BUILT_IN_AGENTS, InMemoryAgentListSetting, NO_AGENT_CHANGES } from './agent-list.js';

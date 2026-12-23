@@ -1,5 +1,5 @@
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import { agentShare, agentTally, type AgentTally } from '../agent-prs.js';
+import { agentShare, agentTally, ONLY_AUTHOR, type AgentTally } from '../agent-prs.js';
 import { commentedShare } from '../commented-prs.js';
 import { commentCount, prSize, reviewerCount } from '../discussion.js';
 import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
@@ -98,6 +98,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     unit: 'share',
     perPullRequest: true,
     tally: tallyOf,
+    options: [ONLY_AUTHOR],
     calculate: (pullRequests, _statistic, measurement) => agentShare(tallyOf(pullRequests, measurement)),
   },
 ];

@@ -7,11 +7,12 @@ import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import { calendarDateOf } from '../../calendar/time-zone.js';
 import { countedDays } from '../../calendar/counted-days.js';
-import { gitProblemText, LINE_PARTS, type LinePart, type LineTotals } from '../../metrics/lines-changed.js';
+import { gitProblemText, type LineTotals } from '../../metrics/lines-changed.js';
 import { gitMetrics } from '../../metrics/definitions/git.js';
 import type { CommitMeasurement, CommitMetricDefinition, CommitValue } from '../../metrics/definitions/types.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { MetricInfo } from '../../metrics/metric-info.js';
+import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
 import { listMetricsOf, statisticsOf } from '../../metrics/registry.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
@@ -33,19 +34,11 @@ export interface GitMetricRequest {
   metric: string;
   statistic: string;
   period: string;
-  part?: string | undefined;
+  options?: MetricOptions | undefined;
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
-  onlyAuthor?: boolean | undefined;
-}
-
-function partOf(text: string | undefined): LinePart {
-  if (text === undefined) return 'changed';
-  const part = LINE_PARTS.find((known) => known === text);
-  if (!part) throw new UsageError(`Unknown part "${text}". Allowed: ${LINE_PARTS.join(', ')}`);
-  return part;
 }
 
 interface Measure {
@@ -75,32 +68,21 @@ function definitionFor(metric: string): CommitMetricDefinition {
   throw new UsageError(`Unknown metric "${metric}" for family "git". Available: ${available}`);
 }
 
-function valueOfPart({ value, variants }: CommitMetricDefinition, part: string | undefined): CommitValue {
-  if (!variants) {
-    if (part === undefined) return value;
-    const accepting = gitMetrics.filter((metric) => metric.variants).map(({ id }) => id);
-    throw new UsageError(`--part works only with "${accepting.join(', ')}"`);
-  }
-  const wanted = partOf(part);
-  return variants.find((variant) => variant.part === wanted)?.value ?? value;
+function chosenValue({ value, variants = [] }: CommitMetricDefinition, options: MetricOptions = {}): CommitValue {
+  const chosen = variants.find(({ selectedBy }) => options[selectedBy.option] === selectedBy.value);
+  return chosen?.value ?? value;
 }
 
-function checkOnlyAuthor(definition: CommitMetricDefinition, onlyAuthor: boolean | undefined): void {
-  if (!onlyAuthor || definition.readsAgents) return;
-  const accepting = gitMetrics.filter((metric) => metric.readsAgents).map(({ id }) => id);
-  throw new UsageError(`--only-author works only with ${accepting.join(', ')}`);
-}
-
-function measureOf({ metric, statistic, part, onlyAuthor }: GitMetricRequest): Measure {
+function measureOf({ metric, statistic, options }: GitMetricRequest): Measure {
   const definition = definitionFor(metric);
   checkStatistic(definition, statistic);
-  checkOnlyAuthor(definition, onlyAuthor);
+  checkOptions({ family: gitMetrics, metric: definition, options });
   return {
     unit: definition.queryOmitsUnit ? undefined : definition.unit,
     rateUnit: definition.dailyRate?.unit,
     columnsOf: (commits) => definition.columns?.(commits) ?? {},
     readsAgents: definition.readsAgents ?? false,
-    totalOf: valueOfPart(definition, part),
+    totalOf: chosenValue(definition, options),
     detailOf: (commits, measurement) => definition.detail?.(commits, measurement),
   };
 }
@@ -191,7 +173,7 @@ export async function queryGitMetric(
   await checkAvailable(ports.history, repositories);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const perDay = request.statistic === 'perDay';
-  const agents = await agentRuleOf(measure.readsAgents ? ports.agentList : undefined, request.onlyAuthor);
+  const agents = await agentRuleOf(measure.readsAgents ? ports.agentList : undefined, request.options);
   const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) =>
     rowOf(bucket, measure, { agents }, perDay ? { today, workSchedule: request.workSchedule } : null),
   );

@@ -1,3 +1,4 @@
+import type { MetricOption } from './metric-option.js';
 import type { Statistic } from './statistics.js';
 
 export interface MetricInfo {
@@ -6,4 +7,5 @@ export interface MetricInfo {
   description: string;
   statistics: readonly [Statistic, ...Statistic[]];
   unit?: string;
+  options?: readonly MetricOption[];
 }

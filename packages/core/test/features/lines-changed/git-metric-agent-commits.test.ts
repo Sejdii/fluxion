@@ -29,13 +29,13 @@ test('theAgentCommitShareIsQueriedWithTheCommitsBehindIt', async () => {
 });
 
 test('onlyAuthorLeavesOutCoAuthoredCommits', async () => {
-  const result = await query([coAuthored], { onlyAuthor: true });
+  const result = await query([coAuthored], { options: { onlyAuthor: true } });
 
   expect(result.rows[0]).toMatchObject({ value: 0 });
 });
 
 test('onlyAuthorIsAUsageErrorForOtherGitMetrics', async () => {
-  const asked = query([coAuthored], { metric: 'commits', statistic: 'total', onlyAuthor: true });
+  const asked = query([coAuthored], { metric: 'commits', statistic: 'total', options: { onlyAuthor: true } });
 
-  await expect(asked).rejects.toThrow('--only-author works only with agentCommits');
+  await expect(asked).rejects.toThrow('Option "onlyAuthor" works only with agentCommits');
 });

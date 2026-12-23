@@ -1,6 +1,12 @@
 import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.js';
 import type { AgentIdentity } from '../agent-list.js';
+import type { MetricOption } from './metric-option.js';
 import { percentShare } from './percent-share.js';
+
+export const ONLY_AUTHOR: MetricOption = {
+  name: 'onlyAuthor',
+  help: 'count just the pull requests an agent account opened',
+};
 
 export interface AgentRule {
   isAgent(identity: AgentIdentity): boolean;
