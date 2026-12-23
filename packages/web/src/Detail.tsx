@@ -45,7 +45,7 @@ function HeroTrend({ metric, dashboard, day }: MetricViewProps) {
 }
 
 function Switches({ metric, onChoose }: { metric: DashboardMetric; onChoose(id: string): void }) {
-  const switches = switchesOf(metric.id);
+  const switches = switchesOf(metric);
   if (switches.length === 0) return null;
   return (
     <div className="switches">

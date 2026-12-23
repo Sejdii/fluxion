@@ -40,6 +40,7 @@ test('gitHistoryNeedsNeitherGhNorARemote', async () => {
     id: 'git',
     label: 'Git history',
     description: expect.any(String),
+    chartCount: 4,
     available: true,
   });
 });

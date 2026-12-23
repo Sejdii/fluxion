@@ -1,4 +1,4 @@
-import type { GitDashboard, GitDashboardMetric, Panel } from '@fluxion/core';
+import type { GitDashboard, GitDashboardMetric, MetricChart, MetricPresentation, Panel } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
@@ -6,12 +6,45 @@ import { Rail } from '../src/Rail.js';
 import { DataTable } from '../src/DataTable.js';
 import { railMetricsOf } from '../src/metrics.js';
 import { CLOCK_DAY } from '../src/working-day.js';
+import { presented } from './presented.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
+const LINES: MetricChart = {
+  title: 'Lines of code',
+  dimensions: [
+    { label: 'Lines', options: ['Changed', 'Added', 'Deleted'] },
+    { label: 'Statistic', options: ['Total', 'Daily rate'] },
+  ],
+  ids: ['linesChanged', 'linesChangedPerDay', 'linesAdded', 'linesAddedPerDay', 'linesDeleted', 'linesDeletedPerDay'],
+};
+
+const COMMITS: MetricChart = {
+  title: 'Commits',
+  dimensions: [{ label: 'Statistic', options: ['Total', 'Daily rate'] }],
+  ids: ['commits', 'commitsPerDay'],
+};
+
+const FACTS: Record<string, Partial<MetricPresentation>> = {
+  linesChanged: { name: 'Lines changed' },
+  linesAdded: { position: 1 },
+  linesDeleted: { position: 2 },
+  commits: { name: 'Commits', position: 3, preference: 'higher' },
+  linesChangedPerDay: { name: 'Daily rate of lines changed', position: 4 },
+  linesAddedPerDay: { position: 5 },
+  linesDeletedPerDay: { position: 6 },
+  commitsPerDay: { name: 'Daily rate of commits', position: 7, preference: 'higher' },
+  revertRate: { name: 'Revert rate', position: 8 },
+};
+
+function charted(id: string) {
+  const chart = [LINES, COMMITS].find(({ ids }) => ids.includes(id));
+  return { ...presented(id, FACTS[id]), ...(chart ? { chart } : {}) };
+}
+
 function metric(id: string, unit: string, total: number, extra: Partial<GitDashboardMetric> = {}): GitDashboardMetric {
   const rows = PAIRS.map(([period, value]) => ({ period, n: 3, values: { total: value } }));
-  return { id, unit, rows, singleValue: { n: 6, values: { total } }, trend: noTrend, ...extra };
+  return { ...charted(id), unit, rows, singleValue: { n: 6, values: { total } }, trend: noTrend, ...extra };
 }
 
 const PAIRS: [string, number][] = [
@@ -60,7 +93,7 @@ function rail(chosen: Record<string, string> = {}): string {
       selectedId="linesChanged"
       onSelect={() => undefined}
       loading={false}
-      git={false}
+      placeholders={7}
       day={CLOCK_DAY}
     />,
   );
@@ -233,7 +266,7 @@ function revertRate(): GitDashboardMetric {
     { period: '2026-04', n: 0, values: { share: null } },
   ];
   return {
-    id: 'revertRate',
+    ...charted('revertRate'),
     unit: 'share',
     rows,
     singleValue: { n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },

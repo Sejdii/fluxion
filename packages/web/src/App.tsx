@@ -4,9 +4,9 @@ import type { AgentControls } from './AgentPrs.js';
 import { Controls } from './Controls.js';
 import { Alert, Detail, type DetailFacts } from './Detail.js';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from './GroupPicker.js';
-import { DetailSkeleton } from './Loading.js';
+import { DetailSkeleton, type LoadingFacts } from './Loading.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
-import { chartTitleOf, type ChosenVariants } from './chart-variants.js';
+import type { ChosenVariants } from './chart-variants.js';
 import { railMetricsOf } from './metrics.js';
 import { selectionKey } from './query.js';
 import { StorageDrawer } from './StorageDrawer.js';
@@ -18,6 +18,11 @@ import { useDashboard } from './useDashboard.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
+
+function loadingFactsOf({ groups, activeGroup }: DashboardState): LoadingFacts {
+  const group = groups.find(({ id }) => id === (activeGroup ?? PULL_REQUESTS));
+  return { git: activeGroup === GIT_HISTORY, chartCount: group?.chartCount };
+}
 
 function ErrorPane({ message, onRetry }: { message: string; onRetry(): void }) {
   return (
@@ -42,16 +47,15 @@ function shownOf(state: DashboardState): Shown {
 interface Selection {
   selectedId: string | undefined;
   chosen: ChosenVariants;
-  choose(id: string): void;
+  choose(metric: Pick<DashboardMetric, 'id' | 'chart'>): void;
 }
 
 function useSelection(): Selection {
   const [selectedId, setSelectedId] = useState<string>();
   const [chosen, setChosen] = useState<ChosenVariants>({});
-  const choose = (id: string): void => {
+  const choose = ({ id, chart }: Pick<DashboardMetric, 'id' | 'chart'>): void => {
     setSelectedId(id);
-    const chart = chartTitleOf(id);
-    if (chart) setChosen((previous) => ({ ...previous, [chart]: id }));
+    if (chart) setChosen((previous) => ({ ...previous, [chart.title]: id }));
   };
   return { selectedId, chosen, choose };
 }
@@ -78,7 +82,8 @@ function MetricDetail({ dashboard, selection, agents }: MetricDetailProps) {
   const metrics = dashboard ? railMetricsOf(dashboard.metrics, selection.chosen) : [];
   const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
-  return <Detail dashboard={dashboard} metric={selected} onChoose={selection.choose} agents={agents} />;
+  const choose = (id: string): void => selection.choose({ id, chart: selected.chart });
+  return <Detail dashboard={dashboard} metric={selected} onChoose={choose} agents={agents} />;
 }
 
 function DetailPane({ state, selection }: { state: DashboardState & DashboardActions; selection: Selection }) {
@@ -87,7 +92,7 @@ function DetailPane({ state, selection }: { state: DashboardState & DashboardAct
     return (
       <DetailSkeleton
         pullRequestCount={state.pullRequestCount}
-        git={activeGroup === GIT_HISTORY}
+        facts={loadingFactsOf(state)}
         progress={state.progress}
         onCancel={state.cancel}
       />
@@ -184,7 +189,7 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
         selectedId={selection.selectedId ?? metrics[0]?.id ?? ''}
         onSelect={selection.choose}
         loading={state.loading}
-        git={state.activeGroup === GIT_HISTORY}
+        placeholders={loadingFactsOf(state).chartCount ?? 0}
         day={day}
       />
       <DetailPane state={state} selection={selection} />

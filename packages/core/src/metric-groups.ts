@@ -12,7 +12,7 @@ import type { Sprint } from './calendar/sprint.js';
 import { gitProblemText } from './metrics/lines-changed.js';
 import type { MetricOptions } from './metrics/metric-option.js';
 import type { MetricInfo } from './metrics/metric-info.js';
-import { infosOf } from './metrics/registry.js';
+import { chartCountOf, infosOf } from './metrics/registry.js';
 
 export type GithubAccess = { state: 'missing' } | { state: 'loggedOut' } | { state: 'ready'; hosts: readonly string[] };
 
@@ -50,6 +50,7 @@ export interface MetricGroup {
   label: string;
   description: string;
   metrics(): MetricInfo[];
+  chartCount(): number;
   read(request: GroupReadRequest, ports: GroupPorts, onProgress?: ProgressListener): Promise<GroupResult>;
   unavailableReason(repository: GroupRepository, access: GroupAccess): Promise<string | null>;
 }
@@ -63,6 +64,7 @@ export interface GroupAvailability {
   id: string;
   label: string;
   description: string;
+  chartCount: number;
   available: boolean;
   reason?: string;
 }
@@ -95,6 +97,7 @@ const groups: readonly MetricGroup[] = [
     label: 'Pull requests',
     description: 'Review waiting time, total review time and merged pull requests, read from GitHub through gh.',
     metrics: () => infosOf('pr'),
+    chartCount: () => chartCountOf('pr'),
     unavailableReason: pullRequestsUnavailableReason,
     read: (request, ports, onProgress) =>
       queryDashboard(
@@ -116,6 +119,7 @@ const groups: readonly MetricGroup[] = [
     label: 'Git history',
     description: 'Lines changed and commits on the default branch, read from local git history without gh.',
     metrics: () => infosOf('git'),
+    chartCount: () => chartCountOf('git'),
     unavailableReason: gitHistoryUnavailableReason,
     read: (request, ports) =>
       queryGitDashboard(
@@ -153,10 +157,9 @@ export async function groupAvailability(
   return Promise.all(
     groups.map(async (group) => {
       const { id, label, description } = group;
+      const listed = { id, label, description, chartCount: group.chartCount() };
       const reason = await reasonsOf(group, repositories, access);
-      return reason
-        ? { id, label, description, available: false, reason }
-        : { id, label, description, available: true };
+      return reason ? { ...listed, available: false, reason } : { ...listed, available: true };
     }),
   );
 }

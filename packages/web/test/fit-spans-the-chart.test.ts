@@ -1,6 +1,7 @@
 import type { DashboardMetric, Trend } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { chartTrendOf } from '../src/trend.js';
+import { presented } from './presented.js';
 
 const rows = Array.from({ length: 12 }, (_, index) => ({
   period: `2026-${String(index + 1).padStart(2, '0')}`,
@@ -19,7 +20,7 @@ const fitted: Trend = {
 };
 
 const metric: DashboardMetric = {
-  id: 'totalReviewTime',
+  ...presented('totalReviewTime'),
   unit: 'hours',
   rows,
   trend: fitted,

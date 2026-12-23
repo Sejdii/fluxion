@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
+import { presented } from './presented.js';
 
 const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
 
@@ -12,7 +13,10 @@ function summary(n: number, values: Record<string, number | null>, lowSample = f
 }
 
 const waiting: DashboardMetric = {
-  id: 'reviewWaitingTime',
+  ...presented('reviewWaitingTime', {
+    name: 'Review waiting time',
+    help: 'median, ready for review → first response',
+  }),
   unit: 'hours',
   rows: [{ period: '2026-10', n: 40, values: { median: 20, p90: 40 } }],
   trend: noTrend,
@@ -20,7 +24,7 @@ const waiting: DashboardMetric = {
 };
 
 const comments: DashboardMetric = {
-  id: 'comments',
+  ...presented('comments', { name: 'Comments' }),
   rows: [{ period: '2026-10', n: 10, values: { median: 2, p90: 4, total: 20 } }],
   trend: noTrend,
   singleValue: summary(10, { median: 2, p90: 4, total: 20 }),
@@ -60,7 +64,7 @@ function rail(metric: DashboardMetric): string {
       selectedId={metric.id}
       onSelect={() => undefined}
       loading={false}
-      git={false}
+      placeholders={7}
       day={CLOCK_DAY}
     />,
   );

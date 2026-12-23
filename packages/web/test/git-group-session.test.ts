@@ -4,8 +4,20 @@ import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
-const available: GroupAvailability = { id: 'pr', label: 'Pull requests', description: 'PRs', available: true };
-const gitGroup: GroupAvailability = { id: 'git', label: 'Git history', description: 'Git', available: true };
+const available: GroupAvailability = {
+  id: 'pr',
+  label: 'Pull requests',
+  description: 'PRs',
+  chartCount: 7,
+  available: true,
+};
+const gitGroup: GroupAvailability = {
+  id: 'git',
+  label: 'Git history',
+  description: 'Git',
+  chartCount: 7,
+  available: true,
+};
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 function sourceWith(calls: string[]) {

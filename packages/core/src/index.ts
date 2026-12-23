@@ -159,3 +159,5 @@ export type { ShallowNote } from './metrics/shallow-note.js';
 export { BUILT_IN_AGENTS, InMemoryAgentListSetting, NO_AGENT_CHANGES } from './agent-list.js';
 export type { AgentEntry, AgentListChanges, AgentListSetting } from './agent-list.js';
 export type { AgentTally } from './metrics/agent-prs.js';
+export type { ChartDimension, MetricChart } from './metrics/metric-chart.js';
+export type { MetricPresentation, Preference } from './metrics/presentation.js';

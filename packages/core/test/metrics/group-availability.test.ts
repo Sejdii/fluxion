@@ -34,13 +34,24 @@ test('gitHistoryOwnsLinesChangedAndCommits', () => {
   expect(group?.metrics().map(({ id }) => id)).toEqual(['linesChanged', 'commits', 'revertRate', 'agentCommits']);
 });
 
+test('everyGroupTellsHowManyChartsItDraws', async () => {
+  const { github } = accessOf(ready);
+
+  const groups = await groupAvailability([app], github, new InMemoryGitHistorySource());
+
+  expect(groups.map(({ id, chartCount }) => ({ id, chartCount }))).toEqual([
+    { id: 'pr', chartCount: 7 },
+    { id: 'git', chartCount: 4 },
+  ]);
+});
+
 test('pullRequestsIsAvailableWhenGhServesEveryRepository', async () => {
   const { github } = accessOf(ready);
 
   const groups = await groupAvailability([app], github, new InMemoryGitHistorySource());
 
   expect(groups.filter(({ id }) => id === 'pr')).toEqual([
-    { id: 'pr', label: 'Pull requests', description: expect.any(String), available: true },
+    { id: 'pr', label: 'Pull requests', description: expect.any(String), chartCount: 7, available: true },
   ]);
 });
 

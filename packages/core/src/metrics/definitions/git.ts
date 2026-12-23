@@ -22,11 +22,21 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
   {
     id: 'linesChanged',
     family: 'git',
+    presentation: { name: 'Lines changed', help: 'added plus deleted, on the default branch', position: 0 },
     description:
       'Lines added plus lines deleted by the commits on the default branch, not PR size; total over the period or perDay, the daily rate over its working days, or every calendar day without a work schedule',
     statistics: ['total', 'perDay'],
     unit: 'lines',
-    dailyRate: { id: 'linesChangedPerDay', unit: 'lines/day' },
+    dailyRate: {
+      id: 'linesChangedPerDay',
+      unit: 'lines/day',
+      presentation: {
+        name: 'Daily rate of lines changed',
+        help: 'per day, added plus deleted; working days when a schedule is set',
+        position: 4,
+      },
+    },
+    chart: { title: 'Lines of code', variantSwitch: { label: 'Lines', ownLabel: 'Changed' } },
     value: (commits: readonly CommitActivity[]) => linesOf(commits).changed,
     columns: linesOf,
     options: [PART],
@@ -35,12 +45,26 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
         id: 'linesAdded',
         dailyRateId: 'linesAddedPerDay',
         selectedBy: { option: PART.name, value: 'added' },
+        switchLabel: 'Added',
+        presentation: { name: 'Lines added', help: 'added, on the default branch', position: 1 },
+        dailyRatePresentation: {
+          name: 'Daily rate of lines added',
+          help: 'per day, added; working days when a schedule is set',
+          position: 5,
+        },
         value: (commits) => linesOf(commits).added,
       },
       {
         id: 'linesDeleted',
         dailyRateId: 'linesDeletedPerDay',
         selectedBy: { option: PART.name, value: 'deleted' },
+        switchLabel: 'Deleted',
+        presentation: { name: 'Lines deleted', help: 'deleted, on the default branch', position: 2 },
+        dailyRatePresentation: {
+          name: 'Daily rate of lines deleted',
+          help: 'per day, deleted; working days when a schedule is set',
+          position: 6,
+        },
         value: (commits) => linesOf(commits).deleted,
       },
     ],
@@ -48,17 +72,40 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
   {
     id: 'commits',
     family: 'git',
+    presentation: {
+      name: 'Commits',
+      help: 'on the default branch, merge commits left out',
+      preference: 'higher',
+      position: 3,
+    },
     description:
       'Commits on the default branch, merge commits left out; total over the period or perDay, the daily rate over its working days, or every calendar day without a work schedule',
     statistics: ['total', 'perDay'],
     unit: 'commits',
     queryOmitsUnit: true,
-    dailyRate: { id: 'commitsPerDay', unit: 'commits/day' },
+    dailyRate: {
+      id: 'commitsPerDay',
+      unit: 'commits/day',
+      presentation: {
+        name: 'Daily rate of commits',
+        help: 'per day, merge commits left out; working days when a schedule is set',
+        preference: 'higher',
+        position: 7,
+      },
+    },
+    chart: { title: 'Commits' },
     value: (commits: readonly CommitActivity[]) => commits.length,
   },
   {
     id: 'revertRate',
     family: 'git',
+    presentation: {
+      name: 'Revert rate',
+      help: 'share of commits that are reverts, merge commits left out',
+      preference: 'lower',
+      words: ['higher', 'lower'],
+      position: 8,
+    },
     description:
       'Share of the commits on the default branch that are revert commits, in percent; a period with no commits has no value',
     statistics: ['share'],
@@ -69,6 +116,13 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
   {
     id: 'agentCommits',
     family: 'git',
+    presentation: {
+      name: 'Agent commit share',
+      help: 'share of commits an agent authored or co-authored, merge commits left out',
+      onlyAuthorHelp: 'share of commits with an agent as author, merge commits left out',
+      words: ['higher', 'lower'],
+      position: 9,
+    },
     description:
       'Share of the commits on the default branch that an agent authored or co-authored, in percent; a period with no commits has no value',
     statistics: ['share'],

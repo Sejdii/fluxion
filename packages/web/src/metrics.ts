@@ -1,108 +1,27 @@
-import type { DashboardMetric, DashboardRow, DashboardSummary } from '@fluxion/core';
+import type { DashboardMetric, DashboardRow, DashboardSummary, Preference } from '@fluxion/core';
 import type { ChartPeriod } from './chart/index.js';
-import { chartTitleOf, oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
-
-const PULL_REQUEST_METRIC_NAMES = {
-  reviewWaitingTime: 'Review waiting time',
-  totalReviewTime: 'Total review time',
-  prsMerged: 'PRs merged',
-  prSize: 'PR size',
-  comments: 'Comments',
-  reviewers: 'Reviewers',
-  agentPrs: 'Agent PR share',
-};
-
-const GIT_METRIC_NAMES = {
-  linesChanged: 'Lines changed',
-  linesAdded: 'Lines added',
-  linesDeleted: 'Lines deleted',
-  commits: 'Commits',
-  linesChangedPerDay: 'Daily rate of lines changed',
-  linesAddedPerDay: 'Daily rate of lines added',
-  linesDeletedPerDay: 'Daily rate of lines deleted',
-  commitsPerDay: 'Daily rate of commits',
-  revertRate: 'Revert rate',
-  agentCommits: 'Agent commit share',
-};
-
-export const METRIC_NAMES: Record<string, string> = { ...PULL_REQUEST_METRIC_NAMES, ...GIT_METRIC_NAMES };
-
-function railCountOf(names: Record<string, string>): number {
-  return oneVariantPerChart(
-    Object.keys(names).map((id) => ({ id })),
-    {},
-  ).length;
-}
-
-export const PULL_REQUEST_RAIL_COUNT = railCountOf(PULL_REQUEST_METRIC_NAMES);
-export const GIT_RAIL_COUNT = railCountOf(GIT_METRIC_NAMES);
-
-export type Preference = 'lower' | 'higher' | 'neutral';
-
-const PREFERENCES: Record<string, Preference> = {
-  reviewWaitingTime: 'lower',
-  totalReviewTime: 'lower',
-  prsMerged: 'higher',
-  commits: 'higher',
-  commitsPerDay: 'higher',
-  revertRate: 'lower',
-};
-
-const HELP: Record<string, string> = {
-  reviewWaitingTime: 'median, ready for review → first response',
-  totalReviewTime: 'median, ready for review → merge',
-  prsMerged: 'merged in the range',
-  prSize: 'median lines changed',
-  comments: 'median per merged PR',
-  reviewers: 'median per merged PR',
-  linesChanged: 'added plus deleted, on the default branch',
-  linesAdded: 'added, on the default branch',
-  linesDeleted: 'deleted, on the default branch',
-  commits: 'on the default branch, merge commits left out',
-  linesChangedPerDay: 'per day, added plus deleted; working days when a schedule is set',
-  linesAddedPerDay: 'per day, added; working days when a schedule is set',
-  linesDeletedPerDay: 'per day, deleted; working days when a schedule is set',
-  commitsPerDay: 'per day, merge commits left out; working days when a schedule is set',
-  revertRate: 'share of commits that are reverts, merge commits left out',
-  agentPrs: 'share of merged PRs an agent opened or has a commit in, as author or co-author',
-  agentCommits: 'share of commits an agent authored or co-authored, merge commits left out',
-};
-
-const MORE_FEWER: [string, string] = ['more', 'fewer'];
-
-const WORDS: Record<string, [string, string]> = {
-  reviewWaitingTime: ['slower', 'faster'],
-  totalReviewTime: ['slower', 'faster'],
-  prSize: ['larger', 'smaller'],
-  revertRate: ['higher', 'lower'],
-  agentPrs: ['higher', 'lower'],
-  agentCommits: ['higher', 'lower'],
-};
-
-const ONLY_AUTHOR_HELP: Record<string, string> = {
-  agentPrs: 'share of merged PRs that an agent account opened',
-  agentCommits: 'share of commits with an agent as author, merge commits left out',
-};
+import { oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
 
 export function helpOf(metric: DashboardMetric): string {
-  const onlyAuthor = metric.onlyAuthor ? ONLY_AUTHOR_HELP[metric.id] : undefined;
-  return onlyAuthor ?? HELP[metric.id] ?? '';
+  return metric.presentation.help;
 }
 
-export function wordsOf(metric: DashboardMetric): [string, string] {
-  return WORDS[metric.id] ?? MORE_FEWER;
+type Judged = { presentation: Pick<DashboardMetric['presentation'], 'preference' | 'words'> };
+
+export function wordsOf(metric: Judged): [string, string] {
+  return metric.presentation.words;
 }
 
-export function preferenceOf(metric: DashboardMetric): Preference {
-  return PREFERENCES[metric.id] ?? 'neutral';
+export function preferenceOf(metric: Judged): Preference {
+  return metric.presentation.preference;
 }
 
 export function nameOf(metric: DashboardMetric): string {
-  return METRIC_NAMES[metric.id] ?? metric.id;
+  return metric.presentation.name;
 }
 
 export function titleOf(metric: DashboardMetric): string {
-  return chartTitleOf(metric.id) ?? nameOf(metric);
+  return metric.chart?.title ?? nameOf(metric);
 }
 
 export function isTotal(metric: DashboardMetric): boolean {
@@ -148,8 +67,7 @@ export function headlineOf(metric: DashboardMetric, singleValue: DashboardSummar
 }
 
 export function inRailOrder(metrics: DashboardMetric[]): DashboardMetric[] {
-  const position = (metric: DashboardMetric): number => Object.keys(METRIC_NAMES).indexOf(metric.id);
-  return [...metrics].sort((a, b) => position(a) - position(b));
+  return [...metrics].sort((a, b) => a.presentation.position - b.presentation.position);
 }
 
 export function railMetricsOf(metrics: DashboardMetric[], chosen: ChosenVariants): DashboardMetric[] {

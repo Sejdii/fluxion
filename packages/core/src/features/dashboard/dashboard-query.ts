@@ -17,7 +17,9 @@ import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { MetricOptions } from '../../metrics/metric-option.js';
 import { definitionsOf, findMetric } from '../../metrics/registry.js';
-import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
+import type { PullRequestMetricDefinition, ShownPullRequestMetric } from '../../metrics/definitions/types.js';
+import type { MetricChart } from '../../metrics/metric-chart.js';
+import { presentationOf, type MetricPresentation } from '../../metrics/presentation.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
 import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
 import { commentedPrsOf, type CommentedPrs } from '../../metrics/commented-prs-panel.js';
@@ -48,6 +50,8 @@ export interface DashboardRow extends SampleSummary {
 export interface DashboardMetric {
   id: string;
   unit?: string;
+  presentation: MetricPresentation;
+  chart?: MetricChart;
   rows: DashboardRow[];
   singleValue: SampleSummary;
   trend: Trend;
@@ -90,7 +94,7 @@ function dashboardSummaryOf(definition: PullRequestMetricDefinition, sample: Sam
   return summaryOf(definition, sample, definition.statistics, { schedule: pools.workSchedule, agents: pools.agents });
 }
 
-function metricOf(definition: PullRequestMetricDefinition, pools: Pools, now: Date): DashboardMetric {
+function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): DashboardMetric {
   const buckets = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt);
   const rows = buckets.map((bucket) => {
     const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOf(bucket.span) };
@@ -102,6 +106,7 @@ function metricOf(definition: PullRequestMetricDefinition, pools: Pools, now: Da
   return {
     id: definition.id,
     ...(definition.unit ? { unit: definition.unit } : {}),
+    presentation: presentationOf(definition.presentation, pools.agents.onlyAuthor),
     rows,
     singleValue,
     trend,

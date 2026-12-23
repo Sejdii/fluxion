@@ -1,9 +1,10 @@
-import type { Dashboard, DashboardMetric, QueryPeriod, Trend } from '@fluxion/core';
+import type { Dashboard, DashboardMetric, MetricPresentation, QueryPeriod, Trend } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
+import { presented } from './presented.js';
 
 const layers = { smoothed: [], steps: [] };
 const firstMonths = { periods: ['2026-01', '2026-02', '2026-03'], value: 14 };
@@ -11,8 +12,23 @@ const lastMonths = { periods: ['2026-10', '2026-11', '2026-12'], value: 8.7 };
 
 const faster: Trend = { verdict: 'falling', percent: -38, first: firstMonths, last: lastMonths, ...layers };
 
+const SLOWER: Partial<MetricPresentation> = { preference: 'lower', words: ['slower', 'faster'] };
+
+const FACTS: Record<string, Partial<MetricPresentation>> = {
+  totalReviewTime: { name: 'Total review time', ...SLOWER },
+  reviewWaitingTime: { name: 'Review waiting time', ...SLOWER },
+  prsMerged: { preference: 'higher' },
+  prSize: { words: ['larger', 'smaller'] },
+};
+
 function metric(id: string, trend: Trend): DashboardMetric {
-  return { id, unit: 'hours', rows: [], trend, singleValue: { n: 40, values: { median: 20, p90: 40 } } };
+  return {
+    ...presented(id, FACTS[id]),
+    unit: 'hours',
+    rows: [],
+    trend,
+    singleValue: { n: 40, values: { median: 20, p90: 40 } },
+  };
 }
 
 function detail(shown: DashboardMetric, period: QueryPeriod = 'monthly'): string {
@@ -36,7 +52,7 @@ function card(shown: DashboardMetric): string {
       selectedId={shown.id}
       onSelect={() => undefined}
       loading={false}
-      git={false}
+      placeholders={7}
       day={CLOCK_DAY}
     />,
   );
