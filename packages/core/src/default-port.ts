@@ -1,4 +1,5 @@
 export const BUILT_IN_PORT = 7437;
+export const ANY_FREE_PORT = 0;
 export const MIN_DEFAULT_PORT = 1024;
 export const MAX_PORT = 65535;
 

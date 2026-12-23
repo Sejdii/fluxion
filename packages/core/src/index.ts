@@ -55,6 +55,7 @@ export type { Cache } from './caching/cache.js';
 export { damagedEntriesWarning, DamagedEntryLog } from './caching/damaged-entries.js';
 export type { DamagedEntries } from './caching/damaged-entries.js';
 export {
+  ANY_FREE_PORT,
   BUILT_IN_PORT,
   InMemoryDefaultPortSetting,
   MAX_PORT,
@@ -62,6 +63,13 @@ export {
   isValidDefaultPort,
 } from './default-port.js';
 export type { DefaultPort, DefaultPortSetting } from './default-port.js';
+export {
+  chooseDashboardPort,
+  resetDefaultPort,
+  setDefaultPort,
+  showDefaultPort,
+} from './features/dashboard-port/dashboard-port-use-cases.js';
+export type { ShownDefaultPort } from './features/dashboard-port/dashboard-port-use-cases.js';
 export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './caching/auto-save.js';
 export type { AutoSaveSetting, LocalMonths } from './caching/auto-save.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';
@@ -104,6 +112,7 @@ export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.
 export type { CommentedPrs, CommentedPrsRow, CommentedPrsSummary } from './metrics/commented-prs-panel.js';
 export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from './metrics/review-time-map.js';
 export { parseWorkSchedule } from './metrics/work-schedule.js';
+export { overrideWorkSchedule } from './features/work-schedule/override-work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';
 export { saveRangeToLocalCache } from './features/save-range/save-range.js';
 export type { SaveOutcome, SaveRangePorts, SaveRangeRequest } from './features/save-range/save-range.js';

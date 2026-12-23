@@ -1,118 +1,44 @@
-import {
-  InMemoryPullRequestSource,
-  type GithubAccess,
-  type PullRequestSource,
-  type RepositoryRef,
-} from '@fluxion/core';
+import type { GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard } from '../src/composition.js';
-import { createDashboardApp } from '../src/http/dashboard-app.js';
-import { locatorOf } from './fake-locator.js';
-import { adaptersOver } from './adapters-over.js';
+import { createDashboardApp, type GroupsQuery } from '../src/http/dashboard-app.js';
+import { fakeDashboard } from './fake-dashboard.js';
 
-const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
-const lib: RepositoryRef = { host: 'gitlab.com', owner: 'acme', name: 'lib' };
-
-function watched(source: InMemoryPullRequestSource, calls: string[]): PullRequestSource {
-  const note = (name: string) => void calls.push(name);
-  return {
-    mergedPullRequests: (repository, range) => (note('merged'), source.mergedPullRequests(repository, range)),
-    repositoryExists: (repository) => (note('exists'), source.repositoryExists(repository)),
-    countMergedPullRequests: (repository, span) => (note('count'), source.countMergedPullRequests(repository, span)),
-    pullRequest: (repository, number) => (note('pullRequest'), source.pullRequest(repository, number)),
-  };
-}
-
-const checkouts = [
-  { path: 'app', repository: app },
-  { path: 'lib', repository: lib },
+const groups: GroupAvailability[] = [
+  { id: 'pr', label: 'Pull requests', description: 'Merged pull requests', available: false, reason: 'No gh' },
 ];
 
-async function dashboardWith(checkAccess: () => Promise<GithubAccess>) {
-  const sourceCalls: string[] = [];
-  const dashboard = await composeDashboard(
-    adaptersOver({
-      pullRequests: watched(new InMemoryPullRequestSource(), sourceCalls),
-      repositories: locatorOf('/work', (paths) => checkouts.filter(({ path }) => !paths || paths.includes(path))),
-      githubAccess: checkAccess,
-      now: () => new Date('2026-06-20T10:00:00Z'),
+function world() {
+  const queries: GroupsQuery[] = [];
+  const api = createDashboardApp(
+    fakeDashboard({
+      groups: (query) => {
+        queries.push(query);
+        return Promise.resolve(groups);
+      },
     }),
-    {},
+    '/srv/web',
   );
-  return { dashboard, sourceCalls };
+  return { api, queries };
 }
 
-function counting(access: GithubAccess) {
-  const calls = { count: 0 };
-  return {
-    calls,
-    check: () => {
-      calls.count += 1;
-      return Promise.resolve(access);
-    },
-  };
-}
+test('apiGroupsAnswersTheGroups', async () => {
+  const response = await world().api.request('/api/groups');
 
-const ready: GithubAccess = { state: 'ready', hosts: ['github.com'] };
-
-test('withoutGhPullRequestsIsUnavailableAndNoGhDataCallIsMade', async () => {
-  const { dashboard, sourceCalls } = await dashboardWith(() => Promise.resolve({ state: 'missing' }));
-
-  const [group] = await dashboard.groups({ refresh: false });
-
-  expect(group).toMatchObject({ id: 'pr', available: false, reason: expect.stringContaining('gh CLI') });
-  expect(sourceCalls).toEqual([]);
+  expect([response.status, await response.json()]).toEqual([200, { groups }]);
 });
 
-test('theReasonNamesTheSelectedRepositoryGhCannotServe', async () => {
-  const { dashboard } = await dashboardWith(() => Promise.resolve(ready));
+test('apiGroupsAsksForTheRequestedRepositories', async () => {
+  const { api, queries } = world();
 
-  const [group] = await dashboard.groups({ repos: ['lib'], refresh: false });
+  await api.request('/api/groups?repos=app,lib');
 
-  expect(group).toMatchObject({ available: false, reason: expect.stringContaining('acme/lib') });
+  expect(queries).toEqual([{ repos: ['app', 'lib'], refresh: false }]);
 });
 
-test('aSelectionGhCanServeLeavesPullRequestsAvailable', async () => {
-  const { dashboard } = await dashboardWith(() => Promise.resolve(ready));
+test('apiGroupsPassesARefreshOn', async () => {
+  const { api, queries } = world();
 
-  const [group] = await dashboard.groups({ repos: ['app'], refresh: false });
+  await api.request('/api/groups?refresh=true');
 
-  expect(group).toEqual({ id: 'pr', label: 'Pull requests', description: expect.any(String), available: true });
-});
-
-test('ghIsAskedOnceForTheSession', async () => {
-  const { calls, check } = counting(ready);
-  const { dashboard } = await dashboardWith(check);
-
-  await dashboard.groups({ repos: ['app'], refresh: false });
-  await dashboard.groups({ repos: ['app'], refresh: false });
-
-  expect(calls.count).toBe(1);
-});
-
-test('refreshAsksGhAgain', async () => {
-  const { calls, check } = counting(ready);
-  const { dashboard } = await dashboardWith(check);
-
-  await dashboard.groups({ repos: ['app'], refresh: false });
-  await dashboard.groups({ repos: ['app'], refresh: true });
-
-  expect(calls.count).toBe(2);
-});
-
-test('apiGroupsAnswersEachGroupForTheRequestedRepositories', async () => {
-  const { dashboard } = await dashboardWith(() => Promise.resolve(ready));
-  const api = createDashboardApp(dashboard, '/srv/web');
-
-  const response = await api.request('/api/groups?repos=app');
-
-  expect([response.status, await response.json()]).toEqual([
-    200,
-    {
-      groups: [
-        { id: 'pr', label: 'Pull requests', description: expect.any(String), available: true },
-        { id: 'git', label: 'Git history', description: expect.any(String), available: true },
-      ],
-    },
-  ]);
+  expect(queries).toEqual([{ refresh: true }]);
 });
