@@ -1,6 +1,6 @@
 import type { DashboardMetric } from '@fluxion/core';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
-import { hasTotalAlongside, commitShareCountLabelOf, isAgentShare, isTotal } from './metrics.js';
+import { hasTotalAlongside, isTotal } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 interface StatProps {
@@ -19,7 +19,7 @@ function Stat({ label, value, notes }: StatProps) {
   );
 }
 
-function AgentStrip({ metric }: { metric: DashboardMetric }) {
+function AgentShareStrip({ metric }: { metric: DashboardMetric }) {
   const { agents, lowSample, partial } = metric.singleValue;
   const notes = [lowSample ? 'low sample' : null, partial ? PARTIAL_LABEL : null].filter(Boolean).join(', ');
   return (
@@ -33,7 +33,7 @@ function AgentStrip({ metric }: { metric: DashboardMetric }) {
   );
 }
 
-function DetailStrip({ label, metric }: { label: string; metric: DashboardMetric }) {
+function CommitShareStrip({ label, metric }: { label: string; metric: DashboardMetric }) {
   return (
     <div className="strip">
       <Stat label={label} value={metric.singleValue.detail ?? NO_VALUE} notes="" />
@@ -42,9 +42,8 @@ function DetailStrip({ label, metric }: { label: string; metric: DashboardMetric
 }
 
 export function Strip({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  if (isAgentShare(metric)) return <AgentStrip metric={metric} />;
-  const countLabel = commitShareCountLabelOf(metric);
-  if (countLabel) return <DetailStrip label={countLabel} metric={metric} />;
+  if (metric.view?.kind === 'agentShare') return <AgentShareStrip metric={metric} />;
+  if (metric.view?.kind === 'commitShare') return <CommitShareStrip label={metric.view.countLabel} metric={metric} />;
   if (isTotal(metric)) return null;
   const { n, values, lowSample, noCountedDays, partial } = metric.singleValue;
   const notesWith = (note: string | null = null): string =>

@@ -4,11 +4,22 @@ import { commentedShare } from '../commented-prs.js';
 import { commentCount, prSize, reviewerCount } from '../discussion.js';
 import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
 import { summarize } from '../statistics.js';
-import type { Measurement, PullRequestMetricDefinition } from './types.js';
+import type { Measurement, PanelMetricDefinition, PullRequestMetricDefinition } from './types.js';
 
 function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally {
   return agentTally(pullRequests, measurement.agents);
 }
+
+const commentedPrs: PanelMetricDefinition = {
+  id: 'commentedPrs',
+  family: 'pr',
+  description: 'Share of merged pull requests with at least one human comment or review, in percent',
+  statistics: ['share'],
+  unit: 'share',
+  perPullRequest: true,
+  panelOnly: true,
+  calculate: (pullRequests) => commentedShare(pullRequests),
+};
 
 export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
@@ -83,7 +94,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     description: 'Human comments per pull request; total is the sum over the period',
     statistics: ['median', 'p90', 'total'],
     perPullRequest: true,
-    commentedPrsPanel: true,
+    accompanyingPanel: commentedPrs,
     calculate: (pullRequests, statistic) => {
       const counts = pullRequests.map(commentCount);
       return statistic === 'total' ? counts.reduce((sum, count) => sum + count, 0) : summarize(counts, statistic);
@@ -98,16 +109,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     perPullRequest: true,
     calculate: (pullRequests, statistic) => summarize(pullRequests.map(reviewerCount), statistic),
   },
-  {
-    id: 'commentedPrs',
-    family: 'pr',
-    description: 'Share of merged pull requests with at least one human comment or review, in percent',
-    statistics: ['share'],
-    unit: 'share',
-    perPullRequest: true,
-    panelOnly: true,
-    calculate: (pullRequests) => commentedShare(pullRequests),
-  },
+  commentedPrs,
   {
     id: 'agentPrs',
     family: 'pr',
@@ -122,6 +124,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     statistics: ['share'],
     unit: 'share',
     perPullRequest: true,
+    view: { kind: 'agentShare' },
     tally: tallyOf,
     options: [ONLY_AUTHOR],
     calculate: (pullRequests, _statistic, measurement) => agentShare(tallyOf(pullRequests, measurement)),

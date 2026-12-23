@@ -165,3 +165,4 @@ export type { AgentEntry, AgentListChanges, AgentListSetting } from './agent-lis
 export type { AgentTally } from './metrics/agent-prs.js';
 export type { ChartDimension, MetricChart } from './metrics/metric-chart.js';
 export type { MetricPresentation, Preference } from './metrics/presentation.js';
+export type { ViewKind } from './metrics/view-kind.js';

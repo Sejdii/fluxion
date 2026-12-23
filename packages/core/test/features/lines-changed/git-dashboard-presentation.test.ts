@@ -46,3 +46,11 @@ test.each([
 
   expect(rail.map((metric) => metric?.id)).toEqual(chosen);
 });
+
+test('revertRateIsViewedAsAShareOfCommits', async () => {
+  expect((await metricOf('revertRate'))?.view).toEqual({
+    kind: 'commitShare',
+    countLabel: 'Revert commits',
+    valueLabel: 'Rate',
+  });
+});

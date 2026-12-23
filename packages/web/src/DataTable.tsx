@@ -1,6 +1,6 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
 import { formatValue, isGitUnit, NO_VALUE, partialLabelOf } from './format.js';
-import { hasTotalAlongside, commitShareCountLabelOf, isAgentShare, isTotal, nameOf } from './metrics.js';
+import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
@@ -49,13 +49,13 @@ function DistributionRow({
   );
 }
 
-interface ShareTableProps {
+interface CommitShareTableProps {
   metric: DashboardMetric;
   day: WorkingDay;
   countLabel: string;
 }
 
-function ShareTable({ metric, day, countLabel }: ShareTableProps) {
+function CommitShareTable({ metric, day, countLabel }: CommitShareTableProps) {
   return (
     <table className="data">
       <thead>
@@ -80,7 +80,7 @@ function ShareTable({ metric, day, countLabel }: ShareTableProps) {
   );
 }
 
-function AgentTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
+function AgentShareTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
   const unjudged = metric.rows.some((row) => row.agents?.unjudged);
   return (
     <table className="data">
@@ -109,9 +109,14 @@ function AgentTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay 
 }
 
 export function DataTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  if (isAgentShare(metric)) return <AgentTable metric={metric} day={day} />;
-  const countLabel = commitShareCountLabelOf(metric);
-  if (countLabel) return <ShareTable metric={metric} day={day} countLabel={countLabel} />;
+  if (metric.view?.kind === 'agentShare') return <AgentShareTable metric={metric} day={day} />;
+  if (metric.view?.kind === 'commitShare') {
+    return <CommitShareTable metric={metric} day={day} countLabel={metric.view.countLabel} />;
+  }
+  return <PeriodTable metric={metric} day={day} />;
+}
+
+function PeriodTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
   const total = isTotal(metric);
   const withTotal = !total && hasTotalAlongside(metric);
   return (

@@ -28,27 +28,6 @@ export function isTotal(metric: DashboardMetric): boolean {
   return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
 
-export function isRevertRate(metric: DashboardMetric): boolean {
-  return metric.id === 'revertRate';
-}
-
-export function isAgentShare(metric: DashboardMetric): boolean {
-  return metric.id === 'agentPrs';
-}
-
-export function isAgentCommitShare(metric: DashboardMetric): boolean {
-  return metric.id === 'agentCommits';
-}
-
-export function commitShareCountLabelOf(metric: DashboardMetric): string | undefined {
-  if (isRevertRate(metric)) return 'Revert commits';
-  return isAgentCommitShare(metric) ? 'Agent commits' : undefined;
-}
-
-export function readsAgents(metric: DashboardMetric): boolean {
-  return isAgentShare(metric) || isAgentCommitShare(metric);
-}
-
 export function agentCountText({ agents }: DashboardSummary): string | undefined {
   return agents ? `${agents.agent} of ${agents.judged} agent PRs` : undefined;
 }
@@ -77,7 +56,7 @@ export function railMetricsOf(metrics: DashboardMetric[], chosen: ChosenVariants
 export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {
   const key = valueKeyOf(metric);
   const commentTotals = hasTotalAlongside(metric);
-  const valueLabel = isAgentCommitShare(metric) ? 'Share' : 'Rate';
+  const valueLabel = metric.view?.kind === 'commitShare' ? metric.view.valueLabel : 'Rate';
   return metric.rows.map((row: DashboardRow) => ({
     ...(row.agents ? { detail: agentCountText(row) as string, valueLabel: 'Share' } : {}),
     period: row.period,

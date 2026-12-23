@@ -16,9 +16,14 @@ import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { MetricOptions } from '../../metrics/metric-option.js';
-import { definitionsOf, findMetric } from '../../metrics/registry.js';
-import type { PullRequestMetricDefinition, ShownPullRequestMetric } from '../../metrics/definitions/types.js';
+import { definitionsOf } from '../../metrics/registry.js';
+import type {
+  PanelMetricDefinition,
+  PullRequestMetricDefinition,
+  ShownPullRequestMetric,
+} from '../../metrics/definitions/types.js';
 import type { MetricChart } from '../../metrics/metric-chart.js';
+import type { ViewKind } from '../../metrics/view-kind.js';
 import { presentationOf, type MetricPresentation } from '../../metrics/presentation.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
 import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
@@ -52,6 +57,7 @@ export interface DashboardMetric {
   unit?: string;
   presentation: MetricPresentation;
   chart?: MetricChart;
+  view?: ViewKind;
   rows: DashboardRow[];
   singleValue: SampleSummary;
   trend: Trend;
@@ -106,10 +112,23 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
   return {
     id: definition.id,
     ...(definition.unit ? { unit: definition.unit } : {}),
+    ...(definition.view ? { view: definition.view } : {}),
     presentation: presentationOf(definition.presentation, pools.agents.onlyAuthor),
     rows,
     singleValue,
     trend,
+    ...panelsOf(definition, buckets, pools, now),
+    ...(definition.tally ? { onlyAuthor: pools.agents.onlyAuthor } : {}),
+  };
+}
+
+function panelsOf(
+  definition: ShownPullRequestMetric,
+  buckets: PeriodBucket<PullRequestActivity>[],
+  pools: Pools,
+  now: Date,
+) {
+  return {
     ...(definition.distribution
       ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, pools.workSchedule) }
       : {}),
@@ -120,8 +139,9 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
     ...(definition.reviewTimeMap
       ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, schedule: pools.workSchedule }) }
       : {}),
-    ...(definition.commentedPrsPanel ? commentedPrsPanelOf(buckets, pools) : {}),
-    ...(definition.tally ? { onlyAuthor: pools.agents.onlyAuthor } : {}),
+    ...(definition.accompanyingPanel
+      ? { commentedPrs: commentedPrsPanelOf(definition.accompanyingPanel, buckets, pools) }
+      : {}),
   };
 }
 
@@ -135,18 +155,18 @@ function calendarHeatmapOf(pools: Pools, now: Date): CalendarHeatmap {
 }
 
 function commentedPrsPanelOf(
+  definition: PanelMetricDefinition,
   buckets: PeriodBucket<PullRequestActivity>[],
   pools: Pools,
-): { commentedPrs: CommentedPrs } {
-  const commentedPrs = commentedPrsOf({
-    definition: findMetric('pr', 'commentedPrs') as PullRequestMetricDefinition,
+): CommentedPrs {
+  return commentedPrsOf({
+    definition,
     buckets,
     selected: pools.selected,
     coverageOf: (span) => pools.history.coverageOf(span),
     period: pools.period,
     measurement: { schedule: pools.workSchedule, agents: pools.agents },
   });
-  return { commentedPrs };
 }
 
 interface LoadPlan {

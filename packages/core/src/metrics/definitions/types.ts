@@ -6,6 +6,7 @@ import type { LineTotals } from '../lines-changed.js';
 import type { MetricInfo } from '../metric-info.js';
 import type { Presentation, UnplacedPresentation } from '../presentation.js';
 import type { Statistic } from '../statistics.js';
+import type { AgentShareView, CommitShareView } from '../view-kind.js';
 import type { WorkSchedule } from '../work-schedule.js';
 
 export interface Measurement {
@@ -20,15 +21,17 @@ interface PullRequestMetricBase extends MetricInfo {
   weeklyHeatmap?: true;
   calendarHeatmap?: true;
   reviewTimeMap?: true;
-  commentedPrsPanel?: true;
+  accompanyingPanel?: PanelMetricDefinition;
+  view?: AgentShareView;
   tally?(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally;
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, measurement: Measurement): number | null;
 }
 
 export type ShownPullRequestMetric = PullRequestMetricBase & { panelOnly?: never; presentation: Presentation };
 
-export type PullRequestMetricDefinition =
-  ShownPullRequestMetric | (PullRequestMetricBase & { panelOnly: true; presentation?: never });
+export type PanelMetricDefinition = PullRequestMetricBase & { panelOnly: true; presentation?: never };
+
+export type PullRequestMetricDefinition = ShownPullRequestMetric | PanelMetricDefinition;
 
 export interface CommitMeasurement {
   agents: AgentRule;
@@ -65,6 +68,7 @@ interface CommitMetricBase extends MetricInfo {
 export interface SummedCommitMetric extends CommitMetricBase {
   value: CommitCount;
   dailyRate: DailyRateVariant;
+  view?: never;
   chart: { title: string; variantSwitch?: { label: string; ownLabel: string } };
   variants?: readonly CommitVariant[];
 }
@@ -74,6 +78,7 @@ export interface WholeRangeCommitMetric extends CommitMetricBase {
   dailyRate?: never;
   variants?: never;
   chart?: never;
+  view?: CommitShareView;
 }
 
 export type CommitMetricDefinition = SummedCommitMetric | WholeRangeCommitMetric;
