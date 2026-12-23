@@ -6,7 +6,6 @@ import type { CommitMetricDefinition } from './types.js';
 
 const PART: MetricOption = {
   name: 'part',
-  flag: '--part <part>',
   help: 'which lines are the headline, changed (added plus deleted), added or deleted (default: changed)',
   allowed: LINE_PARTS,
   selectsVariant: true,
@@ -17,7 +16,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
     id: 'linesChanged',
     family: 'git',
     description:
-      'Lines added plus lines deleted by the commits on the default branch, not PR size; total over the period or perDay, the daily rate over its working days, or every calendar day without a work schedule (use --part added|deleted|changed)',
+      'Lines added plus lines deleted by the commits on the default branch, not PR size; total over the period or perDay, the daily rate over its working days, or every calendar day without a work schedule',
     statistics: ['total', 'perDay'],
     unit: 'lines',
     dailyRate: { id: 'linesChangedPerDay', unit: 'lines/day' },

@@ -48,7 +48,7 @@ function definitionFor(request: MetricRequest): PullRequestMetricDefinition {
     throw new UsageError(`Unknown metric "${request.metric}" for family "${request.family}". Available: ${available}`);
   }
   const family = infosOf(request.family);
-  checkOptions({ family, metric: definition, options: request.options, formatIds: (ids) => ids });
+  checkOptions({ family, metric: definition, options: request.options });
   return definition;
 }
 

@@ -72,7 +72,7 @@ function chosenValue({ value, variants = [] }: CommitMetricDefinition, options: 
 function measureOf({ metric, statistic, options }: GitMetricRequest): Measure {
   const definition = definitionFor(metric);
   checkStatistic(definition, statistic);
-  checkOptions({ family: gitMetrics, metric: definition, options, formatIds: (ids) => `"${ids}"` });
+  checkOptions({ family: gitMetrics, metric: definition, options });
   return {
     unit: definition.queryOmitsUnit ? undefined : definition.unit,
     rateUnit: definition.dailyRate?.unit,

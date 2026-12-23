@@ -66,7 +66,7 @@ test('onlyAuthorCountsWhatAgentsOpened', async () => {
 test('onlyAuthorIsAUsageErrorForOtherMetrics', async () => {
   const result = query({ metric: 'prSize', statistic: 'median', options: { onlyAuthor: true } });
 
-  await expect(result).rejects.toThrow(new UsageError('--only-author works only with agentPrs'));
+  await expect(result).rejects.toThrow('Option "onlyAuthor" works only with agentPrs');
 });
 
 test('anUnreadableAgentListDoesNotBreakOtherMetrics', async () => {

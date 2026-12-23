@@ -2,10 +2,13 @@ import { UsageError } from '../errors.js';
 
 export interface MetricOption {
   name: string;
-  flag: string;
   help: string;
   allowed?: readonly [string, ...string[]];
   selectsVariant?: true;
+}
+
+export interface DeclaredMetricOption extends MetricOption {
+  acceptedBy: readonly string[];
 }
 
 interface OptionOwner {
@@ -19,7 +22,6 @@ interface OptionCheck {
   family: readonly OptionOwner[];
   metric: OptionOwner;
   options: MetricOptions | undefined;
-  formatIds(ids: string): string;
 }
 
 function declares(metric: OptionOwner, { name }: MetricOption): boolean {
@@ -31,18 +33,24 @@ function declaredBy(metrics: readonly OptionOwner[]): MetricOption[] {
   return [...new Map(declared.map((option) => [option.name, option])).values()];
 }
 
-function acceptingIds(metrics: readonly OptionOwner[], option: MetricOption): string {
-  return metrics
-    .filter((metric) => declares(metric, option))
-    .map((metric) => metric.id)
-    .join(', ');
+function acceptingIds(metrics: readonly OptionOwner[], option: MetricOption): string[] {
+  return metrics.filter((metric) => declares(metric, option)).map((metric) => metric.id);
 }
 
-export function describedOptions(metrics: readonly OptionOwner[]): MetricOption[] {
-  return declaredBy(metrics).map((option) => ({
-    ...option,
-    help: `${acceptingIds(metrics, option)} only: ${option.help}`,
-  }));
+export class OptionNotAcceptedError extends UsageError {
+  constructor(
+    readonly option: MetricOption,
+    readonly acceptedBy: readonly string[],
+  ) {
+    super(`Option "${option.name}" works only with ${acceptedBy.join(', ')}`);
+  }
+}
+
+export function describedOptions(metrics: readonly OptionOwner[]): DeclaredMetricOption[] {
+  return declaredBy(metrics).map((option) => {
+    const acceptedBy = acceptingIds(metrics, option);
+    return { ...option, acceptedBy, help: `${acceptedBy.join(', ')} only: ${option.help}` };
+  });
 }
 
 function checkValue({ name, allowed }: MetricOption, value: string | boolean): void {
@@ -50,14 +58,11 @@ function checkValue({ name, allowed }: MetricOption, value: string | boolean): v
   throw new UsageError(`Unknown ${name} "${value}". Allowed: ${allowed.join(', ')}`);
 }
 
-export function checkOptions({ family, metric, options = {}, formatIds }: OptionCheck): void {
+export function checkOptions({ family, metric, options = {} }: OptionCheck): void {
   declaredBy(family).forEach((option) => {
     const value = options[option.name];
     if (value === undefined || value === false) return;
-    if (!declares(metric, option)) {
-      const [flag] = option.flag.split(' ');
-      throw new UsageError(`${flag} works only with ${formatIds(acceptingIds(family, option))}`);
-    }
+    if (!declares(metric, option)) throw new OptionNotAcceptedError(option, acceptingIds(family, option));
     checkValue(option, value);
   });
 }

@@ -64,7 +64,7 @@ test('anUnknownPartIsAUsageError', async () => {
 test('partIsAUsageErrorForCommits', async () => {
   const query = queryGitMetric(ports({}), { ...march, metric: 'commits', options: { part: 'added' } }, NOW);
 
-  await expect(query).rejects.toThrow('--part works only with "linesChanged"');
+  await expect(query).rejects.toThrow('Option "part" works only with linesChanged');
 });
 
 test('anUnknownMetricIsAUsageErrorNamingTheAvailableOnes', async () => {

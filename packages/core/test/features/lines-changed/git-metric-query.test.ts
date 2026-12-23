@@ -295,6 +295,6 @@ test('theRevertRateHasNoDailyRate', async () => {
 
 test('theRevertRateTakesNoPart', async () => {
   await expect(query([], { metric: 'revertRate', statistic: 'share', options: { part: 'added' } })).rejects.toThrow(
-    '--part works only with "linesChanged"',
+    'Option "part" works only with linesChanged',
   );
 });
