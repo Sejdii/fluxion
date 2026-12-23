@@ -84,6 +84,7 @@ const PART_HELP =
   'linesChanged only: which lines are the headline, changed (added plus deleted), added or deleted (default: changed)';
 const MIGRATION_HELP = 'file declaring migrated repositories (default: migration.yaml in this folder, if present)';
 const ONLY_AUTHOR_HELP = 'agentPrs only: count just the pull requests an agent account opened';
+const GIT_ONLY_AUTHOR_HELP = 'agentCommits only: count just the commits with an agent as author';
 const MAX_PORT = 65535;
 export const EXIT_OK = 0;
 export const EXIT_USAGE = 1;
@@ -209,7 +210,7 @@ function familyQuery(family: string, command: Command) {
     .option('--work-hours <hours>', WORK_HOURS_HELP)
     .option('--timezone <zone>', TIMEZONE_HELP);
   return family === 'git'
-    ? query.option('--part <part>', PART_HELP)
+    ? query.option('--part <part>', PART_HELP).option('--only-author', GIT_ONLY_AUTHOR_HELP)
     : query.option('--migration <path>', MIGRATION_HELP).option('--only-author', ONLY_AUTHOR_HELP);
 }
 

@@ -4,7 +4,7 @@ import { commit, EARLIER, NOW, ports, queryGitDashboard, repository, WEEKDAYS } 
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
 
-test('theResultHasNineMetricsTotalsFirstThenTheirDailyRatesThenTheRevertRate', async () => {
+test('theResultHasTenMetricsTotalsFirstThenTheirDailyRatesThenTheShares', async () => {
   const dashboard = await queryGitDashboard(
     ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 5, 2)] }),
     request,
@@ -21,6 +21,7 @@ test('theResultHasNineMetricsTotalsFirstThenTheirDailyRatesThenTheRevertRate', a
     ['linesDeletedPerDay', 'lines/day'],
     ['commitsPerDay', 'commits/day'],
     ['revertRate', 'share'],
+    ['agentCommits', 'share'],
   ]);
 });
 

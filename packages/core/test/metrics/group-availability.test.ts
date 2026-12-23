@@ -31,7 +31,7 @@ test('aGroupOwnsItsMetrics', () => {
 test('gitHistoryOwnsLinesChangedAndCommits', () => {
   const group = listGroups().find(({ id }) => id === 'git');
 
-  expect(group?.metrics().map(({ id }) => id)).toEqual(['linesChanged', 'commits', 'revertRate']);
+  expect(group?.metrics().map(({ id }) => id)).toEqual(['linesChanged', 'commits', 'revertRate', 'agentCommits']);
 });
 
 test('pullRequestsIsAvailableWhenGhServesEveryRepository', async () => {

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -98,4 +98,42 @@ test('unusualSubjectsStillReadTheCommitDate', async () => {
     ['2026-03-03', false],
     ['2026-03-02', true],
   ]);
+});
+
+async function identities() {
+  const commits = await gitHistorySource.defaultBranchCommits(workDir);
+  return commits.map(({ authorEmail, coAuthorEmails }) => ({ authorEmail, coAuthorEmails }));
+}
+
+test('theAuthorEmailAndEveryCoAuthorEmailAreRead', async () => {
+  commitWithSubject(
+    '2026-03-02T10:00:00Z',
+    'Add login\n\nCo-authored-by: Claude <noreply@anthropic.com>\nCo-authored-by: Bob <bob@example.com>',
+  );
+
+  expect(await identities()).toEqual([
+    { authorEmail: 'ann@example.com', coAuthorEmails: ['noreply@anthropic.com', 'bob@example.com'] },
+  ]);
+});
+
+test('aCoAuthorLineThatIsNotAGitTrailerIsRead', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Add login\n\nCloses #97\nCO-AUTHORED-BY: Claude <noreply@anthropic.com>');
+
+  expect(await identities()).toMatchObject([{ coAuthorEmails: ['noreply@anthropic.com'] }]);
+});
+
+test('aCoAuthorMentionedInsideALineIsNotRead', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Add login\n\nDrop the Co-authored-by: Bob <bob@example.com> line');
+
+  expect(await identities()).toMatchObject([{ coAuthorEmails: [] }]);
+});
+
+test('linesAreStillCountedForACommitWithABodyThatLooksLikeNumstat', async () => {
+  writeFileSync(join(workDir, 'a.txt'), 'one\ntwo\n');
+  git('2026-03-02T10:00:00Z', 'add', 'a.txt');
+  commitWithSubject('2026-03-02T10:00:00Z', 'Add a\n\n7\t7\tnot-a-file');
+
+  const [commit] = await gitHistorySource.defaultBranchCommits(workDir);
+
+  expect(commit).toMatchObject({ additions: 2, deletions: 0 });
 });

@@ -8,7 +8,7 @@ import { locatorOf } from '../fake-locator.js';
 const app = { path: 'app', repository: { host: 'gitlab.com', owner: 'acme', name: 'app' } };
 
 function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions, isRevert: false };
+  return { committedAt, additions, deletions, isRevert: false, authorEmail: 'ann@acme.dev', coAuthorEmails: [] };
 }
 
 async function dashboardOver(history: InMemoryGitHistorySource) {

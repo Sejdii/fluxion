@@ -1,7 +1,8 @@
 import type { CommitActivity } from '../../source/git-history-source.js';
+import { agentCommitDetail, agentCommitShare } from '../agent-commits.js';
 import { linesOf } from '../lines-changed.js';
 import { revertDetail, revertShare } from '../revert-rate.js';
-import type { CommitMetricDefinition } from './types.js';
+import type { CommitMeasurement, CommitMetricDefinition } from './types.js';
 
 export const gitMetrics: readonly CommitMetricDefinition[] = [
   {
@@ -33,7 +34,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
     unit: 'commits',
     queryOmitsUnit: true,
     dailyRate: { id: 'commitsPerDay', unit: 'commits/day' },
-    value: (commits) => commits.length,
+    value: (commits: readonly CommitActivity[]) => commits.length,
   },
   {
     id: 'revertRate',
@@ -44,5 +45,16 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
     unit: 'share',
     value: revertShare,
     detail: revertDetail,
+  },
+  {
+    id: 'agentCommits',
+    family: 'git',
+    description:
+      'Share of the commits on the default branch that an agent authored or co-authored, in percent; a period with no commits has no value',
+    statistics: ['share'],
+    unit: 'share',
+    readsAgents: true,
+    value: (commits: readonly CommitActivity[], { agents }: CommitMeasurement) => agentCommitShare(commits, agents),
+    detail: (commits: readonly CommitActivity[], { agents }: CommitMeasurement) => agentCommitDetail(commits, agents),
   },
 ];

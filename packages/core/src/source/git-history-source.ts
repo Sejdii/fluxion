@@ -3,6 +3,8 @@ export interface CommitActivity {
   additions: number;
   deletions: number;
   isRevert: boolean;
+  authorEmail: string;
+  coAuthorEmails: string[];
 }
 
 export type GitProblem = 'noGit' | 'noCommits' | 'noDefaultBranch';

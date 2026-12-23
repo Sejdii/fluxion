@@ -20,16 +20,21 @@ export interface GitContext {
   gitCache: Map<string, GitDashboard>;
 }
 
-async function resolveGit(
+function asGitQuery({ gitOnlyAuthor, ...query }: Query): Query {
+  return { ...query, onlyAuthor: gitOnlyAuthor === true };
+}
+
+export async function resolveGit(
   { source, gitCache }: GitContext,
   query: Query,
   refresh: boolean,
   options: LoadOptions,
 ): Promise<GitDashboard> {
-  const key = queryKey(query);
+  const asked = asGitQuery(query);
+  const key = queryKey(asked);
   const cached = refresh ? undefined : gitCache.get(key);
   if (cached) return cached;
-  const git = await source.gitDashboard(query, options);
+  const git = await source.gitDashboard(asked, options);
   gitCache.set(key, git);
   return git;
 }
@@ -40,7 +45,7 @@ export function openGitHistory(context: GitContext, query: Query, refresh: boole
       if (!ticket.isCurrent()) return;
       rememberSettings(context.storage, query);
       const shown = withServerSettings(query, gitDashboard);
-      context.gitCache.set(queryKey(shown), gitDashboard);
+      context.gitCache.set(queryKey(asGitQuery(shown)), gitDashboard);
       ticket.apply({ loading: false, gitDashboard, query: shown });
     },
     (error: Error) => ticket.apply({ loading: false, error: error.message }),

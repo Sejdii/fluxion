@@ -1,7 +1,10 @@
 import { execFile } from 'node:child_process';
 import { isRevertSubject, type CommitActivity, type GitHistorySource, type GitProblem } from '@fluxion/core';
 
-const COMMIT_MARK = '\u0000';
+const FIELD_MARK = '\u0000';
+const FIELDS_PER_COMMIT = 5;
+const LOG_FORMAT = '--format=%x00%cI%x00%ae%x00%s%x00%B%x00';
+const CO_AUTHOR_LINE = /^co-authored-by:[^<\n]*<([^<>\n]+)>\s*$/gim;
 const NO_LIMIT = Infinity;
 const DEFAULT_BRANCH_CANDIDATES = ['refs/remotes/origin/HEAD', 'refs/heads/main', 'refs/heads/master'];
 
@@ -44,22 +47,33 @@ function linesOf(field: string | undefined): number {
   return field === undefined || !/^\d+$/.test(field) ? 0 : Number(field);
 }
 
-export function parseCommits(log: string): CommitActivity[] {
-  const commits: CommitActivity[] = [];
-  for (const line of log.split('\n')) {
-    if (line.startsWith(COMMIT_MARK)) {
-      const [committedAt = '', ...subject] = line.slice(COMMIT_MARK.length).split(' ');
-      commits.push({ committedAt, additions: 0, deletions: 0, isRevert: isRevertSubject(subject.join(' ')) });
-      continue;
-    }
+function coAuthorEmailsOf(message: string): string[] {
+  return [...message.matchAll(CO_AUTHOR_LINE)].map(([, email = '']) => email);
+}
+
+function commitOf([committedAt = '', authorEmail = '', subject = '', message = '', numstat = '']: string[]) {
+  const commit: CommitActivity = {
+    committedAt,
+    additions: 0,
+    deletions: 0,
+    isRevert: isRevertSubject(subject),
+    authorEmail,
+    coAuthorEmails: coAuthorEmailsOf(message),
+  };
+  for (const line of numstat.split('\n')) {
     const [added, deleted] = line.split('\t');
-    const current = commits.at(-1);
-    if (current && deleted !== undefined) {
-      current.additions += linesOf(added);
-      current.deletions += linesOf(deleted);
-    }
+    if (deleted === undefined) continue;
+    commit.additions += linesOf(added);
+    commit.deletions += linesOf(deleted);
   }
-  return commits;
+  return commit;
+}
+
+function parseCommits(log: string): CommitActivity[] {
+  const fields = log.split(FIELD_MARK).slice(1);
+  return Array.from({ length: fields.length / FIELDS_PER_COMMIT }, (_, index) =>
+    commitOf(fields.slice(index * FIELDS_PER_COMMIT, (index + 1) * FIELDS_PER_COMMIT)),
+  );
 }
 
 async function shallowRepository(cwd: string): Promise<boolean> {
@@ -76,6 +90,6 @@ export const gitHistorySource: GitHistorySource = {
   defaultBranchCommits: async (path) => {
     const branch = await defaultBranch(path);
     if (!branch) return [];
-    return parseCommits(await git(path, ['log', branch, '--no-merges', '--numstat', '-M', '--format=%x00%cI %s']));
+    return parseCommits(await git(path, ['log', branch, '--no-merges', '--numstat', '-M', LOG_FORMAT]));
   },
 };

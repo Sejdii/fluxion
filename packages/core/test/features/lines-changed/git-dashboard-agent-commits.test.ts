@@ -1,0 +1,94 @@
+import { expect, test } from 'vitest';
+import {
+  InMemoryAgentListSetting,
+  type AgentListChanges,
+  type CommitActivity,
+  type GroupReadRequest,
+} from '../../../src/index.js';
+import { commit, metricById, NOW, other, ports, queryGitDashboard, repository } from './git-read.js';
+
+const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
+const ANN = 'ann@acme.dev';
+const CLAUDE = 'noreply@anthropic.com';
+
+function by(authorEmail: string, ...coAuthorEmails: string[]): CommitActivity {
+  return { ...commit('2026-01-10T10:00:00Z', 1, 0), authorEmail, coAuthorEmails };
+}
+
+interface Setup {
+  changes?: AgentListChanges;
+  request?: Partial<GroupReadRequest>;
+}
+
+async function agentMetricOf(commits: CommitActivity[], { changes, request: asked = {} }: Setup = {}) {
+  const dashboard = await queryGitDashboard(
+    { ...ports({ [repository.path]: commits }), agentList: new InMemoryAgentListSetting(changes) },
+    { ...request, ...asked },
+    NOW,
+  );
+  return metricById(dashboard, 'agentCommits');
+}
+
+async function rangeOf(commits: CommitActivity[], setup: Setup = {}) {
+  return (await agentMetricOf(commits, setup)).singleValue;
+}
+
+test('oneAgentCoAuthorMakesAnAgentCommit', async () => {
+  const range = await rangeOf([by(ANN, 'bob@acme.dev', CLAUDE), by(ANN), by(ANN), by(ANN)]);
+
+  expect(range).toMatchObject({ n: 4, values: { share: 25 }, detail: '1 of 4 commits' });
+});
+
+test('aCommitAnAgentAuthoredIsAnAgentCommit', async () => {
+  expect(await rangeOf([by(CLAUDE), by(ANN)])).toMatchObject({ values: { share: 50 } });
+});
+
+test('aGitHubNoreplyEmailIsReadAsItsLogin', async () => {
+  const range = await rangeOf([
+    by('198982749+Copilot@users.noreply.github.com'),
+    by('devin-ai-integration[bot]@users.noreply.github.com'),
+    by(ANN, '161369871+google-labs-jules[bot]@users.noreply.github.com'),
+    by('49699333+dependabot[bot]@users.noreply.github.com'),
+  ]);
+
+  expect(range).toMatchObject({ values: { share: 75 } });
+});
+
+test('aLoginIsNotReadFromAnyOtherEmail', async () => {
+  expect(await rangeOf([by('copilot@acme.dev')])).toMatchObject({ values: { share: 0 } });
+});
+
+test('emailsAreMatchedIgnoringCase', async () => {
+  expect(await rangeOf([by('NoReply@Anthropic.com')])).toMatchObject({ values: { share: 100 } });
+});
+
+test('theAgentCommitShareFollowsTheAgentList', async () => {
+  const changes = { added: ['bot@acme.dev'], disabled: [CLAUDE] };
+
+  const range = await rangeOf([by('bot@acme.dev'), by(CLAUDE)], { changes });
+
+  expect(range).toMatchObject({ detail: '1 of 2 commits' });
+});
+
+test('onlyAuthorIgnoresCoAuthors', async () => {
+  const metric = await agentMetricOf([by(CLAUDE), by(ANN, CLAUDE)], { request: { onlyAuthor: true } });
+
+  expect(metric).toMatchObject({ onlyAuthor: true, singleValue: { detail: '1 of 2 commits' } });
+});
+
+test('aPeriodWithoutCommitsHasNoAgentCommitShare', async () => {
+  const metric = await agentMetricOf([by(CLAUDE)]);
+
+  expect(metric.rows.map((row) => row.values['share'])).toEqual([100, null, null, null]);
+});
+
+test('theAgentCommitShareIsPooledOverRepositories', async () => {
+  const gitPorts = ports({ [repository.path]: [by(CLAUDE)], [other.path]: [by(ANN), by(ANN), by(ANN)] }, [
+    repository,
+    other,
+  ]);
+
+  const dashboard = await queryGitDashboard(gitPorts, request, NOW);
+
+  expect(metricById(dashboard, 'agentCommits').singleValue).toMatchObject({ values: { share: 25 } });
+});

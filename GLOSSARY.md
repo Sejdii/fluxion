@@ -43,7 +43,7 @@ A coding tool that writes commits or opens pull requests, such as Claude or Copi
 _Avoid_: AI, bot, assistant
 
 **Agent list**:
-The logins and commit emails that identify **agents**, matched ignoring case. It has built-in entries, to which the user can add and whose entries the user can disable. It is one list for every pooled repository.
+The logins and commit emails that identify **agents**, matched ignoring case. It has built-in entries, to which the user can add and whose entries the user can disable. It is one list for every pooled repository. Git history has no logins, so there a login is read from a GitHub noreply commit email, such as `198982749+Copilot@users.noreply.github.com`. Author names are never matched.
 _Avoid_: Bot list, AI accounts
 
 **Merged PR**:
@@ -171,6 +171,14 @@ _Avoid_: AI PR, assisted PR, bot PR
 **Agent PR share**:
 The share of the merged PRs of a period that are **agent PRs**. It is the number of agent PRs divided by the merged PRs that can be judged. A PR from an export without commit authors cannot be judged with **Include co-authored** unless an agent opened it, and is left out of both numbers. A **low sample** period is flagged and left out of its **trend**.
 _Avoid_: AI adoption, agent rate, agent count
+
+**Agent commit**:
+A commit on a repository's **default branch** that an **agent** worked on. **Include co-authored**, the default, counts a commit that has an agent as author or co-author. **Only author** counts just the commits with an agent as author. A co-author is named by any `Co-authored-by:` line of the commit message, wherever it sits. Merge commits are never agent commits.
+_Avoid_: AI commit, bot commit
+
+**Agent commit share**:
+The share of the commits of a period that are **agent commits**: the number of agent commits divided by **Commits**, as a percentage, pooled over every selected repository. A period or range with no commits has no share, which is not the same as 0 %. There is no **low sample** rule; the agent commit count and the commit count are shown with it. It is a metric of the git history group with one statistic, the share, and no daily rate. It can differ from **Agent PR share**, which reads the commits of a pull request before they are merged, while a squash merge can drop a co-author.
+_Avoid_: AI commit rate, agent commit count
 
 ## Reading metrics
 

@@ -22,6 +22,7 @@ const GIT_METRIC_NAMES = {
   linesDeletedPerDay: 'Daily rate of lines deleted',
   commitsPerDay: 'Daily rate of commits',
   revertRate: 'Revert rate',
+  agentCommits: 'Agent commit share',
 };
 
 export const METRIC_NAMES: Record<string, string> = { ...PULL_REQUEST_METRIC_NAMES, ...GIT_METRIC_NAMES };
@@ -64,6 +65,7 @@ const HELP: Record<string, string> = {
   commitsPerDay: 'per day, merge commits left out; working days when a schedule is set',
   revertRate: 'share of commits that are reverts, merge commits left out',
   agentPrs: 'share of merged PRs an agent opened or has a commit in, as author or co-author',
+  agentCommits: 'share of commits an agent authored or co-authored, merge commits left out',
 };
 
 const MORE_FEWER: [string, string] = ['more', 'fewer'];
@@ -74,13 +76,17 @@ const WORDS: Record<string, [string, string]> = {
   prSize: ['larger', 'smaller'],
   revertRate: ['higher', 'lower'],
   agentPrs: ['higher', 'lower'],
+  agentCommits: ['higher', 'lower'],
 };
 
-const ONLY_AUTHOR_HELP = 'share of merged PRs that an agent account opened';
+const ONLY_AUTHOR_HELP: Record<string, string> = {
+  agentPrs: 'share of merged PRs that an agent account opened',
+  agentCommits: 'share of commits with an agent as author, merge commits left out',
+};
 
 export function helpOf(metric: DashboardMetric): string {
-  if (isAgentShare(metric) && metric.onlyAuthor) return ONLY_AUTHOR_HELP;
-  return HELP[metric.id] ?? '';
+  const onlyAuthor = metric.onlyAuthor ? ONLY_AUTHOR_HELP[metric.id] : undefined;
+  return onlyAuthor ?? HELP[metric.id] ?? '';
 }
 
 export function wordsOf(metric: DashboardMetric): [string, string] {
@@ -109,6 +115,19 @@ export function isRevertRate(metric: DashboardMetric): boolean {
 
 export function isAgentShare(metric: DashboardMetric): boolean {
   return metric.id === 'agentPrs';
+}
+
+export function isAgentCommitShare(metric: DashboardMetric): boolean {
+  return metric.id === 'agentCommits';
+}
+
+export function commitShareCountLabelOf(metric: DashboardMetric): string | undefined {
+  if (isRevertRate(metric)) return 'Revert commits';
+  return isAgentCommitShare(metric) ? 'Agent commits' : undefined;
+}
+
+export function readsAgents(metric: DashboardMetric): boolean {
+  return isAgentShare(metric) || isAgentCommitShare(metric);
 }
 
 export function agentCountText({ agents }: DashboardSummary): string | undefined {
@@ -140,12 +159,13 @@ export function railMetricsOf(metrics: DashboardMetric[], chosen: ChosenVariants
 export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {
   const key = valueKeyOf(metric);
   const commentTotals = hasTotalAlongside(metric);
+  const valueLabel = isAgentCommitShare(metric) ? 'Share' : 'Rate';
   return metric.rows.map((row: DashboardRow) => ({
     ...(row.agents ? { detail: agentCountText(row) as string, valueLabel: 'Share' } : {}),
     period: row.period,
     n: row.n,
     ...(commentTotals && !row.noCountedDays ? { commentTotal: row.values['total'] ?? 0 } : {}),
-    ...(row.detail ? { detail: row.detail, valueLabel: 'Rate' } : {}),
+    ...(row.detail ? { detail: row.detail, valueLabel } : {}),
     ...(row.partial ? { partial: true } : {}),
     ...(row.noCountedDays ? { noCountedDays: true } : {}),
     median: row.values[key] ?? null,

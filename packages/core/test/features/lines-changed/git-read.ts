@@ -1,5 +1,6 @@
 import {
   groupOf,
+  type AgentListSetting,
   InMemoryExportStore,
   InMemoryGitHistorySource,
   InMemoryLocalCache,
@@ -17,7 +18,7 @@ export const repository = { path: '/work/app', name: 'acme/app' };
 export const other = { path: '/work/lib', name: 'acme/lib' };
 
 export function commit(committedAt: string, additions: number, deletions: number, isRevert = false): CommitActivity {
-  return { committedAt, additions, deletions, isRevert };
+  return { committedAt, additions, deletions, isRevert, authorEmail: 'ann@acme.dev', coAuthorEmails: [] };
 }
 
 export function ports(commitsByPath: Record<string, CommitActivity[]>, repositories = [repository]) {
@@ -27,7 +28,7 @@ export function ports(commitsByPath: Record<string, CommitActivity[]>, repositor
 }
 
 export function queryGitDashboard(
-  gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder },
+  gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder; agentList?: AgentListSetting },
   request: GroupReadRequest,
   now: Date,
   pullRequests = new InMemoryPullRequestSource(),
@@ -42,6 +43,7 @@ export function queryGitDashboard(
     localCache: new InMemoryLocalCache(),
     gitHistory: gitPorts.history,
     gitRepositories: gitPorts.repositories,
+    ...(gitPorts.agentList ? { agentList: gitPorts.agentList } : {}),
     now: () => now,
   }) as Promise<GitDashboard>;
 }

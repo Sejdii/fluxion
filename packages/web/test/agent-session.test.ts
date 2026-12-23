@@ -1,4 +1,4 @@
-import type { AgentEntry, Dashboard } from '@fluxion/core';
+import type { AgentEntry, Dashboard, GitDashboard, GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
@@ -69,4 +69,52 @@ test('anAgentListChangeAnsweredDuringALoadStillFinishesLoading', async () => {
   await settle();
 
   expect(session.getState()).toMatchObject({ loading: false, dashboard: { period: 'weekly', n: 1 } });
+});
+
+const gitGroup: GroupAvailability = { id: 'git', label: 'Git history', description: 'Git', available: true };
+
+async function startedOnGitHistory() {
+  let entries: AgentEntry[] = [];
+  const source = fakeSource({
+    groups: async () => [gitGroup],
+    agents: async () => entries,
+    addAgent: async () => (entries = [added]),
+    gitDashboard: async (query) =>
+      ({ metrics: [], n: entries.length, onlyAuthor: query.onlyAuthor ?? false }) as unknown as GitDashboard,
+  });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+  return session;
+}
+
+test('theGitHistoryModeIsChosenApartFromThePullRequestMode', async () => {
+  const session = await startedOnGitHistory();
+
+  session.chooseAgentMode(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ loading: false, gitDashboard: { onlyAuthor: true } });
+  expect(session.getState().query?.onlyAuthor).toBeUndefined();
+});
+
+test('theGitHistoryModeIsKeptWhenTheSelectionChanges', async () => {
+  const session = await startedOnGitHistory();
+  session.chooseAgentMode(true);
+  await settle();
+
+  session.apply({ ...session.getState().query!, period: 'weekly' });
+  await settle();
+
+  expect(session.getState()).toMatchObject({ gitDashboard: { onlyAuthor: true } });
+});
+
+test('aChangedAgentListShowsUpInTheGitHistory', async () => {
+  const session = await startedOnGitHistory();
+
+  session.addAgent('our-agent');
+  await settle();
+  await settle();
+
+  expect(session.getState()).toMatchObject({ gitDashboard: { n: 1 } });
 });
