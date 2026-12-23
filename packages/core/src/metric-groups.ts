@@ -118,7 +118,11 @@ const groups: readonly MetricGroup[] = [
     metrics: () => infosOf('git'),
     unavailableReason: gitHistoryUnavailableReason,
     read: (request, ports) =>
-      queryGitDashboard({ history: ports.gitHistory, repositories: ports.gitRepositories }, request, ports.now()),
+      queryGitDashboard(
+        { history: ports.gitHistory, repositories: ports.gitRepositories, agentList: ports.agentList },
+        request,
+        ports.now(),
+      ),
   },
 ];
 

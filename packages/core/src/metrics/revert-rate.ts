@@ -1,7 +1,6 @@
 import type { CommitActivity } from '../source/git-history-source.js';
+import { percentShare } from './percent-share.js';
 
-const PERCENT = 100;
-const DECIMALS = 10;
 const REVERT_SUBJECT_START = 'Revert "';
 
 export function isRevertSubject(subject: string): boolean {
@@ -13,8 +12,7 @@ export function revertCount(commits: readonly CommitActivity[]): number {
 }
 
 export function revertShare(commits: readonly CommitActivity[]): number | null {
-  if (commits.length === 0) return null;
-  return Math.round((revertCount(commits) / commits.length) * PERCENT * DECIMALS) / DECIMALS;
+  return percentShare(revertCount(commits), commits.length);
 }
 
 export function revertDetail(commits: readonly CommitActivity[]): string | undefined {

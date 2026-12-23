@@ -25,7 +25,16 @@ test('gitHistoryIsListedNextToPullRequests', async () => {
 
 test('gitHistoryNeedsNeitherGhNorARemote', async () => {
   const history = new InMemoryGitHistorySource();
-  history.set('notes', [{ committedAt: '2026-03-10T10:00:00Z', additions: 1, deletions: 0, isRevert: false }]);
+  history.set('notes', [
+    {
+      committedAt: '2026-03-10T10:00:00Z',
+      additions: 1,
+      deletions: 0,
+      isRevert: false,
+      authorEmail: 'ann@acme.dev',
+      coAuthorEmails: [],
+    },
+  ]);
 
   expect(await check(history, [notes])).toEqual({
     id: 'git',
@@ -67,7 +76,16 @@ test('gitHistoryIsUnavailableWithoutADefaultBranch', async () => {
 
 test('oneUnavailableRepositoryMakesTheWholeGroupUnavailable', async () => {
   const history = new InMemoryGitHistorySource();
-  history.set('notes', [{ committedAt: '2026-03-10T10:00:00Z', additions: 1, deletions: 0, isRevert: false }]);
+  history.set('notes', [
+    {
+      committedAt: '2026-03-10T10:00:00Z',
+      additions: 1,
+      deletions: 0,
+      isRevert: false,
+      authorEmail: 'ann@acme.dev',
+      coAuthorEmails: [],
+    },
+  ]);
   history.set('app', []);
 
   const group = await check(history, [notes, app]);

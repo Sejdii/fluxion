@@ -1,5 +1,5 @@
-import { test as base, expect } from '@playwright/test';
-import { InMemoryGitHistorySource } from '../packages/core/src/index.js';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { InMemoryGitHistorySource, type CommitActivity } from '../packages/core/src/index.js';
 import { repository } from './fixtures.js';
 import { holdRequests } from './pull-requests.js';
 import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
@@ -7,8 +7,17 @@ import { resolve } from 'node:path';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const ANN = { authorEmail: 'ann@acme.dev', coAuthorEmails: [] };
+const AUTHORS: Pick<CommitActivity, 'authorEmail' | 'coAuthorEmails'>[] = [
+  { authorEmail: '198982749+Copilot@users.noreply.github.com', coAuthorEmails: [] },
+  { authorEmail: 'ann@acme.dev', coAuthorEmails: ['noreply@anthropic.com'] },
+  ANN,
+  ANN,
+];
+
 function commitsPerMonth(additions: number[]) {
   return additions.map((lines, index) => ({
+    ...(AUTHORS[index % AUTHORS.length] as Pick<CommitActivity, 'authorEmail' | 'coAuthorEmails'>),
     committedAt: new Date(Date.now() - (additions.length - index) * 30 * DAY_MS).toISOString(),
     additions: lines,
     deletions: 1,
@@ -30,14 +39,14 @@ const test = base.extend<{ dashboard: InMemoryDashboard }>({
   },
 });
 
-test('gitHistoryHasThreeChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', async ({ page }) => {
+test('gitHistoryHasFourChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto('/');
   await page.getByRole('button', { name: /Git history/ }).click();
   await expect(page.getByRole('img', { name: 'Lines changed per period' })).toBeVisible();
   const rail = page.getByRole('listbox', { name: 'Metrics' });
-  await expect(rail.getByRole('option')).toHaveCount(3);
+  await expect(rail.getByRole('option')).toHaveCount(4);
   await expect(rail.getByRole('option', { selected: true })).toHaveText(/Lines of code/);
   expect(requests.some((path) => path.startsWith('/api/git/jobs'))).toBe(true);
   expect(requests.some((path) => path.startsWith('/api/pr'))).toBe(false);
@@ -66,4 +75,32 @@ test('theGitHistoryLoadingScreenShowsAsManyMetricsAsTheRail', async ({ page }) =
   release();
 
   await expect(page.getByRole('option')).toHaveCount(placeholders);
+});
+
+async function openAgentCommitShare(page: Page): Promise<Locator> {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  const share = page.getByRole('listbox', { name: 'Metrics' }).getByRole('option', { name: /^Agent commit share/ });
+  await share.click();
+  await expect(share).toContainText('50%');
+  return share;
+}
+
+test('theAgentCommitShareSwitchesBetweenItsModes', async ({ page }) => {
+  const share = await openAgentCommitShare(page);
+
+  await page.getByRole('button', { name: 'Only author' }).click();
+  await expect(share).toContainText('25%');
+
+  await page.getByRole('button', { name: 'Include co-authored' }).click();
+  await expect(share).toContainText('50%');
+});
+
+test('theAgentCommitShareFollowsTheEditedAgentList', async ({ page }) => {
+  const share = await openAgentCommitShare(page);
+  await page.getByRole('button', { name: 'Agent list' }).click();
+
+  await page.getByRole('button', { name: 'Disable noreply@anthropic.com', exact: true }).click();
+
+  await expect(share).toContainText('25%');
 });

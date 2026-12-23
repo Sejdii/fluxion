@@ -69,6 +69,8 @@ period   prsMerged  n
 
 `fluxion pr agentPrs share <period> [--only-author]` prints the share of merged PRs that are agent PRs. See [Agent PR share](metrics.md#agent-pr-share).
 
+`fluxion git agentCommits share <period> [--only-author]` prints the share of commits on the default branch that an agent authored or co-authored. See [Git history](metrics.md#git-history-git-family).
+
 The agent list says which logins and commit emails are agents. It has built-in entries for common coding agents, and applies to every repository. A change shows up in the numbers without fetching history again.
 
 ```bash
@@ -78,11 +80,11 @@ fluxion agent remove claude             # disables a built-in entry, removes an 
 fluxion agent reset                     # back to the built-in entries
 ```
 
-Only your changes are kept, in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`), so built-in entries added by later versions reach you. If the stored value is invalid, the `agentPrs` query, `explain`, the pull request dashboard and `fluxion agent` stop with an error naming the file; `fluxion agent reset` repairs it.
+Only your changes are kept, in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`), so built-in entries added by later versions reach you. If the stored value is invalid, the `agentPrs` and `agentCommits` queries, `explain`, both dashboard groups and `fluxion agent` stop with an error naming the file; `fluxion agent reset` repairs it.
 
 ## Git history
 
-`fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate share <period>` read local git history instead of pull requests. `revertRate` is the share of commits that are revert commits. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted and `--part` works only with `linesChanged`. See [Git history](metrics.md#git-history-git-family).
+`fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate|agentCommits share <period>` read local git history instead of pull requests. `revertRate` is the share of commits that are revert commits. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted, `--part` works only with `linesChanged` and `--only-author` only with `agentCommits`. See [Git history](metrics.md#git-history-git-family).
 
 ## Shallow clones
 

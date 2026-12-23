@@ -25,7 +25,11 @@ export interface PullRequestMetricDefinition extends MetricInfo {
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, measurement: Measurement): number | null;
 }
 
-export type CommitValue = (commits: readonly CommitActivity[]) => number | null;
+export interface CommitMeasurement {
+  agents: AgentRule;
+}
+
+export type CommitValue = (commits: readonly CommitActivity[], measurement: CommitMeasurement) => number | null;
 export type CommitCount = (commits: readonly CommitActivity[]) => number;
 
 export interface DailyRateVariant {
@@ -43,7 +47,8 @@ export interface CommitVariant {
 interface CommitMetricBase extends MetricInfo {
   unit: string;
   queryOmitsUnit?: true;
-  detail?(commits: readonly CommitActivity[]): string | undefined;
+  readsAgents?: true;
+  detail?(commits: readonly CommitActivity[], measurement: CommitMeasurement): string | undefined;
   columns?(commits: readonly CommitActivity[]): LineTotals;
 }
 

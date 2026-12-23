@@ -12,6 +12,7 @@ export interface Query extends Range, DashboardSettings {
   repos: string[];
   period: Period;
   onlyAuthor?: boolean;
+  gitOnlyAuthor?: boolean;
 }
 
 const DEFAULT_MONTHS = 12;

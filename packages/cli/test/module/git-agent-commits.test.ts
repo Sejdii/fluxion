@@ -1,0 +1,56 @@
+import { InMemoryAgentListSetting, InMemoryGitHistorySource, type CommitActivity } from '@fluxion/core';
+import { expect, test } from 'vitest';
+import { composeRunners } from '../../src/composition.js';
+import { adaptersOver } from '../adapters-over.js';
+import { locatorOf } from '../fake-locator.js';
+import { outcomeOf } from '../run-cli.js';
+
+const MARCH = ['--since', '2026-03-01', '--until', '2026-03-31'];
+const SHARE = ['git', 'agentCommits', 'share', 'monthly', ...MARCH];
+const app = { path: 'app', repository: { host: 'github.com', owner: 'acme', name: 'app' } };
+
+function commit(authorEmail: string, coAuthorEmails: string[] = []): CommitActivity {
+  return {
+    committedAt: '2026-03-10T10:00:00Z',
+    additions: 1,
+    deletions: 0,
+    isRevert: false,
+    authorEmail,
+    coAuthorEmails,
+  };
+}
+
+function runners() {
+  const gitHistory = new InMemoryGitHistorySource();
+  gitHistory.set('/work/app', [
+    commit('bot@acme.dev'),
+    commit('ann@acme.dev', ['noreply@anthropic.com']),
+    commit('ann@acme.dev'),
+    commit('ann@acme.dev'),
+  ]);
+  return composeRunners(
+    adaptersOver({
+      gitHistory,
+      repositories: locatorOf('/work', () => [app]),
+      agentList: new InMemoryAgentListSetting({ added: ['bot@acme.dev'], disabled: [] }),
+    }),
+  );
+}
+
+test('theShareIsPrintedAsJsonWithTheCommitsBehindIt', async () => {
+  const outcome = await outcomeOf(runners(), [...SHARE, '--json']);
+
+  expect(JSON.parse(outcome.stdout).rows).toEqual([{ period: '2026-03', n: 4, value: 50, detail: '2 of 4 commits' }]);
+});
+
+test('onlyAuthorCountsJustTheAgentAuthors', async () => {
+  const outcome = await outcomeOf(runners(), [...SHARE, '--only-author', '--json']);
+
+  expect(JSON.parse(outcome.stdout)).toMatchObject({ onlyAuthor: true, rows: [{ value: 25 }] });
+});
+
+test('onlyAuthorIsAUsageErrorForOtherGitMetrics', async () => {
+  const outcome = await outcomeOf(runners(), ['git', 'commits', 'total', 'monthly', '--only-author']);
+
+  expect(outcome).toMatchObject({ code: 1, stderr: expect.stringContaining('works only with agentCommits') });
+});

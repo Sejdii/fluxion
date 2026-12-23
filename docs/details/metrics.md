@@ -138,13 +138,14 @@ values
 
 ## Git history (git family)
 
-`fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate share <period>` read **lines changed**, **commits** and the **revert rate** from the local git history of each repository, so it works for repositories on GitLab, Bitbucket or with no remote and never calls `gh`.
+`fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate|agentCommits share <period>` read **lines changed**, **commits**, the **revert rate** and the **agent commit share** from the local git history of each repository, so it works for repositories on GitLab, Bitbucket or with no remote and never calls `gh`.
 
 | Metric         | Unit    | Statistics        | What it measures                                                    |
 | -------------- | ------- | ----------------- | ------------------------------------------------------------------- |
 | `linesChanged` | lines   | `total`, `perDay` | Lines added plus lines deleted by the commits on the default branch |
 | `commits`      | commits | `total`, `perDay` | Commits that landed on the default branch, merge commits left out   |
 | `revertRate`   | share   | `share`           | Percentage of those commits that are revert commits                 |
+| `agentCommits` | share   | `share`           | Percentage of those commits that a coding agent worked on           |
 
 ```bash
 fluxion git linesChanged total monthly --since 2026-01-01
@@ -162,6 +163,9 @@ period   linesChanged (lines)  added  deleted  n
 - `perDay` is the **daily rate**: the total divided by the days of the period inside the range and up to today, working days with a work schedule and calendar days without one. A period with no such day shows `-`.
 - `commits` takes no `--part`, and its rows carry no `added`, `deleted` or `changed`.
 - `revertRate` is the revert commits divided by the commits of the period, pooled over the repositories. A **revert commit** has a subject that starts with `Revert "`, which is what `git revert` and the GitHub Revert button write; a revert of a revert counts too. `n` is the commit count and `--json` rows carry `detail`, for example `4 of 125 commits`. A period without commits shows `-`, not 0 %, and is left out of the trend. It has no daily rate, no minimum number of commits and takes no `--part`.
+- `agentCommits` is the **agent commits** divided by the commits of the period, shaped like `revertRate`: `detail` is for example `4 of 125 commits`, and it has no daily rate, no minimum number of commits and takes no `--part`. By default a commit counts when its author or a co-author is an agent; `--only-author` looks at the author alone. A co-author is any line of the message that starts with `Co-authored-by: Name <email>`, ignoring case.
+- Agents are the entries of the same [agent list](cli.md#agents) as `agentPrs`. An entry matches a commit email, or the login in a GitHub noreply email such as `198982749+Copilot@users.noreply.github.com`. Author names and committers are never read, so an agent that commits with an ordinary email has to be listed by that email.
+- `agentCommits` can differ from `agentPrs`: that one reads the commits of a PR before they are merged, and a squash merge can drop a co-author. A squash merge is usually authored by whoever opened the PR, so `--only-author` often reads near 0 %.
 - Merge commits are not counted and add no lines. Each commit counts once, bots and all files count, binary files count as 0 and a renamed file counts only its edited lines.
 - If `git` is missing, a repository has no commits or no default branch is found, the group is unavailable: the command prints the reason naming the repository and exits with `2`. One unavailable repository makes the whole group unavailable.
 - It takes `--since`, `--until`, `--repos`, `--json` and the work schedule flags (not `--migration`). It waits as long as `git log` takes.

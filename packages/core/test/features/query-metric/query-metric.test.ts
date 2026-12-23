@@ -241,6 +241,12 @@ const REGISTERED_METRICS = [
     description: expect.stringContaining('revert commits'),
     statistics: ['share'],
   },
+  {
+    family: 'git',
+    id: 'agentCommits',
+    description: expect.stringContaining('agent'),
+    statistics: ['share'],
+  },
 ];
 
 test('listMetricsDescribesRegisteredMetricsWithTheirStatistics', () => {

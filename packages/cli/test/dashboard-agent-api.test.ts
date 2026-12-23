@@ -29,6 +29,19 @@ test('theModeIsARequestParameter', async () => {
   expect(queries).toEqual([{ period: 'monthly', options: { onlyAuthor: true } }]);
 });
 
+test('theGitHistoryModeIsARequestParameter', async () => {
+  const reads: [string, DashboardQuery][] = [];
+  const read = (group: string, query: DashboardQuery) => {
+    reads.push([group, query]);
+    return Promise.reject(new Error('answered elsewhere'));
+  };
+  const api = createDashboardApp(fakeDashboard({ read }), '/srv/web');
+
+  await api.request('/api/git/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
+
+  expect(reads).toEqual([['git', { period: 'monthly', options: { onlyAuthor: true } }]]);
+});
+
 test('theListIsRead', async () => {
   const api = apiOver({ list: () => Promise.resolve(ENTRIES) });
 

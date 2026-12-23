@@ -10,7 +10,7 @@ const NOW = new Date('2026-05-20T10:00:00Z');
 const repository = { path: '/work/app', name: 'acme/app' };
 
 function commit(committedAt: string, additions: number, deletions: number): CommitActivity {
-  return { committedAt, additions, deletions, isRevert: false };
+  return { committedAt, additions, deletions, isRevert: false, authorEmail: 'ann@acme.dev', coAuthorEmails: [] };
 }
 
 const EARLIER_YEAR = commit('2025-01-01T10:00:00Z', 1, 1);

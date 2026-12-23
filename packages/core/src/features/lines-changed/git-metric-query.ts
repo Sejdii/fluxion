@@ -1,3 +1,5 @@
+import { agentRuleOf } from '../../agent-rule.js';
+import type { AgentListSetting } from '../../agent-list.js';
 import { DataError, UsageError } from '../../errors.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
@@ -7,7 +9,7 @@ import { calendarDateOf } from '../../calendar/time-zone.js';
 import { countedDays } from '../../calendar/counted-days.js';
 import { gitProblemText, type LineTotals } from '../../metrics/lines-changed.js';
 import { gitMetrics } from '../../metrics/definitions/git.js';
-import type { CommitMetricDefinition, CommitValue } from '../../metrics/definitions/types.js';
+import type { CommitMeasurement, CommitMetricDefinition, CommitValue } from '../../metrics/definitions/types.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { MetricInfo } from '../../metrics/metric-info.js';
 import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
@@ -25,6 +27,7 @@ import type { MetricResult, MetricRow } from '../../metrics/metric-result.js';
 export interface GitHistoryPorts {
   history: GitHistorySource;
   repositories: GitRepositoryFinder;
+  agentList?: Pick<AgentListSetting, 'get'> | undefined;
 }
 
 export interface GitMetricRequest {
@@ -42,8 +45,9 @@ interface Measure {
   unit: string | undefined;
   rateUnit: string | undefined;
   columnsOf(commits: CommitActivity[]): Partial<LineTotals>;
-  totalOf(commits: CommitActivity[]): number | null;
-  detailOf(commits: CommitActivity[]): string | undefined;
+  readsAgents: boolean;
+  totalOf(commits: CommitActivity[], measurement: CommitMeasurement): number | null;
+  detailOf(commits: CommitActivity[], measurement: CommitMeasurement): string | undefined;
 }
 
 function checkStatistic(metric: MetricInfo, statistic: string): void {
@@ -77,8 +81,9 @@ function measureOf({ metric, statistic, options }: GitMetricRequest): Measure {
     unit: definition.queryOmitsUnit ? undefined : definition.unit,
     rateUnit: definition.dailyRate?.unit,
     columnsOf: (commits) => definition.columns?.(commits) ?? {},
+    readsAgents: definition.readsAgents ?? false,
     totalOf: chosenValue(definition, options),
-    detailOf: (commits) => definition.detail?.(commits),
+    detailOf: (commits, measurement) => definition.detail?.(commits, measurement),
   };
 }
 
@@ -135,12 +140,17 @@ interface RateBasis {
   workSchedule: WorkSchedule | undefined;
 }
 
-function rowOf(bucket: PeriodBucket<CommitActivity>, measure: Measure, rate: RateBasis | null): MetricRow {
-  const total = measure.totalOf(bucket.items);
+function rowOf(
+  bucket: PeriodBucket<CommitActivity>,
+  measure: Measure,
+  measurement: CommitMeasurement,
+  rate: RateBasis | null,
+): MetricRow {
+  const total = measure.totalOf(bucket.items, measurement);
   const perDay =
     rate && total !== null ? dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule)) : null;
   const value = rate ? perDay : total;
-  const detail = measure.detailOf(bucket.items);
+  const detail = measure.detailOf(bucket.items, measurement);
   const row = {
     period: bucket.label,
     n: bucket.items.length,
@@ -163,8 +173,9 @@ export async function queryGitMetric(
   await checkAvailable(ports.history, repositories);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const perDay = request.statistic === 'perDay';
+  const agents = await agentRuleOf(measure.readsAgents ? ports.agentList : undefined, request.options);
   const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) =>
-    rowOf(bucket, measure, perDay ? { today, workSchedule: request.workSchedule } : null),
+    rowOf(bucket, measure, { agents }, perDay ? { today, workSchedule: request.workSchedule } : null),
   );
   const unit = perDay ? measure.rateUnit : measure.unit;
   return {

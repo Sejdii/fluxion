@@ -38,6 +38,7 @@ The default port is kept in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`),
 - Under Total review time, the review time map places every merged PR of the range by its review waiting time (across) and its review completion time (up), both on a log scale, sized by its comments. Dashed lines mark the medians of the PRs shown. PRs with no human response sit in a lane of their own. Click a period on the chart to narrow the map to it, and again to return; click a dot for the PR's timeline and a link to it. The map shows no author names.
 - Under Comments, the Commented PRs panel shows the share of merged PRs with at least one human comment or review: one stacked bar per period (commented and not commented, with the share above it), the share over the whole range, and a trend verdict. Hover or focus a bar for "N of M PRs". Periods with fewer than 5 PRs are marked `*` and left out of the trend. It follows the period, range, repositories and work schedule time zone of the dashboard, and it is not a metric in the picker.
 - Agent PR share has a toggle, Include co-authored (the default) or Only author, which changes only that metric and is not saved between starts. Below it, Agent list adds, disables, removes and resets the entries that identify agents. See [Agent PR share](metrics.md#agent-pr-share).
+- Agent commit share, in the Git history group, has its own Include co-authored or Only author toggle, separate from the one on Agent PR share, and the same Agent list below it. See [Git history](metrics.md#git-history-git-family).
 - When the repositories are on several GitHub hosts, it groups them by host and selects the host with the most of them. Choosing a repository on another host switches the selection to it.
 - A single value over a range with migration gap days is marked `partial (migration)`.
 
@@ -47,7 +48,7 @@ The dashboard reads its data from a small local API.
 
 - `POST /api/pr/jobs` returns the dashboard data (see Jobs below). Each metric carries its `rows`, its `singleValue` (the single value over the range: `n`, `values` per statistic and the low sample and partial flags) and its `trend`. The former `compare` and `largeLoadThreshold` parameters are ignored.
 - `POST /api/pr/jobs` accepts `workDays`, `workHours` and `timezone` query parameters that override the startup schedule, and `workSchedule=off`. It applies the schedule to the selected range, answers an invalid value with a `400`, and echoes `workSchedule` only when one is set.
-- `onlyAuthor=true` on `POST /api/pr/jobs` counts only the PRs that agents opened in `agentPrs`.
+- `onlyAuthor=true` on `POST /api/pr/jobs` counts only the PRs that agents opened in `agentPrs`; on `POST /api/git/jobs` it counts only the commits with an agent as author in `agentCommits`.
 - `GET /api/agents` answers `{ agents }`, each as `{ entry, builtIn, disabled }`. `POST /api/agents/entries` with `{ "entry": "..." }` adds or enables one, `DELETE /api/agents/entries?name=...` removes or disables one, and `DELETE /api/agents` resets the list. Each answers with the new list.
 - `/api/pr/count` gives the number of merged PRs to fetch. It takes the same work schedule parameters.
 - `/api/calendar` answers `{ timeZone }`: the time zone of the schedule the dashboard started with, or `null`.
