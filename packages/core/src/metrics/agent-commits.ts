@@ -1,8 +1,7 @@
 import type { CommitActivity } from '../source/git-history-source.js';
 import type { AgentRule } from './agent-prs.js';
+import { percentShare } from './percent-share.js';
 
-const PERCENT = 100;
-const DECIMALS = 10;
 const GITHUB_NOREPLY = /^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i;
 
 function isAgentEmail(email: string, { isAgent }: AgentRule): boolean {
@@ -17,8 +16,7 @@ export function agentCommitCount(commits: readonly CommitActivity[], rule: Agent
 }
 
 export function agentCommitShare(commits: readonly CommitActivity[], rule: AgentRule): number | null {
-  if (commits.length === 0) return null;
-  return Math.round((agentCommitCount(commits, rule) / commits.length) * PERCENT * DECIMALS) / DECIMALS;
+  return percentShare(agentCommitCount(commits, rule), commits.length);
 }
 
 export function agentCommitDetail(commits: readonly CommitActivity[], rule: AgentRule): string | undefined {

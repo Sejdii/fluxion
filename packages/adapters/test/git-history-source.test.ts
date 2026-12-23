@@ -122,6 +122,12 @@ test('aCoAuthorLineThatIsNotAGitTrailerIsRead', async () => {
   expect(await identities()).toMatchObject([{ coAuthorEmails: ['noreply@anthropic.com'] }]);
 });
 
+test('anIndentedCoAuthorLineIsRead', async () => {
+  commitWithSubject('2026-03-02T10:00:00Z', 'Squash\n\n    Co-authored-by: Claude <noreply@anthropic.com>\n\nDone');
+
+  expect(await identities()).toMatchObject([{ coAuthorEmails: ['noreply@anthropic.com'] }]);
+});
+
 test('aCoAuthorMentionedInsideALineIsNotRead', async () => {
   commitWithSubject('2026-03-02T10:00:00Z', 'Add login\n\nDrop the Co-authored-by: Bob <bob@example.com> line');
 

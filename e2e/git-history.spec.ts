@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { InMemoryGitHistorySource, type CommitActivity } from '../packages/core/src/index.js';
 import { repository } from './fixtures.js';
 import { holdRequests } from './pull-requests.js';
@@ -77,19 +77,30 @@ test('theGitHistoryLoadingScreenShowsAsManyMetricsAsTheRail', async ({ page }) =
   await expect(page.getByRole('option')).toHaveCount(placeholders);
 });
 
-test('theAgentCommitShareSwitchesModesAndFollowsTheAgentList', async ({ page }) => {
+async function openAgentCommitShare(page: Page): Promise<Locator> {
   await page.goto('/');
   await page.getByRole('button', { name: /Git history/ }).click();
   const share = page.getByRole('listbox', { name: 'Metrics' }).getByRole('option', { name: /^Agent commit share/ });
   await share.click();
   await expect(share).toContainText('50%');
+  return share;
+}
+
+test('theAgentCommitShareSwitchesBetweenItsModes', async ({ page }) => {
+  const share = await openAgentCommitShare(page);
 
   await page.getByRole('button', { name: 'Only author' }).click();
   await expect(share).toContainText('25%');
 
   await page.getByRole('button', { name: 'Include co-authored' }).click();
+  await expect(share).toContainText('50%');
+});
+
+test('theAgentCommitShareFollowsTheEditedAgentList', async ({ page }) => {
+  const share = await openAgentCommitShare(page);
   await page.getByRole('button', { name: 'Agent list' }).click();
-  await page.getByRole('button', { name: 'Disable claude', exact: true }).click();
+
   await page.getByRole('button', { name: 'Disable noreply@anthropic.com', exact: true }).click();
+
   await expect(share).toContainText('25%');
 });

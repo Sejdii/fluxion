@@ -1,5 +1,6 @@
 import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.js';
 import type { AgentIdentity } from '../agent-list.js';
+import { percentShare } from './percent-share.js';
 
 export interface AgentRule {
   isAgent(identity: AgentIdentity): boolean;
@@ -11,9 +12,6 @@ export interface AgentTally {
   judged: number;
   unjudged: number;
 }
-
-const PERCENT = 100;
-const DECIMALS = 10;
 
 export function isOpenedByAgent({ author }: FetchedPullRequest, { isAgent }: AgentRule): boolean {
   return author !== null && isAgent({ login: author.login });
@@ -32,5 +30,5 @@ export function agentTally(pullRequests: PullRequestActivity[], rule: AgentRule)
 }
 
 export function agentShare({ agent, judged }: AgentTally): number | null {
-  return judged === 0 ? null : Math.round((agent / judged) * PERCENT * DECIMALS) / DECIMALS;
+  return percentShare(agent, judged);
 }

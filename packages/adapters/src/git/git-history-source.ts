@@ -4,7 +4,7 @@ import { isRevertSubject, type CommitActivity, type GitHistorySource, type GitPr
 const FIELD_MARK = '\u0000';
 const FIELDS_PER_COMMIT = 5;
 const LOG_FORMAT = '--format=%x00%cI%x00%ae%x00%s%x00%B%x00';
-const CO_AUTHOR_LINE = /^co-authored-by:[^<\n]*<([^<>\n]+)>\s*$/gim;
+const CO_AUTHOR_LINE = /^[ \t]*co-authored-by:[^<\n]*<([^<>\n]+)>\s*$/gim;
 const NO_LIMIT = Infinity;
 const DEFAULT_BRANCH_CANDIDATES = ['refs/remotes/origin/HEAD', 'refs/heads/main', 'refs/heads/master'];
 

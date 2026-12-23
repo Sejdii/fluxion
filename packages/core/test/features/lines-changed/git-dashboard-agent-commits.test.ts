@@ -92,3 +92,20 @@ test('theAgentCommitShareIsPooledOverRepositories', async () => {
 
   expect(metricById(dashboard, 'agentCommits').singleValue).toMatchObject({ values: { share: 25 } });
 });
+
+function tenCommitsWithAgents(month: string, agents: number): CommitActivity[] {
+  return Array.from({ length: 10 }, (_, index) => ({
+    ...by(index < agents ? CLAUDE : ANN),
+    committedAt: `${month}-10T10:00:00Z`,
+  }));
+}
+
+test('theAgentCommitShareHasATrendThatLeavesOutEmptyPeriods', async () => {
+  const months = ['2025-01', '2025-02', '2025-03', '2025-04', '2025-06', '2025-07', '2025-08'];
+
+  const metric = await agentMetricOf(months.flatMap(tenCommitsWithAgents), {
+    request: { since: '2025-01-01', until: '2025-08-31' },
+  });
+
+  expect(metric.trend).toMatchObject({ verdict: 'rising', first: { periods: ['2025-01', '2025-02'] } });
+});
