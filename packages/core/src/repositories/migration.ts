@@ -169,7 +169,7 @@ function namingLocation<T>(current: RepositoryRef, former: RepositoryRef | null,
   const formerName = former ? `: former repository ${locationName(former)}` : '';
   const subject = `${displayName(current)}${formerName}: `;
   return task().catch((error: unknown) => {
-    if (error instanceof StaleExportError) throw error.about(subject);
+    if (error instanceof StaleExportError) throw error.prefixedWith(subject);
     if (error instanceof DataError) throw new DataError(subject + error.message, { cause: error });
     throw error;
   });

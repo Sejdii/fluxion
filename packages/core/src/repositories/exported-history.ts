@@ -22,11 +22,11 @@ export class StaleExportError extends DataError {
     super(subject + staleExportText(stale, 'Export the former repository again, replacing this export'), options);
   }
 
-  about(subject: string): StaleExportError {
+  prefixedWith(subject: string): StaleExportError {
     return new StaleExportError(this.stale, subject, { cause: this });
   }
 
-  advising(remedy: string): string {
+  messageWith(remedy: string): string {
     return this.subject + staleExportText(this.stale, remedy);
   }
 }

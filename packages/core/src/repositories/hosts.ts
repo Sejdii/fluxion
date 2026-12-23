@@ -31,7 +31,7 @@ export class MixedHostsError extends UsageError {
     super(mixedHostsText(byHost, former, 'Choose repositories from one host'));
   }
 
-  advising(advice: string): string {
+  messageWith(advice: string): string {
     return mixedHostsText(this.byHost, this.former, advice);
   }
 }

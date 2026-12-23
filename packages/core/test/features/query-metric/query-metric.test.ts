@@ -4,7 +4,6 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type MetricPorts,
-  ReversedRangeError,
   UsageError,
   listMetrics,
   queryMetric,
@@ -182,7 +181,7 @@ test('sinceAfterUntilIsAUsageError', async () => {
 
   const result = queryMetric(ports, request({ since: '2026-03-02', until: '2026-03-01' }), now);
 
-  await expect(result).rejects.toThrow(new ReversedRangeError('2026-03-02', '2026-03-01'));
+  await expect(result).rejects.toThrow('The first day 2026-03-02 is after the last day 2026-03-01');
 });
 
 const REGISTERED_METRICS = [

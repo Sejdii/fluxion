@@ -64,7 +64,7 @@ async function commitRows(instants: string[], workSchedule?: WorkSchedule) {
 }
 
 test('aPullRequestSprintQueryWithNoSprintSetIsAUsageError', async () => {
-  await expect(rows(mergedOn(), { sprint: undefined })).rejects.toThrow(new NoSprintError());
+  await expect(rows(mergedOn(), { sprint: undefined })).rejects.toThrow('No sprint is set. Set a sprint first');
 });
 
 test('aGitSprintQueryWithNoSprintSetIsAUsageError', async () => {
