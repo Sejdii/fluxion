@@ -2,7 +2,7 @@ import type { QueryPeriod } from '../calendar/range.js';
 import type { PeriodBucket } from '../calendar/periods.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { commentedCount } from './commented-prs.js';
-import type { Measurement, MetricDefinition } from './registry.js';
+import type { Measurement, PullRequestMetricDefinition } from './definitions/types.js';
 import { summaryOf, type Sample, type SampleSummary } from './sample-summary.js';
 import { trendOf, type Trend, type TrendRow } from './trend.js';
 import type { Coverage } from '../repositories/migration-coverage.js';
@@ -23,7 +23,7 @@ export interface CommentedPrs {
 }
 
 export interface CommentedPrsInput {
-  definition: MetricDefinition;
+  definition: PullRequestMetricDefinition;
   buckets: PeriodBucket<PullRequestActivity>[];
   selected: Sample;
   coverageOf(span: PeriodBucket<PullRequestActivity>['span']): Coverage;
@@ -31,7 +31,7 @@ export interface CommentedPrsInput {
   measurement: Measurement;
 }
 
-function summarized(definition: MetricDefinition, sample: Sample, measurement: Measurement) {
+function summarized(definition: PullRequestMetricDefinition, sample: Sample, measurement: Measurement) {
   return {
     ...summaryOf(definition, sample, ['share' as const], measurement),
     commented: commentedCount(sample.pullRequests),

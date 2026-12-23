@@ -11,14 +11,8 @@ import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
-import {
-  DISTRIBUTION,
-  findMetric,
-  listMetricsOf,
-  statisticsOf,
-  type Measurement,
-  type MetricDefinition,
-} from '../../metrics/registry.js';
+import { DISTRIBUTION, findMetric, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
+import type { Measurement, PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
 import { sampleDistributionOf, type DistributionMeasure } from '../../metrics/distribution.js';
 import type { Statistic } from '../../metrics/statistics.js';
 
@@ -35,16 +29,16 @@ export interface MetricRequest {
 }
 
 type Selection =
-  | { definition: MetricDefinition; statistic: Statistic }
-  | { definition: MetricDefinition; measure: DistributionMeasure };
+  | { definition: PullRequestMetricDefinition; statistic: Statistic }
+  | { definition: PullRequestMetricDefinition; measure: DistributionMeasure };
 
-function unsupportedStatistic(definition: MetricDefinition, statistic: string): UsageError {
+function unsupportedStatistic(definition: PullRequestMetricDefinition, statistic: string): UsageError {
   return new UsageError(
     `Metric "${definition.id}" does not support statistic "${statistic}". Allowed: ${statisticsOf(definition).join(', ')}`,
   );
 }
 
-function definitionFor(request: MetricRequest): MetricDefinition {
+function definitionFor(request: MetricRequest): PullRequestMetricDefinition {
   const definition = findMetric(request.family, request.metric);
   if (!definition) {
     const available = listMetricsOf(request.family)
@@ -72,7 +66,7 @@ function selectionFor(request: MetricRequest): Selection {
 }
 
 interface Calculation {
-  definition: MetricDefinition;
+  definition: PullRequestMetricDefinition;
   statistic: Statistic;
   measurement: Measurement;
   history: SelectedHistory;

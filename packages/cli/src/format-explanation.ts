@@ -1,4 +1,11 @@
-import type { Explanation, MetricValue, FirstResponse, PullRequestFacts, WorkSchedule } from '@fluxion/core';
+import {
+  isInWorkingTime,
+  type Explanation,
+  type FirstResponse,
+  type MetricValue,
+  type PullRequestFacts,
+  type WorkSchedule,
+} from '@fluxion/core';
 
 const NOT_MERGED_NO_VALUES = 'not merged, no values';
 
@@ -23,11 +30,10 @@ function aligned(rows: [string, string][]): string[] {
 }
 
 const WORKING_TIME_LABEL = '(working time)';
-const WORKING_TIME_METRICS = ['reviewWaitingTime', 'totalReviewTime'];
 
 function valueText(entry: MetricValue, schedule: WorkSchedule | undefined): string {
   if (!entry.unit) return String(entry.value);
-  const label = schedule && WORKING_TIME_METRICS.includes(entry.metric) ? ` ${WORKING_TIME_LABEL}` : '';
+  const label = schedule && isInWorkingTime('pr', entry.metric) ? ` ${WORKING_TIME_LABEL}` : '';
   return `${entry.value} ${entry.unit}${label}`;
 }
 

@@ -15,7 +15,8 @@ import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
-import { definitionsOf, findMetric, type MetricDefinition } from '../../metrics/registry.js';
+import { definitionsOf, findMetric } from '../../metrics/registry.js';
+import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
 import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
 import { commentedPrsOf, type CommentedPrs } from '../../metrics/commented-prs-panel.js';
@@ -84,11 +85,11 @@ interface Pools {
   agents: AgentRule;
 }
 
-function dashboardSummaryOf(definition: MetricDefinition, sample: Sample, pools: Pools): SampleSummary {
+function dashboardSummaryOf(definition: PullRequestMetricDefinition, sample: Sample, pools: Pools): SampleSummary {
   return summaryOf(definition, sample, definition.statistics, { schedule: pools.workSchedule, agents: pools.agents });
 }
 
-function metricOf(definition: MetricDefinition, pools: Pools, now: Date): DashboardMetric {
+function metricOf(definition: PullRequestMetricDefinition, pools: Pools, now: Date): DashboardMetric {
   const buckets = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt);
   const rows = buckets.map((bucket) => {
     const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOf(bucket.span) };
@@ -132,7 +133,7 @@ function commentedPrsPanelOf(
   pools: Pools,
 ): { commentedPrs: CommentedPrs } {
   const commentedPrs = commentedPrsOf({
-    definition: findMetric('pr', 'commentedPrs') as MetricDefinition,
+    definition: findMetric('pr', 'commentedPrs') as PullRequestMetricDefinition,
     buckets,
     selected: pools.selected,
     coverageOf: (span) => pools.history.coverageOf(span),

@@ -5,17 +5,9 @@ import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import { calendarDateOf } from '../../calendar/time-zone.js';
 import { countedDays } from '../../calendar/counted-days.js';
-import {
-  DAILY_RATE_UNIT,
-  gitProblemText,
-  linesChanged,
-  linesOf,
-  LINE_PARTS,
-  type LinePart,
-  type LineTotals,
-} from '../../metrics/lines-changed.js';
-import { commits as commitsMetric, COMMITS_DAILY_RATE_UNIT } from '../../metrics/commits.js';
-import { revertDetail, revertRate, revertShare } from '../../metrics/revert-rate.js';
+import { gitProblemText, LINE_PARTS, type LinePart, type LineTotals } from '../../metrics/lines-changed.js';
+import { gitMetrics } from '../../metrics/definitions/git.js';
+import type { CommitMetricDefinition, CommitValue } from '../../metrics/definitions/types.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { MetricInfo } from '../../metrics/metric-info.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
@@ -54,35 +46,11 @@ function partOf(text: string | undefined): LinePart {
 
 interface Measure {
   unit: string | undefined;
-  rateUnit: string;
+  rateUnit: string | undefined;
   columnsOf(commits: CommitActivity[]): Partial<LineTotals>;
   totalOf(commits: CommitActivity[]): number | null;
-  detailOf?(commits: CommitActivity[]): string | undefined;
+  detailOf(commits: CommitActivity[]): string | undefined;
 }
-
-function linesMeasure(part: LinePart): Measure {
-  return {
-    unit: linesChanged.unit,
-    rateUnit: DAILY_RATE_UNIT,
-    columnsOf: linesOf,
-    totalOf: (commits) => linesChanged.headline(linesOf(commits), part),
-  };
-}
-
-const commitsMeasure: Measure = {
-  unit: undefined,
-  rateUnit: COMMITS_DAILY_RATE_UNIT,
-  columnsOf: () => ({}),
-  totalOf: (commits) => commits.length,
-};
-
-const revertRateMeasure: Measure = {
-  unit: revertRate.unit,
-  rateUnit: '',
-  columnsOf: () => ({}),
-  totalOf: revertShare,
-  detailOf: revertDetail,
-};
 
 function checkStatistic(metric: MetricInfo, statistic: string): void {
   const allowed = statisticsOf(metric);
@@ -93,25 +61,35 @@ function checkStatistic(metric: MetricInfo, statistic: string): void {
   }
 }
 
-function measureOf({ metric, statistic, part }: GitMetricRequest): Measure {
-  if (metric === linesChanged.id) {
-    checkStatistic(linesChanged, statistic);
-    return linesMeasure(partOf(part));
-  }
-  if (metric === commitsMetric.id) {
-    checkStatistic(commitsMetric, statistic);
-    if (part !== undefined) throw new UsageError(`--part works only with "${linesChanged.id}"`);
-    return commitsMeasure;
-  }
-  if (metric === revertRate.id) {
-    checkStatistic(revertRate, statistic);
-    if (part !== undefined) throw new UsageError(`--part works only with "${linesChanged.id}"`);
-    return revertRateMeasure;
-  }
+function definitionFor(metric: string): CommitMetricDefinition {
+  const definition = gitMetrics.find(({ id }) => id === metric);
+  if (definition) return definition;
   const available = listMetricsOf('git')
     .map(({ id }) => id)
     .join(', ');
   throw new UsageError(`Unknown metric "${metric}" for family "git". Available: ${available}`);
+}
+
+function valueOfPart({ value, variants }: CommitMetricDefinition, part: string | undefined): CommitValue {
+  if (!variants) {
+    if (part === undefined) return value;
+    const accepting = gitMetrics.filter((metric) => metric.variants).map(({ id }) => id);
+    throw new UsageError(`--part works only with "${accepting.join(', ')}"`);
+  }
+  const wanted = partOf(part);
+  return variants.find((variant) => variant.part === wanted)?.value ?? value;
+}
+
+function measureOf({ metric, statistic, part }: GitMetricRequest): Measure {
+  const definition = definitionFor(metric);
+  checkStatistic(definition, statistic);
+  return {
+    unit: definition.queryOmitsUnit ? undefined : definition.unit,
+    rateUnit: definition.dailyRate?.unit,
+    columnsOf: (commits) => definition.columns?.(commits) ?? {},
+    totalOf: valueOfPart(definition, part),
+    detailOf: (commits) => definition.detail?.(commits),
+  };
 }
 
 export async function checkAvailable(history: GitHistorySource, repositories: GitRepository[]): Promise<void> {
@@ -172,7 +150,7 @@ function rowOf(bucket: PeriodBucket<CommitActivity>, measure: Measure, rate: Rat
   const perDay =
     rate && total !== null ? dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule)) : null;
   const value = rate ? perDay : total;
-  const detail = measure.detailOf?.(bucket.items);
+  const detail = measure.detailOf(bucket.items);
   const row = {
     period: bucket.label,
     n: bucket.items.length,
