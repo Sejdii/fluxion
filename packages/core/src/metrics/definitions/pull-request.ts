@@ -18,6 +18,7 @@ const commentedPrs: PanelMetricDefinition = {
   unit: 'share',
   perPullRequest: true,
   panelOnly: true,
+  panelKind: 'commentedShare',
   calculate: (pullRequests) => commentedShare(pullRequests),
 };
 

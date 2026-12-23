@@ -8,7 +8,8 @@ export const NO_VALUE = '—';
 export const PARTIAL_LABEL = 'partial (migration)';
 export const PARTIAL_PERIOD_LABEL = 'partial period';
 
-const GIT_UNITS = ['lines', 'lines/day', 'commits', 'commits/day'];
+export const LINE_AND_RATE_UNITS = ['lines', 'lines/day', 'commits/day'];
+const GIT_UNITS = [...LINE_AND_RATE_UNITS, 'commits'];
 
 export function isGitUnit(unit: string | undefined): boolean {
   return unit !== undefined && GIT_UNITS.includes(unit);

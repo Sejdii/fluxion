@@ -9,3 +9,5 @@ export interface AgentShareView {
 }
 
 export type ViewKind = CommitShareView | AgentShareView;
+
+export type SharePanelKind = 'commentedShare';

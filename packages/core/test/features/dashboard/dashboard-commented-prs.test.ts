@@ -45,14 +45,14 @@ async function dashboardOf(pullRequests: PullRequestActivity[], overrides: Parti
 
 async function panelOf(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
   const dashboard = await dashboardOf(pullRequests, overrides);
-  return dashboard.metrics.find((metric) => metric.id === 'comments')?.commentedPrs;
+  return dashboard.metrics.find((metric) => metric.id === 'comments')?.sharePanel;
 }
 
 test('commentedPrsIsAPanelOfCommentsAndNotAMetricOfItsOwn', async () => {
   const { metrics } = await dashboardOf(month('2026-02', 1, 1));
 
   expect(metrics.map((metric) => metric.id)).not.toContain('commentedPrs');
-  expect(metrics.filter((metric) => metric.commentedPrs).map((metric) => metric.id)).toEqual(['comments']);
+  expect(metrics.filter((metric) => metric.sharePanel).map((metric) => metric.id)).toEqual(['comments']);
 });
 
 test('eachPeriodHasTheShareAndTheStackedCounts', async () => {

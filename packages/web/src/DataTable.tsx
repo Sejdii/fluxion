@@ -1,5 +1,5 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
-import { formatValue, isGitUnit, NO_VALUE, partialLabelOf } from './format.js';
+import { formatValue, isGitUnit, LINE_AND_RATE_UNITS, NO_VALUE, partialLabelOf } from './format.js';
 import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
@@ -14,7 +14,7 @@ function countOf(row: DashboardRow): number | string {
 }
 
 function hasValueBesideCount(unit: string | undefined): boolean {
-  return isGitUnit(unit) && unit !== 'commits';
+  return LINE_AND_RATE_UNITS.includes(unit ?? '');
 }
 
 function TotalRow({ row, unit, day }: { row: DashboardRow; unit: string | undefined; day: WorkingDay }) {

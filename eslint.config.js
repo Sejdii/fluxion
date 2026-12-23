@@ -1,7 +1,9 @@
 import js from '@eslint/js';
+import { URL } from 'node:url';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
 import noComments from './eslint-rules/no-comments.js';
+import noMetricId, { metricIdsIn } from './eslint-rules/no-metric-id.js';
 import { defineConfig } from 'eslint/config';
 
 const limits = {
@@ -71,6 +73,10 @@ const cliSyntaxInCore = [
   { selector: `TemplateElement[value.raw=${cliSyntax}]`, message: NO_CLI_SYNTAX },
 ];
 
+const metricDefinitions = 'packages/core/src/metrics/definitions';
+const metricIds = metricIdsIn(new URL(`${metricDefinitions}/`, import.meta.url));
+const ordinaryWords = ['comments', 'reviewers', 'commits'];
+
 const callMatchers = [
   'toHaveBeenCalled',
   'toHaveBeenCalledTimes',
@@ -109,7 +115,7 @@ export default defineConfig(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    plugins: { fluxion: { rules: { 'no-comments': noComments } } },
+    plugins: { fluxion: { rules: { 'no-comments': noComments, 'no-metric-id': noMetricId } } },
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: { 'fluxion/no-comments': 'error' },
   },
@@ -120,6 +126,11 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
   { files: ['packages/core/src/**/*.ts'], rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] } },
+  {
+    files: ['packages/*/src/**/*.{ts,tsx}', 'scripts/**/*.ts'],
+    ignores: [`${metricDefinitions}/**`, ...testCode],
+    rules: { 'fluxion/no-metric-id': ['error', { ids: metricIds, ordinaryWords }] },
+  },
   {
     files: testCode,
     rules: {

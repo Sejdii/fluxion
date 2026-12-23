@@ -102,8 +102,8 @@ function MetricPanels({ metric, dashboard, day, period }: MetricViewProps & { pe
   return (
     <>
       {metric.reviewTimeMap ? <ReviewTimeMapFigure map={metric.reviewTimeMap} period={period} day={day} /> : null}
-      {metric.commentedPrs ? (
-        <CommentedPrsFigure panel={metric.commentedPrs} period={dashboard.period} day={day} />
+      {metric.sharePanel?.kind === 'commentedShare' ? (
+        <CommentedPrsFigure panel={metric.sharePanel} period={dashboard.period} day={day} />
       ) : null}
     </>
   );

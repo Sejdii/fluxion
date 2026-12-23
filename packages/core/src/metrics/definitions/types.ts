@@ -6,7 +6,7 @@ import type { LineTotals } from '../lines-changed.js';
 import type { MetricInfo } from '../metric-info.js';
 import type { Presentation, UnplacedPresentation } from '../presentation.js';
 import type { Statistic } from '../statistics.js';
-import type { AgentShareView, CommitShareView } from '../view-kind.js';
+import type { AgentShareView, CommitShareView, SharePanelKind } from '../view-kind.js';
 import type { WorkSchedule } from '../work-schedule.js';
 
 export interface Measurement {
@@ -29,7 +29,11 @@ interface PullRequestMetricBase extends MetricInfo {
 
 export type ShownPullRequestMetric = PullRequestMetricBase & { panelOnly?: never; presentation: Presentation };
 
-export type PanelMetricDefinition = PullRequestMetricBase & { panelOnly: true; presentation?: never };
+export type PanelMetricDefinition = PullRequestMetricBase & {
+  panelOnly: true;
+  panelKind: SharePanelKind;
+  presentation?: never;
+};
 
 export type PullRequestMetricDefinition = ShownPullRequestMetric | PanelMetricDefinition;
 
