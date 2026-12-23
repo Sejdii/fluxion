@@ -15,6 +15,7 @@ import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { WorkSchedule } from '../../metrics/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
+import type { MetricOptions } from '../../metrics/metric-option.js';
 import { definitionsOf, findMetric } from '../../metrics/registry.js';
 import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
@@ -36,7 +37,7 @@ export interface DashboardRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
-  onlyAuthor?: boolean | undefined;
+  options?: MetricOptions | undefined;
 }
 
 export interface DashboardRow extends SampleSummary {
@@ -185,7 +186,7 @@ export async function queryDashboard(
   const { range, bucketing, timeZone } = resolvePeriods(request, now, true);
   const { period } = bucketing;
   const history = await selectedHistoryOf(ports, timeZone);
-  const agents = await agentRuleOf(ports.agentList, request.onlyAuthor);
+  const agents = await agentRuleOf(ports.agentList, request.options);
   const pools = await loadPools({ request, period, range, history, agents }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
   const localCache = await localCacheCoverageOf(ports.localCache, history, range, now);

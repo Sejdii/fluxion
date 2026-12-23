@@ -126,9 +126,11 @@ test('theDailyRateFollowsThePartAndKeepsTheTotalsBesideIt', async () => {
   const commits = [commit('2026-03-10T10:00:00Z', 31, 62)];
   const march = { ...perDay, period: 'monthly', since: '2026-03-01', until: '2026-03-31' };
 
-  expect((await query(commits, { ...march, part: 'added' })).rows[0]).toMatchObject({ value: 1, changed: 93 });
-  expect((await query(commits, { ...march, part: 'deleted' })).rows[0]).toMatchObject({ value: 2 });
-  expect((await query(commits, { ...march, part: 'changed' })).rows[0]).toMatchObject({ value: 3 });
+  const rowOf = async (part: string) => (await query(commits, { ...march, options: { part } })).rows[0];
+
+  expect(await rowOf('added')).toMatchObject({ value: 1, changed: 93 });
+  expect(await rowOf('deleted')).toMatchObject({ value: 2 });
+  expect(await rowOf('changed')).toMatchObject({ value: 3 });
 });
 
 test('aFirstPeriodStartingMidPeriodDividesByItsDaysInsideTheRange', async () => {
@@ -292,7 +294,7 @@ test('theRevertRateHasNoDailyRate', async () => {
 });
 
 test('theRevertRateTakesNoPart', async () => {
-  await expect(query([], { metric: 'revertRate', statistic: 'share', part: 'added' })).rejects.toThrow(
-    '--part works only with "linesChanged"',
+  await expect(query([], { metric: 'revertRate', statistic: 'share', options: { part: 'added' } })).rejects.toThrow(
+    'Option "part" works only with linesChanged',
   );
 });

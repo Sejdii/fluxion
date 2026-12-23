@@ -26,7 +26,7 @@ test('theModeIsARequestParameter', async () => {
 
   await api.request('/api/pr/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
 
-  expect(queries).toEqual([{ period: 'monthly', onlyAuthor: true }]);
+  expect(queries).toEqual([{ period: 'monthly', options: { onlyAuthor: true } }]);
 });
 
 test('theListIsRead', async () => {

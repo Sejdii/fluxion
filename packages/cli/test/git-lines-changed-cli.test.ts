@@ -34,7 +34,7 @@ test('theGitFlagsReachTheUseCase', async () => {
       metric: 'linesChanged',
       statistic: 'total',
       period: 'monthly',
-      part: 'added',
+      options: { part: 'added' },
       repos: ['app'],
       since: '2026-03-01',
       until: '2026-04-30',

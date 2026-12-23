@@ -6,6 +6,8 @@ import {
   parseWorkSchedule,
   type AgentEntry,
   listGroups,
+  listMetricOptions,
+  type MetricOptions,
   type GroupResult,
   type DashboardProgress,
   type GroupAvailability,
@@ -21,6 +23,7 @@ import {
   type WorkSchedule,
 } from '@fluxion/core';
 import { Hono, type Context } from 'hono';
+import { givenOptions } from '../metric-options.js';
 import { Jobs, settledWithin, type Job } from './jobs.js';
 
 export interface DashboardQuery {
@@ -29,7 +32,7 @@ export interface DashboardQuery {
   until?: string;
   repos?: string[];
   workSchedule?: WorkSchedule | null;
-  onlyAuthor?: boolean;
+  options?: MetricOptions;
 }
 
 export interface CountQuery {
@@ -99,6 +102,13 @@ function workScheduleOf(params: URLSearchParams): WorkSchedule | null | undefine
   return parseWorkSchedule({ days, hours, timeZone });
 }
 
+function optionsOf(params: URLSearchParams): MetricOptions {
+  return givenOptions(listMetricOptions(), ({ name, allowed }) => {
+    if (allowed) return params.get(name) ?? undefined;
+    return params.get(name) === 'true' ? true : undefined;
+  });
+}
+
 function queryOf(params: URLSearchParams): DashboardQuery {
   const period = params.get('period');
   if (!period) throw new UsageError('Missing query parameter "period"');
@@ -111,7 +121,8 @@ function queryOf(params: URLSearchParams): DashboardQuery {
   if (since) query.since = since;
   if (until) query.until = until;
   if (repos) query.repos = repos;
-  if (params.get('onlyAuthor') === 'true') query.onlyAuthor = true;
+  const options = optionsOf(params);
+  if (Object.keys(options).length > 0) query.options = options;
   return query;
 }
 

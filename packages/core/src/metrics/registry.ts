@@ -3,6 +3,7 @@ import { gitMetrics } from './definitions/git.js';
 import { pullRequestMetrics } from './definitions/pull-request.js';
 import type { Measurement, PullRequestMetricDefinition } from './definitions/types.js';
 import type { MetricInfo } from './metric-info.js';
+import { describedOptions, type DeclaredMetricOption } from './metric-option.js';
 
 export const DISTRIBUTION = 'distribution';
 
@@ -30,6 +31,10 @@ export function listMetrics(): MetricSummary[] {
 
 export function listMetricsOf(family: string): MetricSummary[] {
   return listMetrics().filter((metric) => metric.family === family);
+}
+
+export function listMetricOptions(family?: string): DeclaredMetricOption[] {
+  return describedOptions(family === undefined ? allMetrics : infosOf(family));
 }
 
 export function definitionsOf(family: string): PullRequestMetricDefinition[] {
