@@ -28,7 +28,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
     statistics: ['total', 'perDay'],
     kind: 'sum',
     unit: 'commits',
-    unitInName: true,
+    queryOmitsUnit: true,
     dailyRateUnit: 'commits/day',
     total: (commits) => commits.length,
   },

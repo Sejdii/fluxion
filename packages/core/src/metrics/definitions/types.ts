@@ -36,7 +36,7 @@ export interface CommitVariant {
 export interface SummedCommitMetric extends MetricInfo {
   kind: 'sum';
   unit: string;
-  unitInName?: true;
+  queryOmitsUnit?: true;
   dailyRateUnit: string;
   total: CommitTotal;
   columns?(commits: readonly CommitActivity[]): LineTotals;

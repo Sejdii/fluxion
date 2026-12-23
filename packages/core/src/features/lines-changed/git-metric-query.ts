@@ -89,7 +89,7 @@ function measureOf({ metric, statistic, part }: GitMetricRequest): Measure {
     return { unit, rateUnit: '', columnsOf: () => ({}), totalOf: share, detailOf: detail };
   }
   return {
-    unit: definition.unitInName ? undefined : definition.unit,
+    unit: definition.queryOmitsUnit ? undefined : definition.unit,
     rateUnit: definition.dailyRateUnit,
     columnsOf: (commits) => definition.columns?.(commits) ?? {},
     totalOf: partTotal ?? definition.total,
