@@ -1,68 +1,71 @@
-import { InMemoryAgentListSetting, type AgentEntry, type Dashboard } from '@fluxion/core';
+import type { AgentEntry } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { apiWorld } from './agent-world.js';
+import { createDashboardApp, type AgentListUseCase, type DashboardQuery } from '../src/http/dashboard-app.js';
+import { fakeAgents, fakeDashboard } from './fake-dashboard.js';
+import { recordingChange } from './recording-change.js';
 
-type Api = Awaited<ReturnType<typeof apiWorld>>;
+const ENTRIES: AgentEntry[] = [{ entry: 'claude', builtIn: true, disabled: false }];
 
-async function agentMetric(api: Api, extra = '') {
-  const response = await api.request(`/api/pr/jobs?period=monthly&since=2026-02-01${extra}`, { method: 'POST' });
-  const dashboard = (await response.json()) as Dashboard;
-  return dashboard.metrics.find(({ id }) => id === 'agentPrs');
+function apiOver(agents: Partial<AgentListUseCase>) {
+  return createDashboardApp(fakeDashboard({ agents: fakeAgents(agents) }), '/srv/web');
 }
 
-async function entriesOf(response: Response): Promise<AgentEntry[]> {
-  return ((await response.json()) as { agents: AgentEntry[] }).agents;
+async function answerOf(response: Response) {
+  return { status: response.status, body: (await response.json()) as unknown };
 }
 
-function add(api: Api, body: unknown) {
-  return api.request('/api/agents/entries', { method: 'POST', body: JSON.stringify(body) });
-}
+const listed = { status: 200, body: { agents: ENTRIES } };
 
 test('theModeIsARequestParameter', async () => {
-  const api = await apiWorld();
+  const queries: DashboardQuery[] = [];
+  const read = (_group: string, query: DashboardQuery) => {
+    queries.push(query);
+    return Promise.reject(new Error('answered elsewhere'));
+  };
+  const api = createDashboardApp(fakeDashboard({ read }), '/srv/web');
 
-  const included = await agentMetric(api);
-  const onlyAuthor = await agentMetric(api, '&onlyAuthor=true');
+  await api.request('/api/pr/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
 
-  expect([included?.singleValue.values['share'], onlyAuthor?.singleValue.values['share']]).toEqual([40, 20]);
+  expect(queries).toEqual([{ period: 'monthly', onlyAuthor: true }]);
 });
 
 test('theListIsRead', async () => {
-  const api = await apiWorld();
+  const api = apiOver({ list: () => Promise.resolve(ENTRIES) });
 
-  const entries = await entriesOf(await api.request('/api/agents'));
-
-  expect(entries).toContainEqual({ entry: 'claude', builtIn: true, disabled: false });
+  expect(await answerOf(await api.request('/api/agents'))).toEqual(listed);
 });
 
-test('anAddedEntryShowsUpInTheNumbersWithoutRestarting', async () => {
-  const api = await apiWorld();
-  await agentMetric(api);
+test('anEntryIsAdded', async () => {
+  const { entries, change } = recordingChange(ENTRIES);
+  const api = apiOver({ add: change });
 
-  await add(api, { entry: 'our-agent' });
+  const response = await api.request('/api/agents/entries', {
+    method: 'POST',
+    body: JSON.stringify({ entry: 'our-agent' }),
+  });
 
-  expect((await agentMetric(api))?.singleValue.values['share']).toBe(60);
+  expect({ answer: await answerOf(response), entries }).toEqual({ answer: listed, entries: ['our-agent'] });
 });
 
-test('aBuiltInEntryIsDisabled', async () => {
-  const api = await apiWorld();
+test('anEntryIsRemoved', async () => {
+  const { entries, change } = recordingChange(ENTRIES);
+  const api = apiOver({ remove: change });
 
-  const entries = await entriesOf(await api.request('/api/agents/entries?name=claude', { method: 'DELETE' }));
+  const response = await api.request('/api/agents/entries?name=claude', { method: 'DELETE' });
 
-  expect(entries).toContainEqual({ entry: 'claude', builtIn: true, disabled: true });
+  expect({ answer: await answerOf(response), entries }).toEqual({ answer: listed, entries: ['claude'] });
 });
 
 test('theListIsReset', async () => {
-  const agentList = new InMemoryAgentListSetting({ added: ['our-agent'], disabled: [] });
-  const api = await apiWorld(agentList);
+  const api = apiOver({ reset: () => Promise.resolve(ENTRIES) });
 
-  await api.request('/api/agents', { method: 'DELETE' });
-
-  expect(await agentList.get()).toEqual({ added: [], disabled: [] });
+  expect(await answerOf(await api.request('/api/agents', { method: 'DELETE' }))).toEqual(listed);
 });
 
 test('aBodyWithoutAnEntryIsABadRequest', async () => {
-  const api = await apiWorld();
+  const api = apiOver({});
 
-  expect((await add(api, {})).status).toBe(400);
+  const response = await api.request('/api/agents/entries', { method: 'POST', body: '{}' });
+
+  expect(response.status).toBe(400);
 });

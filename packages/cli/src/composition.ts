@@ -13,6 +13,7 @@ import {
   queryLocalCacheCoverage,
   queryMetric,
   queryPullRequestCount,
+  sprintOfPeriod,
   saveRangeToLocalCache,
   type AutoSaveSetting,
   type DefaultPort,
@@ -40,12 +41,11 @@ import {
   type LocalCacheUseCase,
 } from './http/dashboard-app.js';
 import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
-import { agentListUseCase, agentRunners } from './agent-use-case.js';
-import { sprintRunners, sprintUseCase } from './sprint-use-case.js';
+import { agentListUseCase, settingRunners, sprintUseCase } from './setting-wiring.js';
 import { sessionCached } from './session-cached.js';
 import { gitMetric, gitProblems } from './git-history.js';
 import { openBrowser, startServer, type RunningServer } from './http/serve.js';
-import type { PortRunners, Runners, ServeRequest } from './program.js';
+import type { Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
@@ -93,7 +93,7 @@ function dashboardRequests(adapters: Adapters, context: GroupPortsContext, start
   const portsOf = (repos: string[] | undefined) => groupPortsOf(context, requestedOf(selection, repos));
   const scheduleOf = (requested: WorkSchedule | null | undefined) => scheduleFor(start, requested);
   const sprintFor = async (period: string) => {
-    const sprint = period === 'sprint' ? await adapters.sprint.get() : undefined;
+    const sprint = await sprintOfPeriod(adapters.sprint, period);
     return sprint ? { sprint } : {};
   };
   const requestOf = async ({ repos, workSchedule, ...query }: DashboardQuery) => ({
@@ -237,21 +237,6 @@ function portOf(defaultPort: DefaultPort | undefined): number {
   return defaultPort === 'random' ? FREE_PORT : defaultPort;
 }
 
-function portRunners(setting: DefaultPortSetting): PortRunners {
-  return {
-    showDefaultPort: async () => {
-      const port = await setting.get();
-      return { port: port ?? BUILT_IN_PORT, builtIn: port === undefined };
-    },
-    setDefaultPort: (port) => setting.set(port),
-    resetDefaultPort: () => setting.reset(),
-  };
-}
-
-function settingRunners({ defaultPort, sprint, agentList, now }: Adapters) {
-  return { ...portRunners(defaultPort), ...sprintRunners(sprint, now), ...agentRunners(agentList) };
-}
-
 function serveRunner(
   adapters: Adapters,
   pullRequests: CachingPullRequestSource,
@@ -275,7 +260,7 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
   });
   return {
     metric: async ({ repos, migration, part, ...queried }) => {
-      const sprint = queried.period === 'sprint' ? await adapters.sprint.get() : undefined;
+      const sprint = await sprintOfPeriod(adapters.sprint, queried.period);
       const request = sprint ? { ...queried, sprint } : queried;
       if (request.family === 'git') return gitMetric(adapters, repos, { ...request, part });
       const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
