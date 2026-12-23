@@ -65,7 +65,7 @@ export interface DashboardMetric {
   weeklyHeatmap?: WeeklyHeatmap;
   calendarHeatmap?: CalendarHeatmap;
   reviewTimeMap?: ReviewTimeMap;
-  commentedPrs?: CommentedPrs;
+  sharePanel?: CommentedPrs;
   onlyAuthor?: boolean;
 }
 
@@ -140,7 +140,7 @@ function panelsOf(
       ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, schedule: pools.workSchedule }) }
       : {}),
     ...(definition.accompanyingPanel
-      ? { commentedPrs: commentedPrsPanelOf(definition.accompanyingPanel, buckets, pools) }
+      ? { sharePanel: commentedPrsPanelOf(definition.accompanyingPanel, buckets, pools) }
       : {}),
   };
 }

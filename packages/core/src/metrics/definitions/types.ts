@@ -29,7 +29,11 @@ interface PullRequestMetricBase extends MetricInfo {
 
 export type ShownPullRequestMetric = PullRequestMetricBase & { panelOnly?: never; presentation: Presentation };
 
-export type PanelMetricDefinition = PullRequestMetricBase & { panelOnly: true; presentation?: never };
+export type PanelMetricDefinition = PullRequestMetricBase & {
+  panelOnly: true;
+  panelKind: 'commentedShare';
+  presentation?: never;
+};
 
 export type PullRequestMetricDefinition = ShownPullRequestMetric | PanelMetricDefinition;
 

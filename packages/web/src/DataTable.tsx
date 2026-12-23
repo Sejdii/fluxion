@@ -3,6 +3,8 @@ import { formatValue, isGitUnit, NO_VALUE, partialLabelOf } from './format.js';
 import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
+const LINE_AND_RATE_UNITS = ['lines', 'lines/day', 'commits/day'];
+
 function periodOf(row: DashboardRow, unit: string | undefined): string {
   const inProgress = row.inProgress ? ' (in progress)' : '';
   const partial = row.partial ? ` ${partialLabelOf(unit)}` : '';
@@ -14,7 +16,7 @@ function countOf(row: DashboardRow): number | string {
 }
 
 function hasValueBesideCount(unit: string | undefined): boolean {
-  return isGitUnit(unit) && unit !== 'commits';
+  return LINE_AND_RATE_UNITS.includes(unit ?? '');
 }
 
 function TotalRow({ row, unit, day }: { row: DashboardRow; unit: string | undefined; day: WorkingDay }) {
