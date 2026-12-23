@@ -21,8 +21,12 @@ interface AgentPartProps {
   controls: AgentControls | undefined;
 }
 
+function readsAgents(metric: DashboardMetric): boolean {
+  return metric.onlyAuthor !== undefined;
+}
+
 export function AgentModeSwitch({ metric, controls }: AgentPartProps) {
-  if (!controls || metric.onlyAuthor === undefined) return null;
+  if (!controls || !readsAgents(metric)) return null;
   return (
     <div className="switches">
       <div className="seg" role="group" aria-label="Counting">
@@ -107,7 +111,7 @@ function Editor({ entries, controls }: { entries: AgentEntry[]; controls: AgentC
 }
 
 export function AgentListPanel({ metric, controls }: AgentPartProps) {
-  if (!controls || metric.onlyAuthor === undefined) return null;
+  if (!controls || !readsAgents(metric)) return null;
   return <AgentList controls={controls} />;
 }
 
