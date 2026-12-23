@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 const DECLARED_ID = /\b(?:id|dailyRateId):\s*'(\w+)'/g;
 const COMPARISONS = new Set(['==', '===', '!=', '!==', 'in']);
-const LOOKUP = /^(get|has|delete|includes|indexOf|find\w*|isInWorkingTime)$/;
+const LOOKUP = /^(get|has|delete|includes|indexOf|some|every|filter|find\w*|isInWorkingTime)$/;
+const TYPE_WRAPPERS = new Set(['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression']);
 
 export function metricIdsIn(folder) {
   const ids = readdirSync(folder).flatMap((file) =>
@@ -22,17 +23,20 @@ function isLookupArgument(node) {
   return parent.type === 'CallExpression' && parent.arguments.includes(node) && LOOKUP.test(calledName(parent) ?? '');
 }
 
+function isSearched(node) {
+  const { parent } = node;
+  return parent.type === 'MemberExpression' && parent.object === node && LOOKUP.test(parent.property.name ?? '');
+}
+
 function isSearchedList({ parent }) {
-  return (
-    parent.type === 'ArrayExpression' &&
-    parent.parent.type === 'MemberExpression' &&
-    parent.parent.object === parent &&
-    LOOKUP.test(parent.parent.property.name ?? '')
-  );
+  if (parent.type !== 'ArrayExpression') return false;
+  const list = parent.parent;
+  return isSearched(list.type === 'NewExpression' && list.callee.name === 'Set' ? list : parent);
 }
 
 function isComparisonOrLookup(node) {
   const { parent } = node;
+  if (TYPE_WRAPPERS.has(parent.type)) return isComparisonOrLookup(parent);
   if (parent.type === 'BinaryExpression') return COMPARISONS.has(parent.operator);
   if (parent.type === 'SwitchCase') return true;
   if (parent.type === 'MemberExpression') return parent.computed && parent.property === node;

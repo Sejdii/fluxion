@@ -1,9 +1,7 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
-import { formatValue, isGitUnit, NO_VALUE, partialLabelOf } from './format.js';
+import { formatValue, isGitUnit, LINE_AND_RATE_UNITS, NO_VALUE, partialLabelOf } from './format.js';
 import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
-
-const LINE_AND_RATE_UNITS = ['lines', 'lines/day', 'commits/day'];
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
   const inProgress = row.inProgress ? ' (in progress)' : '';

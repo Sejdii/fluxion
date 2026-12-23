@@ -6,6 +6,7 @@ import { NEUTRAL_JUDGEMENT, type Judgement } from './presentation.js';
 import type { Measurement, PanelMetricDefinition, PullRequestMetricDefinition } from './definitions/types.js';
 import { summaryOf, type Sample, type SampleSummary } from './sample-summary.js';
 import { trendOf, type Trend, type TrendRow } from './trend.js';
+import type { SharePanelKind } from './view-kind.js';
 import type { Coverage } from '../repositories/migration-coverage.js';
 
 export interface CommentedPrsSummary extends SampleSummary<'share'> {
@@ -18,7 +19,7 @@ export interface CommentedPrsRow extends CommentedPrsSummary {
 }
 
 export interface CommentedPrs {
-  kind: 'commentedShare';
+  kind: SharePanelKind;
   presentation: Judgement;
   rows: CommentedPrsRow[];
   singleValue: CommentedPrsSummary;
