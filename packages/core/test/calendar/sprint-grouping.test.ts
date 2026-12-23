@@ -2,10 +2,9 @@ import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  NO_SPRINT_MESSAGE,
+  NoSprintError,
   queryGitMetric,
   queryMetric,
-  UsageError,
   type MetricRequest,
   type PullRequestActivity,
   type RepositoryRef,
@@ -65,19 +64,17 @@ async function commitRows(instants: string[], workSchedule?: WorkSchedule) {
 }
 
 test('aPullRequestSprintQueryWithNoSprintSetIsAUsageError', async () => {
-  await expect(rows(mergedOn(), { sprint: undefined })).rejects.toThrow(new UsageError(NO_SPRINT_MESSAGE));
+  await expect(rows(mergedOn(), { sprint: undefined })).rejects.toThrow('No sprint is set. Set a sprint first');
 });
 
 test('aGitSprintQueryWithNoSprintSetIsAUsageError', async () => {
   const request = { metric: 'commits', statistic: 'total', period: 'sprint' };
 
-  await expect(queryGitMetric(gitPorts({}), request, NOW)).rejects.toThrow(new UsageError(NO_SPRINT_MESSAGE));
+  await expect(queryGitMetric(gitPorts({}), request, NOW)).rejects.toThrow(new NoSprintError());
 });
 
 test('aSprintDashboardWithNoSprintSetIsAUsageError', async () => {
-  await expect(readPullRequests(prPorts(), { period: 'sprint', ...RANGE }, NOW)).rejects.toThrow(
-    new UsageError(NO_SPRINT_MESSAGE),
-  );
+  await expect(readPullRequests(prPorts(), { period: 'sprint', ...RANGE }, NOW)).rejects.toThrow(new NoSprintError());
 });
 
 test('pullRequestsAreGroupedPerSprintBeforeAndAfterTheGivenOne', async () => {

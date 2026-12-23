@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  UsageError,
+  MixedHostsError,
   queryMetric,
   queryPullRequestCount,
   type MetricPorts,
@@ -14,8 +14,10 @@ const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
 const internal: RepositoryRef = { host: 'github.corp.example', owner: 'corp', name: 'internal' };
 const now = new Date('2026-03-20T10:00:00Z');
-const MIXED_MESSAGE =
-  'Repositories must all be on the same host. github.com: acme/app, acme/api; github.corp.example: corp/internal. Choose one host with --repos';
+const BY_HOST = new Map([
+  ['github.com', [app, api]],
+  ['github.corp.example', [internal]],
+]);
 
 function portsOf(...repositories: RepositoryRef[]): MetricPorts {
   return { pullRequests: new InMemoryPullRequestSource(), repositories: new InMemoryRepositoryFinder(...repositories) };
@@ -28,19 +30,27 @@ test('metricOverSeveralHostsIsAUsageError', async () => {
     now,
   );
 
-  await expect(result).rejects.toThrow(new UsageError(MIXED_MESSAGE));
+  await expect(result).rejects.toThrow(new MixedHostsError(BY_HOST, []));
+});
+
+test('theMixedHostsErrorListsTheRepositoriesByHost', async () => {
+  const result = queryPullRequestCount(portsOf(app, internal, api), {}, now);
+
+  await expect(result).rejects.toThrow(
+    'Repositories must all be on the same host. github.com: acme/app, acme/api; github.corp.example: corp/internal. Choose repositories from one host',
+  );
 });
 
 test('dashboardOverSeveralHostsIsAUsageError', async () => {
   const result = readPullRequests(portsOf(app, internal, api), { family: 'pr', period: 'monthly' }, now);
 
-  await expect(result).rejects.toThrow(new UsageError(MIXED_MESSAGE));
+  await expect(result).rejects.toThrow(new MixedHostsError(BY_HOST, []));
 });
 
 test('countOverSeveralHostsIsAUsageError', async () => {
   const result = queryPullRequestCount(portsOf(app, internal, api), {}, now);
 
-  await expect(result).rejects.toThrow(new UsageError(MIXED_MESSAGE));
+  await expect(result).rejects.toThrow(new MixedHostsError(BY_HOST, []));
 });
 
 test('repositoriesOnOneEnterpriseHostArePooled', async () => {
