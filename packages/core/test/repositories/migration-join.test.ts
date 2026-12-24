@@ -190,7 +190,7 @@ test('theProgressCoversOnlyTheMonthsThatAreRead', async () => {
   ]);
 });
 
-test('aMiddleLocationWithoutFromStartsWhereTheOlderOneEnds', async () => {
+test('aChainThatWasNotCheckedStillReadsNoDayTwice', async () => {
   const oldest = { host: 'github.com', owner: 'team', name: 'web' };
   const chain: Migration = {
     host: 'new.ghe.com',

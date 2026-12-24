@@ -17,7 +17,7 @@ The location of a repository today, the one its remote points to.
 _Avoid_: New repository, target
 
 **Former repository**:
-A location a repository had before a migration.
+A location a repository had before a migration. Each location is read for its own merge dates, and the dates of two locations of one repository never overlap. Every former location has a last day; all but the oldest also have a first day, and the oldest has none. A host or a repository has only one declared migration.
 _Avoid_: Previous repository, previous host, old repository, source
 
 **Migration gap**:

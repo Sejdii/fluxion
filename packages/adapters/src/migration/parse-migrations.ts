@@ -1,4 +1,10 @@
-import type { Migration } from '@fluxion/core';
+import {
+  checkMigrations,
+  InvalidMigrationError,
+  type Migration,
+  type MigrationBreach,
+  type UsageError,
+} from '@fluxion/core';
 import {
   dateOf,
   fileOf,
@@ -20,37 +26,14 @@ interface Dates {
 function datesOf(item: Mapping, where: string): Dates {
   const until = dateOf(item, 'until', where);
   if (item['from'] === undefined) return { until };
-  const from = dateOf(item, 'from', where);
-  if (from > until) throw invalid(where, `"from" ${from} is after "until" ${until}`);
-  return { from, until };
+  return { from: dateOf(item, 'from', where), until };
 }
 
-function checkChain(former: Dates[], currentFrom: string, where: string): void {
-  const oldestFirst = [...former].sort((one, other) => one.until.localeCompare(other.until));
-  if (oldestFirst[0]?.from !== undefined) throw invalid(where, 'the oldest former location cannot have "from"');
-  oldestFirst.forEach(({ until }, index) => {
-    const next = oldestFirst[index + 1];
-    const nextFrom = next ? next.from : currentFrom;
-    if (nextFrom === undefined)
-      throw invalid(where, `the former location read until ${next?.until} needs its own "from"`);
-    if (until >= nextFrom)
-      throw invalid(
-        where,
-        `"until" ${until} must be earlier than ${nextFrom}, the "from" of the location that follows`,
-      );
-  });
-}
-
-function formerItems<T extends Dates>(
-  entry: Mapping,
-  currentFrom: string,
-  where: string,
-  itemOf: (value: unknown, where: string) => T,
-): { former?: T[] } {
+function formerItems<T>(entry: Mapping, where: string, itemOf: (value: unknown, where: string) => T): { former?: T[] } {
   if (entry['former'] === undefined) return {};
-  const former = listOf(entry, 'former', where).map((value, index) => itemOf(value, `${where}, former ${index + 1}`));
-  checkChain(former, currentFrom, where);
-  return { former };
+  return {
+    former: listOf(entry, 'former', where).map((value, index) => itemOf(value, `${where}, former ${index + 1}`)),
+  };
 }
 
 function recordKeysOf(item: Mapping, where: string): { files?: Record<string, string>; notFound?: string[] } {
@@ -79,27 +62,46 @@ function entryOf(value: unknown, where: string): Migration {
     throw invalid(where, 'give either "host" or "repository"');
   const from = dateOf(entry, 'from', where);
   if (entry['host'] === undefined)
-    return { repository: repositoryOf(entry, where), from, ...formerItems(entry, from, where, formerRepository) };
-  return { host: hostOf(entry, where), from, ...formerItems(entry, from, where, formerHost) };
+    return { repository: repositoryOf(entry, where), from, ...formerItems(entry, where, formerRepository) };
+  return { host: hostOf(entry, where), from, ...formerItems(entry, where, formerHost) };
 }
 
-function targetName(migration: Migration): string {
-  if ('host' in migration) return migration.host;
-  const { host, owner, name } = migration.repository;
-  return `${host}/${owner}/${name}`;
+function entryName(where: string, index: number): string {
+  return `${where}, migration ${index + 1}`;
 }
 
-function checkNoDuplicates(migrations: Migration[], where: string): void {
-  const names = migrations.map((migration) => targetName(migration).toLowerCase());
-  const repeated = names.find((name, index) => names.indexOf(name) !== index);
-  if (repeated !== undefined) throw invalid(where, `there is more than one entry for ${repeated}`);
+function problemOf(breach: Exclude<MigrationBreach, { rule: 'duplicate' }>): string {
+  switch (breach.rule) {
+    case 'fromAfterUntil':
+      return `"from" ${breach.from} is after "until" ${breach.until}`;
+    case 'oldestHasFrom':
+      return 'the oldest former location cannot have "from"';
+    case 'missingFrom':
+      return `the former location read until ${breach.until} needs its own "from"`;
+    case 'overlap':
+      return `"until" ${breach.until} must be earlier than ${breach.nextFrom}, the "from" of the location that follows`;
+  }
+}
+
+function brokenRule({ migration, breach }: InvalidMigrationError, where: string): UsageError {
+  if (breach.rule === 'duplicate') return invalid(where, `there is more than one entry for ${breach.name}`);
+  const entry = entryName(where, migration);
+  const place = breach.rule === 'fromAfterUntil' ? `${entry}, former ${breach.former + 1}` : entry;
+  return invalid(place, problemOf(breach));
+}
+
+function checked(migrations: Migration[], where: string): Migration[] {
+  try {
+    checkMigrations(migrations);
+  } catch (error) {
+    if (error instanceof InvalidMigrationError) throw brokenRule(error, where);
+    throw error;
+  }
+  return migrations;
 }
 
 export function parseMigrations(document: unknown, where: string): Migration[] {
   const root = mappingOf(document, where, ['migrations']);
-  const migrations = listOf(root, 'migrations', where).map((value, index) =>
-    entryOf(value, `${where}, migration ${index + 1}`),
-  );
-  checkNoDuplicates(migrations, where);
-  return migrations;
+  const migrations = listOf(root, 'migrations', where).map((value, index) => entryOf(value, entryName(where, index)));
+  return checked(migrations, where);
 }
