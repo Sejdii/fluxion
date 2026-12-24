@@ -223,7 +223,11 @@ function useControls({
   const todayFor = ({ workSchedule }: Query) => calendarToday(today, calendarZone(workSchedule, serverTimeZone));
   const apply = () => {
     setOpen(false);
-    const modes = { onlyAuthor: applied.onlyAuthor === true, gitOnlyAuthor: applied.gitOnlyAuthor === true };
+    const modes = {
+      onlyAuthor: applied.onlyAuthor === true,
+      gitOnlyAuthor: applied.gitOnlyAuthor === true,
+      includeAgents: applied.includeAgents === true,
+    };
     const chosen = { ...draft, period: applied.period, ...modes };
     onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(draft)));
   };

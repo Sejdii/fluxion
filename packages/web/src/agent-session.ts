@@ -23,6 +23,7 @@ export interface AgentSource {
 
 export interface AgentActions {
   chooseAgentMode(onlyAuthor: boolean): void;
+  chooseIncludeAgents(includeAgents: boolean): void;
   showAgents(): void;
   addAgent(entry: string): void;
   removeAgent(entry: string): void;
@@ -88,6 +89,10 @@ export function agentActions(context: AgentContext): AgentActions {
       const { query, activeGroup } = store.getState();
       const mode = activeGroup === GIT_HISTORY ? { gitOnlyAuthor: onlyAuthor } : { onlyAuthor };
       if (query) reloadInPlace(context, { ...query, ...mode });
+    },
+    chooseIncludeAgents(includeAgents) {
+      const { query } = store.getState();
+      if (query) reloadInPlace(context, { ...query, includeAgents });
     },
     showAgents: () => void source.agents().then((agents) => store.update({ agents }), fail(context)),
     addAgent: (entry) => change(context, source.addAgent(entry)),

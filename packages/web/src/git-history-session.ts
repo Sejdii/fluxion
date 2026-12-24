@@ -21,7 +21,7 @@ export interface GitContext {
 }
 
 function asGitQuery({ gitOnlyAuthor, ...query }: Query): Query {
-  return { ...query, onlyAuthor: gitOnlyAuthor === true };
+  return { ...query, onlyAuthor: gitOnlyAuthor === true, includeAgents: false };
 }
 
 export async function resolveGit(

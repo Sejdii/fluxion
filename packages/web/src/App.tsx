@@ -65,6 +65,7 @@ function agentControlsOf(state: DashboardState & DashboardActions): AgentControl
     entries: state.agents,
     error: state.agentsError,
     onMode: state.chooseAgentMode,
+    onIncludeAgents: state.chooseIncludeAgents,
     onShow: state.showAgents,
     onAdd: state.addAgent,
     onRemove: state.removeAgent,

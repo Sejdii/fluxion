@@ -124,3 +124,59 @@ test('aChangedAgentListShowsUpInTheGitHistory', async () => {
 
   expect(session.getState()).toMatchObject({ gitDashboard: { n: 1 } });
 });
+
+async function startedCountingReadings() {
+  const asked: (boolean | undefined)[] = [];
+  const source = fakeSource({
+    dashboard: async (query) => {
+      asked.push(query.includeAgents);
+      return {
+        includeAgents: query.includeAgents ?? false,
+        onlyAuthor: query.onlyAuthor ?? false,
+      } as unknown as Dashboard;
+    },
+  });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+  return { session, asked };
+}
+
+test('includingAgentsLoadsThatReadingWithoutLeavingTheDashboard', async () => {
+  const { session } = await startedCountingReadings();
+
+  session.chooseIncludeAgents(true);
+  const meanwhile = session.getState().loading;
+  await settle();
+
+  expect({ meanwhile, ...session.getState() }).toMatchObject({
+    meanwhile: false,
+    query: { includeAgents: true },
+    dashboard: { includeAgents: true },
+  });
+});
+
+test('includingAgentsAndTheModeDoNotChangeEachOther', async () => {
+  const { session } = await startedCountingReadings();
+
+  session.chooseAgentMode(true);
+  await settle();
+  session.chooseIncludeAgents(true);
+  await settle();
+  session.chooseAgentMode(false);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: false } });
+});
+
+test('eachReadingIsLoadedOnceAndNeverShownForTheOther', async () => {
+  const { session, asked } = await startedCountingReadings();
+
+  session.chooseIncludeAgents(true);
+  await settle();
+  session.chooseIncludeAgents(false);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ dashboard: { includeAgents: false } });
+  expect(asked).toEqual([undefined, true]);
+});

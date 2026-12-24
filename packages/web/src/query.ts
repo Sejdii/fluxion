@@ -13,6 +13,7 @@ export interface Query extends Range, DashboardSettings {
   period: Period;
   onlyAuthor?: boolean;
   gitOnlyAuthor?: boolean;
+  includeAgents?: boolean;
 }
 
 const DEFAULT_MONTHS = 12;
@@ -38,12 +39,14 @@ export function countQueryString(query: Query): string {
 
 export function queryKey(query: Query): string {
   const repos = [...query.repos].sort().join(',');
-  const key = [repos, query.since, query.until, query.period, settingsKey(query)].join('|');
-  return query.onlyAuthor ? `${key}|onlyAuthor` : key;
+  const key = [repos, query.since, query.until, query.period, settingsKey(query)];
+  if (query.onlyAuthor) key.push('onlyAuthor');
+  if (query.includeAgents) key.push('includeAgents');
+  return key.join('|');
 }
 
 export function selectionKey(query: Query): string {
-  return queryKey({ ...query, period: 'monthly', onlyAuthor: false });
+  return queryKey({ ...query, period: 'monthly', onlyAuthor: false, includeAgents: false });
 }
 
 export function queryString(query: Query, refresh: boolean): string {
@@ -55,6 +58,7 @@ export function queryString(query: Query, refresh: boolean): string {
     ...settingsParams(query),
   });
   if (query.onlyAuthor) params.set('onlyAuthor', 'true');
+  if (query.includeAgents) params.set('includeAgents', 'true');
   if (refresh) params.set('refresh', 'true');
   return params.toString();
 }

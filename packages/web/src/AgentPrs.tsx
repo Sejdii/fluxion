@@ -5,6 +5,7 @@ export interface AgentControls {
   entries: AgentEntry[] | null;
   error: string | null;
   onMode(onlyAuthor: boolean): void;
+  onIncludeAgents(includeAgents: boolean): void;
   onShow(): void;
   onAdd(entry: string): void;
   onRemove(entry: string): void;
@@ -21,12 +22,12 @@ interface AgentPartProps {
   controls: AgentControls | undefined;
 }
 
-function readsAgents(metric: DashboardMetric): boolean {
-  return metric.onlyAuthor !== undefined;
+function readsAgents({ onlyAuthor, includeAgents }: DashboardMetric): boolean {
+  return onlyAuthor !== undefined || includeAgents !== undefined;
 }
 
 export function AgentModeSwitch({ metric, controls }: AgentPartProps) {
-  if (!controls || !readsAgents(metric)) return null;
+  if (!controls || metric.onlyAuthor === undefined) return null;
   return (
     <div className="switches">
       <div className="seg" role="group" aria-label="Counting">
@@ -40,6 +41,20 @@ export function AgentModeSwitch({ metric, controls }: AgentPartProps) {
             {label}
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+export function IncludeAgentsSwitch({ metric, controls }: AgentPartProps) {
+  const { includeAgents } = metric;
+  if (!controls || includeAgents === undefined) return null;
+  return (
+    <div className="switches">
+      <div className="seg">
+        <button type="button" aria-pressed={includeAgents} onClick={() => controls.onIncludeAgents(!includeAgents)}>
+          Include agents
+        </button>
       </div>
     </div>
   );
