@@ -117,9 +117,9 @@ export type { CalendarHeatmap, CalendarHeatmapCell } from './metrics/calendar-he
 export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.js';
 export type { CommentedPrs, CommentedPrsRow, CommentedPrsSummary } from './metrics/commented-prs-panel.js';
 export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from './metrics/review-time-map.js';
-export { parseWorkSchedule } from './metrics/work-schedule.js';
+export { parseWorkSchedule } from './calendar/work-schedule.js';
 export { overrideWorkSchedule } from './features/work-schedule/override-work-schedule.js';
-export type { Weekday, WorkSchedule, WorkScheduleInput } from './metrics/work-schedule.js';
+export type { Weekday, WorkSchedule, WorkScheduleInput } from './calendar/work-schedule.js';
 export { saveRangeToLocalCache } from './features/save-range/save-range.js';
 export type { SaveOutcome, SaveRangePorts, SaveRangeRequest } from './features/save-range/save-range.js';
 export { localCacheStatus } from './features/local-cache-storage/local-cache-status.js';

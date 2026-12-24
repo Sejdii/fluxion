@@ -7,7 +7,7 @@ import type { ExportReader } from './repositories/export-store.js';
 import type { Migration } from './repositories/migration.js';
 import type { GitHistorySource, GitRepositoryFinder } from './source/git-history-source.js';
 import type { PullRequestSource, RepositoryFinder } from './source/pull-request-source.js';
-import type { WorkSchedule } from './metrics/work-schedule.js';
+import type { WorkSchedule } from './calendar/work-schedule.js';
 import type { Sprint } from './calendar/sprint.js';
 import { gitProblemText } from './metrics/lines-changed.js';
 import type { MetricOptions } from './metrics/metric-option.js';

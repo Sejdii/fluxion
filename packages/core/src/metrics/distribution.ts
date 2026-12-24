@@ -1,7 +1,7 @@
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { isLowSample } from './low-sample.js';
-import { workingDayHours, type WorkSchedule } from './work-schedule.js';
+import { workingDayHours, type WorkSchedule } from '../calendar/work-schedule.js';
 
 const HOUR_EDGES = [1, 4, 8] as const;
 const DAY_EDGES = [1, 2, 5] as const;

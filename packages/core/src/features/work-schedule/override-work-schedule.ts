@@ -1,4 +1,4 @@
-import type { WorkSchedule } from '../../metrics/work-schedule.js';
+import type { WorkSchedule } from '../../calendar/work-schedule.js';
 
 export function overrideWorkSchedule(
   atStart: WorkSchedule | undefined,

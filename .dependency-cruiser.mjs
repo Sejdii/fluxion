@@ -44,6 +44,12 @@ export default {
       to: { path: '^packages/core/src/features/' },
     },
     {
+      name: 'core-calendar-isolated',
+      severity: 'error',
+      from: { path: '^packages/core/src/calendar/' },
+      to: { pathNot: '^packages/core/src/(calendar/|errors\\.ts$)' },
+    },
+    {
       name: 'adapters-import-only-core',
       severity: 'error',
       from: { path: '^packages/adapters/' },

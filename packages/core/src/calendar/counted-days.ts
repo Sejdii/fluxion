@@ -1,6 +1,6 @@
 import { dayAfter, utcDay } from './dates.js';
 import type { DateRange } from './date-range.js';
-import { isWorkingWeekday, type WorkSchedule } from '../metrics/work-schedule.js';
+import { isWorkingWeekday, type WorkSchedule } from './work-schedule.js';
 
 export function countedDays(span: DateRange, today: string, workSchedule?: WorkSchedule): number {
   const last = span.until < today ? span.until : today;

@@ -10,7 +10,7 @@ import { OVERALL_LABEL } from '../../calendar/range.js';
 import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { Sprint } from '../../calendar/sprint.js';
-import type { WorkSchedule } from '../../metrics/work-schedule.js';
+import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
 import { DISTRIBUTION, findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
 import type { Measurement, PullRequestMetricDefinition } from '../../metrics/definitions/types.js';

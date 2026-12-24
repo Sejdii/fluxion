@@ -13,7 +13,7 @@ import {
 } from '../../source/pull-request-source.js';
 import { firstResponseOf, readyForReviewAt, type FirstResponse } from '../../metrics/review-time.js';
 import { rounded } from '../../metrics/statistics.js';
-import { workingHoursBetween, type WorkSchedule } from '../../metrics/work-schedule.js';
+import { workingHoursBetween, type WorkSchedule } from '../../calendar/work-schedule.js';
 import { valuesOfPullRequest, type MetricValue } from '../../metrics/registry.js';
 
 export interface ExplainPorts {

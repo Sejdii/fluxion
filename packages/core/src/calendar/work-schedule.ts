@@ -1,4 +1,4 @@
-import { instantOf, datePartsAt, type DateParts } from '../calendar/time-zone.js';
+import { instantOf, datePartsAt, type DateParts } from './time-zone.js';
 import { UsageError } from '../errors.js';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
