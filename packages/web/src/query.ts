@@ -19,7 +19,6 @@ export interface Query extends Range, DashboardSettings, AgentChoices {
   period: Period;
 }
 
-const NO_AGENT_CHOICES: Required<AgentChoices> = { onlyAuthor: false, gitOnlyAuthor: false, includeAgents: false };
 const SENT_AGENT_CHOICES = ['onlyAuthor', 'includeAgents'] as const;
 
 export function agentChoicesOf(query: AgentChoices): Required<AgentChoices> {
@@ -61,7 +60,7 @@ export function queryKey(query: Query): string {
 }
 
 export function selectionKey(query: Query): string {
-  return queryKey({ ...query, period: 'monthly', ...NO_AGENT_CHOICES });
+  return queryKey({ ...query, period: 'monthly', onlyAuthor: false });
 }
 
 export function queryString(query: Query, refresh: boolean): string {

@@ -126,7 +126,7 @@ test('aChangedAgentListShowsUpInTheGitHistory', async () => {
   expect(session.getState()).toMatchObject({ gitDashboard: { n: 1 } });
 });
 
-async function startedCountingReadings() {
+async function startedCountingLoads() {
   let loads = 0;
   const source = fakeSource({
     dashboard: async (query) =>
@@ -142,38 +142,11 @@ async function startedCountingReadings() {
   return session;
 }
 
-test('includingAgentsLoadsThatReadingWithoutLeavingTheDashboard', async () => {
-  const session = await startedCountingReadings();
-
-  session.chooseIncludeAgents(true);
-  const meanwhile = session.getState().loading;
-  await settle();
-
-  expect({ meanwhile, ...session.getState() }).toMatchObject({
-    meanwhile: false,
-    query: { includeAgents: true },
-    dashboard: { includeAgents: true },
-  });
-});
-
-test('includingAgentsAndTheModeDoNotChangeEachOther', async () => {
-  const session = await startedCountingReadings();
-
-  session.chooseAgentMode(true);
-  await settle();
-  session.chooseIncludeAgents(true);
-  await settle();
-  session.chooseAgentMode(false);
-  await settle();
-
-  expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: false } });
-});
-
 async function includedThenLeftOut() {
-  const session = await startedCountingReadings();
-  session.chooseIncludeAgents(true);
+  const session = await startedCountingLoads();
+  session.apply({ ...session.getState().query!, includeAgents: true });
   await settle();
-  session.chooseIncludeAgents(false);
+  session.apply({ ...session.getState().query!, includeAgents: false });
   await settle();
   return session;
 }
@@ -190,30 +163,30 @@ test('aReadingAlreadyLoadedIsNotLoadedAgain', async () => {
   expect(session.getState()).toMatchObject({ dashboard: { load: 1 } });
 });
 
-test('aSecondChoiceMadeBeforeTheFirstLoadsKeepsBoth', async () => {
-  const session = await startedCountingReadings();
+test('aModeChosenJustBeforeAnotherChoiceIsKept', async () => {
+  const session = await startedCountingLoads();
 
-  session.chooseIncludeAgents(true);
   session.chooseAgentMode(true);
+  session.apply({ ...session.getState().query!, includeAgents: true });
   await settle();
 
   expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: true } });
 });
 
-async function loadingOnlyWithoutAgents(query: Query): Promise<Dashboard> {
-  if (query.includeAgents) throw new Error('No answer');
+async function loadingOnlyWithoutTheMode(query: Query): Promise<Dashboard> {
+  if (query.onlyAuthor) throw new Error('No answer');
   return {} as Dashboard;
 }
 
-test('aChoiceThatFailsToLoadIsNotKept', async () => {
-  const source = fakeSource({ dashboard: loadingOnlyWithoutAgents });
+test('aModeThatFailsToLoadIsNotKept', async () => {
+  const source = fakeSource({ dashboard: loadingOnlyWithoutTheMode });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
   await settle();
 
-  session.chooseIncludeAgents(true);
+  session.chooseAgentMode(true);
   await settle();
 
   expect(session.getState()).toMatchObject({ agentsError: 'No answer' });
-  expect(session.getState().query?.includeAgents).toBeUndefined();
+  expect(session.getState().query?.onlyAuthor).toBeUndefined();
 });

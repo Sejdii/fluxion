@@ -11,9 +11,15 @@ const DAY_LABELS: Record<Weekday, string> = {
   sun: 'Sun',
 };
 
+interface AgentReviewers {
+  included: boolean;
+  onChange(included: boolean): void;
+}
+
 interface SettingsProps {
   settings: DashboardSettings;
   onChange(change: DashboardSettings): void;
+  agents?: AgentReviewers | undefined;
 }
 
 export function describeSchedule(schedule: WorkSchedule): string {
@@ -91,12 +97,22 @@ function TimeZone({ schedule, onChange }: { schedule: WorkSchedule; onChange(sch
   );
 }
 
-export function Settings({ settings, onChange }: SettingsProps) {
+function IncludeAgents({ included, onChange }: AgentReviewers) {
+  return (
+    <label className="check">
+      <input type="checkbox" checked={included} onChange={(event) => onChange(event.target.checked)} />
+      Count agents as human reviewers
+    </label>
+  );
+}
+
+export function Settings({ settings, onChange, agents }: SettingsProps) {
   const { workSchedule: schedule } = shownSettings(settings);
   const onScheduleChange = (workSchedule: WorkSchedule | null) => onChange({ workSchedule });
   return (
     <fieldset className="field settings" aria-label="Settings">
       <legend className="label">Settings</legend>
+      {agents ? <IncludeAgents {...agents} /> : null}
       <label className="check">
         <input
           type="checkbox"

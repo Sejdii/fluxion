@@ -65,7 +65,6 @@ function agentControlsOf(state: DashboardState & DashboardActions): AgentControl
     entries: state.agents,
     error: state.agentsError,
     onMode: state.chooseAgentMode,
-    onIncludeAgents: state.chooseIncludeAgents,
     onShow: state.showAgents,
     onAdd: state.addAgent,
     onRemove: state.removeAgent,
@@ -123,6 +122,7 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
       serverTimeZone={state.serverTimeZone}
       onApply={state.apply}
       disabled={state.loading}
+      reviews={state.activeGroup !== GIT_HISTORY}
     />
   );
 }

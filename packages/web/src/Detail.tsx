@@ -16,7 +16,7 @@ import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf,
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
-import { AgentListPanel, AgentModeSwitch, IncludeAgentsSwitch, type AgentControls } from './AgentPrs.js';
+import { AgentListPanel, AgentModeSwitch, type AgentControls } from './AgentPrs.js';
 import { CommentedPrsFigure } from './CommentedPrs.js';
 import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
 import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
@@ -79,7 +79,6 @@ function Hero({ metric, dashboard, day, onChoose, agents }: HeroProps) {
         </div>
         <Switches metric={metric} onChoose={onChoose} />
         <AgentModeSwitch metric={metric} controls={agents} />
-        <IncludeAgentsSwitch metric={metric} controls={agents} />
       </div>
       <div className="hero-figure">
         <HeroTrend metric={metric} dashboard={dashboard} day={day} />

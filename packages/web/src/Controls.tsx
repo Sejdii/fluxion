@@ -35,6 +35,7 @@ interface ControlsProps {
   onApply(query: Query): void;
   disabled: boolean;
   initiallyOpen?: boolean;
+  reviews?: boolean;
 }
 
 interface RepositoriesProps {
@@ -147,7 +148,8 @@ function isApplicable(draft: Query, applied: Query): boolean {
     draft.repos.join() !== applied.repos.join() ||
     draft.since !== applied.since ||
     draft.until !== applied.until ||
-    settingsKey(draft) !== settingsKey(applied);
+    settingsKey(draft) !== settingsKey(applied) ||
+    agentChoicesOf(draft).includeAgents !== agentChoicesOf(applied).includeAgents;
   return (
     changed &&
     draft.repos.length > 0 &&
@@ -165,12 +167,18 @@ interface PanelProps {
   applied: Query;
   today: Date;
   disabled: boolean;
+  reviews: boolean;
   onChange(change: Partial<Query>): void;
   onApply(): void;
   onClose(): void;
 }
 
-function SettingsPanel({ id, options, draft, applied, today, disabled, onChange, onApply, onClose }: PanelProps) {
+function SettingsPanel(props: PanelProps) {
+  const { id, options, draft, applied, today, disabled, reviews, onChange, onApply, onClose } = props;
+  const agents = {
+    included: agentChoicesOf(draft).includeAgents,
+    onChange: (includeAgents: boolean) => onChange({ includeAgents }),
+  };
   return (
     <section
       id={id}
@@ -187,7 +195,7 @@ function SettingsPanel({ id, options, draft, applied, today, disabled, onChange,
         ) : (
           <Dates draft={draft} onChange={onChange} />
         )}
-        <Settings settings={draft} onChange={onChange} />
+        <Settings settings={draft} onChange={onChange} agents={reviews ? agents : undefined} />
         <button className="apply" disabled={!isApplicable(draft, applied)} onClick={onApply}>
           Apply
         </button>
@@ -220,11 +228,13 @@ function useControls({
 }: ControlsProps) {
   const [draft, setDraft] = useState<Query>(applied);
   const [open, setOpen] = useState(initiallyOpen);
+  const panelId = useId();
   const change = (partial: Partial<Query>) => setDraft((previous) => ({ ...previous, ...partial }));
   const todayFor = ({ workSchedule }: Query) => calendarToday(today, calendarZone(workSchedule, serverTimeZone));
   const apply = () => {
     setOpen(false);
-    const chosen = { ...draft, period: applied.period, ...agentChoicesOf(applied) };
+    const { includeAgents } = agentChoicesOf(draft);
+    const chosen = { ...draft, period: applied.period, ...agentChoicesOf(applied), includeAgents };
     onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(draft)));
   };
   const pickPeriod = (period: Period) => {
@@ -233,13 +243,12 @@ function useControls({
     onApply({ ...applied, ...snapped, period });
   };
   const dayAllowed = isDayPeriodAllowed(draft, dayPeriodMaxMonths) && isDayPeriodAllowed(applied, dayPeriodMaxMonths);
-  return { draft, open, setOpen, change, today: todayFor(draft), apply, pickPeriod, dayAllowed };
+  return { draft, open, setOpen, change, today: todayFor(draft), apply, pickPeriod, dayAllowed, panelId };
 }
 
 export function Controls(props: ControlsProps) {
-  const { options, applied, dayPeriodMaxMonths, disabled } = props;
-  const { draft, open, setOpen, change, today, apply, pickPeriod, dayAllowed } = useControls(props);
-  const panelId = useId();
+  const { options, applied, dayPeriodMaxMonths, disabled, reviews = true } = props;
+  const { draft, open, setOpen, change, today, apply, pickPeriod, dayAllowed, panelId } = useControls(props);
   return (
     <>
       <Periods
@@ -258,6 +267,7 @@ export function Controls(props: ControlsProps) {
           applied={applied}
           today={today}
           disabled={disabled}
+          reviews={reviews}
           onChange={change}
           onApply={apply}
           onClose={() => setOpen(false)}

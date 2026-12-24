@@ -1,7 +1,14 @@
 import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '../packages/core/src/index.js';
 import { expect, test, type DashboardData } from './fixtures.js';
-import { HOUR_MS, metricRow, openDashboard, recentPullRequests, waitingPullRequests } from './pull-requests.js';
+import {
+  HOUR_MS,
+  metricRow,
+  openDashboard,
+  openSettings,
+  recentPullRequests,
+  waitingPullRequests,
+} from './pull-requests.js';
 
 function workedOnBy(login: string, pullRequest: FetchedPullRequest): FetchedPullRequest {
   return { ...pullRequest, commitAuthors: [{ login, email: `${login}@acme.dev` }] };
@@ -55,21 +62,21 @@ function answeredByAnAgentFirst(): FetchedPullRequest[] {
   }));
 }
 
-test('includeAgentsIsOneSwitchSharedByTheMetricsThatAcceptIt', async ({ page, data }) => {
+async function countAgentsAsReviewers(page: Page): Promise<void> {
+  await openSettings(page);
+  await page.getByLabel('Count agents as human reviewers').check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+}
+
+test('countingAgentsAsReviewersIsOneSettingForEveryMetricItAffects', async ({ page, data }) => {
   await data.setPullRequests(answeredByAnAgentFirst());
   await openDashboard(page);
-  const includeAgents = page.getByRole('button', { name: 'Include agents' });
   await expect(metricRow(page, 'Review waiting time')).toContainText('10h');
-  await metricRow(page, 'Comments').click();
   await expect(metricRow(page, 'Comments')).toContainText('0');
 
-  await includeAgents.click();
+  await countAgentsAsReviewers(page);
 
   await expect(metricRow(page, 'Comments')).toContainText('1');
   await expect(metricRow(page, 'Review waiting time')).toContainText('1.0h');
-  await metricRow(page, 'Review waiting time').click();
-  await expect(includeAgents).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Agent list' })).toBeVisible();
-  await metricRow(page, 'PR size').click();
-  await expect(includeAgents).toHaveCount(0);
 });
