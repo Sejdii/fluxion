@@ -1,28 +1,22 @@
 import { DataError, type RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import type { GithubApi, GraphqlVariables } from '../../src/github/github-api.js';
 import { GitHubPullRequestSource } from '../../src/index.js';
+import { githubAnswering } from './fake-github-api.js';
 
 const repository: RepositoryRef = { host: 'old.example.com', owner: 'team', name: 'web' };
 
-function sourceAnswering(answer: () => Promise<unknown>) {
-  const asked: { host: string; variables: GraphqlVariables }[] = [];
-  const api: GithubApi = {
-    executeApi: (host, _document, variables) => {
-      asked.push({ host, variables });
-      return answer();
-    },
-  };
+function sourceAnswering(answer: () => unknown) {
+  const { api, asked } = githubAnswering(answer);
   return { source: new GitHubPullRequestSource(api), asked };
 }
 
 test('aRepositoryThatIsFoundExistsAndIsLookedUpOnItsOwnHost', async () => {
-  const { source, asked } = sourceAnswering(() => Promise.resolve({ repository: { id: 'R_1' } }));
+  const { source, asked } = sourceAnswering(() => ({ repository: { id: 'R_1' } }));
 
   const exists = await source.repositoryExists(repository);
 
   expect(exists).toBe(true);
-  expect(asked).toEqual([{ host: 'old.example.com', variables: { owner: 'team', name: 'web' } }]);
+  expect(asked).toMatchObject([{ host: 'old.example.com', variables: { owner: 'team', name: 'web' } }]);
 });
 
 test('aRepositoryThatCannotBeResolvedDoesNotExist', async () => {

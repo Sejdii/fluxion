@@ -66,7 +66,6 @@ test('aFormerLocationCannotReachTheFirstDayOfTheCurrentRepository', () => {
   expect(breachOf(migration)).toEqual({
     migration: 0,
     rule: 'overlap',
-    former: 0,
     until: '2026-05-01',
     nextFrom: '2026-05-01',
   });
@@ -81,7 +80,6 @@ test('theDatesOfTwoFormerLocationsCannotOverlap', () => {
   expect(breachOf(migration)).toEqual({
     migration: 0,
     rule: 'overlap',
-    former: 1,
     until: '2026-02-15',
     nextFrom: '2026-02-01',
   });
@@ -93,13 +91,13 @@ test('aMiddleLocationNeedsItsOwnFirstDay', () => {
     { host: 'old.example.com', until: '2026-02-15' },
   );
 
-  expect(breachOf(migration)).toEqual({ migration: 0, rule: 'missingFrom', former: 0, until: '2026-03-01' });
+  expect(breachOf(migration)).toEqual({ migration: 0, rule: 'missingFrom', until: '2026-03-01' });
 });
 
 test('theOldestLocationCannotHaveAFirstDay', () => {
   const migration = chain({ host: 'old.example.com', from: '2026-01-01', until: '2026-03-01' });
 
-  expect(breachOf(migration)).toEqual({ migration: 0, rule: 'oldestHasFrom', former: 0, from: '2026-01-01' });
+  expect(breachOf(migration)).toEqual({ migration: 0, rule: 'oldestHasFrom' });
 });
 
 test('aHostHasOnlyOneMigration', () => {

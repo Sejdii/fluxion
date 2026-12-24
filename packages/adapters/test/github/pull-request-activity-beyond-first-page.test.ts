@@ -1,7 +1,7 @@
 import type { DateRange, RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import type { GithubApi } from '../../src/github/github-api.js';
 import { GitHubPullRequestSource } from '../../src/index.js';
+import { githubAnswering } from './fake-github-api.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'team', name: 'web' };
 const range: DateRange = { since: '2026-03-01', until: '2026-03-31' };
@@ -77,14 +77,11 @@ interface Answers {
 
 function sourceAnswering({ searchPages = [], pullRequest, followUps = {} }: Answers): GitHubPullRequestSource {
   const searches = [...searchPages];
-  const api: GithubApi = {
-    executeApi: (_host, document, variables) => {
-      if (document.includes('search(')) return Promise.resolve(searches.shift());
-      if (document.includes('pullRequest(number'))
-        return Promise.resolve({ rateLimit: plenty, repository: { pullRequest } });
-      return Promise.resolve(followUps[`${variables.id} after ${variables.cursor}`]);
-    },
-  };
+  const { api } = githubAnswering(({ document, variables }) => {
+    if (document.includes('search(')) return searches.shift();
+    if (document.includes('pullRequest(number')) return { rateLimit: plenty, repository: { pullRequest } };
+    return followUps[`${variables.id} after ${variables.cursor}`];
+  });
   return new GitHubPullRequestSource(api);
 }
 

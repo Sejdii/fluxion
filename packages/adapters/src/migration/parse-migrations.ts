@@ -3,6 +3,7 @@ import {
   InvalidMigrationError,
   type Migration,
   type MigrationBreach,
+  type ReadDates,
   type UsageError,
 } from '@fluxion/core';
 import {
@@ -18,12 +19,7 @@ import {
   type Mapping,
 } from './fields.js';
 
-interface Dates {
-  from?: string;
-  until: string;
-}
-
-function datesOf(item: Mapping, where: string): Dates {
+function datesOf(item: Mapping, where: string): ReadDates {
   const until = dateOf(item, 'until', where);
   if (item['from'] === undefined) return { until };
   return { from: dateOf(item, 'from', where), until };

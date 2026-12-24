@@ -11,18 +11,19 @@ import type { ExportReader } from './export-store.js';
 import { exportedPullRequests, StaleExportError } from './exported-history.js';
 import { locationName, sameText } from './location.js';
 
-export interface FormerHost {
-  host: string;
+export interface ReadDates {
   from?: string;
   until: string;
+}
+
+export interface FormerHost extends ReadDates {
+  host: string;
   files?: Record<string, string>;
   notFound?: string[];
 }
 
-export interface FormerRepository {
+export interface FormerRepository extends ReadDates {
   repository: RepositoryRef;
-  from?: string;
-  until: string;
   file?: string;
 }
 

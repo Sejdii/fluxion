@@ -1,5 +1,5 @@
 export { LOW_SAMPLE_THRESHOLD, isLowSample } from './metrics/low-sample.js';
-export type { FormerHost, FormerRepository, Migration, MigrationFacts } from './repositories/migration.js';
+export type { FormerHost, FormerRepository, Migration, MigrationFacts, ReadDates } from './repositories/migration.js';
 export { DataError, UsageError } from './errors.js';
 export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from './repositories/export-store.js';
 export { locationName, parseLocationName, sameText } from './repositories/location.js';
