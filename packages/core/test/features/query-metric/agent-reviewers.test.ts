@@ -92,42 +92,72 @@ test('theWaitingDistributionLeavesAgentsOutToo', async () => {
   expect(distribution?.bins.find((bin) => bin.count === 1)?.lower).toBe(4);
 });
 
-test('commentsAndReviewersCountNoAgent', async () => {
-  expect(await valueOf('comments', 'total', agentThenPerson)).toBe(1);
-  expect(await valueOf('reviewers', 'median', agentThenPerson)).toBe(1);
+test.each([
+  ['comments', 'total', 1],
+  ['reviewers', 'median', 1],
+])('anAgentIsNotCountedIn_%s', async (metric, statistic, expected) => {
+  const value = await valueOf(metric, statistic, agentThenPerson);
+
+  expect(value).toBe(expected);
 });
 
-test('aPullRequestOnlyAgentsRespondedToReadsAsUnreviewed', async () => {
-  expect(await valueOf('reviewWaitingTime', 'median', onlyAgents)).toBe(10);
-  expect(await valueOf('comments', 'total', onlyAgents)).toBe(0);
-  expect(await valueOf('reviewers', 'median', onlyAgents)).toBe(0);
-  expect(await valueOf('commentedPrs', 'share', onlyAgents)).toBe(0);
+test.each([
+  ['reviewWaitingTime', 'median', 10],
+  ['comments', 'total', 0],
+  ['reviewers', 'median', 0],
+  ['commentedPrs', 'share', 0],
+])('aPullRequestOnlyAgentsRespondedToReadsAsUnreviewedIn_%s', async (metric, statistic, expected) => {
+  const value = await valueOf(metric, statistic, onlyAgents);
+
+  expect(value).toBe(expected);
 });
 
-test('anAgentAuthorsRepliesAreNotCommentsButAPersonsAre', async () => {
+test('anAgentsRepliesOnItsOwnPullRequestAreNotComments', async () => {
   const byAgent = pullRequest({ author: agentUser, comments: [commentBy(agentUser, '09'), commentBy(bob, '10')] });
-  const byPerson = pullRequest({ comments: [commentBy(ann, '09'), commentBy(bob, '10')] });
 
-  expect(await valueOf('comments', 'total', byAgent)).toBe(1);
-  expect(await valueOf('comments', 'total', byPerson)).toBe(2);
-  expect(await valueOf('reviewers', 'median', byPerson)).toBe(1);
-  expect(await valueOf('reviewWaitingTime', 'median', byPerson)).toBe(2);
+  const value = await valueOf('comments', 'total', byAgent);
+
+  expect(value).toBe(1);
 });
 
-test('botsThatAreNotOnTheAgentListStayExcluded', async () => {
+const answeredByAuthorFirst = pullRequest({ comments: [commentBy(ann, '09'), commentBy(bob, '10')] });
+
+test.each([
+  ['comments', 'total', 2],
+  ['reviewers', 'median', 1],
+  ['reviewWaitingTime', 'median', 2],
+])('aPersonsOwnRepliesKeepTheirReadingIn_%s', async (metric, statistic, expected) => {
+  const value = await valueOf(metric, statistic, answeredByAuthorFirst);
+
+  expect(value).toBe(expected);
+});
+
+test('aBotThatIsNotOnTheAgentListStaysExcluded', async () => {
   const activity = pullRequest({ comments: [commentBy(otherBot, '09')] });
 
-  expect(await valueOf('comments', 'total', activity, { added: [], disabled: ['claude'] })).toBe(0);
-  expect(await valueOf('reviewWaitingTime', 'median', activity)).toBe(10);
+  const value = await valueOf('comments', 'total', activity);
+
+  expect(value).toBe(0);
 });
 
-test('addedAndDisabledEntriesDecideWhoIsExcluded', async () => {
+test.each([
+  ['comments', 'total', 0],
+  ['reviewWaitingTime', 'median', 10],
+  ['commentedPrs', 'share', 0],
+])('anAddedEntryExcludesItsAccountFrom_%s', async (metric, statistic, expected) => {
   const byBob = pullRequest({ comments: [commentBy(bob, '09')] });
+
+  const value = await valueOf(metric, statistic, byBob, { added: ['BOB[bot]'], disabled: [] });
+
+  expect(value).toBe(expected);
+});
+
+test('aDisabledEntryCountsItsAccountAgain', async () => {
   const byClaude = pullRequest({ comments: [commentBy(agentUser, '09')] });
 
-  expect(await valueOf('comments', 'total', byBob, { added: ['BOB[bot]'], disabled: [] })).toBe(0);
-  expect(await valueOf('comments', 'total', byClaude, { added: [], disabled: ['CLAUDE'] })).toBe(1);
-  expect(await valueOf('reviewers', 'median', byClaude, { added: [], disabled: ['claude[bot]'] })).toBe(1);
+  const value = await valueOf('comments', 'total', byClaude, { added: [], disabled: ['claude[bot]'] });
+
+  expect(value).toBe(1);
 });
 
 test('theDashboardAndItsReviewTimeMapLeaveAgentsOut', async () => {

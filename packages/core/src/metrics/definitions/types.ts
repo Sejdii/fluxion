@@ -16,7 +16,7 @@ interface PullRequestMetricBase extends MetricInfo {
   weeklyHeatmap?: true;
   calendarHeatmap?: true;
   reviewTimeMap?: true;
-  readsResponses?: true;
+  readsAgents?: true;
   accompanyingPanel?: PanelMetricDefinition;
   view?: AgentShareView;
   tally?(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally;

@@ -95,8 +95,7 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   const damagedLog = new DamagedEntryLog();
   const pullRequests = await history.pullRequestsIn(range, { damaged: damagedLog });
   const damaged = damagedLog.take();
-  const readsAgentList = definition.tally !== undefined || definition.readsResponses === true;
-  const agents = await agentRuleOf(readsAgentList ? ports.agentList : undefined, request.options);
+  const agents = await agentRuleOf(definition.readsAgents ? ports.agentList : undefined, request.options);
   const measurement = { schedule: request.workSchedule, agents };
   const context = {
     range,
