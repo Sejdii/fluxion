@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { UsageError } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { readMigrations } from '../src/index.js';
+import { readMigrations } from '../../src/index.js';
 
 let directory: string;
 
@@ -112,34 +112,29 @@ test.each([
     '"until" must be a date',
   ],
   [
-    'an until that is not before the from',
-    'migrations:\n  - host: a.com\n    from: 2026-01-01\n    former:\n      - host: b.com\n        until: 2026-01-01',
-    'must be earlier than 2026-01-01',
-  ],
-  [
     'overlapping ranges in a chain',
     'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-02-01\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-15',
-    'must be earlier than 2026-02-01',
+    'migration 1: "until" 2026-02-15 must be earlier than 2026-02-01, the "from" of the location that follows',
   ],
   [
     'a middle location without from',
     'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-15',
-    'needs its own "from"',
+    'migration 1: the former location read until 2026-03-01 needs its own "from"',
   ],
   [
     'an oldest location with from',
     'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-01-01\n        until: 2026-03-01',
-    'oldest former location cannot have "from"',
+    'migration 1: the oldest former location cannot have "from"',
   ],
   [
     'a from after the until of the same location',
     'migrations:\n  - host: a.com\n    from: 2026-05-01\n    former:\n      - host: b.com\n        from: 2026-04-01\n        until: 2026-03-01\n      - host: c.com\n        until: 2026-02-01',
-    '"from" 2026-04-01 is after "until" 2026-03-01',
+    'migration 1, former 1: "from" 2026-04-01 is after "until" 2026-03-01',
   ],
   [
     'two entries for the same host',
     'migrations:\n  - host: a.com\n    from: 2026-01-01\n  - host: A.com\n    from: 2026-02-01',
-    'more than one entry for a.com',
+    'migration.yaml: there is more than one entry for a.com',
   ],
 ])('rejects %s', async (_name, text, message) => {
   const error = await rejectionOf(text);

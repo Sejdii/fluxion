@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { findRepositories, locateRepositories } from '../src/git/find-repositories.js';
+import { findRepositories, locateRepositories } from '../../src/git/find-repositories.js';
 
 const HOSTS = () => Promise.resolve(['github.com']);
 

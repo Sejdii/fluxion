@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { gitHistorySource } from '../src/git/git-history-source.js';
+import { gitHistorySource } from '../../src/git/git-history-source.js';
 
 let workDir: string;
 

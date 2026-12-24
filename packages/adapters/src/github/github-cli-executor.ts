@@ -9,7 +9,11 @@ interface GraphqlResponse {
   errors?: { message: string }[];
 }
 
-class GhMissing extends DataError {}
+class GhMissing extends DataError {
+  constructor() {
+    super('The gh CLI was not found. Install it from https://cli.github.com and run `gh auth login`');
+  }
+}
 
 class GhLoggedOut extends DataError {}
 
@@ -29,9 +33,7 @@ function runGh(args: string[], host?: string): Promise<string> {
     execFile('gh', args, { maxBuffer: MAX_OUTPUT_BYTES }, (error, stdout, stderr) => {
       if (!error) return resolve(stdout);
       if ('code' in error && error.code === 'ENOENT') {
-        return reject(
-          new GhMissing('The gh CLI was not found. Install it from https://cli.github.com and run `gh auth login`'),
-        );
+        return reject(new GhMissing());
       }
       reject(failureOf(stderr.trim() || error.message, host));
     });
@@ -64,14 +66,26 @@ export function hostsWithALogin(accountsByHost: HostAccounts): string[] {
   return hosts;
 }
 
-export async function loggedInHosts(): Promise<string[]> {
-  const status = parseResponse<{ hosts: HostAccounts }>(await runGh(['auth', 'status', '--json', 'hosts']));
-  return hostsWithALogin(status.hosts);
+export type GhAccounts = () => Promise<HostAccounts | null>;
+
+const ghAccounts: GhAccounts = async () => {
+  try {
+    return parseResponse<{ hosts: HostAccounts }>(await runGh(['auth', 'status', '--json', 'hosts'])).hosts;
+  } catch (error) {
+    if (error instanceof GhMissing) return null;
+    throw error;
+  }
+};
+
+export async function loggedInHosts(accounts: GhAccounts = ghAccounts): Promise<string[]> {
+  const found = await accounts();
+  if (found === null) throw new GhMissing();
+  return hostsWithALogin(found);
 }
 
-export async function githubAccess(): Promise<GithubAccess> {
+export async function githubAccess(accounts: GhAccounts = ghAccounts): Promise<GithubAccess> {
   try {
-    return { state: 'ready', hosts: await loggedInHosts() };
+    return { state: 'ready', hosts: await loggedInHosts(accounts) };
   } catch (error) {
     if (error instanceof GhMissing) return { state: 'missing' };
     if (error instanceof GhLoggedOut) return { state: 'loggedOut' };

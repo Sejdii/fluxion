@@ -1,8 +1,10 @@
 export { LOW_SAMPLE_THRESHOLD, isLowSample } from './metrics/low-sample.js';
-export type { FormerHost, FormerRepository, Migration, MigrationFacts } from './repositories/migration.js';
+export type { FormerHost, FormerRepository, Migration, MigrationFacts, ReadDates } from './repositories/migration.js';
 export { DataError, UsageError } from './errors.js';
 export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from './repositories/export-store.js';
 export { locationName, parseLocationName, sameText } from './repositories/location.js';
+export { checkMigrations, InvalidMigrationError } from './repositories/check-migrations.js';
+export type { MigrationBreach } from './repositories/check-migrations.js';
 export { InMemoryExportStore } from './repositories/in-memory-export-store.js';
 export { exportFormerHistory } from './features/export-history/export-history.js';
 export type { ExportOutcome, ExportPorts, ExportRequest } from './features/export-history/export-history.js';

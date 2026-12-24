@@ -54,11 +54,15 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 ### Test Location
 
 - A test file is named after the behavior it covers.
-- In `web`, `cli` and `adapters`, tests import the production code of their own package from `../src`.
+- In `web`, `cli` and `adapters`, tests import the production code of their own package from `src`.
+- In `adapters`, a test sits in the folder that matches its source folder.
 
 ### What Not to Unit Test
 
-- Adapters for external systems shouldn't be unit tested. Integration tests cover them.
+- Adapters for external systems shouldn't be unit tested. Integration tests cover them. There are two exceptions:
+  - When an external system can't run in a container, as with GitHub, its adapter may be tested against a fake of the interface it calls the system through. These tests check the interaction with the system, not business logic.
+  - A pure function inside such an adapter that interprets the system's output may be unit tested.
+- A test replaces that interface. It shouldn't fake the command behind it, such as `gh`. A test of the real client may remove the command, to check that a missing one is recognised.
 - Configuration classes without logic shouldn't be unit tested.
 - Simple getters and setters without logic shouldn't be tested.
 

@@ -1,6 +1,6 @@
 import { DataError } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { hostsWithALogin } from '../src/github/github-cli-executor.js';
+import { hostsWithALogin } from '../../src/github/github-cli-executor.js';
 
 test('onlyHostsWithALoginCount', () => {
   const result = hostsWithALogin({

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { LocalEntry, PullRequestActivity, RepositoryRef } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileLocalCache, fluxionHome } from '../src/index.js';
+import { fileLocalCache, fluxionHome } from '../../src/index.js';
 
 const repository: RepositoryRef = { host: 'GHE.example.com', owner: 'Team', name: 'web' };
 const april = { since: '2026-04-01', until: '2026-04-30' };

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { DataError } from '@fluxion/core';
-import { parseRemote, resolveCurrentRepository } from '../src/git/resolve-repository.js';
+import { parseRemote, resolveCurrentRepository } from '../../src/git/resolve-repository.js';
 
 const HOSTS = ['github.com', 'github.corp.example'];
 
