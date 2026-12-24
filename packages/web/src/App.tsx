@@ -122,6 +122,7 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
       serverTimeZone={state.serverTimeZone}
       onApply={state.apply}
       disabled={state.loading}
+      reviews={state.activeGroup !== GIT_HISTORY}
     />
   );
 }

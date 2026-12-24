@@ -56,12 +56,14 @@ async function loadGitHistory(context: AgentContext, query: Query, options: Load
 }
 
 function reloadInPlace(context: AgentContext, query: Query): void {
+  const previous = context.store.getState().query;
+  context.store.update({ query });
   const ticket = context.tickets.next();
   const git = context.store.getState().activeGroup === GIT_HISTORY;
   const load = git ? loadGitHistory : loadPullRequests;
   load(context, query, { signal: ticket.signal }).then(
-    (loaded) => ticket.apply({ ...loaded, query, agentsError: null }),
-    (error: Error) => ticket.apply({ agentsError: error.message }),
+    (loaded) => ticket.apply({ ...loaded, agentsError: null }),
+    (error: Error) => ticket.apply({ query: previous, agentsError: error.message }),
   );
 }
 

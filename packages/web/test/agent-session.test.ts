@@ -1,6 +1,7 @@
 import type { AgentEntry, Dashboard, GitDashboard, GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
+import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 
@@ -123,4 +124,69 @@ test('aChangedAgentListShowsUpInTheGitHistory', async () => {
   await settle();
 
   expect(session.getState()).toMatchObject({ gitDashboard: { n: 1 } });
+});
+
+async function startedCountingLoads() {
+  let loads = 0;
+  const source = fakeSource({
+    dashboard: async (query) =>
+      ({
+        load: ++loads,
+        includeAgents: query.includeAgents ?? false,
+        onlyAuthor: query.onlyAuthor ?? false,
+      }) as unknown as Dashboard,
+  });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+  return session;
+}
+
+async function includedThenLeftOut() {
+  const session = await startedCountingLoads();
+  session.apply({ ...session.getState().query!, includeAgents: true });
+  await settle();
+  session.apply({ ...session.getState().query!, includeAgents: false });
+  await settle();
+  return session;
+}
+
+test('leavingAgentsOutAgainNeverShowsTheOtherReading', async () => {
+  const session = await includedThenLeftOut();
+
+  expect(session.getState()).toMatchObject({ dashboard: { includeAgents: false } });
+});
+
+test('aReadingAlreadyLoadedIsNotLoadedAgain', async () => {
+  const session = await includedThenLeftOut();
+
+  expect(session.getState()).toMatchObject({ dashboard: { load: 1 } });
+});
+
+test('aModeChosenJustBeforeAnotherChoiceIsKept', async () => {
+  const session = await startedCountingLoads();
+
+  session.chooseAgentMode(true);
+  session.apply({ ...session.getState().query!, includeAgents: true });
+  await settle();
+
+  expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: true } });
+});
+
+async function loadingOnlyWithoutTheMode(query: Query): Promise<Dashboard> {
+  if (query.onlyAuthor) throw new Error('No answer');
+  return {} as Dashboard;
+}
+
+test('aModeThatFailsToLoadIsNotKept', async () => {
+  const source = fakeSource({ dashboard: loadingOnlyWithoutTheMode });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+
+  session.chooseAgentMode(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agentsError: 'No answer' });
+  expect(session.getState().query?.onlyAuthor).toBeUndefined();
 });

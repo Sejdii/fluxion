@@ -153,3 +153,7 @@ test('theCurrentYearRunsToTodayInTheCalendarTimeZone', () => {
 
   expect(yearRange(2027, 2027, day)).toEqual({ since: '2027-01-01', until: '2027-01-01' });
 });
+
+test('queryStringAsksForTheAgentsToBeIncluded', () => {
+  expect(queryString(query({ includeAgents: true }), false)).toContain('&includeAgents=true');
+});

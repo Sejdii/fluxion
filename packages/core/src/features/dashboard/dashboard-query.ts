@@ -9,7 +9,7 @@ import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
 import { agentRuleOf } from '../../agent-rule.js';
-import type { AgentRule } from '../../metrics/agent-prs.js';
+import { INCLUDE_AGENTS, type AgentRule } from '../../metrics/agent-prs.js';
 import type { Measurement } from '../../metrics/measurement.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
@@ -68,6 +68,7 @@ export interface DashboardMetric {
   reviewTimeMap?: ReviewTimeMap;
   sharePanel?: CommentedPrs;
   onlyAuthor?: boolean;
+  includeAgents?: boolean;
 }
 
 export interface Dashboard {
@@ -124,6 +125,7 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
     trend,
     ...panelsOf(definition, buckets, pools, now),
     ...(definition.tally ? { onlyAuthor: pools.agents.onlyAuthor } : {}),
+    ...(definition.options?.includes(INCLUDE_AGENTS) ? { includeAgents: pools.agents.includeAgents } : {}),
   };
 }
 

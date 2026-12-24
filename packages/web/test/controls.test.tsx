@@ -123,3 +123,9 @@ test('sprintIsOfferedNextToDayWeekMonthAndYear', () => {
   expect(markup).toMatch(/aria-pressed="true"[^>]*>Sprint</);
   expect(markup).toMatch(/aria-pressed="false"[^>]*>Year</);
 });
+
+test('settingsOfferToCountAgentsAsReviewers', () => {
+  const markup = controls({ includeAgents: true, workSchedule: null });
+
+  expect(markup).toContain('<input type="checkbox" checked=""/>Count agents as human reviewers');
+});
