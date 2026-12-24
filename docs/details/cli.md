@@ -71,7 +71,7 @@ period   prsMerged  n
 
 `fluxion git agentCommits share <period> [--only-author]` prints the share of commits on the default branch that an agent authored or co-authored. See [Git history](metrics.md#git-history-git-family).
 
-The agent list says which logins and commit emails are agents. It has built-in entries for common coding agents, and applies to every repository. An account on it, bot or user, is never a human reviewer, so it is also left out of review waiting and completion time, comments, reviewers and commented PRs. A change shows up in the numbers without fetching history again.
+The agent list says which logins and commit emails are agents. It has built-in entries for common coding agents, and applies to every repository. An account on it, bot or user, is never a human reviewer, so it is also left out of review waiting and completion time, comments, reviewers and commented PRs; [`--include-agents`](metrics.md#include-agents) counts it there. A change shows up in the numbers without fetching history again.
 
 ```bash
 fluxion agent list                      # every entry: built in, added or disabled

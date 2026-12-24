@@ -83,6 +83,16 @@ fluxion pr commentedPrs share monthly
 
 On the dashboard it is not in the metric picker: it is a panel under Comments.
 
+## Include agents
+
+`--include-agents` counts every account on the [agent list](cli.md#agents), bot or not, as a human reviewer. It is off by default. Other bots stay excluded, and the author of a PR is still never its reviewer.
+
+```bash
+fluxion pr reviewWaitingTime median monthly --include-agents
+```
+
+It works with `reviewWaitingTime`, `totalReviewTime`, `comments`, `reviewers` and `commentedPrs`, and is an error for other metrics. It does not change the total review time itself, only how the dashboard's review time map splits it into waiting and completion time. It is independent of `--only-author`.
+
 ## Agent PR share
 
 `agentPrs` is the share, in percent, of a period's merged PRs that are **agent PRs**.

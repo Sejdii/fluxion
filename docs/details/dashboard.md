@@ -49,6 +49,7 @@ The dashboard reads its data from a small local API.
 - `POST /api/pr/jobs` returns the dashboard data (see Jobs below). Each metric carries its `rows`, its `singleValue` (the single value over the range: `n`, `values` per statistic and the low sample and partial flags) and its `trend`. The former `compare` and `largeLoadThreshold` parameters are ignored.
 - `POST /api/pr/jobs` accepts `workDays`, `workHours` and `timezone` query parameters that override the startup schedule, and `workSchedule=off`. It applies the schedule to the selected range, answers an invalid value with a `400`, and echoes `workSchedule` only when one is set.
 - `onlyAuthor=true` on `POST /api/pr/jobs` counts only the PRs that agents opened in `agentPrs`; on `POST /api/git/jobs` it counts only the commits with an agent as author in `agentCommits`.
+- `includeAgents=true` on `POST /api/pr/jobs` counts the accounts on the agent list as human reviewers. See [Include agents](metrics.md#include-agents).
 - `GET /api/agents` answers `{ agents }`, each as `{ entry, builtIn, disabled }`. `POST /api/agents/entries` with `{ "entry": "..." }` adds or enables one, `DELETE /api/agents/entries?name=...` removes or disables one, and `DELETE /api/agents` resets the list. Each answers with the new list.
 - `/api/pr/count` gives the number of merged PRs to fetch. It takes the same work schedule parameters.
 - `/api/calendar` answers `{ timeZone }`: the time zone of the schedule the dashboard started with, or `null`.

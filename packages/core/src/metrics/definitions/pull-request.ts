@@ -1,5 +1,5 @@
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import { agentShare, agentTally, ONLY_AUTHOR, type AgentTally } from '../agent-prs.js';
+import { agentShare, agentTally, INCLUDE_AGENTS, ONLY_AUTHOR, type AgentTally } from '../agent-prs.js';
 import { commentedShare } from '../commented-prs.js';
 import { commentCount, prSize, reviewerCount } from '../discussion.js';
 import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
@@ -21,6 +21,7 @@ const commentedPrs: PanelMetricDefinition = {
   panelOnly: true,
   panelKind: 'commentedShare',
   readsAgents: true,
+  options: [INCLUDE_AGENTS],
   calculate: (pullRequests, _statistic, measurement) => commentedShare(pullRequests, measurement.agents),
 };
 
@@ -53,6 +54,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     perPullRequest: true,
     distribution: reviewWaitingHours,
     readsAgents: true,
+    options: [INCLUDE_AGENTS],
     calculate: (pullRequests, statistic, measurement) =>
       summarize(
         pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, measurement)),
@@ -75,6 +77,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     inWorkingTime: true,
     perPullRequest: true,
     reviewTimeMap: true,
+    options: [INCLUDE_AGENTS],
     calculate: (pullRequests, statistic, measurement) =>
       summarize(
         pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.schedule)),
@@ -100,6 +103,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     perPullRequest: true,
     accompanyingPanel: commentedPrs,
     readsAgents: true,
+    options: [INCLUDE_AGENTS],
     calculate: (pullRequests, statistic, { agents }) => {
       const counts = pullRequests.map((pullRequest) => commentCount(pullRequest, agents));
       return statistic === 'total' ? counts.reduce((sum, count) => sum + count, 0) : summarize(counts, statistic);
@@ -113,6 +117,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     statistics: ['median', 'p90'],
     perPullRequest: true,
     readsAgents: true,
+    options: [INCLUDE_AGENTS],
     calculate: (pullRequests, statistic, { agents }) =>
       summarize(
         pullRequests.map((pullRequest) => reviewerCount(pullRequest, agents)),

@@ -1,46 +1,12 @@
 import { expect, test } from 'vitest';
 import {
-  InMemoryAgentListSetting,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  NO_AGENT_CHANGES,
   explainPullRequest,
   queryMetric,
-  type Actor,
   type AgentListChanges,
-  type FetchedPullRequest,
   type PullRequestActivity,
-  type RepositoryRef,
 } from '../../../src/index.js';
+import { agentBot, agentUser, ann, at, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.js';
 import { readPullRequests } from '../../read-pull-requests.js';
-
-const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
-const now = new Date('2026-03-20T10:00:00Z');
-
-const ann: Actor = { login: 'ann', isBot: false };
-const bob: Actor = { login: 'bob', isBot: false };
-const agentUser: Actor = { login: 'Claude', isBot: false };
-const agentBot: Actor = { login: 'copilot-pull-request-reviewer', isBot: true };
-const otherBot: Actor = { login: 'dependabot', isBot: true };
-
-const at = (hour: string) => `2026-02-10T${hour}:00:00Z`;
-const commentBy = (actor: Actor, hour: string) => ({ actor, at: at(hour) });
-
-function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullRequestActivity {
-  return {
-    number: 1,
-    author: ann,
-    createdAt: at('08'),
-    mergedAt: at('18'),
-    additions: 1,
-    deletions: 0,
-    draftEvents: [],
-    comments: [],
-    reviewComments: [],
-    reviews: [],
-    ...overrides,
-  };
-}
 
 const agentThenPerson = pullRequest({
   comments: [commentBy(agentUser, '09'), commentBy(agentBot, '10'), commentBy(bob, '12')],
@@ -51,16 +17,6 @@ const onlyAgents = pullRequest({
   reviewComments: [commentBy(agentBot, '10')],
   reviews: [{ ...commentBy(agentBot, '10'), hasBody: true }],
 });
-
-function portsOf(pullRequests: FetchedPullRequest[], changes: AgentListChanges = NO_AGENT_CHANGES) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  return {
-    pullRequests: source,
-    repositories: new InMemoryRepositoryFinder(repository),
-    agentList: new InMemoryAgentListSetting(changes),
-  };
-}
 
 async function valueOf(
   metric: string,
