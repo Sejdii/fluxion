@@ -39,7 +39,7 @@ _Avoid_: Auto export
 ## Pull request lifecycle
 
 **Agent**:
-A coding tool that writes commits or opens pull requests, such as Claude or Copilot, known by a GitHub login or a commit email on the **agent list**. Dependency bots such as Dependabot and Renovate are not agents.
+A coding tool that writes commits, opens pull requests or reviews them, such as Claude or Copilot, known by a GitHub login or a commit email on the **agent list**. Dependency bots such as Dependabot and Renovate are not agents.
 _Avoid_: AI, bot, assistant
 
 **Agent list**:
@@ -55,8 +55,12 @@ The moment a pull request first becomes open to review: its creation if it was o
 _Avoid_: Opened, created (for durations)
 
 **Human reviewer**:
-A person, other than the pull request's author, who comments on or reviews the pull request. Bots are never human reviewers. An account that no longer exists counts as a human.
+A person, other than the pull request's author, who comments on or reviews the pull request. Bots and **agents** are never human reviewers, even an agent with an ordinary user account. An account that no longer exists counts as a human.
 _Avoid_: Participant, commenter
+
+**Include agents**:
+The **metric option** that counts every account on the **agent list**, bot or not, as if it were a **human reviewer**, in review waiting time, review completion time, the review time map, **Comments**, **Reviewers** and **Commented PRs**. It is off by default and is one choice for all of them. Other bots stay excluded, and the pull request's own author is still never its reviewer.
+_Avoid_: Count AI, include bots
 
 **First response**:
 The first comment or review by a human reviewer after the pull request is ready for review. If there is none, the merge itself counts as the first response.
@@ -153,7 +157,7 @@ Lines changed or commits divided by the number of days of a period or range, so 
 _Avoid_: Velocity, productivity, throughput, average per day
 
 **Comments**:
-The number of human comments on a merged PR: issue comments, inline review comments and non-empty review bodies, including the author's replies. The number of comments in a period is the sum over the merged PRs of that period.
+The number of comments by people on a merged PR, leaving out bots and **agents** unless **Include agents** is on: issue comments, inline review comments and non-empty review bodies, including the author's replies. The number of comments in a period is the sum over the merged PRs of that period.
 _Avoid_: Discussion size
 
 **Reviewers**:

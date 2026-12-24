@@ -4,7 +4,8 @@ import { commentedShare } from '../commented-prs.js';
 import { commentCount, prSize, reviewerCount } from '../discussion.js';
 import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
 import { summarize } from '../statistics.js';
-import type { Measurement, PanelMetricDefinition, PullRequestMetricDefinition } from './types.js';
+import type { Measurement } from '../measurement.js';
+import type { PanelMetricDefinition, PullRequestMetricDefinition } from './types.js';
 
 function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally {
   return agentTally(pullRequests, measurement.agents);
@@ -19,7 +20,8 @@ const commentedPrs: PanelMetricDefinition = {
   perPullRequest: true,
   panelOnly: true,
   panelKind: 'commentedShare',
-  calculate: (pullRequests) => commentedShare(pullRequests),
+  readsResponses: true,
+  calculate: (pullRequests, _statistic, measurement) => commentedShare(pullRequests, measurement.agents),
 };
 
 export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
@@ -50,9 +52,10 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     inWorkingTime: true,
     perPullRequest: true,
     distribution: reviewWaitingHours,
+    readsResponses: true,
     calculate: (pullRequests, statistic, measurement) =>
       summarize(
-        pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, measurement.schedule)),
+        pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, measurement)),
         statistic,
       ),
   },
@@ -96,8 +99,9 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     statistics: ['median', 'p90', 'total'],
     perPullRequest: true,
     accompanyingPanel: commentedPrs,
-    calculate: (pullRequests, statistic) => {
-      const counts = pullRequests.map(commentCount);
+    readsResponses: true,
+    calculate: (pullRequests, statistic, { agents }) => {
+      const counts = pullRequests.map((pullRequest) => commentCount(pullRequest, agents));
       return statistic === 'total' ? counts.reduce((sum, count) => sum + count, 0) : summarize(counts, statistic);
     },
   },
@@ -108,7 +112,12 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     description: 'Distinct human reviewers per pull request',
     statistics: ['median', 'p90'],
     perPullRequest: true,
-    calculate: (pullRequests, statistic) => summarize(pullRequests.map(reviewerCount), statistic),
+    readsResponses: true,
+    calculate: (pullRequests, statistic, { agents }) =>
+      summarize(
+        pullRequests.map((pullRequest) => reviewerCount(pullRequest, agents)),
+        statistic,
+      ),
   },
   commentedPrs,
   {

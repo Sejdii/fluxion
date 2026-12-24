@@ -59,8 +59,11 @@ async function onlyRepository(finder: RepositoryFinder): Promise<RepositoryRef> 
   );
 }
 
-function workingHoursToFirstResponse(pullRequest: FetchedPullRequest, schedule: WorkSchedule): number | undefined {
-  const response = firstResponseOf(pullRequest);
+function workingHoursToFirstResponse(
+  pullRequest: FetchedPullRequest,
+  response: FirstResponse | null,
+  schedule: WorkSchedule,
+): number | undefined {
   return response ? rounded(workingHoursBetween(schedule, readyForReviewAt(pullRequest), response.at)) : undefined;
 }
 
@@ -72,14 +75,15 @@ function agentsOn(pullRequest: FetchedPullRequest, rule: AgentRule): string[] {
 }
 
 function factsOf(pullRequest: FetchedPullRequest, schedule: WorkSchedule | undefined, rule: AgentRule) {
-  const responseHours = schedule ? workingHoursToFirstResponse(pullRequest, schedule) : undefined;
+  const firstResponse = firstResponseOf(pullRequest, rule);
+  const responseHours = schedule ? workingHoursToFirstResponse(pullRequest, firstResponse, schedule) : undefined;
   return {
     readyForReviewAt: readyForReviewAt(pullRequest),
-    firstResponse: firstResponseOf(pullRequest),
+    firstResponse,
     ...(responseHours === undefined ? {} : { firstResponseWorkingHours: responseHours }),
     mergedAt: pullRequest.mergedAt,
-    comments: commentCount(pullRequest),
-    reviewers: reviewerLogins(pullRequest),
+    comments: commentCount(pullRequest, rule),
+    reviewers: reviewerLogins(pullRequest, rule),
     agentPr: isAgentPr(pullRequest, rule),
     openedByAgent: isOpenedByAgent(pullRequest, rule),
     agents: agentsOn(pullRequest, rule),

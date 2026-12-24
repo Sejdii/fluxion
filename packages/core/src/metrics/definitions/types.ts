@@ -3,16 +3,11 @@ import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import type { AgentRule, AgentTally } from '../agent-prs.js';
 import type { DistributionMeasure } from '../distribution.js';
 import type { LineTotals } from '../lines-changed.js';
+import type { Measurement } from '../measurement.js';
 import type { MetricInfo } from '../metric-info.js';
 import type { Presentation, UnplacedPresentation } from '../presentation.js';
 import type { Statistic } from '../statistics.js';
 import type { AgentShareView, CommitShareView, SharePanelKind } from '../view-kind.js';
-import type { WorkSchedule } from '../../calendar/work-schedule.js';
-
-export interface Measurement {
-  schedule?: WorkSchedule | undefined;
-  agents: AgentRule;
-}
 
 interface PullRequestMetricBase extends MetricInfo {
   perPullRequest: boolean;
@@ -21,6 +16,7 @@ interface PullRequestMetricBase extends MetricInfo {
   weeklyHeatmap?: true;
   calendarHeatmap?: true;
   reviewTimeMap?: true;
+  readsResponses?: true;
   accompanyingPanel?: PanelMetricDefinition;
   view?: AgentShareView;
   tally?(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally;

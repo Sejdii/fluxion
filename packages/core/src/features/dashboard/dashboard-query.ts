@@ -10,6 +10,7 @@ import { displayName, type PullRequestActivity, type RepositoryRef } from '../..
 import type { DateRange } from '../../calendar/date-range.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { AgentRule } from '../../metrics/agent-prs.js';
+import type { Measurement } from '../../metrics/measurement.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
@@ -97,7 +98,11 @@ interface Pools {
 }
 
 function dashboardSummaryOf(definition: PullRequestMetricDefinition, sample: Sample, pools: Pools): SampleSummary {
-  return summaryOf(definition, sample, definition.statistics, { schedule: pools.workSchedule, agents: pools.agents });
+  return summaryOf(definition, sample, definition.statistics, measurementOf(pools));
+}
+
+function measurementOf({ workSchedule, agents }: Pools): Measurement {
+  return { schedule: workSchedule, agents };
 }
 
 function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): DashboardMetric {
@@ -130,14 +135,14 @@ function panelsOf(
 ) {
   return {
     ...(definition.distribution
-      ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, pools.workSchedule) }
+      ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, measurementOf(pools)) }
       : {}),
     ...(definition.weeklyHeatmap
       ? { weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, pools.workSchedule) }
       : {}),
     ...(definition.calendarHeatmap ? { calendarHeatmap: calendarHeatmapOf(pools, now) } : {}),
     ...(definition.reviewTimeMap
-      ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, schedule: pools.workSchedule }) }
+      ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, measurement: measurementOf(pools) }) }
       : {}),
     ...(definition.accompanyingPanel
       ? { sharePanel: commentedPrsPanelOf(definition.accompanyingPanel, buckets, pools) }
@@ -165,7 +170,7 @@ function commentedPrsPanelOf(
     selected: pools.selected,
     coverageOf: (span) => pools.history.coverageOf(span),
     period: pools.period,
-    measurement: { schedule: pools.workSchedule, agents: pools.agents },
+    measurement: measurementOf(pools),
   });
 }
 

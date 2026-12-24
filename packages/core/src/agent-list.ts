@@ -5,6 +5,7 @@ export const BUILT_IN_AGENTS: readonly string[] = [
   'noreply@anthropic.com',
   'copilot',
   'copilot-swe-agent',
+  'copilot-pull-request-reviewer',
   'codex',
   'noreply@openai.com',
   'codex@openai.com',

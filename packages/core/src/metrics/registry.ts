@@ -1,7 +1,8 @@
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { gitMetrics } from './definitions/git.js';
 import { pullRequestMetrics } from './definitions/pull-request.js';
-import type { Measurement, PullRequestMetricDefinition } from './definitions/types.js';
+import type { PullRequestMetricDefinition } from './definitions/types.js';
+import type { Measurement } from './measurement.js';
 import type { MetricInfo } from './metric-info.js';
 import { describedOptions, type DeclaredMetricOption } from './metric-option.js';
 

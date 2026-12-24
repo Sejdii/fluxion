@@ -1,6 +1,7 @@
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../source/pull-request-source.js';
 import type { PeriodBucket } from '../calendar/periods.js';
 import { humanComments } from './discussion.js';
+import type { Measurement } from './measurement.js';
 import {
   hoursSinceReady,
   readyForReviewAt,
@@ -9,7 +10,6 @@ import {
   totalReviewHours,
 } from './review-time.js';
 import { summarize } from './statistics.js';
-import type { WorkSchedule } from '../calendar/work-schedule.js';
 
 export interface ReviewTimeMapPoint {
   repository: string;
@@ -37,17 +37,17 @@ export interface ReviewTimeMap {
 export interface ReviewTimeMapInput {
   buckets: PeriodBucket<PullRequestActivity>[];
   locations: ReadonlyMap<PullRequestActivity, RepositoryRef>;
-  schedule?: WorkSchedule | undefined;
+  measurement: Measurement;
 }
 
 function urlOf({ host, owner, name }: RepositoryRef, number: number): string {
   return `https://${host}/${owner}/${name}/pull/${number}`;
 }
 
-function commentOffsetsOf(pullRequest: PullRequestActivity, schedule: WorkSchedule | undefined): number[] {
+function commentOffsetsOf(pullRequest: PullRequestActivity, { agents, schedule }: Measurement): number[] {
   const ready = Date.parse(readyForReviewAt(pullRequest));
   const merged = Date.parse(pullRequest.mergedAt);
-  return humanComments(pullRequest)
+  return humanComments(pullRequest, agents)
     .map(({ at }) => at)
     .filter((at) => Date.parse(at) >= ready && Date.parse(at) <= merged)
     .sort((a, b) => Date.parse(a) - Date.parse(b))
@@ -58,18 +58,19 @@ function pointOf(
   pullRequest: PullRequestActivity,
   period: string,
   location: RepositoryRef,
-  schedule: WorkSchedule | undefined,
+  measurement: Measurement,
 ): ReviewTimeMapPoint {
+  const { agents, schedule } = measurement;
   return {
     repository: displayName(location),
     number: pullRequest.number,
     url: urlOf(location, pullRequest.number),
     period,
-    waitingHours: reviewWaitingHours(pullRequest, schedule),
-    completionHours: reviewCompletionHours(pullRequest, schedule),
+    waitingHours: reviewWaitingHours(pullRequest, measurement),
+    completionHours: reviewCompletionHours(pullRequest, measurement),
     totalHours: totalReviewHours(pullRequest, schedule),
-    comments: humanComments(pullRequest).length,
-    commentOffsets: commentOffsetsOf(pullRequest, schedule),
+    comments: humanComments(pullRequest, agents).length,
+    commentOffsets: commentOffsetsOf(pullRequest, measurement),
   };
 }
 
@@ -86,10 +87,10 @@ function mediansOf(points: ReviewTimeMapPoint[]): ReviewTimeMedians {
   };
 }
 
-export function reviewTimeMapOf({ buckets, locations, schedule }: ReviewTimeMapInput): ReviewTimeMap {
+export function reviewTimeMapOf({ buckets, locations, measurement }: ReviewTimeMapInput): ReviewTimeMap {
   const points = buckets.flatMap((bucket) =>
     bucket.items.map((pullRequest) =>
-      pointOf(pullRequest, bucket.label, locations.get(pullRequest) as RepositoryRef, schedule),
+      pointOf(pullRequest, bucket.label, locations.get(pullRequest) as RepositoryRef, measurement),
     ),
   );
   const periodMedians = Object.fromEntries(
