@@ -9,7 +9,7 @@ import {
   totalReviewHours,
 } from './review-time.js';
 import { summarize } from './statistics.js';
-import type { WorkSchedule } from './work-schedule.js';
+import type { WorkSchedule } from '../calendar/work-schedule.js';
 
 export interface ReviewTimeMapPoint {
   repository: string;

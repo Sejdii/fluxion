@@ -7,7 +7,7 @@ import type { MetricInfo } from '../metric-info.js';
 import type { Presentation, UnplacedPresentation } from '../presentation.js';
 import type { Statistic } from '../statistics.js';
 import type { AgentShareView, CommitShareView, SharePanelKind } from '../view-kind.js';
-import type { WorkSchedule } from '../work-schedule.js';
+import type { WorkSchedule } from '../../calendar/work-schedule.js';
 
 export interface Measurement {
   schedule?: WorkSchedule | undefined;

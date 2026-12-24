@@ -15,7 +15,7 @@ import type { MetricInfo } from '../../metrics/metric-info.js';
 import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
 import { listMetricsOf, statisticsOf } from '../../metrics/registry.js';
-import type { WorkSchedule } from '../../metrics/work-schedule.js';
+import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import type {
   CommitActivity,
   GitHistorySource,

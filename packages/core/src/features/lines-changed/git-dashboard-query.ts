@@ -19,7 +19,7 @@ import type { MetricOptions } from '../../metrics/metric-option.js';
 import { chartOf, readingsOf, type MetricChart } from '../../metrics/metric-chart.js';
 import type { ViewKind } from '../../metrics/view-kind.js';
 import { presentationOf, type MetricPresentation, type Presentation } from '../../metrics/presentation.js';
-import type { WorkSchedule } from '../../metrics/work-schedule.js';
+import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { SampleSummary } from '../../metrics/sample-summary.js';
 import { trendOf, type Trend } from '../../metrics/trend.js';

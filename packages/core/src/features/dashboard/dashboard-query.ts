@@ -13,7 +13,7 @@ import type { AgentRule } from '../../metrics/agent-prs.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
 import { resolvePeriods } from '../../calendar/resolve-periods.js';
-import type { WorkSchedule } from '../../metrics/work-schedule.js';
+import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { MetricOptions } from '../../metrics/metric-option.js';
 import { definitionsOf } from '../../metrics/registry.js';

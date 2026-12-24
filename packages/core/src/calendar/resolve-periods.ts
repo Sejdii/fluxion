@@ -1,5 +1,5 @@
 import { UsageError } from '../errors.js';
-import type { WorkSchedule } from '../metrics/work-schedule.js';
+import type { WorkSchedule } from './work-schedule.js';
 import type { DateRange } from './date-range.js';
 import { checkWorkingDays, type Bucketing } from './periods.js';
 import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, parsePeriod, resolveRange, validDate } from './range.js';

@@ -3,7 +3,7 @@ import { OVERALL_LABEL, type Period, type QueryPeriod } from './range.js';
 import { DAY_MS, dayBefore, isoDate, utcDay } from './dates.js';
 import type { DateRange } from './date-range.js';
 import { overlapOf } from './read-window.js';
-import { isWorkingWeekday, type WorkSchedule } from '../metrics/work-schedule.js';
+import { isWorkingWeekday, type WorkSchedule } from './work-schedule.js';
 import { nextSprintStart, requireSprint, sprintStartOn, type Sprint } from './sprint.js';
 import { calendarDateOf, calendarZoneOf } from './time-zone.js';
 
