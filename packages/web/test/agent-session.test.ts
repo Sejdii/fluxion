@@ -1,6 +1,7 @@
 import type { AgentEntry, Dashboard, GitDashboard, GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
+import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 
@@ -179,4 +180,32 @@ test('eachReadingIsLoadedOnceAndNeverShownForTheOther', async () => {
 
   expect(session.getState()).toMatchObject({ dashboard: { includeAgents: false } });
   expect(asked).toEqual([undefined, true]);
+});
+
+test('aSecondChoiceMadeBeforeTheFirstLoadsKeepsBoth', async () => {
+  const { session } = await startedCountingReadings();
+
+  session.chooseIncludeAgents(true);
+  session.chooseAgentMode(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: true } });
+});
+
+async function loadingOnlyWithoutAgents(query: Query): Promise<Dashboard> {
+  if (query.includeAgents) throw new Error('No answer');
+  return {} as Dashboard;
+}
+
+test('aChoiceThatFailsToLoadIsNotKept', async () => {
+  const source = fakeSource({ dashboard: loadingOnlyWithoutAgents });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agentsError: 'No answer' });
+  expect(session.getState().query?.includeAgents).toBeUndefined();
 });
