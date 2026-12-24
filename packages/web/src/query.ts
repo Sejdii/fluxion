@@ -8,12 +8,30 @@ export interface Range {
   until: string;
 }
 
-export interface Query extends Range, DashboardSettings {
-  repos: string[];
-  period: Period;
+export interface AgentChoices {
   onlyAuthor?: boolean;
   gitOnlyAuthor?: boolean;
   includeAgents?: boolean;
+}
+
+export interface Query extends Range, DashboardSettings, AgentChoices {
+  repos: string[];
+  period: Period;
+}
+
+const NO_AGENT_CHOICES: Required<AgentChoices> = { onlyAuthor: false, gitOnlyAuthor: false, includeAgents: false };
+const SENT_AGENT_CHOICES = ['onlyAuthor', 'includeAgents'] as const;
+
+export function agentChoicesOf(query: AgentChoices): Required<AgentChoices> {
+  return {
+    onlyAuthor: query.onlyAuthor === true,
+    gitOnlyAuthor: query.gitOnlyAuthor === true,
+    includeAgents: query.includeAgents === true,
+  };
+}
+
+function sentChoicesOf(query: AgentChoices) {
+  return SENT_AGENT_CHOICES.filter((name) => query[name]);
 }
 
 const DEFAULT_MONTHS = 12;
@@ -39,14 +57,11 @@ export function countQueryString(query: Query): string {
 
 export function queryKey(query: Query): string {
   const repos = [...query.repos].sort().join(',');
-  const key = [repos, query.since, query.until, query.period, settingsKey(query)];
-  if (query.onlyAuthor) key.push('onlyAuthor');
-  if (query.includeAgents) key.push('includeAgents');
-  return key.join('|');
+  return [repos, query.since, query.until, query.period, settingsKey(query), ...sentChoicesOf(query)].join('|');
 }
 
 export function selectionKey(query: Query): string {
-  return queryKey({ ...query, period: 'monthly', onlyAuthor: false, includeAgents: false });
+  return queryKey({ ...query, period: 'monthly', ...NO_AGENT_CHOICES });
 }
 
 export function queryString(query: Query, refresh: boolean): string {
@@ -57,8 +72,7 @@ export function queryString(query: Query, refresh: boolean): string {
     period: query.period,
     ...settingsParams(query),
   });
-  if (query.onlyAuthor) params.set('onlyAuthor', 'true');
-  if (query.includeAgents) params.set('includeAgents', 'true');
+  sentChoicesOf(query).forEach((name) => params.set(name, 'true'));
   if (refresh) params.set('refresh', 'true');
   return params.toString();
 }

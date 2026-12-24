@@ -127,24 +127,23 @@ test('aChangedAgentListShowsUpInTheGitHistory', async () => {
 });
 
 async function startedCountingReadings() {
-  const asked: (boolean | undefined)[] = [];
+  let loads = 0;
   const source = fakeSource({
-    dashboard: async (query) => {
-      asked.push(query.includeAgents);
-      return {
+    dashboard: async (query) =>
+      ({
+        load: ++loads,
         includeAgents: query.includeAgents ?? false,
         onlyAuthor: query.onlyAuthor ?? false,
-      } as unknown as Dashboard;
-    },
+      }) as unknown as Dashboard,
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
   await settle();
-  return { session, asked };
+  return session;
 }
 
 test('includingAgentsLoadsThatReadingWithoutLeavingTheDashboard', async () => {
-  const { session } = await startedCountingReadings();
+  const session = await startedCountingReadings();
 
   session.chooseIncludeAgents(true);
   const meanwhile = session.getState().loading;
@@ -158,7 +157,7 @@ test('includingAgentsLoadsThatReadingWithoutLeavingTheDashboard', async () => {
 });
 
 test('includingAgentsAndTheModeDoNotChangeEachOther', async () => {
-  const { session } = await startedCountingReadings();
+  const session = await startedCountingReadings();
 
   session.chooseAgentMode(true);
   await settle();
@@ -170,20 +169,29 @@ test('includingAgentsAndTheModeDoNotChangeEachOther', async () => {
   expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: false } });
 });
 
-test('eachReadingIsLoadedOnceAndNeverShownForTheOther', async () => {
-  const { session, asked } = await startedCountingReadings();
-
+async function includedThenLeftOut() {
+  const session = await startedCountingReadings();
   session.chooseIncludeAgents(true);
   await settle();
   session.chooseIncludeAgents(false);
   await settle();
+  return session;
+}
+
+test('leavingAgentsOutAgainNeverShowsTheOtherReading', async () => {
+  const session = await includedThenLeftOut();
 
   expect(session.getState()).toMatchObject({ dashboard: { includeAgents: false } });
-  expect(asked).toEqual([undefined, true]);
+});
+
+test('aReadingAlreadyLoadedIsNotLoadedAgain', async () => {
+  const session = await includedThenLeftOut();
+
+  expect(session.getState()).toMatchObject({ dashboard: { load: 1 } });
 });
 
 test('aSecondChoiceMadeBeforeTheFirstLoadsKeepsBoth', async () => {
-  const { session } = await startedCountingReadings();
+  const session = await startedCountingReadings();
 
   session.chooseIncludeAgents(true);
   session.chooseAgentMode(true);

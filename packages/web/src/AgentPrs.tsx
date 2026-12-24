@@ -1,5 +1,5 @@
 import type { AgentEntry, DashboardMetric } from '@fluxion/core';
-import { useState, type SyntheticEvent } from 'react';
+import { useState, type ReactNode, type SyntheticEvent } from 'react';
 
 export interface AgentControls {
   entries: AgentEntry[] | null;
@@ -26,23 +26,31 @@ function readsAgents({ onlyAuthor, includeAgents }: DashboardMetric): boolean {
   return onlyAuthor !== undefined || includeAgents !== undefined;
 }
 
+function SwitchRow({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <div className="switches">
+      <div className="seg" {...(label ? { role: 'group', 'aria-label': label } : {})}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function AgentModeSwitch({ metric, controls }: AgentPartProps) {
   if (!controls || metric.onlyAuthor === undefined) return null;
   return (
-    <div className="switches">
-      <div className="seg" role="group" aria-label="Counting">
-        {MODES.map(({ label, onlyAuthor }) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={metric.onlyAuthor === onlyAuthor}
-            onClick={() => controls.onMode(onlyAuthor)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <SwitchRow label="Counting">
+      {MODES.map(({ label, onlyAuthor }) => (
+        <button
+          key={label}
+          type="button"
+          aria-pressed={metric.onlyAuthor === onlyAuthor}
+          onClick={() => controls.onMode(onlyAuthor)}
+        >
+          {label}
+        </button>
+      ))}
+    </SwitchRow>
   );
 }
 
@@ -50,13 +58,11 @@ export function IncludeAgentsSwitch({ metric, controls }: AgentPartProps) {
   const { includeAgents } = metric;
   if (!controls || includeAgents === undefined) return null;
   return (
-    <div className="switches">
-      <div className="seg">
-        <button type="button" aria-pressed={includeAgents} onClick={() => controls.onIncludeAgents(!includeAgents)}>
-          Include agents
-        </button>
-      </div>
-    </div>
+    <SwitchRow>
+      <button type="button" aria-pressed={includeAgents} onClick={() => controls.onIncludeAgents(!includeAgents)}>
+        Include agents
+      </button>
+    </SwitchRow>
   );
 }
 

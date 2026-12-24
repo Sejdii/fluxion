@@ -5,6 +5,7 @@ import { Settings } from './Settings.js';
 import { groupByHost, toggledRepositories } from './repositories.js';
 import { areSettingsValid, settingsKey } from './dashboard-settings.js';
 import {
+  agentChoicesOf,
   applyChoice,
   isDayPeriodAllowed,
   snapToYears,
@@ -223,12 +224,7 @@ function useControls({
   const todayFor = ({ workSchedule }: Query) => calendarToday(today, calendarZone(workSchedule, serverTimeZone));
   const apply = () => {
     setOpen(false);
-    const readings = {
-      onlyAuthor: applied.onlyAuthor === true,
-      gitOnlyAuthor: applied.gitOnlyAuthor === true,
-      includeAgents: applied.includeAgents === true,
-    };
-    const chosen = { ...draft, period: applied.period, ...readings };
+    const chosen = { ...draft, period: applied.period, ...agentChoicesOf(applied) };
     onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(draft)));
   };
   const pickPeriod = (period: Period) => {
