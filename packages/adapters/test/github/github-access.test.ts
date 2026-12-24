@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { githubAccess } from '../src/github/github-cli-executor.js';
+import { githubAccess } from '../../src/github/github-cli-executor.js';
 
 const originalPath = process.env.PATH;
 

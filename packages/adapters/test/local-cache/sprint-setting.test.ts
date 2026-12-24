@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileAutoSaveSetting, fileDefaultPortSetting, fileSprintSetting } from '../src/index.js';
+import { fileAutoSaveSetting, fileDefaultPortSetting, fileSprintSetting } from '../../src/index.js';
 
 let home: string;
 const sprint = { start: '2026-05-04', end: '2026-05-15' };

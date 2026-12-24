@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DataError, type ExportSlot } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { exportStore, readMigrations } from '../src/index.js';
+import { exportStore, readMigrations } from '../../src/index.js';
 
 const hostSlot = (name: string): ExportSlot => ({
   current: { host: 'new.ghe.com', owner: 'team', name },

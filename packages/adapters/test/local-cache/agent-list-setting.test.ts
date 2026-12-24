@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileAgentListSetting, fileSprintSetting } from '../src/index.js';
+import { fileAgentListSetting, fileSprintSetting } from '../../src/index.js';
 
 let home: string;
 const changes = { added: ['our-agent'], disabled: ['claude'] };

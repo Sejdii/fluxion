@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DataError, type RepositoryExport } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { exportStore } from '../src/index.js';
+import { exportStore } from '../../src/index.js';
 
 const exported: RepositoryExport = {
   repository: { host: 'old.example.com', owner: 'team', name: 'web' },

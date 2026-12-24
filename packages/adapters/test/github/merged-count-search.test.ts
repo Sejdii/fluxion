@@ -1,7 +1,7 @@
 import type { RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import type { GithubApi, GraphqlVariables } from '../src/github/github-api.js';
-import { GitHubPullRequestSource } from '../src/index.js';
+import type { GithubApi, GraphqlVariables } from '../../src/github/github-api.js';
+import { GitHubPullRequestSource } from '../../src/index.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'team', name: 'web' };
 

@@ -1,7 +1,7 @@
 import type { DateRange, RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import type { GithubApi } from '../src/github/github-api.js';
-import { GitHubPullRequestSource } from '../src/index.js';
+import type { GithubApi } from '../../src/github/github-api.js';
+import { GitHubPullRequestSource } from '../../src/index.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'team', name: 'web' };
 const range: DateRange = { since: '2026-03-01', until: '2026-03-31' };

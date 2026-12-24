@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { RepositoryRef } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileLocalCache } from '../src/index.js';
+import { fileLocalCache } from '../../src/index.js';
 
 const web: RepositoryRef = { host: 'GHE.example.com', owner: 'Team', name: 'web' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

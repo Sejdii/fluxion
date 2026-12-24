@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { UsageError } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { readMigrations } from '../src/index.js';
+import { readMigrations } from '../../src/index.js';
 
 let directory: string;
 
