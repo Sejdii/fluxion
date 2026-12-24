@@ -8,9 +8,15 @@ export const ONLY_AUTHOR: MetricOption = {
   help: 'count just the pull requests an agent account opened',
 };
 
+export const INCLUDE_AGENTS: MetricOption = {
+  name: 'includeAgents',
+  help: 'count the accounts on the agent list as human reviewers',
+};
+
 export interface AgentRule {
   isAgent(identity: AgentIdentity): boolean;
   onlyAuthor: boolean;
+  includeAgents: boolean;
 }
 
 export interface AgentTally {

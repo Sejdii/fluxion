@@ -3,21 +3,22 @@ import { listMetricOptions, OptionNotAcceptedError, type MetricOption } from '@f
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
-const optionOf = (family: string) => listMetricOptions(family)[0] as MetricOption;
+const optionOf = (family: string, name: string) =>
+  listMetricOptions(family).find((option) => option.name === name) as MetricOption;
 
-function refusing(family: string, acceptedBy: string) {
-  const metric = () => Promise.reject(new OptionNotAcceptedError(optionOf(family), [acceptedBy]));
+function refusing(family: string, name: string, acceptedBy: string) {
+  const metric = () => Promise.reject(new OptionNotAcceptedError(optionOf(family, name), [acceptedBy]));
   return outcomeOf(fakeRunners({ metric }), [family, acceptedBy, 'total', 'monthly']);
 }
 
 test('aRefusedSwitchIsNamedByItsFlag', async () => {
-  const outcome = await refusing('pr', 'agentPrs');
+  const outcome = await refusing('pr', 'onlyAuthor', 'agentPrs');
 
   expect(outcome).toMatchObject({ code: 1, stderr: 'error: --only-author works only with agentPrs\n' });
 });
 
 test('aRefusedValuedOptionIsNamedByItsFlagWithTheMetricQuoted', async () => {
-  const outcome = await refusing('git', 'linesChanged');
+  const outcome = await refusing('git', 'part', 'linesChanged');
 
   expect(outcome).toMatchObject({ code: 1, stderr: 'error: --part works only with "linesChanged"\n' });
 });

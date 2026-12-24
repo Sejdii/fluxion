@@ -55,7 +55,7 @@ The moment a pull request first becomes open to review: its creation if it was o
 _Avoid_: Opened, created (for durations)
 
 **Human reviewer**:
-A person, other than the pull request's author, who comments on or reviews the pull request. Bots and **agents** are never human reviewers, even an agent with an ordinary user account. An account that no longer exists counts as a human.
+A person, other than the pull request's author, who comments on or reviews the pull request. Bots and **agents** are never human reviewers, even an agent with an ordinary user account, unless **Include agents** is on. An account that no longer exists counts as a human.
 _Avoid_: Participant, commenter
 
 **Include agents**:
