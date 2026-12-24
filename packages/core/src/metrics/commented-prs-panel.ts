@@ -3,7 +3,8 @@ import type { PeriodBucket } from '../calendar/periods.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { commentedCount } from './commented-prs.js';
 import { NEUTRAL_JUDGEMENT, type Judgement } from './presentation.js';
-import type { Measurement, PanelMetricDefinition, PullRequestMetricDefinition } from './definitions/types.js';
+import type { Measurement } from './measurement.js';
+import type { PanelMetricDefinition, PullRequestMetricDefinition } from './definitions/types.js';
 import { summaryOf, type Sample, type SampleSummary } from './sample-summary.js';
 import { trendOf, type Trend, type TrendRow } from './trend.js';
 import type { SharePanelKind } from './view-kind.js';
@@ -38,7 +39,7 @@ export interface CommentedPrsInput {
 function summarized(definition: PullRequestMetricDefinition, sample: Sample, measurement: Measurement) {
   return {
     ...summaryOf(definition, sample, ['share' as const], measurement),
-    commented: commentedCount(sample.pullRequests),
+    commented: commentedCount(sample.pullRequests, measurement.agents),
   };
 }
 

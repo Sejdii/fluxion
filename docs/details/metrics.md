@@ -36,7 +36,7 @@ period   reviewWaitingTime (hours)  n
 ```
 
 - The clock starts when the PR is ready for review (creation, or leaving draft). Draft time is not counted.
-- Waiting time ends at the first comment or review by a human reviewer (not the author, not a bot). A PR with no such response uses its merge as the first response, so its waiting time is its total review time.
+- Waiting time ends at the first comment or review by a human reviewer (not the author, not a bot, not an account on the [agent list](cli.md#agents)). A PR with no such response uses its merge as the first response, so its waiting time is its total review time.
 - A value of `0` means a response came at the moment the PR became ready.
 - By default every hour of the clock counts. To count only working hours, see [working-time.md](working-time.md).
 
@@ -69,13 +69,13 @@ bin      n  share
 ## Size, comments and reviewers
 
 - `prSize` (lines): additions plus deletions, no exclusions.
-- `comments`: human issue comments, inline review comments and non-empty review bodies, including the author's replies. Bots are excluded.
-- `reviewers`: distinct humans other than the author who commented or submitted a review. People who were only asked to review do not count.
+- `comments`: human issue comments, inline review comments and non-empty review bodies, including the author's replies. Bots and accounts on the [agent list](cli.md#agents) are excluded, also when an agent replies on its own PR.
+- `reviewers`: distinct humans other than the author, so no bots and no agents, who commented or submitted a review. People who were only asked to review do not count.
 - Only the first 100 comments and reviews, and the first 20 inline review threads (20 comments each), of a PR are read. A PR with more than that can, rarely, be missed as commented.
 
 ## Commented PRs
 
-`commentedPrs` is the share, in percent, of a period's merged PRs that have at least one comment or review from a human reviewer (not the author, not a bot; a deleted account counts as human) before the merge. It is the same rule as a first response that is not the merge itself. The uncommented share is `100` minus it. A period with fewer than 5 merged PRs is a low sample, and a period with none shows `-`.
+`commentedPrs` is the share, in percent, of a period's merged PRs that have at least one comment or review from a human reviewer (not the author, not a bot, not an agent; a deleted account counts as human) before the merge. It is the same rule as a first response that is not the merge itself. The uncommented share is `100` minus it. A period with fewer than 5 merged PRs is a low sample, and a period with none shows `-`.
 
 ```bash
 fluxion pr commentedPrs share monthly

@@ -1,7 +1,8 @@
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { isLowSample } from './low-sample.js';
-import type { Measurement, PullRequestMetricDefinition } from './definitions/types.js';
+import type { Measurement } from './measurement.js';
+import type { PullRequestMetricDefinition } from './definitions/types.js';
 import type { AgentTally } from './agent-prs.js';
 import type { Statistic } from './statistics.js';
 

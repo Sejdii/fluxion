@@ -13,7 +13,8 @@ import type { Sprint } from '../../calendar/sprint.js';
 import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
 import { DISTRIBUTION, findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
-import type { Measurement, PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
+import type { Measurement } from '../../metrics/measurement.js';
+import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
 import { sampleDistributionOf, type DistributionMeasure } from '../../metrics/distribution.js';
 import type { Statistic } from '../../metrics/statistics.js';
 
@@ -94,6 +95,8 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   const damagedLog = new DamagedEntryLog();
   const pullRequests = await history.pullRequestsIn(range, { damaged: damagedLog });
   const damaged = damagedLog.take();
+  const agents = await agentRuleOf(definition.readsAgents ? ports.agentList : undefined, request.options);
+  const measurement = { schedule: request.workSchedule, agents };
   const context = {
     range,
     ...(definition.unit ? { unit: definition.unit } : {}),
@@ -106,11 +109,9 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
     return {
       ...context,
       rows: [],
-      distribution: sampleDistributionOf(selection.measure, sample, request.workSchedule),
+      distribution: sampleDistributionOf(selection.measure, sample, measurement),
     };
   }
-  const agents = await agentRuleOf(definition.tally ? ports.agentList : undefined, request.options);
-  const measurement = { schedule: request.workSchedule, agents };
   const calculation = { definition, statistic: selection.statistic, measurement, history };
   return { ...context, rows: bucketsOf(bucketing, pullRequests, now, mergedAt).map((b) => rowOf(calculation, b)) };
 }

@@ -1,4 +1,6 @@
+import type { AgentRule } from './agent-prs.js';
 import { DELETED_ACCOUNT, isHumanReviewer } from './human-reviewer.js';
+import type { Measurement } from './measurement.js';
 import { workingHoursBetween, type WorkSchedule } from '../calendar/work-schedule.js';
 import type { FetchedPullRequest, PullRequestActivity, ReviewActivity } from '../source/pull-request-source.js';
 
@@ -11,18 +13,18 @@ export function readyForReviewAt(pullRequest: FetchedPullRequest): string {
   return firstDraftEvent?.kind === 'ready_for_review' ? firstDraftEvent.at : pullRequest.createdAt;
 }
 
-function firstHumanResponse(pullRequest: FetchedPullRequest): ReviewActivity | undefined {
+function firstHumanResponse(pullRequest: FetchedPullRequest, rule: AgentRule): ReviewActivity | undefined {
   const ready = Date.parse(readyForReviewAt(pullRequest));
   const merged = pullRequest.mergedAt === null ? Infinity : Date.parse(pullRequest.mergedAt);
   const [first] = [...pullRequest.comments, ...pullRequest.reviews]
-    .filter((activity) => isHumanReviewer(pullRequest, activity.actor))
+    .filter((activity) => isHumanReviewer(pullRequest, activity.actor, rule))
     .filter((activity) => Date.parse(activity.at) >= ready && Date.parse(activity.at) < merged)
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   return first;
 }
 
-export function firstResponseOf(pullRequest: FetchedPullRequest): FirstResponse | null {
-  const first = firstHumanResponse(pullRequest);
+export function firstResponseOf(pullRequest: FetchedPullRequest, rule: AgentRule): FirstResponse | null {
+  const first = firstHumanResponse(pullRequest, rule);
   if (first) return { kind: 'human', by: first.actor?.login ?? DELETED_ACCOUNT, at: first.at };
   return pullRequest.mergedAt === null ? null : { kind: 'merge', at: pullRequest.mergedAt };
 }
@@ -31,10 +33,10 @@ function hoursBetween(start: string, end: string, schedule: WorkSchedule | undef
   return schedule ? workingHoursBetween(schedule, start, end) : (Date.parse(end) - Date.parse(start)) / MS_PER_HOUR;
 }
 
-export function reviewWaitingHours(pullRequest: PullRequestActivity, schedule?: WorkSchedule): number {
+export function reviewWaitingHours(pullRequest: PullRequestActivity, { agents, schedule }: Measurement): number {
   return hoursBetween(
     readyForReviewAt(pullRequest),
-    firstHumanResponse(pullRequest)?.at ?? pullRequest.mergedAt,
+    firstHumanResponse(pullRequest, agents)?.at ?? pullRequest.mergedAt,
     schedule,
   );
 }
@@ -43,8 +45,11 @@ export function totalReviewHours(pullRequest: PullRequestActivity, schedule?: Wo
   return hoursBetween(readyForReviewAt(pullRequest), pullRequest.mergedAt, schedule);
 }
 
-export function reviewCompletionHours(pullRequest: PullRequestActivity, schedule?: WorkSchedule): number | null {
-  const first = firstHumanResponse(pullRequest);
+export function reviewCompletionHours(
+  pullRequest: PullRequestActivity,
+  { agents, schedule }: Measurement,
+): number | null {
+  const first = firstHumanResponse(pullRequest, agents);
   return first ? hoursBetween(first.at, pullRequest.mergedAt, schedule) : null;
 }
 

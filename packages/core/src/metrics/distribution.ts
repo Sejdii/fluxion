@@ -1,7 +1,8 @@
 import type { Coverage } from '../repositories/migration-coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { isLowSample } from './low-sample.js';
-import { workingDayHours, type WorkSchedule } from '../calendar/work-schedule.js';
+import { workingDayHours } from '../calendar/work-schedule.js';
+import type { Measurement } from './measurement.js';
 
 const HOUR_EDGES = [1, 4, 8] as const;
 const DAY_EDGES = [1, 2, 5] as const;
@@ -18,7 +19,7 @@ export interface Distribution extends Coverage {
   lowSample?: true;
 }
 
-export type DistributionMeasure = (pullRequest: PullRequestActivity, schedule?: WorkSchedule) => number;
+export type DistributionMeasure = (pullRequest: PullRequestActivity, measurement: Measurement) => number;
 
 export interface DistributionSample {
   pullRequests: PullRequestActivity[];
@@ -28,12 +29,12 @@ export interface DistributionSample {
 export function sampleDistributionOf(
   measure: DistributionMeasure,
   { pullRequests, coverage }: DistributionSample,
-  schedule?: WorkSchedule,
+  measurement: Measurement,
 ): Distribution {
   return distributionOf(
-    pullRequests.map((pullRequest) => measure(pullRequest, schedule)),
+    pullRequests.map((pullRequest) => measure(pullRequest, measurement)),
     coverage,
-    workingDayHours(schedule),
+    workingDayHours(measurement.schedule),
   );
 }
 
