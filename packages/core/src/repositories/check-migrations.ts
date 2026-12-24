@@ -23,7 +23,7 @@ interface Dates {
   until: string;
 }
 
-function breachOfOneLocation(former: Dates[]): MigrationBreach | undefined {
+function breachWithinALocation(former: Dates[]): MigrationBreach | undefined {
   for (const [index, { from, until }] of former.entries()) {
     if (from !== undefined && from > until) return { rule: 'fromAfterUntil', former: index, from, until };
   }
@@ -59,7 +59,7 @@ function checkDeclaredOnce(migrations: Migration[]): void {
 export function checkMigrations(migrations: Migration[]): void {
   migrations.forEach((migration, index) => {
     const former = migration.former ?? [];
-    const breach = breachOfOneLocation(former) ?? breachOfChain(former, migration.from);
+    const breach = breachWithinALocation(former) ?? breachOfChain(former, migration.from);
     if (breach) throw new InvalidMigrationError(index, breach);
   });
   checkDeclaredOnce(migrations);
