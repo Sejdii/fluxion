@@ -100,6 +100,10 @@ _Avoid_: Time to first review, pickup time
 The time from ready for review to the merge of a merged PR.
 _Avoid_: Cycle time, lead time
 
+**Merged within a day**:
+The share of the merged PRs of a period whose **total review time** is at most one day: 24 hours, or one **working day** of **working time** when a work schedule is set. A PR that takes exactly that long counts, and so does one with no human response. A **low sample** period is flagged and left out of its **trend**. A rising share is good. The dashboard shows it as a panel under total review time, not as a metric of its own.
+_Avoid_: Reviewed within a day, fast PRs, same-day merge (a PR can be merged on the next calendar date and still count)
+
 **Work schedule**:
 The working weekdays, the daily working hours and the time zone they are read in, which also sets the calendar dates. It is optional: without one, review durations count every hour of the clock. It applies to every pooled repository of a query. It is set by flags on the `metric`, `explain` and dashboard commands; the dashboard API can override the one the dashboard started with per request.
 _Avoid_: Business hours, office hours, calendar

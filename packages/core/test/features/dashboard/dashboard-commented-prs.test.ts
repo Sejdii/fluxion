@@ -52,25 +52,26 @@ test('commentedPrsIsAPanelOfCommentsAndNotAMetricOfItsOwn', async () => {
   const { metrics } = await dashboardOf(month('2026-02', 1, 1));
 
   expect(metrics.map((metric) => metric.id)).not.toContain('commentedPrs');
-  expect(metrics.filter((metric) => metric.sharePanel).map((metric) => metric.id)).toEqual(['comments']);
+  expect(metrics.filter((metric) => metric.sharePanel).map((metric) => metric.id)).toEqual([
+    'totalReviewTime',
+    'comments',
+  ]);
 });
 
 test('eachPeriodHasTheShareAndTheStackedCounts', async () => {
   const panel = await panelOf([...month('2026-01', 4, 1), ...month('2026-02', 1, 5, 10)]);
 
-  expect(
-    panel?.rows.map(({ period, n, commented, values }) => ({ period, n, commented, share: values['share'] })),
-  ).toEqual([
-    { period: '2026-01', n: 5, commented: 4, share: 80 },
-    { period: '2026-02', n: 6, commented: 1, share: 16.7 },
-    { period: '2026-03', n: 0, commented: 0, share: null },
+  expect(panel?.rows.map(({ period, n, part, values }) => ({ period, n, part, share: values['share'] }))).toEqual([
+    { period: '2026-01', n: 5, part: 4, share: 80 },
+    { period: '2026-02', n: 6, part: 1, share: 16.7 },
+    { period: '2026-03', n: 0, part: 0, share: null },
   ]);
 });
 
 test('theWholeRangeIsOneSingleValue', async () => {
   const panel = await panelOf([...month('2026-01', 4, 1), ...month('2026-02', 1, 5, 10)]);
 
-  expect(panel?.singleValue).toMatchObject({ n: 11, commented: 5, values: { share: 45.5 } });
+  expect(panel?.singleValue).toMatchObject({ n: 11, part: 5, values: { share: 45.5 } });
 });
 
 test('aPeriodBelowTheThresholdIsFlaggedAsLowSample', async () => {
@@ -87,7 +88,7 @@ test('authorOnlyPullRequestsAreNotCommented', async () => {
 
   const panel = await panelOf([own]);
 
-  expect(panel?.singleValue.commented).toBe(0);
+  expect(panel?.singleValue.part).toBe(0);
 });
 
 test('theWorkScheduleTimeZoneMovesAPullRequestToAnotherPeriod', async () => {

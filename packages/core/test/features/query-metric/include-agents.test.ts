@@ -40,7 +40,7 @@ test('aPullRequestOnlyAgentsRespondedToIsCommentedWhenTheyAreIncluded', async ()
 test('theCommentedPrsPanelFollowsTheOption', async () => {
   const { metrics } = await readPullRequests(portsOf([onlyAgents]), { ...range, options: included }, now);
 
-  expect(metricIn(metrics)('comments')?.sharePanel?.singleValue).toMatchObject({ commented: 1 });
+  expect(metricIn(metrics)('comments')?.sharePanel?.singleValue).toMatchObject({ part: 1 });
 });
 
 test('theWaitingDistributionFollowsTheOption', async () => {

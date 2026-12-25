@@ -71,7 +71,7 @@ export function valuesOfPullRequest(
   measurement: Measurement,
 ): MetricValue[] {
   return pullRequestMetrics
-    .filter((definition) => definition.family === family)
+    .filter((definition) => definition.family === family && !(definition.panelOnly && definition.leftOutOfExplain))
     .map((definition) => {
       const value = definition.calculate([pullRequest], definition.statistics[0], measurement);
       return definition.unit

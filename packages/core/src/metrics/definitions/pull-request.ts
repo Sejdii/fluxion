@@ -1,30 +1,53 @@
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import { agentShare, agentTally, type AgentTally } from '../agent-prs.js';
-import { commentedShare } from '../commented-prs.js';
+import { commentedCount } from '../commented-prs.js';
+import { dayLimitText, mergedWithinDayCount } from '../merged-within-day.js';
+import { NEUTRAL_JUDGEMENT } from '../presentation.js';
+import { sharePanelMetric } from './share-panel-metric.js';
 import { commentCount, prSize, reviewerCount } from '../discussion.js';
 import { metricOption } from '../metric-option.js';
 import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
 import { summarize } from '../statistics.js';
 import type { Measurement } from '../measurement.js';
-import type { PanelMetricDefinition, PullRequestMetricDefinition } from './types.js';
+import type { PullRequestMetricDefinition } from './types.js';
 
 function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally {
   return agentTally(pullRequests, measurement.agents);
 }
 
-const commentedPrs: PanelMetricDefinition = {
+const commentedPrs = sharePanelMetric({
   id: 'commentedPrs',
-  family: 'pr',
   description: 'Share of merged pull requests with at least one human comment or review, in percent',
-  statistics: ['share'],
-  unit: 'share',
-  perPullRequest: true,
-  panelOnly: true,
-  panelKind: 'commentedShare',
   readsAgents: true,
   options: [metricOption('includeAgents')],
-  calculate: (pullRequests, _statistic, measurement) => commentedShare(pullRequests, measurement.agents),
-};
+  sharePanel: {
+    judgement: NEUTRAL_JUDGEMENT,
+    wording: () => ({
+      title: 'Commented PRs',
+      description: 'Share of merged PRs with at least one comment or review from a human reviewer',
+      partLabel: 'commented',
+      restLabel: 'not commented',
+    }),
+    partCount: (pullRequests, { agents }) => commentedCount(pullRequests, agents),
+  },
+});
+
+const mergedWithinDay = sharePanelMetric({
+  id: 'mergedWithinDay',
+  description: 'Share of merged pull requests merged within one day of being ready for review, in percent',
+  inWorkingTime: true,
+  leftOutOfExplain: true,
+  sharePanel: {
+    judgement: { preference: 'higher', words: ['faster', 'slower'] },
+    wording: ({ schedule }) => ({
+      title: 'Merged within a day',
+      description: `Share of merged PRs merged within ${dayLimitText(schedule)} of being ready for review`,
+      partLabel: 'within a day',
+      restLabel: 'longer',
+    }),
+    partCount: (pullRequests, { schedule }) => mergedWithinDayCount(pullRequests, schedule),
+  },
+});
 
 export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
   {
@@ -78,6 +101,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     inWorkingTime: true,
     perPullRequest: true,
     reviewTimeMap: true,
+    accompanyingPanel: mergedWithinDay,
     options: [metricOption('includeAgents')],
     calculate: (pullRequests, statistic, measurement) =>
       summarize(
@@ -126,6 +150,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
       ),
   },
   commentedPrs,
+  mergedWithinDay,
   {
     id: 'agentPrs',
     family: 'pr',
