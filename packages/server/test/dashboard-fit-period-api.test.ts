@@ -1,14 +1,17 @@
+import type { DashboardQuery } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createDashboardServer, type DashboardQuery } from '../src/index.js';
-import { fakeDashboard } from './fake-dashboard.js';
+import { createDashboardServer } from '../src/index.js';
+import { fakeDependencies } from './fake-dependencies.js';
 
 async function queryRead(path: string): Promise<DashboardQuery[]> {
   const queries: DashboardQuery[] = [];
   const api = createDashboardServer(
-    fakeDashboard({
-      read: (_groupId, query) => {
-        queries.push(query);
-        return Promise.reject(new Error('not used'));
+    fakeDependencies({
+      dashboard: {
+        read: (_groupId, query) => {
+          queries.push(query);
+          return Promise.reject(new Error('not used'));
+        },
       },
     }),
     { staticRoot: '/srv/web', metricOptions: [] },
