@@ -1,6 +1,6 @@
 import type { Dashboard, LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
 import { queryKey, type Query } from './query.js';
-import { refreshStorage, showStorageAfterDelete, type StorageContext } from './storage-session.js';
+import { openStorage, refreshStorage, showStorageAfterDelete, type StorageContext } from './storage-session.js';
 
 interface LocalCacheState {
   query: Query | null;
@@ -18,6 +18,8 @@ export interface LocalCacheContext extends StorageContext {
     turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
     saveRange(query: Query): Promise<LocalCacheCoverage>;
     dashboard(query: Query, refresh: boolean): Promise<Dashboard>;
+    deleteRepository(name: string): Promise<LocalCacheStorage>;
+    deleteAll(): Promise<LocalCacheStorage>;
   };
   store: { getState(): LocalCacheState; update(change: Partial<LocalCacheState>): void };
   cache: Map<string, Dashboard>;
@@ -40,7 +42,7 @@ function showCoverage(context: LocalCacheContext, query: Query, localCache: Loca
   if (dashboard && shown && queryKey(shown) === key) context.store.update({ dashboard: { ...dashboard, localCache } });
 }
 
-export function afterDelete(context: LocalCacheContext, deleting: Promise<LocalCacheStorage>): void {
+function afterDelete(context: LocalCacheContext, deleting: Promise<LocalCacheStorage>): void {
   showStorageAfterDelete(context, deleting, () => {
     context.cache.clear();
     showFreshCoverage(context);
@@ -83,4 +85,13 @@ export function turnAutoSave(context: LocalCacheContext, on: boolean): void {
     },
     (error: Error) => store.update({ localCache: before, localCacheError: error.message }),
   );
+}
+
+export function storageActions(context: LocalCacheContext) {
+  return {
+    openStorage: () => openStorage(context),
+    closeStorage: () => context.store.update({ storageOpen: false, storage: null }),
+    deleteRepository: (name: string) => afterDelete(context, context.source.deleteRepository(name)),
+    deleteAll: () => afterDelete(context, context.source.deleteAll()),
+  };
 }

@@ -14,8 +14,16 @@ const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, sm
 const comments: DashboardMetric = {
   ...presented('comments', { name: 'Comments' }),
   rows: [
-    { period: '2026-02', n: 10, values: { median: 2, p90: 4, total: 20 } },
-    { period: '2026-03', n: 0, values: { median: null, p90: null, total: null }, partial: true, noCountedDays: true },
+    { period: '2026-02', since: '2026-02-01', until: '2026-02-28', n: 10, values: { median: 2, p90: 4, total: 20 } },
+    {
+      period: '2026-03',
+      since: '2026-03-01',
+      until: '2026-03-28',
+      n: 0,
+      values: { median: null, p90: null, total: null },
+      partial: true,
+      noCountedDays: true,
+    },
   ],
   trend: noTrend,
   singleValue: { n: 10, values: { median: 2, p90: 4, total: 20 }, partial: true },

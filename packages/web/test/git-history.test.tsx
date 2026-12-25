@@ -1,6 +1,7 @@
 import type { GitDashboard, GitDashboardMetric, MetricChart, MetricPresentation, Panel } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { dated, type MetricOverrides } from './dated-rows.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
 import { DataTable } from '../src/DataTable.js';
@@ -42,9 +43,9 @@ function charted(id: string) {
   return { ...presented(id, FACTS[id]), ...(chart ? { chart } : {}) };
 }
 
-function metric(id: string, unit: string, total: number, extra: Partial<GitDashboardMetric> = {}): GitDashboardMetric {
-  const rows = PAIRS.map(([period, value]) => ({ period, n: 3, values: { total: value } }));
-  return { ...charted(id), unit, rows, singleValue: { n: 6, values: { total } }, trend: noTrend, ...extra };
+function metric(id: string, unit: string, total: number, { rows, ...extra }: MetricOverrides = {}): GitDashboardMetric {
+  const drawn = dated(rows ?? PAIRS.map(([period, value]) => ({ period, n: 3, values: { total: value } })));
+  return { ...charted(id), unit, rows: drawn, singleValue: { n: 6, values: { total } }, trend: noTrend, ...extra };
 }
 
 const PAIRS: [string, number][] = [
@@ -270,7 +271,7 @@ function revertRate(): GitDashboardMetric {
     ...charted('revertRate'),
     unit: 'share',
     view,
-    rows,
+    rows: dated(rows),
     singleValue: { n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
     trend: noTrend,
   };

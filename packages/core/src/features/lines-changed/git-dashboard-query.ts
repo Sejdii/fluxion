@@ -28,6 +28,7 @@ import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-
 
 export interface GitDashboardRequest {
   period: string;
+  fitPeriod?: boolean | undefined;
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
@@ -35,7 +36,7 @@ export interface GitDashboardRequest {
   options?: MetricOptions | undefined;
 }
 
-export interface GitDashboardRow extends SampleSummary {
+export interface GitDashboardRow extends SampleSummary, DateRange {
   period: string;
   inProgress?: true;
 }
@@ -71,6 +72,7 @@ const NO_RATE_IN_PERIODS = 'Periods shown as a gap have no working days, so they
 
 interface PeriodTotals {
   period: string;
+  covers: DateRange;
   n: number;
   commits: CommitActivity[];
   inProgress: boolean;
@@ -95,7 +97,14 @@ function inProgressOf({ inProgress }: PeriodTotals) {
 
 function sumRowOf(totals: PeriodTotals, value: CommitCount): GitDashboardRow {
   const values = { total: value(totals.commits) };
-  return { period: totals.period, n: totals.n, values, ...partialOf(totals), ...inProgressOf(totals) };
+  return {
+    period: totals.period,
+    ...totals.covers,
+    n: totals.n,
+    values,
+    ...partialOf(totals),
+    ...inProgressOf(totals),
+  };
 }
 
 function rateRowOf(totals: PeriodTotals, value: CommitCount): GitDashboardRow {
@@ -103,6 +112,7 @@ function rateRowOf(totals: PeriodTotals, value: CommitCount): GitDashboardRow {
   const noValue = perDay === null ? { noCountedDays: true as const } : {};
   return {
     period: totals.period,
+    ...totals.covers,
     n: totals.n,
     values: { perDay },
     ...noValue,
@@ -123,6 +133,7 @@ function wholeRangeRowOf(
   const described = detail?.(totals.commits, measurement);
   return {
     period: totals.period,
+    ...totals.covers,
     n: totals.n,
     values: { [statistics[0]]: value(totals.commits, measurement) },
     ...(described ? { detail: described } : {}),
@@ -219,6 +230,7 @@ function panelsOf(shallowNotes: ShallowNote[], periods: PeriodTotals[], whole: P
 function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date, today: string): PeriodTotals[] {
   return bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) => ({
     period: bucket.label,
+    covers: bucket.covers,
     n: bucket.items.length,
     commits: bucket.items,
     inProgress: bucket.inProgress,
@@ -227,8 +239,8 @@ function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date, t
   }));
 }
 
-function wholeOf(period: string, commits: CommitActivity[], days: number): PeriodTotals {
-  return { period, n: commits.length, commits, inProgress: false, partial: false, days };
+function wholeOf(period: string, covers: DateRange, commits: CommitActivity[], days: number): PeriodTotals {
+  return { period, covers, n: commits.length, commits, inProgress: false, partial: false, days };
 }
 
 export async function queryGitDashboard(
@@ -243,7 +255,7 @@ export async function queryGitDashboard(
   const periods = periodsOf(bucketing, commits, now, today);
   const { period } = bucketing;
   const measurement = { agents: await agentRuleOf(ports.agentList, request.options) };
-  const whole = wholeOf(period, commits, countedDays(range, today, request.workSchedule));
+  const whole = wholeOf(period, range, commits, countedDays(range, today, request.workSchedule));
   return {
     period,
     range,

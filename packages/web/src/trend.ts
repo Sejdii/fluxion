@@ -1,4 +1,4 @@
-import type { DashboardMetric, QueryPeriod, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
+import type { DashboardMetric, DashboardRow, QueryPeriod, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
 import type { ChartTrend } from './chart/index.js';
 import { formatValue } from './format.js';
 import { preferenceOf, wordsOf } from './metrics.js';
@@ -20,7 +20,8 @@ export interface TrendView {
   note: string | null;
 }
 
-export type TrendSubject = Pick<DashboardMetric, 'unit' | 'rows' | 'trend'> & {
+export type TrendSubject = Pick<DashboardMetric, 'unit' | 'trend'> & {
+  rows: Omit<DashboardRow, 'since' | 'until'>[];
   presentation: Pick<DashboardMetric['presentation'], 'preference' | 'words'>;
 };
 

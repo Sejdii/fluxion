@@ -17,6 +17,7 @@ export interface AgentChoices {
 export interface Query extends Range, DashboardSettings, AgentChoices {
   repos: string[];
   period: Period;
+  fitPeriod?: boolean;
 }
 
 const SENT_AGENT_CHOICES = ['onlyAuthor', 'includeAgents'] as const;
@@ -56,11 +57,12 @@ export function countQueryString(query: Query): string {
 
 export function queryKey(query: Query): string {
   const repos = [...query.repos].sort().join(',');
-  return [repos, query.since, query.until, query.period, settingsKey(query), ...sentChoicesOf(query)].join('|');
+  const fit = query.fitPeriod ? ['fit'] : [];
+  return [repos, query.since, query.until, query.period, settingsKey(query), ...sentChoicesOf(query), ...fit].join('|');
 }
 
 export function selectionKey(query: Query): string {
-  return queryKey({ ...query, period: 'monthly', onlyAuthor: false, includeAgents: false });
+  return queryKey({ ...withoutFit(query), period: 'monthly', onlyAuthor: false, includeAgents: false });
 }
 
 export function queryString(query: Query, refresh: boolean): string {
@@ -72,6 +74,7 @@ export function queryString(query: Query, refresh: boolean): string {
     ...settingsParams(query),
   });
   sentChoicesOf(query).forEach((name) => params.set(name, 'true'));
+  if (query.fitPeriod) params.set('fitPeriod', 'true');
   if (refresh) params.set('refresh', 'true');
   return params.toString();
 }
@@ -113,4 +116,10 @@ export function yearsOf(range: Range): { from: number; to: number } {
 export function snapToYears(range: Range, today: Date): Range {
   const { from, to } = yearsOf(range);
   return yearRange(from, to, today);
+}
+
+export function withoutFit(query: Query): Query {
+  const asked = { ...query };
+  delete asked.fitPeriod;
+  return asked;
 }

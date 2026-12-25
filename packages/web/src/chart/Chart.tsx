@@ -1,15 +1,17 @@
 import { useId, useState } from 'react';
 import { Grid, PeriodLabels } from './Axes.js';
-import { maxOf, PLOT_MARGIN, xOf, type Frame } from './geometry.js';
+import { indexAt, maxOf, PLOT_MARGIN, xOf, type Frame } from './geometry.js';
 import { HoverBands } from './HoverBands.js';
 import { Behind, captionsOf } from './Layers.js';
 import { PartialShades } from './Markers.js';
 import { scaleOf, type Scale } from './scale.js';
+import { SelectionHighlight } from './SelectionHighlight.js';
 import { BarSeries, LineSeries } from './Series.js';
 import { Toolbar } from './Toolbar.js';
 import { Tooltip } from './Tooltip.js';
 import { TrendBehind, TrendInFront, trendCaptionsOf, trendPeakOf, trendTopOf } from './Trend.js';
 import type { ChartPeriod, ChartProps, Layers } from './types.js';
+import { useDragSelection, type DragSelection } from './useDragSelection.js';
 import { useSize, type Size } from './useSize.js';
 
 const DEFAULT_LAYERS: Layers = {
@@ -37,11 +39,13 @@ interface DrawingProps extends ChartProps {
   size: Size;
   layers: Layers;
   onHover(index: number | null): void;
+  drag: DragSelection;
 }
 
 interface BandsProps {
   frame: Frame;
   onHover(index: number | null): void;
+  drag: DragSelection;
 }
 
 interface HoverProps {
@@ -59,16 +63,36 @@ function plotScaleOf(props: ChartProps, layers: Layers): Scale {
   return scaleOf(peak, props.unit, props.dayHours);
 }
 
-function Bands({ periods, frame, onHover, selectedPeriod, onSelectPeriod }: ChartProps & BandsProps) {
+function Bands({ periods, frame, onHover, selectedPeriod, onSelectPeriod, drag }: ChartProps & BandsProps) {
+  const select = onSelectPeriod && ((period: string) => (drag.isDragged() ? undefined : onSelectPeriod(period)));
   return (
-    <HoverBands
-      keys={periods.map((period) => period.period)}
+    <g onPointerDown={(event) => drag.start(event, (x) => indexAt(frame, periods.length, x))}>
+      <HoverBands
+        keys={periods.map((period) => period.period)}
+        frame={frame}
+        onHover={onHover}
+        selected={selectedPeriod}
+        onSelect={select}
+      />
+    </g>
+  );
+}
+
+function DragHighlight({ drag, frame, periods, selection }: ChartProps & { drag: DragSelection; frame: Frame }) {
+  if (!drag.selected || !selection) return null;
+  const { first, last } = drag.selected;
+  return (
+    <SelectionHighlight
+      span={drag.selected}
+      count={periods.length}
       frame={frame}
-      onHover={onHover}
-      selected={selectedPeriod}
-      onSelect={onSelectPeriod}
+      label={selection.describe(first, last)}
     />
   );
+}
+
+function plotClassOf(smoothed: boolean, selectable: boolean): string {
+  return ['plot-svg', ...(smoothed ? ['smoothed-on'] : []), ...(selectable ? ['selectable'] : [])].join(' ');
 }
 
 function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
@@ -81,7 +105,7 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
     : null;
   return (
     <svg
-      className={trend && layers.smoothed ? 'plot-svg smoothed-on' : 'plot-svg'}
+      className={plotClassOf(trend !== null && layers.smoothed, props.selection !== undefined)}
       width={size.width}
       height={size.height}
       viewBox={`0 0 ${size.width} ${size.height}`}
@@ -97,6 +121,7 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
       {props.kind === 'line' ? <LineSeries {...series} /> : <BarSeries {...series} />}
       {trend ? <TrendInFront {...trend} /> : null}
       <Bands {...props} frame={frame} onHover={onHover} />
+      <DragHighlight {...props} frame={frame} />
     </svg>
   );
 }
@@ -156,6 +181,7 @@ export function Chart(props: ChartProps) {
   const [layers, setLayers] = useState<Layers>(() => ({ ...DEFAULT_LAYERS, ...props.initialLayers }));
   const [replays, setReplays] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
+  const drag = useDragSelection(props.selection);
   return (
     <div className="chart">
       <Toolbar
@@ -167,8 +193,8 @@ export function Chart(props: ChartProps) {
         onReplay={() => setReplays(replays + 1)}
       />
       <div className="plot" ref={ref}>
-        <Drawing key={replays} {...props} size={size} layers={layers} onHover={setHovered} />
-        <HoverTooltip {...props} size={size} layers={layers} hovered={hovered} />
+        <Drawing key={replays} {...props} size={size} layers={layers} onHover={setHovered} drag={drag} />
+        <HoverTooltip {...props} size={size} layers={layers} hovered={drag.selected ? null : hovered} />
       </div>
       <Captions
         kind={props.kind}

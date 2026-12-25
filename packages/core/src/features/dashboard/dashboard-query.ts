@@ -41,6 +41,7 @@ export interface DashboardPorts extends MetricPorts {
 export interface DashboardRequest {
   family: string;
   period: string;
+  fitPeriod?: boolean | undefined;
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
@@ -48,7 +49,7 @@ export interface DashboardRequest {
   options?: MetricOptions | undefined;
 }
 
-export interface DashboardRow extends SampleSummary {
+export interface DashboardRow extends SampleSummary, DateRange {
   period: string;
   inProgress?: true;
 }
@@ -110,7 +111,11 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
   const buckets = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt);
   const rows = buckets.map((bucket) => {
     const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOf(bucket.span) };
-    const row: DashboardRow = { period: bucket.label, ...dashboardSummaryOf(definition, sample, pools) };
+    const row: DashboardRow = {
+      period: bucket.label,
+      ...bucket.covers,
+      ...dashboardSummaryOf(definition, sample, pools),
+    };
     return bucket.inProgress ? { ...row, inProgress: true as const } : row;
   });
   const singleValue = dashboardSummaryOf(definition, pools.selected, pools);

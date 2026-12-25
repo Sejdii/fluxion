@@ -1,5 +1,5 @@
 import { UsageError } from '../errors.js';
-import { OVERALL_LABEL, type Period, type QueryPeriod } from './range.js';
+import { MIN_TREND_PERIODS, OVERALL_LABEL, type Period, type QueryPeriod } from './range.js';
 import { DAY_MS, dayBefore, isoDate, utcDay } from './dates.js';
 import type { DateRange } from './date-range.js';
 import { overlapOf } from './read-window.js';
@@ -20,6 +20,7 @@ export interface PeriodBucket<T> {
   label: string;
   items: T[];
   span: DateRange;
+  covers: DateRange;
   inProgress: boolean;
   whole: boolean;
 }
@@ -84,6 +85,16 @@ function rowStartsOf({ period, range, workSchedule, sprint }: CalendarBucketing)
   return starts.filter((day) => isWorkingWeekday(workSchedule, day));
 }
 
+const FINER_PERIODS: Partial<Record<QueryPeriod, Period>> = { yearly: 'monthly', monthly: 'weekly', weekly: 'daily' };
+
+export function fittedPeriod(bucketing: Bucketing): QueryPeriod {
+  const { period } = bucketing;
+  const finer = FINER_PERIODS[period];
+  if (!finer || rowStartsOf({ ...bucketing, period: period as Period }).length >= MIN_TREND_PERIODS) return period;
+  const stepped = { ...bucketing, period: finer };
+  return rowStartsOf(stepped).length === 0 ? period : fittedPeriod(stepped);
+}
+
 export function checkWorkingDays(bucketing: Bucketing): void {
   const { period } = bucketing;
   if (period !== OVERALL_LABEL && rowStartsOf({ ...bucketing, period }).length === 0) {
@@ -107,12 +118,17 @@ function calendarBuckets<T>(
     return starts.findLast((start) => start <= day) ?? starts[0];
   };
   const assigned = items.map((item) => ({ item, rowStart: rowStartOf(item) }));
-  return starts.map((start) => {
+  return starts.map((start, index) => {
     const inPeriod = assigned.filter(({ rowStart }) => rowStart === start).map(({ item }) => item);
     const end = nextStart(start, bucketing.sprint);
     const span = overlapOf(bucketing.range, { since: isoDate(start), until: dayBefore(isoDate(end)) }) as DateRange;
     const whole = span.since === isoDate(start) && span.until === dayBefore(isoDate(end));
-    return { label: labelOf(start), items: inPeriod, span, inProgress: end > today, whole };
+    const next = starts[index + 1];
+    const covers = {
+      since: index === 0 ? bucketing.range.since : span.since,
+      until: next ? dayBefore(isoDate(next)) : bucketing.range.until,
+    };
+    return { label: labelOf(start), items: inPeriod, span, covers, inProgress: end > today, whole };
   });
 }
 
@@ -123,7 +139,9 @@ export function bucketsOf<T>(
   instantOf: (item: T) => string,
 ): PeriodBucket<T>[] {
   const { period } = bucketing;
-  if (period === OVERALL_LABEL)
-    return [{ label: OVERALL_LABEL, items, span: bucketing.range, inProgress: false, whole: true }];
+  if (period === OVERALL_LABEL) {
+    const { range } = bucketing;
+    return [{ label: OVERALL_LABEL, items, span: range, covers: range, inProgress: false, whole: true }];
+  }
   return calendarBuckets({ ...bucketing, period }, items, now, instantOf);
 }

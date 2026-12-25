@@ -151,14 +151,14 @@ test('theLegendRunsFromOneToTheHighestCell', () => {
 const waiting: DashboardMetric = {
   ...presented('reviewWaitingTime', { name: 'Review waiting time' }),
   unit: 'hours',
-  rows: [{ period: '2026-10', n: 6, values: { median: 2, p90: 4 } }],
+  rows: [{ period: '2026-10', since: '2026-10-01', until: '2026-10-31', n: 6, values: { median: 2, p90: 4 } }],
   trend: noTrend,
   singleValue: { n: 6, values: { median: 2, p90: 4 } },
 };
 
 const merges: DashboardMetric = {
   ...presented('prsMerged', { name: 'PRs merged' }),
-  rows: [{ period: '2026-10', n: 6, values: { total: 6 } }],
+  rows: [{ period: '2026-10', since: '2026-10-01', until: '2026-10-31', n: 6, values: { total: 6 } }],
   trend: noTrend,
   singleValue: { n: 6, values: { total: 6 } },
   weeklyHeatmap: { merged, readyForReview },

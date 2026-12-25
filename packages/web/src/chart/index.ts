@@ -9,5 +9,6 @@ export type {
   ChartProps,
   ChartTrend,
   DistributionProps,
+  PeriodSelection,
   SparklineProps,
 } from './types.js';

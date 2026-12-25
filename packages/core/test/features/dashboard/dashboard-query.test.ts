@@ -76,7 +76,13 @@ test('prsMergedRowsCarryTheTotalWithN', async () => {
 
   const overview = await readPullRequests(ports, request(), now);
 
-  expect(overview.metrics[0]?.rows[0]).toEqual({ period: '2026-02', n: 2, values: { total: 2 } });
+  expect(overview.metrics[0]?.rows[0]).toEqual({
+    period: '2026-02',
+    since: '2026-02-01',
+    until: '2026-02-28',
+    n: 2,
+    values: { total: 2 },
+  });
 });
 
 test('perPullRequestRowsCarryMedianAndP90', async () => {
@@ -85,7 +91,13 @@ test('perPullRequestRowsCarryMedianAndP90', async () => {
 
   const overview = await readPullRequests(ports, request(), now);
 
-  expect(overview.metrics[3]?.rows[0]).toEqual({ period: '2026-02', n: 5, values: { median: 3, p90: 5 } });
+  expect(overview.metrics[3]?.rows[0]).toEqual({
+    period: '2026-02',
+    since: '2026-02-01',
+    until: '2026-02-28',
+    n: 5,
+    values: { median: 3, p90: 5 },
+  });
 });
 
 function withComments(pullRequest: PullRequestActivity, humans: number, replies = 0): PullRequestActivity {
@@ -121,6 +133,8 @@ test('emptyPeriodIsARowWithoutValues', async () => {
 
   expect(overview.metrics[3]?.rows[0]).toEqual({
     period: '2026-02',
+    since: '2026-02-01',
+    until: '2026-02-28',
     n: 0,
     values: { median: null, p90: null },
     lowSample: true,

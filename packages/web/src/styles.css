@@ -1738,3 +1738,50 @@ table.data th {
   gap: 1em;
   align-items: flex-end;
 }
+
+.plot-svg.selectable {
+  cursor: crosshair;
+  user-select: none;
+}
+.plot .selection {
+  pointer-events: none;
+}
+.plot .selection-area {
+  fill: var(--accent);
+  fill-opacity: 0.16;
+  stroke: var(--accent);
+}
+.plot .selection-label {
+  fill: var(--text);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 5px;
+}
+.zoom-out {
+  position: fixed;
+  z-index: 20;
+  bottom: 1.8em;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  border: 0;
+  border-radius: 99px;
+  padding: 0.7em 1.6em;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow:
+    0 8px 30px #000a,
+    0 0 24px var(--accent-dim);
+}
+.zoom-out:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.app:has(> .zoom-out) .stage {
+  padding-bottom: 5em;
+}

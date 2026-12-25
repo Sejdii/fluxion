@@ -204,6 +204,8 @@ test('aPeriodWithoutWorkingDaysHasNoValueAndIsLeftOutOfTheTrend', async () => {
   const { rows, trend } = metricOf(dashboard, 'changed', true);
   expect(rows[0]).toEqual({
     period: '2025-12-29',
+    since: '2026-01-03',
+    until: '2026-01-04',
     n: 1,
     values: { total: null },
     partial: true,

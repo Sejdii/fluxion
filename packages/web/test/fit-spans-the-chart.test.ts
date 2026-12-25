@@ -5,6 +5,8 @@ import { presented } from './presented.js';
 
 const rows = Array.from({ length: 12 }, (_, index) => ({
   period: `2026-${String(index + 1).padStart(2, '0')}`,
+  since: `2026-${String(index + 1).padStart(2, '0')}-01`,
+  until: `2026-${String(index + 1).padStart(2, '0')}-28`,
   n: 5,
   values: { median: 14 - index / 2, p90: 20 },
 }));

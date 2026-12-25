@@ -17,6 +17,7 @@ import { GIT_HISTORY, PULL_REQUESTS, type DashboardActions, type DashboardState 
 import { TopBar, type TopBarFacts } from './TopBar.js';
 import { useDashboard } from './useDashboard.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
+import { ZoomOutButton } from './ZoomOutButton.js';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
 
@@ -73,14 +74,15 @@ interface MetricDetailProps {
   dashboard: Shown;
   selection: Selection;
   agents: AgentControls;
+  onZoom: DashboardActions['zoom'];
 }
 
-function MetricDetail({ dashboard, selection, agents }: MetricDetailProps) {
+function MetricDetail({ dashboard, selection, agents, onZoom }: MetricDetailProps) {
   const metrics = dashboard ? railMetricsOf(dashboard.metrics, selection.chosen) : [];
   const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
   const choose = (id: string): void => selection.choose({ id, chart: selected.chart });
-  return <Detail dashboard={dashboard} metric={selected} onChoose={choose} agents={agents} />;
+  return <Detail dashboard={dashboard} metric={selected} onChoose={choose} agents={agents} onZoom={onZoom} />;
 }
 
 function DetailPane({ state, selection }: { state: DashboardState & DashboardActions; selection: Selection }) {
@@ -100,7 +102,14 @@ function DetailPane({ state, selection }: { state: DashboardState & DashboardAct
     return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
   }
   if (error) return <ErrorPane message={error} onRetry={state.retry} />;
-  return <MetricDetail dashboard={shownOf(state)} selection={selection} agents={agentControlsOf(state)} />;
+  return (
+    <MetricDetail
+      dashboard={shownOf(state)}
+      selection={selection}
+      agents={agentControlsOf(state)}
+      onZoom={state.zoom}
+    />
+  );
 }
 
 function AppControls({ state }: { state: DashboardState & DashboardActions }) {
@@ -237,6 +246,7 @@ export function App() {
       {strip ? <AppLocalCacheStrip coverage={strip} state={state} /> : null}
       <AppSprintPanel state={state} />
       <AppBody state={state} />
+      {state.zoomHistory.length > 0 ? <ZoomOutButton disabled={state.loading} onZoomOut={state.zoomOut} /> : null}
       <AppStorageDrawer state={state} />
       <AppAgentListDrawer state={state} />
     </div>

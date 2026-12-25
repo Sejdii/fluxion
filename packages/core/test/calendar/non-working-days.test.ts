@@ -144,8 +144,15 @@ test('aWorkingDayIsSummarisedOverEveryPrCountedOnIt', async () => {
   const dashboard = await readPullRequests(ports, request(), now);
 
   expect(dashboard.metrics.find((metric) => metric.id === 'prSize')?.rows).toEqual([
-    { period: '2026-03-06', n: 5, values: { median: 3, p90: 5 } },
-    { period: '2026-03-09', n: 0, values: { median: null, p90: null }, lowSample: true },
+    { period: '2026-03-06', since: '2026-03-06', until: '2026-03-08', n: 5, values: { median: 3, p90: 5 } },
+    {
+      period: '2026-03-09',
+      since: '2026-03-09',
+      until: '2026-03-09',
+      n: 0,
+      values: { median: null, p90: null },
+      lowSample: true,
+    },
   ]);
 });
 

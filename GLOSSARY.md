@@ -202,6 +202,10 @@ _Avoid_: Iteration, cycle
 The span of calendar dates, from a first day to a last day inclusive, that the dashboard analyses. A range can be chosen as whole calendar years, in which case a current year that has not ended runs only to today.
 _Avoid_: Window, date filter
 
+**Zoom**:
+Narrowing the **range** by dragging across two or more periods of a metric's chart. The new range covers the whole selected periods, and a finer **period** is used when the selection has too few of the current one for a **trend**. **Zoom out** undoes one zoom, returning the range and period from before it.
+_Avoid_: Drill-down, magnify
+
 **Low sample**:
 A period with fewer than 5 merged PRs. Its median is shown but flagged, and its p90 is not shown, because with so few PRs the p90 is just the largest one.
 _Avoid_: Insufficient data, small n

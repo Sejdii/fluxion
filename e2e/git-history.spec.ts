@@ -1,5 +1,6 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { InMemoryGitHistorySource, type CommitActivity } from '../packages/core/src/index.js';
+import { drag, shownRange } from './chart-drag.js';
 import { repository } from './fixtures.js';
 import { holdRequests } from './pull-requests.js';
 import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
@@ -119,4 +120,16 @@ test('countingAgentsChosenOnGitHistoryAppliesToPullRequests', async ({ page }) =
   await page.getByRole('region', { name: 'Settings' }).getByRole('button', { name: 'Manage agents' }).click();
 
   await expect(checkbox).toBeChecked();
+});
+
+test('draggingAcrossAGitHistoryChartZoomsTheRange', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  const range = shownRange(page);
+  const before = await range.innerText();
+
+  await drag(page, 3, 9);
+
+  await expect(range).not.toHaveText(before);
+  await expect(page.getByRole('button', { name: 'Zoom out' })).toBeVisible();
 });

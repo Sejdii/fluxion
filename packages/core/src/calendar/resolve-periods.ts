@@ -1,7 +1,7 @@
 import { UsageError } from '../errors.js';
 import type { WorkSchedule } from './work-schedule.js';
 import type { DateRange } from './date-range.js';
-import { checkWorkingDays, type Bucketing } from './periods.js';
+import { checkWorkingDays, fittedPeriod, type Bucketing } from './periods.js';
 import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, parsePeriod, resolveRange, validDate } from './range.js';
 import { defaultSprintStart, requireSprint, type Sprint } from './sprint.js';
 import { calendarDateOf, calendarZoneOf } from './time-zone.js';
@@ -12,6 +12,7 @@ export interface PeriodRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
+  fitPeriod?: boolean | undefined;
 }
 
 export interface ResolvedPeriods {
@@ -26,15 +27,17 @@ function sprintSince({ period, sprint, until }: PeriodRequest, today: string): s
 }
 
 export function resolvePeriods(request: PeriodRequest, now: Date, capDayPeriod: boolean): ResolvedPeriods {
-  const period = parsePeriod(request.period);
+  const asked = parsePeriod(request.period);
   const timeZone = calendarZoneOf(request.workSchedule);
   const today = calendarDateOf(now, timeZone);
-  if (period === 'sprint') requireSprint(request.sprint);
-  const range = resolveRange(period, request.since ?? sprintSince(request, today), request.until, today);
+  if (asked === 'sprint') requireSprint(request.sprint);
+  const range = resolveRange(asked, request.since ?? sprintSince(request, today), request.until, today);
+  const calendar = { range, workSchedule: request.workSchedule, sprint: request.sprint };
+  const period = request.fitPeriod ? fittedPeriod({ ...calendar, period: asked }) : asked;
   if (capDayPeriod && period === 'daily' && exceedsDayPeriodLimit(range)) {
     throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
   }
-  const bucketing = { period, range, workSchedule: request.workSchedule, sprint: request.sprint };
+  const bucketing = { ...calendar, period };
   checkWorkingDays(bucketing);
   return { range, bucketing, today, timeZone };
 }
