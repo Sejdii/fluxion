@@ -14,7 +14,7 @@ beforeEach(() => {
 
 afterEach(() => checkout.remove());
 
-test('theRealRunnersAnswerAQueryOverTheRepositoriesOfTheFolder', async () => {
+test('theRealCompositionAnswersAQueryOverTheRepositoriesOfTheFolder', async () => {
   checkout.commitFile('2026-03-02T10:00:00Z', 'a.txt', 3);
   const dependencies = createCli(checkout.workDir, () => new Date('2026-03-20T10:00:00Z'));
   const range = ['--since', '2026-03-01', '--until', '2026-03-20'];
