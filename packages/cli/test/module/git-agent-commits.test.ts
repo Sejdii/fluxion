@@ -1,6 +1,6 @@
 import { InMemoryAgentListSetting, InMemoryGitHistorySource, type CommitActivity } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeRunners } from '../../src/composition.js';
+import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -28,7 +28,7 @@ function runners() {
     commit('ann@acme.dev'),
     commit('ann@acme.dev'),
   ]);
-  return composeRunners(
+  return composeCli(
     adaptersOver({
       gitHistory,
       repositories: locatorOf('/work', () => [app]),

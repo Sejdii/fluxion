@@ -1,7 +1,7 @@
 import { UsageError, type ShownSprint, type SprintUseCases } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { fakeSprint } from '../../core/test/use-case-fakes.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const SHOWN: ShownSprint = {
@@ -12,7 +12,7 @@ const SHOWN: ShownSprint = {
 const SPAN = 'Sprint: 2026-05-04 to 2026-05-15, repeating every 14 days\nCurrent sprint: 2026-05-18 to 2026-05-31\n';
 
 const run = (sprint: Partial<SprintUseCases>, ...args: string[]) =>
-  outcomeOf(fakeRunners({ sprint: fakeSprint(sprint) }), args);
+  outcomeOf(fakeDependencies({ sprint: fakeSprint(sprint) }), args);
 
 test('withNoSprintSetItSaysHowToSetOne', async () => {
   const outcome = await run({ show: () => Promise.resolve(undefined) }, 'sprint');

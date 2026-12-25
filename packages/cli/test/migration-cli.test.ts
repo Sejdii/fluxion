@@ -2,7 +2,7 @@ import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { DataError, UsageError, type MetricResult, type MetricQuery, type MetricUseCases } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import type { ServeRequest } from '../src/program.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const migrated: MetricResult = {
@@ -25,7 +25,7 @@ async function run(args: string[], useCase: MetricUseCases['query'] = () => Prom
     requests: [] as MetricQuery[],
     served: [] as ServeRequest[],
   };
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     metrics: fakeMetrics({
       query: (request: MetricQuery) => {
         outcome.requests.push(request);
@@ -37,7 +37,7 @@ async function run(args: string[], useCase: MetricUseCases['query'] = () => Prom
       return Promise.resolve('http://127.0.0.1:4567');
     },
   });
-  return Object.assign(outcome, await outcomeOf(runners, args));
+  return Object.assign(outcome, await outcomeOf(dependencies, args));
 }
 
 test('theMigrationFlagReachesTheMetricQuery', async () => {

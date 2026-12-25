@@ -2,9 +2,9 @@ import type { AgentEntry, MetricResult } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from './cli-metric.js';
 import { fakeAgents } from '../../core/test/use-case-fakes.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
-import type { Runners } from '../src/program.js';
+import type { CliDependencies } from '../src/program.js';
 import { recordingChange } from './recording-change.js';
 
 const QUERY = ['pr', 'agentPrs', 'share', 'monthly', '--since', '2026-02-01'];
@@ -21,7 +21,8 @@ const ENTRIES: AgentEntry[] = [
   { entry: 'our-agent', builtIn: false, disabled: false },
 ];
 
-const run = (runners: Partial<Runners>, ...args: string[]) => outcomeOf(fakeRunners(runners), args);
+const run = (dependencies: Partial<CliDependencies>, ...args: string[]) =>
+  outcomeOf(fakeDependencies(dependencies), args);
 
 test('printsTheShareWithTheAgentPrsAndTheTotal', async () => {
   const outcome = await runWithMetricResult(SHARE, QUERY);

@@ -1,7 +1,7 @@
 import type { ExportOutcome, HistoryExportRequest } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { fakeHistoryExport } from '../../core/test/use-case-fakes.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const names = { repository: 'team/web', former: 'old.example.com/team/web' };
@@ -11,7 +11,7 @@ const failed: ExportOutcome = { status: 'failed', ...names, reason: 'rate limit'
 
 async function exportWith(outcomes: ExportOutcome[], ...args: string[]) {
   const requests: HistoryExportRequest[] = [];
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     history: fakeHistoryExport({
       exportFormer: (request, report) => {
         requests.push(request);
@@ -20,7 +20,7 @@ async function exportWith(outcomes: ExportOutcome[], ...args: string[]) {
       },
     }),
   });
-  return { ...(await outcomeOf(runners, ['migration', 'export', ...args])), requests };
+  return { ...(await outcomeOf(dependencies, ['migration', 'export', ...args])), requests };
 }
 
 test('exportSaysWhatItSavedAndDidNotFind', async () => {

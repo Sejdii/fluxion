@@ -43,7 +43,7 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners {
+export interface CliDependencies {
   metrics: MetricUseCases;
   localCache: CacheUseCases;
   history: HistoryExportUseCases;
@@ -231,20 +231,20 @@ function addFamily(program: Command, family: string, metrics: MetricUseCases, io
   if (family === 'pr') addExplain(command, metrics, io);
 }
 
-function buildProgram(runners: Runners, io: CliIo): Command {
+function buildProgram(dependencies: CliDependencies, io: CliIo): Command {
   const program = new Command('fluxion')
     .description('Trends in how pull requests move through review')
     .configureOutput({ writeOut: io.stdout, writeErr: io.stderr })
     .exitOverride()
     .enablePositionalOptions()
     .addHelpText('after', allMetricsHelp());
-  addDashboard(program, runners.serve, io);
-  listFamilies().forEach((family) => addFamily(program, family, runners.metrics, io));
-  addMigration(program, runners.history, io);
-  addCache(program, runners.localCache, io);
-  addPort(program, runners.dashboardPort, io);
-  addSprint(program, runners.sprint, io);
-  addAgentList(program, runners.agents, io);
+  addDashboard(program, dependencies.serve, io);
+  listFamilies().forEach((family) => addFamily(program, family, dependencies.metrics, io));
+  addMigration(program, dependencies.history, io);
+  addCache(program, dependencies.localCache, io);
+  addPort(program, dependencies.dashboardPort, io);
+  addSprint(program, dependencies.sprint, io);
+  addAgentList(program, dependencies.agents, io);
   return program;
 }
 
@@ -255,9 +255,9 @@ function exitCodeOf(error: unknown, io: CliIo): number {
   return error instanceof UsageError ? EXIT_USAGE : EXIT_DATA;
 }
 
-export async function runCli(args: string[], runners: Runners, io: CliIo): Promise<number> {
+export async function runCli(args: string[], dependencies: CliDependencies, io: CliIo): Promise<number> {
   try {
-    await buildProgram(runners, io).parseAsync(args, { from: 'user' });
+    await buildProgram(dependencies, io).parseAsync(args, { from: 'user' });
     return EXIT_OK;
   } catch (error) {
     return exitCodeOf(error, io);

@@ -73,6 +73,10 @@ const cliSyntaxInCore = [
   { selector: `TemplateElement[value.raw=${cliSyntax}]`, message: NO_CLI_SYNTAX },
 ];
 
+const NO_FACTORY =
+  'Only the composition root creates use cases. Take the interface as a parameter and let composition.ts pass it in.';
+const factories = '^(create\\w*UseCases|createFetchedActivity|readStartingValues)$';
+
 const metricDefinitions = 'packages/core/src/metrics/definitions';
 const metricIds = metricIdsIn(new URL(`${metricDefinitions}/`, import.meta.url));
 const ordinaryWords = ['comments', 'reviewers', 'commits'];
@@ -126,6 +130,16 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
   { files: ['packages/core/src/**/*.ts'], rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] } },
+  {
+    files: ['packages/server/src/**/*.ts', 'packages/cli/src/**/*.ts'],
+    ignores: ['packages/cli/src/composition.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['@fluxion/core'], importNamePattern: factories, message: NO_FACTORY }] },
+      ],
+    },
+  },
   {
     files: ['packages/*/src/**/*.{ts,tsx}', 'scripts/**/*.ts'],
     ignores: [`${metricDefinitions}/**`, ...testCode],

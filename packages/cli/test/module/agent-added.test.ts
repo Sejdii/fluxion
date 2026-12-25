@@ -1,6 +1,6 @@
 import { InMemoryAgentListSetting, InMemoryPullRequestSource } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeRunners } from '../../src/composition.js';
+import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -16,15 +16,15 @@ test('anAddedAgentChangesTheNumbers', async () => {
   source.set(web, [by('ann', '2026-03-10', 1), by('our-agent', '2026-03-11', 2)]);
   const agentList = new InMemoryAgentListSetting();
   const repositories = locatorOf('/work', () => [{ path: 'web', repository: web }]);
-  const runners = composeRunners(adaptersOver({ pullRequests: source, repositories, agentList }));
+  const dependencies = composeCli(adaptersOver({ pullRequests: source, repositories, agentList }));
   const range = ['--since', '2026-03-01', '--until', '2026-03-31', '--json'];
   const share = async () => {
-    const outcome = await outcomeOf(runners, ['pr', 'agentPrs', 'share', 'monthly', ...range]);
+    const outcome = await outcomeOf(dependencies, ['pr', 'agentPrs', 'share', 'monthly', ...range]);
     return (JSON.parse(outcome.stdout) as { rows: { value: number }[] }).rows[0]?.value;
   };
   const before = await share();
 
-  const added = await outcomeOf(runners, ['agent', 'add', 'our-agent']);
+  const added = await outcomeOf(dependencies, ['agent', 'add', 'our-agent']);
 
   expect({ added, stored: await agentList.get(), before, after: await share() }).toEqual({
     added: { code: 0, stderr: '', stdout: 'our-agent now counts as an agent.\n' },

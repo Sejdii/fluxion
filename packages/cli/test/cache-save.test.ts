@@ -1,7 +1,7 @@
 import type { RangeToSave, SaveOutcome } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const april = { repository: 'ghe.example.com/team/web', days: { since: '2026-04-01', until: '2026-04-30' } };
@@ -10,7 +10,7 @@ const skipped: SaveOutcome = { status: 'skipped', ...april };
 
 async function save(outcome: SaveOutcome, ...flags: string[]) {
   const requests: RangeToSave[] = [];
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     localCache: fakeLocalCache({
       saveRange: (request, report) => {
         requests.push(request);
@@ -19,7 +19,7 @@ async function save(outcome: SaveOutcome, ...flags: string[]) {
       },
     }),
   });
-  return { ...(await outcomeOf(runners, ['cache', 'save', ...flags])), requests };
+  return { ...(await outcomeOf(dependencies, ['cache', 'save', ...flags])), requests };
 }
 
 test('cacheSaveSaysWhatItSaved', async () => {
