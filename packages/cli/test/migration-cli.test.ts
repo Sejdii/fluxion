@@ -1,6 +1,7 @@
-import { DataError, UsageError, type MetricResult } from '@fluxion/core';
+import { fakeMetrics } from '../../core/test/use-case-fakes.js';
+import { DataError, UsageError, type MetricResult, type MetricQuery, type MetricUseCases } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import type { CliMetricRequest, RunMetric, ServeRequest } from '../src/program.js';
+import type { ServeRequest } from '../src/program.js';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -16,19 +17,21 @@ const migrated: MetricResult = {
 
 const query = ['pr', 'prsMerged', 'total', 'monthly'];
 
-async function run(args: string[], useCase: RunMetric = () => Promise.resolve(migrated)) {
+async function run(args: string[], useCase: MetricUseCases['query'] = () => Promise.resolve(migrated)) {
   const outcome = {
     code: -1,
     stdout: '',
     stderr: '',
-    requests: [] as CliMetricRequest[],
+    requests: [] as MetricQuery[],
     served: [] as ServeRequest[],
   };
   const runners = fakeRunners({
-    metric: (request: CliMetricRequest) => {
-      outcome.requests.push(request);
-      return useCase(request);
-    },
+    metrics: fakeMetrics({
+      query: (request: MetricQuery) => {
+        outcome.requests.push(request);
+        return useCase(request);
+      },
+    }),
     serve: (request: ServeRequest) => {
       outcome.served.push(request);
       return Promise.resolve('http://127.0.0.1:4567');
