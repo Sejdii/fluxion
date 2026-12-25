@@ -1,14 +1,10 @@
-import type { Dashboard, DashboardMetric, DashboardSummary } from '@fluxion/core';
+import type { Dashboard, DashboardMetric } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
-import { aDashboard, aDashboardMetric, aDashboardRow, aTrend, presented } from './builders.js';
-
-function summary(n: number, values: Record<string, number | null>, lowSample = false): DashboardSummary {
-  return lowSample ? { n, values, lowSample: true } : { n, values };
-}
+import { aDashboard, aDashboardMetric, aDashboardRow, aSummary, aTrend, presented } from './builders.js';
 
 const waiting = aDashboardMetric({
   ...presented('reviewWaitingTime', {
@@ -18,17 +14,20 @@ const waiting = aDashboardMetric({
   unit: 'hours',
   rows: [aDashboardRow({ period: '2026-10', n: 40, values: { median: 20, p90: 40 } })],
   trend: aTrend(),
-  singleValue: summary(40, { median: 20, p90: 40 }),
+  singleValue: aSummary({ n: 40, values: { median: 20, p90: 40 } }),
 });
 
 const comments = aDashboardMetric({
   ...presented('comments', { name: 'Comments' }),
   rows: [aDashboardRow({ period: '2026-10', values: { median: 2, p90: 4, total: 20 } })],
   trend: aTrend(),
-  singleValue: summary(10, { median: 2, p90: 4, total: 20 }),
+  singleValue: aSummary({ values: { median: 2, p90: 4, total: 20 } }),
 });
 
-const lowSampleWaiting = aDashboardMetric({ ...waiting, singleValue: summary(3, { median: 1, p90: 1 }, true) });
+const lowSampleWaiting = aDashboardMetric({
+  ...waiting,
+  singleValue: aSummary({ n: 3, values: { median: 1, p90: 1 }, lowSample: true }),
+});
 
 function detail(metric: DashboardMetric, overrides: Partial<Dashboard> = {}): string {
   const dashboard = aDashboard({
@@ -121,7 +120,7 @@ const agentShare = aDashboardMetric({
     aDashboardRow({ period: '2026-10', n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } }),
   ],
   trend: aTrend(),
-  singleValue: { n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } },
+  singleValue: aSummary({ n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } }),
 });
 
 test('anAgentShareViewShowsItsAgentCounts', () => {

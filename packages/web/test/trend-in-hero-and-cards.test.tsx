@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
-import { aDashboard, aDashboardMetric, aDashboardRow, aTrend, presented } from './builders.js';
+import { aDashboard, aDashboardMetric, aDashboardRow, aSummary, aTrend, presented } from './builders.js';
 
 const firstMonths = { periods: ['2026-01', '2026-02', '2026-03'], value: 14 };
 const lastMonths = { periods: ['2026-10', '2026-11', '2026-12'], value: 8.7 };
@@ -25,7 +25,7 @@ function metric(id: string, trend: Trend): DashboardMetric {
     ...presented(id, FACTS[id]),
     unit: 'hours',
     trend,
-    singleValue: { n: 40, values: { median: 20, p90: 40 } },
+    singleValue: aSummary({ n: 40, values: { median: 20, p90: 40 } }),
   });
 }
 

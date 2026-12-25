@@ -2,6 +2,7 @@ import type {
   Dashboard,
   DashboardMetric,
   DashboardRow,
+  DashboardSummary,
   DateRange,
   GitDashboard,
   GitDashboardMetric,
@@ -57,6 +58,10 @@ function monthOf(period: string): DateRange {
   return { since: `${period}-01`, until: `${period}-${lastDay}` };
 }
 
+export function aSummary(overrides: Partial<DashboardSummary> = {}): DashboardSummary {
+  return { n: 10, values: { median: 1, p90: 2 }, ...overrides };
+}
+
 export function aDashboardRow(overrides: Partial<DashboardRow> = {}): DashboardRow {
   const period = overrides.period ?? '2026-01';
   return { period, ...monthOf(period), n: 10, values: { median: 1, p90: 2 }, ...overrides };
@@ -66,7 +71,7 @@ export function aDashboardMetric(overrides: Partial<DashboardMetric> = {}): Dash
   return {
     ...presented(overrides.id ?? 'reviewWaitingTime'),
     rows: [],
-    singleValue: { n: 10, values: { median: 1, p90: 2 } },
+    singleValue: aSummary(),
     trend: aTrend(),
     ...overrides,
   };
@@ -96,7 +101,7 @@ export function aGitDashboardMetric(overrides: Partial<GitDashboardMetric> = {})
     ...presented(overrides.id ?? 'commits'),
     unit: 'commits',
     rows: [],
-    singleValue: { n: 3, values: { total: 1 } },
+    singleValue: aSummary({ n: 3, values: { total: 1 } }),
     trend: aTrend(),
     ...overrides,
   };

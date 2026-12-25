@@ -10,6 +10,7 @@ import {
   aDashboardRow,
   aGitDashboard,
   aGitDashboardMetric,
+  aSummary,
   aTrend,
   presented,
 } from './builders.js';
@@ -159,14 +160,14 @@ const waiting = aDashboardMetric({
   unit: 'hours',
   rows: [aDashboardRow({ period: '2026-10', n: 6, values: { median: 2, p90: 4 } })],
   trend: aTrend(),
-  singleValue: { n: 6, values: { median: 2, p90: 4 } },
+  singleValue: aSummary({ n: 6, values: { median: 2, p90: 4 } }),
 });
 
 const merges = aDashboardMetric({
   ...presented('prsMerged', { name: 'PRs merged' }),
   rows: [aDashboardRow({ period: '2026-10', n: 6, values: { total: 6 } })],
   trend: aTrend(),
-  singleValue: { n: 6, values: { total: 6 } },
+  singleValue: aSummary({ n: 6, values: { total: 6 } }),
   weeklyHeatmap: { merged, readyForReview },
 });
 

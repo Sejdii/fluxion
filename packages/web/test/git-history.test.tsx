@@ -6,7 +6,7 @@ import { Rail } from '../src/Rail.js';
 import { DataTable } from '../src/DataTable.js';
 import { railMetricsOf } from '../src/metrics.js';
 import { CLOCK_DAY } from '../src/working-day.js';
-import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow, aTrend, presented } from './builders.js';
+import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow, aSummary, aTrend, presented } from './builders.js';
 
 const LINES: MetricChart = {
   title: 'Lines of code',
@@ -42,7 +42,13 @@ function charted(id: string) {
 
 function metric(id: string, unit: string, total: number, extra: Partial<GitDashboardMetric> = {}): GitDashboardMetric {
   const rows = PAIRS.map(([period, value]) => aGitDashboardRow({ period, values: { total: value } }));
-  return aGitDashboardMetric({ ...charted(id), unit, rows, singleValue: { n: 6, values: { total } }, ...extra });
+  return aGitDashboardMetric({
+    ...charted(id),
+    unit,
+    rows,
+    singleValue: aSummary({ n: 6, values: { total } }),
+    ...extra,
+  });
 }
 
 const PAIRS: [string, number][] = [
@@ -261,7 +267,7 @@ function revertRate(): GitDashboardMetric {
     unit: 'share',
     view,
     rows,
-    singleValue: { n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
+    singleValue: aSummary({ n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' }),
   });
 }
 
@@ -281,7 +287,7 @@ test('theDataTableOfTheRevertRateShowsAGapForAPeriodWithoutCommits', () => {
 });
 
 test('aShareMetricOfPullRequestsIsNotDrawnAsTheRevertRate', () => {
-  const commented = { ...metric('commentedPrs', 'share', 50), singleValue: { n: 4, values: { share: 50 } } };
+  const commented = { ...metric('commentedPrs', 'share', 50), singleValue: aSummary({ n: 4, values: { share: 50 } }) };
   const table = renderToStaticMarkup(<DataTable metric={commented} day={CLOCK_DAY} />);
 
   expect(table).not.toContain('Revert commits');

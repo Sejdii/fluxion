@@ -7,7 +7,7 @@ import { Detail } from '../src/Detail.js';
 import { TopBar } from '../src/TopBar.js';
 import { Rail } from '../src/Rail.js';
 import { Strip } from '../src/Strip.js';
-import { aDashboard, aDashboardMetric, aDashboardRow, presented } from './builders.js';
+import { aDashboard, aDashboardMetric, aDashboardRow, aSummary, presented } from './builders.js';
 
 const comments = aDashboardMetric({
   ...presented('comments', { name: 'Comments' }),
@@ -21,7 +21,7 @@ const comments = aDashboardMetric({
       noCountedDays: true,
     }),
   ],
-  singleValue: { n: 10, values: { median: 2, p90: 4, total: 20 }, partial: true },
+  singleValue: aSummary({ n: 10, values: { median: 2, p90: 4, total: 20 }, partial: true }),
 });
 
 function strip(metric: DashboardMetric): string {

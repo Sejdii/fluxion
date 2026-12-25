@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { chartTrendOf } from '../src/trend.js';
-import { aDashboardMetric, aDashboardRow, aTrend, presented } from './builders.js';
+import { aDashboardMetric, aDashboardRow, aSummary, aTrend, presented } from './builders.js';
 
 const rows = Array.from({ length: 12 }, (_, index) =>
   aDashboardRow({
@@ -23,7 +23,7 @@ const metric = aDashboardMetric({
   unit: 'hours',
   rows,
   trend: fitted,
-  singleValue: { n: 60, values: { median: 11, p90: 20 } },
+  singleValue: aSummary({ n: 60, values: { median: 11, p90: 20 } }),
 });
 
 test('theFitRunsFromTheFirstToTheLastIndexOfTheChart', () => {
