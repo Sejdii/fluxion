@@ -120,3 +120,19 @@ test('countingAgentsChosenOnGitHistoryAppliesToPullRequests', async ({ page }) =
 
   await expect(checkbox).toBeChecked();
 });
+
+test('draggingAcrossAGitHistoryChartZoomsTheRange', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  const bands = page.locator('.chart .hover');
+  const range = page.locator('.topbar').getByText(/^\d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}$/);
+  const before = await range.innerText();
+
+  await bands.nth(3).hover();
+  await page.mouse.down();
+  await bands.nth(9).hover();
+  await page.mouse.up();
+
+  await expect(range).not.toHaveText(before);
+  await expect(page.getByRole('button', { name: 'Zoom out' })).toBeVisible();
+});

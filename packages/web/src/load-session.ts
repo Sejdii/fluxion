@@ -15,13 +15,14 @@ import { loadSettings, rememberSettings, withServerSettings, type SettingsStorag
 import { defaultQuery, queryKey, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
 import { createStore, createTickets, type Store, type Ticket } from './session-store.js';
-import { afterDelete, saveRange, showLocalCacheSummary, turnAutoSave } from './local-cache-session.js';
+import { storageActions, saveRange, showLocalCacheSummary, turnAutoSave } from './local-cache-session.js';
 import { openGitHistory } from './git-history-session.js';
-import { openStorage } from './storage-session.js';
 import { afterSprint, saveSprint } from './sprint-session.js';
+import { settledView, zoomActions, type ZoomActions, type ZoomState } from './zoom-session.js';
 import { agentActions, NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from './agent-session.js';
 
-export interface DashboardState extends Pick<AgentState, 'agents' | 'agentsError' | 'agentModeError' | 'agentsOpen'> {
+export interface DashboardState
+  extends Pick<AgentState, 'agents' | 'agentsError' | 'agentModeError' | 'agentsOpen'>, Pick<ZoomState, 'zoomHistory'> {
   options: RepositoryOption[];
   serverTimeZone: string | null;
   groups: GroupAvailability[];
@@ -43,8 +44,7 @@ export interface DashboardState extends Pick<AgentState, 'agents' | 'agentsError
   sprintError: string | null;
 }
 
-export interface DashboardActions extends AgentActions {
-  apply(query: Query): void;
+export interface DashboardActions extends AgentActions, ZoomActions {
   openGroup(id: string): void;
   refresh(): void;
   retry(): void;
@@ -107,6 +107,7 @@ const INITIAL: DashboardState = {
   storage: null,
   sprint: null,
   sprintError: null,
+  zoomHistory: [],
   ...NO_AGENTS,
 };
 export const PULL_REQUESTS = 'pr';
@@ -154,8 +155,9 @@ function openPullRequests(context: Context, query: Query, refresh: boolean, tick
       if (!ticket.isCurrent()) return;
       rememberSettings(context.storage, query);
       const shown = withServerSettings(query, dashboard);
-      context.cache.set(queryKey(shown), dashboard);
-      ticket.apply({ loading: false, dashboard, query: shown });
+      const view = settledView(context, query, shown, dashboard);
+      context.cache.set(queryKey(view.query), dashboard);
+      ticket.apply({ loading: false, dashboard, ...view });
       showLocalCacheSummary(context);
     },
     (error: Error) => ticket.apply({ loading: false, error: error.message }),
@@ -236,18 +238,8 @@ async function start(context: Context): Promise<void> {
   }
 }
 
-function storageActions(context: Context) {
-  return {
-    openStorage: () => openStorage(context),
-    closeStorage: () => context.store.update({ storageOpen: false, storage: null }),
-    deleteRepository: (name: string) => afterDelete(context, context.source.deleteRepository(name)),
-    deleteAll: () => afterDelete(context, context.source.deleteAll()),
-  };
-}
-
 function loadActions(context: Context) {
   return {
-    apply: (query: Query) => load(context, query, false),
     openGroup: (id: string) => openChosen(context, id),
     refresh() {
       context.cache.clear();
@@ -289,6 +281,7 @@ export function createLoadSession(environment: Environment): LoadSession {
     subscribe: store.subscribe,
     start: () => void start(context),
     ...loadActions(context),
+    ...zoomActions(context, (query) => load(context, query, false)),
     saveRange: () => saveRange(context),
     saveSprint: (start, end) => saveSprint(context, start, end, (query) => load(context, query, false)),
     turnAutoSave: (on) => turnAutoSave(context, on),

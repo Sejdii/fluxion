@@ -1738,3 +1738,31 @@ table.data th {
   gap: 1em;
   align-items: flex-end;
 }
+
+.plot-svg.selectable {
+  cursor: crosshair;
+  user-select: none;
+}
+.plot .selection {
+  pointer-events: none;
+}
+.plot .selection-area {
+  fill: var(--accent);
+  fill-opacity: 0.16;
+  stroke: var(--accent);
+}
+.plot .selection-label {
+  fill: var(--text);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 5px;
+}
+.zoom-out {
+  cursor: pointer;
+  color: var(--text);
+}
+.zoom-out:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

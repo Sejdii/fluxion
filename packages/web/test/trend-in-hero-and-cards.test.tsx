@@ -70,7 +70,13 @@ test('endsWithLeftOutPeriodsAreCalledCounted', () => {
   const gappy: Trend = { ...faster, first: { periods: ['2026-01', '2026-03', '2026-04'], value: 14 } };
   const shown = {
     ...metric('totalReviewTime', gappy),
-    rows: ['2026-01', '2026-02', '2026-03', '2026-04'].map((period) => ({ period, n: 5, values: { median: 1 } })),
+    rows: ['2026-01', '2026-02', '2026-03', '2026-04'].map((period) => ({
+      period,
+      since: `${period}-01`,
+      until: `${period}-28`,
+      n: 5,
+      values: { median: 1 },
+    })),
   };
 
   expect(detail(shown)).toContain('first 3 counted months');
@@ -143,6 +149,8 @@ test('theCardIsNamedWithItsTrend', () => {
 test('theChartDrawsTheTrendOfTheShownMetric', () => {
   const rows = Array.from({ length: 12 }, (_, index) => ({
     period: `2026-${String(index + 1).padStart(2, '0')}`,
+    since: `2026-${String(index + 1).padStart(2, '0')}-01`,
+    until: `2026-${String(index + 1).padStart(2, '0')}-28`,
     n: 5,
     values: { median: 14 - index / 2, p90: 20 },
   }));

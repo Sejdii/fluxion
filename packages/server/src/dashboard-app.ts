@@ -64,6 +64,7 @@ function queryOf(params: URLSearchParams, declared: readonly MetricOption[]): Da
   if (since) query.since = since;
   if (until) query.until = until;
   if (repos) query.repos = repos;
+  if (params.get('fitPeriod') === 'true') query.fitPeriod = true;
   const options = optionsOf(params, declared);
   if (Object.keys(options).length > 0) query.options = options;
   return query;

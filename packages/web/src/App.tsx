@@ -73,14 +73,15 @@ interface MetricDetailProps {
   dashboard: Shown;
   selection: Selection;
   agents: AgentControls;
+  onZoom: DashboardActions['zoom'];
 }
 
-function MetricDetail({ dashboard, selection, agents }: MetricDetailProps) {
+function MetricDetail({ dashboard, selection, agents, onZoom }: MetricDetailProps) {
   const metrics = dashboard ? railMetricsOf(dashboard.metrics, selection.chosen) : [];
   const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
   const choose = (id: string): void => selection.choose({ id, chart: selected.chart });
-  return <Detail dashboard={dashboard} metric={selected} onChoose={choose} agents={agents} />;
+  return <Detail dashboard={dashboard} metric={selected} onChoose={choose} agents={agents} onZoom={onZoom} />;
 }
 
 function DetailPane({ state, selection }: { state: DashboardState & DashboardActions; selection: Selection }) {
@@ -100,7 +101,14 @@ function DetailPane({ state, selection }: { state: DashboardState & DashboardAct
     return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
   }
   if (error) return <ErrorPane message={error} onRetry={state.retry} />;
-  return <MetricDetail dashboard={shownOf(state)} selection={selection} agents={agentControlsOf(state)} />;
+  return (
+    <MetricDetail
+      dashboard={shownOf(state)}
+      selection={selection}
+      agents={agentControlsOf(state)}
+      onZoom={state.zoom}
+    />
+  );
 }
 
 function AppControls({ state }: { state: DashboardState & DashboardActions }) {
@@ -232,6 +240,7 @@ export function App() {
         controls={<AppControls state={state} />}
         onRefresh={state.refresh}
         onStorage={state.openStorage}
+        zoomOut={state.zoomHistory.length > 0 ? { run: state.zoomOut, disabled: state.loading } : null}
       />
       <GroupTabs groups={state.groups} activeGroup={state.activeGroup} onOpen={state.openGroup} />
       {strip ? <AppLocalCacheStrip coverage={strip} state={state} /> : null}

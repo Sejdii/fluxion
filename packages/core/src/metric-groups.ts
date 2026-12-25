@@ -24,6 +24,7 @@ export interface GroupRepository {
 
 export interface GroupReadRequest {
   period: string;
+  fitPeriod?: boolean | undefined;
   since?: string | undefined;
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;

@@ -15,6 +15,7 @@ import { NO_STARTING_VALUES, type StartingValues } from './starting-values.js';
 
 export interface DashboardQuery {
   period: string;
+  fitPeriod?: boolean;
   since?: string;
   until?: string;
   repos?: string[];

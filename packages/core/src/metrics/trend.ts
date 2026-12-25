@@ -1,13 +1,13 @@
 import { mannKendallScore, theilSenLine } from './trend-statistics.js';
 import { rounded, summarize, type Statistic } from './statistics.js';
 import type { SampleSummary } from './sample-summary.js';
-import type { QueryPeriod } from '../calendar/range.js';
+import { MIN_TREND_PERIODS, type QueryPeriod } from '../calendar/range.js';
 
 const PERCENT = 100;
 const STEADY_PERCENT = 10;
 const SIGNIFICANT_SCORE = 1.96;
 const ENDS_SHARE = 3;
-const MIN_END_PERIODS = 2;
+const MIN_END_PERIODS = MIN_TREND_PERIODS / ENDS_SHARE;
 
 const MONTHS_PER_QUARTER = 3;
 
@@ -166,8 +166,7 @@ function stepsOf(rows: TrendRow[], statistic: Statistic): TrendEnd[] {
 function verdictPartOf(rows: TrendRow[], statistic: Statistic, period: QueryPeriod): TrendFigure | NotEnoughPeriods {
   const usable = usablePeriodsOf(rows, statistic);
   const size = Math.min(TREND_WINDOWS[period].maxEndPeriods, Math.floor(usable.length / ENDS_SHARE));
-  if (size < MIN_END_PERIODS)
-    return { verdict: 'notEnoughPeriods', usable: usable.length, needed: MIN_END_PERIODS * ENDS_SHARE };
+  if (size < MIN_END_PERIODS) return { verdict: 'notEnoughPeriods', usable: usable.length, needed: MIN_TREND_PERIODS };
   return figureOf(usable, size);
 }
 

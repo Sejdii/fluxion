@@ -95,6 +95,8 @@ test('dashboardPeriodsInAGapHaveNoValue', async () => {
 
   expect(merged?.rows[1]).toEqual({
     period: '2026-03',
+    since: '2026-03-01',
+    until: '2026-03-31',
     n: 0,
     values: { total: null },
     partial: true,

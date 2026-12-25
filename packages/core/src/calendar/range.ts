@@ -8,6 +8,7 @@ export const DAILY_RANGE_DAYS = 30;
 export const MONTHLY_RANGE_MONTHS = 12;
 export const YEARLY_RANGE_YEARS = 4;
 export const DAY_PERIOD_MAX_MONTHS = 12;
+export const MIN_TREND_PERIODS = 6;
 export const EARLIEST_DATE = '2008-01-01';
 export const OVERALL_LABEL = 'overall';
 export const PERIODS = ['daily', 'weekly', 'monthly', 'yearly', 'sprint', OVERALL_LABEL] as const;

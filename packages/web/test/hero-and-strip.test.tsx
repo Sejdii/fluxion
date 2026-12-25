@@ -18,14 +18,16 @@ const waiting: DashboardMetric = {
     help: 'median, ready for review → first response',
   }),
   unit: 'hours',
-  rows: [{ period: '2026-10', n: 40, values: { median: 20, p90: 40 } }],
+  rows: [{ period: '2026-10', since: '2026-10-01', until: '2026-10-28', n: 40, values: { median: 20, p90: 40 } }],
   trend: noTrend,
   singleValue: summary(40, { median: 20, p90: 40 }),
 };
 
 const comments: DashboardMetric = {
   ...presented('comments', { name: 'Comments' }),
-  rows: [{ period: '2026-10', n: 10, values: { median: 2, p90: 4, total: 20 } }],
+  rows: [
+    { period: '2026-10', since: '2026-10-01', until: '2026-10-28', n: 10, values: { median: 2, p90: 4, total: 20 } },
+  ],
   trend: noTrend,
   singleValue: summary(10, { median: 2, p90: 4, total: 20 }),
 };
@@ -123,7 +125,16 @@ const agentShare: DashboardMetric = {
   ...presented('anyShare', { name: 'Any share' }),
   view: { kind: 'agentShare' },
   unit: 'share',
-  rows: [{ period: '2026-10', n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } }],
+  rows: [
+    {
+      period: '2026-10',
+      since: '2026-10-01',
+      until: '2026-10-28',
+      n: 8,
+      values: { share: 25 },
+      agents: { agent: 2, judged: 8, unjudged: 1 },
+    },
+  ],
   trend: noTrend,
   singleValue: { n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } },
 };

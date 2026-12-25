@@ -5,7 +5,8 @@ export type DetailFacts = Pick<Dashboard, 'period' | 'n' | 'workSchedule' | 'dam
   emptyMessage?: string;
 };
 import { useState } from 'react';
-import { Chart, Distribution } from './chart/index.js';
+import { Chart, Distribution, type PeriodSelection } from './chart/index.js';
+import type { Range } from './query.js';
 import { switchesOf } from './chart-variants.js';
 import { chartDistributionOf } from './distribution.js';
 import { DamagedEntriesNotice } from './DamagedEntries.js';
@@ -109,11 +110,24 @@ function MetricPanels({ metric, dashboard, day, period }: MetricViewProps & { pe
   );
 }
 
-function Body({ metric, dashboard, day }: MetricViewProps) {
+function zoomSelectionOf(rows: DashboardMetric['rows'], onZoom: (range: Range) => void): PeriodSelection {
+  const rangeOf = (first: number, last: number): Range => ({
+    since: rows[first]?.since ?? '',
+    until: rows[last]?.until ?? '',
+  });
+  return {
+    describe(first, last) {
+      const { since, until } = rangeOf(first, last);
+      return `${since} → ${until}`;
+    },
+    onSelect: (first, last) => onZoom(rangeOf(first, last)),
+  };
+}
+
+function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailProps, 'onZoom'>) {
   const [showData, setShowData] = useState(false);
   const [chosenPeriod, setPeriod] = useState<string | null>(null);
   const period = metric.rows.some((row) => row.period === chosenPeriod) ? chosenPeriod : null;
-  const map = metric.reviewTimeMap;
   return (
     <>
       <Chart
@@ -125,7 +139,8 @@ function Body({ metric, dashboard, day }: MetricViewProps) {
         unit={metric.unit}
         dayHours={day.hours}
         trend={chartTrendOf(metric, dashboard.period)}
-        {...(map
+        selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
+        {...(metric.reviewTimeMap
           ? { selectedPeriod: period, onSelectPeriod: (chosen: string) => setPeriod(chosen === period ? null : chosen) }
           : {})}
       />
@@ -176,9 +191,10 @@ interface DetailProps {
   metric: DashboardMetric;
   onChoose?(id: string): void;
   agents?: AgentControls;
+  onZoom?: ((range: Range) => void) | undefined;
 }
 
-export function Detail({ dashboard, metric, onChoose = () => undefined, agents }: DetailProps) {
+export function Detail({ dashboard, metric, onChoose = () => undefined, agents, onZoom }: DetailProps) {
   const day = workingDayOf(dashboard.workSchedule);
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
@@ -189,7 +205,7 @@ export function Detail({ dashboard, metric, onChoose = () => undefined, agents }
       {dashboard.n === 0 ? (
         <div className="empty">{emptyText(metric, dashboard.emptyMessage)}</div>
       ) : (
-        <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} />
+        <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} onZoom={onZoom} />
       )}
       {dashboard.n > 0 ? <Heatmaps metric={metric} /> : null}
       <ManageAgents metric={metric} controls={agents} />

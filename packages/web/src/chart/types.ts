@@ -37,6 +37,11 @@ export interface ChartTrend {
   fit?: { from: ChartFitPoint; to: ChartFitPoint } | undefined;
 }
 
+export interface PeriodSelection {
+  describe(first: number, last: number): string;
+  onSelect(first: number, last: number): void;
+}
+
 export interface ChartProps {
   kind: ChartKind;
   periods: ChartPeriod[];
@@ -49,6 +54,7 @@ export interface ChartProps {
   initialLayers?: Partial<Layers> | undefined;
   selectedPeriod?: string | null | undefined;
   onSelectPeriod?: ((period: string) => void) | undefined;
+  selection?: PeriodSelection | undefined;
 }
 
 export interface SparklineProps {

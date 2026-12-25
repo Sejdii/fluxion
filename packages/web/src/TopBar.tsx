@@ -11,7 +11,27 @@ function repositoriesNote(repositories: string[]): string {
   return repositories.length > 1 ? `pooled from ${repositories.length} repositories` : (repositories[0] ?? '');
 }
 
-function Chips({ dashboard, noun, onRefresh }: { dashboard: TopBarFacts; noun: string; onRefresh(): void }) {
+interface ZoomOut {
+  run(): void;
+  disabled: boolean;
+}
+
+function ZoomOutButton({ run, disabled }: ZoomOut) {
+  return (
+    <button type="button" className="chip zoom-out" disabled={disabled} onClick={run}>
+      Zoom out
+    </button>
+  );
+}
+
+interface ChipsProps {
+  dashboard: TopBarFacts;
+  noun: string;
+  onRefresh(): void;
+  afterRange: ReactNode;
+}
+
+function Chips({ dashboard, noun, onRefresh, afterRange }: ChipsProps) {
   const applied = dashboard.migration ? migrationStatus(dashboard.migration) : null;
   const fetched = new Date(dashboard.fetchedAt).toLocaleTimeString('en-GB', { timeZone: 'UTC' });
   return (
@@ -20,6 +40,7 @@ function Chips({ dashboard, noun, onRefresh }: { dashboard: TopBarFacts; noun: s
       <span className="chip num">
         {dashboard.range.since} to {dashboard.range.until}
       </span>
+      {afterRange}
       <span className="chip num">
         {dashboard.n.toLocaleString('en-US')} {noun}
       </span>
@@ -43,13 +64,19 @@ interface TopBarProps {
   controls: ReactNode;
   onRefresh(): void;
   onStorage(): void;
+  zoomOut?: ZoomOut | null;
 }
 
-export function TopBar({ dashboard, noun = 'merged PRs', controls, onRefresh, onStorage }: TopBarProps) {
+export function TopBar({ dashboard, noun = 'merged PRs', controls, onRefresh, onStorage, zoomOut }: TopBarProps) {
+  const zoomButton = zoomOut ? <ZoomOutButton {...zoomOut} /> : null;
   return (
     <header className="topbar">
       <span className="brand">fluxion</span>
-      {dashboard ? <Chips dashboard={dashboard} noun={noun} onRefresh={onRefresh} /> : null}
+      {dashboard ? (
+        <Chips dashboard={dashboard} noun={noun} onRefresh={onRefresh} afterRange={zoomButton} />
+      ) : (
+        zoomButton
+      )}
       <span className="spacer" />
       {controls}
       <button type="button" className="link-button" onClick={onStorage}>

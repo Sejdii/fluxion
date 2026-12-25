@@ -72,3 +72,8 @@ export function settled(run: number[], periods: ChartPeriod[]): { solid: number[
   if (!lastIsPending) return { solid: run, pending: [] };
   return { solid: run.slice(0, -1), pending: run.slice(-2) };
 }
+
+export function indexAt(frame: Frame, count: number, x: number): number {
+  const index = Math.floor((x - frame.left) / bandOf(frame, count));
+  return Math.min(count - 1, Math.max(0, index));
+}
