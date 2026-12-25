@@ -40,7 +40,8 @@ function trackDrag({ startX, periodAt, onDragged, onChange, onRelease }: Drag): 
     onChange(null);
   };
   const unlisten = listen({
-    pointermove: ({ clientX }) => {
+    pointermove: ({ clientX, buttons }) => {
+      if (buttons === 0) return finish();
       if (!span && Math.abs(clientX - startX) <= DRAG_PIXELS) return;
       span = spanBetween(from, periodAt(clientX));
       if (span) onDragged();
@@ -51,6 +52,7 @@ function trackDrag({ startX, periodAt, onDragged, onChange, onRelease }: Drag): 
       if (span) onRelease(span);
     },
     pointercancel: finish,
+    blur: finish,
     keydown: ({ key }) => {
       if (key !== 'Escape') return;
       onDragged();
@@ -71,6 +73,7 @@ export function useDragSelection(selection: PeriodSelection | undefined): DragSe
     const svg = event.currentTarget.ownerSVGElement;
     if (!selection || !svg || event.pointerType !== 'mouse' || event.button !== 0) return;
     event.preventDefault();
+    stop.current();
     stop.current = trackDrag({
       startX: event.clientX,
       periodAt: (clientX) => indexAt(clientX - svg.getBoundingClientRect().left),

@@ -1,4 +1,4 @@
-import type { Dashboard, GitDashboard } from '@fluxion/core';
+import type { Dashboard, GitDashboard, LocalCacheCoverage } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession, type LoadSession } from '../src/load-session.js';
 import type { Query } from '../src/query.js';
@@ -50,12 +50,6 @@ async function zoomed(...ranges: { since: string; until: string }[]) {
   for (const range of ranges) await after(context.session, (session) => session.zoom(range));
   return context;
 }
-
-test('zoomingAsksForTheSelectedRangeWithAFittedPeriod', async () => {
-  const { loads } = await zoomed(spring);
-
-  expect(loads.at(-1)).toMatchObject({ ...spring, period: 'monthly', fitPeriod: true });
-});
 
 test.each(['pr', 'git'])('aZoomOn_%s_AdoptsThePeriodThatWasUsed', async (group) => {
   const { session } = await started(undefined, group);
@@ -130,6 +124,38 @@ test('zoomingOutIsPossibleAfterAFailedLoad', async () => {
   const state = await after(session, (current) => current.zoomOut());
 
   expect(state).toMatchObject({ error: null, query: startingView });
+});
+
+test('aChangedWorkScheduleAfterAFailedZoomStillFitsThePeriod', async () => {
+  let online = false;
+  const { session } = await started((query) => query.since === spring.since && !online);
+  await after(session, (current) => current.zoom(spring));
+  online = true;
+
+  const state = await after(session, (current) => applied(current, { workSchedule: tuesdays }));
+
+  expect(state.query).toMatchObject({ ...spring, period: 'weekly' });
+});
+
+test('aRepeatedZoomShowsTheLocalCacheAsItIsNow', async () => {
+  let savedMonths = 0;
+  const source = fakeSource({
+    dashboard: async (query) => ({ ...answerTo(query), localCache: { savedMonths } }) as unknown as Dashboard,
+    saveRange: async () => {
+      savedMonths = 2;
+      return { savedMonths } as unknown as LocalCacheCoverage;
+    },
+  });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+  await after(session, (current) => current.zoom(spring));
+  await after(session, (current) => current.saveRange());
+  await after(session, (current) => current.zoomOut());
+
+  const state = await after(session, (current) => current.zoom(spring));
+
+  expect(state.dashboard?.localCache).toEqual({ savedMonths: 2 });
 });
 
 test('aZoomIsIgnoredWhileLoading', async () => {

@@ -40,10 +40,19 @@ export function settledView(
     : { query: adopted };
 }
 
+function isOtherRange(from: Query, to: Query): boolean {
+  return from.since !== to.since || from.until !== to.until;
+}
+
 function isOtherSelection(from: Query, to: Query): boolean {
   if (from.repos.join() !== to.repos.join()) return true;
   const toYears = to.period === 'yearly' && from.period !== 'yearly';
-  return !toYears && (from.since !== to.since || from.until !== to.until);
+  return !toYears && isOtherRange(from, to);
+}
+
+function appliedQuery(previous: Query | null, next: Query): Query {
+  const stillFitting = previous?.fitPeriod && previous.period === next.period && !isOtherRange(previous, next);
+  return stillFitting ? { ...next, fitPeriod: true } : withoutFit(next);
 }
 
 function historyAfterApply({ store }: ZoomContext, next: Query): ZoomStep[] {
@@ -54,7 +63,7 @@ function historyAfterApply({ store }: ZoomContext, next: Query): ZoomStep[] {
 export function zoomActions({ store }: ZoomContext, load: (query: Query) => void): ZoomActions {
   return {
     apply(next) {
-      const query = withoutFit(next);
+      const query = appliedQuery(store.getState().query, next);
       store.update({ zoomHistory: historyAfterApply({ store }, query) });
       load(query);
     },

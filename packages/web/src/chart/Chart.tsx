@@ -5,7 +5,7 @@ import { HoverBands } from './HoverBands.js';
 import { Behind, captionsOf } from './Layers.js';
 import { PartialShades } from './Markers.js';
 import { scaleOf, type Scale } from './scale.js';
-import { Selection } from './Selection.js';
+import { SelectionHighlight } from './SelectionHighlight.js';
 import { BarSeries, LineSeries } from './Series.js';
 import { Toolbar } from './Toolbar.js';
 import { Tooltip } from './Tooltip.js';
@@ -82,7 +82,12 @@ function DragHighlight({ drag, frame, periods, selection }: ChartProps & { drag:
   if (!drag.selected || !selection) return null;
   const { first, last } = drag.selected;
   return (
-    <Selection span={drag.selected} count={periods.length} frame={frame} label={selection.describe(first, last)} />
+    <SelectionHighlight
+      span={drag.selected}
+      count={periods.length}
+      frame={frame}
+      label={selection.describe(first, last)}
+    />
   );
 }
 

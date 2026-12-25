@@ -11,7 +11,7 @@ interface SelectionProps {
   label: string;
 }
 
-export function Selection({ span, count, frame, label }: SelectionProps) {
+export function SelectionHighlight({ span, count, frame, label }: SelectionProps) {
   const band = bandOf(frame, count);
   const x = xOf(frame, count, span.first) - band / 2;
   const width = band * (span.last - span.first + 1);

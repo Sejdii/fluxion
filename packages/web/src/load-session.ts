@@ -134,7 +134,7 @@ async function resolveDashboard(
   const cached = refresh ? undefined : cache.get(key);
   if (cached) return cached;
   const dashboard = await source.dashboard(query, refresh, options);
-  cache.set(key, dashboard);
+  if (!query.fitPeriod) cache.set(key, dashboard);
   return dashboard;
 }
 

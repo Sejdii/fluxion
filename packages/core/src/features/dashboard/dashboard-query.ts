@@ -49,10 +49,8 @@ export interface DashboardRequest {
   options?: MetricOptions | undefined;
 }
 
-export interface DashboardRow extends SampleSummary {
+export interface DashboardRow extends SampleSummary, DateRange {
   period: string;
-  since: string;
-  until: string;
   inProgress?: true;
 }
 

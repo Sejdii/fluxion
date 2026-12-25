@@ -36,10 +36,8 @@ export interface GitDashboardRequest {
   options?: MetricOptions | undefined;
 }
 
-export interface GitDashboardRow extends SampleSummary {
+export interface GitDashboardRow extends SampleSummary, DateRange {
   period: string;
-  since: string;
-  until: string;
   inProgress?: true;
 }
 
