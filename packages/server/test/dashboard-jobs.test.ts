@@ -1,7 +1,7 @@
-import { fakeDashboard } from './fake-dashboard.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { expect, test, vi } from 'vitest';
-import { DataError, type Dashboard, type ProgressListener } from '@fluxion/core';
-import { createDashboardServer, type DashboardQuery } from '../src/index.js';
+import { DataError, type Dashboard, type ProgressListener, type DashboardQuery } from '@fluxion/core';
+import { createDashboardServer } from '../src/index.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
@@ -29,16 +29,18 @@ function jobsSettled(): Promise<void> {
 function harness({ quickAnswerMs = 0 } = {}) {
   const queries: PendingQuery[] = [];
   const state = { refreshes: 0 };
-  const useCase = fakeDashboard({
-    repositories: () => Promise.resolve([]),
-    groups: () => Promise.resolve([]),
-    refresh: () => Promise.resolve(void (state.refreshes += 1)),
-    read: (groupId, query, onProgress = () => undefined) =>
-      new Promise<Dashboard>((resolve, reject) => {
-        const succeed = () => (resolve(dashboard), jobsSettled());
-        const fail = (error: Error) => (reject(error), jobsSettled());
-        queries.push({ groupId, query, progress: onProgress, succeed, fail });
-      }),
+  const useCase = fakeDependencies({
+    dashboard: {
+      repositories: () => Promise.resolve([]),
+      groups: () => Promise.resolve([]),
+      refresh: () => Promise.resolve(void (state.refreshes += 1)),
+      read: (groupId, query, onProgress = () => undefined) =>
+        new Promise<Dashboard>((resolve, reject) => {
+          const succeed = () => (resolve(dashboard), jobsSettled());
+          const fail = (error: Error) => (reject(error), jobsSettled());
+          queries.push({ groupId, query, progress: onProgress, succeed, fail });
+        }),
+    },
   });
   const app = createDashboardServer(useCase, { staticRoot: '/srv/web', metricOptions: [], quickAnswerMs });
   const send = async (method: string, path: string) => {

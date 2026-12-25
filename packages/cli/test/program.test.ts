@@ -1,7 +1,7 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type MetricResult, type MetricQuery, type MetricUseCases } from '@fluxion/core';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 interface Outcome {
@@ -25,10 +25,10 @@ async function run(args: string[], useCase: MetricUseCases['query'] = () => Prom
     outcome.requests.push(request);
     return useCase(request);
   };
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     metrics: fakeMetrics({ query: recording }),
   });
-  return Object.assign(outcome, await outcomeOf(runners, args));
+  return Object.assign(outcome, await outcomeOf(dependencies, args));
 }
 
 test('printsTheTableOnStdoutWithExitCode0', async () => {

@@ -1,6 +1,6 @@
 import { gitHistorySource } from '@fluxion/adapters';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { composeRunners } from '../../src/composition.js';
+import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -21,12 +21,12 @@ test('aGitQueryCountsBotCommitsOfTheDefaultBranchAndLeavesMergeCommitsOut', asyn
   checkout.commitFile('2026-03-03T10:00:00Z', 'b.txt', 2, '--author', 'renovate[bot] <bot@example.com>');
   checkout.git('2026-03-04T10:00:00Z', 'checkout', '-q', 'main');
   checkout.git('2026-03-04T10:00:00Z', 'merge', '-q', '--no-ff', '-m', 'merge feature', 'feature');
-  const runners = composeRunners(
+  const dependencies = composeCli(
     adaptersOver({ gitHistory: gitHistorySource, repositories: locatorOf(checkout.workDir, () => [app]) }),
   );
   const range = ['--since', '2026-03-01', '--until', '2026-03-31'];
 
-  const outcome = await outcomeOf(runners, ['git', 'commits', 'total', 'monthly', ...range]);
+  const outcome = await outcomeOf(dependencies, ['git', 'commits', 'total', 'monthly', ...range]);
 
   expect(outcome).toEqual({ code: 0, stderr: '', stdout: 'period   commits  n\n2026-03  2        2\n' });
 });

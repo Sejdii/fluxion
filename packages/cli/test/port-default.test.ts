@@ -7,13 +7,13 @@ import {
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { fakeDashboardPort } from '../../core/test/use-case-fakes.js';
-import type { Runners } from '../src/program.js';
-import { fakeRunners } from './fake-runners.js';
+import type { CliDependencies } from '../src/program.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
-function world(port: Partial<DashboardPortUseCases> = {}, others: Partial<Runners> = {}) {
+function world(port: Partial<DashboardPortUseCases> = {}, others: Partial<CliDependencies> = {}) {
   const stored: (DefaultPort | 'reset')[] = [];
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     port: fakeDashboardPort({
       set: (chosen) => {
         stored.push(chosen);
@@ -27,7 +27,7 @@ function world(port: Partial<DashboardPortUseCases> = {}, others: Partial<Runner
     }),
     ...others,
   });
-  return { stored, run: (...args: string[]) => outcomeOf(runners, args) };
+  return { stored, run: (...args: string[]) => outcomeOf(dependencies, args) };
 }
 
 function showing(shown: ShownDefaultPort) {

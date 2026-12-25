@@ -6,6 +6,7 @@ import {
   type ClearedLocalCache,
   type DateRange,
   type LocalCacheStatus,
+  type LocalCacheUseCases,
   type RepositoryRef,
   type RepositoryUsage,
   type SaveOutcome,
@@ -14,31 +15,7 @@ import type { CliIo } from './cli-io.js';
 import { columns } from './format-lines.js';
 import { repositoryPaths } from './repository-paths.js';
 
-export interface SaveToLocalCacheRequest {
-  since?: string;
-  until?: string;
-  repos?: string[];
-  migration?: string;
-  force: boolean;
-}
-
-export type RunSaveToLocalCache = (
-  request: SaveToLocalCacheRequest,
-  report: (outcome: SaveOutcome) => void,
-) => Promise<SaveOutcome[]>;
-
-export type RunLocalCacheStatus = () => Promise<LocalCacheStatus>;
-
-export type RunClearLocalCache = (repository: RepositoryRef | undefined) => Promise<ClearedLocalCache>;
-
-export type RunTurnAutoSave = (on: boolean) => Promise<void>;
-
-export interface CacheRunners {
-  saveToLocalCache: RunSaveToLocalCache;
-  localCacheStatus: RunLocalCacheStatus;
-  clearLocalCache: RunClearLocalCache;
-  turnAutoSave: RunTurnAutoSave;
-}
+export type CacheUseCases = Pick<LocalCacheUseCases, 'storage' | 'clear' | 'turnAutoSave' | 'saveRange'>;
 
 const MONTH_LENGTH = 7;
 const BYTES_PER_KB = 1024;
@@ -122,7 +99,7 @@ function formatAutoSave(on: boolean): string {
     : 'Auto-save is off: nothing is written to the local cache unless you save a range.\n';
 }
 
-function addAuto(cache: Command, run: RunTurnAutoSave, io: CliIo): void {
+function addAuto(cache: Command, useCases: CacheUseCases, io: CliIo): void {
   cache
     .command('auto')
     .description(
@@ -131,12 +108,12 @@ function addAuto(cache: Command, run: RunTurnAutoSave, io: CliIo): void {
     .addArgument(new Argument('<state>', 'on or off').choices(['on', 'off'] as const))
     .action(async (state) => {
       const on = state === 'on';
-      await run(on);
+      await useCases.turnAutoSave(on);
       io.stdout(formatAutoSave(on));
     });
 }
 
-function addSave(cache: Command, run: RunSaveToLocalCache, io: CliIo): void {
+function addSave(cache: Command, useCases: CacheUseCases, io: CliIo): void {
   cache
     .command('save')
     .description('Save every ended month of a range to the local cache; the month in progress is never saved')
@@ -160,27 +137,27 @@ function addSave(cache: Command, run: RunSaveToLocalCache, io: CliIo): void {
         ...(options.migration === undefined ? {} : { migration: options.migration }),
         ...(repos.length === 0 ? {} : { repos }),
       };
-      const outcomes = await run(request, (outcome) => io.stdout(formatSaveOutcome(outcome)));
+      const outcomes = await useCases.saveRange(request, (outcome) => io.stdout(formatSaveOutcome(outcome)));
       io.stdout(formatSaveSummary(outcomes));
     });
 }
 
-export function addCache(program: Command, runners: CacheRunners, io: CliIo): void {
+export function addCache(program: Command, localCache: CacheUseCases, io: CliIo): void {
   const cache = program
     .command('cache')
     .description('Work with the local cache of ended months in ~/.fluxion (or FLUXION_HOME)');
-  addSave(cache, runners.saveToLocalCache, io);
+  addSave(cache, localCache, io);
   cache
     .command('status')
     .description('Print the size of the local cache, in total and per repository')
-    .action(async () => io.stdout(formatLocalCacheStatus(await runners.localCacheStatus())));
+    .action(async () => io.stdout(formatLocalCacheStatus(await localCache.storage())));
   cache
     .command('clear')
     .description('Delete the local cache without a prompt; migration exports are never touched')
     .option('--repo <host/owner/name>', 'delete only this repository, such as github.com/acme/api')
     .action(async (options) => {
       const repository = options.repo === undefined ? undefined : repositoryOption(options.repo);
-      io.stdout(formatCleared(await runners.clearLocalCache(repository), repository));
+      io.stdout(formatCleared(await localCache.clear(repository), repository));
     });
-  addAuto(cache, runners.turnAutoSave, io);
+  addAuto(cache, localCache, io);
 }

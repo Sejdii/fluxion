@@ -1,10 +1,17 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fakeDashboard } from './fake-dashboard.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { expect, test } from 'vitest';
-import { DataError, UsageError, type Dashboard, type RepositoryOption } from '@fluxion/core';
-import { createDashboardServer, type CountQuery, type DashboardQuery } from '../src/index.js';
+import {
+  DataError,
+  UsageError,
+  type Dashboard,
+  type RepositoryOption,
+  type CountQuery,
+  type DashboardQuery,
+} from '@fluxion/core';
+import { createDashboardServer } from '../src/index.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
@@ -32,22 +39,24 @@ function harness(
   staticRoot = '/srv/web',
 ): Harness {
   const state = { queries: [] as DashboardQuery[], counts: [] as CountQuery[], refreshes: 0 };
-  const useCase = fakeDashboard({
-    count: (request) => {
-      state.counts.push(request);
-      return Promise.resolve({ range: { since: '2026-01-01', until: '2026-02-01' }, count: 7 });
+  const useCase = fakeDependencies({
+    dashboard: {
+      count: (request) => {
+        state.counts.push(request);
+        return Promise.resolve({ range: { since: '2026-01-01', until: '2026-02-01' }, count: 7 });
+      },
+      read: (_group, request) => {
+        state.queries.push(request);
+        return query(request);
+      },
+      refresh: () => {
+        state.refreshes += 1;
+        return Promise.resolve();
+      },
+      repositories: () => Promise.resolve(options),
+      groups: () => Promise.resolve([]),
+      timeZone: 'Europe/Warsaw',
     },
-    read: (_group, request) => {
-      state.queries.push(request);
-      return query(request);
-    },
-    refresh: () => {
-      state.refreshes += 1;
-      return Promise.resolve();
-    },
-    repositories: () => Promise.resolve(options),
-    groups: () => Promise.resolve([]),
-    timeZone: 'Europe/Warsaw',
   });
   const app = createDashboardServer(useCase, { staticRoot, metricOptions: [] });
   return Object.assign(state, {

@@ -5,7 +5,7 @@ import {
   type LocalCacheCoverage,
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard, composeRunners, dashboardServer } from '../../src/composition.js';
+import { composeDashboard, composeCli, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -38,10 +38,10 @@ test('savingTheRangeOfADashboardViewWritesItsEndedMonths', async () => {
 
 test('withAutoSaveTurnedOnAQueryWritesTheEndedMonthsItFetches', async () => {
   const adapters = world();
-  const runners = composeRunners(adapters);
+  const dependencies = composeCli(adapters);
 
-  await outcomeOf(runners, ['cache', 'auto', 'on']);
-  const outcome = await outcomeOf(runners, ['pr', 'prsMerged', 'total', 'monthly', '--since', '2026-04-01']);
+  await outcomeOf(dependencies, ['cache', 'auto', 'on']);
+  const outcome = await outcomeOf(dependencies, ['pr', 'prsMerged', 'total', 'monthly', '--since', '2026-04-01']);
 
   expect(outcome).toEqual({
     code: 0,

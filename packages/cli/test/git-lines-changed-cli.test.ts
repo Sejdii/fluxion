@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/core';
 import { runWithMetricResult } from './cli-metric.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const result: MetricResult = {
@@ -43,7 +43,7 @@ test('theGitFlagsReachTheUseCase', async () => {
 });
 
 test('helpListsLinesChangedAsATotalApartFromPrSize', async () => {
-  const outcome = await outcomeOf(fakeRunners(), ['git', '--help']);
+  const outcome = await outcomeOf(fakeDependencies(), ['git', '--help']);
 
   expect(outcome.stdout).toContain('linesChanged');
   expect(outcome.stdout).toContain('statistics: total, perDay');

@@ -1,6 +1,6 @@
 import { InMemoryExportStore, InMemoryPullRequestSource, type Migration, type RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard, composeRunners, type Adapters, dashboardServer } from '../../src/composition.js';
+import { composeDashboard, composeCli, type Adapters, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -48,7 +48,7 @@ function withAStaleExport(): Adapters {
 
 function printedBy(adapters: Adapters, period: string, range: typeof APRIL) {
   const query = ['pr', 'prsMerged', 'total', period, '--since', range.since, '--until', range.until];
-  return outcomeOf(composeRunners(adapters), query);
+  return outcomeOf(composeCli(adapters), query);
 }
 
 async function answeredBy(adapters: Adapters, period: string, range: typeof APRIL) {

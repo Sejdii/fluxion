@@ -1,7 +1,7 @@
-import type { SaveOutcome } from '@fluxion/core';
+import type { RangeToSave, SaveOutcome } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import type { SaveToLocalCacheRequest } from '../src/cache-command.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const april = { repository: 'ghe.example.com/team/web', days: { since: '2026-04-01', until: '2026-04-30' } };
@@ -9,15 +9,17 @@ const saved: SaveOutcome = { status: 'saved', ...april, pullRequests: 1 };
 const skipped: SaveOutcome = { status: 'skipped', ...april };
 
 async function save(outcome: SaveOutcome, ...flags: string[]) {
-  const requests: SaveToLocalCacheRequest[] = [];
-  const runners = fakeRunners({
-    saveToLocalCache: (request, report) => {
-      requests.push(request);
-      report(outcome);
-      return Promise.resolve([outcome]);
-    },
+  const requests: RangeToSave[] = [];
+  const dependencies = fakeDependencies({
+    localCache: fakeLocalCache({
+      saveRange: (request, report) => {
+        requests.push(request);
+        report(outcome);
+        return Promise.resolve([outcome]);
+      },
+    }),
   });
-  return { ...(await outcomeOf(runners, ['cache', 'save', ...flags])), requests };
+  return { ...(await outcomeOf(dependencies, ['cache', 'save', ...flags])), requests };
 }
 
 test('cacheSaveSaysWhatItSaved', async () => {

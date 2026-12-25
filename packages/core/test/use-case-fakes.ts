@@ -1,7 +1,9 @@
 import type {
   AgentListUseCases,
   DashboardPortUseCases,
+  DashboardUseCases,
   HistoryExportUseCases,
+  LocalCacheUseCases,
   MetricUseCases,
   SprintUseCases,
 } from '../src/index.js';
@@ -26,4 +28,28 @@ export function fakeHistoryExport(overrides: Partial<HistoryExportUseCases> = {}
 
 export function fakeMetrics(overrides: Partial<MetricUseCases> = {}): MetricUseCases {
   return { query: unused, explain: unused, ...overrides };
+}
+
+export function fakeLocalCache(overrides: Partial<LocalCacheUseCases> = {}): LocalCacheUseCases {
+  return {
+    status: unused,
+    storage: unused,
+    clear: unused,
+    turnAutoSave: unused,
+    saveRange: unused,
+    saveViewedRange: unused,
+    ...overrides,
+  };
+}
+
+export function fakeDashboard(overrides: Partial<DashboardUseCases> = {}): DashboardUseCases {
+  return {
+    timeZone: null,
+    count: unused,
+    read: unused,
+    refresh: unused,
+    repositories: unused,
+    groups: unused,
+    ...overrides,
+  };
 }

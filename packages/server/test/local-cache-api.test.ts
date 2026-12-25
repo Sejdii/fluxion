@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
-import type { LocalCacheCoverage, LocalCacheStorage } from '@fluxion/core';
-import { createDashboardServer, type DashboardQuery, type LocalCacheUseCase } from '../src/index.js';
-import { fakeDashboard, fakeLocalCache } from './fake-dashboard.js';
+import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheUseCases, DashboardQuery } from '@fluxion/core';
+import { createDashboardServer } from '../src/index.js';
+import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
+import { fakeDependencies } from './fake-dependencies.js';
 
 const coverage: LocalCacheCoverage = {
   months: ['2026-04'],
@@ -30,35 +31,31 @@ function jobsSettled(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));
 }
 
-function storageStub(deleted: string[]): Pick<LocalCacheUseCase, 'storage' | 'deleteRepository' | 'deleteAll'> {
+function storageStub(deleted: string[]): Pick<LocalCacheUseCases, 'storage' | 'clear'> {
   return {
-    storage: () => Promise.resolve(storage),
-    deleteRepository: ({ host, owner, name }) => {
-      deleted.push(`${host}/${owner}/${name}`);
-      return Promise.resolve(emptyStorage);
-    },
-    deleteAll: () => {
-      deleted.push('all');
-      return Promise.resolve(emptyStorage);
+    storage: () => Promise.resolve(deleted.length > 0 ? emptyStorage : storage),
+    clear: (repository) => {
+      deleted.push(repository ? `${repository.host}/${repository.owner}/${repository.name}` : 'all');
+      return Promise.resolve({ repositories: 1, months: 1, bytes: 2048 });
     },
   };
 }
 
 function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = {}) {
   const state = { autoSave: false, saved: [] as DashboardQuery[], deleted: [] as string[] };
-  const localCache: LocalCacheUseCase = fakeLocalCache({
+  const localCache = fakeLocalCache({
     status: () => Promise.resolve({ autoSave: state.autoSave, bytes: 2048 }),
     ...storageStub(state.deleted),
     turnAutoSave: (on) => {
       state.autoSave = on;
-      return localCache.status();
+      return Promise.resolve();
     },
-    saveRange: (query) => {
+    saveViewedRange: (query) => {
       state.saved.push(query);
       return saving;
     },
   });
-  const useCase = fakeDashboard({ localCache });
+  const useCase = fakeDependencies({ localCache });
   const app = createDashboardServer(useCase, { staticRoot: '/srv/web', metricOptions: [], quickAnswerMs });
   const request = (path: string, init?: RequestInit) => app.request(path, init);
   return Object.assign(state, { request });

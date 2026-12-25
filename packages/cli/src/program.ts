@@ -18,7 +18,7 @@ import {
   type WorkSchedule,
 } from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
-import { addCache, type CacheRunners } from './cache-command.js';
+import { addCache, type CacheUseCases } from './cache-command.js';
 import { addPort } from './port-command.js';
 import { addSprint } from './sprint-command.js';
 import { addAgentList } from './agent-command.js';
@@ -33,14 +33,6 @@ import type { Query } from './format-lines.js';
 import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
-export type {
-  CacheRunners,
-  RunClearLocalCache,
-  RunLocalCacheStatus,
-  RunSaveToLocalCache,
-  RunTurnAutoSave,
-  SaveToLocalCacheRequest,
-} from './cache-command.js';
 
 export interface ServeRequest {
   port?: number;
@@ -52,12 +44,13 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners extends CacheRunners {
-  port: Pick<DashboardPortUseCases, 'show' | 'set' | 'reset'>;
-  agents: AgentListUseCases;
-  sprint: SprintUseCases;
-  history: HistoryExportUseCases;
+export interface CliDependencies {
   metrics: MetricUseCases;
+  localCache: CacheUseCases;
+  history: HistoryExportUseCases;
+  port: Pick<DashboardPortUseCases, 'show' | 'set' | 'reset'>;
+  sprint: SprintUseCases;
+  agents: AgentListUseCases;
   serve: RunServe;
 }
 
@@ -220,7 +213,7 @@ function printNotes(family: string, result: MetricResult, io: CliIo): void {
   result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
 }
 
-function addFamily(program: Command, family: string, runners: Runners, io: CliIo): void {
+function addFamily(program: Command, family: string, metrics: MetricUseCases, io: CliIo): void {
   const command = program
     .command(family)
     .description(`Metrics of the "${family}" family`)
@@ -231,28 +224,28 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     const workSchedule = workScheduleOf(options);
     const asked = { family, metric, statistic, period, since: options.since, until: options.until };
     const request = { ...asked, ...(workSchedule ? { workSchedule } : {}), ...extras.request };
-    const result = await runners.metrics.query(withRepos(request, options.repos));
+    const result = await metrics.query(withRepos(request, options.repos));
     printNotes(family, result, io);
     const query = { metric, statistic, period, ...extras.options };
     io.stdout(formatResult(query, { result, declared, json: options.json === true }));
   });
-  if (family === 'pr') addExplain(command, runners.metrics, io);
+  if (family === 'pr') addExplain(command, metrics, io);
 }
 
-function buildProgram(runners: Runners, io: CliIo): Command {
+function buildProgram(dependencies: CliDependencies, io: CliIo): Command {
   const program = new Command('fluxion')
     .description('Trends in how pull requests move through review')
     .configureOutput({ writeOut: io.stdout, writeErr: io.stderr })
     .exitOverride()
     .enablePositionalOptions()
     .addHelpText('after', allMetricsHelp());
-  addDashboard(program, runners.serve, io);
-  listFamilies().forEach((family) => addFamily(program, family, runners, io));
-  addMigration(program, runners.history, io);
-  addCache(program, runners, io);
-  addPort(program, runners.port, io);
-  addSprint(program, runners.sprint, io);
-  addAgentList(program, runners.agents, io);
+  addDashboard(program, dependencies.serve, io);
+  listFamilies().forEach((family) => addFamily(program, family, dependencies.metrics, io));
+  addMigration(program, dependencies.history, io);
+  addCache(program, dependencies.localCache, io);
+  addPort(program, dependencies.port, io);
+  addSprint(program, dependencies.sprint, io);
+  addAgentList(program, dependencies.agents, io);
   return program;
 }
 
@@ -263,9 +256,9 @@ function exitCodeOf(error: unknown, io: CliIo): number {
   return error instanceof UsageError ? EXIT_USAGE : EXIT_DATA;
 }
 
-export async function runCli(args: string[], runners: Runners, io: CliIo): Promise<number> {
+export async function runCli(args: string[], dependencies: CliDependencies, io: CliIo): Promise<number> {
   try {
-    await buildProgram(runners, io).parseAsync(args, { from: 'user' });
+    await buildProgram(dependencies, io).parseAsync(args, { from: 'user' });
     return EXIT_OK;
   } catch (error) {
     return exitCodeOf(error, io);
