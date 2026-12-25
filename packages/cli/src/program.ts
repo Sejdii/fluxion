@@ -152,7 +152,7 @@ function addDashboard(program: Command, run: RunServe, io: CliIo): void {
     });
 }
 
-function addExplain(family: Command, metrics: MetricUseCases, io: CliIo): void {
+function addExplain(family: Command, metrics: Pick<MetricUseCases, 'explain'>, io: CliIo): void {
   family
     .command('explain')
     .description('Print every metric value of one pull request with the facts behind it')

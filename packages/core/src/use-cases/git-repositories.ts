@@ -2,7 +2,7 @@ import type { RepositoryLocator } from '../repositories/repository-locator.js';
 import type { GitRepositoryFinder } from '../source/git-history-source.js';
 
 export function gitRepositoriesOf(
-  locator: RepositoryLocator,
+  locator: Pick<RepositoryLocator, 'resolve'>,
   repositories: () => Promise<{ path: string; name: string }[]>,
 ): GitRepositoryFinder {
   return {
