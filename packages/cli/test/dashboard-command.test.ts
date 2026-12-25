@@ -1,3 +1,4 @@
+import { PortBusyError } from '@fluxion/server';
 import { expect, test } from 'vitest';
 import type { ServeRequest } from '../src/program.js';
 import { fakeRunners } from './fake-runners.js';
@@ -80,5 +81,17 @@ test('invalidWorkFlagsExitWith1BeforeStarting', async () => {
     code: 1,
     served: [],
     stderr: 'error: Work hours "18:00-07:00" must start before they end\n',
+  });
+});
+
+test('aBusyPortFailsWithHintsToUseAFreePort', async () => {
+  const serve = () => Promise.reject(new PortBusyError(4000, new Error('address in use')));
+
+  const outcome = await outcomeOf(fakeRunners({ serve }), ['--port', '4000']);
+
+  expect(outcome).toMatchObject({
+    code: 2,
+    stderr:
+      'error: Cannot start the dashboard on port 4000: address in use. The port is busy. Use --port 0 for any free port this time, or run fluxion port default random\n',
   });
 });

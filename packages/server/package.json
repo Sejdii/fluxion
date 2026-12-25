@@ -1,0 +1,14 @@
+{
+  "name": "@fluxion/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@fluxion/core": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.19"
+  }
+}

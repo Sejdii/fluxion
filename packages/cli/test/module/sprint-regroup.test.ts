@@ -1,7 +1,6 @@
 import { InMemoryPullRequestSource, InMemorySprintSetting, type Dashboard } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard, composeRunners, type Adapters } from '../../src/composition.js';
-import { createDashboardApp } from '../../src/http/dashboard-app.js';
+import { composeDashboard, composeRunners, type Adapters, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -20,7 +19,7 @@ function adaptersWithASprint() {
 }
 
 async function dashboardOver(adapters: Adapters) {
-  const api = createDashboardApp(await composeDashboard(adapters, {}), '/srv/web');
+  const api = dashboardServer(await composeDashboard(adapters, {}), '/srv/web');
   const labels = async () => {
     const query = 'period=sprint&since=2026-05-04&until=2026-05-31';
     const response = await api.request(`/api/pr/jobs?${query}`, { method: 'POST' });

@@ -1,9 +1,4 @@
-import type {
-  AgentListUseCase,
-  DashboardUseCase,
-  LocalCacheUseCase,
-  SprintUseCase,
-} from '../src/http/dashboard-app.js';
+import type { AgentListUseCase, DashboardUseCase, LocalCacheUseCase, SprintUseCase } from '../src/index.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 

@@ -1,13 +1,27 @@
 import type { AgentEntry } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createDashboardApp, type AgentListUseCase, type DashboardQuery } from '../src/http/dashboard-app.js';
+import {
+  createDashboardServer,
+  type AgentListUseCase,
+  type DashboardQuery,
+  type DashboardUseCase,
+} from '../src/index.js';
 import { fakeAgents, fakeDashboard } from './fake-dashboard.js';
 import { recordingChange } from './recording-change.js';
+
+const METRIC_OPTIONS = [
+  { name: 'onlyAuthor', help: '' },
+  { name: 'includeAgents', help: '' },
+] as const;
+
+function serverOver(useCase: Partial<DashboardUseCase>) {
+  return createDashboardServer(fakeDashboard(useCase), { staticRoot: '/srv/web', metricOptions: METRIC_OPTIONS });
+}
 
 const ENTRIES: AgentEntry[] = [{ entry: 'claude', builtIn: true, disabled: false }];
 
 function apiOver(agents: Partial<AgentListUseCase>) {
-  return createDashboardApp(fakeDashboard({ agents: fakeAgents(agents) }), '/srv/web');
+  return serverOver({ agents: fakeAgents(agents) });
 }
 
 async function answerOf(response: Response) {
@@ -22,7 +36,7 @@ test('theModeIsARequestParameter', async () => {
     queries.push(query);
     return Promise.reject(new Error('answered elsewhere'));
   };
-  const api = createDashboardApp(fakeDashboard({ read }), '/srv/web');
+  const api = serverOver({ read });
 
   await api.request('/api/pr/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
 
@@ -35,11 +49,24 @@ test('theGitHistoryModeIsARequestParameter', async () => {
     reads.push([group, query]);
     return Promise.reject(new Error('answered elsewhere'));
   };
-  const api = createDashboardApp(fakeDashboard({ read }), '/srv/web');
+  const api = serverOver({ read });
 
   await api.request('/api/git/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
 
   expect(reads).toEqual([['git', { period: 'monthly', options: { onlyAuthor: true } }]]);
+});
+
+test('includeAgentsIsARequestParameter', async () => {
+  const queries: DashboardQuery[] = [];
+  const read = (_group: string, query: DashboardQuery) => {
+    queries.push(query);
+    return Promise.reject(new Error('answered elsewhere'));
+  };
+  const api = serverOver({ read });
+
+  await api.request('/api/pr/jobs?period=monthly&includeAgents=true', { method: 'POST' });
+
+  expect(queries).toEqual([{ period: 'monthly', options: { includeAgents: true } }]);
 });
 
 test('theListIsRead', async () => {

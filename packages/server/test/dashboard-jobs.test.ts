@@ -1,7 +1,7 @@
 import { fakeDashboard } from './fake-dashboard.js';
 import { expect, test, vi } from 'vitest';
 import { DataError, type Dashboard, type ProgressListener } from '@fluxion/core';
-import { createDashboardApp, type DashboardQuery } from '../src/http/dashboard-app.js';
+import { createDashboardServer, type DashboardQuery } from '../src/index.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
@@ -40,7 +40,7 @@ function harness({ quickAnswerMs = 0 } = {}) {
         queries.push({ groupId, query, progress: onProgress, succeed, fail });
       }),
   });
-  const app = createDashboardApp(useCase, '/srv/web', quickAnswerMs);
+  const app = createDashboardServer(useCase, { staticRoot: '/srv/web', metricOptions: [], quickAnswerMs });
   const send = async (method: string, path: string) => {
     const response = await app.request(path, { method });
     return { status: response.status, body: (await response.json()) as { jobId: string } };

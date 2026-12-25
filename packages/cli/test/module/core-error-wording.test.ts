@@ -1,7 +1,6 @@
 import { InMemoryExportStore, InMemoryPullRequestSource, type Migration, type RepositoryRef } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard, composeRunners, type Adapters } from '../../src/composition.js';
-import { createDashboardApp } from '../../src/http/dashboard-app.js';
+import { composeDashboard, composeRunners, type Adapters, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -53,7 +52,7 @@ function printedBy(adapters: Adapters, period: string, range: typeof APRIL) {
 }
 
 async function answeredBy(adapters: Adapters, period: string, range: typeof APRIL) {
-  const api = createDashboardApp(await composeDashboard(adapters, {}), '/srv/web');
+  const api = dashboardServer(await composeDashboard(adapters, {}), '/srv/web');
   const query = `period=${period}&since=${range.since}&until=${range.until}`;
   const response = await api.request(`/api/pr/jobs?${query}`, { method: 'POST' });
   return { status: response.status, body: (await response.json()) as unknown };

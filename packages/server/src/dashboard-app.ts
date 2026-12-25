@@ -6,79 +6,17 @@ import {
   parseWorkSchedule,
   type AgentEntry,
   listGroups,
-  listMetricOptions,
+  type MetricOption,
   type MetricOptions,
   type GroupResult,
   type DashboardProgress,
-  type GroupAvailability,
   type LocalCacheCoverage,
-  type LocalCacheStorage,
-  type LocalCacheSummary,
   parseLocationName,
-  type RepositoryRef,
-  type ProgressListener,
-  type PullRequestCount,
-  type RepositoryOption,
-  type ShownSprint,
   type WorkSchedule,
 } from '@fluxion/core';
 import { Hono, type Context } from 'hono';
-import { givenOptions } from '../metric-options.js';
 import { Jobs, settledWithin, type Job } from './jobs.js';
-
-export interface DashboardQuery {
-  period: string;
-  since?: string;
-  until?: string;
-  repos?: string[];
-  workSchedule?: WorkSchedule | null;
-  options?: MetricOptions;
-}
-
-export interface CountQuery {
-  since?: string;
-  until?: string;
-  repos?: string[];
-  workSchedule?: WorkSchedule | null;
-}
-
-export interface LocalCacheUseCase {
-  status(): Promise<LocalCacheSummary>;
-  storage(): Promise<LocalCacheStorage>;
-  deleteRepository(repository: RepositoryRef): Promise<LocalCacheStorage>;
-  deleteAll(): Promise<LocalCacheStorage>;
-  turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
-  saveRange(query: DashboardQuery): Promise<LocalCacheCoverage>;
-}
-
-export interface GroupsQuery {
-  repos?: string[];
-  refresh: boolean;
-}
-
-export interface SprintUseCase {
-  show(timeZone?: string): Promise<ShownSprint | undefined>;
-  set(start: string, end: string, timeZone?: string): Promise<ShownSprint>;
-}
-
-export interface AgentListUseCase {
-  list(): Promise<AgentEntry[]>;
-  add(entry: string): Promise<AgentEntry[]>;
-  remove(entry: string): Promise<AgentEntry[]>;
-  reset(): Promise<AgentEntry[]>;
-}
-
-export interface DashboardUseCase {
-  agents: AgentListUseCase;
-  timeZone: string | null;
-  sprint: SprintUseCase;
-  localCache: LocalCacheUseCase;
-  count(query: CountQuery): Promise<PullRequestCount>;
-  read(groupId: string, query: DashboardQuery, onProgress?: ProgressListener): Promise<GroupResult>;
-  refresh(): Promise<void>;
-  repositories(): Promise<RepositoryOption[]>;
-  groups(query: GroupsQuery): Promise<GroupAvailability[]>;
-}
+import type { CountQuery, DashboardQuery, DashboardUseCase } from './use-case.js';
 
 const QUICK_ANSWER_MS = 1000;
 const HTTP_ACCEPTED = 202;
@@ -102,14 +40,17 @@ function workScheduleOf(params: URLSearchParams): WorkSchedule | null | undefine
   return parseWorkSchedule({ days, hours, timeZone });
 }
 
-function optionsOf(params: URLSearchParams): MetricOptions {
-  return givenOptions(listMetricOptions(), ({ name, allowed }) => {
-    if (allowed) return params.get(name) ?? undefined;
-    return params.get(name) === 'true' ? true : undefined;
-  });
+function optionValue(params: URLSearchParams, { name, allowed }: MetricOption): string | true | undefined {
+  if (allowed) return params.get(name) ?? undefined;
+  return params.get(name) === 'true' ? true : undefined;
 }
 
-function queryOf(params: URLSearchParams): DashboardQuery {
+function optionsOf(params: URLSearchParams, declared: readonly MetricOption[]): MetricOptions {
+  const given = declared.map((option) => [option.name, optionValue(params, option)] as const);
+  return Object.fromEntries(given.filter(([, value]) => value !== undefined));
+}
+
+function queryOf(params: URLSearchParams, declared: readonly MetricOption[]): DashboardQuery {
   const period = params.get('period');
   if (!period) throw new UsageError('Missing query parameter "period"');
   const query: DashboardQuery = { period };
@@ -121,7 +62,7 @@ function queryOf(params: URLSearchParams): DashboardQuery {
   if (since) query.since = since;
   if (until) query.until = until;
   if (repos) query.repos = repos;
-  const options = optionsOf(params);
+  const options = optionsOf(params, declared);
   if (Object.keys(options).length > 0) query.options = options;
   return query;
 }
@@ -146,11 +87,11 @@ function answerJob<Result, Progress>(context: Context, job: Job<Result, Progress
   return context.json(outcome.result);
 }
 
-function addJobRoutes(app: Hono, useCase: DashboardUseCase, quickAnswerMs: number): void {
+function addJobRoutes(app: Hono, useCase: DashboardUseCase, { metricOptions, quickAnswerMs }: JobSettings): void {
   listGroups().forEach(({ id }) => {
     const jobs = new Jobs<GroupResult, DashboardProgress>();
     app.post(`/api/${id}/jobs`, async (context) => {
-      const { query, refresh } = dashboardRequestOf(context);
+      const { query, refresh } = dashboardRequestOf(context, metricOptions);
       if (refresh) await useCase.refresh();
       const job = jobs.start((onProgress) => useCase.read(id, query, onProgress));
       await settledWithin(job, quickAnswerMs);
@@ -169,7 +110,8 @@ function autoSaveOf(body: unknown): boolean {
   return on;
 }
 
-function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, quickAnswerMs: number): void {
+function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, settings: JobSettings): void {
+  const { metricOptions, quickAnswerMs } = settings;
   const jobs = new Jobs<LocalCacheCoverage>();
   app.get('/api/local-cache', async (context) => context.json(await localCache.status()));
   app.get('/api/local-cache/storage', async (context) => context.json(await localCache.storage()));
@@ -185,7 +127,7 @@ function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, quickA
     return context.json(await localCache.turnAutoSave(on));
   });
   app.post('/api/local-cache/jobs', async (context) => {
-    const { query } = dashboardRequestOf(context);
+    const { query } = dashboardRequestOf(context, metricOptions);
     const job = jobs.start(() => localCache.saveRange(query));
     await settledWithin(job, quickAnswerMs);
     return answerJob(context, job);
@@ -231,20 +173,25 @@ function addGroupsRoute(app: Hono, useCase: DashboardUseCase): void {
   });
 }
 
-function dashboardRequestOf(context: Context): { query: DashboardQuery; refresh: boolean } {
+function dashboardRequestOf(context: Context, declared: readonly MetricOption[]) {
   const params = new URL(context.req.url).searchParams;
-  return { query: queryOf(params), refresh: params.get('refresh') === 'true' };
+  return { query: queryOf(params, declared), refresh: params.get('refresh') === 'true' };
 }
 
-export function createDashboardApp(
-  useCase: DashboardUseCase,
-  staticRoot: string,
-  quickAnswerMs = QUICK_ANSWER_MS,
-): Hono {
+export interface DashboardAppOptions {
+  staticRoot: string;
+  metricOptions: readonly MetricOption[];
+  quickAnswerMs?: number;
+}
+
+type JobSettings = Required<Pick<DashboardAppOptions, 'metricOptions' | 'quickAnswerMs'>>;
+
+export function createDashboardApp(useCase: DashboardUseCase, options: DashboardAppOptions): Hono {
+  const { staticRoot, metricOptions, quickAnswerMs = QUICK_ANSWER_MS } = options;
   if (!isAbsolute(staticRoot)) throw new Error(`Static root must be an absolute path, got "${staticRoot}"`);
   const app = new Hono();
-  addJobRoutes(app, useCase, quickAnswerMs);
-  addLocalCacheRoutes(app, useCase, quickAnswerMs);
+  addJobRoutes(app, useCase, { metricOptions, quickAnswerMs });
+  addLocalCacheRoutes(app, useCase, { metricOptions, quickAnswerMs });
   app.get('/api/pr/count', async (context) =>
     context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))),
   );

@@ -244,17 +244,26 @@ importers:
       '@fluxion/core':
         specifier: workspace:*
         version: link:../core
-      '@hono/node-server':
-        specifier: ^2.1.11
-        version: 2.1.11(hono@4.13.19)
+      '@fluxion/server':
+        specifier: workspace:*
+        version: link:../server
       commander:
         specifier: ^15.1.0
         version: 15.1.0
+
+  packages/core: {}
+
+  packages/server:
+    dependencies:
+      '@fluxion/core':
+        specifier: workspace:*
+        version: link:../core
+      '@hono/node-server':
+        specifier: ^2.1.11
+        version: 2.1.11(hono@4.13.19)
       hono:
         specifier: ^4.13.19
         version: 4.13.19
-
-  packages/core: {}
 
   packages/web:
     dependencies:

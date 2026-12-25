@@ -68,6 +68,24 @@ export default {
       to: { path: '^packages/adapters/' },
     },
     {
+      name: 'server-imports-only-core',
+      severity: 'error',
+      from: { path: '^packages/server/' },
+      to: { path: '^packages/', pathNot: '^packages/(core|server)/' },
+    },
+    {
+      name: 'only-cli-imports-server',
+      severity: 'error',
+      from: { path: '^packages/', pathNot: '^packages/(cli|server)/' },
+      to: { path: '^packages/server/' },
+    },
+    {
+      name: 'server-only-via-index',
+      severity: 'error',
+      from: { pathNot: '^packages/server/src/' },
+      to: { path: '^packages/server/src/', pathNot: '^packages/server/src/index\\.ts$' },
+    },
+    {
       name: 'web-imports-only-types-from-core',
       severity: 'error',
       from: { path: '^packages/web/' },

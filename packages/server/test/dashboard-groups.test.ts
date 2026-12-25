@@ -1,6 +1,6 @@
 import type { GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createDashboardApp, type GroupsQuery } from '../src/http/dashboard-app.js';
+import { createDashboardServer, type GroupsQuery } from '../src/index.js';
 import { fakeDashboard } from './fake-dashboard.js';
 
 const groups: GroupAvailability[] = [
@@ -16,14 +16,14 @@ const groups: GroupAvailability[] = [
 
 function world() {
   const queries: GroupsQuery[] = [];
-  const api = createDashboardApp(
+  const api = createDashboardServer(
     fakeDashboard({
       groups: (query) => {
         queries.push(query);
         return Promise.resolve(groups);
       },
     }),
-    '/srv/web',
+    { staticRoot: '/srv/web', metricOptions: [] },
   );
   return { api, queries };
 }

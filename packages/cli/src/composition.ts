@@ -12,6 +12,7 @@ import {
   exportFormerHistory,
   groupAvailability,
   groupOf,
+  listMetricOptions,
   queryLocalCacheCoverage,
   queryMetric,
   queryPullRequestCount,
@@ -35,17 +36,19 @@ import {
   type WorkSchedule,
 } from '@fluxion/core';
 import {
-  createDashboardApp,
+  createDashboardServer,
   type DashboardQuery,
+  type DashboardServer,
   type DashboardUseCase,
   type GroupsQuery,
   type LocalCacheUseCase,
-} from './http/dashboard-app.js';
+  type RunningServer,
+} from '@fluxion/server';
 import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
 import { agentListUseCase, settingRunners, sprintUseCase } from './setting-wiring.js';
 import { sessionCached } from './session-cached.js';
 import { gitMetric, gitProblems } from './git-history.js';
-import { openBrowser, startServer, type RunningServer } from './http/serve.js';
+import { openBrowser } from './open-browser.js';
 import type { Runners, ServeRequest } from './program.js';
 import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
 
@@ -213,8 +216,12 @@ export function composeDashboard(adapters: Adapters, start: DashboardStart): Pro
 
 export type StartDashboard = (dashboard: DashboardUseCase, port: number) => Promise<RunningServer>;
 
+export function dashboardServer(dashboard: DashboardUseCase, staticRoot = WEB_ROOT): DashboardServer {
+  return createDashboardServer(dashboard, { staticRoot, metricOptions: listMetricOptions() });
+}
+
 export function startDashboard(dashboard: DashboardUseCase, port = ANY_FREE_PORT): Promise<RunningServer> {
-  return startServer(createDashboardApp(dashboard, WEB_ROOT), port);
+  return dashboardServer(dashboard).listen(port);
 }
 
 async function migrationPorts(
