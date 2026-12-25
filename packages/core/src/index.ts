@@ -102,17 +102,9 @@ export type {
   LocalCacheSummary,
 } from './features/local-cache-storage/local-cache-status.js';
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';
-export { listGroups } from './metric-groups.js';
-export type {
-  GithubAccess,
-  GroupAccess,
-  GroupAvailability,
-  GroupPorts,
-  GroupReadRequest,
-  GroupRepository,
-  GroupResult,
-  MetricGroup,
-} from './metric-groups.js';
+export { listGroups } from './metric-group-listing.js';
+export type { GroupListing } from './metric-group-listing.js';
+export type { GithubAccess, GroupAvailability, GroupResult } from './metric-groups.js';
 export { InMemoryGitHistorySource } from './source/in-memory-git-history-source.js';
 export type {
   CommitActivity,

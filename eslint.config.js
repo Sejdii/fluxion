@@ -73,14 +73,14 @@ const cliSyntaxInCore = [
   { selector: `TemplateElement[value.raw=${cliSyntax}]`, message: NO_CLI_SYNTAX },
 ];
 
-const NO_FEATURE_VALUE =
-  'The index offers behaviour only through use cases. Export types from a feature, and values from its use case.';
-const fromFeatures = '[source.value=/features\\u002F/]';
-const featureValuesInIndex = [
-  `ExportNamedDeclaration[exportKind='value']${fromFeatures} > ExportSpecifier[exportKind='value']`,
-  `ExportAllDeclaration[exportKind='value']${fromFeatures}`,
-  `ImportDeclaration[importKind='value']${fromFeatures}`,
-].map((selector) => ({ selector, message: NO_FEATURE_VALUE }));
+const NO_BEHAVIOUR =
+  'The index offers behaviour only through use cases. Export only types from a feature or the metric groups.';
+const fromBehaviour = '[source.value=/features\\u002F|metric-groups\\./]';
+const behaviourInIndex = [
+  `ExportNamedDeclaration[exportKind='value']${fromBehaviour} > ExportSpecifier[exportKind='value']`,
+  `ExportAllDeclaration[exportKind='value']${fromBehaviour}`,
+  `ImportDeclaration[importKind='value']${fromBehaviour}`,
+].map((selector) => ({ selector, message: NO_BEHAVIOUR }));
 
 const NO_FACTORY =
   'Only the composition root creates use cases. Take the interface as a parameter and let composition.ts pass it in.';
@@ -141,7 +141,7 @@ export default defineConfig(
   { files: ['packages/core/src/**/*.ts'], rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] } },
   {
     files: ['packages/core/src/index.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore, ...featureValuesInIndex] },
+    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore, ...behaviourInIndex] },
   },
   {
     files: ['packages/server/src/**/*.ts', 'packages/cli/src/**/*.ts'],
