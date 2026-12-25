@@ -1,3 +1,0 @@
-# Each incoming adapter has its own package
-
-The command line and the dashboard's HTTP server are both incoming adapters. The HTTP side lives in `packages/server`, which depends only on the core and offers a small public API: a server built from a use case, which answers a request or listens on a port. `packages/cli` is the command line adapter and also the place where everything is composed: it builds the use cases from the outgoing adapters, creates the server and starts it. We rejected keeping both in `cli`, because nothing stopped the two from importing each other, and a separate composition package, because the `fluxion` command is the only way to start anything. The server words no error in terms of a flag or a command; the CLI does.
