@@ -1,5 +1,6 @@
 import { Command, CommanderError } from '@commander-js/extra-typings';
 import {
+  type HistoryExportUseCases,
   type DashboardPortUseCases,
   type AgentListUseCases,
   DataError,
@@ -23,7 +24,7 @@ import { addCache, type CacheRunners } from './cache-command.js';
 import { addPort } from './port-command.js';
 import { addSprint } from './sprint-command.js';
 import { addAgentList } from './agent-command.js';
-import { addMigration, type RunExportHistory } from './migration-command.js';
+import { addMigration } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
 import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
@@ -34,7 +35,6 @@ import type { Query } from './format-lines.js';
 import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
-export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
 export type {
   CacheRunners,
   RunClearLocalCache,
@@ -77,7 +77,7 @@ export interface Runners extends CacheRunners {
   port: Pick<DashboardPortUseCases, 'show' | 'set' | 'reset'>;
   agents: AgentListUseCases;
   sprint: SprintUseCases;
-  exportHistory: RunExportHistory;
+  history: HistoryExportUseCases;
   metric: RunMetric;
   explain: RunExplain;
   serve: RunServe;
@@ -270,7 +270,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
     .addHelpText('after', allMetricsHelp());
   addDashboard(program, runners.serve, io);
   listFamilies().forEach((family) => addFamily(program, family, runners, io));
-  addMigration(program, runners.exportHistory, io);
+  addMigration(program, runners.history, io);
   addCache(program, runners, io);
   addPort(program, runners.port, io);
   addSprint(program, runners.sprint, io);

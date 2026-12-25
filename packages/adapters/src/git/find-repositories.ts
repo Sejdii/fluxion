@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
-import { DataError, repositoryKey, type RepositoryRef } from '@fluxion/core';
+import { DataError, repositoryKey, type RepositoryOption, type RepositoryRef } from '@fluxion/core';
 import { isInsideRepository, nameCurrentRepository, resolveCurrentRepository } from './resolve-repository.js';
 
 const SKIPPED_FOLDERS = new Set(['node_modules']);
@@ -25,13 +25,7 @@ async function repositoryDirectories(directory: string, paths: string[] | undefi
   return found;
 }
 
-export interface LocatedRepository {
-  path: string;
-  name: string;
-  host?: string;
-}
-
-async function located(directory: string, found: string): Promise<LocatedRepository & { key: string }> {
+async function located(directory: string, found: string): Promise<RepositoryOption & { key: string }> {
   const { name, host, remote } = await nameCurrentRepository(found);
   return {
     path: relative(directory, found) || '.',
@@ -41,7 +35,7 @@ async function located(directory: string, found: string): Promise<LocatedReposit
   };
 }
 
-export async function locateRepositories(directory: string, paths?: string[]): Promise<LocatedRepository[]> {
+export async function locateRepositories(directory: string, paths?: string[]): Promise<RepositoryOption[]> {
   const directories = await repositoryDirectories(directory, paths);
   const all = await Promise.all(directories.map((found) => located(directory, found)));
   const firstOfEach = all.filter((entry, index) => all.findIndex((other) => other.key === entry.key) === index);
