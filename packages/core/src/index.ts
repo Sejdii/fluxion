@@ -100,7 +100,6 @@ export type {
   DashboardPorts,
   DashboardRequest,
   DashboardRow,
-  RepositoryOption,
 } from './features/dashboard/dashboard-query.js';
 export type { LocalCacheCoverage, RepositoryCoverage } from './features/dashboard/local-cache-coverage.js';
 export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
@@ -174,3 +173,17 @@ export { createAgentListUseCases } from './use-cases/agent-list-use-cases.js';
 export type { AgentListUseCasePorts, AgentListUseCases } from './use-cases/agent-list-use-cases.js';
 export { createDashboardPortUseCases } from './use-cases/dashboard-port-use-cases.js';
 export type { DashboardPortUseCasePorts, DashboardPortUseCases } from './use-cases/dashboard-port-use-cases.js';
+export type { RepositoryLocator, RepositoryOption } from './repositories/repository-locator.js';
+export { InMemoryRepositoryLocator } from './repositories/in-memory-repository-locator.js';
+export type { Checkout, CheckoutFolder } from './repositories/in-memory-repository-locator.js';
+export type { MigrationSources } from './use-cases/repository-selection.js';
+export { createHistoryExportUseCases } from './use-cases/history-export-use-cases.js';
+export type {
+  HistoryExportRequest,
+  HistoryExportUseCasePorts,
+  HistoryExportUseCases,
+} from './use-cases/history-export-use-cases.js';
+export { createFetchedActivity } from './use-cases/fetched-activity.js';
+export type { FetchedActivityPorts } from './use-cases/fetched-activity.js';
+export { createMetricUseCases } from './use-cases/metric-use-cases.js';
+export type { ExplainQuery, MetricQuery, MetricUseCasePorts, MetricUseCases } from './use-cases/metric-use-cases.js';

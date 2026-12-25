@@ -1,22 +1,20 @@
 import { fileURLToPath } from 'node:url';
 import {
   ANY_FREE_PORT,
-  autoSaving,
   createDashboardPortUseCases,
   CachingPullRequestSource,
   clearLocalCache,
   createSprintUseCases,
+  createFetchedActivity,
+  createMetricUseCases,
   createAgentListUseCases,
-  InMemoryCache,
   localCacheStatus,
   overrideWorkSchedule,
-  explainPullRequest,
-  exportFormerHistory,
+  createHistoryExportUseCases,
   groupAvailability,
   groupOf,
   listMetricOptions,
   queryLocalCacheCoverage,
-  queryMetric,
   queryPullRequestCount,
   sprintOfPeriod,
   saveRangeToLocalCache,
@@ -28,7 +26,7 @@ import {
   type GroupPorts,
   type GithubAccess,
   type LocalCache,
-  type MetricPorts,
+  type RepositoryLocator,
   type Migration,
   type PullRequestSource,
   type Sprint,
@@ -48,10 +46,10 @@ import {
 } from '@fluxion/server';
 import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
 import { sessionCached } from './session-cached.js';
-import { gitMetric, gitProblems } from './git-history.js';
+import { gitProblems } from './git-history.js';
 import { openBrowser } from './open-browser.js';
 import type { Runners, ServeRequest } from './program.js';
-import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
+import { locatedRepositories, dashboardRepositories } from './repository-selection.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
@@ -71,10 +69,6 @@ export interface Adapters {
 }
 
 export type DashboardStart = Pick<ServeRequest, 'repos' | 'workSchedule' | 'migration'>;
-
-function cachingSource({ pullRequests, now, localCache, autoSave: setting }: Adapters): CachingPullRequestSource {
-  return new CachingPullRequestSource(pullRequests, new InMemoryCache(), now, autoSaving(localCache, setting));
-}
 
 function scheduleFor(
   start: DashboardStart,
@@ -212,7 +206,7 @@ async function loadDashboard(
 }
 
 export function composeDashboard(adapters: Adapters, start: DashboardStart): Promise<DashboardUseCase> {
-  return loadDashboard(adapters, cachingSource(adapters), start);
+  return loadDashboard(adapters, createFetchedActivity(adapters), start);
 }
 
 export type StartDashboard = (dashboard: DashboardUseCase, port: number) => Promise<RunningServer>;
@@ -225,18 +219,12 @@ export function startDashboard(dashboard: DashboardUseCase, port = ANY_FREE_PORT
   return dashboardServer(dashboard).listen(port);
 }
 
-async function migrationPorts(
-  adapters: Adapters,
-  migration: string | undefined,
-): Promise<{ migrations: Migration[]; exports: ExportStore }> {
-  return { migrations: await adapters.readMigrations(migration), exports: adapters.exportStore(migration) };
-}
-
 async function hostPorts(adapters: Adapters, repos: string[] | undefined, migration: string | undefined) {
   return {
     pullRequests: adapters.pullRequests,
     repositories: locatedRepositories(adapters.repositories, repos),
-    ...(await migrationPorts(adapters, migration)),
+    migrations: await adapters.readMigrations(migration),
+    exports: adapters.exportStore(migration),
   };
 }
 
@@ -262,24 +250,11 @@ function settingUseCases(adapters: Adapters) {
 }
 
 export function composeRunners(adapters: Adapters, start: StartDashboard = startDashboard): Runners {
-  const { repositories, now } = adapters;
-  const pullRequests = cachingSource(adapters);
-  const portsFor = (repos: string[] | undefined): MetricPorts => ({
-    pullRequests,
-    repositories: locatedRepositories(repositories, repos),
-    agentList: adapters.agentList,
-  });
+  const { now } = adapters;
+  const pullRequests = createFetchedActivity(adapters);
   return {
-    metric: async ({ repos, migration, ...queried }) => {
-      const sprint = await sprintOfPeriod(adapters.sprint, queried.period);
-      const request = sprint ? { ...queried, sprint } : queried;
-      if (request.family === 'git') return gitMetric(adapters, repos, request);
-      const ports = { ...portsFor(repos), ...(await migrationPorts(adapters, migration)) };
-      return queryMetric(ports, request, now());
-    },
-    explain: ({ repos, ...request }) => explainPullRequest(portsFor(repos), request),
-    exportHistory: async ({ repos, migration, force }, report) =>
-      exportFormerHistory(await hostPorts(adapters, repos, migration), { force }, now(), report),
+    metrics: createMetricUseCases({ ...adapters, pullRequests }),
+    history: createHistoryExportUseCases(adapters),
     saveToLocalCache: async ({ repos, migration, since, until, force }, report) => {
       const ports = { ...(await hostPorts(adapters, repos, migration)), localCache: adapters.localCache };
       return saveRangeToLocalCache(ports, { since, until, force }, now(), report);

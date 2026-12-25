@@ -20,6 +20,7 @@ export default defineConfig({
         '**/*.test.ts',
         'packages/core/test/read-pull-requests.ts',
         'packages/core/test/use-case-fakes.ts',
+        'packages/core/test/use-cases/in-memory-folder.ts',
         'packages/core/test/features/lines-changed/git-read.ts',
       ],
       thresholds: { 100: true },
