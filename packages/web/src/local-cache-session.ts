@@ -1,6 +1,6 @@
 import type { Dashboard, LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
 import { queryKey, type Query } from './query.js';
-import { openStorage, refreshStorage, showStorageAfterDelete, type StorageContext } from './storage-session.js';
+import { refreshStorage, type StorageRefreshContext } from './storage-session.js';
 
 interface LocalCacheState {
   query: Query | null;
@@ -12,41 +12,42 @@ interface LocalCacheState {
   storage: LocalCacheStorage | null;
 }
 
-export interface LocalCacheContext extends StorageContext {
-  source: StorageContext['source'] & {
-    localCache(): Promise<LocalCacheSummary>;
-    turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
-    saveRange(query: Query): Promise<LocalCacheCoverage>;
-    dashboard(query: Query, refresh: boolean): Promise<Dashboard>;
-    deleteRepository(name: string): Promise<LocalCacheStorage>;
-    deleteAll(): Promise<LocalCacheStorage>;
-  };
-  store: { getState(): LocalCacheState; update(change: Partial<LocalCacheState>): void };
-  cache: Map<string, Dashboard>;
+export interface SummaryContext {
+  source: { localCache(): Promise<LocalCacheSummary> };
+  store: { update(change: { localCache: LocalCacheSummary }): void };
 }
 
-export function showLocalCacheSummary({ source, store }: LocalCacheContext, summary?: LocalCacheSummary): void {
-  if (summary) store.update({ localCache: summary });
-  else
-    source.localCache().then(
-      (localCache) => store.update({ localCache }),
-      () => undefined,
-    );
+export interface LocalCacheContext extends StorageRefreshContext {
+  source: StorageRefreshContext['source'] &
+    SummaryContext['source'] & {
+      turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
+      saveRange(query: Query): Promise<LocalCacheCoverage>;
+      dashboard(query: Query, refresh: boolean): Promise<Dashboard>;
+    };
+  store: { getState(): LocalCacheState; update(change: Partial<LocalCacheState>): void };
+  pullRequests: {
+    updateCoverage(query: Query, localCache: LocalCacheCoverage): void;
+    forget(): void;
+  };
+}
+
+export function showLocalCacheSummary({ source, store }: SummaryContext): void {
+  source.localCache().then(
+    (localCache) => store.update({ localCache }),
+    () => undefined,
+  );
 }
 
 function showCoverage(context: LocalCacheContext, query: Query, localCache: LocalCacheCoverage): void {
-  const key = queryKey(query);
-  const saved = context.cache.get(key);
-  if (saved) context.cache.set(key, { ...saved, localCache });
+  context.pullRequests.updateCoverage(query, localCache);
   const { dashboard, query: shown } = context.store.getState();
-  if (dashboard && shown && queryKey(shown) === key) context.store.update({ dashboard: { ...dashboard, localCache } });
+  if (dashboard && shown && queryKey(shown) === queryKey(query))
+    context.store.update({ dashboard: { ...dashboard, localCache } });
 }
 
-function afterDelete(context: LocalCacheContext, deleting: Promise<LocalCacheStorage>): void {
-  showStorageAfterDelete(context, deleting, () => {
-    context.cache.clear();
-    showFreshCoverage(context);
-  });
+export function afterDelete(context: LocalCacheContext): void {
+  context.pullRequests.forget();
+  showFreshCoverage(context);
 }
 
 export function saveRange(context: LocalCacheContext): void {
@@ -85,13 +86,4 @@ export function turnAutoSave(context: LocalCacheContext, on: boolean): void {
     },
     (error: Error) => store.update({ localCache: before, localCacheError: error.message }),
   );
-}
-
-export function storageActions(context: LocalCacheContext) {
-  return {
-    openStorage: () => openStorage(context),
-    closeStorage: () => context.store.update({ storageOpen: false, storage: null }),
-    deleteRepository: (name: string) => afterDelete(context, context.source.deleteRepository(name)),
-    deleteAll: () => afterDelete(context, context.source.deleteAll()),
-  };
 }

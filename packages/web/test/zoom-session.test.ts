@@ -1,6 +1,7 @@
 import type { Dashboard, GitDashboard, LocalCacheCoverage } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createLoadSession, type LoadSession } from '../src/load-session.js';
+import type { LoadSession } from '../src/dashboard-state.js';
+import { createLoadSession } from '../src/load-session.js';
 import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';

@@ -1,8 +1,9 @@
 import type { Dashboard, GitDashboard, ShownSprint } from '@fluxion/core';
+import type { ForgetsResults } from './loader.js';
 import type { Query } from './query.js';
 import type { Ticket } from './session-store.js';
 
-interface SprintState {
+export interface SprintState {
   query: Query | null;
   serverTimeZone: string | null;
   loading: boolean;
@@ -13,22 +14,24 @@ interface SprintState {
   gitDashboard: GitDashboard | null;
 }
 
-export interface SprintContext {
+export interface SprintGateContext {
   source: {
     sprint(timeZone?: string): Promise<ShownSprint | null>;
     saveSprint(start: string, end: string, timeZone?: string): Promise<ShownSprint>;
   };
   store: { getState(): SprintState; update(change: Partial<SprintState>): void };
-  cache: Map<string, Dashboard>;
-  gitCache: Map<string, GitDashboard>;
 }
 
-function zoneOf({ store }: SprintContext, query: Query): string | undefined {
+export interface SprintContext extends SprintGateContext {
+  results: ForgetsResults;
+}
+
+function zoneOf({ store }: SprintGateContext, query: Query): string | undefined {
   return query.workSchedule?.timeZone ?? store.getState().serverTimeZone ?? undefined;
 }
 
 export function afterSprint(
-  context: SprintContext,
+  context: SprintGateContext,
   query: Query,
   ticket: Ticket<SprintState>,
   proceed: () => void,
@@ -51,8 +54,7 @@ export function saveSprint(context: SprintContext, start: string, end: string, r
   if (!query) return;
   context.source.saveSprint(start, end, zoneOf(context, query)).then(
     (sprint) => {
-      context.cache.clear();
-      context.gitCache.clear();
+      context.results.forget();
       context.store.update({ sprint, sprintError: null });
       reload(query);
     },
