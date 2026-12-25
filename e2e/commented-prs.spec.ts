@@ -60,8 +60,8 @@ test('thePanelShowsALowSampleFlagAndATrendVerdict', async ({ page, data }) => {
   await openDashboard(page);
   await metricRow(page, 'Comments').click();
 
-  await expect(panel(page).locator('.commented-bar.low').first()).toBeVisible();
-  await expect(panel(page).locator('.commented-verdict')).toContainText('not enough periods');
+  await expect(panel(page).locator('.share-bar.low').first()).toBeVisible();
+  await expect(panel(page).locator('.share-verdict')).toContainText('not enough periods');
 });
 
 async function expectNoPanelUnder(page: Page, names: string[]): Promise<void> {

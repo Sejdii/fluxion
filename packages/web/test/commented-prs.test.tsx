@@ -1,33 +1,36 @@
-import type { CommentedPrs, CommentedPrsRow } from '@fluxion/core';
+import type { SharePanel, SharePanelRow } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { CommentedPrsFigure } from '../src/CommentedPrs.js';
+import { SharePanelFigure } from '../src/SharePanel.js';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { aPresentation } from './builders/presentation.js';
 import { aTrend } from './builders/trend.js';
 
-function row(period: string, commented: number, n: number, extra: Partial<CommentedPrsRow> = {}): CommentedPrsRow {
+function row(period: string, commented: number, n: number, extra: Partial<SharePanelRow> = {}): SharePanelRow {
   return {
     period,
     n,
-    commented,
+    part: commented,
     values: { share: n === 0 ? null : Math.round((commented / n) * 1000) / 10 },
     ...extra,
   };
 }
 
-function panelOf(rows: CommentedPrsRow[]): CommentedPrs {
+function panelOf(rows: SharePanelRow[]): SharePanel {
   return {
-    kind: 'commentedShare',
+    title: 'Commented PRs',
+    description: 'Share of merged PRs with at least one comment or review from a human reviewer',
+    partLabel: 'commented',
+    restLabel: 'not commented',
     presentation: aPresentation(),
     rows,
-    singleValue: { n: 12, commented: 9, values: { share: 75 } },
+    singleValue: { n: 12, part: 9, values: { share: 75 } },
     trend: aTrend(),
   };
 }
 
-function figure(rows: CommentedPrsRow[]): string {
-  return renderToStaticMarkup(<CommentedPrsFigure panel={panelOf(rows)} period="monthly" day={CLOCK_DAY} />);
+function figure(rows: SharePanelRow[]): string {
+  return renderToStaticMarkup(<SharePanelFigure panel={panelOf(rows)} period="monthly" day={CLOCK_DAY} />);
 }
 
 test('eachPeriodBarNamesTheCommentedAndTotalCounts', () => {
@@ -44,7 +47,7 @@ test('theHeadlineIsTheShareOverTheRange', () => {
 test('aLowSamplePeriodIsFlaggedAndAPeriodWithoutPrsHasNoShare', () => {
   const markup = figure([row('2026-01', 1, 2, { lowSample: true }), row('2026-02', 0, 0, { lowSample: true })]);
 
-  expect(markup).toContain('class="commented-bar low"');
+  expect(markup).toContain('class="share-bar low"');
   expect(markup).toContain('50%*');
   expect(markup).toContain('aria-label="2026-02: no merged PRs"');
 });

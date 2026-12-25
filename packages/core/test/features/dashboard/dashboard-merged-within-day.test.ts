@@ -1,0 +1,112 @@
+import { expect, test } from 'vitest';
+import {
+  InMemoryPullRequestSource,
+  InMemoryRepositoryFinder,
+  parseWorkSchedule,
+  type PullRequestActivity,
+  type RepositoryRef,
+} from '../../../src/index.js';
+import type { DashboardRequest } from '../../../src/features/dashboard/dashboard-query.js';
+import { readPullRequests } from '../../read-pull-requests.js';
+
+const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
+const now = new Date('2026-03-20T10:00:00Z');
+const HOUR_MS = 3_600_000;
+const QUICK = 5;
+const SLOW = 26;
+
+function pullRequest(number: number, mergedAt: string, hours: number): PullRequestActivity {
+  return {
+    number,
+    author: { login: 'ann', isBot: false },
+    createdAt: new Date(Date.parse(mergedAt) - hours * HOUR_MS).toISOString(),
+    mergedAt,
+    additions: 1,
+    deletions: 0,
+    draftEvents: [],
+    comments: [],
+    reviewComments: [],
+    reviews: [],
+  };
+}
+
+function month(prefix: string, quick: number, slow: number, first = 1): PullRequestActivity[] {
+  return Array.from({ length: quick + slow }, (_, index) =>
+    pullRequest(first + index, `${prefix}-10T12:00:00Z`, index < quick ? QUICK : SLOW),
+  );
+}
+
+async function dashboardOf(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
+  const source = new InMemoryPullRequestSource();
+  source.set(repository, pullRequests);
+  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  return readPullRequests(ports, { period: 'monthly', since: '2026-01-01', until: '2026-03-20', ...overrides }, now);
+}
+
+async function panelOf(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
+  const dashboard = await dashboardOf(pullRequests, overrides);
+  return dashboard.metrics.find((metric) => metric.id === 'totalReviewTime')?.sharePanel;
+}
+
+test('mergedWithinDayIsAPanelOfTotalReviewTimeAndNotAMetricOfItsOwn', async () => {
+  const { metrics } = await dashboardOf(month('2026-02', 1, 1));
+
+  expect(metrics.map((metric) => metric.id)).not.toContain('mergedWithinDay');
+  expect(metrics.find((metric) => metric.id === 'totalReviewTime')?.reviewTimeMap).toBeDefined();
+});
+
+test('eachPeriodAndTheWholeRangeHaveTheShareAndTheCounts', async () => {
+  const panel = await panelOf([...month('2026-01', 4, 1), ...month('2026-02', 1, 5, 10)]);
+
+  expect(panel?.rows.map(({ n, part, values }) => ({ n, part, share: values['share'] }))).toEqual([
+    { n: 5, part: 4, share: 80 },
+    { n: 6, part: 1, share: 16.7 },
+    { n: 0, part: 0, share: null },
+  ]);
+  expect(panel?.singleValue).toMatchObject({ n: 11, part: 5, values: { share: 45.5 } });
+  expect(panel?.rows[2]?.inProgress).toBe(true);
+});
+
+test('aRisingShareIsFaster', async () => {
+  const panel = await panelOf(month('2026-02', 1, 1));
+
+  expect(panel?.presentation).toEqual({ preference: 'higher', words: ['faster', 'slower'] });
+});
+
+test('thePanelSaysWhichLimitItUses', async () => {
+  const clock = await panelOf([]);
+  const working = await panelOf([], {
+    workSchedule: parseWorkSchedule({ days: 'mon-fri', hours: '08:00-15:30', timeZone: 'UTC' }),
+  });
+
+  expect(clock?.description).toBe('Share of merged PRs merged within 24 hours of being ready for review');
+  expect(working?.description).toBe(
+    'Share of merged PRs merged within one working day (7.5 hours of working time) of being ready for review',
+  );
+});
+
+test('includeAgentsLeavesTheShareUnchanged', async () => {
+  const pullRequests = month('2026-02', 3, 2);
+
+  const without = await panelOf(pullRequests);
+  const withAgents = await panelOf(pullRequests, { options: { includeAgents: true } });
+
+  expect(withAgents).toEqual(without);
+});
+
+test('aLowSamplePeriodIsFlaggedAndLeftOutOfTheTrend', async () => {
+  const panel = await panelOf([...month('2026-01', 1, 1), ...month('2026-02', 1, 1, 10)]);
+
+  expect(panel?.rows.slice(0, 2).map((row) => row.lowSample)).toEqual([true, true]);
+  expect(panel?.trend).toMatchObject({ verdict: 'notEnoughPeriods', usable: 0 });
+});
+
+test('theTrendFollowsTheShare', async () => {
+  const pullRequests = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((quick) =>
+    month(`2025-${String(quick).padStart(2, '0')}`, quick, 10 - quick, quick * 100),
+  );
+
+  const panel = await panelOf(pullRequests, { since: '2025-01-01', until: '2025-10-31' });
+
+  expect(panel?.trend.verdict).toBe('rising');
+});

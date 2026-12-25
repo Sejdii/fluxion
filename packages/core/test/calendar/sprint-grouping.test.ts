@@ -152,8 +152,8 @@ test('commentedPullRequestsFollowSprintsToo', async () => {
 
   const dashboard = await readPullRequests(ports, { period: 'sprint', sprint, ...RANGE }, NOW);
 
-  const panel = dashboard.metrics.find(({ sharePanel }) => sharePanel)?.sharePanel;
-  expect(panel?.rows.map((row) => [row.period, row.commented])).toEqual([
+  const panel = dashboard.metrics.find(({ id }) => id === 'comments')?.sharePanel;
+  expect(panel?.rows.map((row) => [row.period, row.part])).toEqual([
     ['2026-05-04', 1],
     ['2026-05-18', 0],
   ]);

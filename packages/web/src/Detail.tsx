@@ -18,7 +18,7 @@ import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
 import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.js';
-import { CommentedPrsFigure } from './CommentedPrs.js';
+import { SharePanelFigure } from './SharePanel.js';
 import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
 import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
 import { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
@@ -102,10 +102,10 @@ function WaitingDistribution({ metric, day }: { metric: DashboardMetric; day: Wo
 function MetricPanels({ metric, dashboard, day, period }: MetricViewProps & { period: string | null }) {
   return (
     <>
-      {metric.reviewTimeMap ? <ReviewTimeMapFigure map={metric.reviewTimeMap} period={period} day={day} /> : null}
-      {metric.sharePanel?.kind === 'commentedShare' ? (
-        <CommentedPrsFigure panel={metric.sharePanel} period={dashboard.period} day={day} />
+      {metric.sharePanel ? (
+        <SharePanelFigure key={metric.id} panel={metric.sharePanel} period={dashboard.period} day={day} />
       ) : null}
+      {metric.reviewTimeMap ? <ReviewTimeMapFigure map={metric.reviewTimeMap} period={period} day={day} /> : null}
     </>
   );
 }

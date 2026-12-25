@@ -29,7 +29,7 @@ import type { ViewKind } from '../../metrics/view-kind.js';
 import { presentationOf, type MetricPresentation } from '../../metrics/presentation.js';
 import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
 import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
-import { commentedPrsOf, type CommentedPrs } from '../../metrics/commented-prs-panel.js';
+import { sharePanelOf, type SharePanel } from '../../metrics/share-panel.js';
 import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
 import { weeklyHeatmapOf, type WeeklyHeatmap } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
@@ -68,7 +68,7 @@ export interface DashboardMetric {
   weeklyHeatmap?: WeeklyHeatmap;
   calendarHeatmap?: CalendarHeatmap;
   reviewTimeMap?: ReviewTimeMap;
-  sharePanel?: CommentedPrs;
+  sharePanel?: SharePanel;
   onlyAuthor?: boolean;
   includeAgents?: boolean;
 }
@@ -153,7 +153,7 @@ function panelsOf(
       ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, measurement: measurementOf(pools) }) }
       : {}),
     ...(definition.accompanyingPanel
-      ? { sharePanel: commentedPrsPanelOf(definition.accompanyingPanel, buckets, pools) }
+      ? { sharePanel: accompanyingPanelOf(definition.accompanyingPanel, buckets, pools) }
       : {}),
   };
 }
@@ -167,12 +167,12 @@ function calendarHeatmapOf(pools: Pools, now: Date): CalendarHeatmap {
   });
 }
 
-function commentedPrsPanelOf(
+function accompanyingPanelOf(
   definition: PanelMetricDefinition,
   buckets: PeriodBucket<PullRequestActivity>[],
   pools: Pools,
-): CommentedPrs {
-  return commentedPrsOf({
+): SharePanel {
+  return sharePanelOf({
     definition,
     buckets,
     selected: pools.selected,

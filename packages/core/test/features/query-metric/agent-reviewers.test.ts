@@ -121,7 +121,7 @@ test('theDashboardAndItsReviewTimeMapLeaveAgentsOut', async () => {
 
   expect(metric('reviewWaitingTime')?.singleValue.values).toMatchObject({ median: 4 });
   expect(metric('comments')?.singleValue.values).toMatchObject({ total: 1 });
-  expect(metric('comments')?.sharePanel?.singleValue).toMatchObject({ commented: 1 });
+  expect(metric('comments')?.sharePanel?.singleValue).toMatchObject({ part: 1 });
   expect(metric('reviewers')?.singleValue.values).toMatchObject({ median: 1 });
   expect(metric('totalReviewTime')?.reviewTimeMap?.points[0]).toMatchObject({
     waitingHours: 4,

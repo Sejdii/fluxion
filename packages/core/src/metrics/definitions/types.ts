@@ -6,9 +6,9 @@ import type { LineTotals } from '../lines-changed.js';
 import type { OptionSelection } from '../metric-option.js';
 import type { Measurement } from '../measurement.js';
 import type { MetricInfo } from '../metric-info.js';
-import type { Presentation, UnplacedPresentation } from '../presentation.js';
+import type { Judgement, Presentation, UnplacedPresentation } from '../presentation.js';
 import type { Statistic } from '../statistics.js';
-import type { AgentShareView, CommitShareView, SharePanelKind } from '../view-kind.js';
+import type { AgentShareView, CommitShareView } from '../view-kind.js';
 
 interface PullRequestMetricBase extends MetricInfo {
   perPullRequest: boolean;
@@ -26,9 +26,23 @@ interface PullRequestMetricBase extends MetricInfo {
 
 export type ShownPullRequestMetric = PullRequestMetricBase & { panelOnly?: never; presentation: Presentation };
 
+export interface SharePanelWording {
+  title: string;
+  description: string;
+  partLabel: string;
+  restLabel: string;
+}
+
+export interface SharePanelDeclaration {
+  judgement: Judgement;
+  wording(measurement: Measurement): SharePanelWording;
+  partCount(pullRequests: PullRequestActivity[], measurement: Measurement): number;
+}
+
 export type PanelMetricDefinition = PullRequestMetricBase & {
   panelOnly: true;
-  panelKind: SharePanelKind;
+  sharePanel: SharePanelDeclaration;
+  leftOutOfExplain?: true;
   presentation?: never;
 };
 

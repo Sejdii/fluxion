@@ -13,6 +13,7 @@ The metrics below belong to the `pr` family and count **merged** pull requests. 
 | `comments`          | count | `median`, `p90`                 | Human comments on the PR                                 |
 | `reviewers`         | count | `median`, `p90`                 | Distinct human reviewers                                 |
 | `commentedPrs`      | share | `share`                         | Percent of merged PRs with a human comment or review     |
+| `mergedWithinDay`   | share | `share`                         | Percent of merged PRs merged within a day                |
 | `agentPrs`          | share | `share`                         | Percent of merged PRs that a coding agent worked on      |
 
 ## Low sample
@@ -82,6 +83,16 @@ fluxion pr commentedPrs share monthly
 ```
 
 On the dashboard it is not in the metric picker: it is a panel under Comments.
+
+## Merged within a day
+
+`mergedWithinDay` is the share, in percent, of a period's merged PRs whose total review time is at most one day: 24 hours, or one working day of [working time](working-time.md) when a work schedule is set (8 hours for `08:00-16:00`). A PR that takes exactly that long counts, and so does one with no human response. A period with fewer than 5 merged PRs is a low sample, and a period with none shows `-`. The limit is fixed.
+
+```bash
+fluxion pr mergedWithinDay share monthly
+```
+
+On the dashboard it is not in the metric picker: it is a panel under Total review time.
 
 ## Include agents
 

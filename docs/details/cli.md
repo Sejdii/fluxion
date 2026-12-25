@@ -65,6 +65,10 @@ period   prsMerged  n
 
 `fluxion pr commentedPrs share <period>` prints the percentage of merged PRs with a human comment or review, with one decimal, as `-` for a period with no merged PRs and `(low n)` below 5. It works with `explain` too.
 
+## Merged within a day
+
+`fluxion pr mergedWithinDay share <period>` prints the percentage of merged PRs that were merged within one day of being ready for review, in the same format as Commented PRs. It takes the work schedule flags, and `explain` does not list it. See [Merged within a day](metrics.md#merged-within-a-day).
+
 ## Agents
 
 `fluxion pr agentPrs share <period> [--only-author]` prints the share of merged PRs that are agent PRs. See [Agent PR share](metrics.md#agent-pr-share).

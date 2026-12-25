@@ -1,33 +1,30 @@
 import type { QueryPeriod } from '../calendar/range.js';
 import type { PeriodBucket } from '../calendar/periods.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
-import { commentedCount } from './commented-prs.js';
-import { NEUTRAL_JUDGEMENT, type Judgement } from './presentation.js';
+import type { Judgement } from './presentation.js';
 import type { Measurement } from './measurement.js';
-import type { PanelMetricDefinition, PullRequestMetricDefinition } from './definitions/types.js';
+import type { PanelMetricDefinition, SharePanelWording } from './definitions/types.js';
 import { summaryOf, type Sample, type SampleSummary } from './sample-summary.js';
 import { trendOf, type Trend, type TrendRow } from './trend.js';
-import type { SharePanelKind } from './view-kind.js';
 import type { Coverage } from '../repositories/migration-coverage.js';
 
-export interface CommentedPrsSummary extends SampleSummary<'share'> {
-  commented: number;
+export interface SharePanelSummary extends SampleSummary<'share'> {
+  part: number;
 }
 
-export interface CommentedPrsRow extends CommentedPrsSummary {
+export interface SharePanelRow extends SharePanelSummary {
   period: string;
   inProgress?: true;
 }
 
-export interface CommentedPrs {
-  kind: SharePanelKind;
+export interface SharePanel extends SharePanelWording {
   presentation: Judgement;
-  rows: CommentedPrsRow[];
-  singleValue: CommentedPrsSummary;
+  rows: SharePanelRow[];
+  singleValue: SharePanelSummary;
   trend: Trend;
 }
 
-export interface CommentedPrsInput {
+export interface SharePanelInput {
   definition: PanelMetricDefinition;
   buckets: PeriodBucket<PullRequestActivity>[];
   selected: Sample;
@@ -36,22 +33,22 @@ export interface CommentedPrsInput {
   measurement: Measurement;
 }
 
-function summarized(definition: PullRequestMetricDefinition, sample: Sample, measurement: Measurement) {
+function summarized(definition: PanelMetricDefinition, sample: Sample, measurement: Measurement): SharePanelSummary {
   return {
     ...summaryOf(definition, sample, ['share' as const], measurement),
-    commented: commentedCount(sample.pullRequests, measurement.agents),
+    part: definition.sharePanel.partCount(sample.pullRequests, measurement),
   };
 }
 
-export function commentedPrsOf({
+export function sharePanelOf({
   definition,
   buckets,
   selected,
   coverageOf,
   period,
   measurement,
-}: CommentedPrsInput): CommentedPrs {
-  const rows = buckets.map((bucket): CommentedPrsRow => {
+}: SharePanelInput): SharePanel {
+  const rows = buckets.map((bucket): SharePanelRow => {
     const row = {
       period: bucket.label,
       ...summarized(definition, { pullRequests: bucket.items, coverage: coverageOf(bucket.span) }, measurement),
@@ -59,8 +56,8 @@ export function commentedPrsOf({
     return bucket.inProgress ? { ...row, inProgress: true } : row;
   });
   return {
-    kind: definition.panelKind,
-    presentation: NEUTRAL_JUDGEMENT,
+    ...definition.sharePanel.wording(measurement),
+    presentation: definition.sharePanel.judgement,
     rows,
     singleValue: summarized(definition, selected, measurement),
     trend: trendOf(rows as TrendRow[], 'share', period),

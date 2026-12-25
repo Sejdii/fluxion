@@ -1619,7 +1619,7 @@ table.data th {
   font-size: 0.85em;
 }
 
-.commented-prs {
+.share-panel {
   margin: 1.2em 0 0;
   display: flex;
   flex-direction: column;
@@ -1629,11 +1629,11 @@ table.data th {
   padding: 1em 1.2em 0.8em;
   background: var(--panel);
 }
-.commented-verdict {
+.share-verdict {
   font-size: 1.2em;
   white-space: nowrap;
 }
-.commented-bars {
+.share-bars {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1642,7 +1642,7 @@ table.data th {
   gap: 0.4em;
   height: 12em;
 }
-.commented-bar {
+.share-bar {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
@@ -1653,36 +1653,36 @@ table.data th {
   font-size: 0.8em;
   cursor: default;
 }
-.commented-stack {
+.share-stack {
   display: flex;
   flex-direction: column;
   min-height: 2px;
   border-radius: 0.3em;
   overflow: hidden;
 }
-.commented-stack .commented,
-.swatch.commented {
+.share-stack .part,
+.swatch.part {
   background: var(--better);
 }
-.commented-stack .uncommented,
-.swatch.uncommented {
+.share-stack .rest,
+.swatch.rest {
   background: var(--bar);
 }
-.commented-bar.low .commented-stack {
+.share-bar.low .share-stack {
   opacity: 0.55;
 }
-.commented-bar.in-progress .commented-stack {
+.share-bar.in-progress .share-stack {
   opacity: 0.4;
 }
-.commented-bar:focus-visible {
+.share-bar:focus-visible {
   outline: 2px solid var(--accent);
 }
-.commented-period {
+.share-period {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.commented-tooltip {
+.share-tooltip {
   margin: 0;
   min-height: 1.4em;
 }
