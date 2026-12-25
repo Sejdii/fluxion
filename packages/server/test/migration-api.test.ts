@@ -1,7 +1,7 @@
 import { DataError, type Dashboard } from '@fluxion/core';
 import { fakeDashboard } from './fake-dashboard.js';
 import { expect, test } from 'vitest';
-import { createDashboardApp, type DashboardQuery } from '../src/http/dashboard-app.js';
+import { createDashboardServer, type DashboardQuery } from '../src/index.js';
 
 const facts = { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] };
 
@@ -18,7 +18,10 @@ const migrated: Dashboard = {
 };
 
 function appAnswering(query: (query: DashboardQuery) => Promise<Dashboard>) {
-  return createDashboardApp(fakeDashboard({ read: (_group, request) => query(request) }), '/nowhere');
+  return createDashboardServer(fakeDashboard({ read: (_group, request) => query(request) }), {
+    staticRoot: '/nowhere',
+    metricOptions: [],
+  });
 }
 
 test('theDashboardApiCarriesTheMigrationFacts', async () => {

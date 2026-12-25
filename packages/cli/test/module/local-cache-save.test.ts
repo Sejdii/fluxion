@@ -5,8 +5,7 @@ import {
   type LocalCacheCoverage,
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard, composeRunners } from '../../src/composition.js';
-import { createDashboardApp } from '../../src/http/dashboard-app.js';
+import { composeDashboard, composeRunners, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -28,7 +27,7 @@ function world() {
 
 test('savingTheRangeOfADashboardViewWritesItsEndedMonths', async () => {
   const adapters = world();
-  const api = createDashboardApp(await composeDashboard(adapters, {}), '/srv/web');
+  const api = dashboardServer(await composeDashboard(adapters, {}), '/srv/web');
 
   const response = await api.request(`/api/local-cache/jobs?${view}`, { method: 'POST' });
 

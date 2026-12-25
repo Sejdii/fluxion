@@ -54,7 +54,8 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 ### Test Location
 
 - A test file is named after the behavior it covers.
-- In `web`, `cli` and `adapters`, tests import the production code of their own package from `src`.
+- In `web`, `cli`, `adapters` and `server`, tests import the production code of their own package from `src`.
+- In `server`, tests import only the public entry point, `src/index.ts`.
 - In `adapters`, a test sits in the folder that matches its source folder.
 
 ### What Not to Unit Test

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fakeDashboard } from './fake-dashboard.js';
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type Dashboard, type RepositoryOption } from '@fluxion/core';
-import { createDashboardApp, type CountQuery, type DashboardQuery } from '../src/http/dashboard-app.js';
+import { createDashboardServer, type CountQuery, type DashboardQuery } from '../src/index.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
@@ -49,10 +49,10 @@ function harness(
     groups: () => Promise.resolve([]),
     timeZone: 'Europe/Warsaw',
   });
-  const app = createDashboardApp(useCase, staticRoot);
+  const app = createDashboardServer(useCase, { staticRoot, metricOptions: [] });
   return Object.assign(state, {
-    request: (path: string) => Promise.resolve(app.request(path)),
-    start: (path: string) => Promise.resolve(app.request(path, { method: 'POST' })),
+    request: (path: string) => app.request(path),
+    start: (path: string) => app.request(path, { method: 'POST' }),
   });
 }
 

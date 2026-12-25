@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { LocalCacheCoverage, LocalCacheStorage } from '@fluxion/core';
-import { createDashboardApp, type DashboardQuery, type LocalCacheUseCase } from '../src/http/dashboard-app.js';
+import { createDashboardServer, type DashboardQuery, type LocalCacheUseCase } from '../src/index.js';
 import { fakeDashboard, fakeLocalCache } from './fake-dashboard.js';
 
 const coverage: LocalCacheCoverage = {
@@ -59,8 +59,8 @@ function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = 
     },
   });
   const useCase = fakeDashboard({ localCache });
-  const app = createDashboardApp(useCase, '/srv/web', quickAnswerMs);
-  const request = (path: string, init?: RequestInit) => Promise.resolve(app.request(path, init));
+  const app = createDashboardServer(useCase, { staticRoot: '/srv/web', metricOptions: [], quickAnswerMs });
+  const request = (path: string, init?: RequestInit) => app.request(path, init);
   return Object.assign(state, { request });
 }
 

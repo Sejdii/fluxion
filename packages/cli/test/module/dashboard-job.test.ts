@@ -1,7 +1,6 @@
 import { InMemoryGitHistorySource, type CommitActivity, type GitDashboard } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard } from '../../src/composition.js';
-import { createDashboardApp } from '../../src/http/dashboard-app.js';
+import { composeDashboard, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 
@@ -17,7 +16,7 @@ async function dashboardOver(history: InMemoryGitHistorySource) {
     repositories: locatorOf('/work', () => [app]),
     githubAccess: () => Promise.reject(new Error('gh was asked')),
   });
-  return createDashboardApp(await composeDashboard(adapters, {}), '/srv/web');
+  return dashboardServer(await composeDashboard(adapters, {}), '/srv/web');
 }
 
 test('aDashboardJobAnswersTheLinesOfEveryPeriod', async () => {

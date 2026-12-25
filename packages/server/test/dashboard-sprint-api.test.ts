@@ -1,13 +1,16 @@
 import type { ShownSprint } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createDashboardApp, type DashboardUseCase, type SprintUseCase } from '../src/http/dashboard-app.js';
+import { createDashboardServer, type DashboardUseCase, type SprintUseCase } from '../src/index.js';
 import { fakeDashboard, fakeSprint } from './fake-dashboard.js';
 
 const SET = { start: '2026-05-04', end: '2026-05-15' };
 const SHOWN: ShownSprint = { sprint: SET, current: { since: '2026-05-18', until: '2026-05-31' }, days: 14 };
 
 function apiOver(sprint: Partial<SprintUseCase>, overrides: Partial<DashboardUseCase> = {}) {
-  return createDashboardApp(fakeDashboard({ sprint: fakeSprint(sprint), ...overrides }), '/srv/web');
+  return createDashboardServer(fakeDashboard({ sprint: fakeSprint(sprint), ...overrides }), {
+    staticRoot: '/srv/web',
+    metricOptions: [],
+  });
 }
 
 function put(api: ReturnType<typeof apiOver>, body: unknown, query = '') {

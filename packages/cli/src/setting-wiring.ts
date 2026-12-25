@@ -13,7 +13,7 @@ import {
   type DefaultPortSetting,
   type SprintSetting,
 } from '@fluxion/core';
-import type { AgentListUseCase, SprintUseCase } from './http/dashboard-app.js';
+import type { AgentListUseCase, SprintUseCase } from '@fluxion/server';
 import type { AgentRunners, PortRunners, SprintRunners } from './program.js';
 
 export function sprintUseCase(setting: SprintSetting, now: () => Date): SprintUseCase {
