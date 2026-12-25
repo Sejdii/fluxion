@@ -183,3 +183,7 @@ export type {
   HistoryExportUseCasePorts,
   HistoryExportUseCases,
 } from './use-cases/history-export-use-cases.js';
+export { createFetchedActivity } from './use-cases/fetched-activity.js';
+export type { FetchedActivityPorts } from './use-cases/fetched-activity.js';
+export { createMetricUseCases } from './use-cases/metric-use-cases.js';
+export type { ExplainQuery, MetricQuery, MetricUseCasePorts, MetricUseCases } from './use-cases/metric-use-cases.js';

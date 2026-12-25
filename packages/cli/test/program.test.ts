@@ -1,6 +1,6 @@
+import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
-import { DataError, UsageError, type MetricResult } from '@fluxion/core';
-import type { CliMetricRequest, RunMetric } from '../src/program.js';
+import { DataError, UsageError, type MetricResult, type MetricQuery, type MetricUseCases } from '@fluxion/core';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -8,7 +8,7 @@ interface Outcome {
   code: number;
   stdout: string;
   stderr: string;
-  requests: CliMetricRequest[];
+  requests: MetricQuery[];
 }
 
 const result: MetricResult = {
@@ -19,14 +19,14 @@ const result: MetricResult = {
   ],
 };
 
-async function run(args: string[], useCase: RunMetric = () => Promise.resolve(result)): Promise<Outcome> {
+async function run(args: string[], useCase: MetricUseCases['query'] = () => Promise.resolve(result)): Promise<Outcome> {
   const outcome: Outcome = { code: -1, stdout: '', stderr: '', requests: [] };
-  const recording: RunMetric = (request) => {
+  const recording: MetricUseCases['query'] = (request) => {
     outcome.requests.push(request);
     return useCase(request);
   };
   const runners = fakeRunners({
-    metric: recording,
+    metrics: fakeMetrics({ query: recording }),
   });
   return Object.assign(outcome, await outcomeOf(runners, args));
 }

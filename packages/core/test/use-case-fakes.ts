@@ -1,4 +1,10 @@
-import type { AgentListUseCases, DashboardPortUseCases, HistoryExportUseCases, SprintUseCases } from '../src/index.js';
+import type {
+  AgentListUseCases,
+  DashboardPortUseCases,
+  HistoryExportUseCases,
+  MetricUseCases,
+  SprintUseCases,
+} from '../src/index.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 
@@ -16,4 +22,8 @@ export function fakeDashboardPort(overrides: Partial<DashboardPortUseCases> = {}
 
 export function fakeHistoryExport(overrides: Partial<HistoryExportUseCases> = {}): HistoryExportUseCases {
   return { exportFormer: unused, ...overrides };
+}
+
+export function fakeMetrics(overrides: Partial<MetricUseCases> = {}): MetricUseCases {
+  return { query: unused, explain: unused, ...overrides };
 }
