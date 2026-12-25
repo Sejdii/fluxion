@@ -35,7 +35,7 @@ Details: [docs/details/metrics.md](docs/details/metrics.md). Terms: [GLOSSARY.md
 
 You need:
 
-- [Node.js](https://nodejs.org) 26 or newer
+- [Node.js](https://nodejs.org) 26, the version in `.nvmrc`
 - [pnpm](https://pnpm.io) 12
 - [git](https://git-scm.com)
 - [GitHub CLI](https://cli.github.com) (`gh`)
