@@ -117,18 +117,27 @@ test('theAgentListClosesWithItsButtonEscapeAndAClickOutside', async ({ page, dat
   await expect(agentListDrawer(page)).toBeHidden();
 });
 
-test('unappliedSettingsSurviveTheAgentListAndApplyingThemKeepsItsChoice', async ({ page, data }) => {
+async function countAgentsWithUnappliedSettings(page: Page, data: DashboardData): Promise<void> {
   await data.setPullRequests(answeredByAnAgentFirst());
   await openDashboard(page);
   await openSettings(page);
   await page.getByLabel('Measure in working time').check();
-
   await manageAgentsFromSettings(page);
   await agentsCheckbox(page).check();
   await expect(metricRow(page, 'Comments')).toContainText('1');
   await page.keyboard.press('Escape');
   await openSettings(page);
+}
+
+test('unappliedSettingsSurviveAChangeInTheAgentList', async ({ page, data }) => {
+  await countAgentsWithUnappliedSettings(page, data);
+
   await expect(page.getByLabel('Measure in working time')).toBeChecked();
+});
+
+test('applyingSettingsKeepsTheChoiceToCountAgents', async ({ page, data }) => {
+  await countAgentsWithUnappliedSettings(page, data);
+
   await page.getByRole('button', { name: 'Apply' }).click();
 
   await expect(page.getByText(/^working time:/)).toBeVisible();

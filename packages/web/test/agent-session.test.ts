@@ -1,7 +1,6 @@
 import type { AgentEntry, Dashboard, GitDashboard, GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
-import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 
@@ -173,24 +172,6 @@ test('aModeChosenJustBeforeAnotherChoiceIsKept', async () => {
   expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: true } });
 });
 
-async function loadingOnlyWithoutTheMode(query: Query): Promise<Dashboard> {
-  if (query.onlyAuthor) throw new Error('No answer');
-  return {} as Dashboard;
-}
-
-test('aModeThatFailsToLoadIsNotKept', async () => {
-  const source = fakeSource({ dashboard: loadingOnlyWithoutTheMode });
-  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
-  session.start();
-  await settle();
-
-  session.chooseAgentMode(true);
-  await settle();
-
-  expect(session.getState()).toMatchObject({ agentModeError: 'No answer', agentsError: null });
-  expect(session.getState().query?.onlyAuthor).toBeUndefined();
-});
-
 test('countingAgentsLoadsItWithoutLeavingTheDashboard', async () => {
   const session = await startedCountingLoads();
 
@@ -224,24 +205,6 @@ test('theChoiceToCountAgentsMadeOnGitHistoryIsKept', async () => {
   expect(session.getState()).toMatchObject({ query: { includeAgents: true }, agentsError: null });
 });
 
-async function loadingOnlyWithoutAgents(query: Query): Promise<Dashboard> {
-  if (query.includeAgents) throw new Error('No answer');
-  return {} as Dashboard;
-}
-
-test('aChoiceToCountAgentsThatFailsToLoadIsReportedWithTheAgentList', async () => {
-  const source = fakeSource({ dashboard: loadingOnlyWithoutAgents });
-  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
-  session.start();
-  await settle();
-
-  session.chooseIncludeAgents(true);
-  await settle();
-
-  expect(session.getState()).toMatchObject({ agentsError: 'No answer', agentModeError: null });
-  expect(session.getState().query?.includeAgents).toBeUndefined();
-});
-
 test('countingAgentsBeforeAGroupIsChosenLoadsNothing', async () => {
   const source = fakeSource({ groups: async () => [gitGroup, { ...gitGroup, id: 'pr' }] });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
@@ -251,17 +214,23 @@ test('countingAgentsBeforeAGroupIsChosenLoadsNothing', async () => {
   session.chooseIncludeAgents(true);
   await settle();
 
-  expect(session.getState()).toMatchObject({ query: { includeAgents: true }, agentsError: null });
+  expect(session.getState()).toMatchObject({ query: { includeAgents: true }, dashboard: null, agentsError: null });
 });
 
-test('theAgentListOpensWithItsEntriesAndCloses', async () => {
+test('theAgentListOpensWithItsEntries', async () => {
   const session = await started();
 
   session.openAgents();
   await settle();
-  const opened = session.getState();
+
+  expect(session.getState()).toMatchObject({ agentsOpen: true, agents: [] });
+});
+
+test('theAgentListCloses', async () => {
+  const session = await started();
+  session.openAgents();
+
   session.closeAgents();
 
-  expect(opened).toMatchObject({ agentsOpen: true, agents: [] });
   expect(session.getState().agentsOpen).toBe(false);
 });

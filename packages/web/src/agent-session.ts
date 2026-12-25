@@ -65,19 +65,26 @@ async function loadGitHistory(context: AgentContext, query: Query, options: Load
 
 type ErrorSlot = 'agentsError' | 'agentModeError';
 
+const lastLoaded = new WeakMap<Query, Query | null>();
+
 function reloadInPlace(context: AgentContext, query: Query, errorSlot: ErrorSlot): void {
-  const previous = context.store.getState().query;
+  const shown = context.store.getState().query;
+  const previous = (shown && lastLoaded.get(shown)) || shown;
+  lastLoaded.set(query, previous);
   context.store.update({ query });
   const ticket = context.tickets.next();
   const git = context.store.getState().activeGroup === GIT_HISTORY;
   const load = git ? loadGitHistory : loadPullRequests;
   load(context, query, { signal: ticket.signal }).then(
-    (loaded) => ticket.apply({ ...loaded, [errorSlot]: null }),
+    (loaded) => {
+      lastLoaded.delete(query);
+      ticket.apply({ ...loaded, agentsError: null, agentModeError: null });
+    },
     (error: Error) => ticket.apply({ query: previous, [errorSlot]: error.message }),
   );
 }
 
-function showWith(context: AgentContext, query: Query): void {
+function applyAgentChange(context: AgentContext, query: Query): void {
   const { loading, cancelled, error, activeGroup } = context.store.getState();
   if (loading) context.restart(query);
   else if (activeGroup && !cancelled && !error) reloadInPlace(context, query, 'agentsError');
@@ -94,7 +101,7 @@ function change(context: AgentContext, changed: Promise<AgentEntry[]>): void {
     context.gitCache.clear();
     context.store.update({ agents, agentsError: null });
     const { query } = context.store.getState();
-    if (query) showWith(context, query);
+    if (query) applyAgentChange(context, query);
   }, fail(context));
 }
 
@@ -110,7 +117,7 @@ export function agentActions(context: AgentContext): AgentActions {
       const { query } = store.getState();
       if (!query) return;
       store.update({ agentsError: null });
-      showWith(context, { ...query, includeAgents });
+      applyAgentChange(context, { ...query, includeAgents });
     },
     openAgents() {
       store.update({ agentsOpen: true, agentsError: null });

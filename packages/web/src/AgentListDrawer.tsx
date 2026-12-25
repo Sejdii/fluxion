@@ -97,7 +97,8 @@ export function AgentListDrawer({ entries, included, error, onInclude, onClose, 
       {error ? <p role="alert">{error}</p> : null}
       <IncludeAgents included={included} onChange={onInclude} />
       <div className="agent-panel">
-        {entries ? <Editor entries={entries} controls={controls} /> : <p className="muted">Loading…</p>}
+        {entries ? <Editor entries={entries} controls={controls} /> : null}
+        {entries || error ? null : <p className="muted">Loading…</p>}
       </div>
     </Drawer>
   );
