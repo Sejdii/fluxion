@@ -1,5 +1,7 @@
 import type { DashboardSource } from '../src/dashboard-state.js';
-import { aGroup, aLocalCacheSummary, aRepositoryOption } from './builders.js';
+import { aGroup } from './builders/group.js';
+import { aLocalCacheSummary } from './builders/local-cache.js';
+import { aRepositoryOption } from './builders/repository-option.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 

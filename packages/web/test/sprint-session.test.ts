@@ -4,7 +4,8 @@ import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 import type { Query } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
-import { aDashboard, aShownSprint } from './builders.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aShownSprint } from './builders/sprint.js';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const shown = aShownSprint();

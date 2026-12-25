@@ -4,16 +4,11 @@ import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
 import { WeeklyHeatmapFigure } from '../src/WeeklyHeatmap.js';
 import type { Moment } from '../src/weekly-heatmap.js';
-import {
-  aDashboard,
-  aDashboardMetric,
-  aDashboardRow,
-  aGitDashboard,
-  aGitDashboardMetric,
-  aSummary,
-  aTrend,
-  presented,
-} from './builders.js';
+import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.js';
+import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.js';
+import { presented } from './builders/presentation.js';
+import { aSummary } from './builders/summary.js';
+import { aTrend } from './builders/trend.js';
 
 function view(overrides: Partial<WeeklyHeatmapView> = {}): WeeklyHeatmapView {
   return {

@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 import { chartTrendOf } from '../src/trend.js';
-import { aDashboardMetric, aDashboardRow, aSummary, aTrend, presented } from './builders.js';
+import { aDashboardMetric, aDashboardRow } from './builders/dashboard.js';
+import { presented } from './builders/presentation.js';
+import { aSummary } from './builders/summary.js';
+import { aTrend } from './builders/trend.js';
 
 const rows = Array.from({ length: 12 }, (_, index) =>
   aDashboardRow({

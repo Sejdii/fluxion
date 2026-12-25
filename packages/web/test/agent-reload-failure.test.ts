@@ -4,7 +4,7 @@ import { createLoadSession } from '../src/load-session.js';
 import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
-import { aDashboard, aDashboardMetric } from './builders.js';
+import { aDashboard, aDashboardMetric } from './builders/dashboard.js';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const settle = () => new Promise((resolve) => setImmediate(resolve));

@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { Controls } from '../src/Controls.js';
 import type { WorkSchedule } from '@fluxion/core';
 import type { Query } from '../src/query.js';
-import { aRepositoryOption } from './builders.js';
+import { aRepositoryOption } from './builders/repository-option.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 

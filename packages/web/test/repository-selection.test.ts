@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { aRepositoryOption } from './builders.js';
+import { aRepositoryOption } from './builders/repository-option.js';
 import { groupByHost, preselectedRepositories, toggledRepositories } from '../src/repositories.js';
 
 const app = aRepositoryOption({ path: 'app', name: 'acme/app', host: 'github.com' });

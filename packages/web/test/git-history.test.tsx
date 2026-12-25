@@ -6,7 +6,10 @@ import { Rail } from '../src/Rail.js';
 import { DataTable } from '../src/DataTable.js';
 import { railMetricsOf } from '../src/metrics.js';
 import { CLOCK_DAY } from '../src/working-day.js';
-import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow, aSummary, aTrend, presented } from './builders.js';
+import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from './builders/git-dashboard.js';
+import { presented } from './builders/presentation.js';
+import { aSummary } from './builders/summary.js';
+import { aTrend } from './builders/trend.js';
 
 const LINES: MetricChart = {
   title: 'Lines of code',

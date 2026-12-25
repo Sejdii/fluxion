@@ -3,7 +3,9 @@ import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
-import { aDashboard, aDashboardMetric, aGitDashboard, aGitDashboardMetric, aGroup } from './builders.js';
+import { aDashboard, aDashboardMetric } from './builders/dashboard.js';
+import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.js';
+import { aGroup } from './builders/group.js';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const added: AgentEntry = { entry: 'our-agent', builtIn: false, disabled: false };

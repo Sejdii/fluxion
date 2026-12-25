@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { SprintPanel } from '../src/SprintPanel.js';
 import { sprintDraftProblem } from '../src/sprint-draft.js';
-import { aShownSprint } from './builders.js';
+import { aShownSprint } from './builders/sprint.js';
 
 const shown = aShownSprint();
 

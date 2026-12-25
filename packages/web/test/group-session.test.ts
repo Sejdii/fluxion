@@ -3,7 +3,10 @@ import { expect, test } from 'vitest';
 import type { DashboardSource } from '../src/dashboard-state.js';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
-import { aDashboard, aGroup, aLocalCacheSummary, aRepositoryOption } from './builders.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aGroup } from './builders/group.js';
+import { aLocalCacheSummary } from './builders/local-cache.js';
+import { aRepositoryOption } from './builders/repository-option.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const available = aGroup();

@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
-import { aDashboard, aGitDashboard, aGroup } from './builders.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aGitDashboard } from './builders/git-dashboard.js';
+import { aGroup } from './builders/group.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const available = aGroup();

@@ -4,7 +4,10 @@ import { createLoadSession } from '../src/load-session.js';
 import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
-import { aDashboard, aGitDashboard, aGroup, aLocalCacheCoverage } from './builders.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aGitDashboard } from './builders/git-dashboard.js';
+import { aGroup } from './builders/group.js';
+import { aLocalCacheCoverage } from './builders/local-cache.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const spring = { since: '2026-03-01', until: '2026-04-30' };

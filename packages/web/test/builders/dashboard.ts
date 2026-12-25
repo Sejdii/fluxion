@@ -1,0 +1,34 @@
+import type { Dashboard, DashboardMetric, DashboardRow } from '@fluxion/core';
+import { monthOf } from './month.js';
+import { presented } from './presentation.js';
+import { aSummary } from './summary.js';
+import { aTrend } from './trend.js';
+
+export function aDashboardRow(overrides: Partial<DashboardRow> = {}): DashboardRow {
+  const period = overrides.period ?? '2026-01';
+  return { period, ...monthOf(period), n: 10, values: { median: 1, p90: 2 }, ...overrides };
+}
+
+export function aDashboardMetric(overrides: Partial<DashboardMetric> = {}): DashboardMetric {
+  return {
+    ...presented(overrides.id ?? 'reviewWaitingTime'),
+    rows: [],
+    singleValue: aSummary(),
+    trend: aTrend(),
+    ...overrides,
+  };
+}
+
+export function aDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
+  return {
+    period: 'monthly',
+    range: { since: '2026-01-01', until: '2026-12-31' },
+    n: 10,
+    fetchedAt: '2026-12-31T10:00:00Z',
+    lowSampleThreshold: 5,
+    dayPeriodMaxMonths: 12,
+    repositories: ['acme/app'],
+    metrics: [],
+    ...overrides,
+  };
+}

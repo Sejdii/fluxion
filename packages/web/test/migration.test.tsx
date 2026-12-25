@@ -7,7 +7,9 @@ import { Detail } from '../src/Detail.js';
 import { TopBar } from '../src/TopBar.js';
 import { Rail } from '../src/Rail.js';
 import { Strip } from '../src/Strip.js';
-import { aDashboard, aDashboardMetric, aDashboardRow, aSummary, presented } from './builders.js';
+import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.js';
+import { presented } from './builders/presentation.js';
+import { aSummary } from './builders/summary.js';
 
 const comments = aDashboardMetric({
   ...presented('comments', { name: 'Comments' }),

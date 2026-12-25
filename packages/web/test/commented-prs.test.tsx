@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CommentedPrsFigure } from '../src/CommentedPrs.js';
 import { CLOCK_DAY } from '../src/working-day.js';
-import { aPresentation, aTrend } from './builders.js';
+import { aPresentation } from './builders/presentation.js';
+import { aTrend } from './builders/trend.js';
 
 function row(period: string, commented: number, n: number, extra: Partial<CommentedPrsRow> = {}): CommentedPrsRow {
   return {

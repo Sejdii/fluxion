@@ -4,7 +4,10 @@ import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
-import { aDashboard, aDashboardMetric, aDashboardRow, aSummary, aTrend, presented } from './builders.js';
+import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.js';
+import { presented } from './builders/presentation.js';
+import { aSummary } from './builders/summary.js';
+import { aTrend } from './builders/trend.js';
 
 const waiting = aDashboardMetric({
   ...presented('reviewWaitingTime', {

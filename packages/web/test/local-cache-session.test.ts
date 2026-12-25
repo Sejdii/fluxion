@@ -3,7 +3,8 @@ import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
-import { aDashboard, aLocalCacheCoverage, aLocalCacheStorage, aLocalCacheSummary } from './builders.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aLocalCacheCoverage, aLocalCacheStorage, aLocalCacheSummary } from './builders/local-cache.js';
 
 const coverage = (cached: string[]) =>
   aLocalCacheCoverage({ repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached }] });

@@ -1,7 +1,11 @@
 import { expect, test } from 'vitest';
 import type { LoadSession } from '../src/dashboard-state.js';
 import { createLoadSession } from '../src/load-session.js';
-import { aDashboard, aGitDashboard, aGroup, aLocalCacheStorage, aShownSprint } from './builders.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aGitDashboard } from './builders/git-dashboard.js';
+import { aGroup } from './builders/group.js';
+import { aLocalCacheStorage } from './builders/local-cache.js';
+import { aShownSprint } from './builders/sprint.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 
