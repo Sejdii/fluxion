@@ -172,3 +172,5 @@ export { createSprintUseCases } from './use-cases/sprint-use-cases.js';
 export type { SprintUseCasePorts, SprintUseCases } from './use-cases/sprint-use-cases.js';
 export { createAgentListUseCases } from './use-cases/agent-list-use-cases.js';
 export type { AgentListUseCasePorts, AgentListUseCases } from './use-cases/agent-list-use-cases.js';
+export { createDashboardPortUseCases } from './use-cases/dashboard-port-use-cases.js';
+export type { DashboardPortUseCasePorts, DashboardPortUseCases } from './use-cases/dashboard-port-use-cases.js';

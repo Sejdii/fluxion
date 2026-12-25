@@ -1,27 +1,37 @@
-import { DataError, UsageError, type DefaultPort, type ShownDefaultPort } from '@fluxion/core';
+import {
+  DataError,
+  UsageError,
+  type DashboardPortUseCases,
+  type DefaultPort,
+  type ShownDefaultPort,
+} from '@fluxion/core';
 import { expect, test } from 'vitest';
+import { fakeDashboardPort } from '../../core/test/use-case-fakes.js';
 import type { Runners } from '../src/program.js';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
-function world(overrides: Partial<Runners> = {}) {
+function world(port: Partial<DashboardPortUseCases> = {}, others: Partial<Runners> = {}) {
   const stored: (DefaultPort | 'reset')[] = [];
   const runners = fakeRunners({
-    setDefaultPort: (port) => {
-      stored.push(port);
-      return Promise.resolve();
-    },
-    resetDefaultPort: () => {
-      stored.push('reset');
-      return Promise.resolve();
-    },
-    ...overrides,
+    port: fakeDashboardPort({
+      set: (chosen) => {
+        stored.push(chosen);
+        return Promise.resolve();
+      },
+      reset: () => {
+        stored.push('reset');
+        return Promise.resolve();
+      },
+      ...port,
+    }),
+    ...others,
   });
   return { stored, run: (...args: string[]) => outcomeOf(runners, args) };
 }
 
 function showing(shown: ShownDefaultPort) {
-  return world({ showDefaultPort: () => Promise.resolve(shown) });
+  return world({ show: () => Promise.resolve(shown) });
 }
 
 test('withoutAnArgumentItShowsTheBuiltInPort', async () => {
@@ -129,15 +139,16 @@ test('zeroIsRejectedWithAPointerToRandom', async () => {
 
 test('aStoredValueThatCannotBeUsedIsAUsageErrorThatStopsTheDashboard', async () => {
   const message = 'Invalid default port in /home/settings.json: "abc". Run fluxion port default reset';
-  const { run } = world({ serve: () => Promise.reject(new UsageError(message)) });
+  const { run } = world({}, { serve: () => Promise.reject(new UsageError(message)) });
 
   expect(await run()).toEqual({ code: 1, stdout: '', stderr: `error: ${message}\n` });
 });
 
 test('aBusyPortExitsAsADataError', async () => {
-  const { run } = world({
-    serve: () => Promise.reject(new DataError('Cannot start the dashboard on port 7437: busy')),
-  });
+  const { run } = world(
+    {},
+    { serve: () => Promise.reject(new DataError('Cannot start the dashboard on port 7437: busy')) },
+  );
 
   expect(await run()).toEqual({
     code: 2,

@@ -1,5 +1,6 @@
 import { Command, CommanderError } from '@commander-js/extra-typings';
 import {
+  type DashboardPortUseCases,
   type AgentListUseCases,
   DataError,
   damagedEntriesWarning,
@@ -19,7 +20,7 @@ import {
 } from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
 import { addCache, type CacheRunners } from './cache-command.js';
-import { addPort, type PortRunners } from './port-command.js';
+import { addPort } from './port-command.js';
 import { addSprint } from './sprint-command.js';
 import { addAgentList } from './agent-command.js';
 import { addMigration, type RunExportHistory } from './migration-command.js';
@@ -34,7 +35,6 @@ import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-ta
 
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
-export type { PortRunners } from './port-command.js';
 export type {
   CacheRunners,
   RunClearLocalCache,
@@ -73,7 +73,8 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners extends CacheRunners, PortRunners {
+export interface Runners extends CacheRunners {
+  port: Pick<DashboardPortUseCases, 'show' | 'set' | 'reset'>;
   agents: AgentListUseCases;
   sprint: SprintUseCases;
   exportHistory: RunExportHistory;
@@ -271,7 +272,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
   listFamilies().forEach((family) => addFamily(program, family, runners, io));
   addMigration(program, runners.exportHistory, io);
   addCache(program, runners, io);
-  addPort(program, runners, io);
+  addPort(program, runners.port, io);
   addSprint(program, runners.sprint, io);
   addAgentList(program, runners.agents, io);
   return program;
