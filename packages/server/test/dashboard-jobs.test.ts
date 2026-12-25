@@ -42,7 +42,7 @@ function harness({ quickAnswerMs = 0 } = {}) {
         }),
     },
   });
-  const app = createDashboardServer(useCase, { staticRoot: '/srv/web', metricOptions: [], quickAnswerMs });
+  const app = createDashboardServer(useCase, { staticRoot: '/srv/web', quickAnswerMs });
   const send = async (method: string, path: string) => {
     const response = await app.request(path, { method });
     return { status: response.status, body: (await response.json()) as { jobId: string } };

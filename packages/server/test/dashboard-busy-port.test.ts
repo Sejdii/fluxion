@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { createDashboardServer, PortBusyError } from '../src/index.js';
 import { fakeDependencies } from './fake-dependencies.js';
 
-const server = createDashboardServer(fakeDependencies(), { staticRoot: '/srv/web', metricOptions: [] });
+const server = createDashboardServer(fakeDependencies(), { staticRoot: '/srv/web' });
 
 test('aBusyPortFailsNamingThePortAndNeverFallsBack', async () => {
   const taken = await server.listen(0);

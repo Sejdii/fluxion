@@ -25,7 +25,7 @@ function world() {
         },
       },
     }),
-    { staticRoot: '/srv/web', metricOptions: [] },
+    { staticRoot: '/srv/web' },
   );
   return { api, queries };
 }

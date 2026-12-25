@@ -58,7 +58,7 @@ function harness(
       timeZone: 'Europe/Warsaw',
     },
   });
-  const app = createDashboardServer(useCase, { staticRoot, metricOptions: [] });
+  const app = createDashboardServer(useCase, { staticRoot });
   return Object.assign(state, {
     request: (path: string) => app.request(path),
     start: (path: string) => app.request(path, { method: 'POST' }),

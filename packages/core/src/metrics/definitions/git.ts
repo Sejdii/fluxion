@@ -1,22 +1,9 @@
 import type { CommitActivity } from '../../source/git-history-source.js';
 import { agentCommitDetail, agentCommitShare } from '../agent-commits.js';
-import { ONLY_AUTHOR } from '../agent-prs.js';
-import { LINE_PARTS, linesOf } from '../lines-changed.js';
-import type { MetricOption } from '../metric-option.js';
+import { linesOf } from '../lines-changed.js';
+import { metricOption } from '../metric-option.js';
 import { revertDetail, revertShare } from '../revert-rate.js';
 import type { CommitMeasurement, CommitMetricDefinition } from './types.js';
-
-const PART: MetricOption = {
-  name: 'part',
-  help: 'which lines are the headline, changed (added plus deleted), added or deleted (default: changed)',
-  allowed: LINE_PARTS,
-  selectsVariant: true,
-};
-
-const ONLY_AGENT_AUTHOR: MetricOption = {
-  name: ONLY_AUTHOR.name,
-  help: 'count just the commits with an agent as author',
-};
 
 export const gitMetrics: readonly CommitMetricDefinition[] = [
   {
@@ -38,12 +25,12 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
     chart: { title: 'Lines of code', variantSwitch: { label: 'Lines', ownLabel: 'Changed' } },
     value: (commits: readonly CommitActivity[]) => linesOf(commits).changed,
     columns: linesOf,
-    options: [PART],
+    options: [metricOption('part')],
     variants: [
       {
         id: 'linesAdded',
         dailyRateId: 'linesAddedPerDay',
-        selectedBy: { option: PART.name, value: 'added' },
+        selectedBy: { option: 'part', value: 'added' },
         switchLabel: 'Added',
         presentation: { name: 'Lines added', help: 'added, on the default branch' },
         dailyRatePresentation: {
@@ -55,7 +42,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
       {
         id: 'linesDeleted',
         dailyRateId: 'linesDeletedPerDay',
-        selectedBy: { option: PART.name, value: 'deleted' },
+        selectedBy: { option: 'part', value: 'deleted' },
         switchLabel: 'Deleted',
         presentation: { name: 'Lines deleted', help: 'deleted, on the default branch' },
         dailyRatePresentation: {
@@ -126,7 +113,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
     unit: 'share',
     view: { kind: 'commitShare', countLabel: 'Agent commits', valueLabel: 'Share' },
     readsAgents: true,
-    options: [ONLY_AGENT_AUTHOR],
+    options: [metricOption('onlyAuthor', 'count just the commits with an agent as author')],
     value: (commits: readonly CommitActivity[], { agents }: CommitMeasurement) => agentCommitShare(commits, agents),
     detail: (commits: readonly CommitActivity[], { agents }: CommitMeasurement) => agentCommitDetail(commits, agents),
   },

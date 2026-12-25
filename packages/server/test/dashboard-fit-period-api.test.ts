@@ -14,7 +14,7 @@ async function queryRead(path: string): Promise<DashboardQuery[]> {
         },
       },
     }),
-    { staticRoot: '/srv/web', metricOptions: [] },
+    { staticRoot: '/srv/web' },
   );
   await api.request(path, { method: 'POST' });
   return queries;

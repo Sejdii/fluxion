@@ -1,7 +1,5 @@
 import type { MetricOption, MetricOptions, OptionNotAcceptedError } from '@fluxion/core';
 
-type Given = string | boolean | undefined;
-
 function flagOf({ name }: MetricOption): string {
   return `--${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 }
@@ -19,11 +17,6 @@ export function usageHint(option: MetricOption): string {
   if (!option.allowed) return '';
   const [byDefault, ...others] = option.allowed;
   return ` (use ${flagOf(option)} ${[...others, byDefault].join('|')})`;
-}
-
-export function givenOptions(declared: readonly MetricOption[], read: (option: MetricOption) => Given): MetricOptions {
-  const given = declared.map((option) => [option.name, read(option)] as const);
-  return Object.fromEntries(given.filter(([, value]) => value !== undefined));
 }
 
 export function chosenVariant(declared: readonly MetricOption[], options: MetricOptions) {

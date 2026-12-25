@@ -5,13 +5,8 @@ import { fakeAgents } from '../../core/test/use-case-fakes.js';
 import { fakeDependencies } from './fake-dependencies.js';
 import { recordingChange } from './recording-change.js';
 
-const METRIC_OPTIONS = [
-  { name: 'onlyAuthor', help: '' },
-  { name: 'includeAgents', help: '' },
-] as const;
-
 function serverOver(overrides: Parameters<typeof fakeDependencies>[0]) {
-  return createDashboardServer(fakeDependencies(overrides), { staticRoot: '/srv/web', metricOptions: METRIC_OPTIONS });
+  return createDashboardServer(fakeDependencies(overrides), { staticRoot: '/srv/web' });
 }
 
 const ENTRIES: AgentEntry[] = [{ entry: 'claude', builtIn: true, disabled: false }];

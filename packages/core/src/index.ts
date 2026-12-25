@@ -33,7 +33,7 @@ export { InMemorySprintSetting } from './sprint-setting.js';
 export type { SprintSetting } from './sprint-setting.js';
 export type { MetricRequest } from './features/query-metric/query-metric.js';
 export type { MetricResult, MetricRow } from './metrics/metric-result.js';
-export { OptionNotAcceptedError } from './metrics/metric-option.js';
+export { checkOptionValues, metricOptionsFrom, OptionNotAcceptedError } from './metrics/metric-option.js';
 export type { DeclaredMetricOption, MetricOption, MetricOptions } from './metrics/metric-option.js';
 export { isInWorkingTime, listFamilies, listMetricOptions, listMetrics, listMetricsOf } from './metrics/registry.js';
 export type { MetricSummary, MetricValue } from './metrics/registry.js';
