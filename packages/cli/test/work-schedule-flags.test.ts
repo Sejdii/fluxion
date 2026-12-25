@@ -1,7 +1,7 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import type { Explanation, MetricResult, MetricQuery, MetricUseCases, ExplainQuery } from '@fluxion/core';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const explanation: Explanation = {
@@ -29,7 +29,7 @@ const result: MetricResult = {
 
 async function run(args: string[], useCase: MetricUseCases['query'] = () => Promise.resolve(result)) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as MetricQuery[] };
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     metrics: fakeMetrics({
       query: (request) => {
         outcome.requests.push(request);
@@ -37,7 +37,7 @@ async function run(args: string[], useCase: MetricUseCases['query'] = () => Prom
       },
     }),
   });
-  return Object.assign(outcome, await outcomeOf(runners, args));
+  return Object.assign(outcome, await outcomeOf(dependencies, args));
 }
 
 test('noWorkFlagsLeaveTheScheduleOutOfTheRequest', async () => {
@@ -111,7 +111,7 @@ test('tableOutputStatesTheAppliedScheduleIncludingDefaults', async () => {
 
 async function explain(args: string[], useCase: MetricUseCases['explain'] = () => Promise.resolve(explanation)) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as ExplainQuery[] };
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     metrics: fakeMetrics({
       explain: (request) => {
         outcome.requests.push(request);
@@ -119,7 +119,7 @@ async function explain(args: string[], useCase: MetricUseCases['explain'] = () =
       },
     }),
   });
-  return Object.assign(outcome, await outcomeOf(runners, ['pr', 'explain', '7', ...args]));
+  return Object.assign(outcome, await outcomeOf(dependencies, ['pr', 'explain', '7', ...args]));
 }
 
 test('explainWithoutWorkFlagsLeavesTheScheduleOutOfTheRequest', async () => {

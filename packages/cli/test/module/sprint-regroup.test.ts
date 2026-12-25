@@ -1,6 +1,6 @@
 import { InMemoryPullRequestSource, InMemorySprintSetting, type Dashboard } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { composeDashboard, composeRunners, type Adapters, dashboardServer } from '../../src/composition.js';
+import { composeDashboard, composeCli, type Adapters, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
@@ -34,7 +34,7 @@ async function dashboardOver(adapters: Adapters) {
 
 async function printedBy(adapters: Adapters) {
   const query = ['pr', 'prsMerged', 'total', 'sprint', '--since', '2026-05-04', '--until', '2026-05-17'];
-  return (await outcomeOf(composeRunners(adapters), query)).stdout;
+  return (await outcomeOf(composeCli(adapters), query)).stdout;
 }
 
 test('settingTheSprintRegroupsTheResultsWithoutRestarting', async () => {

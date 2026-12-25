@@ -7,7 +7,7 @@ import {
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const web: RepositoryRef = { host: 'ghe.example.com', owner: 'team', name: 'web' };
@@ -17,14 +17,14 @@ function usage(repository: RepositoryRef, months: number, bytes: number, extra: 
 }
 
 function statusOf(status: LocalCacheStatus) {
-  return fakeRunners({
+  return fakeDependencies({
     localCache: fakeLocalCache({ storage: () => Promise.resolve({ ...status, autoSave: false }) }),
   });
 }
 
 async function clear(args: string[], answer: LocalCacheUseCases['clear']) {
   const cleared: (RepositoryRef | undefined)[] = [];
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     localCache: fakeLocalCache({
       clear: (repository) => {
         cleared.push(repository);
@@ -32,14 +32,14 @@ async function clear(args: string[], answer: LocalCacheUseCases['clear']) {
       },
     }),
   });
-  return { ...(await outcomeOf(runners, ['cache', 'clear', ...args])), cleared };
+  return { ...(await outcomeOf(dependencies, ['cache', 'clear', ...args])), cleared };
 }
 
 test('cacheStatusPrintsTheTotalAndALinePerRepository', async () => {
   const api = { host: 'github.com', owner: 'acme', name: 'api' };
-  const runners = statusOf({ bytes: 6, months: 3, repositories: [usage(web, 2, 4), usage(api, 1, 2)] });
+  const dependencies = statusOf({ bytes: 6, months: 3, repositories: [usage(web, 2, 4), usage(api, 1, 2)] });
 
-  const outcome = await outcomeOf(runners, ['cache', 'status']);
+  const outcome = await outcomeOf(dependencies, ['cache', 'status']);
 
   expect(outcome).toEqual({
     code: 0,
@@ -55,9 +55,9 @@ test('cacheStatusPrintsTheTotalAndALinePerRepository', async () => {
 
 test('cacheStatusMarksOutdatedMonthsAndFormerRepositories', async () => {
   const marked = usage(web, 2, 3, { outdatedMonths: 1, former: true });
-  const runners = statusOf({ bytes: 3, months: 2, repositories: [marked] });
+  const dependencies = statusOf({ bytes: 3, months: 2, repositories: [marked] });
 
-  const outcome = await outcomeOf(runners, ['cache', 'status']);
+  const outcome = await outcomeOf(dependencies, ['cache', 'status']);
 
   expect(outcome.stdout).toContain(
     'ghe.example.com/team/web  2 months  3 B  1 saved by an older version  former repository\n',

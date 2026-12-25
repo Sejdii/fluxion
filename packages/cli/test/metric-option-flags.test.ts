@@ -1,7 +1,7 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import { listMetricOptions, OptionNotAcceptedError, type MetricOption } from '@fluxion/core';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const optionOf = (family: string, name: string) =>
@@ -9,7 +9,12 @@ const optionOf = (family: string, name: string) =>
 
 function refusing(family: string, name: string, acceptedBy: string) {
   const metric = () => Promise.reject(new OptionNotAcceptedError(optionOf(family, name), [acceptedBy]));
-  return outcomeOf(fakeRunners({ metrics: fakeMetrics({ query: metric }) }), [family, acceptedBy, 'total', 'monthly']);
+  return outcomeOf(fakeDependencies({ metrics: fakeMetrics({ query: metric }) }), [
+    family,
+    acceptedBy,
+    'total',
+    'monthly',
+  ]);
 }
 
 test('aRefusedSwitchIsNamedByItsFlag', async () => {
@@ -25,7 +30,7 @@ test('aRefusedValuedOptionIsNamedByItsFlagWithTheMetricQuoted', async () => {
 });
 
 test('theHelpNamesTheFlagOfTheLinesPart', async () => {
-  const outcome = await outcomeOf(fakeRunners(), ['git', '--help']);
+  const outcome = await outcomeOf(fakeDependencies(), ['git', '--help']);
 
   expect(outcome.stdout).toContain('every calendar day without a work schedule (use --part added|deleted|changed)');
 });

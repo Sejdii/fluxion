@@ -1,7 +1,7 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import type { MetricResult, MetricQuery, MetricUseCases } from '@fluxion/core';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const result: MetricResult = {
@@ -36,7 +36,7 @@ const table =
 
 async function run(args: string[], useCase: MetricUseCases['query'] = () => Promise.resolve(result)) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as MetricQuery[] };
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     metrics: fakeMetrics({
       query: (request: MetricQuery) => {
         outcome.requests.push(request);
@@ -44,7 +44,7 @@ async function run(args: string[], useCase: MetricUseCases['query'] = () => Prom
       },
     }),
   });
-  return Object.assign(outcome, await outcomeOf(runners, args));
+  return Object.assign(outcome, await outcomeOf(dependencies, args));
 }
 
 function withDistribution(

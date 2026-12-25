@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/core';
 import { runWithMetricResult } from './cli-metric.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const range = { since: '2026-03-01', until: '2026-03-31' };
@@ -32,7 +32,7 @@ test('aRangeWithoutWorkingDaysSaysWhyThereIsNoRate', async () => {
 });
 
 test('helpListsCommits', async () => {
-  const outcome = await outcomeOf(fakeRunners(), ['git', '--help']);
+  const outcome = await outcomeOf(fakeDependencies(), ['git', '--help']);
 
   expect(outcome.stdout).toMatch(/\n {2}commits\s+Commits .*statistics: total, perDay/);
 });

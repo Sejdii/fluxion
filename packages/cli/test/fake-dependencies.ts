@@ -6,9 +6,9 @@ import {
   fakeMetrics,
   fakeSprint,
 } from '../../core/test/use-case-fakes.js';
-import type { Runners } from '../src/program.js';
+import type { CliDependencies } from '../src/program.js';
 
-export function fakeRunners(overrides: Partial<Runners> = {}): Runners {
+export function fakeDependencies(overrides: Partial<CliDependencies> = {}): CliDependencies {
   return {
     metrics: fakeMetrics(),
     localCache: fakeLocalCache(),

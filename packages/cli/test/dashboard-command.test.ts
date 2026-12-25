@@ -1,7 +1,7 @@
 import { PortBusyError } from '@fluxion/server';
 import { expect, test } from 'vitest';
 import type { ServeRequest } from '../src/program.js';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 interface Outcome {
@@ -13,13 +13,13 @@ interface Outcome {
 
 async function run(args: string[]): Promise<Outcome> {
   const outcome: Outcome = { code: -1, stdout: '', stderr: '', served: [] };
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     serve: (request: ServeRequest) => {
       outcome.served.push(request);
       return Promise.resolve('http://127.0.0.1:4567');
     },
   });
-  return Object.assign(outcome, await outcomeOf(runners, args));
+  return Object.assign(outcome, await outcomeOf(dependencies, args));
 }
 
 test('plainFluxionStartsTheDashboardAndPrintsItsUrl', async () => {
@@ -87,7 +87,7 @@ test('invalidWorkFlagsExitWith1BeforeStarting', async () => {
 test('aBusyPortFailsWithHintsToUseAFreePort', async () => {
   const serve = () => Promise.reject(new PortBusyError(4000, new Error('address in use')));
 
-  const outcome = await outcomeOf(fakeRunners({ serve }), ['--port', '4000']);
+  const outcome = await outcomeOf(fakeDependencies({ serve }), ['--port', '4000']);
 
   expect(outcome).toMatchObject({
     code: 2,

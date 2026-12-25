@@ -27,7 +27,7 @@ import {
   type ServerDependencies,
 } from '@fluxion/server';
 import { openBrowser } from './open-browser.js';
-import type { Runners, RunServe } from './program.js';
+import type { CliDependencies, RunServe } from './program.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
@@ -74,7 +74,7 @@ function serveWith(adapters: Adapters, fetched: CachingPullRequestSource, start:
   };
 }
 
-export function composeRunners(adapters: Adapters, start: StartDashboard = startDashboard): Runners {
+export function composeCli(adapters: Adapters, start: StartDashboard = startDashboard): CliDependencies {
   const fetchedActivity = createFetchedActivity(adapters);
   return {
     metrics: createMetricUseCases({ ...adapters, pullRequests: fetchedActivity }),

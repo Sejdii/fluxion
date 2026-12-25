@@ -15,12 +15,12 @@ import {
   loggedInHosts,
   readMigrations,
 } from '@fluxion/adapters';
-import { composeRunners } from './composition.js';
-import type { Runners } from './program.js';
+import { composeCli } from './composition.js';
+import type { CliDependencies } from './program.js';
 
-export function createRunners(directory: string, now: () => Date): Runners {
+export function createCli(directory: string, now: () => Date): CliDependencies {
   const home = fluxionHome(process.env, homedir());
-  return composeRunners({
+  return composeCli({
     pullRequests: new GitHubPullRequestSource(new GithubCliExecutor()),
     gitHistory: gitHistorySource,
     repositories: repositoryLocator(directory, loggedInHosts),

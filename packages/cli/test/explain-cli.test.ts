@@ -1,7 +1,7 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import { DataError, type Explanation, type ExplainQuery, type MetricUseCases } from '@fluxion/core';
-import { fakeRunners } from './fake-runners.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const mergedExplanation: Explanation = {
@@ -39,7 +39,7 @@ const unmergedExplanation: Explanation = {
 
 async function run(args: string[], explainCase: MetricUseCases['explain'] = () => Promise.resolve(mergedExplanation)) {
   const outcome = { code: -1, stdout: '', stderr: '', explained: [] as ExplainQuery[] };
-  const runners = fakeRunners({
+  const dependencies = fakeDependencies({
     metrics: fakeMetrics({
       explain: (request: ExplainQuery) => {
         outcome.explained.push(request);
@@ -47,7 +47,7 @@ async function run(args: string[], explainCase: MetricUseCases['explain'] = () =
       },
     }),
   });
-  return Object.assign(outcome, await outcomeOf(runners, args));
+  return Object.assign(outcome, await outcomeOf(dependencies, args));
 }
 
 test('explainPrintsTheFactsAndValuesOfAMergedPullRequest', async () => {
