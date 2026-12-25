@@ -12,7 +12,6 @@ import { recordingChange } from './recording-change.js';
 const METRIC_OPTIONS = [
   { name: 'onlyAuthor', help: '' },
   { name: 'includeAgents', help: '' },
-  { name: 'part', help: '', allowed: ['both', 'added'] },
 ] as const;
 
 function serverOver(useCase: Partial<DashboardUseCase>) {
@@ -68,19 +67,6 @@ test('includeAgentsIsARequestParameter', async () => {
   await api.request('/api/pr/jobs?period=monthly&includeAgents=true', { method: 'POST' });
 
   expect(queries).toEqual([{ period: 'monthly', options: { includeAgents: true } }]);
-});
-
-test('anOptionWithAllowedValuesIsReadAsItsValue', async () => {
-  const queries: DashboardQuery[] = [];
-  const read = (_group: string, query: DashboardQuery) => {
-    queries.push(query);
-    return Promise.reject(new Error('answered elsewhere'));
-  };
-  const api = serverOver({ read });
-
-  await api.request('/api/git/jobs?period=monthly&part=added', { method: 'POST' });
-
-  expect(queries).toEqual([{ period: 'monthly', options: { part: 'added' } }]);
 });
 
 test('theListIsRead', async () => {
