@@ -10,6 +10,7 @@ import { displayName, type PullRequestActivity, type RepositoryRef } from '../..
 import type { DateRange } from '../../calendar/date-range.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { AgentRule } from '../../metrics/agent-prs.js';
+import { declares } from '../../metrics/metric-option.js';
 import type { Measurement } from '../../metrics/measurement.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
@@ -130,9 +131,7 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
     trend,
     ...panelsOf(definition, buckets, pools, now),
     ...(definition.tally ? { onlyAuthor: pools.agents.onlyAuthor } : {}),
-    ...(definition.options?.some(({ name }) => name === 'includeAgents')
-      ? { includeAgents: pools.agents.includeAgents }
-      : {}),
+    ...(declares(definition, 'includeAgents') ? { includeAgents: pools.agents.includeAgents } : {}),
   };
 }
 

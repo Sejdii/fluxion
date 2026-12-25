@@ -54,3 +54,9 @@ test('onlyAuthorIsAUsageErrorForOtherGitMetrics', async () => {
 
   expect(outcome).toMatchObject({ code: 1, stderr: expect.stringContaining('works only with agentCommits') });
 });
+
+test('aMetricThatDoesNotAcceptAnOptionSaysSoEvenForAnUnknownValue', async () => {
+  const outcome = await outcomeOf(runners(), ['git', 'commits', 'total', 'monthly', '--part', 'bogus']);
+
+  expect(outcome).toMatchObject({ code: 1, stderr: 'error: --part works only with "linesChanged"\n' });
+});

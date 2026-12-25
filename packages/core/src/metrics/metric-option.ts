@@ -53,7 +53,7 @@ interface OptionCheck {
   options: MetricOptions | undefined;
 }
 
-function declares(metric: OptionOwner, { name }: MetricOption): boolean {
+export function declares(metric: OptionOwner, name: MetricOptionName): boolean {
   return metric.options?.some((option) => option.name === name) ?? false;
 }
 
@@ -63,7 +63,7 @@ function declaredBy(metrics: readonly OptionOwner[]): MetricOption[] {
 }
 
 function acceptingIds(metrics: readonly OptionOwner[], option: MetricOption): string[] {
-  return metrics.filter((metric) => declares(metric, option)).map((metric) => metric.id);
+  return metrics.filter((metric) => declares(metric, option.name)).map((metric) => metric.id);
 }
 
 export class OptionNotAcceptedError extends UsageError {
@@ -89,26 +89,21 @@ function checkValue({ name, allowed }: MetricOption, value: string | boolean): v
 
 type RawOption = string | boolean | undefined;
 
-function givenValue(option: MetricOption, raw: RawOption): RawOption {
-  if (!option.allowed) return raw === true || raw === 'true' ? true : undefined;
-  if (raw !== undefined) checkValue(option, raw);
-  return raw;
-}
-
 export function metricOptionsFrom(read: (option: MetricOption) => RawOption): MetricOptions {
   const names = Object.keys(CATALOGUE) as MetricOptionName[];
-  const given = names.map((name) => {
-    const option = metricOption(name);
-    return [name, givenValue(option, read(option))] as const;
-  });
+  const given = names.map((name) => [name, read(metricOption(name))] as const);
   return Object.fromEntries(given.filter(([, value]) => value !== undefined));
+}
+
+export function checkOptionValues(options: MetricOptions): void {
+  Object.entries(options).forEach(([name, value]) => checkValue(metricOption(name as MetricOptionName), value));
 }
 
 export function checkOptions({ family, metric, options = {} }: OptionCheck): void {
   declaredBy(family).forEach((option) => {
     const value = options[option.name];
     if (value === undefined || value === false) return;
-    if (!declares(metric, option)) throw new OptionNotAcceptedError(option, acceptingIds(family, option));
+    if (!declares(metric, option.name)) throw new OptionNotAcceptedError(option, acceptingIds(family, option));
     checkValue(option, value);
   });
 }
