@@ -40,8 +40,17 @@ export default {
     {
       name: 'core-shared-never-imports-features',
       severity: 'error',
-      from: { path: '^packages/core/src/', pathNot: '^packages/core/src/(features/|index\\.ts$|metric-groups\\.ts$)' },
+      from: {
+        path: '^packages/core/src/',
+        pathNot: '^packages/core/src/(features/|use-cases/|index\\.ts$|metric-groups\\.ts$)',
+      },
       to: { path: '^packages/core/src/features/' },
+    },
+    {
+      name: 'core-use-cases-only-behind-index',
+      severity: 'error',
+      from: { path: '^packages/core/src/', pathNot: '^packages/core/src/(use-cases/|index\\.ts$)' },
+      to: { path: '^packages/core/src/use-cases/' },
     },
     {
       name: 'core-calendar-isolated',

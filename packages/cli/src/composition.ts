@@ -2,9 +2,11 @@ import { fileURLToPath } from 'node:url';
 import {
   ANY_FREE_PORT,
   autoSaving,
-  chooseDashboardPort,
+  createDashboardPortUseCases,
   CachingPullRequestSource,
   clearLocalCache,
+  createSprintUseCases,
+  createAgentListUseCases,
   InMemoryCache,
   localCacheStatus,
   overrideWorkSchedule,
@@ -45,7 +47,6 @@ import {
   type RunningServer,
 } from '@fluxion/server';
 import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
-import { agentListUseCase, settingRunners, sprintUseCase } from './setting-wiring.js';
 import { sessionCached } from './session-cached.js';
 import { gitMetric, gitProblems } from './git-history.js';
 import { openBrowser } from './open-browser.js';
@@ -188,8 +189,8 @@ function dashboardUseCase(
   return {
     localCache: localCacheUseCase(adapters, pullRequests, requests),
     timeZone: start.workSchedule?.timeZone ?? null,
-    sprint: sprintUseCase(adapters.sprint, now),
-    agents: agentListUseCase(adapters.agentList),
+    sprint: createSprintUseCases(adapters),
+    agents: createAgentListUseCases(adapters),
     repositories: selection.options,
     count: async ({ repos, workSchedule, ...query }) =>
       queryPullRequestCount(portsOf(repos), { ...query, ...scheduleOf(workSchedule) }, now()),
@@ -245,10 +246,18 @@ function serveRunner(
   start: StartDashboard,
 ): Runners['serve'] {
   return async ({ port, open, ...startOptions }) => {
-    const chosen = await chooseDashboardPort(adapters.defaultPort, port);
+    const chosen = await createDashboardPortUseCases(adapters).choose(port);
     const { url } = await start(await loadDashboard(adapters, pullRequests, startOptions), chosen);
     if (open) openBrowser(url);
     return url;
+  };
+}
+
+function settingUseCases(adapters: Adapters) {
+  return {
+    dashboardPort: createDashboardPortUseCases(adapters),
+    sprint: createSprintUseCases(adapters),
+    agents: createAgentListUseCases(adapters),
   };
 }
 
@@ -278,7 +287,7 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
     localCacheStatus: () => localCacheStatus(adapters.localCache),
     clearLocalCache: (repository) => clearLocalCache(adapters.localCache, repository),
     turnAutoSave: (on) => adapters.autoSave.turn(on),
-    ...settingRunners(adapters),
+    ...settingUseCases(adapters),
     serve: serveRunner(adapters, pullRequests, start),
   };
 }

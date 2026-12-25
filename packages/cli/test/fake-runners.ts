@@ -1,3 +1,4 @@
+import { fakeAgents, fakeDashboardPort, fakeSprint } from '../../core/test/use-case-fakes.js';
 import type { Runners } from '../src/program.js';
 
 const unused = () => Promise.reject(new Error('not used'));
@@ -11,16 +12,9 @@ export function fakeRunners(overrides: Partial<Runners> = {}): Runners {
     localCacheStatus: unused,
     clearLocalCache: unused,
     turnAutoSave: unused,
-    showDefaultPort: unused,
-    setDefaultPort: unused,
-    resetDefaultPort: unused,
-    showSprint: unused,
-    setSprint: unused,
-    resetSprint: unused,
-    listAgents: unused,
-    addAgent: unused,
-    removeAgent: unused,
-    resetAgents: unused,
+    dashboardPort: fakeDashboardPort(),
+    sprint: fakeSprint(),
+    agents: fakeAgents(),
     serve: unused,
     ...overrides,
   };

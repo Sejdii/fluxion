@@ -5,16 +5,13 @@ import {
   MIN_DEFAULT_PORT,
   UsageError,
   isValidDefaultPort,
+  type DashboardPortUseCases,
   type DefaultPort,
   type ShownDefaultPort,
 } from '@fluxion/core';
 import type { CliIo } from './cli-io.js';
 
-export interface PortRunners {
-  showDefaultPort: () => Promise<ShownDefaultPort>;
-  setDefaultPort: (port: DefaultPort) => Promise<void>;
-  resetDefaultPort: () => Promise<void>;
-}
+export type DefaultPortUseCases = Pick<DashboardPortUseCases, 'show' | 'set' | 'reset'>;
 
 const NEXT_START = 'It applies the next time the dashboard starts.';
 
@@ -33,20 +30,20 @@ function formatShown({ port, builtIn }: ShownDefaultPort): string {
   return `Default port: ${port} (${builtIn ? 'built in' : 'set by you'})\n`;
 }
 
-async function applyDefaultPort(value: string | undefined, runners: PortRunners, io: CliIo): Promise<void> {
+async function applyDefaultPort(value: string | undefined, useCases: DefaultPortUseCases, io: CliIo): Promise<void> {
   if (value === undefined) {
-    io.stdout(formatShown(await runners.showDefaultPort()));
+    io.stdout(formatShown(await useCases.show()));
   } else if (value === 'reset') {
-    await runners.resetDefaultPort();
+    await useCases.reset();
     io.stdout(`Default port is back to the built-in ${BUILT_IN_PORT}. ${NEXT_START}\n`);
   } else {
-    const port = parseDefaultPort(value);
-    await runners.setDefaultPort(port);
-    io.stdout(`Default port is now ${port}. ${NEXT_START}\n`);
+    const chosen = parseDefaultPort(value);
+    await useCases.set(chosen);
+    io.stdout(`Default port is now ${chosen}. ${NEXT_START}\n`);
   }
 }
 
-export function addPort(program: Command, runners: PortRunners, io: CliIo): void {
+export function addPort(program: Command, useCases: DefaultPortUseCases, io: CliIo): void {
   program
     .command('port')
     .description('Choose the port of the dashboard')
@@ -55,5 +52,5 @@ export function addPort(program: Command, runners: PortRunners, io: CliIo): void
       `Show or change the default port of the dashboard, built in as ${BUILT_IN_PORT}. The dashboard uses the --port flag when given, otherwise the default port. "random" picks any free port at each start; "reset" goes back to ${BUILT_IN_PORT}. It never starts or stops a dashboard`,
     )
     .argument('[value]', `a port from ${MIN_DEFAULT_PORT} to ${MAX_PORT}, "random" or "reset" (default: show it)`)
-    .action((value) => applyDefaultPort(value, runners, io));
+    .action((value) => applyDefaultPort(value, useCases, io));
 }
