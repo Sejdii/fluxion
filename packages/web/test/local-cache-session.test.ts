@@ -1,14 +1,12 @@
-import type { Dashboard, LocalCacheCoverage, LocalCacheStorage } from '@fluxion/core';
+import type { Dashboard, LocalCacheStorage } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
+import { aDashboard, aLocalCacheCoverage, aLocalCacheSummary } from './builders.js';
 
-const coverage = (cached: string[]): LocalCacheCoverage => ({
-  months: ['2026-10'],
-  inProgress: '2026-11',
-  repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached }],
-});
+const coverage = (cached: string[]) =>
+  aLocalCacheCoverage({ repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached }] });
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -43,10 +41,9 @@ function storageSource(summary: { bytes: number }) {
 }
 
 async function loaded(shown: Partial<Dashboard> = { localCache: coverage([]) }, { failAutoSave = false } = {}) {
-  const summary = { autoSave: false, bytes: 0 };
+  const summary = aLocalCacheSummary();
   const source = fakeSource({
-    dashboard: async () =>
-      ({ ...shown, ...(summary.autoSave ? { localCache: coverage(['2026-10']) } : {}) }) as Dashboard,
+    dashboard: async () => aDashboard({ ...shown, ...(summary.autoSave ? { localCache: coverage(['2026-10']) } : {}) }),
     localCache: async () => ({ ...summary }),
     turnAutoSave: async (on) => {
       if (failAutoSave) throw new Error('disk full');

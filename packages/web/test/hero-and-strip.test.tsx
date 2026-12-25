@@ -4,48 +4,40 @@ import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
-import { presented } from './presented.js';
-
-const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
+import { aDashboard, aDashboardMetric, aDashboardRow, aTrend, presented } from './builders.js';
 
 function summary(n: number, values: Record<string, number | null>, lowSample = false): DashboardSummary {
   return lowSample ? { n, values, lowSample: true } : { n, values };
 }
 
-const waiting: DashboardMetric = {
+const waiting = aDashboardMetric({
   ...presented('reviewWaitingTime', {
     name: 'Review waiting time',
     help: 'median, ready for review → first response',
   }),
   unit: 'hours',
-  rows: [{ period: '2026-10', since: '2026-10-01', until: '2026-10-28', n: 40, values: { median: 20, p90: 40 } }],
-  trend: noTrend,
+  rows: [aDashboardRow({ period: '2026-10', n: 40, values: { median: 20, p90: 40 } })],
+  trend: aTrend(),
   singleValue: summary(40, { median: 20, p90: 40 }),
-};
+});
 
-const comments: DashboardMetric = {
+const comments = aDashboardMetric({
   ...presented('comments', { name: 'Comments' }),
-  rows: [
-    { period: '2026-10', since: '2026-10-01', until: '2026-10-28', n: 10, values: { median: 2, p90: 4, total: 20 } },
-  ],
-  trend: noTrend,
+  rows: [aDashboardRow({ period: '2026-10', values: { median: 2, p90: 4, total: 20 } })],
+  trend: aTrend(),
   singleValue: summary(10, { median: 2, p90: 4, total: 20 }),
-};
+});
 
-const lowSampleWaiting: DashboardMetric = { ...waiting, singleValue: summary(3, { median: 1, p90: 1 }, true) };
+const lowSampleWaiting = aDashboardMetric({ ...waiting, singleValue: summary(3, { median: 1, p90: 1 }, true) });
 
 function detail(metric: DashboardMetric, overrides: Partial<Dashboard> = {}): string {
-  const dashboard: Dashboard = {
-    period: 'monthly',
+  const dashboard = aDashboard({
     range: { since: '2026-10-23', until: '2026-11-22' },
     n: 40,
     fetchedAt: '2026-11-22T10:00:00Z',
-    lowSampleThreshold: 5,
-    dayPeriodMaxMonths: 12,
-    repositories: ['acme/app'],
     metrics: [metric],
     ...overrides,
-  };
+  });
   return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} />);
 }
 
@@ -121,23 +113,16 @@ test('theRailShowsNoNoteForAnOrdinarySample', () => {
   expect(rail(waiting)).not.toContain('card-note');
 });
 
-const agentShare: DashboardMetric = {
+const agentShare = aDashboardMetric({
   ...presented('anyShare', { name: 'Any share' }),
   view: { kind: 'agentShare' },
   unit: 'share',
   rows: [
-    {
-      period: '2026-10',
-      since: '2026-10-01',
-      until: '2026-10-28',
-      n: 8,
-      values: { share: 25 },
-      agents: { agent: 2, judged: 8, unjudged: 1 },
-    },
+    aDashboardRow({ period: '2026-10', n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } }),
   ],
-  trend: noTrend,
+  trend: aTrend(),
   singleValue: { n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } },
-};
+});
 
 test('anAgentShareViewShowsItsAgentCounts', () => {
   const markup = detail(agentShare);

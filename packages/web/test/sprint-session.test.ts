@@ -1,16 +1,13 @@
-import type { Dashboard, ShownSprint } from '@fluxion/core';
+import type { ShownSprint } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 import type { Query } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
+import { aDashboard, aShownSprint } from './builders.js';
 
 const today = new Date('2026-05-20T15:00:00Z');
-const shown: ShownSprint = {
-  sprint: { start: '2026-05-04', end: '2026-05-15' },
-  current: { since: '2026-05-18', until: '2026-05-31' },
-  days: 14,
-};
+const shown = aShownSprint();
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 function world(initial: ShownSprint | null, timeZone: string | null) {
@@ -30,7 +27,7 @@ function world(initial: ShownSprint | null, timeZone: string | null) {
     },
     dashboard: async (query) => {
       loaded.push(query.period);
-      return { period: query.period, metrics: [] } as unknown as Dashboard;
+      return aDashboard({ period: query.period });
     },
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });

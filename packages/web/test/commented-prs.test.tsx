@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CommentedPrsFigure } from '../src/CommentedPrs.js';
 import { CLOCK_DAY } from '../src/working-day.js';
+import { aPresentation, aTrend } from './builders.js';
 
 function row(period: string, commented: number, n: number, extra: Partial<CommentedPrsRow> = {}): CommentedPrsRow {
   return {
@@ -17,10 +18,10 @@ function row(period: string, commented: number, n: number, extra: Partial<Commen
 function panelOf(rows: CommentedPrsRow[]): CommentedPrs {
   return {
     kind: 'commentedShare',
-    presentation: { preference: 'neutral', words: ['more', 'fewer'] },
+    presentation: aPresentation(),
     rows,
     singleValue: { n: 12, commented: 9, values: { share: 75 } },
-    trend: { verdict: 'notEnoughPeriods', usable: 1, needed: 6, smoothed: [], steps: [] },
+    trend: aTrend(),
   };
 }
 

@@ -4,13 +4,14 @@ import { createLoadSession } from '../src/load-session.js';
 import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
+import { aDashboard, aDashboardMetric } from './builders.js';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 async function loadingOnlyWithoutTheMode(query: Query): Promise<Dashboard> {
   if (query.onlyAuthor) throw new Error('No answer');
-  return {} as Dashboard;
+  return aDashboard();
 }
 
 test('aModeThatFailsToLoadIsNotKept', async () => {
@@ -28,7 +29,7 @@ test('aModeThatFailsToLoadIsNotKept', async () => {
 
 async function loadingOnlyWithoutAgents(query: Query): Promise<Dashboard> {
   if (query.includeAgents) throw new Error('No answer');
-  return {} as Dashboard;
+  return aDashboard();
 }
 
 test('aChoiceToCountAgentsThatFailsToLoadIsReportedWithTheAgentList', async () => {
@@ -46,7 +47,7 @@ test('aChoiceToCountAgentsThatFailsToLoadIsReportedWithTheAgentList', async () =
 
 async function loadingOnlyWithoutTheModeButWithAgents(query: Query): Promise<Dashboard> {
   if (query.onlyAuthor) throw new Error('No answer');
-  return { includeAgents: query.includeAgents ?? false } as unknown as Dashboard;
+  return aDashboard({ metrics: [aDashboardMetric({ includeAgents: query.includeAgents ?? false })] });
 }
 
 async function startedFailingTheMode() {
