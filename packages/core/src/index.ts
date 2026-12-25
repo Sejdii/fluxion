@@ -187,3 +187,15 @@ export { createFetchedActivity } from './use-cases/fetched-activity.js';
 export type { FetchedActivityPorts } from './use-cases/fetched-activity.js';
 export { createMetricUseCases } from './use-cases/metric-use-cases.js';
 export type { ExplainQuery, MetricQuery, MetricUseCasePorts, MetricUseCases } from './use-cases/metric-use-cases.js';
+export { readStartingValues } from './use-cases/starting-values.js';
+export type { StartingChoices, StartingValues } from './use-cases/starting-values.js';
+export type { DashboardQuery, DashboardViewPorts } from './use-cases/dashboard-view.js';
+export { createDashboardUseCases } from './use-cases/dashboard-use-cases.js';
+export type {
+  CountQuery,
+  DashboardUseCasePorts,
+  DashboardUseCases,
+  GroupsQuery,
+} from './use-cases/dashboard-use-cases.js';
+export { createLocalCacheUseCases } from './use-cases/local-cache-use-cases.js';
+export type { LocalCacheUseCasePorts, LocalCacheUseCases, RangeToSave } from './use-cases/local-cache-use-cases.js';
