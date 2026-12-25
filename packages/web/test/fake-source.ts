@@ -1,4 +1,4 @@
-import type { DashboardSource } from '../src/load-session.js';
+import type { DashboardSource } from '../src/dashboard-state.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 

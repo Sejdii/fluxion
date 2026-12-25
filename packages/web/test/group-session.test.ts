@@ -1,6 +1,7 @@
 import type { Dashboard, GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createLoadSession, type DashboardSource } from '../src/load-session.js';
+import type { DashboardSource } from '../src/dashboard-state.js';
+import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 
 const today = new Date('2026-11-22T15:00:00Z');

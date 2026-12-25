@@ -1,7 +1,6 @@
 import type { AgentEntry, Dashboard, GitDashboard } from '@fluxion/core';
-import type { LoadOptions } from './api.js';
-import { GIT_HISTORY, resolveGit, type GitContext } from './git-history-session.js';
-import { queryKey, type Query } from './query.js';
+import type { ForgetsResults, ReloadsInPlace } from './loader.js';
+import type { Query } from './query.js';
 import type { Ticket } from './session-store.js';
 
 export interface AgentState {
@@ -37,30 +36,13 @@ export interface AgentActions {
   resetAgents(): void;
 }
 
-export interface AgentContext extends GitContext {
-  source: AgentSource &
-    GitContext['source'] & {
-      dashboard(query: Query, refresh: boolean, options?: LoadOptions): Promise<Dashboard>;
-    };
+export interface AgentContext {
+  source: AgentSource;
   store: { getState(): AgentState; update(change: Partial<AgentState>): void };
   tickets: { next(): Ticket<AgentState> };
-  cache: Map<string, Dashboard>;
+  results: ForgetsResults;
+  loaderFor(group: string | null): ReloadsInPlace;
   restart(query: Query): void;
-}
-
-async function loadPullRequests(
-  { source, cache }: AgentContext,
-  query: Query,
-  options: LoadOptions,
-): Promise<Partial<AgentState>> {
-  const key = queryKey(query);
-  const dashboard = cache.get(key) ?? (await source.dashboard(query, false, options));
-  cache.set(key, dashboard);
-  return { dashboard };
-}
-
-async function loadGitHistory(context: AgentContext, query: Query, options: LoadOptions): Promise<Partial<AgentState>> {
-  return { gitDashboard: await resolveGit(context, query, false, options) };
 }
 
 type ErrorSlot = 'agentsError' | 'agentModeError';
@@ -73,9 +55,8 @@ function reloadInPlace(context: AgentContext, query: Query, errorSlot: ErrorSlot
   lastLoaded.set(query, previous);
   context.store.update({ query });
   const ticket = context.tickets.next();
-  const git = context.store.getState().activeGroup === GIT_HISTORY;
-  const load = git ? loadGitHistory : loadPullRequests;
-  load(context, query, { signal: ticket.signal }).then(
+  const loader = context.loaderFor(context.store.getState().activeGroup);
+  loader.reload(query, { signal: ticket.signal }).then(
     (loaded) => {
       lastLoaded.delete(query);
       ticket.apply({ ...loaded, agentsError: null, agentModeError: null });
@@ -97,8 +78,7 @@ function fail({ store }: AgentContext): (error: Error) => void {
 
 function change(context: AgentContext, changed: Promise<AgentEntry[]>): void {
   changed.then((agents) => {
-    context.cache.clear();
-    context.gitCache.clear();
+    context.results.forget();
     context.store.update({ agents, agentsError: null });
     const { query } = context.store.getState();
     if (query) applyAgentChange(context, query);
@@ -110,7 +90,7 @@ export function agentActions(context: AgentContext): AgentActions {
   return {
     chooseAgentMode(onlyAuthor) {
       const { query, activeGroup } = store.getState();
-      const mode = activeGroup === GIT_HISTORY ? { gitOnlyAuthor: onlyAuthor } : { onlyAuthor };
+      const mode = context.loaderFor(activeGroup).onlyAuthorChange(onlyAuthor);
       if (query) reloadInPlace(context, { ...query, ...mode }, 'agentModeError');
     },
     chooseIncludeAgents(includeAgents) {
