@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { groupAvailability, InMemoryGitHistorySource, type GithubAccess } from '../../src/index.js';
+import { InMemoryGitHistorySource, type GithubAccess } from '../../src/index.js';
+import { groupAvailability } from '../../src/metric-groups.js';
 
 const missing: GithubAccess = { state: 'missing' };
 const notes = { path: 'notes', name: 'notes' };

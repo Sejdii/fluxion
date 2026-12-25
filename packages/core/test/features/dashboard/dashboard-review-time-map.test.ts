@@ -4,10 +4,10 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   parseWorkSchedule,
-  type DashboardRequest,
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../../src/index.js';
+import type { DashboardRequest } from '../../../src/features/dashboard/dashboard-query.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const otherRepository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

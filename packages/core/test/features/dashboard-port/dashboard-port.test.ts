@@ -1,12 +1,11 @@
 import { expect, test } from 'vitest';
+import { InMemoryDefaultPortSetting, type DefaultPort } from '../../../src/index.js';
 import {
-  InMemoryDefaultPortSetting,
   chooseDashboardPort,
   resetDefaultPort,
   setDefaultPort,
   showDefaultPort,
-  type DefaultPort,
-} from '../../../src/index.js';
+} from '../../../src/features/dashboard-port/dashboard-port-use-cases.js';
 
 test('withNothingStoredTheBuiltInPortIsShown', async () => {
   expect(await showDefaultPort(new InMemoryDefaultPortSetting())).toEqual({ port: 7437, builtIn: true });

@@ -2,11 +2,11 @@ import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  queryMetric,
   type DateRange,
   type MetricRequest,
   type RepositoryRef,
 } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');

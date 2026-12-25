@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { overrideWorkSchedule, parseWorkSchedule } from '../../../src/index.js';
+import { parseWorkSchedule } from '../../../src/index.js';
+import { overrideWorkSchedule } from '../../../src/features/work-schedule/override-work-schedule.js';
 
 const atStart = parseWorkSchedule({ timeZone: 'Europe/Warsaw' });
 const requested = parseWorkSchedule({ days: 'mon-sun', hours: '22:00-23:00', timeZone: 'UTC' });

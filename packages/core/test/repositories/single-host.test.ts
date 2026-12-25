@@ -4,11 +4,11 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   MixedHostsError,
-  queryMetric,
-  queryPullRequestCount,
-  type MetricPorts,
   type RepositoryRef,
 } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
+import { queryPullRequestCount } from '../../src/features/count/count-query.js';
+import type { MetricPorts } from '../../src/metric-ports.js';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

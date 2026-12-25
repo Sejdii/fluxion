@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { DataError, InMemoryExportStore, InMemoryRepositoryFinder, queryMetric } from '../../../src/index.js';
+import { DataError, InMemoryExportStore, InMemoryRepositoryFinder } from '../../../src/index.js';
+import { queryMetric } from '../../../src/features/query-metric/query-metric.js';
 import {
   hostWide,
   mergedOn,

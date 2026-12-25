@@ -14,9 +14,9 @@ export default {
       to: { path: '^packages/cli/src/(composition|config|index)\\.ts$', dependencyTypesNot: ['type-only'] },
     },
     {
-      name: 'core-tests-only-via-index',
+      name: 'core-internals-only-inside-core',
       severity: 'error',
-      from: { path: '^packages/core/test/' },
+      from: { pathNot: '^packages/core/' },
       to: { path: '^packages/core/src/', pathNot: '^packages/core/src/index\\.ts$' },
     },
     {

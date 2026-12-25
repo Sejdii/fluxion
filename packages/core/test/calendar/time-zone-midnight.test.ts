@@ -5,13 +5,13 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   parseWorkSchedule,
-  queryPullRequestCount,
   type DashboardProgress,
-  type MetricPorts,
   type Migration,
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../src/index.js';
+import { queryPullRequestCount } from '../../src/features/count/count-query.js';
+import type { MetricPorts } from '../../src/metric-ports.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const former: RepositoryRef = { ...repository, name: 'old-app' };

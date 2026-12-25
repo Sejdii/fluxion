@@ -4,9 +4,9 @@ import {
   InMemoryCache,
   InMemoryLocalCache,
   InMemoryRepositoryFinder,
-  queryMetric,
   withoutSaving,
 } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
 import { readPullRequests } from '../read-pull-requests.js';
 import { mergedOn, sourceWith, web } from '../repositories/migration-fixtures.js';
 

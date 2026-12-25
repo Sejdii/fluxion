@@ -6,8 +6,7 @@ export { locationName, parseLocationName, sameText } from './repositories/locati
 export { checkMigrations, InvalidMigrationError } from './repositories/check-migrations.js';
 export type { MigrationBreach } from './repositories/check-migrations.js';
 export { InMemoryExportStore } from './repositories/in-memory-export-store.js';
-export { exportFormerHistory } from './features/export-history/export-history.js';
-export type { ExportOutcome, ExportPorts, ExportRequest } from './features/export-history/export-history.js';
+export type { ExportOutcome } from './features/export-history/export-history.js';
 export { InMemoryPullRequestSource, InMemoryRepositoryFinder } from './source/in-memory-pull-request-source.js';
 export type {
   Actor,
@@ -29,13 +28,9 @@ export { ReversedRangeError } from './calendar/range.js';
 export { MixedHostsError } from './repositories/hosts.js';
 export { StaleExportError } from './repositories/exported-history.js';
 export type { StaleExport } from './repositories/exported-history.js';
-export { resetSprint, setSprint, showSprint, sprintOfPeriod } from './features/sprint/sprint-use-cases.js';
-export { addAgent, listAgents, removeAgent, resetAgents } from './features/agent-list/agent-list-use-cases.js';
 export type { ShownSprint, Sprint } from './calendar/sprint.js';
 export { InMemorySprintSetting } from './sprint-setting.js';
 export type { SprintSetting } from './sprint-setting.js';
-export { queryMetric } from './features/query-metric/query-metric.js';
-export type { MetricPorts } from './metric-ports.js';
 export type { MetricRequest } from './features/query-metric/query-metric.js';
 export type { MetricResult, MetricRow } from './metrics/metric-result.js';
 export { OptionNotAcceptedError } from './metrics/metric-option.js';
@@ -71,36 +66,16 @@ export {
   isValidDefaultPort,
 } from './default-port.js';
 export type { DefaultPort, DefaultPortSetting } from './default-port.js';
-export {
-  chooseDashboardPort,
-  resetDefaultPort,
-  setDefaultPort,
-  showDefaultPort,
-} from './features/dashboard-port/dashboard-port-use-cases.js';
 export type { ShownDefaultPort } from './features/dashboard-port/dashboard-port-use-cases.js';
 export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './caching/auto-save.js';
 export type { AutoSaveSetting, LocalMonths } from './caching/auto-save.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';
 export { displayName, repositoryKey } from './source/pull-request-source.js';
-export { explainPullRequest } from './features/explain/explain-pull-request.js';
-export type {
-  ExplainPorts,
-  ExplainRequest,
-  Explanation,
-  PullRequestFacts,
-} from './features/explain/explain-pull-request.js';
+export type { Explanation, PullRequestFacts } from './features/explain/explain-pull-request.js';
 export type { FirstResponse } from './metrics/review-time.js';
-export { queryPullRequestCount } from './features/count/count-query.js';
-export type { CountRequest, PullRequestCount } from './features/count/count-query.js';
-export { queryLocalCacheCoverage } from './features/dashboard/dashboard-query.js';
+export type { PullRequestCount } from './features/count/count-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
-export type {
-  Dashboard,
-  DashboardMetric,
-  DashboardPorts,
-  DashboardRequest,
-  DashboardRow,
-} from './features/dashboard/dashboard-query.js';
+export type { Dashboard, DashboardMetric, DashboardRow } from './features/dashboard/dashboard-query.js';
 export type { LocalCacheCoverage, RepositoryCoverage } from './features/dashboard/local-cache-coverage.js';
 export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
 export type {
@@ -119,19 +94,15 @@ export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.
 export type { CommentedPrs, CommentedPrsRow, CommentedPrsSummary } from './metrics/commented-prs-panel.js';
 export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from './metrics/review-time-map.js';
 export { parseWorkSchedule } from './calendar/work-schedule.js';
-export { overrideWorkSchedule } from './features/work-schedule/override-work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './calendar/work-schedule.js';
-export { saveRangeToLocalCache } from './features/save-range/save-range.js';
-export type { SaveOutcome, SaveRangePorts, SaveRangeRequest } from './features/save-range/save-range.js';
-export { localCacheStatus } from './features/local-cache-storage/local-cache-status.js';
+export type { SaveOutcome } from './features/save-range/save-range.js';
 export type {
   LocalCacheStatus,
   LocalCacheStorage,
   LocalCacheSummary,
 } from './features/local-cache-storage/local-cache-status.js';
-export { clearLocalCache } from './features/local-cache-storage/clear-local-cache.js';
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';
-export { groupAvailability, groupOf, listGroups } from './metric-groups.js';
+export { listGroups } from './metric-groups.js';
 export type {
   GithubAccess,
   GroupAccess,
@@ -150,14 +121,11 @@ export type {
   GitRepository,
   GitRepositoryFinder,
 } from './source/git-history-source.js';
-export { queryGitMetric } from './features/lines-changed/git-metric-query.js';
 export type {
   GitDashboard,
   GitDashboardMetric,
-  GitDashboardRequest,
   GitDashboardRow,
 } from './features/lines-changed/git-dashboard-query.js';
-export type { GitHistoryPorts, GitMetricRequest } from './features/lines-changed/git-metric-query.js';
 export { isRevertSubject } from './metrics/revert-rate.js';
 export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';
 export type { ShallowNote } from './metrics/shallow-note.js';

@@ -4,11 +4,11 @@ import {
   CachingPullRequestSource,
   InMemoryCache,
   InMemoryRepositoryFinder,
-  queryMetric,
-  queryPullRequestCount,
   type DashboardProgress,
   type Migration,
 } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
+import { queryPullRequestCount } from '../../src/features/count/count-query.js';
 import { hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './migration-fixtures.js';
 
 const totals = (rows: { period: string; value: number | null }[]) => rows.map((row) => [row.period, row.value]);

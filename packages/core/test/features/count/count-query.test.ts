@@ -3,10 +3,10 @@ import {
   DataError,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  queryPullRequestCount,
   type FetchedPullRequest,
   type RepositoryRef,
 } from '../../../src/index.js';
+import { queryPullRequestCount } from '../../../src/features/count/count-query.js';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

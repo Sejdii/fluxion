@@ -1,13 +1,11 @@
 import { expect, test } from 'vitest';
+import { InMemoryAgentListSetting, NO_AGENT_CHANGES, UsageError } from '../../../src/index.js';
 import {
   addAgent,
-  InMemoryAgentListSetting,
   listAgents,
-  NO_AGENT_CHANGES,
   removeAgent,
   resetAgents,
-  UsageError,
-} from '../../../src/index.js';
+} from '../../../src/features/agent-list/agent-list-use-cases.js';
 
 const withOwn = () => new InMemoryAgentListSetting({ added: ['our-agent'], disabled: [] });
 

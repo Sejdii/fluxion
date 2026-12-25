@@ -3,13 +3,13 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   NoSprintError,
-  queryGitMetric,
-  queryMetric,
   type MetricRequest,
   type PullRequestActivity,
   type RepositoryRef,
   type WorkSchedule,
 } from '../../src/index.js';
+import { queryGitMetric } from '../../src/features/lines-changed/git-metric-query.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
 import {
   commit,
   metricById,

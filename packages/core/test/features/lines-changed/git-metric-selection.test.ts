@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource, queryGitMetric, type GitMetricRequest } from '../../../src/index.js';
+import { InMemoryGitHistorySource } from '../../../src/index.js';
+import { queryGitMetric, type GitMetricRequest } from '../../../src/features/lines-changed/git-metric-query.js';
 import { commit, NOW, other, ports, repository, WEEKDAYS } from './git-read.js';
 
 const march: GitMetricRequest = {

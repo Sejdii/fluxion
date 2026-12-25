@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest';
-import {
-  InMemoryGitHistorySource,
-  queryGitMetric,
-  type CommitActivity,
-  type WorkSchedule,
-} from '../../../src/index.js';
+import { InMemoryGitHistorySource, type CommitActivity, type WorkSchedule } from '../../../src/index.js';
+import { queryGitMetric } from '../../../src/features/lines-changed/git-metric-query.js';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
 const repository = { path: '/work/app', name: 'acme/app' };

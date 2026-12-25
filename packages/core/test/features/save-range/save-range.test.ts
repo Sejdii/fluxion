@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache, InMemoryRepositoryFinder, saveRangeToLocalCache } from '../../../src/index.js';
+import { InMemoryLocalCache, InMemoryRepositoryFinder } from '../../../src/index.js';
+import { saveRangeToLocalCache } from '../../../src/features/save-range/save-range.js';
 import { mergedOn, sourceWith, web } from '../../repositories/migration-fixtures.js';
 
 const now = new Date('2026-05-20T12:00:00Z');

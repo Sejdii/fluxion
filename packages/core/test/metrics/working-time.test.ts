@@ -4,12 +4,12 @@ import {
   InMemoryRepositoryFinder,
   UsageError,
   parseWorkSchedule,
-  queryMetric,
   type Actor,
   type PullRequestActivity,
   type RepositoryRef,
   type WorkSchedule,
 } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-11-20T10:00:00Z');
