@@ -1,5 +1,6 @@
 import { Command, CommanderError } from '@commander-js/extra-typings';
 import {
+  type AgentListUseCases,
   DataError,
   damagedEntriesWarning,
   UsageError,
@@ -20,7 +21,7 @@ import { formatExplanation, formatExplanationJson } from './format-explanation.j
 import { addCache, type CacheRunners } from './cache-command.js';
 import { addPort, type PortRunners } from './port-command.js';
 import { addSprint } from './sprint-command.js';
-import { addAgentList, type AgentRunners } from './agent-command.js';
+import { addAgentList } from './agent-command.js';
 import { addMigration, type RunExportHistory } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
@@ -34,7 +35,6 @@ import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-ta
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
 export type { PortRunners } from './port-command.js';
-export type { AgentRunners } from './agent-command.js';
 export type {
   CacheRunners,
   RunClearLocalCache,
@@ -73,7 +73,8 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners extends CacheRunners, PortRunners, AgentRunners {
+export interface Runners extends CacheRunners, PortRunners {
+  agents: AgentListUseCases;
   sprint: SprintUseCases;
   exportHistory: RunExportHistory;
   metric: RunMetric;
@@ -272,7 +273,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
   addCache(program, runners, io);
   addPort(program, runners, io);
   addSprint(program, runners.sprint, io);
-  addAgentList(program, runners, io);
+  addAgentList(program, runners.agents, io);
   return program;
 }
 

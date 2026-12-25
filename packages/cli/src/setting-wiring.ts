@@ -1,9 +1,6 @@
 import {
-  addAgent,
   createSprintUseCases,
-  listAgents,
-  removeAgent,
-  resetAgents,
+  createAgentListUseCases,
   resetDefaultPort,
   setDefaultPort,
   showDefaultPort,
@@ -11,22 +8,7 @@ import {
   type DefaultPortSetting,
   type SprintSetting,
 } from '@fluxion/core';
-import type { AgentListUseCase } from '@fluxion/server';
-import type { AgentRunners, PortRunners } from './program.js';
-
-export function agentListUseCase(setting: AgentListSetting): AgentListUseCase {
-  return {
-    list: () => listAgents(setting),
-    add: (entry) => addAgent(setting, entry),
-    remove: (entry) => removeAgent(setting, entry),
-    reset: () => resetAgents(setting),
-  };
-}
-
-function agentRunners(setting: AgentListSetting): AgentRunners {
-  const { list, add, remove, reset } = agentListUseCase(setting);
-  return { listAgents: list, addAgent: add, removeAgent: remove, resetAgents: reset };
-}
+import type { PortRunners } from './program.js';
 
 function portRunners(setting: DefaultPortSetting): PortRunners {
   return {
@@ -44,5 +26,9 @@ interface Settings {
 }
 
 export function settingRunners({ defaultPort, agentList, sprint, now }: Settings) {
-  return { ...portRunners(defaultPort), ...agentRunners(agentList), sprint: createSprintUseCases({ sprint, now }) };
+  return {
+    ...portRunners(defaultPort),
+    agents: createAgentListUseCases({ agentList }),
+    sprint: createSprintUseCases({ sprint, now }),
+  };
 }

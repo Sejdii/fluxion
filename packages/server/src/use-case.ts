@@ -1,5 +1,5 @@
 import type {
-  AgentEntry,
+  AgentListUseCases,
   GroupAvailability,
   GroupResult,
   LocalCacheCoverage,
@@ -44,15 +44,8 @@ export interface GroupsQuery {
   refresh: boolean;
 }
 
-export interface AgentListUseCase {
-  list(): Promise<AgentEntry[]>;
-  add(entry: string): Promise<AgentEntry[]>;
-  remove(entry: string): Promise<AgentEntry[]>;
-  reset(): Promise<AgentEntry[]>;
-}
-
 export interface DashboardUseCase {
-  agents: AgentListUseCase;
+  agents: AgentListUseCases;
   timeZone: string | null;
   sprint: Pick<SprintUseCases, 'show' | 'set'>;
   localCache: LocalCacheUseCase;

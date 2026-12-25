@@ -1,6 +1,7 @@
 import type { AgentEntry } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from './cli-metric.js';
+import { fakeAgents } from '../../core/test/use-case-fakes.js';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 import type { CliMetricResult, Runners } from '../src/program.js';
@@ -49,7 +50,7 @@ test('theHelpListsTheMetric', async () => {
 });
 
 test('listShowsWhichEntriesAreBuiltInAddedOrDisabled', async () => {
-  const outcome = await run({ listAgents: () => Promise.resolve(ENTRIES) }, 'agent', 'list');
+  const outcome = await run({ agents: fakeAgents({ list: () => Promise.resolve(ENTRIES) }) }, 'agent', 'list');
 
   expect(outcome.stdout).toMatch(/^claude +built in, disabled$/m);
   expect(outcome.stdout).toMatch(/^cursor +built in$/m);
@@ -59,7 +60,7 @@ test('listShowsWhichEntriesAreBuiltInAddedOrDisabled', async () => {
 test('addPassesTheEntryOnAndSaysItCounts', async () => {
   const { entries, change } = recordingChange(ENTRIES);
 
-  const outcome = await run({ addAgent: change }, 'agent', 'add', 'Our-Agent');
+  const outcome = await run({ agents: fakeAgents({ add: change }) }, 'agent', 'add', 'Our-Agent');
 
   expect({ outcome, entries }).toEqual({
     outcome: { code: 0, stderr: '', stdout: 'Our-Agent now counts as an agent.\n' },
@@ -70,7 +71,7 @@ test('addPassesTheEntryOnAndSaysItCounts', async () => {
 test('removePassesTheEntryOnAndSaysItNoLongerCounts', async () => {
   const { entries, change } = recordingChange(ENTRIES);
 
-  const outcome = await run({ removeAgent: change }, 'agent', 'remove', 'claude');
+  const outcome = await run({ agents: fakeAgents({ remove: change }) }, 'agent', 'remove', 'claude');
 
   expect({ outcome, entries }).toEqual({
     outcome: { code: 0, stderr: '', stdout: 'claude no longer counts as an agent.\n' },
@@ -79,7 +80,7 @@ test('removePassesTheEntryOnAndSaysItNoLongerCounts', async () => {
 });
 
 test('resetSaysTheListIsBackToTheBuiltInEntries', async () => {
-  const outcome = await run({ resetAgents: () => Promise.resolve(ENTRIES) }, 'agent', 'reset');
+  const outcome = await run({ agents: fakeAgents({ reset: () => Promise.resolve(ENTRIES) }) }, 'agent', 'reset');
 
   expect(outcome).toEqual({ code: 0, stderr: '', stdout: 'The agent list is back to the built-in entries.\n' });
 });

@@ -1,12 +1,8 @@
-import type { AgentEntry } from '@fluxion/core';
+import type { AgentEntry, AgentListUseCases } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import {
-  createDashboardServer,
-  type AgentListUseCase,
-  type DashboardQuery,
-  type DashboardUseCase,
-} from '../src/index.js';
-import { fakeAgents, fakeDashboard } from './fake-dashboard.js';
+import { createDashboardServer, type DashboardQuery, type DashboardUseCase } from '../src/index.js';
+import { fakeAgents } from '../../core/test/use-case-fakes.js';
+import { fakeDashboard } from './fake-dashboard.js';
 import { recordingChange } from './recording-change.js';
 
 const METRIC_OPTIONS = [
@@ -20,7 +16,7 @@ function serverOver(useCase: Partial<DashboardUseCase>) {
 
 const ENTRIES: AgentEntry[] = [{ entry: 'claude', builtIn: true, disabled: false }];
 
-function apiOver(agents: Partial<AgentListUseCase>) {
+function apiOver(agents: Partial<AgentListUseCases>) {
   return serverOver({ agents: fakeAgents(agents) });
 }
 
