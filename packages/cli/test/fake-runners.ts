@@ -1,12 +1,17 @@
-import { fakeHistoryExport, fakeAgents, fakeDashboardPort, fakeSprint } from '../../core/test/use-case-fakes.js';
+import {
+  fakeMetrics,
+  fakeHistoryExport,
+  fakeAgents,
+  fakeDashboardPort,
+  fakeSprint,
+} from '../../core/test/use-case-fakes.js';
 import type { Runners } from '../src/program.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 
 export function fakeRunners(overrides: Partial<Runners> = {}): Runners {
   return {
-    metric: unused,
-    explain: unused,
+    metrics: fakeMetrics(),
     history: fakeHistoryExport(),
     saveToLocalCache: unused,
     localCacheStatus: unused,

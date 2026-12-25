@@ -1,6 +1,6 @@
+import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
-import type { Explanation, MetricResult } from '@fluxion/core';
-import type { CliMetricRequest, ExplainRequest, RunExplain, RunMetric } from '../src/program.js';
+import type { Explanation, MetricResult, MetricQuery, MetricUseCases, ExplainQuery } from '@fluxion/core';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -27,13 +27,15 @@ const result: MetricResult = {
   rows: [{ period: '2026-01', n: 12, value: 12 }],
 };
 
-async function run(args: string[], useCase: RunMetric = () => Promise.resolve(result)) {
-  const outcome = { code: -1, stdout: '', stderr: '', requests: [] as CliMetricRequest[] };
+async function run(args: string[], useCase: MetricUseCases['query'] = () => Promise.resolve(result)) {
+  const outcome = { code: -1, stdout: '', stderr: '', requests: [] as MetricQuery[] };
   const runners = fakeRunners({
-    metric: (request) => {
-      outcome.requests.push(request);
-      return useCase(request);
-    },
+    metrics: fakeMetrics({
+      query: (request) => {
+        outcome.requests.push(request);
+        return useCase(request);
+      },
+    }),
   });
   return Object.assign(outcome, await outcomeOf(runners, args));
 }
@@ -107,13 +109,15 @@ test('tableOutputStatesTheAppliedScheduleIncludingDefaults', async () => {
   expect(outcome.stdout.split('\n')[0]).toBe('working time: mon,tue 09:00-17:00 UTC');
 });
 
-async function explain(args: string[], useCase: RunExplain = () => Promise.resolve(explanation)) {
-  const outcome = { code: -1, stdout: '', stderr: '', requests: [] as ExplainRequest[] };
+async function explain(args: string[], useCase: MetricUseCases['explain'] = () => Promise.resolve(explanation)) {
+  const outcome = { code: -1, stdout: '', stderr: '', requests: [] as ExplainQuery[] };
   const runners = fakeRunners({
-    explain: (request) => {
-      outcome.requests.push(request);
-      return useCase(request);
-    },
+    metrics: fakeMetrics({
+      explain: (request) => {
+        outcome.requests.push(request);
+        return useCase(request);
+      },
+    }),
   });
   return Object.assign(outcome, await outcomeOf(runners, ['pr', 'explain', '7', ...args]));
 }

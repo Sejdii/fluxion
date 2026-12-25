@@ -1,3 +1,4 @@
+import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import { listMetricOptions, OptionNotAcceptedError, type MetricOption } from '@fluxion/core';
 import { fakeRunners } from './fake-runners.js';
@@ -8,7 +9,7 @@ const optionOf = (family: string, name: string) =>
 
 function refusing(family: string, name: string, acceptedBy: string) {
   const metric = () => Promise.reject(new OptionNotAcceptedError(optionOf(family, name), [acceptedBy]));
-  return outcomeOf(fakeRunners({ metric }), [family, acceptedBy, 'total', 'monthly']);
+  return outcomeOf(fakeRunners({ metrics: fakeMetrics({ query: metric }) }), [family, acceptedBy, 'total', 'monthly']);
 }
 
 test('aRefusedSwitchIsNamedByItsFlag', async () => {

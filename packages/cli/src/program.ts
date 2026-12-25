@@ -10,11 +10,9 @@ import {
   parseWorkSchedule,
   listMetricOptions,
   listMetricsOf,
-  type DamagedEntries,
-  type Explanation,
   type MetricOption,
   type MetricOptions,
-  type MetricRequest,
+  type MetricUseCases,
   type MetricResult,
   type SprintUseCases,
   type WorkSchedule,
@@ -44,25 +42,6 @@ export type {
   SaveToLocalCacheRequest,
 } from './cache-command.js';
 
-export interface CliMetricRequest extends MetricRequest {
-  repos?: string[];
-  migration?: string;
-}
-
-export interface CliMetricResult extends MetricResult {
-  damaged?: DamagedEntries[];
-}
-
-export type RunMetric = (request: CliMetricRequest) => Promise<CliMetricResult>;
-
-export interface ExplainRequest {
-  number: number;
-  workSchedule?: WorkSchedule;
-  repos?: string[];
-}
-
-export type RunExplain = (request: ExplainRequest) => Promise<Explanation>;
-
 export interface ServeRequest {
   port?: number;
   open: boolean;
@@ -78,8 +57,7 @@ export interface Runners extends CacheRunners {
   agents: AgentListUseCases;
   sprint: SprintUseCases;
   history: HistoryExportUseCases;
-  metric: RunMetric;
-  explain: RunExplain;
+  metrics: MetricUseCases;
   serve: RunServe;
 }
 
@@ -175,7 +153,7 @@ function addDashboard(program: Command, run: RunServe, io: CliIo): void {
     });
 }
 
-function addExplain(family: Command, run: RunExplain, io: CliIo): void {
+function addExplain(family: Command, metrics: MetricUseCases, io: CliIo): void {
   family
     .command('explain')
     .description('Print every metric value of one pull request with the facts behind it')
@@ -189,7 +167,7 @@ function addExplain(family: Command, run: RunExplain, io: CliIo): void {
       const paths = singleRepository(options.repos);
       const workSchedule = workScheduleOf(options);
       const request = { number: parsePullRequestNumber(number), ...(workSchedule ? { workSchedule } : {}) };
-      const explanation = await run(withRepos(request, paths));
+      const explanation = await metrics.explain(withRepos(request, paths));
       io.stdout(options.json ? formatExplanationJson(explanation) : formatExplanation(explanation));
     });
 }
@@ -235,7 +213,7 @@ function extrasOf(declared: readonly MetricOption[], parsed: MetricOptions & { m
   return { request: { ...migrationOf(parsed), ...chosen }, options };
 }
 
-function printNotes(family: string, result: CliMetricResult, io: CliIo): void {
+function printNotes(family: string, result: MetricResult, io: CliIo): void {
   result.shallowNotes?.forEach((note) => io.stderr(`note: ${note.text}\n`));
   const rateNote = family === 'git' ? noRateNote(result) : null;
   if (rateNote) io.stderr(`note: ${rateNote}\n`);
@@ -253,12 +231,12 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     const workSchedule = workScheduleOf(options);
     const asked = { family, metric, statistic, period, since: options.since, until: options.until };
     const request = { ...asked, ...(workSchedule ? { workSchedule } : {}), ...extras.request };
-    const result = await runners.metric(withRepos(request, options.repos));
+    const result = await runners.metrics.query(withRepos(request, options.repos));
     printNotes(family, result, io);
     const query = { metric, statistic, period, ...extras.options };
     io.stdout(formatResult(query, { result, declared, json: options.json === true }));
   });
-  if (family === 'pr') addExplain(command, runners.explain, io);
+  if (family === 'pr') addExplain(command, runners.metrics, io);
 }
 
 function buildProgram(runners: Runners, io: CliIo): Command {
