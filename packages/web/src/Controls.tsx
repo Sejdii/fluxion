@@ -35,7 +35,7 @@ interface ControlsProps {
   onApply(query: Query): void;
   disabled: boolean;
   initiallyOpen?: boolean;
-  reviews?: boolean;
+  onManageAgents(): void;
 }
 
 interface RepositoriesProps {
@@ -148,8 +148,7 @@ function isApplicable(draft: Query, applied: Query): boolean {
     draft.repos.join() !== applied.repos.join() ||
     draft.since !== applied.since ||
     draft.until !== applied.until ||
-    settingsKey(draft) !== settingsKey(applied) ||
-    agentChoicesOf(draft).includeAgents !== agentChoicesOf(applied).includeAgents;
+    settingsKey(draft) !== settingsKey(applied);
   return (
     changed &&
     draft.repos.length > 0 &&
@@ -167,18 +166,14 @@ interface PanelProps {
   applied: Query;
   today: Date;
   disabled: boolean;
-  reviews: boolean;
   onChange(change: Partial<Query>): void;
   onApply(): void;
   onClose(): void;
+  onManageAgents(): void;
 }
 
 function SettingsPanel(props: PanelProps) {
-  const { id, options, draft, applied, today, disabled, reviews, onChange, onApply, onClose } = props;
-  const agents = {
-    included: agentChoicesOf(draft).includeAgents,
-    onChange: (includeAgents: boolean) => onChange({ includeAgents }),
-  };
+  const { id, options, draft, applied, today, disabled, onChange, onApply, onClose, onManageAgents } = props;
   return (
     <section
       id={id}
@@ -195,11 +190,14 @@ function SettingsPanel(props: PanelProps) {
         ) : (
           <Dates draft={draft} onChange={onChange} />
         )}
-        <Settings settings={draft} onChange={onChange} agents={reviews ? agents : undefined} />
+        <Settings settings={draft} onChange={onChange} />
         <button className="apply" disabled={!isApplicable(draft, applied)} onClick={onApply}>
           Apply
         </button>
       </fieldset>
+      <button type="button" className="chip" onClick={onManageAgents}>
+        Manage agents
+      </button>
     </section>
   );
 }
@@ -218,23 +216,27 @@ function SettingsButton({ open, panelId, onToggle }: { open: boolean; panelId: s
   );
 }
 
-function useControls({
-  applied,
-  dayPeriodMaxMonths,
-  today,
-  serverTimeZone = null,
-  onApply,
-  initiallyOpen = false,
-}: ControlsProps) {
-  const [draft, setDraft] = useState<Query>(applied);
+function useSettingsPanel({ initiallyOpen = false, onManageAgents }: ControlsProps) {
   const [open, setOpen] = useState(initiallyOpen);
-  const panelId = useId();
+  const id = useId();
+  const close = () => setOpen(false);
+  const manageAgents = () => {
+    close();
+    onManageAgents();
+  };
+  return { id, open, toggle: () => setOpen(!open), close, manageAgents };
+}
+
+function useControls(
+  { applied, dayPeriodMaxMonths, today, serverTimeZone = null, onApply }: ControlsProps,
+  onApplied: () => void,
+) {
+  const [draft, setDraft] = useState<Query>(applied);
   const change = (partial: Partial<Query>) => setDraft((previous) => ({ ...previous, ...partial }));
   const todayFor = ({ workSchedule }: Query) => calendarToday(today, calendarZone(workSchedule, serverTimeZone));
   const apply = () => {
-    setOpen(false);
-    const { includeAgents } = agentChoicesOf(draft);
-    const chosen = { ...draft, period: applied.period, ...agentChoicesOf(applied), includeAgents };
+    onApplied();
+    const chosen = { ...draft, period: applied.period, ...agentChoicesOf(applied) };
     onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(draft)));
   };
   const pickPeriod = (period: Period) => {
@@ -243,34 +245,34 @@ function useControls({
     onApply({ ...applied, ...snapped, period });
   };
   const dayAllowed = isDayPeriodAllowed(draft, dayPeriodMaxMonths) && isDayPeriodAllowed(applied, dayPeriodMaxMonths);
-  return { draft, open, setOpen, change, today: todayFor(draft), apply, pickPeriod, dayAllowed, panelId };
+  return { draft, change, today: todayFor(draft), apply, pickPeriod, dayAllowed };
 }
 
 export function Controls(props: ControlsProps) {
-  const { options, applied, dayPeriodMaxMonths, disabled, reviews = true } = props;
-  const { draft, open, setOpen, change, today, apply, pickPeriod, dayAllowed, panelId } = useControls(props);
+  const panel = useSettingsPanel(props);
+  const { draft, change, today, apply, pickPeriod, dayAllowed } = useControls(props, panel.close);
   return (
     <>
       <Periods
-        applied={applied}
+        applied={props.applied}
         dayAllowed={dayAllowed}
-        maxMonths={dayPeriodMaxMonths}
-        disabled={disabled}
+        maxMonths={props.dayPeriodMaxMonths}
+        disabled={props.disabled}
         onPick={pickPeriod}
       />
-      <SettingsButton open={open} panelId={panelId} onToggle={() => setOpen(!open)} />
-      {open ? (
+      <SettingsButton open={panel.open} panelId={panel.id} onToggle={panel.toggle} />
+      {panel.open ? (
         <SettingsPanel
-          id={panelId}
-          options={options}
+          id={panel.id}
+          options={props.options}
           draft={draft}
-          applied={applied}
+          applied={props.applied}
           today={today}
-          disabled={disabled}
-          reviews={reviews}
+          disabled={props.disabled}
           onChange={change}
           onApply={apply}
-          onClose={() => setOpen(false)}
+          onClose={panel.close}
+          onManageAgents={panel.manageAgents}
         />
       ) : null}
     </>

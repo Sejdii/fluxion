@@ -12,7 +12,13 @@ export interface AgentState {
   activeGroup: string | null;
   agents: AgentEntry[] | null;
   agentsError: string | null;
+  agentModeError: string | null;
+  agentsOpen: boolean;
+  cancelled: boolean;
+  error: string | null;
 }
+
+export const NO_AGENTS = { agents: null, agentsError: null, agentModeError: null, agentsOpen: false };
 
 export interface AgentSource {
   agents(): Promise<AgentEntry[]>;
@@ -23,7 +29,9 @@ export interface AgentSource {
 
 export interface AgentActions {
   chooseAgentMode(onlyAuthor: boolean): void;
-  showAgents(): void;
+  chooseIncludeAgents(includeAgents: boolean): void;
+  openAgents(): void;
+  closeAgents(): void;
   addAgent(entry: string): void;
   removeAgent(entry: string): void;
   resetAgents(): void;
@@ -55,16 +63,25 @@ async function loadGitHistory(context: AgentContext, query: Query, options: Load
   return { gitDashboard: await resolveGit(context, query, false, options) };
 }
 
-function reloadInPlace(context: AgentContext, query: Query): void {
+type ErrorSlot = 'agentsError' | 'agentModeError';
+
+function reloadInPlace(context: AgentContext, query: Query, errorSlot: ErrorSlot): void {
   const previous = context.store.getState().query;
   context.store.update({ query });
   const ticket = context.tickets.next();
   const git = context.store.getState().activeGroup === GIT_HISTORY;
   const load = git ? loadGitHistory : loadPullRequests;
   load(context, query, { signal: ticket.signal }).then(
-    (loaded) => ticket.apply({ ...loaded, agentsError: null }),
-    (error: Error) => ticket.apply({ query: previous, agentsError: error.message }),
+    (loaded) => ticket.apply({ ...loaded, [errorSlot]: null }),
+    (error: Error) => ticket.apply({ query: previous, [errorSlot]: error.message }),
   );
+}
+
+function showWith(context: AgentContext, query: Query): void {
+  const { loading, cancelled, error, activeGroup } = context.store.getState();
+  if (loading) context.restart(query);
+  else if (activeGroup && !cancelled && !error) reloadInPlace(context, query, 'agentsError');
+  else context.store.update({ query });
 }
 
 function fail({ store }: AgentContext): (error: Error) => void {
@@ -76,10 +93,8 @@ function change(context: AgentContext, changed: Promise<AgentEntry[]>): void {
     context.cache.clear();
     context.gitCache.clear();
     context.store.update({ agents, agentsError: null });
-    const { query, loading } = context.store.getState();
-    if (!query) return;
-    if (loading) context.restart(query);
-    else reloadInPlace(context, query);
+    const { query } = context.store.getState();
+    if (query) showWith(context, query);
   }, fail(context));
 }
 
@@ -89,9 +104,19 @@ export function agentActions(context: AgentContext): AgentActions {
     chooseAgentMode(onlyAuthor) {
       const { query, activeGroup } = store.getState();
       const mode = activeGroup === GIT_HISTORY ? { gitOnlyAuthor: onlyAuthor } : { onlyAuthor };
-      if (query) reloadInPlace(context, { ...query, ...mode });
+      if (query) reloadInPlace(context, { ...query, ...mode }, 'agentModeError');
     },
-    showAgents: () => void source.agents().then((agents) => store.update({ agents }), fail(context)),
+    chooseIncludeAgents(includeAgents) {
+      const { query } = store.getState();
+      if (!query) return;
+      store.update({ agentsError: null });
+      showWith(context, { ...query, includeAgents });
+    },
+    openAgents() {
+      store.update({ agentsOpen: true, agentsError: null });
+      source.agents().then((agents) => store.update({ agents }), fail(context));
+    },
+    closeAgents: () => store.update({ agentsOpen: false }),
     addAgent: (entry) => change(context, source.addAgent(entry)),
     removeAgent: (entry) => change(context, source.removeAgent(entry)),
     resetAgents: () => change(context, source.resetAgents()),

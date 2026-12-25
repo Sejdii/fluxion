@@ -1337,6 +1337,12 @@ table.data th {
     animation: none;
   }
 }
+.drawer h2 {
+  margin: 0;
+}
+.settings-panel > .chip {
+  margin-top: 0.8em;
+}
 .drawer-close {
   align-self: flex-end;
   font-size: 1.1em;

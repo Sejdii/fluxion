@@ -16,7 +16,7 @@ import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf,
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
-import { AgentListPanel, AgentModeSwitch, type AgentControls } from './AgentPrs.js';
+import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.js';
 import { CommentedPrsFigure } from './CommentedPrs.js';
 import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
 import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
@@ -192,7 +192,7 @@ export function Detail({ dashboard, metric, onChoose = () => undefined, agents }
         <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} />
       )}
       {dashboard.n > 0 ? <Heatmaps metric={metric} /> : null}
-      <AgentListPanel metric={metric} controls={agents} />
+      <ManageAgents metric={metric} controls={agents} />
     </main>
   );
 }

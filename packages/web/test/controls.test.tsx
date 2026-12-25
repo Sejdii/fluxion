@@ -16,6 +16,7 @@ function controls(overrides: Partial<Query>): string {
       today={today}
       onApply={() => undefined}
       disabled={false}
+      onManageAgents={() => undefined}
       initiallyOpen
     />,
   );
@@ -82,6 +83,7 @@ function repositories(...hosts: string[]): string {
       today={today}
       onApply={() => undefined}
       disabled={false}
+      onManageAgents={() => undefined}
       initiallyOpen
     />,
   );
@@ -110,6 +112,7 @@ test('yearChoicesFollowTodayInTheServerTimeZone', () => {
       serverTimeZone="Europe/Warsaw"
       onApply={() => undefined}
       disabled={false}
+      onManageAgents={() => undefined}
       initiallyOpen
     />,
   );
@@ -124,8 +127,8 @@ test('sprintIsOfferedNextToDayWeekMonthAndYear', () => {
   expect(markup).toMatch(/aria-pressed="false"[^>]*>Year</);
 });
 
-test('settingsOfferToCountAgentsAsReviewers', () => {
-  const markup = controls({ includeAgents: true, workSchedule: null });
+test('settingsOfferToManageAgents', () => {
+  const markup = controls({ workSchedule: null });
 
-  expect(markup).toContain('<input type="checkbox" checked=""/>Count agents as human reviewers');
+  expect(markup).toContain('Manage agents');
 });

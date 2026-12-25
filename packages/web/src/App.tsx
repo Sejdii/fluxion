@@ -1,5 +1,6 @@
 import type { Dashboard, DashboardMetric, LocalCacheCoverage } from '@fluxion/core';
 import { useRef, useState } from 'react';
+import { AgentListDrawer } from './AgentListDrawer.js';
 import type { AgentControls } from './AgentPrs.js';
 import { Controls } from './Controls.js';
 import { Alert, Detail, type DetailFacts } from './Detail.js';
@@ -8,7 +9,7 @@ import { DetailSkeleton, type LoadingFacts } from './Loading.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
 import type { ChosenVariants } from './chart-variants.js';
 import { railMetricsOf } from './metrics.js';
-import { selectionKey } from './query.js';
+import { agentChoicesOf, selectionKey } from './query.js';
 import { StorageDrawer } from './StorageDrawer.js';
 import { Rail } from './Rail.js';
 import { SprintPanel } from './SprintPanel.js';
@@ -62,13 +63,9 @@ function useSelection(): Selection {
 
 function agentControlsOf(state: DashboardState & DashboardActions): AgentControls {
   return {
-    entries: state.agents,
-    error: state.agentsError,
+    error: state.agentModeError,
     onMode: state.chooseAgentMode,
-    onShow: state.showAgents,
-    onAdd: state.addAgent,
-    onRemove: state.removeAgent,
-    onReset: state.resetAgents,
+    onManage: state.openAgents,
   };
 }
 
@@ -122,7 +119,7 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
       serverTimeZone={state.serverTimeZone}
       onApply={state.apply}
       disabled={state.loading}
-      reviews={state.activeGroup !== GIT_HISTORY}
+      onManageAgents={state.openAgents}
     />
   );
 }
@@ -157,6 +154,22 @@ function AppStorageDrawer({ state }: { state: DashboardState & DashboardActions 
       onAutoSave={state.turnAutoSave}
       onDeleteRepository={state.deleteRepository}
       onDeleteAll={state.deleteAll}
+    />
+  );
+}
+
+function AppAgentListDrawer({ state }: { state: DashboardState & DashboardActions }) {
+  if (!state.agentsOpen) return null;
+  return (
+    <AgentListDrawer
+      entries={state.agents}
+      included={agentChoicesOf(state.query ?? {}).includeAgents}
+      error={state.agentsError}
+      onInclude={state.chooseIncludeAgents}
+      onAdd={state.addAgent}
+      onRemove={state.removeAgent}
+      onReset={state.resetAgents}
+      onClose={state.closeAgents}
     />
   );
 }
@@ -225,6 +238,7 @@ export function App() {
       <AppSprintPanel state={state} />
       <AppBody state={state} />
       <AppStorageDrawer state={state} />
+      <AppAgentListDrawer state={state} />
     </div>
   );
 }

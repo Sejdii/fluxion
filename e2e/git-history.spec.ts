@@ -98,9 +98,25 @@ test('theAgentCommitShareSwitchesBetweenItsModes', async ({ page }) => {
 
 test('theAgentCommitShareFollowsTheEditedAgentList', async ({ page }) => {
   const share = await openAgentCommitShare(page);
-  await page.getByRole('button', { name: 'Agent list' }).click();
+  await page.getByRole('button', { name: 'Manage agents' }).click();
 
   await page.getByRole('button', { name: 'Disable noreply@anthropic.com', exact: true }).click();
 
   await expect(share).toContainText('25%');
+});
+
+test('countingAgentsChosenOnGitHistoryAppliesToPullRequests', async ({ page }) => {
+  await openAgentCommitShare(page);
+  await page.getByRole('button', { name: 'Manage agents' }).click();
+  const checkbox = page.getByRole('dialog', { name: 'Agent list' }).getByLabel('Count agents as human reviewers');
+
+  await checkbox.check();
+  await expect(checkbox).toBeChecked();
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: /Pull requests/ }).click();
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('region', { name: 'Settings' }).getByRole('button', { name: 'Manage agents' }).click();
+
+  await expect(checkbox).toBeChecked();
 });

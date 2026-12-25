@@ -1,5 +1,6 @@
 import type { LocalCacheCoverage, LocalCacheStorage, RepositoryUsage } from '@fluxion/core';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Drawer } from './Drawer.js';
 import { formatBytes } from './format.js';
 
 const COLOURS = ['#8fc4ff', '#3fe0a4', '#c9a2ff', '#ffd36e', '#ff8d5c'];
@@ -220,21 +221,10 @@ export interface StorageDrawerProps {
 }
 
 export function StorageDrawer({ error, onClose, storage, ...actions }: StorageDrawerProps) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
   return (
-    <>
-      <div className="scrim" data-testid="scrim" onClick={onClose} />
-      <aside className="drawer" role="dialog" aria-label="Local cache storage">
-        <button type="button" className="link-button drawer-close" onClick={onClose} aria-label="Close" autoFocus>
-          ✕
-        </button>
-        {error ? <p className="cache-error">{error}</p> : null}
-        {storage ? <Content storage={storage} {...actions} /> : <p className="muted">Loading…</p>}
-      </aside>
-    </>
+    <Drawer label="Local cache storage" onClose={onClose}>
+      {error ? <p className="cache-error">{error}</p> : null}
+      {storage ? <Content storage={storage} {...actions} /> : <p className="muted">Loading…</p>}
+    </Drawer>
   );
 }

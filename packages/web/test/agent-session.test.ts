@@ -187,6 +187,81 @@ test('aModeThatFailsToLoadIsNotKept', async () => {
   session.chooseAgentMode(true);
   await settle();
 
-  expect(session.getState()).toMatchObject({ agentsError: 'No answer' });
+  expect(session.getState()).toMatchObject({ agentModeError: 'No answer', agentsError: null });
   expect(session.getState().query?.onlyAuthor).toBeUndefined();
+});
+
+test('countingAgentsLoadsItWithoutLeavingTheDashboard', async () => {
+  const session = await startedCountingLoads();
+
+  session.chooseIncludeAgents(true);
+  const meanwhile = session.getState().loading;
+  await settle();
+
+  expect({ meanwhile, ...session.getState() }).toMatchObject({
+    meanwhile: false,
+    query: { includeAgents: true },
+    dashboard: { includeAgents: true },
+  });
+});
+
+test('countingAgentsDuringALoadRestartsIt', async () => {
+  const session = await startedCountingLoads();
+
+  session.apply({ ...session.getState().query!, period: 'weekly' });
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ loading: false, dashboard: { includeAgents: true } });
+});
+
+test('theChoiceToCountAgentsMadeOnGitHistoryIsKept', async () => {
+  const session = await startedOnGitHistory();
+
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ query: { includeAgents: true }, agentsError: null });
+});
+
+async function loadingOnlyWithoutAgents(query: Query): Promise<Dashboard> {
+  if (query.includeAgents) throw new Error('No answer');
+  return {} as Dashboard;
+}
+
+test('aChoiceToCountAgentsThatFailsToLoadIsReportedWithTheAgentList', async () => {
+  const source = fakeSource({ dashboard: loadingOnlyWithoutAgents });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agentsError: 'No answer', agentModeError: null });
+  expect(session.getState().query?.includeAgents).toBeUndefined();
+});
+
+test('countingAgentsBeforeAGroupIsChosenLoadsNothing', async () => {
+  const source = fakeSource({ groups: async () => [gitGroup, { ...gitGroup, id: 'pr' }] });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ query: { includeAgents: true }, agentsError: null });
+});
+
+test('theAgentListOpensWithItsEntriesAndCloses', async () => {
+  const session = await started();
+
+  session.openAgents();
+  await settle();
+  const opened = session.getState();
+  session.closeAgents();
+
+  expect(opened).toMatchObject({ agentsOpen: true, agents: [] });
+  expect(session.getState().agentsOpen).toBe(false);
 });
