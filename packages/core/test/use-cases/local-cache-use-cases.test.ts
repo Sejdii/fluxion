@@ -64,3 +64,11 @@ test('aRangeWithoutDaysSavesTheDefaultRange', async () => {
 
   expect(outcomes.map(({ days }) => days.since)).toContain('2026-04-01');
 });
+
+test('anEmptyFirstDayIsRefusedAndNothingIsSaved', async () => {
+  const { ports, localCache } = world();
+  const range = { since: '', repos: ['web'], force: false };
+
+  await expect(createLocalCacheUseCases(ports).saveRange(range, () => undefined)).rejects.toThrow('Invalid date ""');
+  expect(await localCache.usage()).toEqual([]);
+});

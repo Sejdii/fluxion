@@ -1,7 +1,6 @@
 import { Command, CommanderError } from '@commander-js/extra-typings';
 import {
   type HistoryExportUseCases,
-  type DashboardPortUseCases,
   type AgentListUseCases,
   DataError,
   damagedEntriesWarning,
@@ -19,7 +18,7 @@ import {
 } from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
 import { addCache, type CacheUseCases } from './cache-command.js';
-import { addPort } from './port-command.js';
+import { addPort, type DefaultPortUseCases } from './port-command.js';
 import { addSprint } from './sprint-command.js';
 import { addAgentList } from './agent-command.js';
 import { addMigration } from './migration-command.js';
@@ -48,7 +47,7 @@ export interface CliDependencies {
   metrics: MetricUseCases;
   localCache: CacheUseCases;
   history: HistoryExportUseCases;
-  port: Pick<DashboardPortUseCases, 'show' | 'set' | 'reset'>;
+  dashboardPort: DefaultPortUseCases;
   sprint: SprintUseCases;
   agents: AgentListUseCases;
   serve: RunServe;
@@ -146,7 +145,7 @@ function addDashboard(program: Command, run: RunServe, io: CliIo): void {
     });
 }
 
-function addExplain(family: Command, metrics: MetricUseCases, io: CliIo): void {
+function addExplain(family: Command, metrics: Pick<MetricUseCases, 'explain'>, io: CliIo): void {
   family
     .command('explain')
     .description('Print every metric value of one pull request with the facts behind it')
@@ -243,7 +242,7 @@ function buildProgram(dependencies: CliDependencies, io: CliIo): Command {
   listFamilies().forEach((family) => addFamily(program, family, dependencies.metrics, io));
   addMigration(program, dependencies.history, io);
   addCache(program, dependencies.localCache, io);
-  addPort(program, dependencies.port, io);
+  addPort(program, dependencies.dashboardPort, io);
   addSprint(program, dependencies.sprint, io);
   addAgentList(program, dependencies.agents, io);
   return program;

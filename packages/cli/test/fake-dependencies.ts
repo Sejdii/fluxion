@@ -13,7 +13,7 @@ export function fakeDependencies(overrides: Partial<CliDependencies> = {}): CliD
     metrics: fakeMetrics(),
     localCache: fakeLocalCache(),
     history: fakeHistoryExport(),
-    port: fakeDashboardPort(),
+    dashboardPort: fakeDashboardPort(),
     sprint: fakeSprint(),
     agents: fakeAgents(),
     serve: () => Promise.reject(new Error('not used')),

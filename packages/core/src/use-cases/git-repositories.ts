@@ -2,7 +2,7 @@ import type { RepositoryLocator } from '../repositories/repository-locator.js';
 import type { GitHistorySource, GitRepositoryFinder } from '../source/git-history-source.js';
 
 export function gitRepositoriesOf(
-  locator: RepositoryLocator,
+  locator: Pick<RepositoryLocator, 'resolve'>,
   repositories: () => Promise<{ path: string; name: string }[]>,
 ): GitRepositoryFinder {
   return {
@@ -11,7 +11,7 @@ export function gitRepositoriesOf(
 }
 
 export function gitProblemsIn(
-  locator: RepositoryLocator,
+  locator: Pick<RepositoryLocator, 'resolve'>,
   gitHistory: GitHistorySource,
 ): Pick<GitHistorySource, 'problemWith'> {
   return { problemWith: (path) => gitHistory.problemWith(locator.resolve(path)) };

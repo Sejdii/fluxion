@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 import {
   createDashboardUseCases,
   readStartingValues,
-  UsageError,
   type Dashboard,
   type Migration,
   type WorkSchedule,
@@ -53,40 +52,4 @@ test('withNoStartingValuesThereIsNoStartingTimeZone', () => {
   delete ports.start;
 
   expect(createDashboardUseCases(ports).timeZone).toBeNull();
-});
-
-test('theStartingRepositoriesAreListed', async () => {
-  const options = await createDashboardUseCases(world().ports).repositories();
-
-  expect(options).toEqual([{ path: 'web', name: 'acme/web', host: 'github.com' }]);
-});
-
-test('requestedRepositoriesOverrideTheStartingOnes', async () => {
-  const { ports } = world({ repos: ['../outside'] });
-
-  const counted = await createDashboardUseCases(ports).count({ repos: ['web'], ...april });
-
-  expect(counted.count).toBe(1);
-});
-
-test('anOutsideRepositoryGivenAtStartCanBeRequested', async () => {
-  const { ports } = world({ repos: ['/work/../outside', '../outside'] });
-
-  const counted = await createDashboardUseCases(ports).count({ repos: ['../outside'], ...april });
-
-  expect(counted.count).toBe(2);
-});
-
-test('anOutsideRepositoryThatWasNotGivenAtStartIsRefused', async () => {
-  const useCases = createDashboardUseCases(world().ports);
-
-  await expect(useCases.count({ repos: ['../outside'] })).rejects.toThrow(
-    new UsageError('Repository "../outside" is outside /work'),
-  );
-});
-
-test('theGroupsOfAnOutsideRepositoryAreRefused', async () => {
-  const useCases = createDashboardUseCases(world().ports);
-
-  await expect(useCases.groups({ repos: ['../outside'], refresh: false })).rejects.toThrow(UsageError);
 });

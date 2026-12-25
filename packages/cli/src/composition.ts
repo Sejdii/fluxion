@@ -80,7 +80,7 @@ export function composeCli(adapters: Adapters, start: StartDashboard = startDash
     metrics: createMetricUseCases({ ...adapters, pullRequests: fetchedActivity }),
     localCache: createLocalCacheUseCases({ ...adapters, fetchedActivity }),
     history: createHistoryExportUseCases(adapters),
-    port: createDashboardPortUseCases(adapters),
+    dashboardPort: createDashboardPortUseCases(adapters),
     sprint: createSprintUseCases(adapters),
     agents: createAgentListUseCases(adapters),
     serve: serveWith(adapters, fetchedActivity, start),

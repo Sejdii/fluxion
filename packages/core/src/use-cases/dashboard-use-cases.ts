@@ -13,6 +13,7 @@ import {
 } from '../metric-groups.js';
 import type { RepositoryOption } from '../repositories/repository-locator.js';
 import type { GitHistorySource } from '../source/git-history-source.js';
+import type { PullRequestSource } from '../source/pull-request-source.js';
 import { dashboardViewOf, type DashboardQuery, type DashboardView, type DashboardViewPorts } from './dashboard-view.js';
 import { gitProblemsIn, gitRepositoriesOf } from './git-repositories.js';
 import { sessionCached } from './session-cached.js';
@@ -39,7 +40,7 @@ export interface DashboardUseCases {
 }
 
 export interface DashboardUseCasePorts extends DashboardViewPorts {
-  fetchedActivity: CachingPullRequestSource;
+  fetchedActivity: PullRequestSource & Pick<CachingPullRequestSource, 'clear'>;
   gitHistory: GitHistorySource;
   githubAccess(): Promise<GithubAccess>;
   now(): Date;
@@ -54,10 +55,10 @@ function groupPortsOf(ports: DashboardUseCasePorts, view: DashboardView, repos: 
 }
 
 function readOf(ports: DashboardUseCasePorts, view: DashboardView): DashboardUseCases['read'] {
-  return async (groupId, { repos, workSchedule, ...query }, onProgress) => {
+  return async (groupId, { repos, ...query }, onProgress) => {
     const group = groupOf(groupId);
     if (!group) throw new UsageError(`Unknown metric group "${groupId}"`);
-    const request = { ...query, ...view.scheduleOf(workSchedule), ...(await view.sprintFor(query.period)) };
+    const request = await view.requestOf(query);
     return group.read(request, groupPortsOf(ports, view, repos), onProgress);
   };
 }

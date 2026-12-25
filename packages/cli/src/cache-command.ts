@@ -99,7 +99,7 @@ function formatAutoSave(on: boolean): string {
     : 'Auto-save is off: nothing is written to the local cache unless you save a range.\n';
 }
 
-function addAuto(cache: Command, useCases: CacheUseCases, io: CliIo): void {
+function addAuto(cache: Command, useCases: Pick<CacheUseCases, 'turnAutoSave'>, io: CliIo): void {
   cache
     .command('auto')
     .description(
@@ -113,7 +113,7 @@ function addAuto(cache: Command, useCases: CacheUseCases, io: CliIo): void {
     });
 }
 
-function addSave(cache: Command, useCases: CacheUseCases, io: CliIo): void {
+function addSave(cache: Command, useCases: Pick<CacheUseCases, 'saveRange'>, io: CliIo): void {
   cache
     .command('save')
     .description('Save every ended month of a range to the local cache; the month in progress is never saved')

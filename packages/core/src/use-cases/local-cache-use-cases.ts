@@ -33,7 +33,7 @@ export interface LocalCacheUseCases {
 
 export interface LocalCacheUseCasePorts extends DashboardViewPorts, MigrationSources {
   pullRequests: PullRequestSource;
-  fetchedActivity: CachingPullRequestSource;
+  fetchedActivity: PullRequestSource & Pick<CachingPullRequestSource, 'saveFetchedMonths'>;
   localCache: LocalCache;
   autoSave: AutoSaveSetting;
   now(): Date;
@@ -50,8 +50,7 @@ async function saveRangeOf(
     localCache: ports.localCache,
     ...(await migrationPorts(ports, migration)),
   };
-  const request = { ...(since ? { since } : {}), ...(until ? { until } : {}), force };
-  return saveRangeToLocalCache(rangePorts, request, ports.now(), report);
+  return saveRangeToLocalCache(rangePorts, { since, until, force }, ports.now(), report);
 }
 
 async function saveViewedRangeOf(
@@ -60,12 +59,7 @@ async function saveViewedRangeOf(
   { repos, workSchedule, ...query }: DashboardQuery,
 ): Promise<LocalCacheCoverage> {
   const viewPorts = view.portsOf(repos);
-  const request = {
-    family: 'pr',
-    ...query,
-    ...view.scheduleOf(workSchedule),
-    ...(await view.sprintFor(query.period)),
-  };
+  const request = { family: 'pr', ...(await view.requestOf({ ...query, workSchedule })) };
   const { since, until, workSchedule: schedule } = request;
   await saveRangeToLocalCache(
     { ...viewPorts, localCache: ports.localCache },

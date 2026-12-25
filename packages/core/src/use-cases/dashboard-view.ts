@@ -37,12 +37,16 @@ export interface DashboardView {
   selection: RepositorySelection;
   portsOf(repos: string[] | undefined): ViewedPorts;
   scheduleOf(requested: WorkSchedule | null | undefined): { workSchedule?: WorkSchedule };
-  sprintFor(period: string): Promise<Pick<DashboardRequest, 'sprint'>>;
+  requestOf(query: Omit<DashboardQuery, 'repos'>): Promise<Omit<DashboardRequest, 'family'>>;
 }
 
 export function dashboardViewOf(ports: DashboardViewPorts): DashboardView {
   const { migrations, repos: startingRepos, workSchedule: atStart, migration } = ports.start ?? NO_STARTING_VALUES;
   const selection = selectRepositories(ports.repositories, startingRepos);
+  const scheduleOf: DashboardView['scheduleOf'] = (requested) => {
+    const workSchedule = overrideWorkSchedule(atStart, requested);
+    return workSchedule ? { workSchedule } : {};
+  };
   return {
     selection,
     portsOf: (repos) => ({
@@ -55,13 +59,10 @@ export function dashboardViewOf(ports: DashboardViewPorts): DashboardView {
       localCache: ports.localCache,
       agentList: ports.agentList,
     }),
-    scheduleOf: (requested) => {
-      const workSchedule = overrideWorkSchedule(atStart, requested);
-      return workSchedule ? { workSchedule } : {};
-    },
-    sprintFor: async (period) => {
-      const sprint = await sprintOfPeriod(ports.sprint, period);
-      return sprint ? { sprint } : {};
+    scheduleOf,
+    requestOf: async ({ workSchedule, ...query }) => {
+      const sprint = await sprintOfPeriod(ports.sprint, query.period);
+      return { ...query, ...scheduleOf(workSchedule), ...(sprint ? { sprint } : {}) };
     },
   };
 }

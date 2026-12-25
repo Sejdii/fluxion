@@ -9,7 +9,10 @@ export interface MigrationSources {
   exportStore(migrationPath?: string): ExportStore;
 }
 
-export function locatedRepositories(locator: RepositoryLocator, paths: string[] | undefined): RepositoryFinder {
+export function locatedRepositories(
+  locator: Pick<RepositoryLocator, 'identify'>,
+  paths: string[] | undefined,
+): RepositoryFinder {
   return { find: () => locator.identify(paths) };
 }
 
