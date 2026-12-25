@@ -12,7 +12,7 @@ export function fakeRunners(overrides: Partial<Runners> = {}): Runners {
     localCacheStatus: unused,
     clearLocalCache: unused,
     turnAutoSave: unused,
-    port: fakeDashboardPort(),
+    dashboardPort: fakeDashboardPort(),
     sprint: fakeSprint(),
     agents: fakeAgents(),
     serve: unused,

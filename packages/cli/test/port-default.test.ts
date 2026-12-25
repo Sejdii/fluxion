@@ -14,7 +14,7 @@ import { outcomeOf } from './run-cli.js';
 function world(port: Partial<DashboardPortUseCases> = {}, others: Partial<Runners> = {}) {
   const stored: (DefaultPort | 'reset')[] = [];
   const runners = fakeRunners({
-    port: fakeDashboardPort({
+    dashboardPort: fakeDashboardPort({
       set: (chosen) => {
         stored.push(chosen);
         return Promise.resolve();

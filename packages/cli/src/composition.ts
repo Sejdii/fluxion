@@ -255,7 +255,7 @@ function serveRunner(
 
 function settingUseCases(adapters: Adapters) {
   return {
-    port: createDashboardPortUseCases(adapters),
+    dashboardPort: createDashboardPortUseCases(adapters),
     sprint: createSprintUseCases(adapters),
     agents: createAgentListUseCases(adapters),
   };
