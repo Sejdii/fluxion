@@ -1,6 +1,6 @@
 import { createDashboardApp, type DashboardAppOptions } from './dashboard-app.js';
 import { startServer, type RunningServer } from './serve.js';
-import type { DashboardUseCase } from './use-case.js';
+import type { ServerDependencies } from './server-dependencies.js';
 
 export type DashboardServerOptions = DashboardAppOptions;
 
@@ -9,8 +9,11 @@ export interface DashboardServer {
   listen(port: number): Promise<RunningServer>;
 }
 
-export function createDashboardServer(useCase: DashboardUseCase, options: DashboardServerOptions): DashboardServer {
-  const app = createDashboardApp(useCase, options);
+export function createDashboardServer(
+  dependencies: ServerDependencies,
+  options: DashboardServerOptions,
+): DashboardServer {
+  const app = createDashboardApp(dependencies, options);
   return {
     request: async (path, init) => app.request(path, init),
     listen: (port) => startServer(app, port),

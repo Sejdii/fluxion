@@ -12,11 +12,13 @@ import {
   type DashboardProgress,
   type LocalCacheCoverage,
   parseLocationName,
+  type CountQuery,
+  type DashboardQuery,
   type WorkSchedule,
 } from '@fluxion/core';
 import { Hono, type Context } from 'hono';
 import { Jobs, settledWithin, type Job } from './jobs.js';
-import type { CountQuery, DashboardQuery, DashboardUseCase } from './use-case.js';
+import type { ServerDependencies } from './server-dependencies.js';
 
 const QUICK_ANSWER_MS = 1000;
 const HTTP_ACCEPTED = 202;
@@ -87,13 +89,14 @@ function answerJob<Result, Progress>(context: Context, job: Job<Result, Progress
   return context.json(outcome.result);
 }
 
-function addJobRoutes(app: Hono, useCase: DashboardUseCase, { metricOptions, quickAnswerMs }: JobSettings): void {
+function addJobRoutes(app: Hono, { dashboard }: ServerDependencies, settings: JobSettings): void {
+  const { metricOptions, quickAnswerMs } = settings;
   listGroups().forEach(({ id }) => {
     const jobs = new Jobs<GroupResult, DashboardProgress>();
     app.post(`/api/${id}/jobs`, async (context) => {
       const { query, refresh } = dashboardRequestOf(context, metricOptions);
-      if (refresh) await useCase.refresh();
-      const job = jobs.start((onProgress) => useCase.read(id, query, onProgress));
+      if (refresh) await dashboard.refresh();
+      const job = jobs.start((onProgress) => dashboard.read(id, query, onProgress));
       await settledWithin(job, quickAnswerMs);
       return answerJob(context, job);
     });
@@ -110,25 +113,34 @@ function autoSaveOf(body: unknown): boolean {
   return on;
 }
 
-function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, settings: JobSettings): void {
-  const { metricOptions, quickAnswerMs } = settings;
-  const jobs = new Jobs<LocalCacheCoverage>();
-  app.get('/api/local-cache', async (context) => context.json(await localCache.status()));
-  app.get('/api/local-cache/storage', async (context) => context.json(await localCache.storage()));
+function addDeletionRoutes(app: Hono, localCache: ServerDependencies['localCache']): void {
   app.delete('/api/local-cache/repositories', async (context) => {
     const name = context.req.query('name') ?? '';
     const repository = parseLocationName(name);
     if (!repository) throw new UsageError(`Invalid repository "${name}". Use host/owner/name`);
-    return context.json(await localCache.deleteRepository(repository));
+    await localCache.clear(repository);
+    return context.json(await localCache.storage());
   });
-  app.delete('/api/local-cache', async (context) => context.json(await localCache.deleteAll()));
+  app.delete('/api/local-cache', async (context) => {
+    await localCache.clear();
+    return context.json(await localCache.storage());
+  });
+}
+
+function addLocalCacheRoutes(app: Hono, { localCache }: ServerDependencies, settings: JobSettings): void {
+  const { metricOptions, quickAnswerMs } = settings;
+  const jobs = new Jobs<LocalCacheCoverage>();
+  app.get('/api/local-cache', async (context) => context.json(await localCache.status()));
+  app.get('/api/local-cache/storage', async (context) => context.json(await localCache.storage()));
+  addDeletionRoutes(app, localCache);
   app.put('/api/local-cache/auto-save', async (context) => {
     const on = autoSaveOf(await context.req.json().catch(() => undefined));
-    return context.json(await localCache.turnAutoSave(on));
+    await localCache.turnAutoSave(on);
+    return context.json(await localCache.status());
   });
   app.post('/api/local-cache/jobs', async (context) => {
     const { query } = dashboardRequestOf(context, metricOptions);
-    const job = jobs.start(() => localCache.saveRange(query));
+    const job = jobs.start(() => localCache.saveViewedRange(query));
     await settledWithin(job, quickAnswerMs);
     return answerJob(context, job);
   });
@@ -138,7 +150,8 @@ function addLocalCacheRoutes(app: Hono, { localCache }: DashboardUseCase, settin
   });
 }
 
-function addSprintRoutes(app: Hono, { sprint, timeZone }: DashboardUseCase): void {
+function addSprintRoutes(app: Hono, { sprint, dashboard }: ServerDependencies): void {
+  const { timeZone } = dashboard;
   const zoneOf = (context: Context) => context.req.query('timezone') || timeZone || undefined;
   app.get('/api/sprint', async (context) => context.json({ sprint: (await sprint.show(zoneOf(context))) ?? null }));
   app.put('/api/sprint', async (context) => {
@@ -150,7 +163,7 @@ function addSprintRoutes(app: Hono, { sprint, timeZone }: DashboardUseCase): voi
   });
 }
 
-function addAgentRoutes(app: Hono, { agents }: DashboardUseCase): void {
+function addAgentRoutes(app: Hono, { agents }: ServerDependencies): void {
   const answer = async (context: Context, entries: Promise<AgentEntry[]>) => context.json({ agents: await entries });
   app.get('/api/agents', (context) => answer(context, agents.list()));
   app.delete('/api/agents', (context) => answer(context, agents.reset()));
@@ -163,12 +176,12 @@ function addAgentRoutes(app: Hono, { agents }: DashboardUseCase): void {
   app.delete('/api/agents/entries', (context) => answer(context, agents.remove(context.req.query('name') ?? '')));
 }
 
-function addGroupsRoute(app: Hono, useCase: DashboardUseCase): void {
+function addGroupsRoute(app: Hono, { dashboard }: ServerDependencies): void {
   app.get('/api/groups', async (context) => {
     const params = new URL(context.req.url).searchParams;
     const repos = splitRepos(params.get('repos') ?? undefined);
     return context.json({
-      groups: await useCase.groups({ refresh: params.get('refresh') === 'true', ...(repos ? { repos } : {}) }),
+      groups: await dashboard.groups({ refresh: params.get('refresh') === 'true', ...(repos ? { repos } : {}) }),
     });
   });
 }
@@ -186,20 +199,21 @@ export interface DashboardAppOptions {
 
 type JobSettings = Required<Pick<DashboardAppOptions, 'metricOptions' | 'quickAnswerMs'>>;
 
-export function createDashboardApp(useCase: DashboardUseCase, options: DashboardAppOptions): Hono {
+export function createDashboardApp(dependencies: ServerDependencies, options: DashboardAppOptions): Hono {
   const { staticRoot, metricOptions, quickAnswerMs = QUICK_ANSWER_MS } = options;
   if (!isAbsolute(staticRoot)) throw new Error(`Static root must be an absolute path, got "${staticRoot}"`);
   const app = new Hono();
-  addJobRoutes(app, useCase, { metricOptions, quickAnswerMs });
-  addLocalCacheRoutes(app, useCase, { metricOptions, quickAnswerMs });
+  const { dashboard } = dependencies;
+  addJobRoutes(app, dependencies, { metricOptions, quickAnswerMs });
+  addLocalCacheRoutes(app, dependencies, { metricOptions, quickAnswerMs });
   app.get('/api/pr/count', async (context) =>
-    context.json(await useCase.count(countQueryOf(new URL(context.req.url).searchParams))),
+    context.json(await dashboard.count(countQueryOf(new URL(context.req.url).searchParams))),
   );
-  app.get('/api/calendar', (context) => context.json({ timeZone: useCase.timeZone }));
-  addGroupsRoute(app, useCase);
-  addSprintRoutes(app, useCase);
-  addAgentRoutes(app, useCase);
-  app.get('/api/repositories', async (context) => context.json({ repositories: await useCase.repositories() }));
+  app.get('/api/calendar', (context) => context.json({ timeZone: dashboard.timeZone }));
+  addGroupsRoute(app, dependencies);
+  addSprintRoutes(app, dependencies);
+  addAgentRoutes(app, dependencies);
+  app.get('/api/repositories', async (context) => context.json({ repositories: await dashboard.repositories() }));
   app.onError((error, context) => {
     if (error instanceof UsageError) return context.json({ error: error.message }, HTTP_BAD_REQUEST);
     if (error instanceof DataError) return context.json({ error: error.message }, HTTP_BAD_GATEWAY);

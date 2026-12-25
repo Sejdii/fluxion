@@ -1,6 +1,7 @@
+import type { DashboardQuery } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createDashboardServer, type DashboardQuery } from '../src/index.js';
-import { fakeDashboard } from './fake-dashboard.js';
+import { createDashboardServer } from '../src/index.js';
+import { fakeDependencies } from './fake-dependencies.js';
 
 test('anOptionWithAllowedValuesIsReadAsItsValue', async () => {
   const queries: DashboardQuery[] = [];
@@ -8,7 +9,7 @@ test('anOptionWithAllowedValuesIsReadAsItsValue', async () => {
     queries.push(query);
     return Promise.reject(new Error('answered elsewhere'));
   };
-  const api = createDashboardServer(fakeDashboard({ read }), {
+  const api = createDashboardServer(fakeDependencies({ dashboard: { read } }), {
     staticRoot: '/srv/web',
     metricOptions: [{ name: 'part', help: '', allowed: ['both', 'added'] }],
   });

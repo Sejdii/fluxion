@@ -17,7 +17,7 @@ import {
   type WorkSchedule,
 } from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
-import { addCache, type CacheRunners } from './cache-command.js';
+import { addCache, type CacheUseCases } from './cache-command.js';
 import { addPort, type DefaultPortUseCases } from './port-command.js';
 import { addSprint } from './sprint-command.js';
 import { addAgentList } from './agent-command.js';
@@ -32,14 +32,6 @@ import type { Query } from './format-lines.js';
 import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-table.js';
 
 export type { CliIo } from './cli-io.js';
-export type {
-  CacheRunners,
-  RunClearLocalCache,
-  RunLocalCacheStatus,
-  RunSaveToLocalCache,
-  RunTurnAutoSave,
-  SaveToLocalCacheRequest,
-} from './cache-command.js';
 
 export interface ServeRequest {
   port?: number;
@@ -51,12 +43,13 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners extends CacheRunners {
-  dashboardPort: DefaultPortUseCases;
-  agents: AgentListUseCases;
-  sprint: SprintUseCases;
-  history: HistoryExportUseCases;
+export interface Runners {
   metrics: MetricUseCases;
+  localCache: CacheUseCases;
+  history: HistoryExportUseCases;
+  dashboardPort: DefaultPortUseCases;
+  sprint: SprintUseCases;
+  agents: AgentListUseCases;
   serve: RunServe;
 }
 
@@ -219,7 +212,7 @@ function printNotes(family: string, result: MetricResult, io: CliIo): void {
   result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
 }
 
-function addFamily(program: Command, family: string, runners: Runners, io: CliIo): void {
+function addFamily(program: Command, family: string, metrics: MetricUseCases, io: CliIo): void {
   const command = program
     .command(family)
     .description(`Metrics of the "${family}" family`)
@@ -230,12 +223,12 @@ function addFamily(program: Command, family: string, runners: Runners, io: CliIo
     const workSchedule = workScheduleOf(options);
     const asked = { family, metric, statistic, period, since: options.since, until: options.until };
     const request = { ...asked, ...(workSchedule ? { workSchedule } : {}), ...extras.request };
-    const result = await runners.metrics.query(withRepos(request, options.repos));
+    const result = await metrics.query(withRepos(request, options.repos));
     printNotes(family, result, io);
     const query = { metric, statistic, period, ...extras.options };
     io.stdout(formatResult(query, { result, declared, json: options.json === true }));
   });
-  if (family === 'pr') addExplain(command, runners.metrics, io);
+  if (family === 'pr') addExplain(command, metrics, io);
 }
 
 function buildProgram(runners: Runners, io: CliIo): Command {
@@ -246,9 +239,9 @@ function buildProgram(runners: Runners, io: CliIo): Command {
     .enablePositionalOptions()
     .addHelpText('after', allMetricsHelp());
   addDashboard(program, runners.serve, io);
-  listFamilies().forEach((family) => addFamily(program, family, runners, io));
+  listFamilies().forEach((family) => addFamily(program, family, runners.metrics, io));
   addMigration(program, runners.history, io);
-  addCache(program, runners, io);
+  addCache(program, runners.localCache, io);
   addPort(program, runners.dashboardPort, io);
   addSprint(program, runners.sprint, io);
   addAgentList(program, runners.agents, io);

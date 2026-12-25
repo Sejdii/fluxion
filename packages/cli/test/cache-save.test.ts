@@ -1,6 +1,6 @@
-import type { SaveOutcome } from '@fluxion/core';
+import type { RangeToSave, SaveOutcome } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import type { SaveToLocalCacheRequest } from '../src/cache-command.js';
+import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -9,13 +9,15 @@ const saved: SaveOutcome = { status: 'saved', ...april, pullRequests: 1 };
 const skipped: SaveOutcome = { status: 'skipped', ...april };
 
 async function save(outcome: SaveOutcome, ...flags: string[]) {
-  const requests: SaveToLocalCacheRequest[] = [];
+  const requests: RangeToSave[] = [];
   const runners = fakeRunners({
-    saveToLocalCache: (request, report) => {
-      requests.push(request);
-      report(outcome);
-      return Promise.resolve([outcome]);
-    },
+    localCache: fakeLocalCache({
+      saveRange: (request, report) => {
+        requests.push(request);
+        report(outcome);
+        return Promise.resolve([outcome]);
+      },
+    }),
   });
   return { ...(await outcomeOf(runners, ['cache', 'save', ...flags])), requests };
 }

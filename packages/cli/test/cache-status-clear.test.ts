@@ -1,6 +1,12 @@
-import { UsageError, type LocalCacheStatus, type RepositoryRef, type RepositoryUsage } from '@fluxion/core';
+import {
+  UsageError,
+  type LocalCacheStatus,
+  type LocalCacheUseCases,
+  type RepositoryRef,
+  type RepositoryUsage,
+} from '@fluxion/core';
 import { expect, test } from 'vitest';
-import type { Runners } from '../src/program.js';
+import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -11,16 +17,20 @@ function usage(repository: RepositoryRef, months: number, bytes: number, extra: 
 }
 
 function statusOf(status: LocalCacheStatus) {
-  return fakeRunners({ localCacheStatus: () => Promise.resolve(status) });
+  return fakeRunners({
+    localCache: fakeLocalCache({ storage: () => Promise.resolve({ ...status, autoSave: false }) }),
+  });
 }
 
-async function clear(args: string[], answer: Runners['clearLocalCache']) {
+async function clear(args: string[], answer: LocalCacheUseCases['clear']) {
   const cleared: (RepositoryRef | undefined)[] = [];
   const runners = fakeRunners({
-    clearLocalCache: (repository) => {
-      cleared.push(repository);
-      return answer(repository);
-    },
+    localCache: fakeLocalCache({
+      clear: (repository) => {
+        cleared.push(repository);
+        return answer(repository);
+      },
+    }),
   });
   return { ...(await outcomeOf(runners, ['cache', 'clear', ...args])), cleared };
 }

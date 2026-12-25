@@ -1,3 +1,4 @@
+import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import { fakeRunners } from './fake-runners.js';
 import { outcomeOf } from './run-cli.js';
@@ -5,10 +6,12 @@ import { outcomeOf } from './run-cli.js';
 async function turn(state: string) {
   const turned: boolean[] = [];
   const runners = fakeRunners({
-    turnAutoSave: (on) => {
-      turned.push(on);
-      return Promise.resolve();
-    },
+    localCache: fakeLocalCache({
+      turnAutoSave: (on) => {
+        turned.push(on);
+        return Promise.resolve();
+      },
+    }),
   });
   return { ...(await outcomeOf(runners, ['cache', 'auto', state])), turned };
 }
