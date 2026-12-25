@@ -17,6 +17,7 @@ import { GIT_HISTORY, PULL_REQUESTS, type DashboardActions, type DashboardState 
 import { TopBar, type TopBarFacts } from './TopBar.js';
 import { useDashboard } from './useDashboard.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
+import { ZoomOutButton } from './ZoomOutButton.js';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
 
@@ -240,12 +241,12 @@ export function App() {
         controls={<AppControls state={state} />}
         onRefresh={state.refresh}
         onStorage={state.openStorage}
-        zoomOut={state.zoomHistory.length > 0 ? { run: state.zoomOut, disabled: state.loading } : null}
       />
       <GroupTabs groups={state.groups} activeGroup={state.activeGroup} onOpen={state.openGroup} />
       {strip ? <AppLocalCacheStrip coverage={strip} state={state} /> : null}
       <AppSprintPanel state={state} />
       <AppBody state={state} />
+      {state.zoomHistory.length > 0 ? <ZoomOutButton disabled={state.loading} onZoomOut={state.zoomOut} /> : null}
       <AppStorageDrawer state={state} />
       <AppAgentListDrawer state={state} />
     </div>
