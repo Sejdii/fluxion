@@ -2,25 +2,26 @@ import type { LocalCacheCoverage } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { LocalCacheStrip } from '../src/LocalCacheStrip.js';
+import { aLocalCacheCoverage, aLocalCacheSummary } from './builders/local-cache.js';
 
 const months = ['2026-09', '2026-10', '2026-11'];
 
 function coverage(app: string[], api: string[], inProgress: string | null = '2026-12'): LocalCacheCoverage {
-  return {
+  return aLocalCacheCoverage({
     months,
     inProgress,
     repositories: [
       { repository: 'github.com/acme/app', months, cached: app },
       { repository: 'github.com/acme/api', months, cached: api },
     ],
-  };
+  });
 }
 
 function strip(view: LocalCacheCoverage, bytes = 3 * 1024 * 1024): string {
   return renderToStaticMarkup(
     <LocalCacheStrip
       coverage={view}
-      summary={{ autoSave: true, bytes }}
+      summary={aLocalCacheSummary({ autoSave: true, bytes })}
       saving={false}
       error={null}
       onSave={() => undefined}

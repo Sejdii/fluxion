@@ -1,12 +1,14 @@
-import type { Dashboard, DashboardMetric, GitDashboard, WeeklyHeatmapView } from '@fluxion/core';
+import type { DashboardMetric, WeeklyHeatmapView } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
 import { WeeklyHeatmapFigure } from '../src/WeeklyHeatmap.js';
 import type { Moment } from '../src/weekly-heatmap.js';
-import { presented } from './presented.js';
-
-const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
+import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.js';
+import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.js';
+import { presented } from './builders/presentation.js';
+import { aSummary } from './builders/summary.js';
+import { aTrend } from './builders/trend.js';
 
 function view(overrides: Partial<WeeklyHeatmapView> = {}): WeeklyHeatmapView {
   return {
@@ -148,33 +150,29 @@ test('theLegendRunsFromOneToTheHighestCell', () => {
   expect(texts(figure('readyForReview'), 'heatmap-legend muted')).toEqual(['1  5 PRs · empty cell = 0']);
 });
 
-const waiting: DashboardMetric = {
+const waiting = aDashboardMetric({
   ...presented('reviewWaitingTime', { name: 'Review waiting time' }),
   unit: 'hours',
-  rows: [{ period: '2026-10', since: '2026-10-01', until: '2026-10-31', n: 6, values: { median: 2, p90: 4 } }],
-  trend: noTrend,
-  singleValue: { n: 6, values: { median: 2, p90: 4 } },
-};
+  rows: [aDashboardRow({ period: '2026-10', n: 6, values: { median: 2, p90: 4 } })],
+  trend: aTrend(),
+  singleValue: aSummary({ n: 6, values: { median: 2, p90: 4 } }),
+});
 
-const merges: DashboardMetric = {
+const merges = aDashboardMetric({
   ...presented('prsMerged', { name: 'PRs merged' }),
-  rows: [{ period: '2026-10', since: '2026-10-01', until: '2026-10-31', n: 6, values: { total: 6 } }],
-  trend: noTrend,
-  singleValue: { n: 6, values: { total: 6 } },
+  rows: [aDashboardRow({ period: '2026-10', n: 6, values: { total: 6 } })],
+  trend: aTrend(),
+  singleValue: aSummary({ n: 6, values: { total: 6 } }),
   weeklyHeatmap: { merged, readyForReview },
-};
+});
 
 function detail(metric: DashboardMetric, n = 6): string {
-  const dashboard: Dashboard = {
-    period: 'monthly',
+  const dashboard = aDashboard({
     range: { since: '2026-10-01', until: '2026-10-31' },
     n,
     fetchedAt: '2026-11-01T10:00:00Z',
-    lowSampleThreshold: 5,
-    dayPeriodMaxMonths: 12,
-    repositories: ['acme/app'],
     metrics: [merges, waiting],
-  };
+  });
   return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} />);
 }
 
@@ -191,18 +189,13 @@ test('aRangeWithNoMergedPrsShowsNoWeeklyHeatmap', () => {
 });
 
 test('theGitHistoryGroupHasNoWeeklyHeatmap', () => {
-  const metric = { ...waiting, id: 'linesChanged', unit: 'lines' };
-  const git: GitDashboard = {
-    period: 'monthly',
+  const metric = aGitDashboardMetric({ ...presented('linesChanged'), unit: 'lines' });
+  const git = aGitDashboard({
     range: { since: '2026-10-01', until: '2026-10-31' },
     n: 6,
     fetchedAt: '2026-11-01T10:00:00Z',
-    dayPeriodMaxMonths: 12,
-    repositories: ['acme/app'],
     metrics: [metric],
-    panels: [],
-    emptyMessage: 'No commits in this range',
-  };
+  });
 
   expect(renderToStaticMarkup(<Detail dashboard={git} metric={metric} />)).not.toContain('Weekly heatmap');
 });

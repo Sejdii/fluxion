@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
+import { aRepositoryOption } from './builders/repository-option.js';
 import { groupByHost, preselectedRepositories, toggledRepositories } from '../src/repositories.js';
 
-const app = { path: 'app', name: 'acme/app', host: 'github.com' };
-const api = { path: 'api', name: 'acme/api', host: 'github.com' };
-const internal = { path: 'internal', name: 'corp/internal', host: 'github.corp.example' };
-const tools = { path: 'tools', name: 'corp/tools', host: 'github.corp.example' };
-const lab = { path: 'lab', name: 'lab/lab', host: 'alpha.ghe.com' };
+const app = aRepositoryOption({ path: 'app', name: 'acme/app', host: 'github.com' });
+const api = aRepositoryOption({ path: 'api', name: 'acme/api', host: 'github.com' });
+const internal = aRepositoryOption({ path: 'internal', name: 'corp/internal', host: 'github.corp.example' });
+const tools = aRepositoryOption({ path: 'tools', name: 'corp/tools', host: 'github.corp.example' });
+const lab = aRepositoryOption({ path: 'lab', name: 'lab/lab', host: 'alpha.ghe.com' });
 
 test('preselectsTheHostWithTheMostRepositories', () => {
   expect(preselectedRepositories([app, internal, tools])).toEqual(['internal', 'tools']);
@@ -31,8 +32,8 @@ test('choosingASelectedRepositoryRemovesIt', () => {
   expect(toggledRepositories([app, api], ['app', 'api'], 'app')).toEqual(['api']);
 });
 
-const plain = { path: 'plain', name: 'plain' };
-const lonely = { path: 'lonely', name: 'lonely' };
+const plain = aRepositoryOption({ path: 'plain', name: 'plain', host: undefined });
+const lonely = aRepositoryOption({ path: 'lonely', name: 'lonely', host: undefined });
 
 test('repositoriesWithoutARemoteAreGroupedTogetherAndRankLast', () => {
   expect(groupByHost([plain, app, lonely]).map(({ host, options }) => [host, options.length])).toEqual([

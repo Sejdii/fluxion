@@ -3,12 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { SprintPanel } from '../src/SprintPanel.js';
 import { sprintDraftProblem } from '../src/sprint-draft.js';
+import { aShownSprint } from './builders/sprint.js';
 
-const shown: ShownSprint = {
-  sprint: { start: '2026-05-04', end: '2026-05-15' },
-  current: { since: '2026-05-18', until: '2026-05-31' },
-  days: 14,
-};
+const shown = aShownSprint();
 
 function panel(sprint: ShownSprint | null, error: string | null = null): string {
   return renderToStaticMarkup(<SprintPanel sprint={sprint} error={error} disabled={false} onSave={() => undefined} />);

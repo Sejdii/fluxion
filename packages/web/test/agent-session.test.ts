@@ -1,8 +1,11 @@
-import type { AgentEntry, Dashboard, GitDashboard, GroupAvailability } from '@fluxion/core';
+import type { AgentEntry } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
+import { aDashboard, aDashboardMetric } from './builders/dashboard.js';
+import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.js';
+import { aGroup } from './builders/group.js';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const added: AgentEntry = { entry: 'our-agent', builtIn: false, disabled: false };
@@ -18,7 +21,11 @@ async function started() {
       return entries;
     },
     dashboard: async (query) =>
-      ({ period: query.period, n: entries.length, onlyAuthor: query.onlyAuthor ?? false }) as unknown as Dashboard,
+      aDashboard({
+        period: query.period,
+        n: entries.length,
+        metrics: [aDashboardMetric({ onlyAuthor: query.onlyAuthor ?? false })],
+      }),
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
@@ -36,7 +43,7 @@ test('choosingAModeLoadsItWithoutLeavingTheDashboard', async () => {
   expect({ meanwhile, ...session.getState() }).toMatchObject({
     meanwhile: false,
     query: { onlyAuthor: true },
-    dashboard: { onlyAuthor: true },
+    dashboard: { metrics: [{ onlyAuthor: true }] },
   });
 });
 
@@ -71,13 +78,7 @@ test('anAgentListChangeAnsweredDuringALoadStillFinishesLoading', async () => {
   expect(session.getState()).toMatchObject({ loading: false, dashboard: { period: 'weekly', n: 1 } });
 });
 
-const gitGroup: GroupAvailability = {
-  id: 'git',
-  label: 'Git history',
-  description: 'Git',
-  chartCount: 7,
-  available: true,
-};
+const gitGroup = aGroup({ id: 'git', label: 'Git history', description: 'Git' });
 
 async function startedOnGitHistory() {
   let entries: AgentEntry[] = [];
@@ -86,7 +87,10 @@ async function startedOnGitHistory() {
     agents: async () => entries,
     addAgent: async () => (entries = [added]),
     gitDashboard: async (query) =>
-      ({ metrics: [], n: entries.length, onlyAuthor: query.onlyAuthor ?? false }) as unknown as GitDashboard,
+      aGitDashboard({
+        n: entries.length,
+        metrics: [aGitDashboardMetric({ onlyAuthor: query.onlyAuthor ?? false })],
+      }),
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
@@ -100,7 +104,7 @@ test('theGitHistoryModeIsChosenApartFromThePullRequestMode', async () => {
   session.chooseAgentMode(true);
   await settle();
 
-  expect(session.getState()).toMatchObject({ loading: false, gitDashboard: { onlyAuthor: true } });
+  expect(session.getState()).toMatchObject({ loading: false, gitDashboard: { metrics: [{ onlyAuthor: true }] } });
   expect(session.getState().query?.onlyAuthor).toBeUndefined();
 });
 
@@ -112,7 +116,7 @@ test('theGitHistoryModeIsKeptWhenTheSelectionChanges', async () => {
   session.apply({ ...session.getState().query!, period: 'weekly' });
   await settle();
 
-  expect(session.getState()).toMatchObject({ gitDashboard: { onlyAuthor: true } });
+  expect(session.getState()).toMatchObject({ gitDashboard: { metrics: [{ onlyAuthor: true }] } });
 });
 
 test('aChangedAgentListShowsUpInTheGitHistory', async () => {
@@ -129,11 +133,12 @@ async function startedCountingLoads() {
   let loads = 0;
   const source = fakeSource({
     dashboard: async (query) =>
-      ({
-        load: ++loads,
-        includeAgents: query.includeAgents ?? false,
-        onlyAuthor: query.onlyAuthor ?? false,
-      }) as unknown as Dashboard,
+      aDashboard({
+        n: ++loads,
+        metrics: [
+          aDashboardMetric({ includeAgents: query.includeAgents ?? false, onlyAuthor: query.onlyAuthor ?? false }),
+        ],
+      }),
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
@@ -153,13 +158,13 @@ async function includedThenLeftOut() {
 test('leavingAgentsOutAgainNeverShowsTheOtherReading', async () => {
   const session = await includedThenLeftOut();
 
-  expect(session.getState()).toMatchObject({ dashboard: { includeAgents: false } });
+  expect(session.getState()).toMatchObject({ dashboard: { metrics: [{ includeAgents: false }] } });
 });
 
 test('aReadingAlreadyLoadedIsNotLoadedAgain', async () => {
   const session = await includedThenLeftOut();
 
-  expect(session.getState()).toMatchObject({ dashboard: { load: 1 } });
+  expect(session.getState()).toMatchObject({ dashboard: { n: 1 } });
 });
 
 test('aModeChosenJustBeforeAnotherChoiceIsKept', async () => {
@@ -169,7 +174,7 @@ test('aModeChosenJustBeforeAnotherChoiceIsKept', async () => {
   session.apply({ ...session.getState().query!, includeAgents: true });
   await settle();
 
-  expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: true } });
+  expect(session.getState()).toMatchObject({ dashboard: { metrics: [{ includeAgents: true, onlyAuthor: true }] } });
 });
 
 test('countingAgentsLoadsItWithoutLeavingTheDashboard', async () => {
@@ -182,7 +187,7 @@ test('countingAgentsLoadsItWithoutLeavingTheDashboard', async () => {
   expect({ meanwhile, ...session.getState() }).toMatchObject({
     meanwhile: false,
     query: { includeAgents: true },
-    dashboard: { includeAgents: true },
+    dashboard: { metrics: [{ includeAgents: true }] },
   });
 });
 
@@ -193,7 +198,7 @@ test('countingAgentsDuringALoadRestartsIt', async () => {
   session.chooseIncludeAgents(true);
   await settle();
 
-  expect(session.getState()).toMatchObject({ loading: false, dashboard: { includeAgents: true } });
+  expect(session.getState()).toMatchObject({ loading: false, dashboard: { metrics: [{ includeAgents: true }] } });
 });
 
 test('theChoiceToCountAgentsMadeOnGitHistoryIsKept', async () => {

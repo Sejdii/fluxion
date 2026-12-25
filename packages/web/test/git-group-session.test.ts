@@ -1,23 +1,13 @@
-import type { Dashboard, GitDashboard, GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aGitDashboard } from './builders/git-dashboard.js';
+import { aGroup } from './builders/group.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
-const available: GroupAvailability = {
-  id: 'pr',
-  label: 'Pull requests',
-  description: 'PRs',
-  chartCount: 7,
-  available: true,
-};
-const gitGroup: GroupAvailability = {
-  id: 'git',
-  label: 'Git history',
-  description: 'Git',
-  chartCount: 7,
-  available: true,
-};
+const available = aGroup();
+const gitGroup = aGroup({ id: 'git', label: 'Git history', description: 'Git' });
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 function sourceWith(calls: string[]) {
@@ -29,11 +19,11 @@ function sourceWith(calls: string[]) {
     count: async () => 3,
     dashboard: async () => {
       calls.push('dashboard');
-      return {} as Dashboard;
+      return aDashboard();
     },
     gitDashboard: async () => {
       calls.push('git');
-      return { metrics: [] } as unknown as GitDashboard;
+      return aGitDashboard();
     },
   });
 }
@@ -60,7 +50,7 @@ test('openingGitHistoryFetchesOnlyTheGitJobAndNoPullRequests', async () => {
 
   expect(calls).toEqual(['groups:app', 'git']);
   expect(session.getState()).toMatchObject({ activeGroup: 'git', loading: false, error: null });
-  expect(session.getState().gitDashboard).toEqual({ metrics: [] });
+  expect(session.getState().gitDashboard).toEqual(aGitDashboard());
 });
 
 test('openingPullRequestsFetchesNothingForGitHistory', async () => {

@@ -1,25 +1,16 @@
-import type { Dashboard, GroupAvailability } from '@fluxion/core';
+import type { GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import type { DashboardSource } from '../src/dashboard-state.js';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aGroup } from './builders/group.js';
+import { aLocalCacheSummary } from './builders/local-cache.js';
+import { aRepositoryOption } from './builders/repository-option.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
-const available: GroupAvailability = {
-  id: 'pr',
-  label: 'Pull requests',
-  description: 'PRs',
-  chartCount: 7,
-  available: true,
-};
-const unavailable: GroupAvailability = {
-  id: 'pr',
-  label: 'Pull requests',
-  description: 'PRs',
-  chartCount: 7,
-  available: false,
-  reason: 'acme/app needs gh to be logged in. Run `gh auth login`',
-};
+const available = aGroup();
+const unavailable = aGroup({ available: false, reason: 'acme/app needs gh to be logged in. Run `gh auth login`' });
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -28,12 +19,9 @@ function sourceWith(group: () => GroupAvailability) {
   const source = fakeSource({
     localCache: async () => {
       calls.push('localCache');
-      return { autoSave: false, bytes: 0 };
+      return aLocalCacheSummary();
     },
-    repositories: async () => [
-      { path: 'app', name: 'acme/app', host: 'github.com' },
-      { path: 'lib', name: 'acme/lib', host: 'github.com' },
-    ],
+    repositories: async () => [aRepositoryOption(), aRepositoryOption({ path: 'lib', name: 'acme/lib' })],
     groups: async (repos, refresh) => {
       calls.push(`groups:${repos.join(',')}${refresh ? ':refresh' : ''}`);
       return [group()];
@@ -44,7 +32,7 @@ function sourceWith(group: () => GroupAvailability) {
     },
     dashboard: async () => {
       calls.push('dashboard');
-      return {} as Dashboard;
+      return aDashboard();
     },
   });
   return { source, calls };
@@ -134,8 +122,8 @@ test('retryAsksTheServerToCheckTheGroupsAgainWhenNoneIsAvailable', async () => {
   expect(calls).toEqual(['groups:app,lib', 'groups:app,lib:refresh']);
 });
 
-const git: GroupAvailability = { id: 'git', label: 'Git', description: 'Commits', chartCount: 7, available: true };
-const lockedGit: GroupAvailability = { ...git, available: false, reason: 'acme/lib has no git history' };
+const git = aGroup({ id: 'git', label: 'Git', description: 'Commits' });
+const lockedGit = aGroup({ ...git, available: false, reason: 'acme/lib has no git history' });
 
 async function startedWith(groups: () => GroupAvailability[]) {
   const { source, calls } = sourceWith(() => available);

@@ -1,16 +1,18 @@
-import type { Dashboard, DashboardMetric, MetricPresentation, QueryPeriod, Trend } from '@fluxion/core';
+import type { DashboardMetric, MetricPresentation, QueryPeriod, Trend } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
-import { presented } from './presented.js';
+import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.js';
+import { presented } from './builders/presentation.js';
+import { aSummary } from './builders/summary.js';
+import { aTrend } from './builders/trend.js';
 
-const layers = { smoothed: [], steps: [] };
 const firstMonths = { periods: ['2026-01', '2026-02', '2026-03'], value: 14 };
 const lastMonths = { periods: ['2026-10', '2026-11', '2026-12'], value: 8.7 };
 
-const faster: Trend = { verdict: 'falling', percent: -38, first: firstMonths, last: lastMonths, ...layers };
+const faster = aTrend({ verdict: 'falling', percent: -38, first: firstMonths, last: lastMonths });
 
 const SLOWER: Partial<MetricPresentation> = { preference: 'lower', words: ['slower', 'faster'] };
 
@@ -22,26 +24,16 @@ const FACTS: Record<string, Partial<MetricPresentation>> = {
 };
 
 function metric(id: string, trend: Trend): DashboardMetric {
-  return {
+  return aDashboardMetric({
     ...presented(id, FACTS[id]),
     unit: 'hours',
-    rows: [],
     trend,
-    singleValue: { n: 40, values: { median: 20, p90: 40 } },
-  };
+    singleValue: aSummary({ n: 40, values: { median: 20, p90: 40 } }),
+  });
 }
 
 function detail(shown: DashboardMetric, period: QueryPeriod = 'monthly'): string {
-  const dashboard: Dashboard = {
-    period,
-    range: { since: '2026-01-01', until: '2026-12-31' },
-    n: 40,
-    fetchedAt: '2026-12-31T10:00:00Z',
-    lowSampleThreshold: 5,
-    dayPeriodMaxMonths: 12,
-    repositories: ['acme/app'],
-    metrics: [shown],
-  };
+  const dashboard = aDashboard({ period, n: 40, metrics: [shown] });
   return renderToStaticMarkup(<Detail dashboard={dashboard} metric={shown} />);
 }
 
@@ -67,16 +59,12 @@ test('theHeroNamesTheEndsTheTrendCompares', () => {
 });
 
 test('endsWithLeftOutPeriodsAreCalledCounted', () => {
-  const gappy: Trend = { ...faster, first: { periods: ['2026-01', '2026-03', '2026-04'], value: 14 } };
+  const gappy = aTrend({ ...faster, first: { periods: ['2026-01', '2026-03', '2026-04'], value: 14 } });
   const shown = {
     ...metric('totalReviewTime', gappy),
-    rows: ['2026-01', '2026-02', '2026-03', '2026-04'].map((period) => ({
-      period,
-      since: `${period}-01`,
-      until: `${period}-28`,
-      n: 5,
-      values: { median: 1 },
-    })),
+    rows: ['2026-01', '2026-02', '2026-03', '2026-04'].map((period) =>
+      aDashboardRow({ period, n: 5, values: { median: 1 } }),
+    ),
   };
 
   expect(detail(shown)).toContain('first 3 counted months');
@@ -91,31 +79,31 @@ test('aBetterTrendTonesTheStage', () => {
 });
 
 test('aRiseInMergedPullRequestsIsGood', () => {
-  const more: Trend = { ...faster, verdict: 'rising', percent: 25 };
+  const more = aTrend({ ...faster, verdict: 'rising', percent: 25 });
 
   expect(detail(metric('prsMerged', more))).toContain('class="stage tone-good"');
 });
 
 test('aTrendOfAMetricWithoutAPreferenceIsNeutral', () => {
-  const larger: Trend = { ...faster, verdict: 'rising', percent: 50 };
+  const larger = aTrend({ ...faster, verdict: 'rising', percent: 50 });
 
   expect(detail(metric('prSize', larger))).toContain('↗ 50% larger');
 });
 
 test('aRiseFromZeroIsWordedWithoutAPercent', () => {
-  const fromZero: Trend = { ...faster, verdict: 'rising', percent: null, first: { ...firstMonths, value: 0 } };
+  const fromZero = aTrend({ ...faster, verdict: 'rising', percent: null, first: { ...firstMonths, value: 0 } });
 
   expect(detail(metric('comments', fromZero))).toContain('↗ more, up from 0');
 });
 
 test('aSteadyTrendSaysWhy', () => {
-  const steady: Trend = { ...faster, verdict: 'steady', percent: 4 };
+  const steady = aTrend({ ...faster, verdict: 'steady', percent: 4 });
 
   expect(detail(metric('totalReviewTime', steady))).toMatch(/→ steady<.*The ends differ by less than 10%/);
 });
 
 test('aTrendThatIsNotClearSaysWhy', () => {
-  const unclear: Trend = { ...faster, verdict: 'noClearTrend', percent: 40 };
+  const unclear = aTrend({ ...faster, verdict: 'noClearTrend', percent: 40 });
 
   expect(detail(metric('totalReviewTime', unclear))).toMatch(
     /~ no clear trend<.*The periods in between move too unevenly to call it a trend/,
@@ -123,7 +111,7 @@ test('aTrendThatIsNotClearSaysWhy', () => {
 });
 
 test('notEnoughPeriodsSaysHowManyATrendNeeds', () => {
-  const tooFew: Trend = { verdict: 'notEnoughPeriods', usable: 4, needed: 6, ...layers };
+  const tooFew = aTrend({ verdict: 'notEnoughPeriods', usable: 4 });
 
   expect(detail(metric('totalReviewTime', tooFew))).toMatch(
     /not enough periods<.*A trend needs at least 6 usable periods; this range has 4\. Periods in progress, low samples and partial totals are left out\./,
@@ -147,13 +135,13 @@ test('theCardIsNamedWithItsTrend', () => {
 });
 
 test('theChartDrawsTheTrendOfTheShownMetric', () => {
-  const rows = Array.from({ length: 12 }, (_, index) => ({
-    period: `2026-${String(index + 1).padStart(2, '0')}`,
-    since: `2026-${String(index + 1).padStart(2, '0')}-01`,
-    until: `2026-${String(index + 1).padStart(2, '0')}-28`,
-    n: 5,
-    values: { median: 14 - index / 2, p90: 20 },
-  }));
+  const rows = Array.from({ length: 12 }, (_, index) =>
+    aDashboardRow({
+      period: `2026-${String(index + 1).padStart(2, '0')}`,
+      n: 5,
+      values: { median: 14 - index / 2, p90: 20 },
+    }),
+  );
 
   const markup = detail({ ...metric('totalReviewTime', faster), rows });
 

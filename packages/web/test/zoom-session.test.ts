@@ -1,10 +1,13 @@
-import type { Dashboard, GitDashboard, LocalCacheCoverage } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import type { LoadSession } from '../src/dashboard-state.js';
 import { createLoadSession } from '../src/load-session.js';
 import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aGitDashboard } from './builders/git-dashboard.js';
+import { aGroup } from './builders/group.js';
+import { aLocalCacheCoverage } from './builders/local-cache.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const spring = { since: '2026-03-01', until: '2026-04-30' };
@@ -20,15 +23,15 @@ function answerTo({ period, fitPeriod }: Query) {
 
 async function started(failing: (query: Query) => boolean = () => false, group = 'pr') {
   const loads: Query[] = [];
-  const answer = async <Answer>(query: Query): Promise<Answer> => {
+  const answer = async (query: Query) => {
     loads.push(query);
     if (failing(query)) throw new Error('No connection');
-    return answerTo(query) as Answer;
+    return answerTo(query);
   };
   const source = fakeSource({
-    groups: async () => [{ id: group, label: group, description: group, chartCount: 1, available: true }],
-    dashboard: (query) => answer<Dashboard>(query),
-    gitDashboard: (query) => answer<GitDashboard>(query),
+    groups: async () => [aGroup({ id: group, label: group, description: group })],
+    dashboard: async (query) => aDashboard(await answer(query)),
+    gitDashboard: async (query) => aGitDashboard(await answer(query)),
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
@@ -139,13 +142,13 @@ test('aChangedWorkScheduleAfterAFailedZoomStillFitsThePeriod', async () => {
 });
 
 test('aRepeatedZoomShowsTheLocalCacheAsItIsNow', async () => {
-  let savedMonths = 0;
+  const saved = aLocalCacheCoverage({
+    repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached: ['2026-10'] }],
+  });
+  let coverage = aLocalCacheCoverage();
   const source = fakeSource({
-    dashboard: async (query) => ({ ...answerTo(query), localCache: { savedMonths } }) as unknown as Dashboard,
-    saveRange: async () => {
-      savedMonths = 2;
-      return { savedMonths } as unknown as LocalCacheCoverage;
-    },
+    dashboard: async (query) => aDashboard({ ...answerTo(query), localCache: coverage }),
+    saveRange: async () => (coverage = saved),
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
@@ -156,7 +159,7 @@ test('aRepeatedZoomShowsTheLocalCacheAsItIsNow', async () => {
 
   const state = await after(session, (current) => current.zoom(spring));
 
-  expect(state.dashboard?.localCache).toEqual({ savedMonths: 2 });
+  expect(state.dashboard?.localCache).toEqual(saved);
 });
 
 test('aZoomIsIgnoredWhileLoading', async () => {

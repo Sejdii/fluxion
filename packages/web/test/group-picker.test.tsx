@@ -1,23 +1,16 @@
-import type { GroupAvailability } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Chooser, GroupTabs, NoGroupAvailable } from '../src/GroupPicker.js';
+import { aGroup } from './builders/group.js';
 
-const pullRequests: GroupAvailability = {
-  id: 'pr',
-  label: 'Pull requests',
-  description: 'Merged pull requests from GitHub',
-  chartCount: 7,
-  available: true,
-};
-const git: GroupAvailability = {
+const pullRequests = aGroup({ description: 'Merged pull requests from GitHub' });
+const git = aGroup({
   id: 'git',
   label: 'Git',
   description: 'Commits from local history',
-  chartCount: 7,
   available: false,
   reason: 'acme/lib has no git history',
-};
+});
 
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 

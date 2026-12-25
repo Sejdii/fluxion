@@ -1,20 +1,17 @@
-import type { Dashboard, GitDashboard, GroupAvailability, LocalCacheStorage, ShownSprint } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import type { LoadSession } from '../src/dashboard-state.js';
 import { createLoadSession } from '../src/load-session.js';
+import { aDashboard } from './builders/dashboard.js';
+import { aGitDashboard } from './builders/git-dashboard.js';
+import { aGroup } from './builders/group.js';
+import { aLocalCacheStorage } from './builders/local-cache.js';
+import { aShownSprint } from './builders/sprint.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const settle = () => new Promise((resolve) => setImmediate(resolve));
-const group = (id: string): GroupAvailability => ({
-  id,
-  label: id,
-  description: id,
-  chartCount: 1,
-  available: true,
-});
-const emptyStorage: LocalCacheStorage = { autoSave: false, bytes: 0, months: 0, repositories: [] };
+const group = (id: string) => aGroup({ id, label: id, description: id });
 
 function sourceWith(calls: string[], ids: string[]) {
   return fakeSource({
@@ -24,15 +21,15 @@ function sourceWith(calls: string[], ids: string[]) {
     },
     dashboard: async () => {
       calls.push('pr');
-      return {} as Dashboard;
+      return aDashboard();
     },
     gitDashboard: async () => {
       calls.push('git');
-      return { metrics: [] } as unknown as GitDashboard;
+      return aGitDashboard();
     },
-    saveSprint: async () => ({}) as ShownSprint,
+    saveSprint: async () => aShownSprint(),
     addAgent: async () => [],
-    deleteAll: async () => emptyStorage,
+    deleteAll: async () => aLocalCacheStorage(),
   });
 }
 

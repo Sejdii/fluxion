@@ -1,15 +1,15 @@
 import type { GitDashboard, GitDashboardMetric, MetricChart, MetricPresentation, Panel } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { dated, type MetricOverrides } from './dated-rows.js';
 import { Detail } from '../src/Detail.js';
 import { Rail } from '../src/Rail.js';
 import { DataTable } from '../src/DataTable.js';
 import { railMetricsOf } from '../src/metrics.js';
 import { CLOCK_DAY } from '../src/working-day.js';
-import { presented } from './presented.js';
-
-const noTrend = { verdict: 'notEnoughPeriods' as const, usable: 1, needed: 6, smoothed: [], steps: [] };
+import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from './builders/git-dashboard.js';
+import { presented } from './builders/presentation.js';
+import { aSummary } from './builders/summary.js';
+import { aTrend } from './builders/trend.js';
 
 const LINES: MetricChart = {
   title: 'Lines of code',
@@ -43,9 +43,15 @@ function charted(id: string) {
   return { ...presented(id, FACTS[id]), ...(chart ? { chart } : {}) };
 }
 
-function metric(id: string, unit: string, total: number, { rows, ...extra }: MetricOverrides = {}): GitDashboardMetric {
-  const drawn = dated(rows ?? PAIRS.map(([period, value]) => ({ period, n: 3, values: { total: value } })));
-  return { ...charted(id), unit, rows: drawn, singleValue: { n: 6, values: { total } }, trend: noTrend, ...extra };
+function metric(id: string, unit: string, total: number, extra: Partial<GitDashboardMetric> = {}): GitDashboardMetric {
+  const rows = PAIRS.map(([period, value]) => aGitDashboardRow({ period, values: { total: value } }));
+  return aGitDashboardMetric({
+    ...charted(id),
+    unit,
+    rows,
+    singleValue: aSummary({ n: 6, values: { total } }),
+    ...extra,
+  });
 }
 
 const PAIRS: [string, number][] = [
@@ -64,17 +70,12 @@ const metrics = [
   metric('commitsPerDay', 'commits/day', 0.4),
 ];
 
-const git: GitDashboard = {
-  period: 'monthly',
+const git = aGitDashboard({
   range: { since: '2026-03-01', until: '2026-04-30' },
   n: 6,
   fetchedAt: '2026-05-20T10:00:00.000Z',
-  dayPeriodMaxMonths: 12,
-  repositories: ['acme/app'],
   metrics,
-  panels: [],
-  emptyMessage: 'No commits in this range',
-};
+});
 
 function draw(overrides: Partial<GitDashboard> = {}, shown = 'linesChanged'): string {
   const dashboard = { ...git, ...overrides };
@@ -144,14 +145,11 @@ test('commitsAndTheirDailyRateAreDrawnAsTheirOwnCharts', () => {
 });
 
 function toneOfARise(id: string): string {
-  const rising = {
-    verdict: 'rising' as const,
-    percent: 40,
+  const rising = aTrend({
+    verdict: 'rising',
     first: { periods: ['2026-03'], value: 5 },
     last: { periods: ['2026-04'], value: 7 },
-    smoothed: [],
-    steps: [],
-  };
+  });
   return draw({ metrics: [metric(id, 'commits', 1, { trend: rising })] }, id);
 }
 
@@ -189,13 +187,13 @@ test('aRangeWithoutCommitsShowsTheGroupsOwnMessage', () => {
 });
 
 test('aPeriodInProgressIsMarkedInTheDataTableRows', () => {
-  const rows = [{ period: '2026-05', n: 0, values: { total: 0 }, inProgress: true as const }];
+  const rows = [aGitDashboardRow({ period: '2026-05', n: 0, values: { total: 0 }, inProgress: true })];
 
   expect(draw({ metrics: [metric('linesChanged', 'lines', 0, { rows })] })).toContain('in progress');
 });
 
 test('aPartialPeriodIsLabelledAsAPartialPeriodNotAMigration', () => {
-  const rows = [{ period: '2026-03', n: 1, values: { total: 5 }, partial: true as const }];
+  const rows = [aGitDashboardRow({ period: '2026-03', n: 1, values: { total: 5 }, partial: true })];
   const markup = draw({ metrics: [metric('linesChanged', 'lines', 5, { rows })] });
 
   expect(markup).toContain('Shaded: partial period');
@@ -224,15 +222,15 @@ test('noNoticeAppearsWithoutPanels', () => {
 
 test('aPeriodWithoutAValueIsAGapNotAZero', () => {
   const rows = [
-    { period: '2026-03', n: 3, values: { total: 2 } },
-    { period: '2026-04', n: 0, values: { total: null }, noCountedDays: true as const },
+    aGitDashboardRow({ period: '2026-03', values: { total: 2 } }),
+    aGitDashboardRow({ period: '2026-04', n: 0, values: { total: null }, noCountedDays: true }),
   ];
 
   expect(draw({ metrics: [metric('linesChangedPerDay', 'lines/day', 2, { rows })] })).toContain('Daily rate');
 });
 
 test('aPartialPeriodOfCommitsIsNotCalledAMigration', () => {
-  const rows = [{ period: '2026-03', n: 1, values: { total: 1 }, partial: true as const }];
+  const rows = [aGitDashboardRow({ period: '2026-03', n: 1, values: { total: 1 }, partial: true })];
   const markup = draw({ metrics: [metric('commits', 'commits', 1, { rows })] }, 'commits');
 
   expect(markup).toContain('Shaded: partial period');
@@ -240,7 +238,7 @@ test('aPartialPeriodOfCommitsIsNotCalledAMigration', () => {
 });
 
 test('theDataTableOfTheDailyRateOfCommitsCarriesTheRate', () => {
-  const rows = [{ period: '2026-03', n: 3, values: { total: 0.1 } }];
+  const rows = [aGitDashboardRow({ period: '2026-03', n: 3, values: { total: 0.1 } })];
   const table = renderToStaticMarkup(
     <DataTable metric={metric('commitsPerDay', 'commits/day', 0.1, { rows })} day={CLOCK_DAY} />,
   );
@@ -263,18 +261,17 @@ test('aSmallDailyRateOfCommitsIsNotShownAsZero', () => {
 
 function revertRate(): GitDashboardMetric {
   const rows = [
-    { period: '2026-03', n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
-    { period: '2026-04', n: 0, values: { share: null } },
+    aGitDashboardRow({ period: '2026-03', n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' }),
+    aGitDashboardRow({ period: '2026-04', n: 0, values: { share: null } }),
   ];
   const view = { kind: 'commitShare' as const, countLabel: 'Revert commits', valueLabel: 'Rate' };
-  return {
+  return aGitDashboardMetric({
     ...charted('revertRate'),
     unit: 'share',
     view,
-    rows: dated(rows),
-    singleValue: { n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' },
-    trend: noTrend,
-  };
+    rows,
+    singleValue: aSummary({ n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' }),
+  });
 }
 
 test('theRevertRateIsShownAsAPercentageWithItsCounts', () => {
@@ -293,7 +290,7 @@ test('theDataTableOfTheRevertRateShowsAGapForAPeriodWithoutCommits', () => {
 });
 
 test('aShareMetricOfPullRequestsIsNotDrawnAsTheRevertRate', () => {
-  const commented = { ...metric('commentedPrs', 'share', 50), singleValue: { n: 4, values: { share: 50 } } };
+  const commented = { ...metric('commentedPrs', 'share', 50), singleValue: aSummary({ n: 4, values: { share: 50 } }) };
   const table = renderToStaticMarkup(<DataTable metric={commented} day={CLOCK_DAY} />);
 
   expect(table).not.toContain('Revert commits');
