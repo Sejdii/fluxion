@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { groupAvailability, InMemoryGitHistorySource, listGroups, type GithubAccess } from '../../src/index.js';
+import { InMemoryGitHistorySource, listGroups, type GithubAccess } from '../../src/index.js';
+import { groupAvailability } from '../../src/metric-groups.js';
 
 const ready: GithubAccess = { state: 'ready', hosts: ['github.com'] };
 const app = { path: '.', name: 'acme/app', host: 'github.com' };
@@ -131,4 +132,13 @@ test('theReasonNamesEveryRepositoryThatCannotServeTheGroup', async () => {
 
   expect(group?.reason).toContain('acme/lib');
   expect(group?.reason).toContain('notes');
+});
+
+test('aListedGroupOffersNoWayToReadIt', () => {
+  const offered = listGroups().map((group) => Object.keys(group));
+
+  expect(offered).toEqual([
+    ['id', 'label', 'description', 'metrics', 'chartCount'],
+    ['id', 'label', 'description', 'metrics', 'chartCount'],
+  ]);
 });

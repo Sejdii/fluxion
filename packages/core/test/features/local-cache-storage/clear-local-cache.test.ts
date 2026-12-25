@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache, UsageError, clearLocalCache, localCacheStatus } from '../../../src/index.js';
+import { InMemoryLocalCache, UsageError } from '../../../src/index.js';
+import { clearLocalCache } from '../../../src/features/local-cache-storage/clear-local-cache.js';
+import { localCacheStatus } from '../../../src/features/local-cache-storage/local-cache-status.js';
 import { api, web } from '../../repositories/migration-fixtures.js';
 
 const docs = { ...web, name: 'docs' };

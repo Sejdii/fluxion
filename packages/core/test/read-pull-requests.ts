@@ -2,13 +2,13 @@ import {
   InMemoryExportStore,
   InMemoryGitHistorySource,
   InMemoryLocalCache,
-  groupOf,
   type Dashboard,
   type LocalCacheReader,
-  type MetricPorts,
-  type DashboardRequest,
   type ProgressListener,
 } from '../src/index.js';
+import { groupOf } from '../src/metric-groups.js';
+import type { MetricPorts } from '../src/metric-ports.js';
+import type { DashboardRequest } from '../src/features/dashboard/dashboard-query.js';
 
 type PullRequestRequest = Omit<DashboardRequest, 'family'> & { family?: string };
 

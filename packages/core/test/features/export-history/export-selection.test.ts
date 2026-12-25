@@ -3,10 +3,10 @@ import {
   InMemoryExportStore,
   InMemoryRepositoryFinder,
   UsageError,
-  exportFormerHistory,
   type ExportOutcome,
   type Migration,
 } from '../../../src/index.js';
+import { exportFormerHistory } from '../../../src/features/export-history/export-history.js';
 import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '../../repositories/migration-fixtures.js';
 import { exported } from './export-fixtures.js';
 

@@ -4,13 +4,13 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   UsageError,
-  explainPullRequest,
-  queryMetric,
   type MetricRequest,
   type PullRequestActivity,
   type PullRequestSource,
   type RepositoryRef,
 } from '../../src/index.js';
+import { explainPullRequest } from '../../src/features/explain/explain-pull-request.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

@@ -131,7 +131,7 @@ const groups: readonly MetricGroup[] = [
   },
 ];
 
-export function listGroups(): readonly MetricGroup[] {
+export function registeredGroups(): readonly MetricGroup[] {
   return groups;
 }
 

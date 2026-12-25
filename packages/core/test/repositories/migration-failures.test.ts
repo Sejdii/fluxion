@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { DataError, InMemoryRepositoryFinder, queryMetric, type Migration } from '../../src/index.js';
+import { DataError, InMemoryRepositoryFinder, type Migration } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
 import { api, hostWide, mergedOn, mergedPerPeriod, oldWeb, sourceWith, web } from './migration-fixtures.js';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };

@@ -3,9 +3,9 @@ import {
   InMemoryExportStore,
   InMemoryLocalCache,
   InMemoryRepositoryFinder,
-  saveRangeToLocalCache,
   type Migration,
 } from '../../../src/index.js';
+import { saveRangeToLocalCache } from '../../../src/features/save-range/save-range.js';
 import { mergedOn, now, oldWeb, sourceWith, web } from '../../repositories/migration-fixtures.js';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };

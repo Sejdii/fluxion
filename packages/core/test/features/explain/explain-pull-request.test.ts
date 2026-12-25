@@ -3,12 +3,11 @@ import {
   DataError,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  explainPullRequest,
   type Actor,
-  type ExplainRequest,
   type FetchedPullRequest,
   type RepositoryRef,
 } from '../../../src/index.js';
+import { explainPullRequest, type ExplainRequest } from '../../../src/features/explain/explain-pull-request.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const author: Actor = { login: 'ann', isBot: false };

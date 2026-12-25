@@ -6,10 +6,10 @@ import {
   InMemoryRepositoryFinder,
   type AgentListChanges,
   type CommitAuthor,
-  type DashboardRequest,
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../../src/index.js';
+import type { DashboardRequest } from '../../../src/features/dashboard/dashboard-query.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');

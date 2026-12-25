@@ -1,5 +1,4 @@
 import {
-  groupOf,
   type AgentListSetting,
   InMemoryExportStore,
   InMemoryGitHistorySource,
@@ -9,9 +8,10 @@ import {
   type GitHistorySource,
   type GitRepositoryFinder,
   type GitDashboard,
-  type GroupReadRequest,
   type WorkSchedule,
 } from '../../../src/index.js';
+import { groupOf } from '../../../src/metric-groups.js';
+import type { GroupReadRequest } from '../../../src/metric-groups.js';
 
 export const NOW = new Date('2026-05-20T10:00:00Z');
 export const repository = { path: '/work/app', name: 'acme/app' };

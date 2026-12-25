@@ -7,11 +7,11 @@ import {
   InMemoryExportStore,
   InMemoryRepositoryFinder,
   StaleExportError,
-  queryMetric,
-  queryPullRequestCount,
   type DashboardProgress,
   type Migration,
 } from '../../../src/index.js';
+import { queryMetric } from '../../../src/features/query-metric/query-metric.js';
+import { queryPullRequestCount } from '../../../src/features/count/count-query.js';
 import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '../../repositories/migration-fixtures.js';
 
 const file = 'web.json';

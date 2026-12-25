@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest';
-import {
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type DashboardRequest,
-  type WorkSchedule,
-} from '../../../src/index.js';
+import { InMemoryPullRequestSource, InMemoryRepositoryFinder, type WorkSchedule } from '../../../src/index.js';
+import type { DashboardRequest } from '../../../src/features/dashboard/dashboard-query.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 
 const now = new Date('2026-03-20T10:00:00Z');

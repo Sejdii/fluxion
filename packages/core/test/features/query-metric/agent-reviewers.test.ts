@@ -1,10 +1,7 @@
 import { expect, test } from 'vitest';
-import {
-  explainPullRequest,
-  queryMetric,
-  type AgentListChanges,
-  type PullRequestActivity,
-} from '../../../src/index.js';
+import { type AgentListChanges, type PullRequestActivity } from '../../../src/index.js';
+import { explainPullRequest } from '../../../src/features/explain/explain-pull-request.js';
+import { queryMetric } from '../../../src/features/query-metric/query-metric.js';
 import { agentBot, agentUser, ann, at, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 

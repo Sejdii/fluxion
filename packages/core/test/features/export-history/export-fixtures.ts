@@ -2,11 +2,11 @@ import {
   InMemoryExportStore,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  exportFormerHistory,
   type ExportOutcome,
   type Migration,
   type RepositoryRef,
 } from '../../../src/index.js';
+import { exportFormerHistory } from '../../../src/features/export-history/export-history.js';
 import { hostWide, now, web } from '../../repositories/migration-fixtures.js';
 
 export interface ExportRun {

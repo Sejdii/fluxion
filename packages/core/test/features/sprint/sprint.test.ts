@@ -1,12 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import {
-  InMemorySprintSetting,
-  UsageError,
-  resetSprint,
-  setSprint,
-  showSprint,
-  sprintOfPeriod,
-} from '../../../src/index.js';
+import { InMemorySprintSetting, UsageError } from '../../../src/index.js';
+import { resetSprint, setSprint, showSprint, sprintOfPeriod } from '../../../src/features/sprint/sprint-use-cases.js';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
 const SUNDAY_NIGHT = new Date('2026-05-17T23:30:00Z');

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { queryGitMetric, type CommitActivity } from '../../../src/index.js';
+import { type CommitActivity } from '../../../src/index.js';
+import { queryGitMetric } from '../../../src/features/lines-changed/git-metric-query.js';
 import { commit, NOW, ports, repository } from './git-read.js';
 
 const coAuthored: CommitActivity = {

@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest';
-import {
-  InMemoryAgentListSetting,
-  type AgentListChanges,
-  type CommitActivity,
-  type GroupReadRequest,
-} from '../../../src/index.js';
+import { InMemoryAgentListSetting, type AgentListChanges, type CommitActivity } from '../../../src/index.js';
+import type { GroupReadRequest } from '../../../src/metric-groups.js';
 import { commit, metricById, NOW, other, ports, queryGitDashboard, repository } from './git-read.js';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };

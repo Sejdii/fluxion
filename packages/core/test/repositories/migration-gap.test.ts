@@ -1,6 +1,7 @@
 import { readPullRequests } from '../read-pull-requests.js';
 import { expect, test } from 'vitest';
-import { InMemoryRepositoryFinder, queryMetric, type Migration } from '../../src/index.js';
+import { InMemoryRepositoryFinder, type Migration } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
 import { api, hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './migration-fixtures.js';
 
 const onlyFrom: Migration = { repository: web, from: '2026-03-10' };

@@ -73,6 +73,15 @@ const cliSyntaxInCore = [
   { selector: `TemplateElement[value.raw=${cliSyntax}]`, message: NO_CLI_SYNTAX },
 ];
 
+const NO_BEHAVIOUR =
+  'The index offers behaviour only through use cases. Export only types from a feature or the metric groups.';
+const fromBehaviour = '[source.value=/features\\u002F|metric-groups\\./]';
+const behaviourInIndex = [
+  `ExportNamedDeclaration[exportKind='value']${fromBehaviour} > ExportSpecifier[exportKind='value']`,
+  `ExportAllDeclaration[exportKind='value']${fromBehaviour}`,
+  `ImportDeclaration[importKind='value']${fromBehaviour}`,
+].map((selector) => ({ selector, message: NO_BEHAVIOUR }));
+
 const NO_FACTORY =
   'Only the composition root creates use cases. Take the interface as a parameter and let composition.ts pass it in.';
 const factories = '^(create\\w*UseCases|createFetchedActivity|readStartingValues)$';
@@ -130,6 +139,10 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
   { files: ['packages/core/src/**/*.ts'], rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] } },
+  {
+    files: ['packages/core/src/index.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore, ...behaviourInIndex] },
+  },
   {
     files: ['packages/server/src/**/*.ts', 'packages/cli/src/**/*.ts'],
     ignores: ['packages/cli/src/composition.ts'],

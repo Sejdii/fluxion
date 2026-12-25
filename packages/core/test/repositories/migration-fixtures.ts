@@ -1,12 +1,12 @@
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
-  queryMetric,
   type MetricRequest,
   type Migration,
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
 
 export const web: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'web' };
 export const api: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'api' };

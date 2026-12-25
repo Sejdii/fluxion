@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { queryMetric, type DashboardMetric, type MetricOptions, type PullRequestActivity } from '../../../src/index.js';
+import { type DashboardMetric, type MetricOptions, type PullRequestActivity } from '../../../src/index.js';
+import { queryMetric } from '../../../src/features/query-metric/query-metric.js';
 import { agentBot, agentUser, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 

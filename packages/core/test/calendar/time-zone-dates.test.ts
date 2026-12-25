@@ -3,14 +3,14 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   parseWorkSchedule,
-  queryMetric,
-  queryPullRequestCount,
   type Migration,
-  type MetricPorts,
   type MetricRequest,
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../src/index.js';
+import { queryMetric } from '../../src/features/query-metric/query-metric.js';
+import { queryPullRequestCount } from '../../src/features/count/count-query.js';
+import type { MetricPorts } from '../../src/metric-ports.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-06-20T10:00:00Z');

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { groupAvailability, InMemoryGitHistorySource, InMemoryPullRequestSource, DataError } from '../../src/index.js';
+import { InMemoryGitHistorySource, InMemoryPullRequestSource, DataError } from '../../src/index.js';
+import { groupAvailability } from '../../src/metric-groups.js';
 import { queryGitDashboard } from '../features/lines-changed/git-read.js';
 
 const option = { path: '/work/app', name: 'acme/app', host: 'gitlab.com' };
