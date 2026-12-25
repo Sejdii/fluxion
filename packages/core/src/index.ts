@@ -168,3 +168,5 @@ export type { AgentTally } from './metrics/agent-prs.js';
 export type { ChartDimension, MetricChart } from './metrics/metric-chart.js';
 export type { MetricPresentation, Preference } from './metrics/presentation.js';
 export type { ViewKind } from './metrics/view-kind.js';
+export { createSprintUseCases } from './use-cases/sprint-use-cases.js';
+export type { SprintUseCasePorts, SprintUseCases } from './use-cases/sprint-use-cases.js';

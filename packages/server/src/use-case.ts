@@ -10,7 +10,7 @@ import type {
   PullRequestCount,
   RepositoryOption,
   RepositoryRef,
-  ShownSprint,
+  SprintUseCases,
   WorkSchedule,
 } from '@fluxion/core';
 
@@ -44,11 +44,6 @@ export interface GroupsQuery {
   refresh: boolean;
 }
 
-export interface SprintUseCase {
-  show(timeZone?: string): Promise<ShownSprint | undefined>;
-  set(start: string, end: string, timeZone?: string): Promise<ShownSprint>;
-}
-
 export interface AgentListUseCase {
   list(): Promise<AgentEntry[]>;
   add(entry: string): Promise<AgentEntry[]>;
@@ -59,7 +54,7 @@ export interface AgentListUseCase {
 export interface DashboardUseCase {
   agents: AgentListUseCase;
   timeZone: string | null;
-  sprint: SprintUseCase;
+  sprint: Pick<SprintUseCases, 'show' | 'set'>;
   localCache: LocalCacheUseCase;
   count(query: CountQuery): Promise<PullRequestCount>;
   read(groupId: string, query: DashboardQuery, onProgress?: ProgressListener): Promise<GroupResult>;

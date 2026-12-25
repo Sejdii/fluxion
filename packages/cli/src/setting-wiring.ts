@@ -1,27 +1,18 @@
 import {
   addAgent,
+  createSprintUseCases,
   listAgents,
   removeAgent,
   resetAgents,
   resetDefaultPort,
-  resetSprint,
   setDefaultPort,
-  setSprint,
   showDefaultPort,
-  showSprint,
   type AgentListSetting,
   type DefaultPortSetting,
   type SprintSetting,
 } from '@fluxion/core';
-import type { AgentListUseCase, SprintUseCase } from '@fluxion/server';
-import type { AgentRunners, PortRunners, SprintRunners } from './program.js';
-
-export function sprintUseCase(setting: SprintSetting, now: () => Date): SprintUseCase {
-  return {
-    show: (timeZone) => showSprint(setting, now(), timeZone),
-    set: (start, end, timeZone) => setSprint(setting, { start, end }, now(), timeZone),
-  };
-}
+import type { AgentListUseCase } from '@fluxion/server';
+import type { AgentRunners, PortRunners } from './program.js';
 
 export function agentListUseCase(setting: AgentListSetting): AgentListUseCase {
   return {
@@ -30,11 +21,6 @@ export function agentListUseCase(setting: AgentListSetting): AgentListUseCase {
     remove: (entry) => removeAgent(setting, entry),
     reset: () => resetAgents(setting),
   };
-}
-
-function sprintRunners(setting: SprintSetting, now: () => Date): SprintRunners {
-  const { show, set } = sprintUseCase(setting, now);
-  return { showSprint: show, setSprint: set, resetSprint: () => resetSprint(setting) };
 }
 
 function agentRunners(setting: AgentListSetting): AgentRunners {
@@ -52,11 +38,11 @@ function portRunners(setting: DefaultPortSetting): PortRunners {
 
 interface Settings {
   defaultPort: DefaultPortSetting;
-  sprint: SprintSetting;
   agentList: AgentListSetting;
+  sprint: SprintSetting;
   now(): Date;
 }
 
-export function settingRunners({ defaultPort, sprint, agentList, now }: Settings) {
-  return { ...portRunners(defaultPort), ...sprintRunners(sprint, now), ...agentRunners(agentList) };
+export function settingRunners({ defaultPort, agentList, sprint, now }: Settings) {
+  return { ...portRunners(defaultPort), ...agentRunners(agentList), sprint: createSprintUseCases({ sprint, now }) };
 }

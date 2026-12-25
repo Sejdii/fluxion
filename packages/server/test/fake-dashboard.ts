@@ -1,4 +1,5 @@
-import type { AgentListUseCase, DashboardUseCase, LocalCacheUseCase, SprintUseCase } from '../src/index.js';
+import type { AgentListUseCase, DashboardUseCase, LocalCacheUseCase } from '../src/index.js';
+import { fakeSprint } from '../../core/test/use-case-fakes.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 
@@ -12,10 +13,6 @@ export function fakeLocalCache(overrides: Partial<LocalCacheUseCase> = {}): Loca
     saveRange: unused,
     ...overrides,
   };
-}
-
-export function fakeSprint(overrides: Partial<SprintUseCase> = {}): SprintUseCase {
-  return { show: unused, set: unused, ...overrides };
 }
 
 export function fakeAgents(overrides: Partial<AgentListUseCase> = {}): AgentListUseCase {

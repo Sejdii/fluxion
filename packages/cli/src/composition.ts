@@ -5,6 +5,7 @@ import {
   chooseDashboardPort,
   CachingPullRequestSource,
   clearLocalCache,
+  createSprintUseCases,
   InMemoryCache,
   localCacheStatus,
   overrideWorkSchedule,
@@ -45,7 +46,7 @@ import {
   type RunningServer,
 } from '@fluxion/server';
 import { groupPortsContextOf, groupPortsOf, requestedOf, type GroupPortsContext } from './group-ports.js';
-import { agentListUseCase, settingRunners, sprintUseCase } from './setting-wiring.js';
+import { agentListUseCase, settingRunners } from './setting-wiring.js';
 import { sessionCached } from './session-cached.js';
 import { gitMetric, gitProblems } from './git-history.js';
 import { openBrowser } from './open-browser.js';
@@ -188,7 +189,7 @@ function dashboardUseCase(
   return {
     localCache: localCacheUseCase(adapters, pullRequests, requests),
     timeZone: start.workSchedule?.timeZone ?? null,
-    sprint: sprintUseCase(adapters.sprint, now),
+    sprint: createSprintUseCases(adapters),
     agents: agentListUseCase(adapters.agentList),
     repositories: selection.options,
     count: async ({ repos, workSchedule, ...query }) =>

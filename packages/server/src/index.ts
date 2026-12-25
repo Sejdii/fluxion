@@ -8,5 +8,4 @@ export type {
   DashboardUseCase,
   GroupsQuery,
   LocalCacheUseCase,
-  SprintUseCase,
 } from './use-case.js';

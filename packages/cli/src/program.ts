@@ -13,12 +13,13 @@ import {
   type MetricOptions,
   type MetricRequest,
   type MetricResult,
+  type SprintUseCases,
   type WorkSchedule,
 } from '@fluxion/core';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
 import { addCache, type CacheRunners } from './cache-command.js';
 import { addPort, type PortRunners } from './port-command.js';
-import { addSprint, type SprintRunners } from './sprint-command.js';
+import { addSprint } from './sprint-command.js';
 import { addAgentList, type AgentRunners } from './agent-command.js';
 import { addMigration, type RunExportHistory } from './migration-command.js';
 import { repositoryPaths } from './repository-paths.js';
@@ -33,7 +34,6 @@ import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-ta
 export type { CliIo } from './cli-io.js';
 export type { ExportHistoryRequest, RunExportHistory } from './migration-command.js';
 export type { PortRunners } from './port-command.js';
-export type { SprintRunners } from './sprint-command.js';
 export type { AgentRunners } from './agent-command.js';
 export type {
   CacheRunners,
@@ -73,7 +73,8 @@ export interface ServeRequest {
 
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
-export interface Runners extends CacheRunners, PortRunners, SprintRunners, AgentRunners {
+export interface Runners extends CacheRunners, PortRunners, AgentRunners {
+  sprint: SprintUseCases;
   exportHistory: RunExportHistory;
   metric: RunMetric;
   explain: RunExplain;
@@ -270,7 +271,7 @@ function buildProgram(runners: Runners, io: CliIo): Command {
   addMigration(program, runners.exportHistory, io);
   addCache(program, runners, io);
   addPort(program, runners, io);
-  addSprint(program, runners, io);
+  addSprint(program, runners.sprint, io);
   addAgentList(program, runners, io);
   return program;
 }
