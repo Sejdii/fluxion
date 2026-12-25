@@ -1,4 +1,3 @@
-import { resolve } from 'node:path';
 import type {
   AgentListSetting,
   ExportStore,
@@ -9,8 +8,8 @@ import type {
   PullRequestSource,
   RepositoryOption,
   RepositoryFinder,
+  RepositoryLocator,
 } from '@fluxion/core';
-import type { RepositoryLocator } from './repository-selection.js';
 
 export interface GroupPortsContext {
   pullRequests: PullRequestSource;
@@ -52,7 +51,7 @@ export function groupPortsOf(context: GroupPortsContext, repositories: Requested
     gitRepositories: {
       find: async () =>
         (await repositories.options()).map(({ path, name }) => ({
-          path: resolve(context.locator.directory, path),
+          path: context.locator.resolve(path),
           name,
         })),
     },

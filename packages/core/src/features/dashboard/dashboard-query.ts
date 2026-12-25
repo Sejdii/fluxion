@@ -246,9 +246,3 @@ export async function queryLocalCacheCoverage(
   const { range, timeZone } = resolvePeriods(request, now, true);
   return localCacheCoverageOf(ports.localCache, await selectedHistoryOf(ports, timeZone), range, now);
 }
-
-export interface RepositoryOption {
-  path: string;
-  name: string;
-  host?: string;
-}
