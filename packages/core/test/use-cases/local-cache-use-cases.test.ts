@@ -1,0 +1,74 @@
+import { expect, test } from 'vitest';
+import { createDashboardUseCases, createLocalCacheUseCases, type SaveOutcome } from '../../src/index.js';
+import { mergedOn, web, world } from './dashboard-world.js';
+
+const april = { since: '2026-04-01', until: '2026-04-30' };
+
+test('savingARangeReportsEachSavedMonth', async () => {
+  const { ports, localCache } = world();
+  const reported: SaveOutcome[] = [];
+
+  await createLocalCacheUseCases(ports).saveRange({ ...april, repos: ['web'], force: false }, (outcome) =>
+    reported.push(outcome),
+  );
+
+  expect(reported).toEqual([{ status: 'saved', repository: 'github.com/acme/web', days: april, pullRequests: 1 }]);
+  expect(localCache.savedPullRequests(web, april)).toEqual([mergedOn('2026-04-10')]);
+});
+
+test('savingTheViewedRangeAnswersItsCoverage', async () => {
+  const { ports } = world();
+
+  const coverage = await createLocalCacheUseCases(ports).saveViewedRange({ period: 'monthly', ...april });
+
+  expect(coverage.repositories).toEqual([
+    { repository: 'github.com/acme/web', months: ['2026-04'], cached: ['2026-04'] },
+  ]);
+});
+
+test('turningAutoSaveOnSavesTheMonthsTheDashboardHasFetched', async () => {
+  const { ports, localCache } = world();
+  await createDashboardUseCases(ports).read('pr', { period: 'monthly', ...april });
+  const useCases = createLocalCacheUseCases(ports);
+
+  await useCases.turnAutoSave(true);
+
+  expect((await useCases.status()).autoSave).toBe(true);
+  expect(localCache.savedPullRequests(web, april)).toEqual([mergedOn('2026-04-10')]);
+});
+
+test('turningAutoSaveOffSavesNothing', async () => {
+  const { ports } = world();
+  await createDashboardUseCases(ports).read('pr', { period: 'monthly', ...april });
+  const useCases = createLocalCacheUseCases(ports);
+
+  await useCases.turnAutoSave(false);
+
+  expect((await useCases.storage()).months).toBe(0);
+});
+
+test('clearingTheLocalCacheAnswersWhatWasDeleted', async () => {
+  const { ports } = world();
+  const useCases = createLocalCacheUseCases(ports);
+  await useCases.saveRange({ ...april, repos: ['web'], force: false }, () => undefined);
+
+  const cleared = await useCases.clear(web);
+
+  expect([cleared.months, (await useCases.storage()).months]).toEqual([1, 0]);
+});
+
+test('aRangeWithoutDaysSavesTheDefaultRange', async () => {
+  const { ports } = world();
+
+  const outcomes = await createLocalCacheUseCases(ports).saveRange({ repos: ['web'], force: false }, () => undefined);
+
+  expect(outcomes.map(({ days }) => days.since)).toContain('2026-04-01');
+});
+
+test('anEmptyFirstDayIsRefusedAndNothingIsSaved', async () => {
+  const { ports, localCache } = world();
+  const range = { since: '', repos: ['web'], force: false };
+
+  await expect(createLocalCacheUseCases(ports).saveRange(range, () => undefined)).rejects.toThrow('Invalid date ""');
+  expect(await localCache.usage()).toEqual([]);
+});
