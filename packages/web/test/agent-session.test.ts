@@ -1,7 +1,6 @@
 import type { AgentEntry, Dashboard, GitDashboard, GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
-import type { Query } from '../src/query.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 
@@ -173,20 +172,65 @@ test('aModeChosenJustBeforeAnotherChoiceIsKept', async () => {
   expect(session.getState()).toMatchObject({ dashboard: { includeAgents: true, onlyAuthor: true } });
 });
 
-async function loadingOnlyWithoutTheMode(query: Query): Promise<Dashboard> {
-  if (query.onlyAuthor) throw new Error('No answer');
-  return {} as Dashboard;
-}
+test('countingAgentsLoadsItWithoutLeavingTheDashboard', async () => {
+  const session = await startedCountingLoads();
 
-test('aModeThatFailsToLoadIsNotKept', async () => {
-  const source = fakeSource({ dashboard: loadingOnlyWithoutTheMode });
+  session.chooseIncludeAgents(true);
+  const meanwhile = session.getState().loading;
+  await settle();
+
+  expect({ meanwhile, ...session.getState() }).toMatchObject({
+    meanwhile: false,
+    query: { includeAgents: true },
+    dashboard: { includeAgents: true },
+  });
+});
+
+test('countingAgentsDuringALoadRestartsIt', async () => {
+  const session = await startedCountingLoads();
+
+  session.apply({ ...session.getState().query!, period: 'weekly' });
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ loading: false, dashboard: { includeAgents: true } });
+});
+
+test('theChoiceToCountAgentsMadeOnGitHistoryIsKept', async () => {
+  const session = await startedOnGitHistory();
+
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ query: { includeAgents: true }, agentsError: null });
+});
+
+test('countingAgentsBeforeAGroupIsChosenLoadsNothing', async () => {
+  const source = fakeSource({ groups: async () => [gitGroup, { ...gitGroup, id: 'pr' }] });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
   await settle();
 
-  session.chooseAgentMode(true);
+  session.chooseIncludeAgents(true);
   await settle();
 
-  expect(session.getState()).toMatchObject({ agentsError: 'No answer' });
-  expect(session.getState().query?.onlyAuthor).toBeUndefined();
+  expect(session.getState()).toMatchObject({ query: { includeAgents: true }, dashboard: null, agentsError: null });
+});
+
+test('theAgentListOpensWithItsEntries', async () => {
+  const session = await started();
+
+  session.openAgents();
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agentsOpen: true, agents: [] });
+});
+
+test('theAgentListCloses', async () => {
+  const session = await started();
+  session.openAgents();
+
+  session.closeAgents();
+
+  expect(session.getState().agentsOpen).toBe(false);
 });

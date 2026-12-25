@@ -19,9 +19,9 @@ import { afterDelete, saveRange, showLocalCacheSummary, turnAutoSave } from './l
 import { openGitHistory } from './git-history-session.js';
 import { openStorage } from './storage-session.js';
 import { afterSprint, saveSprint } from './sprint-session.js';
-import { agentActions, type AgentActions, type AgentSource, type AgentState } from './agent-session.js';
+import { agentActions, NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from './agent-session.js';
 
-export interface DashboardState extends Pick<AgentState, 'agents' | 'agentsError'> {
+export interface DashboardState extends Pick<AgentState, 'agents' | 'agentsError' | 'agentModeError' | 'agentsOpen'> {
   options: RepositoryOption[];
   serverTimeZone: string | null;
   groups: GroupAvailability[];
@@ -107,8 +107,7 @@ const INITIAL: DashboardState = {
   storage: null,
   sprint: null,
   sprintError: null,
-  agents: null,
-  agentsError: null,
+  ...NO_AGENTS,
 };
 export const PULL_REQUESTS = 'pr';
 export { GIT_HISTORY } from './git-history-session.js';

@@ -1,0 +1,79 @@
+import type { Dashboard } from '@fluxion/core';
+import { expect, test } from 'vitest';
+import { createLoadSession } from '../src/load-session.js';
+import type { Query } from '../src/query.js';
+import { fakeSource } from './fake-source.js';
+import { memoryStorage } from './memory-storage.js';
+
+const today = new Date('2026-05-20T15:00:00Z');
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+async function loadingOnlyWithoutTheMode(query: Query): Promise<Dashboard> {
+  if (query.onlyAuthor) throw new Error('No answer');
+  return {} as Dashboard;
+}
+
+test('aModeThatFailsToLoadIsNotKept', async () => {
+  const source = fakeSource({ dashboard: loadingOnlyWithoutTheMode });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+
+  session.chooseAgentMode(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agentModeError: 'No answer', agentsError: null });
+  expect(session.getState().query?.onlyAuthor).toBeUndefined();
+});
+
+async function loadingOnlyWithoutAgents(query: Query): Promise<Dashboard> {
+  if (query.includeAgents) throw new Error('No answer');
+  return {} as Dashboard;
+}
+
+test('aChoiceToCountAgentsThatFailsToLoadIsReportedWithTheAgentList', async () => {
+  const source = fakeSource({ dashboard: loadingOnlyWithoutAgents });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agentsError: 'No answer', agentModeError: null });
+  expect(session.getState().query?.includeAgents).toBeUndefined();
+});
+
+async function loadingOnlyWithoutTheModeButWithAgents(query: Query): Promise<Dashboard> {
+  if (query.onlyAuthor) throw new Error('No answer');
+  return { includeAgents: query.includeAgents ?? false } as unknown as Dashboard;
+}
+
+async function startedFailingTheMode() {
+  const source = fakeSource({ dashboard: loadingOnlyWithoutTheModeButWithAgents });
+  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  session.start();
+  await settle();
+  return session;
+}
+
+test('aFailedReloadNeverRestoresAChoiceThatWasNotLoaded', async () => {
+  const session = await startedFailingTheMode();
+
+  session.chooseIncludeAgents(true);
+  session.chooseAgentMode(true);
+  await settle();
+
+  expect(session.getState().query?.includeAgents).toBeUndefined();
+});
+
+test('aModeErrorGoesAwayOnceALaterReloadSucceeds', async () => {
+  const session = await startedFailingTheMode();
+  session.chooseAgentMode(true);
+  await settle();
+
+  session.chooseIncludeAgents(true);
+  await settle();
+
+  expect(session.getState()).toMatchObject({ agentModeError: null });
+});

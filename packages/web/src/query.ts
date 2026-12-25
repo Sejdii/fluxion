@@ -60,7 +60,7 @@ export function queryKey(query: Query): string {
 }
 
 export function selectionKey(query: Query): string {
-  return queryKey({ ...query, period: 'monthly', onlyAuthor: false });
+  return queryKey({ ...query, period: 'monthly', onlyAuthor: false, includeAgents: false });
 }
 
 export function queryString(query: Query, refresh: boolean): string {
