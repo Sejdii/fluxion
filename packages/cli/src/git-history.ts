@@ -1,12 +1,11 @@
-import { resolve } from 'node:path';
 import {
   queryGitMetric,
   type AgentListSetting,
   type GitHistorySource,
   type GitRepositoryFinder,
   type GitMetricRequest,
+  type RepositoryLocator,
 } from '@fluxion/core';
-import type { RepositoryLocator } from './repository-selection.js';
 
 interface GitAdapters {
   gitHistory: GitHistorySource;
@@ -19,14 +18,14 @@ function gitRepositories({ repositories }: GitAdapters, paths: string[] | undefi
   return {
     find: async () =>
       (await repositories.locate(paths)).map(({ path, name }) => ({
-        path: resolve(repositories.directory, path),
+        path: repositories.resolve(path),
         name,
       })),
   };
 }
 
 export function gitProblems({ gitHistory, repositories }: GitAdapters): Pick<GitHistorySource, 'problemWith'> {
-  return { problemWith: (path) => gitHistory.problemWith(resolve(repositories.directory, path)) };
+  return { problemWith: (path) => gitHistory.problemWith(repositories.resolve(path)) };
 }
 
 export function gitMetric(adapters: GitAdapters, repos: string[] | undefined, request: GitMetricRequest) {

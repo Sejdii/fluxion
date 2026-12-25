@@ -11,7 +11,7 @@ import {
   localCacheStatus,
   overrideWorkSchedule,
   explainPullRequest,
-  exportFormerHistory,
+  createHistoryExportUseCases,
   groupAvailability,
   groupOf,
   listMetricOptions,
@@ -29,6 +29,7 @@ import {
   type GithubAccess,
   type LocalCache,
   type MetricPorts,
+  type RepositoryLocator,
   type Migration,
   type PullRequestSource,
   type Sprint,
@@ -51,7 +52,7 @@ import { sessionCached } from './session-cached.js';
 import { gitMetric, gitProblems } from './git-history.js';
 import { openBrowser } from './open-browser.js';
 import type { Runners, ServeRequest } from './program.js';
-import { locatedRepositories, dashboardRepositories, type RepositoryLocator } from './repository-selection.js';
+import { locatedRepositories, dashboardRepositories } from './repository-selection.js';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
@@ -278,8 +279,7 @@ export function composeRunners(adapters: Adapters, start: StartDashboard = start
       return queryMetric(ports, request, now());
     },
     explain: ({ repos, ...request }) => explainPullRequest(portsFor(repos), request),
-    exportHistory: async ({ repos, migration, force }, report) =>
-      exportFormerHistory(await hostPorts(adapters, repos, migration), { force }, now(), report),
+    history: createHistoryExportUseCases(adapters),
     saveToLocalCache: async ({ repos, migration, since, until, force }, report) => {
       const ports = { ...(await hostPorts(adapters, repos, migration)), localCache: adapters.localCache };
       return saveRangeToLocalCache(ports, { since, until, force }, now(), report);

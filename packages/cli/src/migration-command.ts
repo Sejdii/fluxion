@@ -1,19 +1,8 @@
 import type { Command } from '@commander-js/extra-typings';
-import { DataError, UsageError, type ExportOutcome } from '@fluxion/core';
+import { DataError, UsageError, type ExportOutcome, type HistoryExportUseCases } from '@fluxion/core';
 import { formatExportOutcome, formatExportSummary } from './format-export.js';
 import type { CliIo } from './cli-io.js';
 import { repositoryPaths } from './repository-paths.js';
-
-export interface ExportHistoryRequest {
-  repos: string[];
-  force: boolean;
-  migration?: string;
-}
-
-export type RunExportHistory = (
-  request: ExportHistoryRequest,
-  report: (outcome: ExportOutcome) => void,
-) => Promise<ExportOutcome[]>;
 
 function checkAllExported(outcomes: ExportOutcome[]): void {
   const failed = outcomes.filter((outcome) => outcome.status === 'failed').length;
@@ -21,7 +10,7 @@ function checkAllExported(outcomes: ExportOutcome[]): void {
     throw new DataError(`${failed} former ${failed === 1 ? 'repository' : 'repositories'} could not be exported`);
 }
 
-export function addMigration(program: Command, run: RunExportHistory, io: CliIo): void {
+export function addMigration(program: Command, history: HistoryExportUseCases, io: CliIo): void {
   program
     .command('migration')
     .description('Work with migrated repositories')
@@ -41,7 +30,7 @@ export function addMigration(program: Command, run: RunExportHistory, io: CliIo)
         force: options.force ?? false,
         ...(options.migration === undefined ? {} : { migration: options.migration }),
       };
-      const outcomes = await run(request, (outcome) => io.stdout(formatExportOutcome(outcome)));
+      const outcomes = await history.exportFormer(request, (outcome) => io.stdout(formatExportOutcome(outcome)));
       io.stdout(formatExportSummary(outcomes));
       checkAllExported(outcomes);
     });
