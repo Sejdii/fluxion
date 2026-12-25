@@ -3,6 +3,7 @@ import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import type { AgentRule, AgentTally } from '../agent-prs.js';
 import type { DistributionMeasure } from '../distribution.js';
 import type { LineTotals } from '../lines-changed.js';
+import type { OptionSelection } from '../metric-option.js';
 import type { Measurement } from '../measurement.js';
 import type { MetricInfo } from '../metric-info.js';
 import type { Presentation, UnplacedPresentation } from '../presentation.js';
@@ -49,7 +50,7 @@ export interface DailyRateVariant {
 export interface CommitVariant {
   id: string;
   dailyRateId: string;
-  selectedBy: { option: string; value: string };
+  selectedBy: OptionSelection;
   switchLabel: string;
   presentation: UnplacedPresentation;
   dailyRatePresentation: UnplacedPresentation;

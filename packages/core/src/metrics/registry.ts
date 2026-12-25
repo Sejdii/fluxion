@@ -34,8 +34,8 @@ export function listMetricsOf(family: string): MetricSummary[] {
   return listMetrics().filter((metric) => metric.family === family);
 }
 
-export function listMetricOptions(family?: string): DeclaredMetricOption[] {
-  return describedOptions(family === undefined ? allMetrics : infosOf(family));
+export function listMetricOptions(family: string): DeclaredMetricOption[] {
+  return describedOptions(infosOf(family));
 }
 
 export function definitionsOf(family: string): PullRequestMetricDefinition[] {

@@ -56,7 +56,7 @@ function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = 
     },
   });
   const useCase = fakeDependencies({ localCache });
-  const app = createDashboardServer(useCase, { staticRoot: '/srv/web', metricOptions: [], quickAnswerMs });
+  const app = createDashboardServer(useCase, { staticRoot: '/srv/web', quickAnswerMs });
   const request = (path: string, init?: RequestInit) => app.request(path, init);
   return Object.assign(state, { request });
 }

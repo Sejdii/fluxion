@@ -20,7 +20,6 @@ const migrated: Dashboard = {
 function appAnswering(query: (query: DashboardQuery) => Promise<Dashboard>) {
   return createDashboardServer(fakeDependencies({ dashboard: { read: (_group, request) => query(request) } }), {
     staticRoot: '/nowhere',
-    metricOptions: [],
   });
 }
 

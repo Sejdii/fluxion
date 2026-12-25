@@ -11,10 +11,20 @@ test('anOptionWithAllowedValuesIsReadAsItsValue', async () => {
   };
   const api = createDashboardServer(fakeDependencies({ dashboard: { read } }), {
     staticRoot: '/srv/web',
-    metricOptions: [{ name: 'part', help: '', allowed: ['both', 'added'] }],
   });
 
   await api.request('/api/git/jobs?period=monthly&part=added', { method: 'POST' });
 
   expect(queries).toEqual([{ period: 'monthly', options: { part: 'added' } }]);
+});
+
+test('anUnknownValueOfAnOptionIsABadRequestNamingTheAllowedOnes', async () => {
+  const api = createDashboardServer(fakeDependencies(), { staticRoot: '/srv/web' });
+
+  const response = await api.request('/api/git/jobs?period=monthly&part=bogus', { method: 'POST' });
+
+  expect({ status: response.status, body: (await response.json()) as unknown }).toEqual({
+    status: 400,
+    body: { error: 'Unknown part "bogus". Allowed: changed, added, deleted' },
+  });
 });

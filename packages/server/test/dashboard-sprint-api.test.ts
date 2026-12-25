@@ -10,7 +10,6 @@ const SHOWN: ShownSprint = { sprint: SET, current: { since: '2026-05-18', until:
 function apiOver(sprint: Partial<SprintUseCases>, dashboard: Partial<DashboardUseCases> = {}) {
   return createDashboardServer(fakeDependencies({ sprint: fakeSprint(sprint), dashboard }), {
     staticRoot: '/srv/web',
-    metricOptions: [],
   });
 }
 

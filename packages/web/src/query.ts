@@ -1,4 +1,4 @@
-import type { Period } from '@fluxion/core';
+import type { MetricOptions, Period } from '@fluxion/core';
 import { settingsKey, settingsParams, type DashboardSettings } from './dashboard-settings.js';
 
 export type { Period };
@@ -8,10 +8,8 @@ export interface Range {
   until: string;
 }
 
-export interface AgentChoices {
-  onlyAuthor?: boolean;
+export interface AgentChoices extends Pick<MetricOptions, 'onlyAuthor' | 'includeAgents'> {
   gitOnlyAuthor?: boolean;
-  includeAgents?: boolean;
 }
 
 export interface Query extends Range, DashboardSettings, AgentChoices {

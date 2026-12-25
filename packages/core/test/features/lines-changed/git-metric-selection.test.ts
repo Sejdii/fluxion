@@ -57,7 +57,7 @@ test('aCommitBelongsToTheDayOfItsCommitterDateInTheWorkScheduleTimeZone', async 
 });
 
 test('anUnknownPartIsAUsageError', async () => {
-  const query = queryGitMetric(ports({}), { ...march, options: { part: 'everything' } }, NOW);
+  const query = queryGitMetric(ports({}), { ...march, options: { part: 'everything' as 'added' } }, NOW);
 
   await expect(query).rejects.toThrow('Unknown part "everything". Allowed: changed, added, deleted');
 });

@@ -6,8 +6,7 @@ import {
   parseWorkSchedule,
   type AgentEntry,
   listGroups,
-  type MetricOption,
-  type MetricOptions,
+  metricOptionsFrom,
   type GroupResult,
   type DashboardProgress,
   type LocalCacheCoverage,
@@ -42,17 +41,7 @@ function workScheduleOf(params: URLSearchParams): WorkSchedule | null | undefine
   return parseWorkSchedule({ days, hours, timeZone });
 }
 
-function optionValue(params: URLSearchParams, { name, allowed }: MetricOption): string | true | undefined {
-  if (allowed) return params.get(name) ?? undefined;
-  return params.get(name) === 'true' ? true : undefined;
-}
-
-function optionsOf(params: URLSearchParams, declared: readonly MetricOption[]): MetricOptions {
-  const given = declared.map((option) => [option.name, optionValue(params, option)] as const);
-  return Object.fromEntries(given.filter(([, value]) => value !== undefined));
-}
-
-function queryOf(params: URLSearchParams, declared: readonly MetricOption[]): DashboardQuery {
+function queryOf(params: URLSearchParams): DashboardQuery {
   const period = params.get('period');
   if (!period) throw new UsageError('Missing query parameter "period"');
   const query: DashboardQuery = { period };
@@ -65,7 +54,7 @@ function queryOf(params: URLSearchParams, declared: readonly MetricOption[]): Da
   if (until) query.until = until;
   if (repos) query.repos = repos;
   if (params.get('fitPeriod') === 'true') query.fitPeriod = true;
-  const options = optionsOf(params, declared);
+  const options = metricOptionsFrom(({ name }) => params.get(name) ?? undefined);
   if (Object.keys(options).length > 0) query.options = options;
   return query;
 }
@@ -91,11 +80,11 @@ function answerJob<Result, Progress>(context: Context, job: Job<Result, Progress
 }
 
 function addJobRoutes(app: Hono, { dashboard }: ServerDependencies, settings: JobSettings): void {
-  const { metricOptions, quickAnswerMs } = settings;
+  const { quickAnswerMs } = settings;
   listGroups().forEach(({ id }) => {
     const jobs = new Jobs<GroupResult, DashboardProgress>();
     app.post(`/api/${id}/jobs`, async (context) => {
-      const { query, refresh } = dashboardRequestOf(context, metricOptions);
+      const { query, refresh } = dashboardRequestOf(context);
       if (refresh) await dashboard.refresh();
       const job = jobs.start((onProgress) => dashboard.read(id, query, onProgress));
       await settledWithin(job, quickAnswerMs);
@@ -129,7 +118,7 @@ function addDeletionRoutes(app: Hono, localCache: ServerDependencies['localCache
 }
 
 function addLocalCacheRoutes(app: Hono, { localCache }: ServerDependencies, settings: JobSettings): void {
-  const { metricOptions, quickAnswerMs } = settings;
+  const { quickAnswerMs } = settings;
   const jobs = new Jobs<LocalCacheCoverage>();
   app.get('/api/local-cache', async (context) => context.json(await localCache.status()));
   app.get('/api/local-cache/storage', async (context) => context.json(await localCache.storage()));
@@ -140,7 +129,7 @@ function addLocalCacheRoutes(app: Hono, { localCache }: ServerDependencies, sett
     return context.json(await localCache.status());
   });
   app.post('/api/local-cache/jobs', async (context) => {
-    const { query } = dashboardRequestOf(context, metricOptions);
+    const { query } = dashboardRequestOf(context);
     const job = jobs.start(() => localCache.saveViewedRange(query));
     await settledWithin(job, quickAnswerMs);
     return answerJob(context, job);
@@ -187,26 +176,25 @@ function addGroupsRoute(app: Hono, { dashboard }: ServerDependencies): void {
   });
 }
 
-function dashboardRequestOf(context: Context, declared: readonly MetricOption[]) {
+function dashboardRequestOf(context: Context) {
   const params = new URL(context.req.url).searchParams;
-  return { query: queryOf(params, declared), refresh: params.get('refresh') === 'true' };
+  return { query: queryOf(params), refresh: params.get('refresh') === 'true' };
 }
 
 export interface DashboardAppOptions {
   staticRoot: string;
-  metricOptions: readonly MetricOption[];
   quickAnswerMs?: number;
 }
 
-type JobSettings = Required<Pick<DashboardAppOptions, 'metricOptions' | 'quickAnswerMs'>>;
+type JobSettings = Required<Pick<DashboardAppOptions, 'quickAnswerMs'>>;
 
 export function createDashboardApp(dependencies: ServerDependencies, options: DashboardAppOptions): Hono {
-  const { staticRoot, metricOptions, quickAnswerMs = QUICK_ANSWER_MS } = options;
+  const { staticRoot, quickAnswerMs = QUICK_ANSWER_MS } = options;
   if (!isAbsolute(staticRoot)) throw new Error(`Static root must be an absolute path, got "${staticRoot}"`);
   const app = new Hono();
   const { dashboard } = dependencies;
-  addJobRoutes(app, dependencies, { metricOptions, quickAnswerMs });
-  addLocalCacheRoutes(app, dependencies, { metricOptions, quickAnswerMs });
+  addJobRoutes(app, dependencies, { quickAnswerMs });
+  addLocalCacheRoutes(app, dependencies, { quickAnswerMs });
   app.get('/api/pr/count', async (context) =>
     context.json(await dashboard.count(countQueryOf(new URL(context.req.url).searchParams))),
   );

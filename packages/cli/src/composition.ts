@@ -9,7 +9,6 @@ import {
   createLocalCacheUseCases,
   createMetricUseCases,
   createSprintUseCases,
-  listMetricOptions,
   readStartingValues,
   type CachingPullRequestSource,
   type DashboardUseCasePorts,
@@ -58,7 +57,7 @@ export async function composeDashboard(
 export type StartDashboard = (dependencies: ServerDependencies, port: number) => Promise<RunningServer>;
 
 export function dashboardServer(dependencies: ServerDependencies, staticRoot = WEB_ROOT): DashboardServer {
-  return createDashboardServer(dependencies, { staticRoot, metricOptions: listMetricOptions() });
+  return createDashboardServer(dependencies, { staticRoot });
 }
 
 export function startDashboard(dependencies: ServerDependencies, port = ANY_FREE_PORT): Promise<RunningServer> {

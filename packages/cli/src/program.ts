@@ -8,9 +8,9 @@ import {
   listFamilies,
   parseWorkSchedule,
   listMetricOptions,
+  metricOptionsFrom,
   listMetricsOf,
   type MetricOption,
-  type MetricOptions,
   type MetricUseCases,
   type MetricResult,
   type SprintUseCases,
@@ -26,7 +26,7 @@ import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
 import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
 import { formatJson } from './format-json.js';
-import { chosenVariant, flagSyntaxOf, givenOptions, usageHint } from './metric-options.js';
+import { chosenVariant, flagSyntaxOf, usageHint } from './metric-options.js';
 import { errorText } from './error-text.js';
 import type { Query } from './format-lines.js';
 import { formatLinesTable, formatTable, hasLines, noRateNote } from './format-table.js';
@@ -199,8 +199,10 @@ function familyQuery(family: string, command: Command) {
   return query;
 }
 
-function extrasOf(declared: readonly MetricOption[], parsed: MetricOptions & { migration?: string }) {
-  const options = givenOptions(declared, ({ name }) => parsed[name]);
+type ParsedFlags = Partial<Record<MetricOption['name'], string | boolean>> & { migration?: string };
+
+function extrasOf(parsed: ParsedFlags) {
+  const options = metricOptionsFrom(({ name }) => parsed[name]);
   const chosen = Object.keys(options).length > 0 ? { options } : {};
   return { request: { ...migrationOf(parsed), ...chosen }, options };
 }
@@ -219,7 +221,7 @@ function addFamily(program: Command, family: string, metrics: MetricUseCases, io
     .addHelpText('after', familyHelp(family));
   const declared = listMetricOptions(family);
   familyQuery(family, command).action(async (metric, statistic, period, options) => {
-    const extras = extrasOf(declared, options as MetricOptions & { migration?: string });
+    const extras = extrasOf(options as ParsedFlags);
     const workSchedule = workScheduleOf(options);
     const asked = { family, metric, statistic, period, since: options.since, until: options.until };
     const request = { ...asked, ...(workSchedule ? { workSchedule } : {}), ...extras.request };
