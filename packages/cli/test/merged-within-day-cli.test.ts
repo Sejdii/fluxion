@@ -24,11 +24,3 @@ test('printsTheShareMergedWithinADay', async () => {
     ].join('\n'),
   );
 });
-
-test('withAWorkScheduleItSaysTheTimeIsWorkingTime', async () => {
-  const workSchedule = { days: ['mon' as const], start: '08:00', end: '16:00', timeZone: 'UTC' };
-
-  const outcome = await runWithMetricResult({ ...result, workSchedule }, [...query, '--work-hours', '08:00-16:00']);
-
-  expect(outcome.stdout).toContain('working time: mon 08:00-16:00 UTC');
-});

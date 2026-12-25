@@ -74,6 +74,16 @@ test('aPullRequestThatTakesExactlyTheLimitCounts', async () => {
   expect(await shareOf([pullRequest('2026-02-10T08:00:00Z', '2026-02-11T08:00:01Z')])).toBe(0);
 });
 
+test('aPullRequestWithAHumanResponseCountsLikeOneWithout', async () => {
+  const quick = pullRequest('2026-02-10T08:00:00Z', '2026-02-10T13:00:00Z', 1);
+  const responded = {
+    ...pullRequest('2026-02-10T08:00:00Z', '2026-02-10T13:00:00Z', 2),
+    comments: [{ actor: { login: 'bob', isBot: false }, at: '2026-02-10T09:00:00Z' }],
+  };
+
+  expect(await shareOf([quick, responded])).toBe(100);
+});
+
 test('theLimitFollowsTheLengthOfTheWorkingDay', async () => {
   const longDay = parseWorkSchedule({ days: 'mon-fri', hours: '08:00-18:00', timeZone: 'UTC' });
   const shortDay = parseWorkSchedule({ days: 'mon-fri', hours: '08:00-14:00', timeZone: 'UTC' });

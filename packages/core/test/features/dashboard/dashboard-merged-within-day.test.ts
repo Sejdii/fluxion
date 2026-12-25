@@ -52,7 +52,7 @@ test('mergedWithinDayIsAPanelOfTotalReviewTimeAndNotAMetricOfItsOwn', async () =
   const { metrics } = await dashboardOf(month('2026-02', 1, 1));
 
   expect(metrics.map((metric) => metric.id)).not.toContain('mergedWithinDay');
-  expect(metrics.find((metric) => metric.id === 'totalReviewTime')?.reviewTimeMap).toBeDefined();
+  expect(metrics.find((metric) => metric.id === 'totalReviewTime')?.sharePanel?.title).toBe('Merged within a day');
 });
 
 test('eachPeriodAndTheWholeRangeHaveTheShareAndTheCounts', async () => {
@@ -64,7 +64,22 @@ test('eachPeriodAndTheWholeRangeHaveTheShareAndTheCounts', async () => {
     { n: 0, part: 0, share: null },
   ]);
   expect(panel?.singleValue).toMatchObject({ n: 11, part: 5, values: { share: 45.5 } });
-  expect(panel?.rows[2]?.inProgress).toBe(true);
+});
+
+test('thePeriodInProgressIsMarked', async () => {
+  const panel = await panelOf(month('2026-03', 1, 0));
+
+  expect(panel?.rows.map((row) => row.inProgress)).toEqual([undefined, undefined, true]);
+});
+
+test('theShareFollowsTheWorkScheduleOfTheDashboard', async () => {
+  const fridayToMonday = [pullRequest(1, '2026-02-09T14:00:00Z', 72)];
+  const workSchedule = parseWorkSchedule({ days: 'mon-fri', hours: '08:00-16:00', timeZone: 'UTC' });
+
+  const clock = await panelOf(fridayToMonday);
+  const working = await panelOf(fridayToMonday, { workSchedule });
+
+  expect([clock?.singleValue.values.share, working?.singleValue.values.share]).toEqual([0, 100]);
 });
 
 test('aRisingShareIsFaster', async () => {
@@ -109,4 +124,12 @@ test('theTrendFollowsTheShare', async () => {
   const panel = await panelOf(pullRequests, { since: '2025-01-01', until: '2025-10-31' });
 
   expect(panel?.trend.verdict).toBe('rising');
+});
+
+test('aOneHourWorkingDayIsNamedInTheSingular', async () => {
+  const workSchedule = parseWorkSchedule({ days: 'mon-fri', hours: '08:00-09:00', timeZone: 'UTC' });
+
+  const panel = await panelOf([], { workSchedule });
+
+  expect(panel?.description).toContain('(1 hour of working time)');
 });

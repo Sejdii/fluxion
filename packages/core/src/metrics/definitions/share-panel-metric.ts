@@ -1,7 +1,5 @@
+import { percentShare } from '../percent-share.js';
 import type { PanelMetricDefinition, SharePanelDeclaration } from './types.js';
-
-const PERCENT = 100;
-const DECIMALS = 10;
 
 type Declared = Pick<PanelMetricDefinition, 'id' | 'description' | 'readsAgents' | 'options' | 'inWorkingTime'> & {
   sharePanel: SharePanelDeclaration;
@@ -16,10 +14,7 @@ export function sharePanelMetric(declared: Declared): PanelMetricDefinition {
     unit: 'share',
     perPullRequest: true,
     panelOnly: true,
-    calculate: (pullRequests, _statistic, measurement) => {
-      if (pullRequests.length === 0) return null;
-      const part = declared.sharePanel.partCount(pullRequests, measurement);
-      return Math.round((part / pullRequests.length) * PERCENT * DECIMALS) / DECIMALS;
-    },
+    calculate: (pullRequests, _statistic, measurement) =>
+      percentShare(declared.sharePanel.partCount(pullRequests, measurement), pullRequests.length),
   };
 }

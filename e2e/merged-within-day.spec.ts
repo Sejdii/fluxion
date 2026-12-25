@@ -36,5 +36,6 @@ test('thePanelAppearsUnderTotalReviewTimeBeforeTheReviewTimeMap', async ({ page,
 
   await expect(panel(page)).toContainText('50% over the range (1 of 2 PRs)');
   await expect(panel(page)).toContainText('within 24 hours');
-  await expect(page.locator('figure').first()).toHaveAccessibleName('Merged within a day');
+  await expect(page.locator('figure').nth(0)).toHaveAccessibleName('Merged within a day');
+  await expect(page.locator('figure').nth(1)).toHaveClass(/review-time-map/);
 });
