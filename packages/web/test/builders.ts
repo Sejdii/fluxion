@@ -9,6 +9,7 @@ import type {
   GitDashboardRow,
   GroupAvailability,
   LocalCacheCoverage,
+  LocalCacheStorage,
   LocalCacheSummary,
   MetricPresentation,
   NotEnoughPeriods,
@@ -132,6 +133,10 @@ export function aRepositoryOption(overrides: Partial<RepositoryOption> = {}): Re
 
 export function aLocalCacheSummary(overrides: Partial<LocalCacheSummary> = {}): LocalCacheSummary {
   return { autoSave: false, bytes: 0, ...overrides };
+}
+
+export function aLocalCacheStorage(overrides: Partial<LocalCacheStorage> = {}): LocalCacheStorage {
+  return { autoSave: false, bytes: 0, months: 0, repositories: [], ...overrides };
 }
 
 export function aLocalCacheCoverage(overrides: Partial<LocalCacheCoverage> = {}): LocalCacheCoverage {

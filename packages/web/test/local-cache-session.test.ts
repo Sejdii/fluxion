@@ -1,9 +1,9 @@
-import type { Dashboard, LocalCacheStorage } from '@fluxion/core';
+import type { Dashboard } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
-import { aDashboard, aLocalCacheCoverage, aLocalCacheSummary } from './builders.js';
+import { aDashboard, aLocalCacheCoverage, aLocalCacheStorage, aLocalCacheSummary } from './builders.js';
 
 const coverage = (cached: string[]) =>
   aLocalCacheCoverage({ repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached }] });
@@ -11,8 +11,7 @@ const coverage = (cached: string[]) =>
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 const app = { host: 'github.com', owner: 'acme', name: 'app' };
-const fullStorage: LocalCacheStorage = {
-  autoSave: false,
+const fullStorage = aLocalCacheStorage({
   bytes: 4096,
   months: 1,
   repositories: [
@@ -25,8 +24,8 @@ const fullStorage: LocalCacheStorage = {
       former: false,
     },
   ],
-};
-const emptyStorage: LocalCacheStorage = { autoSave: false, bytes: 0, months: 0, repositories: [] };
+});
+const emptyStorage = aLocalCacheStorage();
 
 function storageSource(summary: { bytes: number }) {
   const empty = async () => {
