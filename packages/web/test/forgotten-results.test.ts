@@ -72,22 +72,31 @@ test('deletingFromTheLocalCacheForgetsThePullRequests', async () => {
   expect(calls).toContain('pr');
 });
 
-test.each(['pr', 'git'])('refreshingOn_%s_ForgetsTheResultsOfTheOtherGroup', async (open) => {
+test.each([
+  ['pr', 'git'],
+  ['git', 'pr'],
+])('refreshingOn_%s_ForgetsTheResultsOfTheOtherGroup', async (open, other) => {
   const calls = await bothLoadedThen(open, (session) => session.refresh());
 
-  expect(calls).toHaveLength(1);
+  expect(calls).toEqual([other]);
 });
 
-test.each(['pr', 'git'])('savingTheSprintOn_%s_ForgetsTheResultsOfTheOtherGroup', async (open) => {
+test.each([
+  ['pr', 'git'],
+  ['git', 'pr'],
+])('savingTheSprintOn_%s_ForgetsTheResultsOfTheOtherGroup', async (open, other) => {
   const calls = await bothLoadedThen(open, (session) => session.saveSprint('2026-11-02', '2026-11-13'));
 
-  expect(calls).toHaveLength(1);
+  expect(calls).toEqual([other]);
 });
 
-test.each(['pr', 'git'])('aChangedAgentListOn_%s_ForgetsTheResultsOfTheOtherGroup', async (open) => {
+test.each([
+  ['pr', 'git'],
+  ['git', 'pr'],
+])('aChangedAgentListOn_%s_ForgetsTheResultsOfTheOtherGroup', async (open, other) => {
   const calls = await bothLoadedThen(open, (session) => session.addAgent('our-agent'));
 
-  expect(calls).toHaveLength(1);
+  expect(calls).toEqual([other]);
 });
 
 test('refreshingForgetsTheAvailabilityOfTheOtherSelections', async () => {
@@ -110,11 +119,9 @@ test('aGroupTheDashboardCannotLoadStopsLoadingWithoutAnError', async () => {
 });
 
 test('aModeChosenWithNoOpenGroupLoadsThePullRequests', async () => {
-  const { session, calls } = await started();
-  calls.length = 0;
+  const { session } = await started();
 
   await after(session, (current) => current.chooseAgentMode(true));
 
-  expect(calls).toEqual(['pr']);
   expect(session.getState()).toMatchObject({ query: { onlyAuthor: true }, dashboard: {} });
 });

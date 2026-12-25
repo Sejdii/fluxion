@@ -90,7 +90,7 @@ export function agentActions(context: AgentContext): AgentActions {
   return {
     chooseAgentMode(onlyAuthor) {
       const { query, activeGroup } = store.getState();
-      const mode = context.loaderFor(activeGroup).onlyAuthor(onlyAuthor);
+      const mode = context.loaderFor(activeGroup).onlyAuthorChange(onlyAuthor);
       if (query) reloadInPlace(context, { ...query, ...mode }, 'agentModeError');
     },
     chooseIncludeAgents(includeAgents) {

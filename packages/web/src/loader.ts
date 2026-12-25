@@ -28,7 +28,7 @@ export interface ForgetsResults {
 
 export interface ReloadsInPlace {
   reload(query: Query, options: LoadOptions): Promise<Partial<LoadedResults>>;
-  onlyAuthor(choice: boolean): Partial<Query>;
+  onlyAuthorChange(choice: boolean): Partial<Query>;
 }
 
 export type Loader = OpensGroup & ForgetsResults & ReloadsInPlace;

@@ -59,6 +59,6 @@ export function createGitHistoryLoader(context: GitContext): Loader {
     open: (query, refresh, ticket) => openGitHistory(context, cache, query, { refresh, ticket }),
     forget: () => cache.clear(),
     reload: async (query, options) => ({ gitDashboard: await resolveGit(context, cache, query, options) }),
-    onlyAuthor: (gitOnlyAuthor) => ({ gitOnlyAuthor }),
+    onlyAuthorChange: (gitOnlyAuthor) => ({ gitOnlyAuthor }),
   };
 }

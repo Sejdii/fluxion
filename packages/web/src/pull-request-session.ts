@@ -83,7 +83,7 @@ export function createPullRequestLoader(context: PullRequestContext): PullReques
     open: (query, refresh, ticket) => openPullRequests(context, cache, query, { refresh, ticket }),
     forget: () => cache.clear(),
     reload: (query, options) => reloadPullRequests(context, cache, query, options),
-    onlyAuthor: (onlyAuthor) => ({ onlyAuthor }),
+    onlyAuthorChange: (onlyAuthor) => ({ onlyAuthor }),
     updateCoverage(query, localCache) {
       const key = queryKey(query);
       const saved = cache.get(key);
