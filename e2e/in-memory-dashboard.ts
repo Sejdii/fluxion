@@ -56,7 +56,7 @@ export async function startInMemoryDashboard(
 ): Promise<InMemoryDashboard> {
   const stores = inMemoryStores();
   const { source, localCache, autoSave, sprint, agentList } = stores;
-  const dashboard = await composeDashboard(
+  const dependencies = await composeDashboard(
     adaptersOver({
       pullRequests: source,
       repositories: locatedIn(repositories),
@@ -71,6 +71,6 @@ export async function startInMemoryDashboard(
     }),
     {},
   );
-  const { url, close } = await startDashboard(dashboard);
-  return { url, ...stores, gitHistory, refresh: () => dashboard.refresh(), close };
+  const { url, close } = await startDashboard(dependencies);
+  return { url, ...stores, gitHistory, refresh: () => dependencies.dashboard.refresh(), close };
 }

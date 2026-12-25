@@ -1,8 +1,8 @@
-import type { AgentEntry, AgentListUseCases } from '@fluxion/core';
+import type { AgentEntry, AgentListUseCases, DashboardQuery } from '@fluxion/core';
 import { expect, test } from 'vitest';
-import { createDashboardServer, type DashboardQuery, type DashboardUseCase } from '../src/index.js';
+import { createDashboardServer } from '../src/index.js';
 import { fakeAgents } from '../../core/test/use-case-fakes.js';
-import { fakeDashboard } from './fake-dashboard.js';
+import { fakeDependencies } from './fake-dependencies.js';
 import { recordingChange } from './recording-change.js';
 
 const METRIC_OPTIONS = [
@@ -10,8 +10,8 @@ const METRIC_OPTIONS = [
   { name: 'includeAgents', help: '' },
 ] as const;
 
-function serverOver(useCase: Partial<DashboardUseCase>) {
-  return createDashboardServer(fakeDashboard(useCase), { staticRoot: '/srv/web', metricOptions: METRIC_OPTIONS });
+function serverOver(overrides: Parameters<typeof fakeDependencies>[0]) {
+  return createDashboardServer(fakeDependencies(overrides), { staticRoot: '/srv/web', metricOptions: METRIC_OPTIONS });
 }
 
 const ENTRIES: AgentEntry[] = [{ entry: 'claude', builtIn: true, disabled: false }];
@@ -32,7 +32,7 @@ test('theModeIsARequestParameter', async () => {
     queries.push(query);
     return Promise.reject(new Error('answered elsewhere'));
   };
-  const api = serverOver({ read });
+  const api = serverOver({ dashboard: { read } });
 
   await api.request('/api/pr/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
 
@@ -45,7 +45,7 @@ test('theGitHistoryModeIsARequestParameter', async () => {
     reads.push([group, query]);
     return Promise.reject(new Error('answered elsewhere'));
   };
-  const api = serverOver({ read });
+  const api = serverOver({ dashboard: { read } });
 
   await api.request('/api/git/jobs?period=monthly&onlyAuthor=true', { method: 'POST' });
 
@@ -58,7 +58,7 @@ test('includeAgentsIsARequestParameter', async () => {
     queries.push(query);
     return Promise.reject(new Error('answered elsewhere'));
   };
-  const api = serverOver({ read });
+  const api = serverOver({ dashboard: { read } });
 
   await api.request('/api/pr/jobs?period=monthly&includeAgents=true', { method: 'POST' });
 
