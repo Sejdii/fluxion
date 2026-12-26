@@ -8,3 +8,5 @@ export async function outcomeOf(dependencies: CliDependencies, args: string[]) {
   });
   return outcome;
 }
+
+export const printed = (stdout: string) => ({ code: 0, stderr: '', stdout });
