@@ -22,7 +22,7 @@ const result: GroupResult = {
 };
 
 function deployments() {
-  const seen = { queries: [] as GroupQuery[], refreshes: 0 };
+  const seen = { queries: [] as GroupQuery[], refreshes: 0, rechecks: 0 };
   const group: MetricGroup = {
     listing: {
       id: 'deploys',
@@ -38,6 +38,7 @@ function deployments() {
       seen.queries.push(query);
       return Promise.resolve(result);
     },
+    recheckAvailability: () => (seen.rechecks += 1),
     refresh: () => Promise.resolve(void (seen.refreshes += 1)),
   };
   const useCases = createDashboardUseCases({
@@ -83,4 +84,12 @@ test('anAddedGroupIsRefreshedWithTheDashboard', async () => {
   await useCases.refresh();
 
   expect(seen.refreshes).toBe(1);
+});
+
+test('anAddedGroupRechecksItsAvailabilityWhenTheGroupsAreRefreshed', async () => {
+  const { useCases, seen } = deployments();
+
+  await useCases.groups({ refresh: true });
+
+  expect([seen.rechecks, seen.refreshes]).toEqual([1, 0]);
 });

@@ -11,7 +11,7 @@ import {
 } from '../features/local-cache-storage/local-cache-status.js';
 import { saveRangeToLocalCache, type SaveOutcome } from '../features/save-range/save-range.js';
 import type { PullRequestSource, RepositoryRef } from '../source/pull-request-source.js';
-import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './dashboard-view.js';
+import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './query-resolver.js';
 import { pullRequestViewOf, type PullRequestView, type PullRequestViewPorts } from './pull-request-view.js';
 import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.js';
 

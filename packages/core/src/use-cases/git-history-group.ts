@@ -37,10 +37,11 @@ export function createGitHistoryGroup(ports: GitHistoryGroupPorts): MetricGroup 
       return problem ? gitProblemText(name, problem) : null;
     },
     read: async ({ repos, ...request }) => {
-      selection.requested(repos);
+      selection.check(repos);
       const repositories = gitRepositoriesOf(locator, () => selection.optionsOf(repos));
       return queryGitDashboard({ history: gitHistory, repositories, agentList }, request, ports.now());
     },
+    recheckAvailability: () => undefined,
     refresh: () => Promise.resolve(),
   };
 }

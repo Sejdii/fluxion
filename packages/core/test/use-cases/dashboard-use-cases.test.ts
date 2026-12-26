@@ -63,6 +63,17 @@ test('theFetchedPullRequestsAreKeptUntilARefresh', async () => {
   expect([kept, await merged(useCases)]).toEqual([1, 2]);
 });
 
+test('refreshingTheGroupsKeepsTheFetchedPullRequests', async () => {
+  const { ports, pullRequests } = world();
+  const useCases = dashboardOver(ports);
+  await merged(useCases);
+  pullRequests.set(web, [mergedOn('2026-04-10'), mergedOn('2026-04-20', 4)]);
+
+  await availability(useCases, true);
+
+  expect(await merged(useCases)).toBe(1);
+});
+
 test('refreshingReadsTheGithubAccessAgain', async () => {
   const useCases = changingAccess(world().ports, ready, missing);
   await availability(useCases);

@@ -38,6 +38,7 @@ export interface MetricGroup {
   listing: GroupListing;
   unavailableReason(repository: Repository): Promise<string | null>;
   read(query: GroupQuery, onProgress?: ProgressListener): Promise<GroupResult>;
+  recheckAvailability(): void;
   refresh(): Promise<void>;
 }
 

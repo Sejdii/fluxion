@@ -5,7 +5,7 @@ import { queryDashboard } from '../features/dashboard/dashboard-query.js';
 import type { GroupListing, MetricGroup, Repository } from '../metric-groups.js';
 import { chartCountOf, infosOf } from '../metrics/registry.js';
 import type { PullRequestSource } from '../source/pull-request-source.js';
-import { scheduleOverride } from './dashboard-view.js';
+import { scheduleOverride } from './query-resolver.js';
 import { pullRequestViewOf, type PullRequestViewPorts } from './pull-request-view.js';
 import { sessionCached } from './session-cached.js';
 
@@ -68,6 +68,7 @@ export function createPullRequestGroup(ports: PullRequestGroupPorts): PullReques
       queryDashboard(view.portsOf(repos), { family: 'pr', ...request }, ports.now(), onProgress),
     count: async ({ repos, workSchedule, ...query }) =>
       queryPullRequestCount(view.portsOf(repos), { ...query, ...scheduleOf(workSchedule) }, ports.now()),
+    recheckAvailability: github.clear,
     refresh: () => {
       github.clear();
       return ports.fetchedActivity.clear();

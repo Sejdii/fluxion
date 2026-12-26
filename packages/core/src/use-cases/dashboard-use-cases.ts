@@ -3,7 +3,7 @@ import { UsageError } from '../errors.js';
 import type { GroupResult } from '../group-result.js';
 import { groupAvailability, type GroupAvailability, type MetricGroup } from '../metric-groups.js';
 import type { RepositoryLocator, RepositoryOption } from '../repositories/repository-locator.js';
-import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './dashboard-view.js';
+import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './query-resolver.js';
 import { selectRepositories } from './repository-selection.js';
 import type { StartingChoices } from './starting-values.js';
 
@@ -43,7 +43,7 @@ export function createDashboardUseCases(ports: DashboardUseCasePorts): Dashboard
       return group.read(await resolve(query), onProgress);
     },
     groups: async (query) => {
-      if (query.refresh) await refresh();
+      if (query.refresh) groups.forEach((group) => group.recheckAvailability());
       return groupAvailability(groups, await selection.optionsOf(query.repos));
     },
     repositories: selection.options,

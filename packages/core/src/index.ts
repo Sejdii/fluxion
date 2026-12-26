@@ -179,9 +179,10 @@ export type {
 export { createGitHistoryMetricUseCases } from './use-cases/git-history-metric-use-cases.js';
 export type { GitHistoryMetricUseCasePorts } from './use-cases/git-history-metric-use-cases.js';
 export type { MetricQueries, MetricQuery } from './use-cases/metric-query.js';
-export { readStartingValues } from './use-cases/starting-values.js';
-export type { StartingChoices, StartingValues } from './use-cases/starting-values.js';
-export type { DashboardQuery } from './use-cases/dashboard-view.js';
+export type { StartingChoices } from './use-cases/starting-values.js';
+export { readStartingValues } from './use-cases/pull-request-starting-values.js';
+export type { StartingValues } from './use-cases/pull-request-starting-values.js';
+export type { DashboardQuery } from './use-cases/query-resolver.js';
 export type { PullRequestViewPorts } from './use-cases/pull-request-view.js';
 export { createPullRequestGroup } from './use-cases/pull-request-group.js';
 export type {

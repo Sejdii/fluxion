@@ -6,7 +6,7 @@ import type { Migration } from '../repositories/migration.js';
 import type { RepositoryLocator } from '../repositories/repository-locator.js';
 import type { PullRequestSource } from '../source/pull-request-source.js';
 import { selectRepositories, type MigrationSources, type RepositorySelection } from './repository-selection.js';
-import { NO_STARTING_VALUES, type StartingValues } from './starting-values.js';
+import { NO_STARTING_VALUES, type StartingValues } from './pull-request-starting-values.js';
 
 export interface PullRequestViewPorts extends Pick<MigrationSources, 'exportStore'> {
   fetchedActivity: PullRequestSource;

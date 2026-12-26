@@ -27,6 +27,7 @@ export interface RepositorySelection {
   options(): Promise<RepositoryOption[]>;
   optionsOf(paths: string[] | undefined): Promise<RepositoryOption[]>;
   requested(paths: string[] | undefined): RepositoryFinder;
+  check(paths: string[] | undefined): void;
 }
 
 function checkRequested(locator: RepositoryLocator, paths: string[], trusted: string[]): void {
@@ -36,14 +37,16 @@ function checkRequested(locator: RepositoryLocator, paths: string[], trusted: st
 }
 
 export function selectRepositories(locator: RepositoryLocator, starting: string[] | undefined): RepositorySelection {
+  const check = (paths: string[] | undefined) => checkRequested(locator, paths ?? [], starting ?? []);
   return {
+    check,
     options: () => locator.locate(starting),
     optionsOf: (paths) => {
-      checkRequested(locator, paths ?? [], starting ?? []);
+      check(paths);
       return locator.locate(paths ?? starting);
     },
     requested: (paths) => {
-      checkRequested(locator, paths ?? [], starting ?? []);
+      check(paths);
       return locatedRepositories(locator, paths ?? starting);
     },
   };
