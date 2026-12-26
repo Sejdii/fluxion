@@ -13,6 +13,7 @@ import { mergedOn, web } from './merged-pull-request.js';
 
 const LONGER_THAN_THE_QUICK_ANSWER_MS = 2000;
 const VIEW = 'period=monthly&since=2026-04-01&until=2026-04-30';
+const APRIL = { since: '2026-04-01', until: '2026-04-30' };
 const repositories = locatorOf('/work', () => [{ path: 'web', repository: web }]);
 
 afterEach(() => {
@@ -42,6 +43,16 @@ async function finished(poll: () => Promise<Response>): Promise<unknown> {
 
 test('aSlowGitHistoryJobIsPolledUntilItAnswersTheDashboard', async () => {
   const history = new InMemoryGitHistorySource();
+  history.set('/work/web', [
+    {
+      committedAt: '2026-04-10T10:00:00Z',
+      additions: 5,
+      deletions: 2,
+      isRevert: false,
+      authorEmail: 'ann@acme.dev',
+      coAuthorEmails: [],
+    },
+  ]);
   const read = history.defaultBranchCommits.bind(history);
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
@@ -56,7 +67,8 @@ test('aSlowGitHistoryJobIsPolledUntilItAnswersTheDashboard', async () => {
   const dashboard = (await finished(job.poll)) as GitDashboard;
 
   expect([job.status, running]).toEqual([202, 202]);
-  expect(dashboard.metrics.map(({ id }) => id)).toContain('linesChanged');
+  const changed = dashboard.metrics.find(({ id }) => id === 'linesChanged');
+  expect(changed?.rows.map((row) => [row.period, row.values['total']])).toEqual([['2026-04', 7]]);
 });
 
 test('aSlowSaveOfTheViewedRangeIsPolledUntilItAnswersTheCoverage', async () => {
@@ -73,4 +85,5 @@ test('aSlowSaveOfTheViewedRangeIsPolledUntilItAnswersTheCoverage', async () => {
 
   expect([job.status, running]).toEqual([202, 202]);
   expect(coverage.repositories[0]?.cached).toEqual(['2026-04']);
+  expect(localCache.savedPullRequests(web, APRIL)).toEqual([mergedOn('2026-04-10')]);
 });

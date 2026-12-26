@@ -2,10 +2,36 @@ import { InMemoryAgentListSetting, type AgentEntry } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeCli, composeDashboard, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
-import { outcomeOf } from '../run-cli.js';
+import { outcomeOf, printed } from '../run-cli.js';
 
 const CHANGES = { added: ['our-agent'], disabled: ['claude'] };
 const NO_CHANGES = { added: [], disabled: [] };
+
+const LISTED = [
+  'agent                          entry',
+  'claude                         built in, disabled',
+  'noreply@anthropic.com          built in',
+  'copilot                        built in',
+  'copilot-swe-agent              built in',
+  'copilot-pull-request-reviewer  built in',
+  'codex                          built in',
+  'noreply@openai.com             built in',
+  'codex@openai.com               built in',
+  'cursor                         built in',
+  'cursoragent                    built in',
+  'cursoragent@cursor.com         built in',
+  'devin-ai-integration           built in',
+  'google-labs-jules              built in',
+  'gemini-cli                     built in',
+  'gemini-code-assist             built in',
+  'amazon-q-developer             built in',
+  'openhands-agent                built in',
+  'openhands@all-hands.dev        built in',
+  'factory-droid                  built in',
+  'noreply@factory.ai             built in',
+  'codegen-sh                     built in',
+  'our-agent                      added',
+];
 
 async function afterRunning(agentList: InMemoryAgentListSetting, ...args: string[]) {
   const outcome = await outcomeOf(composeCli(adaptersOver({ agentList })), ['agent', ...args]);
@@ -15,13 +41,7 @@ async function afterRunning(agentList: InMemoryAgentListSetting, ...args: string
 test('agentListShowsWhichEntriesAreBuiltInAddedOrDisabled', async () => {
   const { outcome } = await afterRunning(new InMemoryAgentListSetting(CHANGES), 'list');
 
-  expect(outcome).toEqual({
-    code: 0,
-    stderr: '',
-    stdout: expect.stringMatching(
-      /^agent +entry\nclaude +built in, disabled\nnoreply@anthropic\.com +built in\n[^]*\nour-agent +added\n$/,
-    ),
-  });
+  expect(outcome).toEqual(printed(`${LISTED.join('\n')}\n`));
 });
 
 test('agentRemoveForgetsAnAddedEntry', async () => {

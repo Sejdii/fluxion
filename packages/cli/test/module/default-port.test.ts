@@ -2,14 +2,12 @@ import { InMemoryDefaultPortSetting } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
-import { outcomeOf } from '../run-cli.js';
+import { outcomeOf, printed } from '../run-cli.js';
 
 async function afterRunning(defaultPort: InMemoryDefaultPortSetting, ...args: string[]) {
   const outcome = await outcomeOf(composeCli(adaptersOver({ defaultPort })), ['port', 'default', ...args]);
   return { outcome, stored: await defaultPort.get() };
 }
-
-const printed = (stdout: string) => ({ code: 0, stderr: '', stdout });
 
 test('portDefaultShowsThePortYouSet', async () => {
   const result = await afterRunning(new InMemoryDefaultPortSetting(8000));
@@ -32,5 +30,20 @@ test('portDefaultResetForgetsTheStoredPort', async () => {
   expect(result).toEqual({
     outcome: printed('Default port is back to the built-in 7437. It applies the next time the dashboard starts.\n'),
     stored: undefined,
+  });
+});
+
+test('portDefaultShowsTheBuiltInPortWhenNoneIsSet', async () => {
+  const result = await afterRunning(new InMemoryDefaultPortSetting());
+
+  expect(result).toEqual({ outcome: printed('Default port: 7437 (built in)\n'), stored: undefined });
+});
+
+test('portDefaultStoresRandom', async () => {
+  const result = await afterRunning(new InMemoryDefaultPortSetting(), 'random');
+
+  expect(result).toEqual({
+    outcome: printed('Default port is now random. It applies the next time the dashboard starts.\n'),
+    stored: 'random',
   });
 });
