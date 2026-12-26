@@ -1,8 +1,14 @@
-import { calendarDateOf, calendarZoneOf } from '../calendar/time-zone.js';
-import { dayAfter } from '../calendar/dates.js';
-import type { DateRange } from '../calendar/date-range.js';
+import {
+  calendarDateOf,
+  calendarZoneOf,
+  dayAfter,
+  type DateRange,
+  MONDAY_FIRST,
+  weekdayOf,
+  type Weekday,
+  type WorkSchedule,
+} from '@fluxion/insight';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
-import { MONDAY_FIRST, weekdayOf, type Weekday, type WorkSchedule } from '../calendar/work-schedule.js';
 
 export interface CalendarHeatmapCell {
   date: string;

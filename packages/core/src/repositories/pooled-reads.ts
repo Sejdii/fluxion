@@ -1,5 +1,4 @@
-import type { DateRange, InstantRange } from '../calendar/date-range.js';
-import { calendarDateOf, instantsCovering, UTC } from '../calendar/time-zone.js';
+import { type DateRange, type InstantRange, calendarDateOf, instantsCovering, UTC, overlapOf } from '@fluxion/insight';
 import { namingFailures, type LocationRead, type RepositoryHistory } from './migration.js';
 import type {
   DamagedEntryReport,
@@ -7,7 +6,6 @@ import type {
   PullRequestSource,
   RepositoryRef,
 } from '../source/pull-request-source.js';
-import { overlapOf } from '../calendar/read-window.js';
 import { mergedBetween, mergedWithin } from '../calendar/merged-within.js';
 import { monthChunks } from '../calendar/month-chunks.js';
 

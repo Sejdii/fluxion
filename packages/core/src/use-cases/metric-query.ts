@@ -1,7 +1,6 @@
 import type { MetricRequest } from '../features/query-metric/query-metric.js';
-import { sprintOfPeriod } from '../features/sprint/sprint-use-cases.js';
+import { sprintOfPeriod, type SprintSetting } from '@fluxion/insight';
 import type { PullRequestMetricResult } from '../metrics/pull-request-result.js';
-import type { SprintSetting } from '../sprint-setting.js';
 
 export interface MetricQuery extends MetricRequest {
   repos?: string[];

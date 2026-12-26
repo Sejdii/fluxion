@@ -1,13 +1,16 @@
-import { clockAt, MINUTES_PER_HOUR, UTC, type ClockReading } from '../calendar/time-zone.js';
-import type { PullRequestActivity } from '../source/pull-request-source.js';
-import { readyForReviewAt } from './review-time.js';
 import {
+  clockAt,
+  MINUTES_PER_HOUR,
+  UTC,
+  type ClockReading,
   MONDAY_FIRST,
   weekdayOf,
   workingMinutesOf,
   type Weekday,
   type WorkSchedule,
-} from '../calendar/work-schedule.js';
+} from '@fluxion/insight';
+import type { PullRequestActivity } from '../source/pull-request-source.js';
+import { readyForReviewAt } from './review-time.js';
 
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 

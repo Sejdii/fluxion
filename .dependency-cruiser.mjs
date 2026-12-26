@@ -25,7 +25,7 @@ export default {
       name: 'core-imports-nothing-outward',
       severity: 'error',
       from: { path: '^packages/core/' },
-      to: { pathNot: '^packages/core/' },
+      to: { pathNot: '^packages/(core/|insight/src/domain/)' },
     },
     {
       name: 'core-no-node-builtins',
@@ -58,14 +58,38 @@ export default {
       name: 'core-calendar-isolated',
       severity: 'error',
       from: { path: '^packages/core/src/calendar/' },
-      to: { pathNot: '^packages/core/src/(calendar/|errors\\.ts$)' },
+      to: { pathNot: '^packages/(core/src/calendar/|insight/src/domain/)' },
     },
     {
       name: 'core-insight-imports-nothing-outward',
       comment: 'Statistics and trend are calculated from neutral values, so any product can use them.',
       severity: 'error',
       from: { path: '^packages/core/src/insight/' },
-      to: { pathNot: '^packages/core/src/(insight|calendar)/' },
+      to: { pathNot: '^packages/(core/src/(insight|calendar)|insight/src/domain)/' },
+    },
+    {
+      name: 'insight-domain-imports-nothing-outward',
+      severity: 'error',
+      from: { path: '^packages/insight/src/domain/' },
+      to: { pathNot: '^packages/insight/src/domain/' },
+    },
+    {
+      name: 'insight-domain-no-node-builtins',
+      severity: 'error',
+      from: { path: '^packages/insight/src/domain/' },
+      to: { dependencyTypes: ['core'] },
+    },
+    {
+      name: 'insight-imports-no-other-module',
+      severity: 'error',
+      from: { path: '^packages/insight/' },
+      to: { path: '^packages/', pathNot: '^packages/insight/' },
+    },
+    {
+      name: 'insight-only-via-entries',
+      severity: 'error',
+      from: { pathNot: '^packages/insight/' },
+      to: { path: '^packages/insight/src/', pathNot: '^packages/insight/src/(domain|adapters)/index\\.ts$' },
     },
     {
       name: 'adapters-import-only-core',
@@ -82,8 +106,8 @@ export default {
     {
       name: 'only-cli-imports-adapters',
       severity: 'error',
-      from: { path: '^packages/(core|web)/' },
-      to: { path: '^packages/adapters/' },
+      from: { path: '^packages/(core|web|server)/' },
+      to: { path: '^packages/(adapters|insight/src/adapters)/' },
     },
     {
       name: 'server-imports-only-core',
@@ -104,10 +128,10 @@ export default {
       to: { path: '^packages/server/src/', pathNot: '^packages/server/src/index\\.ts$' },
     },
     {
-      name: 'web-imports-only-types-from-core',
+      name: 'web-imports-only-types-from-domain',
       severity: 'error',
       from: { path: '^packages/web/' },
-      to: { path: '^packages/core/', dependencyTypesNot: ['type-only'] },
+      to: { path: '^packages/(core|insight)/', dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'web-no-other-packages',

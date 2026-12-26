@@ -1,13 +1,12 @@
 import type { Panel } from '../metrics/panel.js';
-import { dayAfter, dayBefore } from '../calendar/dates.js';
-import { DataError } from '../errors.js';
+import { dayAfter, dayBefore, DataError, type DateRange } from '@fluxion/insight';
+import type { ReadWindow } from '../calendar/date-range.js';
 import {
   displayName,
   type PullRequestActivity,
   type PullRequestSource,
   type RepositoryRef,
 } from '../source/pull-request-source.js';
-import type { DateRange, ReadWindow } from '../calendar/date-range.js';
 import type { ExportReader } from './export-store.js';
 import { exportedPullRequests, StaleExportError } from './exported-history.js';
 import { locationName, sameText } from './location.js';

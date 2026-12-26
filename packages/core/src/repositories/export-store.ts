@@ -1,4 +1,4 @@
-import { DataError } from '../errors.js';
+import { DataError } from '@fluxion/insight';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
 
 export interface RepositoryExport {

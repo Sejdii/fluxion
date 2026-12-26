@@ -1,5 +1,4 @@
-import { isoDate, utcDay } from './dates.js';
-import type { DateRange } from './date-range.js';
+import { isoDate, utcDay, type DateRange } from '@fluxion/insight';
 
 function startOfNextMonth(day: Date): Date {
   return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1));

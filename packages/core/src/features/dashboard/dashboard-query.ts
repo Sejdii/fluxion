@@ -5,9 +5,17 @@ import { trackMonths, type ProgressListener } from './dashboard-progress.js';
 import { pullRequestSummaryOf, type PullRequestSummary, type Sample } from '../../metrics/pull-request-summary.js';
 import { LOW_SAMPLE_THRESHOLD } from '../../insight/low-sample.js';
 import { DamagedEntryLog, type DamagedEntries, type DamagedEntriesPanel } from '../../caching/damaged-entries.js';
-import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
+import {
+  bucketsOf,
+  type PeriodBucket,
+  type DateRange,
+  DAY_PERIOD_MAX_MONTHS,
+  type QueryPeriod,
+  resolvePeriods,
+  type WorkSchedule,
+  type Sprint,
+} from '@fluxion/insight';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
-import type { DateRange } from '../../calendar/date-range.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { AgentRule } from '../../metrics/agent-prs.js';
 import { declares } from '../../metrics/metric-option.js';
@@ -15,10 +23,6 @@ import type { AgentTally } from '../../metrics/agent-tally.js';
 import type { PullRequestMetricPanel } from '../../metrics/metric-panels.js';
 import type { Measurement } from '../../metrics/measurement.js';
 import type { MetricPorts } from '../../metric-ports.js';
-import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
-import { resolvePeriods } from '../../calendar/resolve-periods.js';
-import type { WorkSchedule } from '../../calendar/work-schedule.js';
-import type { Sprint } from '../../calendar/sprint.js';
 import type { MetricOptions } from '../../metrics/metric-option.js';
 import { definitionsOf } from '../../metrics/registry.js';
 import type {

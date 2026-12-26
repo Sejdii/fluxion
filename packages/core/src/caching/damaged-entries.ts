@@ -1,4 +1,4 @@
-import type { DateRange } from '../calendar/date-range.js';
+import type { DateRange } from '@fluxion/insight';
 import type { Panel } from '../metrics/panel.js';
 import { locationName } from '../repositories/location.js';
 import type { RepositoryRef } from '../source/pull-request-source.js';

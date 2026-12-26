@@ -1,5 +1,5 @@
 import type { ProgressListener } from '../features/dashboard/dashboard-progress.js';
-import { UsageError } from '../errors.js';
+import { UsageError } from '@fluxion/insight';
 import type { GroupResult } from '../group-result.js';
 import { groupAvailability, type GroupAvailability, type MetricGroup } from '../metric-groups.js';
 import type { RepositoryLocator, RepositoryOption } from '../repositories/repository-locator.js';

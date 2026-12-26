@@ -1,4 +1,4 @@
-import type { DateRange } from '../calendar/date-range.js';
+import type { DateRange } from '@fluxion/insight';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
 import { NO_LOCAL_CACHE, type LocalCache, type LocalCacheReader } from './local-cache.js';
 

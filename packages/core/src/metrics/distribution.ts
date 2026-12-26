@@ -1,7 +1,7 @@
 import type { Coverage } from '../insight/coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { isLowSample } from '../insight/low-sample.js';
-import { workingDayHours } from '../calendar/work-schedule.js';
+import { workingDayHours } from '@fluxion/insight';
 import type { Measurement } from './measurement.js';
 
 const HOUR_EDGES = [1, 4, 8] as const;

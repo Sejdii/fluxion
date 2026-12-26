@@ -2,8 +2,7 @@ import type { Panel } from '../../metrics/panel.js';
 import { mapWithConcurrency } from '../../caching/concurrency.js';
 import { localCacheSlotsOf, monthOf, monthsOfRange, type LocalCacheSlot } from '../../caching/ended-months.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
-import type { DateRange } from '../../calendar/date-range.js';
-import { isoDate } from '../../calendar/dates.js';
+import { type DateRange, isoDate } from '@fluxion/insight';
 import { locationName } from '../../repositories/location.js';
 import type { SelectedHistory } from '../../repositories/selected-history.js';
 

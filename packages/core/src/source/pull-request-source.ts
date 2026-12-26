@@ -1,4 +1,5 @@
-import type { DateRange, InstantRange, ReadWindow } from '../calendar/date-range.js';
+import type { DateRange, InstantRange } from '@fluxion/insight';
+import type { ReadWindow } from '../calendar/date-range.js';
 
 export interface RepositoryRef {
   host: string;

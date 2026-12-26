@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { SettingsFile } from '@fluxion/insight/adapters';
 import { isObject } from '../activity-records.js';
 import { writeAtomically } from '../write-atomically.js';
 
@@ -28,4 +29,14 @@ export async function removeSetting(file: string, key: string): Promise<void> {
   const { [key]: removed, ...others } = await readSettings(file);
   void removed;
   await writeSettings(file, others);
+}
+
+export function settingsFile(home: string): SettingsFile {
+  const path = settingsFileIn(home);
+  return {
+    path,
+    read: () => readSettings(path),
+    change: (key, value) => changeSetting(path, key, value),
+    remove: (key) => removeSetting(path, key),
+  };
 }

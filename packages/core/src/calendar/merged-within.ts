@@ -1,5 +1,4 @@
-import type { DateRange, InstantRange } from './date-range.js';
-import { calendarDateOf, UTC } from './time-zone.js';
+import { type DateRange, type InstantRange, calendarDateOf, UTC } from '@fluxion/insight';
 
 export function mergedWithin(range: DateRange, timeZone = UTC): (pullRequest: { mergedAt: string }) => boolean {
   return ({ mergedAt }) => {

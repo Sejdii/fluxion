@@ -1,11 +1,17 @@
 import type { GroupResult } from '../../group-result.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { CommitActivity } from '../../source/git-history-source.js';
-import type { DateRange } from '../../calendar/date-range.js';
-import { bucketsOf, type Bucketing } from '../../calendar/periods.js';
-import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
-import { resolvePeriods } from '../../calendar/resolve-periods.js';
-import { countedDays } from '../../calendar/counted-days.js';
+import {
+  type DateRange,
+  bucketsOf,
+  type Bucketing,
+  DAY_PERIOD_MAX_MONTHS,
+  type QueryPeriod,
+  resolvePeriods,
+  countedDays,
+  type WorkSchedule,
+  type Sprint,
+} from '@fluxion/insight';
 import { gitMetrics } from '../../metrics/definitions/git.js';
 import type {
   CommitCount,
@@ -20,8 +26,6 @@ import type { MetricOptions } from '../../metrics/metric-option.js';
 import { chartOf, readingsOf, type MetricChart } from '../../metrics/metric-chart.js';
 import type { ViewKind } from '../../metrics/view-kind.js';
 import { presentationOf, type MetricPresentation, type Presentation } from '../../insight/presentation.js';
-import type { WorkSchedule } from '../../calendar/work-schedule.js';
-import type { Sprint } from '../../calendar/sprint.js';
 import type { CommitSummary } from '../../metrics/commit-summary.js';
 import { trendOf, type Trend } from '../../insight/trend.js';
 import type { Statistic } from '../../insight/statistics.js';

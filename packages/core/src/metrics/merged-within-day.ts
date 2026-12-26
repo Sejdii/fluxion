@@ -1,4 +1,4 @@
-import { workingDayHours, type WorkSchedule } from '../calendar/work-schedule.js';
+import { workingDayHours, type WorkSchedule } from '@fluxion/insight';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
 import { totalReviewHours } from './review-time.js';
 

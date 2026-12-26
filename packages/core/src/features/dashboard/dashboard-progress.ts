@@ -2,8 +2,7 @@ import type { ReadMonthListener } from '../../repositories/pooled-reads.js';
 import type { LocationRead } from '../../repositories/migration.js';
 import { monthChunks } from '../../calendar/month-chunks.js';
 import { repositoryKey } from '../../source/pull-request-source.js';
-import type { DateRange } from '../../calendar/date-range.js';
-import { overlapOf } from '../../calendar/read-window.js';
+import { type DateRange, overlapOf } from '@fluxion/insight';
 
 export interface DashboardProgress {
   fetchedMonths: number;

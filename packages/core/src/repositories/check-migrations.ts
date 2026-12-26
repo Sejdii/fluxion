@@ -1,4 +1,4 @@
-import { UsageError } from '../errors.js';
+import { UsageError } from '@fluxion/insight';
 import { locationName } from './location.js';
 import type { Migration, ReadDates } from './migration.js';
 

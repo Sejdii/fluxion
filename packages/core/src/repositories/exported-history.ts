@@ -1,4 +1,4 @@
-import { DataError } from '../errors.js';
+import { DataError } from '@fluxion/insight';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
 import type { ExportReader } from './export-store.js';
 import { locationName, sameText } from './location.js';

@@ -1,3 +1,28 @@
+export {
+  DataError,
+  UsageError,
+  PERIODS,
+  NoSprintError,
+  isValidSprint,
+  ReversedRangeError,
+  InMemorySprintSetting,
+  parseWorkSchedule,
+  createSprintUseCases,
+} from '@fluxion/insight';
+export type {
+  DateRange,
+  InstantRange,
+  Period,
+  QueryPeriod,
+  ShownSprint,
+  Sprint,
+  SprintSetting,
+  Weekday,
+  WorkSchedule,
+  WorkScheduleInput,
+  SprintUseCasePorts,
+  SprintUseCases,
+} from '@fluxion/insight';
 export { LOW_SAMPLE_THRESHOLD, isLowSample } from './insight/low-sample.js';
 export type {
   FormerHost,
@@ -7,7 +32,6 @@ export type {
   MigrationPanel,
   ReadDates,
 } from './repositories/migration.js';
-export { DataError, UsageError } from './errors.js';
 export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from './repositories/export-store.js';
 export { locationName, parseLocationName, sameText } from './repositories/location.js';
 export { checkMigrations, InvalidMigrationError } from './repositories/check-migrations.js';
@@ -27,17 +51,10 @@ export type {
   ReviewActivity,
   ReviewSubmission,
 } from './source/pull-request-source.js';
-export type { DateRange, InstantRange, ReadWindow } from './calendar/date-range.js';
-export { PERIODS } from './calendar/range.js';
-export type { Period, QueryPeriod } from './calendar/range.js';
-export { NoSprintError, isValidSprint } from './calendar/sprint.js';
-export { ReversedRangeError } from './calendar/range.js';
+export type { ReadWindow } from './calendar/date-range.js';
 export { MixedHostsError } from './repositories/hosts.js';
 export { StaleExportError } from './repositories/exported-history.js';
 export type { StaleExport } from './repositories/exported-history.js';
-export type { ShownSprint, Sprint } from './calendar/sprint.js';
-export { InMemorySprintSetting } from './sprint-setting.js';
-export type { SprintSetting } from './sprint-setting.js';
 export type { MetricRequest } from './features/query-metric/query-metric.js';
 export type { MetricResult, MetricRow } from './metrics/metric-result.js';
 export type { PullRequestMetricResult, PullRequestMetricRow } from './metrics/pull-request-result.js';
@@ -106,8 +123,6 @@ export type { CalendarHeatmap, CalendarHeatmapCell } from './metrics/calendar-he
 export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.js';
 export type { SharePanel, SharePanelRow, SharePanelSummary } from './insight/share-panel.js';
 export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from './metrics/review-time-map.js';
-export { parseWorkSchedule } from './calendar/work-schedule.js';
-export type { Weekday, WorkSchedule, WorkScheduleInput } from './calendar/work-schedule.js';
 export type { SaveOutcome } from './features/save-range/save-range.js';
 export type {
   LocalCacheStatus,
@@ -152,8 +167,6 @@ export type { AgentTally } from './metrics/agent-tally.js';
 export type { ChartDimension, MetricChart } from './metrics/metric-chart.js';
 export type { MetricPresentation, Preference } from './insight/presentation.js';
 export type { ViewKind } from './metrics/view-kind.js';
-export { createSprintUseCases } from './use-cases/sprint-use-cases.js';
-export type { SprintUseCasePorts, SprintUseCases } from './use-cases/sprint-use-cases.js';
 export { createAgentListUseCases } from './use-cases/agent-list-use-cases.js';
 export type { AgentListUseCasePorts, AgentListUseCases } from './use-cases/agent-list-use-cases.js';
 export { createDashboardPortUseCases } from './use-cases/dashboard-port-use-cases.js';

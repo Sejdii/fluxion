@@ -1,6 +1,5 @@
-import type { DateRange } from '../calendar/date-range.js';
+import { type DateRange, overlapOf } from '@fluxion/insight';
 import { monthChunks, monthHasEnded } from '../calendar/month-chunks.js';
-import { overlapOf } from '../calendar/read-window.js';
 import { locationName } from '../repositories/location.js';
 import type { LocationRead } from '../repositories/migration.js';
 import type { RepositoryRef } from '../source/pull-request-source.js';

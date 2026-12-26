@@ -1,4 +1,4 @@
-import { DataError } from '../errors.js';
+import { DataError } from '@fluxion/insight';
 import { displayName } from '../source/pull-request-source.js';
 import type { ExportSlot, ExportStore, RepositoryExport } from './export-store.js';
 import type { FormerHost, FormerRepository, Migration } from './migration.js';

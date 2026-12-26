@@ -1,5 +1,5 @@
 import type { CachingPullRequestSource } from '../caching/caching-pull-request-source.js';
-import type { WorkSchedule } from '../calendar/work-schedule.js';
+import type { WorkSchedule } from '@fluxion/insight';
 import { queryPullRequestCount, type PullRequestCount } from '../features/count/count-query.js';
 import { queryDashboard } from '../features/dashboard/dashboard-query.js';
 import type { GroupListing, MetricGroup, Repository } from '../metric-groups.js';
