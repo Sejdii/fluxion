@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { createDashboardUseCases, createLocalCacheUseCases, type SaveOutcome } from '../../src/index.js';
-import { mergedOn, web, world } from './dashboard-world.js';
+import { createLocalCacheUseCases, type SaveOutcome } from '../../src/index.js';
+import { mergedOn, web, world, dashboardOver } from './dashboard-world.js';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };
 
@@ -28,7 +28,7 @@ test('savingTheViewedRangeAnswersItsCoverage', async () => {
 
 test('turningAutoSaveOnSavesTheMonthsTheDashboardHasFetched', async () => {
   const { ports, localCache } = world();
-  await createDashboardUseCases(ports).read('pr', { period: 'monthly', ...april });
+  await dashboardOver(ports).read('pr', { period: 'monthly', ...april });
   const useCases = createLocalCacheUseCases(ports);
 
   await useCases.turnAutoSave(true);
@@ -39,7 +39,7 @@ test('turningAutoSaveOnSavesTheMonthsTheDashboardHasFetched', async () => {
 
 test('turningAutoSaveOffSavesNothing', async () => {
   const { ports } = world();
-  await createDashboardUseCases(ports).read('pr', { period: 'monthly', ...april });
+  await dashboardOver(ports).read('pr', { period: 'monthly', ...april });
   const useCases = createLocalCacheUseCases(ports);
 
   await useCases.turnAutoSave(false);

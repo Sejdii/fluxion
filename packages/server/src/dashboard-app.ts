@@ -5,7 +5,6 @@ import {
   UsageError,
   parseWorkSchedule,
   type AgentEntry,
-  listGroups,
   metricOptionsFrom,
   checkOptionValues,
   type MetricOption,
@@ -95,7 +94,7 @@ function answerJob<Result, Progress>(context: Context, job: Job<Result, Progress
 }
 
 function addJobRoutes(app: Hono, { dashboard }: ServerDependencies, quickAnswerMs: number): void {
-  listGroups().forEach(({ id }) => {
+  dashboard.groupIds.forEach((id) => {
     const jobs = new Jobs<GroupResult, DashboardProgress>();
     app.post(`/api/${id}/jobs`, async (context) => {
       const { query, refresh } = dashboardRequestOf(context);
@@ -203,11 +202,11 @@ export function createDashboardApp(dependencies: ServerDependencies, options: Da
   const { staticRoot, quickAnswerMs = QUICK_ANSWER_MS } = options;
   if (!isAbsolute(staticRoot)) throw new Error(`Static root must be an absolute path, got "${staticRoot}"`);
   const app = new Hono();
-  const { dashboard } = dependencies;
+  const { dashboard, pullRequests } = dependencies;
   addJobRoutes(app, dependencies, quickAnswerMs);
   addLocalCacheRoutes(app, dependencies, quickAnswerMs);
   app.get('/api/pr/count', async (context) =>
-    context.json(await dashboard.count(countQueryOf(new URL(context.req.url).searchParams))),
+    context.json(await pullRequests.count(countQueryOf(new URL(context.req.url).searchParams))),
   );
   app.get('/api/calendar', (context) => context.json({ timeZone: dashboard.timeZone }));
   addGroupsRoute(app, dependencies);

@@ -1,6 +1,6 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
-import type { PullRequestMetricResult, MetricQuery, MetricUseCases } from '@fluxion/core';
+import type { PullRequestMetricResult, MetricQuery, PullRequestMetricUseCases } from '@fluxion/core';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -34,7 +34,7 @@ const table =
   '48-120h  0  0%\n' +
   '120h+    1  5%\n';
 
-async function run(args: string[], useCase: MetricUseCases['query'] = () => Promise.resolve(result)) {
+async function run(args: string[], useCase: PullRequestMetricUseCases['query'] = () => Promise.resolve(result)) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as MetricQuery[] };
   const dependencies = fakeDependencies({
     metrics: fakeMetrics({

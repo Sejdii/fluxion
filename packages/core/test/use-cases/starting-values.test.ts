@@ -1,12 +1,6 @@
 import { expect, test } from 'vitest';
-import {
-  createDashboardUseCases,
-  readStartingValues,
-  type Dashboard,
-  type Migration,
-  type WorkSchedule,
-} from '../../src/index.js';
-import { world } from './dashboard-world.js';
+import { readStartingValues, type Dashboard, type Migration, type WorkSchedule } from '../../src/index.js';
+import { dashboardOver, world } from './dashboard-world.js';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };
 const atStart: WorkSchedule = { days: ['mon'], start: '09:00', end: '17:00', timeZone: 'Europe/Warsaw' };
@@ -18,7 +12,7 @@ const migrationsIn = (file: string, migration: Migration) => (path?: string) =>
 async function scheduleOf(workSchedule?: WorkSchedule | null) {
   const { ports } = world({ workSchedule: atStart });
   const query = { period: 'monthly', ...april, ...(workSchedule === undefined ? {} : { workSchedule }) };
-  return ((await createDashboardUseCases(ports).read('pr', query)) as Dashboard).workSchedule;
+  return ((await dashboardOver(ports).read('pr', query)) as Dashboard).workSchedule;
 }
 
 test('theStartingChoicesAreKeptWithTheMigrationsOfTheStartingFile', async () => {
@@ -44,12 +38,12 @@ test('aRequestCanTurnTheStartingWorkScheduleOff', async () => {
 });
 
 test('theStartingTimeZoneIsThatOfTheStartingWorkSchedule', () => {
-  expect(createDashboardUseCases(world({ workSchedule: atStart }).ports).timeZone).toBe('Europe/Warsaw');
+  expect(dashboardOver(world({ workSchedule: atStart }).ports).timeZone).toBe('Europe/Warsaw');
 });
 
 test('withNoStartingValuesThereIsNoStartingTimeZone', () => {
   const { ports } = world();
   delete ports.start;
 
-  expect(createDashboardUseCases(ports).timeZone).toBeNull();
+  expect(dashboardOver(ports).timeZone).toBeNull();
 });

@@ -5,17 +5,23 @@ import {
   createDashboardPortUseCases,
   createDashboardUseCases,
   createFetchedActivity,
+  createGitHistoryGroup,
+  createGitHistoryMetricUseCases,
   createHistoryExportUseCases,
   createLocalCacheUseCases,
-  createMetricUseCases,
+  createPullRequestGroup,
+  createPullRequestMetricUseCases,
   createSprintUseCases,
   readStartingValues,
   type CachingPullRequestSource,
   type DashboardUseCasePorts,
+  type GitHistoryGroupPorts,
+  type GitHistoryMetricUseCasePorts,
   type FetchedActivityPorts,
   type HistoryExportUseCasePorts,
   type LocalCacheUseCasePorts,
-  type MetricUseCasePorts,
+  type PullRequestGroupPorts,
+  type PullRequestMetricUseCasePorts,
   type DefaultPortSetting,
   type StartingChoices,
 } from '@fluxion/core';
@@ -32,9 +38,12 @@ const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 type UseCasePorts = FetchedActivityPorts &
   HistoryExportUseCasePorts &
-  Omit<MetricUseCasePorts, 'pullRequests'> &
+  Omit<PullRequestMetricUseCasePorts, 'pullRequests'> &
+  GitHistoryMetricUseCasePorts &
+  Omit<PullRequestGroupPorts, 'fetchedActivity' | 'start'> &
+  Omit<GitHistoryGroupPorts, 'start'> &
   Omit<LocalCacheUseCasePorts, 'fetchedActivity' | 'start'> &
-  Omit<DashboardUseCasePorts, 'fetchedActivity' | 'start'>;
+  Omit<DashboardUseCasePorts, 'groups' | 'start'>;
 
 export interface Adapters extends UseCasePorts {
   defaultPort: DefaultPortSetting;
@@ -46,8 +55,11 @@ export async function composeDashboard(
   fetchedActivity: CachingPullRequestSource = createFetchedActivity(adapters),
 ): Promise<ServerDependencies> {
   const ports = { ...adapters, fetchedActivity, start: await readStartingValues(adapters, choices) };
+  const pullRequests = createPullRequestGroup(ports);
+  const groups = [pullRequests, createGitHistoryGroup(ports)];
   return {
-    dashboard: createDashboardUseCases(ports),
+    dashboard: createDashboardUseCases({ ...ports, groups }),
+    pullRequests,
     localCache: createLocalCacheUseCases(ports),
     sprint: createSprintUseCases(adapters),
     agents: createAgentListUseCases(adapters),
@@ -76,7 +88,10 @@ function serveWith(adapters: Adapters, fetched: CachingPullRequestSource, start:
 export function composeCli(adapters: Adapters, start: StartDashboard = startDashboard): CliDependencies {
   const fetchedActivity = createFetchedActivity(adapters);
   return {
-    metrics: createMetricUseCases({ ...adapters, pullRequests: fetchedActivity }),
+    metrics: {
+      pr: createPullRequestMetricUseCases({ ...adapters, pullRequests: fetchedActivity }),
+      git: createGitHistoryMetricUseCases(adapters),
+    },
     localCache: createLocalCacheUseCases({ ...adapters, fetchedActivity }),
     history: createHistoryExportUseCases(adapters),
     dashboardPort: createDashboardPortUseCases(adapters),

@@ -11,7 +11,7 @@ import {
   type CountQuery,
   type DashboardQuery,
 } from '@fluxion/core';
-import { createDashboardServer } from '../src/index.js';
+import { createDashboardServer, type ServerDependencies } from '../src/index.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
@@ -34,17 +34,23 @@ interface Harness {
   start(path: string): Promise<Response>;
 }
 
+function countingInto(counts: CountQuery[]): ServerDependencies['pullRequests'] {
+  return {
+    count: (request) => {
+      counts.push(request);
+      return Promise.resolve({ range: { since: '2026-01-01', until: '2026-02-01' }, count: 7 });
+    },
+  };
+}
+
 function harness(
   query: (query: DashboardQuery) => Promise<Dashboard> = () => Promise.resolve(dashboard),
   staticRoot = '/srv/web',
 ): Harness {
   const state = { queries: [] as DashboardQuery[], counts: [] as CountQuery[], refreshes: 0 };
   const useCase = fakeDependencies({
+    pullRequests: countingInto(state.counts),
     dashboard: {
-      count: (request) => {
-        state.counts.push(request);
-        return Promise.resolve({ range: { since: '2026-01-01', until: '2026-02-01' }, count: 7 });
-      },
       read: (_group, request) => {
         state.queries.push(request);
         return query(request);

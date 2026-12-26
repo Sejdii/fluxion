@@ -1,17 +1,14 @@
 import {
   type AgentListSetting,
-  InMemoryExportStore,
   InMemoryGitHistorySource,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
   type CommitActivity,
   type GitHistorySource,
   type GitRepositoryFinder,
   type GitDashboard,
   type WorkSchedule,
 } from '../../../src/index.js';
-import { groupOf } from '../../../src/metric-groups.js';
-import type { GroupReadRequest } from '../../../src/metric-groups.js';
+import { queryGitDashboard as query } from '../../../src/features/lines-changed/git-dashboard-query.js';
+import type { GroupQuery } from '../../../src/index.js';
 
 export const NOW = new Date('2026-05-20T10:00:00Z');
 export const repository = { path: '/work/app', name: 'acme/app' };
@@ -29,23 +26,10 @@ export function ports(commitsByPath: Record<string, CommitActivity[]>, repositor
 
 export function queryGitDashboard(
   gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder; agentList?: AgentListSetting },
-  request: GroupReadRequest,
+  request: GroupQuery,
   now: Date,
-  pullRequests = new InMemoryPullRequestSource(),
 ): Promise<GitDashboard> {
-  const read = groupOf('git')?.read;
-  if (!read) throw new Error('The git group is not registered');
-  return read(request, {
-    pullRequests,
-    repositories: { find: () => Promise.resolve([]) },
-    migrations: [],
-    exports: new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
-    gitHistory: gitPorts.history,
-    gitRepositories: gitPorts.repositories,
-    ...(gitPorts.agentList ? { agentList: gitPorts.agentList } : {}),
-    now: () => now,
-  }) as Promise<GitDashboard>;
+  return query(gitPorts, request, now);
 }
 
 export type Part = 'changed' | 'added' | 'deleted';

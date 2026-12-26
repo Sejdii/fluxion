@@ -115,9 +115,14 @@ export type {
   LocalCacheSummary,
 } from './features/local-cache-storage/local-cache-status.js';
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';
-export { listGroups } from './metric-group-listing.js';
-export type { GroupListing } from './metric-group-listing.js';
-export type { GithubAccess, GroupAvailability, LoadingMessage } from './metric-groups.js';
+export type {
+  GroupAvailability,
+  GroupListing,
+  GroupQuery,
+  LoadingMessage,
+  MetricGroup,
+  Repository,
+} from './metric-groups.js';
 export type { GroupResult } from './group-result.js';
 export type {
   LocalCacheCoverage,
@@ -165,17 +170,29 @@ export type {
 } from './use-cases/history-export-use-cases.js';
 export { createFetchedActivity } from './use-cases/fetched-activity.js';
 export type { FetchedActivityPorts } from './use-cases/fetched-activity.js';
-export { createMetricUseCases } from './use-cases/metric-use-cases.js';
-export type { ExplainQuery, MetricQuery, MetricUseCasePorts, MetricUseCases } from './use-cases/metric-use-cases.js';
+export { createPullRequestMetricUseCases } from './use-cases/pull-request-metric-use-cases.js';
+export type {
+  ExplainQuery,
+  PullRequestMetricUseCasePorts,
+  PullRequestMetricUseCases,
+} from './use-cases/pull-request-metric-use-cases.js';
+export { createGitHistoryMetricUseCases } from './use-cases/git-history-metric-use-cases.js';
+export type { GitHistoryMetricUseCasePorts } from './use-cases/git-history-metric-use-cases.js';
+export type { MetricQueries, MetricQuery } from './use-cases/metric-query.js';
 export { readStartingValues } from './use-cases/starting-values.js';
 export type { StartingChoices, StartingValues } from './use-cases/starting-values.js';
-export type { DashboardQuery, DashboardViewPorts } from './use-cases/dashboard-view.js';
-export { createDashboardUseCases } from './use-cases/dashboard-use-cases.js';
+export type { DashboardQuery } from './use-cases/dashboard-view.js';
+export type { PullRequestViewPorts } from './use-cases/pull-request-view.js';
+export { createPullRequestGroup } from './use-cases/pull-request-group.js';
 export type {
   CountQuery,
-  DashboardUseCasePorts,
-  DashboardUseCases,
-  GroupsQuery,
-} from './use-cases/dashboard-use-cases.js';
+  GithubAccess,
+  PullRequestGroup,
+  PullRequestGroupPorts,
+} from './use-cases/pull-request-group.js';
+export { createGitHistoryGroup } from './use-cases/git-history-group.js';
+export type { GitHistoryGroupPorts } from './use-cases/git-history-group.js';
+export { createDashboardUseCases } from './use-cases/dashboard-use-cases.js';
+export type { DashboardUseCasePorts, DashboardUseCases, GroupsQuery } from './use-cases/dashboard-use-cases.js';
 export { createLocalCacheUseCases } from './use-cases/local-cache-use-cases.js';
 export type { LocalCacheUseCasePorts, LocalCacheUseCases, RangeToSave } from './use-cases/local-cache-use-cases.js';

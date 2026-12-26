@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { InMemoryGitHistorySource, type GithubAccess } from '../../src/index.js';
-import { groupAvailability } from '../../src/metric-groups.js';
+import { groupAvailability } from './groups-over.js';
 
 const missing: GithubAccess = { state: 'missing' };
 const notes = { path: 'notes', name: 'notes' };
@@ -22,6 +22,15 @@ test('gitHistoryIsListedNextToPullRequests', async () => {
     { id: 'pr', label: 'Pull requests' },
     { id: 'git', label: 'Git history' },
   ]);
+});
+
+test('listingTheGroupsReadsNoCommits', async () => {
+  const history = new InMemoryGitHistorySource();
+  history.defaultBranchCommits = () => Promise.reject(new Error('commits were read'));
+
+  const groups = await groupAvailability([app], () => Promise.resolve(missing), history);
+
+  expect(groups).toContainEqual(expect.objectContaining({ id: 'git', available: true }));
 });
 
 test('gitHistoryNeedsNeitherGhNorARemote', async () => {

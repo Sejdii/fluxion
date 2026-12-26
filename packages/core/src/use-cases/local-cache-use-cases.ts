@@ -11,7 +11,8 @@ import {
 } from '../features/local-cache-storage/local-cache-status.js';
 import { saveRangeToLocalCache, type SaveOutcome } from '../features/save-range/save-range.js';
 import type { PullRequestSource, RepositoryRef } from '../source/pull-request-source.js';
-import { dashboardViewOf, type DashboardQuery, type DashboardView, type DashboardViewPorts } from './dashboard-view.js';
+import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './dashboard-view.js';
+import { pullRequestViewOf, type PullRequestView, type PullRequestViewPorts } from './pull-request-view.js';
 import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.js';
 
 export interface RangeToSave {
@@ -31,7 +32,8 @@ export interface LocalCacheUseCases {
   saveViewedRange(query: DashboardQuery): Promise<LocalCacheCoverage>;
 }
 
-export interface LocalCacheUseCasePorts extends DashboardViewPorts, MigrationSources {
+export interface LocalCacheUseCasePorts
+  extends PullRequestViewPorts, Pick<QueryResolverPorts, 'sprint'>, MigrationSources {
   pullRequests: PullRequestSource;
   fetchedActivity: PullRequestSource & Pick<CachingPullRequestSource, 'saveFetchedMonths'>;
   localCache: LocalCache;
@@ -55,11 +57,11 @@ async function saveRangeOf(
 
 async function saveViewedRangeOf(
   ports: LocalCacheUseCasePorts,
-  view: DashboardView,
-  { repos, workSchedule, ...query }: DashboardQuery,
+  view: PullRequestView,
+  { repos, ...query }: DashboardQuery,
 ): Promise<LocalCacheCoverage> {
   const viewPorts = view.portsOf(repos);
-  const request = { family: 'pr', ...(await view.requestOf({ ...query, workSchedule })) };
+  const request = { family: 'pr', ...(await queryResolverOf(ports)(query)) };
   const { since, until, workSchedule: schedule } = request;
   await saveRangeToLocalCache(
     { ...viewPorts, localCache: ports.localCache },
@@ -71,7 +73,7 @@ async function saveViewedRangeOf(
 
 export function createLocalCacheUseCases(ports: LocalCacheUseCasePorts): LocalCacheUseCases {
   const { localCache, autoSave } = ports;
-  const view = dashboardViewOf(ports);
+  const view = pullRequestViewOf(ports);
   return {
     status: async () => ({ autoSave: await autoSave.isOn(), bytes: (await localCacheStatus(localCache)).bytes }),
     storage: async () => ({ ...(await localCacheStatus(localCache)), autoSave: await autoSave.isOn() }),

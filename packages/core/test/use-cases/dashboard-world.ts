@@ -1,5 +1,8 @@
 import {
+  createDashboardUseCases,
   createFetchedActivity,
+  createGitHistoryGroup,
+  createPullRequestGroup,
   InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryExportStore,
@@ -9,7 +12,9 @@ import {
   InMemorySprintSetting,
   type DashboardUseCasePorts,
   type FetchedPullRequest,
+  type GitHistoryGroupPorts,
   type LocalCacheUseCasePorts,
+  type PullRequestGroupPorts,
   type RepositoryRef,
   type StartingValues,
 } from '../../src/index.js';
@@ -33,6 +38,18 @@ export function mergedOn(day: string, number = 1): FetchedPullRequest & { merged
   };
 }
 
+export type WorldPorts = PullRequestGroupPorts &
+  GitHistoryGroupPorts &
+  Omit<DashboardUseCasePorts, 'groups' | 'start'> &
+  LocalCacheUseCasePorts;
+
+export function dashboardOver(ports: WorldPorts) {
+  const pullRequests = createPullRequestGroup(ports);
+  const groups = [pullRequests, createGitHistoryGroup(ports)];
+  const dashboard = createDashboardUseCases({ ...ports, groups });
+  return { ...dashboard, count: pullRequests.count };
+}
+
 export function world(start?: Partial<StartingValues>) {
   const pullRequests = new InMemoryPullRequestSource();
   pullRequests.set(web, [mergedOn('2026-04-10')]);
@@ -45,7 +62,7 @@ export function world(start?: Partial<StartingValues>) {
     agentList: new InMemoryAgentListSetting(),
   };
   const now = () => new Date('2026-05-20T10:00:00Z');
-  const ports: DashboardUseCasePorts & LocalCacheUseCasePorts = {
+  const ports: WorldPorts = {
     ...stores,
     fetchedActivity: createFetchedActivity({ ...stores, now }),
     gitHistory: new InMemoryGitHistorySource(),
