@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource, listGroups, type GithubAccess } from '../../src/index.js';
-import { groupAvailability } from '../../src/metric-groups.js';
+import { InMemoryGitHistorySource, type GithubAccess } from '../../src/index.js';
+import { groupAvailability, groupsOver } from './groups-over.js';
 
 const ready: GithubAccess = { state: 'ready', hosts: ['github.com'] };
 const app = { path: '.', name: 'acme/app', host: 'github.com' };
@@ -16,21 +16,23 @@ function accessOf(access: GithubAccess) {
   };
 }
 
+const listings = () => groupsOver(accessOf(ready).github, new InMemoryGitHistorySource()).map(({ listing }) => listing);
+
 test('pullRequestsAndGitHistoryAreTheGroups', () => {
-  expect(listGroups().map(({ id, label }) => ({ id, label }))).toEqual([
+  expect(listings().map(({ id, label }) => ({ id, label }))).toEqual([
     { id: 'pr', label: 'Pull requests' },
     { id: 'git', label: 'Git history' },
   ]);
 });
 
 test('aGroupOwnsItsMetrics', () => {
-  const [group] = listGroups();
+  const [group] = listings();
 
   expect(group?.metrics().map(({ id }) => id)).toContain('prsMerged');
 });
 
 test('gitHistoryOwnsLinesChangedAndCommits', () => {
-  const group = listGroups().find(({ id }) => id === 'git');
+  const group = listings().find(({ id }) => id === 'git');
 
   expect(group?.metrics().map(({ id }) => id)).toEqual(['linesChanged', 'commits', 'revertRate', 'agentCommits']);
 });
@@ -146,13 +148,4 @@ test('theReasonNamesEveryRepositoryThatCannotServeTheGroup', async () => {
 
   expect(group?.reason).toContain('acme/lib');
   expect(group?.reason).toContain('notes');
-});
-
-test('aListedGroupOffersNoWayToReadIt', () => {
-  const offered = listGroups().map((group) => Object.keys(group));
-
-  expect(offered).toEqual([
-    ['id', 'label', 'description', 'metrics', 'chartCount'],
-    ['id', 'label', 'description', 'metrics', 'chartCount'],
-  ]);
 });

@@ -1,6 +1,6 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
-import type { Explanation, MetricResult, MetricQuery, MetricUseCases, ExplainQuery } from '@fluxion/core';
+import type { Explanation, MetricResult, MetricQuery, PullRequestMetricUseCases, ExplainQuery } from '@fluxion/core';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
@@ -27,7 +27,7 @@ const result: MetricResult = {
   rows: [{ period: '2026-01', n: 12, value: 12 }],
 };
 
-async function run(args: string[], useCase: MetricUseCases['query'] = () => Promise.resolve(result)) {
+async function run(args: string[], useCase: PullRequestMetricUseCases['query'] = () => Promise.resolve(result)) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as MetricQuery[] };
   const dependencies = fakeDependencies({
     metrics: fakeMetrics({
@@ -109,7 +109,10 @@ test('tableOutputStatesTheAppliedScheduleIncludingDefaults', async () => {
   expect(outcome.stdout.split('\n')[0]).toBe('working time: mon,tue 09:00-17:00 UTC');
 });
 
-async function explain(args: string[], useCase: MetricUseCases['explain'] = () => Promise.resolve(explanation)) {
+async function explain(
+  args: string[],
+  useCase: PullRequestMetricUseCases['explain'] = () => Promise.resolve(explanation),
+) {
   const outcome = { code: -1, stdout: '', stderr: '', requests: [] as ExplainQuery[] };
   const dependencies = fakeDependencies({
     metrics: fakeMetrics({

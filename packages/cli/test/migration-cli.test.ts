@@ -4,7 +4,7 @@ import {
   UsageError,
   type PullRequestMetricResult,
   type MetricQuery,
-  type MetricUseCases,
+  type PullRequestMetricUseCases,
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import type { ServeRequest } from '../src/program.js';
@@ -23,7 +23,7 @@ const migrated: PullRequestMetricResult = {
 
 const query = ['pr', 'prsMerged', 'total', 'monthly'];
 
-async function run(args: string[], useCase: MetricUseCases['query'] = () => Promise.resolve(migrated)) {
+async function run(args: string[], useCase: PullRequestMetricUseCases['query'] = () => Promise.resolve(migrated)) {
   const outcome = {
     code: -1,
     stdout: '',

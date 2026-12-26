@@ -1,29 +1,11 @@
-import type { CachingPullRequestSource } from '../caching/caching-pull-request-source.js';
-import type { WorkSchedule } from '../calendar/work-schedule.js';
-import { queryPullRequestCount, type PullRequestCount } from '../features/count/count-query.js';
 import type { ProgressListener } from '../features/dashboard/dashboard-progress.js';
 import { UsageError } from '../errors.js';
-import {
-  groupAvailability,
-  groupOf,
-  type GithubAccess,
-  type GroupAvailability,
-  type GroupPorts,
-} from '../metric-groups.js';
 import type { GroupResult } from '../group-result.js';
-import type { RepositoryOption } from '../repositories/repository-locator.js';
-import type { GitHistorySource } from '../source/git-history-source.js';
-import type { PullRequestSource } from '../source/pull-request-source.js';
-import { dashboardViewOf, type DashboardQuery, type DashboardView, type DashboardViewPorts } from './dashboard-view.js';
-import { gitProblemsIn, gitRepositoriesOf } from './git-repositories.js';
-import { sessionCached } from './session-cached.js';
-
-export interface CountQuery {
-  since?: string;
-  until?: string;
-  repos?: string[];
-  workSchedule?: WorkSchedule | null;
-}
+import { groupAvailability, type GroupAvailability, type MetricGroup } from '../metric-groups.js';
+import type { RepositoryLocator, RepositoryOption } from '../repositories/repository-locator.js';
+import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './query-resolver.js';
+import { selectRepositories } from './repository-selection.js';
+import type { StartingChoices } from './starting-values.js';
 
 export interface GroupsQuery {
   repos?: string[];
@@ -32,54 +14,39 @@ export interface GroupsQuery {
 
 export interface DashboardUseCases {
   timeZone: string | null;
+  groupIds: readonly string[];
   read(groupId: string, query: DashboardQuery, onProgress?: ProgressListener): Promise<GroupResult>;
-  count(query: CountQuery): Promise<PullRequestCount>;
   groups(query: GroupsQuery): Promise<GroupAvailability[]>;
   repositories(): Promise<RepositoryOption[]>;
   refresh(): Promise<void>;
 }
 
-export interface DashboardUseCasePorts extends DashboardViewPorts {
-  fetchedActivity: PullRequestSource & Pick<CachingPullRequestSource, 'clear'>;
-  gitHistory: GitHistorySource;
-  githubAccess(): Promise<GithubAccess>;
-  now(): Date;
-}
-
-function groupPortsOf(ports: DashboardUseCasePorts, view: DashboardView, repos: string[] | undefined): GroupPorts {
-  return Object.assign(view.portsOf(repos), {
-    gitHistory: ports.gitHistory,
-    gitRepositories: gitRepositoriesOf(ports.repositories, () => view.selection.optionsOf(repos)),
-    now: () => ports.now(),
-  });
-}
-
-function readOf(ports: DashboardUseCasePorts, view: DashboardView): DashboardUseCases['read'] {
-  return async (groupId, { repos, ...query }, onProgress) => {
-    const group = groupOf(groupId);
-    if (!group) throw new UsageError(`Unknown metric group "${groupId}"`);
-    const request = await view.requestOf(query);
-    return group.read(request, groupPortsOf(ports, view, repos), onProgress);
-  };
+export interface DashboardUseCasePorts extends QueryResolverPorts {
+  groups: readonly MetricGroup[];
+  repositories: RepositoryLocator;
+  start?: Pick<StartingChoices, 'repos' | 'workSchedule'>;
 }
 
 export function createDashboardUseCases(ports: DashboardUseCasePorts): DashboardUseCases {
-  const view = dashboardViewOf(ports);
-  const github = sessionCached(() => ports.githubAccess());
-  const git = gitProblemsIn(ports.repositories, ports.gitHistory);
+  const { groups } = ports;
+  const selection = selectRepositories(ports.repositories, ports.start?.repos);
+  const resolve = queryResolverOf(ports);
+  const refresh = async () => {
+    await Promise.all(groups.map((group) => group.refresh()));
+  };
   return {
     timeZone: ports.start?.workSchedule?.timeZone ?? null,
-    read: readOf(ports, view),
-    count: async ({ repos, workSchedule, ...query }) =>
-      queryPullRequestCount(view.portsOf(repos), { ...query, ...view.scheduleOf(workSchedule) }, ports.now()),
-    groups: async ({ repos, refresh }) => {
-      if (refresh) github.clear();
-      return groupAvailability(await view.selection.optionsOf(repos), github.get, git);
+    groupIds: groups.map(({ listing }) => listing.id),
+    read: async (groupId, query, onProgress) => {
+      const group = groups.find(({ listing }) => listing.id === groupId);
+      if (!group) throw new UsageError(`Unknown metric group "${groupId}"`);
+      return group.read(await resolve(query), onProgress);
     },
-    repositories: view.selection.options,
-    refresh: () => {
-      github.clear();
-      return ports.fetchedActivity.clear();
+    groups: async (query) => {
+      if (query.refresh) groups.forEach((group) => group.recheckAvailability());
+      return groupAvailability(groups, await selection.optionsOf(query.repos));
     },
+    repositories: selection.options,
+    refresh,
   };
 }

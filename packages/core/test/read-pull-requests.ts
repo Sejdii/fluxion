@@ -1,39 +1,40 @@
 import {
+  createPullRequestGroup,
+  InMemoryAgentListSetting,
   InMemoryExportStore,
-  InMemoryGitHistorySource,
   InMemoryLocalCache,
   type Dashboard,
+  type GroupQuery,
   type LocalCacheReader,
   type ProgressListener,
+  type PullRequestGroupPorts,
 } from '../src/index.js';
-import { groupOf } from '../src/metric-groups.js';
 import type { MetricPorts } from '../src/metric-ports.js';
-import type { DashboardRequest } from '../src/features/dashboard/dashboard-query.js';
+import { checkoutsAt } from './use-cases/in-memory-folder.js';
 
-type PullRequestRequest = Omit<DashboardRequest, 'family'> & { family?: string };
+type ReadPorts = MetricPorts & { localCache?: LocalCacheReader };
+
+type PullRequestRequest = GroupQuery & { family?: string };
+
+function groupPortsOf(ports: ReadPorts, now: Date): PullRequestGroupPorts {
+  const { pullRequests, repositories, migrations = [], exports, agentList, localCache } = ports;
+  return {
+    fetchedActivity: Object.assign(pullRequests, { clear: () => Promise.resolve() }),
+    repositories: Object.assign(checkoutsAt({}), { identify: () => repositories.find() }),
+    start: { migrations },
+    exportStore: () => Object.assign(new InMemoryExportStore(), exports),
+    agentList: Object.assign(new InMemoryAgentListSetting(), agentList),
+    localCache: localCache ?? new InMemoryLocalCache(),
+    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
+    now: () => now,
+  };
+}
 
 export async function readPullRequests(
-  ports: MetricPorts & { localCache?: LocalCacheReader },
+  ports: ReadPorts,
   request: PullRequestRequest,
   now: Date,
   onProgress?: ProgressListener,
 ): Promise<Dashboard> {
-  const read = { ...request };
-  delete read.family;
-  const group = groupOf('pr');
-  if (!group) throw new Error('The pull request group is not registered');
-  const result = await group.read(
-    read,
-    {
-      migrations: [],
-      exports: new InMemoryExportStore(),
-      localCache: new InMemoryLocalCache(),
-      gitHistory: new InMemoryGitHistorySource(),
-      gitRepositories: { find: () => Promise.resolve([]) },
-      ...ports,
-      now: () => now,
-    },
-    onProgress,
-  );
-  return result as Dashboard;
+  return (await createPullRequestGroup(groupPortsOf(ports, now)).read(request, onProgress)) as Dashboard;
 }

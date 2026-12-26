@@ -84,7 +84,7 @@ const behaviourInIndex = [
 
 const NO_FACTORY =
   'Only the composition root creates use cases. Take the interface as a parameter and let composition.ts pass it in.';
-const factories = '^(create\\w*UseCases|createFetchedActivity|readStartingValues)$';
+const factories = '^(create\\w*UseCases|create\\w*Group|createFetchedActivity|readStartingValues)$';
 
 const metricDefinitions = 'packages/core/src/metrics/definitions';
 const metricIds = metricIdsIn(new URL(`${metricDefinitions}/`, import.meta.url));

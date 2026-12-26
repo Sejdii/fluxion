@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
-  createMetricUseCases,
+  createGitHistoryMetricUseCases,
+  createPullRequestMetricUseCases,
   InMemoryAgentListSetting,
   InMemoryExportStore,
   InMemoryGitHistorySource,
@@ -38,7 +39,7 @@ function metrics() {
       coAuthorEmails: [],
     },
   ]);
-  return createMetricUseCases({
+  const ports = {
     pullRequests,
     gitHistory,
     repositories: checkoutsAt({ web }),
@@ -47,25 +48,26 @@ function metrics() {
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     now: () => new Date('2026-05-20T10:00:00Z'),
-  });
+  };
+  return { pr: createPullRequestMetricUseCases(ports), git: createGitHistoryMetricUseCases(ports) };
 }
 
 const may = { statistic: 'total', period: 'sprint', since: '2026-05-04', until: '2026-05-17' };
 
 test('aPullRequestMetricIsGroupedByTheSetSprint', async () => {
-  const result = await metrics().query({ family: 'pr', metric: 'prsMerged', ...may });
+  const result = await metrics().pr.query({ family: 'pr', metric: 'prsMerged', ...may });
 
   expect(result.rows.map(({ period, value }) => [period, value])).toEqual([['2026-05-04', 1]]);
 });
 
 test('aGitMetricReadsTheCommitsOfTheLocatedRepository', async () => {
-  const result = await metrics().query({ family: 'git', metric: 'linesChanged', ...may });
+  const result = await metrics().git.query({ family: 'git', metric: 'linesChanged', ...may });
 
   expect(result.rows.map(({ value }) => value)).toEqual([3]);
 });
 
 test('aPullRequestOfTheOnlyRepositoryIsExplained', async () => {
-  const explanation = await metrics().explain({ number: 1, repos: ['web'] });
+  const explanation = await metrics().pr.explain({ number: 1, repos: ['web'] });
 
   expect(explanation.number).toBe(1);
 });

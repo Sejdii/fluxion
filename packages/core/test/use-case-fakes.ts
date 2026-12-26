@@ -4,7 +4,9 @@ import type {
   DashboardUseCases,
   HistoryExportUseCases,
   LocalCacheUseCases,
-  MetricUseCases,
+  MetricQueries,
+  PullRequestGroup,
+  PullRequestMetricUseCases,
   SprintUseCases,
 } from '../src/index.js';
 
@@ -26,8 +28,16 @@ export function fakeHistoryExport(overrides: Partial<HistoryExportUseCases> = {}
   return { exportFormer: unused, ...overrides };
 }
 
-export function fakeMetrics(overrides: Partial<MetricUseCases> = {}): MetricUseCases {
-  return { query: unused, explain: unused, ...overrides };
+export function fakeMetrics(overrides: Partial<PullRequestMetricUseCases> = {}): {
+  pr: PullRequestMetricUseCases;
+  git: MetricQueries;
+} {
+  const pr = { query: unused, explain: unused, ...overrides };
+  return { pr, git: { query: pr.query } };
+}
+
+export function fakePullRequests(overrides: Partial<Pick<PullRequestGroup, 'count'>> = {}) {
+  return { count: unused, ...overrides };
 }
 
 export function fakeLocalCache(overrides: Partial<LocalCacheUseCases> = {}): LocalCacheUseCases {
@@ -45,7 +55,7 @@ export function fakeLocalCache(overrides: Partial<LocalCacheUseCases> = {}): Loc
 export function fakeDashboard(overrides: Partial<DashboardUseCases> = {}): DashboardUseCases {
   return {
     timeZone: null,
-    count: unused,
+    groupIds: ['pr', 'git'],
     read: unused,
     refresh: unused,
     repositories: unused,

@@ -1,17 +1,16 @@
 import {
+  createGitHistoryGroup,
+  InMemoryAgentListSetting,
   type AgentListSetting,
-  InMemoryExportStore,
   InMemoryGitHistorySource,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
   type CommitActivity,
   type GitHistorySource,
   type GitRepositoryFinder,
   type GitDashboard,
+  type GroupQuery,
   type WorkSchedule,
 } from '../../../src/index.js';
-import { groupOf } from '../../../src/metric-groups.js';
-import type { GroupReadRequest } from '../../../src/metric-groups.js';
+import { checkoutsAt } from '../../use-cases/in-memory-folder.js';
 
 export const NOW = new Date('2026-05-20T10:00:00Z');
 export const repository = { path: '/work/app', name: 'acme/app' };
@@ -27,25 +26,21 @@ export function ports(commitsByPath: Record<string, CommitActivity[]>, repositor
   return { history, repositories: { find: () => Promise.resolve(repositories) } };
 }
 
-export function queryGitDashboard(
+export async function queryGitDashboard(
   gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder; agentList?: AgentListSetting },
-  request: GroupReadRequest,
+  request: GroupQuery,
   now: Date,
-  pullRequests = new InMemoryPullRequestSource(),
 ): Promise<GitDashboard> {
-  const read = groupOf('git')?.read;
-  if (!read) throw new Error('The git group is not registered');
-  return read(request, {
-    pullRequests,
-    repositories: { find: () => Promise.resolve([]) },
-    migrations: [],
-    exports: new InMemoryExportStore(),
-    localCache: new InMemoryLocalCache(),
+  const group = createGitHistoryGroup({
     gitHistory: gitPorts.history,
-    gitRepositories: gitPorts.repositories,
-    ...(gitPorts.agentList ? { agentList: gitPorts.agentList } : {}),
+    repositories: Object.assign(checkoutsAt({}), {
+      resolve: (path: string) => path,
+      locate: () => gitPorts.repositories.find(),
+    }),
+    agentList: gitPorts.agentList ?? new InMemoryAgentListSetting(),
     now: () => now,
-  }) as Promise<GitDashboard>;
+  });
+  return (await group.read(request)) as GitDashboard;
 }
 
 export type Part = 'changed' | 'added' | 'deleted';

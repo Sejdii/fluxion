@@ -1,33 +1,32 @@
 import { expect, test } from 'vitest';
 import {
-  createDashboardUseCases,
+  DataError,
   InMemoryGitHistorySource,
   UsageError,
   type Dashboard,
-  type DashboardUseCasePorts,
   type GitDashboard,
   type GithubAccess,
 } from '../../src/index.js';
-import { mergedOn, web, world } from './dashboard-world.js';
+import { mergedOn, web, world, dashboardOver, type WorldPorts } from './dashboard-world.js';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };
 const monthly = { period: 'monthly', ...april };
 const ready: GithubAccess = { state: 'ready', hosts: ['github.com'] };
 const missing: GithubAccess = { state: 'missing' };
 
-function changingAccess(ports: DashboardUseCasePorts, ...answers: (GithubAccess | Error)[]) {
+function changingAccess(ports: WorldPorts, ...answers: (GithubAccess | Error)[]) {
   ports.githubAccess = () => {
     const answer = answers.shift()!;
     return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
   };
-  return createDashboardUseCases(ports);
+  return dashboardOver(ports);
 }
 
-async function availability(useCases: ReturnType<typeof createDashboardUseCases>, refresh = false) {
+async function availability(useCases: ReturnType<typeof dashboardOver>, refresh = false) {
   return (await useCases.groups({ refresh })).find(({ id }) => id === 'pr')?.available;
 }
 
-async function merged(useCases: ReturnType<typeof createDashboardUseCases>) {
+async function merged(useCases: ReturnType<typeof dashboardOver>) {
   return ((await useCases.read('pr', monthly)) as Dashboard).n;
 }
 
@@ -54,7 +53,7 @@ test('aFailedReadOfTheGithubAccessIsTriedAgain', async () => {
 
 test('theFetchedPullRequestsAreKeptUntilARefresh', async () => {
   const { ports, pullRequests } = world();
-  const useCases = createDashboardUseCases(ports);
+  const useCases = dashboardOver(ports);
   await merged(useCases);
   pullRequests.set(web, [mergedOn('2026-04-10'), mergedOn('2026-04-20', 4)]);
   const kept = await merged(useCases);
@@ -62,6 +61,17 @@ test('theFetchedPullRequestsAreKeptUntilARefresh', async () => {
   await useCases.refresh();
 
   expect([kept, await merged(useCases)]).toEqual([1, 2]);
+});
+
+test('refreshingTheGroupsKeepsTheFetchedPullRequests', async () => {
+  const { ports, pullRequests } = world();
+  const useCases = dashboardOver(ports);
+  await merged(useCases);
+  pullRequests.set(web, [mergedOn('2026-04-10'), mergedOn('2026-04-20', 4)]);
+
+  await availability(useCases, true);
+
+  expect(await merged(useCases)).toBe(1);
 });
 
 test('refreshingReadsTheGithubAccessAgain', async () => {
@@ -77,7 +87,7 @@ test('theSprintPeriodGroupsByTheSetSprint', async () => {
   const { ports, sprint } = world();
   await sprint.set({ start: '2026-04-06', end: '2026-04-17' });
 
-  const dashboard = await createDashboardUseCases(ports).read('pr', { period: 'sprint', ...april });
+  const dashboard = await dashboardOver(ports).read('pr', { period: 'sprint', ...april });
 
   expect((dashboard as Dashboard).metrics[0]?.rows.map((row) => row.period)).toContain('2026-04-06');
 });
@@ -94,15 +104,24 @@ test('theGitGroupReadsTheCommitsOfTheSelectedRepositories', async () => {
       coAuthorEmails: [],
     },
   ]);
-  const useCases = createDashboardUseCases({ ...world().ports, gitHistory });
+  const useCases = dashboardOver({ ...world().ports, gitHistory });
 
   const dashboard = (await useCases.read('git', monthly)) as GitDashboard;
 
   expect([dashboard.n, dashboard.repositories]).toEqual([1, ['acme/web']]);
 });
 
+test('readingTheGitGroupAsksNothingOfThePullRequestSource', async () => {
+  const { ports, pullRequests } = world();
+  pullRequests.failWith(new DataError('pull requests were read'));
+
+  const dashboard = await dashboardOver(ports).read('git', monthly);
+
+  expect(dashboard.repositories).toEqual(['acme/web']);
+});
+
 test('anUnknownMetricGroupIsAUsageError', async () => {
-  const useCases = createDashboardUseCases(world().ports);
+  const useCases = dashboardOver(world().ports);
 
   await expect(useCases.read('nope', monthly)).rejects.toThrow(new UsageError('Unknown metric group "nope"'));
 });
@@ -121,7 +140,7 @@ test('aReadThatFailsAfterARefreshDoesNotDropTheNewerOne', async () => {
   const slow = slowToFail();
   const answers = [slow.load, () => Promise.resolve(ready), () => Promise.resolve(missing)];
   ports.githubAccess = () => answers.shift()!();
-  const useCases = createDashboardUseCases(ports);
+  const useCases = dashboardOver(ports);
   const failed = expect(availability(useCases)).rejects.toThrow('failed');
   await slow.loading;
   await useCases.refresh();

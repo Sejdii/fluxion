@@ -11,7 +11,8 @@ import {
   metricOptionsFrom,
   listMetricsOf,
   type MetricOption,
-  type MetricUseCases,
+  type MetricQueries,
+  type PullRequestMetricUseCases,
   type PullRequestMetricResult,
   type SprintUseCases,
   type WorkSchedule,
@@ -49,7 +50,7 @@ export interface ServeRequest {
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
 export interface CliDependencies {
-  metrics: MetricUseCases;
+  metrics: { pr: PullRequestMetricUseCases; git: MetricQueries };
   localCache: CacheUseCases;
   history: HistoryExportUseCases;
   dashboardPort: DefaultPortUseCases;
@@ -150,7 +151,7 @@ function addDashboard(program: Command, run: RunServe, io: CliIo): void {
     });
 }
 
-function addExplain(family: Command, metrics: Pick<MetricUseCases, 'explain'>, io: CliIo): void {
+function addExplain(family: Command, metrics: Pick<PullRequestMetricUseCases, 'explain'>, io: CliIo): void {
   family
     .command('explain')
     .description('Print every metric value of one pull request with the facts behind it')
@@ -228,7 +229,8 @@ function printNotes(family: string, result: PullRequestMetricResult, io: CliIo):
   result.damaged?.forEach((damaged) => io.stderr(`warning: ${damagedEntriesWarning(damaged)}\n`));
 }
 
-function addFamily(program: Command, family: string, metrics: MetricUseCases, io: CliIo): void {
+function addFamily(program: Command, family: string, metrics: CliDependencies['metrics'], io: CliIo): void {
+  const queries: Record<string, MetricQueries> = metrics;
   const command = program
     .command(family)
     .description(`Metrics of the "${family}" family`)
@@ -239,12 +241,12 @@ function addFamily(program: Command, family: string, metrics: MetricUseCases, io
     const workSchedule = workScheduleOf(options);
     const asked = { family, metric, statistic, period, since: options.since, until: options.until };
     const request = { ...asked, ...(workSchedule ? { workSchedule } : {}), ...extras.request };
-    const result = await metrics.query(withRepos(request, options.repos));
+    const result = await queries[family]!.query(withRepos(request, options.repos));
     printNotes(family, result, io);
     const query = { metric, statistic, period, ...extras.options };
     io.stdout(formatResult(query, { result, declared, json: options.json === true }));
   });
-  if (family === 'pr') addExplain(command, metrics, io);
+  if (family === 'pr') addExplain(command, metrics.pr, io);
 }
 
 function buildProgram(dependencies: CliDependencies, io: CliIo): Command {
