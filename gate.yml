@@ -13,5 +13,6 @@ stages:
     steps:
       - { name: web build, run: pnpm run build }
   - name: e2e
+    prepare: { name: playwright browser, run: pnpm exec playwright install chromium }
     steps:
       - { name: playwright, run: pnpm run e2e }

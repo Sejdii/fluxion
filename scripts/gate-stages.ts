@@ -5,6 +5,7 @@ export interface Step {
 
 export interface Stage {
   name: string;
+  prepare?: Step;
   steps: Step[];
 }
 
@@ -21,9 +22,14 @@ export async function runStages(stages: Stage[], runStep: StepRunner): Promise<G
   const failedSteps: string[] = [];
   const skippedStages: string[] = [];
   let failedStage: string | undefined;
-  for (const { name, steps } of stages) {
+  for (const { name, prepare, steps } of stages) {
     if (failedStage !== undefined) {
       skippedStages.push(name);
+      continue;
+    }
+    if (prepare && !(await runStep(prepare))) {
+      failedSteps.push(prepare.name);
+      failedStage = name;
       continue;
     }
     const outcomes = await Promise.all(steps.map((step) => runStep(step)));
