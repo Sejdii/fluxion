@@ -12,10 +12,10 @@ import { resolvePeriods } from '../../calendar/resolve-periods.js';
 import type { Sprint } from '../../calendar/sprint.js';
 import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
-import { DISTRIBUTION, findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
+import { findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
 import type { Measurement } from '../../metrics/measurement.js';
 import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
-import { sampleDistributionOf, type DistributionMeasure } from '../../metrics/distribution.js';
+import { wholeRangeReadingOf, type WholeRangeReading } from './whole-range-reading.js';
 import type { Statistic } from '../../metrics/statistics.js';
 
 export interface MetricRequest {
@@ -32,7 +32,7 @@ export interface MetricRequest {
 
 type Selection =
   | { definition: PullRequestMetricDefinition; statistic: Statistic }
-  | { definition: PullRequestMetricDefinition; measure: DistributionMeasure };
+  | { definition: PullRequestMetricDefinition; reading: WholeRangeReading };
 
 function unsupportedStatistic(definition: PullRequestMetricDefinition, statistic: string): UsageError {
   return new UsageError(
@@ -55,13 +55,14 @@ function definitionFor(request: MetricRequest): PullRequestMetricDefinition {
 
 function selectionFor(request: MetricRequest): Selection {
   const definition = definitionFor(request);
-  if (request.statistic === DISTRIBUTION && definition.distribution) {
+  const reading = wholeRangeReadingOf(definition, request.statistic);
+  if (reading) {
     if (request.period !== OVERALL_LABEL) {
       throw new UsageError(
-        `Statistic "${DISTRIBUTION}" works only with the "${OVERALL_LABEL}" period, got "${request.period}"`,
+        `Statistic "${request.statistic}" works only with the "${OVERALL_LABEL}" period, got "${request.period}"`,
       );
     }
-    return { definition, measure: definition.distribution };
+    return { definition, reading };
   }
   const statistic = definition.statistics.find((supported) => supported === request.statistic);
   if (!statistic) throw unsupportedStatistic(definition, request.statistic);
@@ -95,7 +96,8 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
   const damagedLog = new DamagedEntryLog();
   const pullRequests = await history.pullRequestsIn(range, { damaged: damagedLog });
   const damaged = damagedLog.take();
-  const agents = await agentRuleOf(definition.readsAgents ? ports.agentList : undefined, request.options);
+  const readsAgents = definition.readsAgents || ('reading' in selection && selection.reading.readsAgents);
+  const agents = await agentRuleOf(readsAgents ? ports.agentList : undefined, request.options);
   const measurement = { schedule: request.workSchedule, agents };
   const context = {
     range,
@@ -104,13 +106,9 @@ export async function queryMetric(ports: MetricPorts, request: MetricRequest, no
     ...(history.migration ? { migration: history.migration } : {}),
     ...(damaged.length > 0 ? { damaged } : {}),
   };
-  if ('measure' in selection) {
+  if ('reading' in selection) {
     const sample = { pullRequests, coverage: history.coverageOf(range) };
-    return {
-      ...context,
-      rows: [],
-      distribution: sampleDistributionOf(selection.measure, sample, measurement),
-    };
+    return { ...context, rows: [], ...selection.reading.read(sample, measurement) };
   }
   const calculation = { definition, statistic: selection.statistic, measurement, history };
   return { ...context, rows: bucketsOf(bucketing, pullRequests, now, mergedAt).map((b) => rowOf(calculation, b)) };

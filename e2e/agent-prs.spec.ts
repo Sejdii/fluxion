@@ -92,7 +92,7 @@ test('countingAgentsAsReviewersIsOneSettingForEveryMetricItAffects', async ({ pa
 test('theSettingsButtonOpensTheAgentListOnAMetricThatDoesNotReadAgents', async ({ page, data }) => {
   await data.setPullRequests(mixedPullRequests());
   await openDashboard(page);
-  await metricRow(page, 'PR size').click();
+  await metricRow(page, 'PRs merged').click();
   await expect(page.getByRole('button', { name: 'Manage agents' })).toBeHidden();
 
   await manageAgentsFromSettings(page);

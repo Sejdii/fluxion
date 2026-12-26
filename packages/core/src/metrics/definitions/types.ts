@@ -8,6 +8,7 @@ import type { Measurement } from '../measurement.js';
 import type { MetricInfo } from '../metric-info.js';
 import type { Judgement, Presentation, UnplacedPresentation } from '../presentation.js';
 import type { Statistic } from '../statistics.js';
+import type { SizeMeasure } from '../review-time-by-size.js';
 import type { AgentShareView, CommitShareView } from '../view-kind.js';
 
 interface PullRequestMetricBase extends MetricInfo {
@@ -17,6 +18,7 @@ interface PullRequestMetricBase extends MetricInfo {
   weeklyHeatmap?: true;
   calendarHeatmap?: true;
   reviewTimeMap?: true;
+  reviewTimeBySize?: SizeMeasure;
   readsAgents?: true;
   accompanyingPanel?: PanelMetricDefinition;
   view?: AgentShareView;

@@ -15,11 +15,23 @@ async function readingsOf(includeAgents?: boolean) {
 test('theMetricsThatAcceptIncludeAgentsSayItIsOffByDefault', async () => {
   const readings = await readingsOf();
 
-  expect(readings).toEqual({ reviewWaitingTime: false, totalReviewTime: false, comments: false, reviewers: false });
+  expect(readings).toEqual({
+    reviewWaitingTime: false,
+    totalReviewTime: false,
+    prSize: false,
+    comments: false,
+    reviewers: false,
+  });
 });
 
 test('theMetricsThatAcceptIncludeAgentsSayItIsOn', async () => {
   const readings = await readingsOf(true);
 
-  expect(readings).toEqual({ reviewWaitingTime: true, totalReviewTime: true, comments: true, reviewers: true });
+  expect(readings).toEqual({
+    reviewWaitingTime: true,
+    totalReviewTime: true,
+    prSize: true,
+    comments: true,
+    reviewers: true,
+  });
 });

@@ -7,6 +7,7 @@ import type { MetricInfo } from './metric-info.js';
 import { describedOptions, type DeclaredMetricOption } from './metric-option.js';
 
 export const DISTRIBUTION = 'distribution';
+export const REVIEW_TIME = 'reviewTime';
 
 export interface MetricSummary {
   family: string;
@@ -15,8 +16,10 @@ export interface MetricSummary {
   statistics: readonly string[];
 }
 
-export function statisticsOf({ statistics, distribution }: MetricInfo & { distribution?: unknown }): readonly string[] {
-  return distribution ? [...statistics, DISTRIBUTION] : statistics;
+type Declared = MetricInfo & { distribution?: unknown; reviewTimeBySize?: unknown };
+
+export function statisticsOf({ statistics, distribution, reviewTimeBySize }: Declared): readonly string[] {
+  return [...statistics, ...(distribution ? [DISTRIBUTION] : []), ...(reviewTimeBySize ? [REVIEW_TIME] : [])];
 }
 
 const allMetrics: readonly MetricInfo[] = [...pullRequestMetrics, ...gitMetrics];

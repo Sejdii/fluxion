@@ -1,0 +1,52 @@
+import type { DurationSummary, MetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/core';
+import { columns, headerLines, type Query } from './format-lines.js';
+
+const NO_VALUE = '-';
+const HEADING = ['lines', 'n', 'waiting median', 'waiting p90', 'total median', 'total p90'];
+
+type ReviewTimeBySizeResult = MetricResult & { reviewTimeBySize: ReviewTimeBySize };
+
+function binLabel({ lower, upper }: SizeBin): string {
+  if (upper === null) return `${lower}+`;
+  return lower === 0 ? `<${upper}` : `${lower}-${upper - 1}`;
+}
+
+function hoursCell(hours: number | null): string {
+  return hours === null ? NO_VALUE : `${hours}h`;
+}
+
+function durationCells({ median, p90 }: DurationSummary, lowSample: true | undefined): string[] {
+  const flag = lowSample && median !== null ? ' (low n)' : '';
+  return [`${hoursCell(median)}${flag}`, hoursCell(p90)];
+}
+
+function cellsOf(bin: SizeBin): string[] {
+  const { n, waiting, total, lowSample } = bin;
+  return [binLabel(bin), String(n), ...durationCells(waiting, lowSample), ...durationCells(total, lowSample)];
+}
+
+export function hasReviewTimeBySize(result: MetricResult): result is ReviewTimeBySizeResult {
+  return result.reviewTimeBySize !== undefined;
+}
+
+export function formatReviewTimeBySizeTable(result: ReviewTimeBySizeResult): string {
+  const { bins, partial } = result.reviewTimeBySize;
+  const note = partial ? 'partial (migration)\n' : '';
+  return `${headerLines(result)}${note}${columns([HEADING, ...bins.map(cellsOf)])}`;
+}
+
+export function formatReviewTimeBySizeJson(
+  query: Query,
+  { reviewTimeBySize, range, unit, workSchedule, migration, damaged }: ReviewTimeBySizeResult,
+): string {
+  const json = {
+    ...query,
+    range,
+    ...(unit ? { unit } : {}),
+    ...(workSchedule ? { workSchedule } : {}),
+    ...(migration ? { migration } : {}),
+    ...(damaged ? { damaged } : {}),
+    ...reviewTimeBySize,
+  };
+  return `${JSON.stringify(json, null, 2)}\n`;
+}

@@ -106,7 +106,7 @@ test('aMetricWithoutADistributionRejectsItAsAnUnsupportedStatistic', async () =>
   const result = query([], { metric: 'prSize' });
 
   await expect(result).rejects.toThrow(
-    new UsageError('Metric "prSize" does not support statistic "distribution". Allowed: median, p90'),
+    new UsageError('Metric "prSize" does not support statistic "distribution". Allowed: median, p90, reviewTime'),
   );
 });
 

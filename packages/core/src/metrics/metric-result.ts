@@ -5,6 +5,7 @@ import type { MigrationFacts } from '../repositories/migration.js';
 import type { DamagedEntries } from '../caching/damaged-entries.js';
 import type { ShallowNote } from './shallow-note.js';
 import type { Distribution } from './distribution.js';
+import type { ReviewTimeBySize } from './review-time-by-size.js';
 import type { WorkSchedule } from '../calendar/work-schedule.js';
 
 export interface MetricRow extends Coverage {
@@ -29,4 +30,5 @@ export interface MetricResult {
   damaged?: DamagedEntries[];
   rows: MetricRow[];
   distribution?: Distribution;
+  reviewTimeBySize?: ReviewTimeBySize;
 }
