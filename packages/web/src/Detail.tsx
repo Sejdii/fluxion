@@ -126,7 +126,7 @@ function zoomSelectionOf(rows: DashboardMetric['rows'], onZoom: (range: Range) =
   };
 }
 
-function unitPropsOf(unit: DashboardMetric['unit'], day: WorkingDay) {
+function valuePropsOf(unit: DashboardMetric['unit'], day: WorkingDay) {
   return {
     unit,
     dayHours: day.hours,
@@ -146,7 +146,7 @@ function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailP
         periods={chartPeriodsOf(metric)}
         label={`${nameOf(metric)} per period`}
         commentTotals={hasTotalAlongside(metric)}
-        {...unitPropsOf(metric.unit, day)}
+        {...valuePropsOf(metric.unit, day)}
         trend={chartTrendOf(metric, dashboard.period)}
         selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
         {...(metric.reviewTimeMap
