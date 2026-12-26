@@ -9,6 +9,6 @@
   "dependencies": {
     "@fluxion/core": "workspace:*",
     "@hono/node-server": "^2.1.11",
-    "hono": "^4.13.26"
+    "hono": "^5.0.4"
   }
 }
