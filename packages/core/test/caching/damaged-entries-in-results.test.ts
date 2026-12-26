@@ -34,5 +34,5 @@ test('aMetricResultCarriesTheDamagedEntries', async () => {
 test('aDashboardResultCarriesTheDamagedEntries', async () => {
   const dashboard = await readPullRequests(damagedApril(), { period: 'monthly', ...april }, now);
 
-  expect(dashboard.damaged).toEqual(damaged);
+  expect(dashboard.panels).toContainEqual({ kind: 'damaged-entries', damaged });
 });

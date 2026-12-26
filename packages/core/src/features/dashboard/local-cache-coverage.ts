@@ -1,4 +1,4 @@
-import type { LocalCacheCoverage, RepositoryCoverage } from '../../group-result.js';
+import type { Panel } from '../../metrics/panel.js';
 import { mapWithConcurrency } from '../../caching/concurrency.js';
 import { localCacheSlotsOf, monthOf, monthsOfRange, type LocalCacheSlot } from '../../caching/ended-months.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
@@ -6,6 +6,23 @@ import type { DateRange } from '../../calendar/date-range.js';
 import { isoDate } from '../../calendar/dates.js';
 import { locationName } from '../../repositories/location.js';
 import type { SelectedHistory } from '../../repositories/selected-history.js';
+
+export interface RepositoryCoverage {
+  repository: string;
+  months: string[];
+  cached: string[];
+}
+
+export interface LocalCacheCoverage {
+  months: string[];
+  inProgress: string | null;
+  repositories: RepositoryCoverage[];
+}
+
+export interface LocalCachePanel extends Panel {
+  kind: 'local-cache';
+  coverage: LocalCacheCoverage;
+}
 
 const MAX_CONCURRENT_READS = 3;
 

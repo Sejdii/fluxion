@@ -1,5 +1,6 @@
 import type { DashboardProgress, GroupResult, LocalCacheCoverage } from '@fluxion/core';
 import type { LoadOptions } from './api.js';
+import { panelOfKind } from './panels.js';
 import { rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';
 import type { ForgetsResults, HookContext, LoaderHooks, OpeningState, OpensGroup, ReloadsInPlace } from './loader.js';
 import { groupQueryOf, queryKey, type GroupQuery, type Query } from './query.js';
@@ -44,7 +45,7 @@ async function resolve(group: Group, query: Query, { refresh, ...options }: Load
   const cached = refresh ? undefined : group.cache.get(key);
   if (cached) return cached;
   const result = await group.context.source.result(group.id, asked, refresh, options);
-  if (!query.fitPeriod || !result.localCache) group.cache.set(key, result);
+  if (!query.fitPeriod || !panelOfKind(result.panels, 'local-cache')) group.cache.set(key, result);
   return result;
 }
 
@@ -78,15 +79,20 @@ async function reload(group: Group, query: Query, options: LoadOptions): Promise
   return result;
 }
 
-function updateCoverage(group: Group, query: Query, localCache: LocalCacheCoverage): void {
+function withCoverage(result: GroupResult, coverage: LocalCacheCoverage): GroupResult {
+  const panels = result.panels?.map((panel) => (panel.kind === 'local-cache' ? { ...panel, coverage } : panel));
+  return panels ? { ...result, panels } : result;
+}
+
+function updateCoverage(group: Group, query: Query, coverage: LocalCacheCoverage): void {
   const { context, id, cache } = group;
   const key = queryKey(askedOf(group, query));
   const saved = cache.get(key);
-  if (saved) cache.set(key, { ...saved, localCache });
+  if (saved) cache.set(key, withCoverage(saved, coverage));
   const { query: shown, results } = context.store.getState();
   const result = results[id];
   if (result && shown && queryKey(askedOf(group, shown)) === key)
-    context.store.update({ results: { ...results, [id]: { ...result, localCache } } });
+    context.store.update({ results: { ...results, [id]: withCoverage(result, coverage) } });
 }
 
 export function createGroupLoader(context: LoaderContext, id: string, hooks: LoaderHooks = {}): GroupLoader {
@@ -97,6 +103,6 @@ export function createGroupLoader(context: LoaderContext, id: string, hooks: Loa
     reload: (query, options) => reload(group, query, options),
     asked: (query) => askedOf(group, query),
     fresh: (query) => context.source.result(id, askedOf(group, query), false),
-    updateCoverage: (query, localCache) => updateCoverage(group, query, localCache),
+    updateCoverage: (query, coverage) => updateCoverage(group, query, coverage),
   };
 }

@@ -2,7 +2,7 @@ import type { AutoSaveSetting } from '../caching/auto-save.js';
 import type { CachingPullRequestSource } from '../caching/caching-pull-request-source.js';
 import type { LocalCache } from '../caching/local-cache.js';
 import { queryLocalCacheCoverage } from '../features/dashboard/dashboard-query.js';
-import type { LocalCacheCoverage } from '../group-result.js';
+import type { LocalCacheCoverage } from '../features/dashboard/local-cache-coverage.js';
 import { clearLocalCache, type ClearedLocalCache } from '../features/local-cache-storage/clear-local-cache.js';
 import {
   localCacheStatus,

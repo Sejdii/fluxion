@@ -1,5 +1,12 @@
 export { LOW_SAMPLE_THRESHOLD, isLowSample } from './insight/low-sample.js';
-export type { FormerHost, FormerRepository, Migration, MigrationFacts, ReadDates } from './repositories/migration.js';
+export type {
+  FormerHost,
+  FormerRepository,
+  Migration,
+  MigrationFacts,
+  MigrationPanel,
+  ReadDates,
+} from './repositories/migration.js';
 export { DataError, UsageError } from './errors.js';
 export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from './repositories/export-store.js';
 export { locationName, parseLocationName, sameText } from './repositories/location.js';
@@ -56,7 +63,7 @@ export type {
 } from './caching/local-cache.js';
 export type { Cache } from './caching/cache.js';
 export { damagedEntriesWarning, DamagedEntryLog } from './caching/damaged-entries.js';
-export type { DamagedEntries } from './caching/damaged-entries.js';
+export type { DamagedEntries, DamagedEntriesPanel } from './caching/damaged-entries.js';
 export {
   ANY_FREE_PORT,
   BUILT_IN_PORT,
@@ -105,7 +112,13 @@ export type { ClearedLocalCache } from './features/local-cache-storage/clear-loc
 export { listGroups } from './metric-group-listing.js';
 export type { GroupListing } from './metric-group-listing.js';
 export type { GithubAccess, GroupAvailability, LoadingMessage } from './metric-groups.js';
-export type { GroupResult, LocalCacheCoverage, RepositoryCoverage } from './group-result.js';
+export type { GroupResult } from './group-result.js';
+export type {
+  LocalCacheCoverage,
+  LocalCachePanel,
+  RepositoryCoverage,
+} from './features/dashboard/local-cache-coverage.js';
+export type { PullRequestPanel } from './features/dashboard/dashboard-query.js';
 export { InMemoryGitHistorySource } from './source/in-memory-git-history-source.js';
 export type {
   CommitActivity,

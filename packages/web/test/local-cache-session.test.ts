@@ -4,7 +4,12 @@ import { createLoadSession } from '../src/load-session.js';
 import { byGroup, fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 import { aDashboard } from './builders/dashboard.js';
-import { aLocalCacheCoverage, aLocalCacheStorage, aLocalCacheSummary } from './builders/local-cache.js';
+import {
+  aLocalCacheCoverage,
+  aLocalCachePanel,
+  aLocalCacheStorage,
+  aLocalCacheSummary,
+} from './builders/local-cache.js';
 
 const coverage = (cached: string[]) =>
   aLocalCacheCoverage({ repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached }] });
@@ -40,11 +45,15 @@ function storageSource(summary: { bytes: number }) {
   };
 }
 
-async function loaded(shown: Partial<Dashboard> = { localCache: coverage([]) }, { failAutoSave = false } = {}) {
+async function loaded(
+  shown: Partial<Dashboard> = { panels: [aLocalCachePanel(coverage([]))] },
+  { failAutoSave = false } = {},
+) {
   const summary = aLocalCacheSummary();
   const source = fakeSource({
     result: byGroup({
-      pr: async () => aDashboard({ ...shown, ...(summary.autoSave ? { localCache: coverage(['2026-10']) } : {}) }),
+      pr: async () =>
+        aDashboard({ ...shown, ...(summary.autoSave ? { panels: [aLocalCachePanel(coverage(['2026-10']))] } : {}) }),
     }),
     localCache: async () => ({ ...summary }),
     turnAutoSave: async (on) => {
@@ -78,8 +87,8 @@ test('savingTheRangeReplacesTheCoverageOfTheShownDashboardAndTheSizeOnDisk', asy
 
   const { results, localCache, saving } = session.getState();
   const dashboard = results['pr'];
-  expect([dashboard?.localCache, localCache, saving]).toEqual([
-    coverage(['2026-10']),
+  expect([dashboard?.panels, localCache, saving]).toEqual([
+    [aLocalCachePanel(coverage(['2026-10']))],
     { autoSave: false, bytes: 4096 },
     false,
   ]);
@@ -103,7 +112,7 @@ test('theAutoSaveSwitchMovesBeforeTheServerAnswers', async () => {
 });
 
 test('theAutoSaveSwitchMovesBackWhenTheServerFails', async () => {
-  const session = await loaded({ localCache: coverage([]) }, { failAutoSave: true });
+  const session = await loaded({ panels: [aLocalCachePanel(coverage([]))] }, { failAutoSave: true });
 
   session.turnAutoSave(true);
   await settle();
@@ -117,7 +126,7 @@ test('turningAutoSaveOnShowsTheCoverageOfTheMonthsItWrote', async () => {
   session.turnAutoSave(true);
   await settle();
 
-  expect(session.getState().results['pr']?.localCache).toEqual(coverage(['2026-10']));
+  expect(session.getState().results['pr']?.panels).toEqual([aLocalCachePanel(coverage(['2026-10']))]);
 });
 
 test('openingTheStorageDrawerLoadsTheStorageOfTheLocalCache', async () => {

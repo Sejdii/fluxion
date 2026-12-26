@@ -24,14 +24,19 @@ test('theDashboardReportsWhichEndedMonthsOfEachRepositoryAreInTheLocalCache', as
 
   const dashboard = await readPullRequests(ports, request, now);
 
-  expect(dashboard.localCache).toEqual({
-    months: ['2026-03', '2026-04'],
-    inProgress: '2026-05',
-    repositories: [
-      { repository: 'new.ghe.com/team/web', months: ['2026-03', '2026-04'], cached: ['2026-03', '2026-04'] },
-      { repository: 'new.ghe.com/team/api', months: ['2026-03', '2026-04'], cached: ['2026-04'] },
-    ],
-  });
+  expect(dashboard.panels).toEqual([
+    {
+      kind: 'local-cache',
+      coverage: {
+        months: ['2026-03', '2026-04'],
+        inProgress: '2026-05',
+        repositories: [
+          { repository: 'new.ghe.com/team/web', months: ['2026-03', '2026-04'], cached: ['2026-03', '2026-04'] },
+          { repository: 'new.ghe.com/team/api', months: ['2026-03', '2026-04'], cached: ['2026-04'] },
+        ],
+      },
+    },
+  ]);
 });
 
 test('aRangeThatEndedReportsNoMonthInProgress', async () => {
@@ -39,7 +44,9 @@ test('aRangeThatEndedReportsNoMonthInProgress', async () => {
 
   const dashboard = await readPullRequests(ports, { ...request, until: '2026-04-30' }, now);
 
-  expect(dashboard.localCache).toMatchObject({ months: ['2026-03', '2026-04'], inProgress: null });
+  expect(dashboard.panels).toMatchObject([
+    { kind: 'local-cache', coverage: { months: ['2026-03', '2026-04'], inProgress: null } },
+  ]);
 });
 
 test('theCoverageOfARangeCanBeAskedForWithoutTheDashboard', async () => {

@@ -1,6 +1,7 @@
 import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
 import type { GroupLoader } from './group-loader.js';
 import type { HookContext } from './loader.js';
+import { panelOfKind } from './panels.js';
 import type { GroupQuery, Query } from './query.js';
 import { refreshStorage, type StorageRefreshContext } from './storage-session.js';
 
@@ -55,7 +56,10 @@ function showFreshCoverage({ store, localCacheLoader }: LocalCacheContext): void
   const { query } = store.getState();
   if (!query || !localCacheLoader) return;
   localCacheLoader.fresh(query).then(
-    ({ localCache }) => localCache && localCacheLoader.updateCoverage(query, localCache),
+    ({ panels }) => {
+      const panel = panelOfKind(panels, 'local-cache');
+      if (panel) localCacheLoader.updateCoverage(query, panel.coverage);
+    },
     () => undefined,
   );
 }

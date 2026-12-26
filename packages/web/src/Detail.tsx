@@ -1,19 +1,15 @@
-import type { DashboardMetric, GroupResult, Panel } from '@fluxion/core';
+import type { DashboardMetric, GroupResult } from '@fluxion/core';
 
-export type DetailFacts = Pick<
-  GroupResult,
-  'period' | 'n' | 'workSchedule' | 'damaged' | 'migration' | 'panels' | 'emptyMessage'
->;
+export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'panels' | 'emptyMessage'>;
 import { useState } from 'react';
 import { Chart, Distribution, type PeriodSelection } from '@fluxion/chart';
 import type { Range } from './query.js';
 import { switchesOf } from './chart-variants.js';
 import { chartDistributionOf } from './distribution.js';
-import { DamagedEntriesNotice } from './DamagedEntries.js';
 import { DataTable } from './DataTable.js';
 import { formatValue, PARTIAL_LABEL, partialLabelOf } from './format.js';
-import { MigrationNotice } from './Migration.js';
 import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.js';
+import { PanelBodies } from './panels.js';
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
@@ -164,18 +160,6 @@ function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailP
   );
 }
 
-function Panels({ panels }: { panels: Panel[] }) {
-  return (
-    <>
-      {panels.map((panel, index) => (
-        <div key={index} className={`notice notice-${panel.tone}`} role="note">
-          <p>{panel.text}</p>
-        </div>
-      ))}
-    </>
-  );
-}
-
 function Heatmaps({ metric }: { metric: DashboardMetric }) {
   const [moment, setMoment] = useState<Moment>('merged');
   return (
@@ -209,9 +193,7 @@ export function Detail({ dashboard, metric, noun, onChoose = () => undefined, ag
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
       <Hero metric={metric} dashboard={dashboard} day={day} onChoose={onChoose} agents={agents} />
-      {dashboard.damaged ? <DamagedEntriesNotice damaged={dashboard.damaged} /> : null}
-      {dashboard.migration ? <MigrationNotice migration={dashboard.migration} /> : null}
-      {dashboard.panels ? <Panels panels={dashboard.panels} /> : null}
+      <PanelBodies panels={dashboard.panels} />
       {dashboard.n === 0 ? (
         <div className="empty">{emptyText(metric, dashboard, noun)}</div>
       ) : (

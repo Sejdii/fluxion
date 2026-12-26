@@ -1,10 +1,10 @@
-import type { GroupMetric, GroupResult, GroupRow, LocalCacheCoverage } from '../../group-result.js';
+import type { GroupMetric, GroupResult, GroupRow } from '../../group-result.js';
 import { trendOf } from '../../insight/trend.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
 import { pullRequestSummaryOf, type PullRequestSummary, type Sample } from '../../metrics/pull-request-summary.js';
 import { LOW_SAMPLE_THRESHOLD } from '../../insight/low-sample.js';
-import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entries.js';
+import { DamagedEntryLog, type DamagedEntries, type DamagedEntriesPanel } from '../../caching/damaged-entries.js';
 import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
@@ -33,7 +33,8 @@ import { sharePanelOf, type SharePanel } from '../../insight/share-panel.js';
 import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
 import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
-import { localCacheCoverageOf } from './local-cache-coverage.js';
+import { localCacheCoverageOf, type LocalCacheCoverage, type LocalCachePanel } from './local-cache-coverage.js';
+import type { MigrationPanel } from '../../repositories/migration.js';
 
 export interface DashboardPorts extends MetricPorts {
   localCache: LocalCacheReader;
@@ -54,7 +55,10 @@ export type DashboardRow = GroupRow;
 
 export type DashboardMetric = GroupMetric;
 
+export type PullRequestPanel = DamagedEntriesPanel | MigrationPanel | LocalCachePanel;
+
 export interface Dashboard extends GroupResult {
+  panels?: PullRequestPanel[];
   lowSampleThreshold: number;
   metrics: DashboardMetric[];
 }
@@ -197,6 +201,14 @@ async function loadPools(
   };
 }
 
+function pullRequestPanelsOf({ damaged, history }: Pools, coverage: LocalCacheCoverage): PullRequestPanel[] {
+  return [
+    ...(damaged.length > 0 ? [{ kind: 'damaged-entries' as const, damaged }] : []),
+    ...(history.migration ? [{ kind: 'migration' as const, migration: history.migration }] : []),
+    { kind: 'local-cache', coverage },
+  ];
+}
+
 export async function queryDashboard(
   ports: DashboardPorts,
   request: DashboardRequest,
@@ -220,10 +232,8 @@ export async function queryDashboard(
     dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: history.repositories.map(displayName),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
-    ...(history.migration ? { migration: history.migration } : {}),
-    ...(pools.damaged.length > 0 ? { damaged: pools.damaged } : {}),
-    localCache,
     metrics,
+    panels: pullRequestPanelsOf(pools, localCache),
   };
 }
 

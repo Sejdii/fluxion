@@ -108,7 +108,10 @@ test('dashboardPeriodsInAGapHaveNoValue', async () => {
 test('theDashboardSaysThatAMigrationWasApplied', async () => {
   const result = await dashboard([hostWide], '2026-02-01', '2026-04-30');
 
-  expect(result.migration).toEqual({ repositories: ['team/web'], treatedAsNew: [], notFound: [] });
+  expect(result.panels).toContainEqual({
+    kind: 'migration',
+    migration: { repositories: ['team/web'], treatedAsNew: [], notFound: [] },
+  });
 });
 
 test('aMigratedDashboardNamesOnlyTheSelectedRepositories', async () => {

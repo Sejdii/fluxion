@@ -1,4 +1,4 @@
-import type { Dashboard, DashboardMetric } from '@fluxion/core';
+import type { Dashboard, DashboardMetric, MigrationFacts } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
@@ -38,6 +38,10 @@ function dashboardWith(overrides: Partial<Dashboard>): Dashboard {
     metrics: [comments],
     ...overrides,
   });
+}
+
+function migratedWith(migration: MigrationFacts): Partial<Dashboard> {
+  return { panels: [{ kind: 'migration', migration }] };
 }
 
 function detail(overrides: Partial<Dashboard>): string {
@@ -82,27 +86,27 @@ test('aPeriodWithNoCountedDaysShowsNoNumbersInTheDataTable', () => {
 });
 
 test('theTopBarSaysThatAMigrationWasApplied', () => {
-  const markup = topBar({ migration: { repositories: ['team/web'], treatedAsNew: [], notFound: [] } });
+  const markup = topBar(migratedWith({ repositories: ['team/web'], treatedAsNew: [], notFound: [] }));
 
   expect(markup).toContain('migration applied: team/web');
 });
 
 test('repositoriesTreatedAsNewAreNamedInANotice', () => {
-  const markup = detail({ migration: { repositories: [], treatedAsNew: ['team/api'], notFound: [] } });
+  const markup = detail(migratedWith({ repositories: [], treatedAsNew: ['team/api'], notFound: [] }));
 
   expect(markup).toContain('Treated as new, because not found on any former host: team/api');
 });
 
 test('formerRepositoriesThatWereNotFoundAreNamedInANotice', () => {
-  const markup = detail({
-    migration: { repositories: ['team/web'], treatedAsNew: [], notFound: ['github.com/team/web'] },
-  });
+  const markup = detail(
+    migratedWith({ repositories: ['team/web'], treatedAsNew: [], notFound: ['github.com/team/web'] }),
+  );
 
   expect(markup).toContain('Former repositories not found: github.com/team/web');
 });
 
 test('noMigrationIsClaimedWhenEveryRepositoryIsNew', () => {
-  const markup = topBar({ migration: { repositories: [], treatedAsNew: ['team/api'], notFound: [] } });
+  const markup = topBar(migratedWith({ repositories: [], treatedAsNew: ['team/api'], notFound: [] }));
 
   expect(markup).not.toContain('migration applied');
 });
