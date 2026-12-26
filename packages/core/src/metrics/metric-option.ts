@@ -75,6 +75,10 @@ export class OptionNotAcceptedError extends UsageError {
   }
 }
 
+export function optionNamesOf(metrics: readonly OptionOwner[]): MetricOptionName[] {
+  return declaredBy(metrics).map(({ name }) => name);
+}
+
 export function describedOptions(metrics: readonly OptionOwner[]): DeclaredMetricOption[] {
   return declaredBy(metrics).map((option) => {
     const acceptedBy = acceptingIds(metrics, option);

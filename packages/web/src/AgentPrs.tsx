@@ -16,12 +16,13 @@ interface AgentPartProps {
   controls: AgentControls | undefined;
 }
 
-function readsAgents({ onlyAuthor, includeAgents }: DashboardMetric): boolean {
-  return onlyAuthor !== undefined || includeAgents !== undefined;
+function readsAgents({ options }: DashboardMetric): boolean {
+  return options?.onlyAuthor !== undefined || options?.includeAgents !== undefined;
 }
 
 export function AgentModeSwitch({ metric, controls }: AgentPartProps) {
-  if (!controls || metric.onlyAuthor === undefined) return null;
+  const counted = metric.options?.onlyAuthor;
+  if (!controls || counted === undefined) return null;
   return (
     <div className="switches">
       <div className="seg" role="group" aria-label="Counting">
@@ -29,7 +30,7 @@ export function AgentModeSwitch({ metric, controls }: AgentPartProps) {
           <button
             key={label}
             type="button"
-            aria-pressed={metric.onlyAuthor === onlyAuthor}
+            aria-pressed={counted === onlyAuthor}
             onClick={() => controls.onMode(onlyAuthor)}
           >
             {label}

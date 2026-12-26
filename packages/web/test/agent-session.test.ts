@@ -25,7 +25,7 @@ async function started() {
         aDashboard({
           period: query.period,
           n: entries.length,
-          metrics: [aDashboardMetric({ onlyAuthor: query.onlyAuthor ?? false })],
+          metrics: [aDashboardMetric({ options: { onlyAuthor: query.onlyAuthor ?? false } })],
         }),
     }),
   });
@@ -45,7 +45,7 @@ test('choosingAModeLoadsItWithoutLeavingTheDashboard', async () => {
   expect({ meanwhile, ...session.getState() }).toMatchObject({
     meanwhile: false,
     query: { onlyAuthor: { pr: true } },
-    results: { pr: { metrics: [{ onlyAuthor: true }] } },
+    results: { pr: { metrics: [{ options: { onlyAuthor: true } }] } },
   });
 });
 
@@ -80,7 +80,7 @@ test('anAgentListChangeAnsweredDuringALoadStillFinishesLoading', async () => {
   expect(session.getState()).toMatchObject({ loading: false, results: { pr: { period: 'weekly', n: 1 } } });
 });
 
-const gitGroup = aGroup({ id: 'git', label: 'Git history', description: 'Git', includeAgents: false });
+const gitGroup = aGroup({ id: 'git', label: 'Git history', description: 'Git', options: ['part', 'onlyAuthor'] });
 
 async function startedOnGitHistory() {
   let entries: AgentEntry[] = [];
@@ -92,7 +92,7 @@ async function startedOnGitHistory() {
       git: async (query) =>
         aGitDashboard({
           n: entries.length,
-          metrics: [aGitDashboardMetric({ onlyAuthor: query.onlyAuthor ?? false })],
+          metrics: [aGitDashboardMetric({ options: { onlyAuthor: query.onlyAuthor ?? false } })],
         }),
     }),
   });
@@ -108,7 +108,10 @@ test('theGitHistoryModeIsChosenApartFromThePullRequestMode', async () => {
   session.chooseAgentMode(true);
   await settle();
 
-  expect(session.getState()).toMatchObject({ loading: false, results: { git: { metrics: [{ onlyAuthor: true }] } } });
+  expect(session.getState()).toMatchObject({
+    loading: false,
+    results: { git: { metrics: [{ options: { onlyAuthor: true } }] } },
+  });
   expect(session.getState().query?.onlyAuthor?.['pr']).toBeUndefined();
 });
 
@@ -120,7 +123,7 @@ test('theGitHistoryModeIsKeptWhenTheSelectionChanges', async () => {
   session.apply({ ...session.getState().query!, period: 'weekly' });
   await settle();
 
-  expect(session.getState()).toMatchObject({ results: { git: { metrics: [{ onlyAuthor: true }] } } });
+  expect(session.getState()).toMatchObject({ results: { git: { metrics: [{ options: { onlyAuthor: true } }] } } });
 });
 
 test('aChangedAgentListShowsUpInTheGitHistory', async () => {
@@ -141,7 +144,9 @@ async function startedCountingLoads() {
         aDashboard({
           n: ++loads,
           metrics: [
-            aDashboardMetric({ includeAgents: query.includeAgents ?? false, onlyAuthor: query.onlyAuthor ?? false }),
+            aDashboardMetric({
+              options: { includeAgents: query.includeAgents ?? false, onlyAuthor: query.onlyAuthor ?? false },
+            }),
           ],
         }),
     }),
@@ -164,7 +169,7 @@ async function includedThenLeftOut() {
 test('leavingAgentsOutAgainNeverShowsTheOtherReading', async () => {
   const session = await includedThenLeftOut();
 
-  expect(session.getState()).toMatchObject({ results: { pr: { metrics: [{ includeAgents: false }] } } });
+  expect(session.getState()).toMatchObject({ results: { pr: { metrics: [{ options: { includeAgents: false } }] } } });
 });
 
 test('aReadingAlreadyLoadedIsNotLoadedAgain', async () => {
@@ -181,7 +186,7 @@ test('aModeChosenJustBeforeAnotherChoiceIsKept', async () => {
   await settle();
 
   expect(session.getState()).toMatchObject({
-    results: { pr: { metrics: [{ includeAgents: true, onlyAuthor: true }] } },
+    results: { pr: { metrics: [{ options: { includeAgents: true, onlyAuthor: true } }] } },
   });
 });
 
@@ -195,7 +200,7 @@ test('countingAgentsLoadsItWithoutLeavingTheDashboard', async () => {
   expect({ meanwhile, ...session.getState() }).toMatchObject({
     meanwhile: false,
     query: { includeAgents: true },
-    results: { pr: { metrics: [{ includeAgents: true }] } },
+    results: { pr: { metrics: [{ options: { includeAgents: true } }] } },
   });
 });
 
@@ -206,7 +211,10 @@ test('countingAgentsDuringALoadRestartsIt', async () => {
   session.chooseIncludeAgents(true);
   await settle();
 
-  expect(session.getState()).toMatchObject({ loading: false, results: { pr: { metrics: [{ includeAgents: true }] } } });
+  expect(session.getState()).toMatchObject({
+    loading: false,
+    results: { pr: { metrics: [{ options: { includeAgents: true } }] } },
+  });
 });
 
 test('theChoiceToCountAgentsMadeOnGitHistoryIsKept', async () => {

@@ -1,3 +1,4 @@
+import { panelOf } from '../metric-panel.js';
 import { readPullRequests } from '../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import { InMemoryRepositoryFinder, type Migration } from '../../src/index.js';
@@ -88,7 +89,7 @@ test('theSingleValueOverARangeInsideAGapHasNoValue', async () => {
 test('theDistributionOverARangeAcrossGapDaysIsMarkedPartial', async () => {
   const waiting = await metricOf(dashboard([marchGap], '2026-02-01', '2026-04-30'), 'reviewWaitingTime');
 
-  expect(waiting?.distribution).toMatchObject({ n: 2, partial: true });
+  expect(panelOf(waiting, 'distribution')?.distribution).toMatchObject({ n: 2, partial: true });
 });
 
 test('dashboardPeriodsInAGapHaveNoValue', async () => {

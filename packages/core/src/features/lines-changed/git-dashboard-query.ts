@@ -51,7 +51,7 @@ export interface GitDashboardMetric {
   rows: GitDashboardRow[];
   singleValue: CommitSummary;
   trend: Trend;
-  onlyAuthor?: boolean;
+  options?: MetricOptions;
 }
 
 export interface GitDashboard extends GroupResult {
@@ -206,7 +206,7 @@ function metricsOf(
     presentation: presentationOf(reading.presentation, measurement.agents.onlyAuthor),
     ...(reading.chart ? { chart: reading.chart } : {}),
     ...(reading.view ? { view: reading.view } : {}),
-    ...(reading.readsAgents ? { onlyAuthor: measurement.agents.onlyAuthor } : {}),
+    ...(reading.readsAgents ? { options: { onlyAuthor: measurement.agents.onlyAuthor } } : {}),
   }));
 }
 

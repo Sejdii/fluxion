@@ -1,3 +1,4 @@
+import { panelOf } from '../../metric-panel.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
@@ -42,7 +43,10 @@ async function metricsFor(pullRequests: PullRequestActivity[], overrides: Partia
 }
 
 async function distributionFor(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
-  return (await metricsFor(pullRequests, overrides)).find((metric) => metric.id === 'reviewWaitingTime')?.distribution;
+  return panelOf(
+    (await metricsFor(pullRequests, overrides)).find((metric) => metric.id === 'reviewWaitingTime'),
+    'distribution',
+  )?.distribution;
 }
 
 test('reviewWaitingTimeSpreadsTheMergedPullRequestsOfTheRangeAcrossSevenBins', async () => {
@@ -146,7 +150,7 @@ test('withoutAWorkScheduleTheDayEdgesStayTwentyFourHours', async () => {
 test('onlyReviewWaitingTimeCarriesADistribution', async () => {
   const metrics = await metricsFor(prsWaiting(2));
 
-  expect(metrics.filter((metric) => 'distribution' in metric).map((metric) => metric.id)).toEqual([
+  expect(metrics.filter((metric) => panelOf(metric, 'distribution')).map((metric) => metric.id)).toEqual([
     'reviewWaitingTime',
   ]);
 });

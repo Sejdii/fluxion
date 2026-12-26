@@ -10,7 +10,7 @@ const groups: GroupAvailability[] = [
     description: 'Merged pull requests',
     noun: 'merged PRs',
     loadingMessages: ['Reading…', { counted: 'Fetching {count}…', uncounted: 'Fetching…' }],
-    includeAgents: true,
+    options: ['includeAgents', 'onlyAuthor'],
     chartCount: 7,
     available: false,
     reason: 'No gh',

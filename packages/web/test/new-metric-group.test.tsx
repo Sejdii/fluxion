@@ -16,7 +16,7 @@ const deployments = aGroup({
   label: 'Deployments',
   noun: 'releases',
   loadingMessages: ['Reading releases…'],
-  includeAgents: false,
+  options: [],
   chartCount: 1,
 });
 

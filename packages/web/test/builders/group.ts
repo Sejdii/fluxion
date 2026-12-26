@@ -7,7 +7,7 @@ export function aGroup(overrides: Partial<GroupAvailability> = {}): GroupAvailab
     description: 'PRs',
     noun: 'merged PRs',
     loadingMessages: ['Loading all 7 metrics…'],
-    includeAgents: true,
+    options: ['includeAgents', 'onlyAuthor'],
     chartCount: 7,
     available: true,
     ...overrides,

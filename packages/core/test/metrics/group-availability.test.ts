@@ -63,7 +63,7 @@ test('pullRequestsIsAvailableWhenGhServesEveryRepository', async () => {
         'Computing medians…',
         'Building charts…',
       ],
-      includeAgents: true,
+      options: ['includeAgents', 'onlyAuthor'],
       chartCount: 7,
       available: true,
     },

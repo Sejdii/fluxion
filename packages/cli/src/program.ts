@@ -12,7 +12,7 @@ import {
   listMetricsOf,
   type MetricOption,
   type MetricUseCases,
-  type MetricResult,
+  type PullRequestMetricResult,
   type SprintUseCases,
   type WorkSchedule,
 } from '@fluxion/core';
@@ -170,7 +170,7 @@ function addExplain(family: Command, metrics: Pick<MetricUseCases, 'explain'>, i
 }
 
 interface Printed {
-  result: MetricResult;
+  result: PullRequestMetricResult;
   declared: readonly MetricOption[];
   json: boolean;
 }
@@ -184,12 +184,12 @@ function formatResult(query: Query, { result, declared, json }: Printed): string
   return json ? jsonOf(query, result) : tableOf(query, result);
 }
 
-function jsonOf(query: Query, result: MetricResult): string {
+function jsonOf(query: Query, result: PullRequestMetricResult): string {
   if (hasDistribution(result)) return formatDistributionJson(query, result);
   return hasReviewTimeBySize(result) ? formatReviewTimeBySizeJson(query, result) : formatJson(query, result);
 }
 
-function tableOf(query: Query, result: MetricResult): string {
+function tableOf(query: Query, result: PullRequestMetricResult): string {
   if (hasDistribution(result)) return formatDistributionTable(result);
   return hasReviewTimeBySize(result) ? formatReviewTimeBySizeTable(result) : formatTable(query, result);
 }
@@ -221,7 +221,7 @@ function extrasOf(parsed: ParsedFlags) {
   return { request: { ...migrationOf(parsed), ...chosen }, options };
 }
 
-function printNotes(family: string, result: MetricResult, io: CliIo): void {
+function printNotes(family: string, result: PullRequestMetricResult, io: CliIo): void {
   result.shallowNotes?.forEach((note) => io.stderr(`note: ${note.text}\n`));
   const rateNote = family === 'git' ? noRateNote(result) : null;
   if (rateNote) io.stderr(`note: ${rateNote}\n`);

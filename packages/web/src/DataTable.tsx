@@ -1,6 +1,6 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
 import { formatValue, isGitUnit, LINE_AND_RATE_UNITS, NO_VALUE, partialLabelOf } from './format.js';
-import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
+import { agentTallyOf, hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
@@ -81,7 +81,8 @@ function CommitShareTable({ metric, day, countLabel }: CommitShareTableProps) {
 }
 
 function AgentShareTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  const unjudged = metric.rows.some((row) => row.agents?.unjudged);
+  const tallies = agentTallyOf(metric)?.periods ?? {};
+  const unjudged = metric.rows.some((row) => tallies[row.period]?.unjudged);
   return (
     <table className="data">
       <thead>
@@ -98,9 +99,9 @@ function AgentShareTable({ metric, day }: { metric: DashboardMetric; day: Workin
           <tr key={row.period}>
             <td>{periodOf(row, metric.unit)}</td>
             <td>{countOf(row)}</td>
-            <td>{row.agents?.agent}</td>
+            <td>{tallies[row.period]?.agent}</td>
             <td>{formatValue(metric.unit, row.values['share'], day)}</td>
-            {unjudged ? <td>{row.agents?.unjudged}</td> : null}
+            {unjudged ? <td>{tallies[row.period]?.unjudged}</td> : null}
           </tr>
         ))}
       </tbody>

@@ -2,23 +2,18 @@ import type { DashboardMetric, GroupResult } from '@fluxion/core';
 
 export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'panels' | 'emptyMessage'>;
 import { useState } from 'react';
-import { Chart, Distribution, type PeriodSelection } from '@fluxion/chart';
+import { Chart, type PeriodSelection } from '@fluxion/chart';
 import type { Range } from './query.js';
 import { switchesOf } from './chart-variants.js';
-import { chartDistributionOf } from './distribution.js';
 import { DataTable } from './DataTable.js';
 import { formatValue, PARTIAL_LABEL, partialLabelOf } from './format.js';
 import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.js';
+import { MetricPanelBodies, MetricPanelFooters, selectsPeriod } from './metric-panels.js';
 import { PanelBodies } from './panels.js';
 import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
 import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.js';
-import { SharePanelFigure } from './SharePanel.js';
-import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
-import { ReviewTimeBySizeFigure } from './ReviewTimeBySize.js';
-import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
-import { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
 import type { Moment } from './weekly-heatmap.js';
 
 interface MetricViewProps {
@@ -91,23 +86,6 @@ function Hero({ metric, dashboard, day, onChoose, agents }: HeroProps) {
   );
 }
 
-function WaitingDistribution({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  const distribution = chartDistributionOf(metric, day);
-  return distribution ? <Distribution {...distribution} /> : null;
-}
-
-function MetricPanels({ metric, dashboard, day, period }: MetricViewProps & { period: string | null }) {
-  return (
-    <>
-      {metric.sharePanel ? (
-        <SharePanelFigure key={metric.id} panel={metric.sharePanel} period={dashboard.period} day={day} />
-      ) : null}
-      {metric.reviewTimeMap ? <ReviewTimeMapFigure map={metric.reviewTimeMap} period={period} day={day} /> : null}
-      {metric.reviewTimeBySize ? <ReviewTimeBySizeFigure bySize={metric.reviewTimeBySize} day={day} /> : null}
-    </>
-  );
-}
-
 function zoomSelectionOf(rows: DashboardMetric['rows'], onZoom: (range: Range) => void): PeriodSelection {
   const rangeOf = (first: number, last: number): Range => ({
     since: rows[first]?.since ?? '',
@@ -145,13 +123,12 @@ function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailP
         {...valuePropsOf(metric.unit, day)}
         trend={chartTrendOf(metric, dashboard.period)}
         selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
-        {...(metric.reviewTimeMap
+        {...(selectsPeriod(metric)
           ? { selectedPeriod: period, onSelectPeriod: (chosen: string) => setPeriod(chosen === period ? null : chosen) }
           : {})}
       />
       <Strip metric={metric} day={day} />
-      <WaitingDistribution metric={metric} day={day} />
-      <MetricPanels metric={metric} dashboard={dashboard} day={day} period={period} />
+      <MetricPanelBodies metric={metric} period={dashboard.period} selectedPeriod={period} day={day} />
       <button className="link-button" onClick={() => setShowData(!showData)}>
         {showData ? 'Hide data' : 'View data'}
       </button>
@@ -160,16 +137,9 @@ function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailP
   );
 }
 
-function Heatmaps({ metric }: { metric: DashboardMetric }) {
+function Footers({ metric }: { metric: DashboardMetric }) {
   const [moment, setMoment] = useState<Moment>('merged');
-  return (
-    <>
-      {metric.weeklyHeatmap ? (
-        <WeeklyHeatmapFigure heatmap={metric.weeklyHeatmap} moment={moment} onMoment={setMoment} />
-      ) : null}
-      {metric.calendarHeatmap ? <CalendarHeatmapFigure heatmap={metric.calendarHeatmap} /> : null}
-    </>
-  );
+  return <MetricPanelFooters metric={metric} moment={moment} onMoment={setMoment} />;
 }
 
 function emptyText(metric: DashboardMetric, { emptyMessage }: DetailFacts, noun: string): string {
@@ -199,7 +169,7 @@ export function Detail({ dashboard, metric, noun, onChoose = () => undefined, ag
       ) : (
         <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} onZoom={onZoom} />
       )}
-      {dashboard.n > 0 ? <Heatmaps metric={metric} /> : null}
+      {dashboard.n > 0 ? <Footers metric={metric} /> : null}
       <ManageAgents metric={metric} controls={agents} />
     </main>
   );

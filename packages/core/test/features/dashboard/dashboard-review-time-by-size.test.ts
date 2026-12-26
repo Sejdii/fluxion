@@ -1,3 +1,4 @@
+import { panelOf } from '../../metric-panel.js';
 import { expect, test } from 'vitest';
 import { readPullRequests } from '../../read-pull-requests.js';
 import { agentUser, commentBy, now, portsOf, pullRequest } from '../query-metric/agent-fixtures.js';
@@ -11,13 +12,18 @@ async function metricsFor(includeAgents = false) {
 }
 
 async function bySizeFor(includeAgents = false) {
-  return (await metricsFor(includeAgents)).find((metric) => metric.id === 'prSize')?.reviewTimeBySize;
+  return panelOf(
+    (await metricsFor(includeAgents)).find((metric) => metric.id === 'prSize'),
+    'review-time-by-size',
+  )?.bySize;
 }
 
 test('onlyPrSizeCarriesReviewTimeBySize', async () => {
   const metrics = await metricsFor();
 
-  expect(metrics.filter((metric) => 'reviewTimeBySize' in metric).map((metric) => metric.id)).toEqual(['prSize']);
+  expect(metrics.filter((metric) => panelOf(metric, 'review-time-by-size')).map((metric) => metric.id)).toEqual([
+    'prSize',
+  ]);
 });
 
 test('reviewTimeBySizeHasEveryBinOfTheWholeRange', async () => {

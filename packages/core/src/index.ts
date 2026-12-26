@@ -40,8 +40,10 @@ export { InMemorySprintSetting } from './sprint-setting.js';
 export type { SprintSetting } from './sprint-setting.js';
 export type { MetricRequest } from './features/query-metric/query-metric.js';
 export type { MetricResult, MetricRow } from './metrics/metric-result.js';
+export type { PullRequestMetricResult, PullRequestMetricRow } from './metrics/pull-request-result.js';
+export type { PullRequestMetricPanel } from './metrics/metric-panels.js';
 export { checkOptionValues, metricOptionsFrom, OptionNotAcceptedError } from './metrics/metric-option.js';
-export type { DeclaredMetricOption, MetricOption, MetricOptions } from './metrics/metric-option.js';
+export type { DeclaredMetricOption, MetricOption, MetricOptionName, MetricOptions } from './metrics/metric-option.js';
 export { isInWorkingTime, listFamilies, listMetricOptions, listMetrics, listMetricsOf } from './metrics/registry.js';
 export type { MetricSummary, MetricValue } from './metrics/registry.js';
 export { InMemoryCache } from './caching/cache.js';
@@ -82,8 +84,12 @@ export type { Explanation, PullRequestFacts } from './features/explain/explain-p
 export type { FirstResponse } from './metrics/review-time.js';
 export type { PullRequestCount } from './features/count/count-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
-export type { Dashboard, DashboardMetric, DashboardRow } from './features/dashboard/dashboard-query.js';
-export type { GroupSummary as DashboardSummary } from './group-result.js';
+export type { Dashboard } from './features/dashboard/dashboard-query.js';
+export type {
+  GroupMetric as DashboardMetric,
+  GroupRow as DashboardRow,
+  GroupSummary as DashboardSummary,
+} from './group-result.js';
 export type {
   NotEnoughPeriods,
   Trend,

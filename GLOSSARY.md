@@ -89,7 +89,7 @@ Another reading of a metric that the dashboard offers as a switch on one chart, 
 _Avoid_: Sub-metric, derived metric
 
 **Panel**:
-An extra part of a group's result, next to its metrics, drawn by the dashboard according to its kind. The dashboard draws kinds of panel, never a particular group.
+An extra part of a group's result, next to its metrics, or of one metric (a **metric panel**), drawn by the dashboard according to its kind. The dashboard draws kinds of panel, never a particular group or metric.
 _Avoid_: Widget, group view
 
 **Review waiting time**:

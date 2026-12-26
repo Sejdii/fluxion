@@ -1,4 +1,4 @@
-import type { MetricResult, MetricRow } from '../../metrics/metric-result.js';
+import type { PullRequestMetricResult, PullRequestMetricRow } from '../../metrics/pull-request-result.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
 import { DamagedEntryLog } from '../../caching/damaged-entries.js';
 import type { MetricPorts } from '../../metric-ports.js';
@@ -79,16 +79,20 @@ interface Calculation {
 function rowOf(
   { definition, statistic, measurement, history }: Calculation,
   bucket: PeriodBucket<PullRequestActivity>,
-): MetricRow {
+): PullRequestMetricRow {
   const sample = { pullRequests: bucket.items, coverage: history.coverageOf(bucket.span) };
   const { n, values, ...flags } = pullRequestSummaryOf(definition, sample, [statistic], measurement);
-  const row: MetricRow = { period: bucket.label, n, value: values[statistic], ...flags };
+  const row: PullRequestMetricRow = { period: bucket.label, n, value: values[statistic], ...flags };
   return bucket.inProgress ? { ...row, inProgress: true as const } : row;
 }
 
 const mergedAt = ({ mergedAt }: PullRequestActivity): string => mergedAt;
 
-export async function queryMetric(ports: MetricPorts, request: MetricRequest, now: Date): Promise<MetricResult> {
+export async function queryMetric(
+  ports: MetricPorts,
+  request: MetricRequest,
+  now: Date,
+): Promise<PullRequestMetricResult> {
   const selection = selectionFor(request);
   const { definition } = selection;
   const { range, bucketing, timeZone } = resolvePeriods(request, now, false);

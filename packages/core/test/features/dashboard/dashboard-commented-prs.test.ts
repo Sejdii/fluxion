@@ -1,3 +1,4 @@
+import { panelOf as metricPanelOf } from '../../metric-panel.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
@@ -45,14 +46,17 @@ async function dashboardOf(pullRequests: PullRequestActivity[], overrides: Parti
 
 async function panelOf(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
   const dashboard = await dashboardOf(pullRequests, overrides);
-  return dashboard.metrics.find((metric) => metric.id === 'comments')?.sharePanel;
+  return metricPanelOf(
+    dashboard.metrics.find((metric) => metric.id === 'comments'),
+    'share',
+  )?.share;
 }
 
 test('commentedPrsIsAPanelOfCommentsAndNotAMetricOfItsOwn', async () => {
   const { metrics } = await dashboardOf(month('2026-02', 1, 1));
 
   expect(metrics.map((metric) => metric.id)).not.toContain('commentedPrs');
-  expect(metrics.filter((metric) => metric.sharePanel).map((metric) => metric.id)).toEqual([
+  expect(metrics.filter((metric) => metricPanelOf(metric, 'share')).map((metric) => metric.id)).toEqual([
     'totalReviewTime',
     'comments',
   ]);

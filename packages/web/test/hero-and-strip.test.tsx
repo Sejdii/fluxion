@@ -1,4 +1,4 @@
-import type { Dashboard, DashboardMetric } from '@fluxion/core';
+import type { Dashboard, DashboardMetric, PullRequestMetricPanel } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';
@@ -115,15 +115,17 @@ test('theRailShowsNoNoteForAnOrdinarySample', () => {
   expect(rail(waiting)).not.toContain('card-note');
 });
 
+const tally = { agent: 2, judged: 8, unjudged: 1 };
+const agentTally: PullRequestMetricPanel = { kind: 'agent-tally', periods: { '2026-10': tally }, range: tally };
+
 const agentShare = aDashboardMetric({
   ...presented('anyShare', { name: 'Any share' }),
   view: { kind: 'agentShare' },
   unit: 'share',
-  rows: [
-    aDashboardRow({ period: '2026-10', n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } }),
-  ],
+  rows: [aDashboardRow({ period: '2026-10', n: 8, values: { share: 25 } })],
   trend: aTrend(),
-  singleValue: aSummary({ n: 8, values: { share: 25 }, agents: { agent: 2, judged: 8, unjudged: 1 } }),
+  singleValue: aSummary({ n: 8, values: { share: 25 } }),
+  panels: [agentTally],
 });
 
 test('anAgentShareViewShowsItsAgentCounts', () => {

@@ -1,10 +1,10 @@
-import type { DurationSummary, MetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/core';
+import type { DurationSummary, PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/core';
 import { columns, headerLines, type Query } from './format-lines.js';
 
 const NO_VALUE = '-';
 const HEADING = ['lines', 'n', 'waiting median', 'waiting p90', 'total median', 'total p90'];
 
-type ReviewTimeBySizeResult = MetricResult & { reviewTimeBySize: ReviewTimeBySize };
+type ReviewTimeBySizeResult = PullRequestMetricResult & { reviewTimeBySize: ReviewTimeBySize };
 
 function binLabel({ lower, upper }: SizeBin): string {
   if (upper === null) return `${lower}+`;
@@ -25,7 +25,7 @@ function cellsOf(bin: SizeBin): string[] {
   return [binLabel(bin), String(n), ...durationCells(waiting, lowSample), ...durationCells(total, lowSample)];
 }
 
-export function hasReviewTimeBySize(result: MetricResult): result is ReviewTimeBySizeResult {
+export function hasReviewTimeBySize(result: PullRequestMetricResult): result is ReviewTimeBySizeResult {
   return result.reviewTimeBySize !== undefined;
 }
 

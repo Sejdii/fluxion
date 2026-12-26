@@ -1,8 +1,12 @@
-import type { NoticePanel, Panel, PullRequestPanel } from '@fluxion/core';
+import type { NoticePanel, Panel, PullRequestMetricPanel, PullRequestPanel } from '@fluxion/core';
 
-type DrawnPanel = NoticePanel | PullRequestPanel;
+type DrawnPanel = NoticePanel | PullRequestPanel | PullRequestMetricPanel;
 
-export type Kind = DrawnPanel['kind'];
+export type ResultKind = (NoticePanel | PullRequestPanel)['kind'];
+
+export type MetricKind = PullRequestMetricPanel['kind'];
+
+export type Kind = ResultKind | MetricKind;
 
 export type PanelOf<K extends Kind> = Extract<DrawnPanel, { kind: K }>;
 

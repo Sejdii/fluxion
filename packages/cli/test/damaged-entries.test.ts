@@ -1,8 +1,8 @@
-import type { MetricResult } from '@fluxion/core';
+import type { PullRequestMetricResult } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from './cli-metric.js';
 
-const result: MetricResult = {
+const result: PullRequestMetricResult = {
   range: { since: '2026-03-01', until: '2026-04-30' },
   rows: [],
   damaged: [{ repository: 'github.com/acme/web', months: ['2026-03', '2026-04'] }],

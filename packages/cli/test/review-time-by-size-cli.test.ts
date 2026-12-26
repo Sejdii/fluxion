@@ -1,4 +1,4 @@
-import type { MetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/core';
+import type { PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from './cli-metric.js';
 
@@ -21,7 +21,7 @@ const bins: SizeBin[] = [
 
 const reviewTimeBySize: ReviewTimeBySize = { n: 229, bins };
 const range = { since: '2026-01-01', until: '2026-04-30' };
-const result: MetricResult = { range, unit: 'hours', rows: [], reviewTimeBySize };
+const result: PullRequestMetricResult = { range, unit: 'hours', rows: [], reviewTimeBySize };
 const query = ['pr', 'prSize', 'reviewTime', 'overall'];
 
 const table = [

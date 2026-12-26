@@ -1,10 +1,10 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
-import type { MetricResult, MetricQuery, MetricUseCases } from '@fluxion/core';
+import type { PullRequestMetricResult, MetricQuery, MetricUseCases } from '@fluxion/core';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
-const result: MetricResult = {
+const result: PullRequestMetricResult = {
   range: { since: '2026-01-01', until: '2026-02-28' },
   unit: 'hours',
   rows: [],
@@ -48,13 +48,13 @@ async function run(args: string[], useCase: MetricUseCases['query'] = () => Prom
 }
 
 function withDistribution(
-  changes: Partial<NonNullable<MetricResult['distribution']>>,
-  extra: Partial<MetricResult> = {},
-): MetricResult {
+  changes: Partial<NonNullable<PullRequestMetricResult['distribution']>>,
+  extra: Partial<PullRequestMetricResult> = {},
+): PullRequestMetricResult {
   return {
     ...result,
     ...extra,
-    distribution: { ...(result.distribution as NonNullable<MetricResult['distribution']>), ...changes },
+    distribution: { ...(result.distribution as NonNullable<PullRequestMetricResult['distribution']>), ...changes },
   };
 }
 

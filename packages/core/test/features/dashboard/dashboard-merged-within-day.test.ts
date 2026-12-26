@@ -1,3 +1,4 @@
+import { panelOf as metricPanelOf } from '../../metric-panel.js';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
@@ -45,14 +46,22 @@ async function dashboardOf(pullRequests: PullRequestActivity[], overrides: Parti
 
 async function panelOf(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
   const dashboard = await dashboardOf(pullRequests, overrides);
-  return dashboard.metrics.find((metric) => metric.id === 'totalReviewTime')?.sharePanel;
+  return metricPanelOf(
+    dashboard.metrics.find((metric) => metric.id === 'totalReviewTime'),
+    'share',
+  )?.share;
 }
 
 test('mergedWithinDayIsAPanelOfTotalReviewTimeAndNotAMetricOfItsOwn', async () => {
   const { metrics } = await dashboardOf(month('2026-02', 1, 1));
 
   expect(metrics.map((metric) => metric.id)).not.toContain('mergedWithinDay');
-  expect(metrics.find((metric) => metric.id === 'totalReviewTime')?.sharePanel?.title).toBe('Merged within a day');
+  expect(
+    metricPanelOf(
+      metrics.find((metric) => metric.id === 'totalReviewTime'),
+      'share',
+    )?.share.title,
+  ).toBe('Merged within a day');
 });
 
 test('eachPeriodAndTheWholeRangeHaveTheShareAndTheCounts', async () => {
