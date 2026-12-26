@@ -1,5 +1,5 @@
-import { groupAvailability as availabilityOf } from '../../src/metric-groups.js';
 import {
+  createDashboardUseCases,
   createGitHistoryGroup,
   createPullRequestGroup,
   type GithubAccess,
@@ -20,5 +20,11 @@ export function groupAvailability(
   githubAccess: () => Promise<GithubAccess>,
   gitHistory: InMemoryGitHistorySource,
 ) {
-  return availabilityOf(groupsOver(githubAccess, gitHistory), repositories);
+  const { ports } = world();
+  const dashboard = createDashboardUseCases({
+    groups: groupsOver(githubAccess, gitHistory),
+    repositories: Object.assign(ports.repositories, { locate: () => Promise.resolve(repositories) }),
+    sprint: ports.sprint,
+  });
+  return dashboard.groups({ refresh: false });
 }

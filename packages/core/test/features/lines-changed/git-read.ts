@@ -1,14 +1,16 @@
 import {
+  createGitHistoryGroup,
+  InMemoryAgentListSetting,
   type AgentListSetting,
   InMemoryGitHistorySource,
   type CommitActivity,
   type GitHistorySource,
   type GitRepositoryFinder,
   type GitDashboard,
+  type GroupQuery,
   type WorkSchedule,
 } from '../../../src/index.js';
-import { queryGitDashboard as query } from '../../../src/features/lines-changed/git-dashboard-query.js';
-import type { GroupQuery } from '../../../src/index.js';
+import { checkoutsAt } from '../../use-cases/in-memory-folder.js';
 
 export const NOW = new Date('2026-05-20T10:00:00Z');
 export const repository = { path: '/work/app', name: 'acme/app' };
@@ -24,12 +26,21 @@ export function ports(commitsByPath: Record<string, CommitActivity[]>, repositor
   return { history, repositories: { find: () => Promise.resolve(repositories) } };
 }
 
-export function queryGitDashboard(
+export async function queryGitDashboard(
   gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder; agentList?: AgentListSetting },
   request: GroupQuery,
   now: Date,
 ): Promise<GitDashboard> {
-  return query(gitPorts, request, now);
+  const group = createGitHistoryGroup({
+    gitHistory: gitPorts.history,
+    repositories: Object.assign(checkoutsAt({}), {
+      resolve: (path: string) => path,
+      locate: () => gitPorts.repositories.find(),
+    }),
+    agentList: gitPorts.agentList ?? new InMemoryAgentListSetting(),
+    now: () => now,
+  });
+  return (await group.read(request)) as GitDashboard;
 }
 
 export type Part = 'changed' | 'added' | 'deleted';
