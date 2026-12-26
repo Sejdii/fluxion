@@ -36,6 +36,25 @@ export function waitingPullRequests(waitingHours: number[]): FetchedPullRequest[
   });
 }
 
+interface ReviewedPullRequest {
+  lines: number;
+  waitingHours: number;
+  totalHours: number;
+}
+
+export function reviewedPullRequests(reviewed: ReviewedPullRequest[]): FetchedPullRequest[] {
+  return reviewed.map(({ lines, waitingHours, totalHours }, index) => {
+    const merged = pullRequest(index + 1, HOUR_MS, lines);
+    const readyAt = Date.parse(merged.mergedAt ?? '') - totalHours * HOUR_MS;
+    const respondedAt = new Date(readyAt + waitingHours * HOUR_MS).toISOString();
+    return {
+      ...merged,
+      createdAt: new Date(readyAt).toISOString(),
+      comments: [{ actor: { login: 'bob', isBot: false }, at: respondedAt }],
+    };
+  });
+}
+
 export function monthlyPullRequests(sizesOldestFirst: number[]): FetchedPullRequest[] {
   const months = sizesOldestFirst.length;
   return sizesOldestFirst.flatMap((lines, month) =>

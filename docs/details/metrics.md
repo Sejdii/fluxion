@@ -78,7 +78,9 @@ bin      n  share
 
 `prSize` also supports the `reviewTime` statistic. It groups the merged PRs of the whole range into fixed bins of PR size and shows the median and p90 of review waiting time and total review time in each, pooled over every selected repository.
 
-It works only with the `overall` period; any other period is a usage error (exit `1`). The range follows the `overall` defaults, and `--since`, `--until`, `--repos`, `--include-agents`, the work schedule flags and `--migration` all apply.
+The dashboard shows it as a chart under PR size: waiting and total bars for each bin, with a median/p90 switch. A bin with fewer than 5 PRs is faded in the median view and has no p90.
+
+On the command line it works only with the `overall` period; any other period is a usage error (exit `1`). The range follows the `overall` defaults, and `--since`, `--until`, `--repos`, `--include-agents`, the work schedule flags and `--migration` all apply.
 
 ```bash
 fluxion pr prSize reviewTime overall --since 2026-01-01

@@ -92,3 +92,24 @@ export interface DistributionProps {
   markers: ChartBinMarker[];
   notes: string[];
 }
+
+export interface ChartGroupBar {
+  series: string;
+  value: number | null;
+  text: string;
+  title: string;
+  detail: string;
+}
+
+export interface ChartGroup {
+  label: string;
+  note: string;
+  faded: boolean;
+  bars: ChartGroupBar[];
+}
+
+export interface GroupedBarsProps {
+  groups: ChartGroup[];
+  unit?: string | undefined;
+  dayHours?: number | undefined;
+}
