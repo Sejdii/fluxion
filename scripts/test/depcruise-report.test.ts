@@ -46,6 +46,7 @@ test.each([
   ['the JSON is malformed', '{ "summary": oops }', 'dependency-cruiser produced a JSON report that cannot be parsed'],
   ['the JSON is truncated', report(12).slice(0, 20), 'dependency-cruiser produced a JSON report that cannot be parsed'],
   ['the JSON has no summary', '{ "modules": [] }', 'dependency-cruiser produced a JSON report with no summary'],
+  ['the summary has no violations', '{ "summary": {} }', 'dependency-cruiser produced a JSON report with no summary'],
   [
     'the TypeScript transpiler is missing',
     `missing-tsc-transpiler\n${report(12)}`,

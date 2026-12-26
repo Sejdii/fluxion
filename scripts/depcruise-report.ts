@@ -29,7 +29,7 @@ function violationLines({ violations, ruleSetUsed }: DepcruiseReport['summary'])
   });
 }
 
-function readReport(raw: string): { report: DepcruiseReport } | { problem: string } {
+function readReport(raw: string): DepcruiseReport | { problem: string } {
   if (raw.includes('missing-tsc-transpiler')) {
     return { problem: 'dependency-cruiser reported missing-tsc-transpiler' };
   }
@@ -42,14 +42,14 @@ function readReport(raw: string): { report: DepcruiseReport } | { problem: strin
     return { problem: 'dependency-cruiser produced a JSON report that cannot be parsed' };
   }
   const { summary } = report;
-  if (!summary) return { problem: 'dependency-cruiser produced a JSON report with no summary' };
-  return { report: { summary } };
+  if (!summary?.violations) return { problem: 'dependency-cruiser produced a JSON report with no summary' };
+  return { summary };
 }
 
 export function checkDepcruiseOutput(raw: string): string[] {
   const read = readReport(raw);
   if ('problem' in read) return [raw, read.problem];
-  const { summary } = read.report;
+  const { summary } = read;
   if (summary.totalCruised === 0) return ['dependency-cruiser cruised zero modules'];
   return violationLines(summary);
 }
