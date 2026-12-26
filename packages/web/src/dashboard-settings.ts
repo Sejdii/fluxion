@@ -1,4 +1,4 @@
-import type { Dashboard, Weekday, WorkSchedule } from '@fluxion/core';
+import type { GroupResult, Weekday, WorkSchedule } from '@fluxion/core';
 
 export type ScheduleChoice = WorkSchedule | null | undefined;
 
@@ -64,7 +64,7 @@ export function settingsParams({ workSchedule }: DashboardSettings): Record<stri
 
 export function withServerSettings<Settings extends DashboardSettings>(
   settings: Settings,
-  dashboard: Pick<Dashboard, 'workSchedule'>,
+  dashboard: Pick<GroupResult, 'workSchedule'>,
 ): Settings {
   return settings.workSchedule === undefined ? { ...settings, workSchedule: dashboard.workSchedule ?? null } : settings;
 }

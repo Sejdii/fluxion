@@ -9,8 +9,8 @@ import {
   type GithubAccess,
   type GroupAvailability,
   type GroupPorts,
-  type GroupResult,
 } from '../metric-groups.js';
+import type { GroupResult } from '../group-result.js';
 import type { RepositoryOption } from '../repositories/repository-locator.js';
 import type { GitHistorySource } from '../source/git-history-source.js';
 import type { PullRequestSource } from '../source/pull-request-source.js';

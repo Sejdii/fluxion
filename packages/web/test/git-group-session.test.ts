@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
-import { fakeSource } from './fake-source.js';
+import { byGroup, fakeSource } from './fake-source.js';
 import { aDashboard } from './builders/dashboard.js';
 import { aGitDashboard } from './builders/git-dashboard.js';
 import { aGroup } from './builders/group.js';
@@ -17,14 +17,16 @@ function sourceWith(calls: string[]) {
       return [available, gitGroup];
     },
     count: async () => 3,
-    dashboard: async () => {
-      calls.push('dashboard');
-      return aDashboard();
-    },
-    gitDashboard: async () => {
-      calls.push('git');
-      return aGitDashboard();
-    },
+    result: byGroup({
+      pr: async () => {
+        calls.push('dashboard');
+        return aDashboard();
+      },
+      git: async () => {
+        calls.push('git');
+        return aGitDashboard();
+      },
+    }),
   });
 }
 
@@ -50,7 +52,7 @@ test('openingGitHistoryFetchesOnlyTheGitJobAndNoPullRequests', async () => {
 
   expect(calls).toEqual(['groups:app', 'git']);
   expect(session.getState()).toMatchObject({ activeGroup: 'git', loading: false, error: null });
-  expect(session.getState().gitDashboard).toEqual(aGitDashboard());
+  expect(session.getState().results['git']).toEqual(aGitDashboard());
 });
 
 test('openingPullRequestsFetchesNothingForGitHistory', async () => {
@@ -85,4 +87,39 @@ test('refreshReloadsTheGitHistoryWhenItIsOpenedAgain', async () => {
   await settle();
 
   expect(calls.filter((call) => call === 'git')).toHaveLength(2);
+});
+
+async function onGitHistory() {
+  const asked: boolean[] = [];
+  const source = fakeSource({
+    groups: async () => [gitGroup],
+    result: byGroup({ git: async (_query, refresh) => (asked.push(refresh), aGitDashboard()) }),
+  });
+  const session = createLoadSession({ source, storage: undefined, today: () => today });
+  session.start();
+  await settle();
+  return { session, asked };
+}
+
+test('refreshingGitHistoryDoesNotAskTheServerToRefresh', async () => {
+  const { session, asked } = await onGitHistory();
+
+  session.refresh();
+  await settle();
+
+  expect(asked).toEqual([false, false]);
+});
+
+test('aRepeatedZoomOfGitHistoryIsNotFetchedAgain', async () => {
+  const { session, asked } = await onGitHistory();
+  const spring = { since: '2026-03-01', until: '2026-05-31' };
+  session.zoom(spring);
+  await settle();
+  session.zoomOut();
+  await settle();
+
+  session.zoom(spring);
+  await settle();
+
+  expect(asked).toHaveLength(2);
 });

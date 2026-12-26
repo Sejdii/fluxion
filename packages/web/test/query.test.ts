@@ -18,7 +18,9 @@ import { calendarToday } from '../src/calendar-today.js';
 const today = new Date('2026-11-22T15:00:00Z');
 const MAX_MONTHS = 12;
 
-function query(overrides: Partial<Query> = {}): Query {
+type Unchosen = Omit<Query, 'onlyAuthor'>;
+
+function query(overrides: Partial<Unchosen> = {}): Unchosen {
   return { repos: ['app'], since: '2026-01-01', until: '2026-03-20', period: 'monthly', ...overrides };
 }
 

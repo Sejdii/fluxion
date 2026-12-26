@@ -173,7 +173,7 @@ function detail(metric: DashboardMetric, n = 6): string {
     fetchedAt: '2026-11-01T10:00:00Z',
     metrics: [merges, waiting],
   });
-  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} />);
+  return renderToStaticMarkup(<Detail noun="merged PRs" dashboard={dashboard} metric={metric} />);
 }
 
 test('aMetricWithAWeeklyHeatmapShowsItBelowTheMetric', () => {
@@ -197,5 +197,7 @@ test('theGitHistoryGroupHasNoWeeklyHeatmap', () => {
     metrics: [metric],
   });
 
-  expect(renderToStaticMarkup(<Detail dashboard={git} metric={metric} />)).not.toContain('Weekly heatmap');
+  expect(renderToStaticMarkup(<Detail noun="merged PRs" dashboard={git} metric={metric} />)).not.toContain(
+    'Weekly heatmap',
+  );
 });

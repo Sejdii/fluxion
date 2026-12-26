@@ -52,7 +52,21 @@ test('pullRequestsIsAvailableWhenGhServesEveryRepository', async () => {
   const groups = await groupAvailability([app], github, new InMemoryGitHistorySource());
 
   expect(groups.filter(({ id }) => id === 'pr')).toEqual([
-    { id: 'pr', label: 'Pull requests', description: expect.any(String), chartCount: 7, available: true },
+    {
+      id: 'pr',
+      label: 'Pull requests',
+      description: expect.any(String),
+      noun: 'merged PRs',
+      loadingMessages: [
+        'Loading all 7 metrics…',
+        { counted: 'Fetching {count} merged pull requests…', uncounted: 'Fetching pull requests…' },
+        'Computing medians…',
+        'Building charts…',
+      ],
+      includeAgents: true,
+      chartCount: 7,
+      available: true,
+    },
   ]);
 });
 

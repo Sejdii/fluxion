@@ -1,0 +1,67 @@
+import type { DamagedEntries } from './caching/damaged-entries.js';
+import type { DateRange } from './calendar/date-range.js';
+import type { QueryPeriod } from './calendar/range.js';
+import type { WorkSchedule } from './calendar/work-schedule.js';
+import type { CalendarHeatmap } from './metrics/calendar-heatmap.js';
+import type { Distribution } from './metrics/distribution.js';
+import type { MetricChart } from './metrics/metric-chart.js';
+import type { MetricPresentation } from './metrics/presentation.js';
+import type { ReviewTimeMap } from './metrics/review-time-map.js';
+import type { SampleSummary } from './metrics/sample-summary.js';
+import type { SharePanel } from './metrics/share-panel.js';
+import type { Trend } from './metrics/trend.js';
+import type { ViewKind } from './metrics/view-kind.js';
+import type { WeeklyHeatmap } from './metrics/weekly-heatmap.js';
+import type { Panel } from './metrics/panel.js';
+import type { MigrationFacts } from './repositories/migration.js';
+
+export interface GroupRow extends SampleSummary, DateRange {
+  period: string;
+  inProgress?: true;
+}
+
+export interface GroupMetric {
+  id: string;
+  unit?: string;
+  presentation: MetricPresentation;
+  chart?: MetricChart;
+  view?: ViewKind;
+  rows: GroupRow[];
+  singleValue: SampleSummary;
+  trend: Trend;
+  distribution?: Distribution;
+  weeklyHeatmap?: WeeklyHeatmap;
+  calendarHeatmap?: CalendarHeatmap;
+  reviewTimeMap?: ReviewTimeMap;
+  sharePanel?: SharePanel;
+  onlyAuthor?: boolean;
+  includeAgents?: boolean;
+}
+
+export interface RepositoryCoverage {
+  repository: string;
+  months: string[];
+  cached: string[];
+}
+
+export interface LocalCacheCoverage {
+  months: string[];
+  inProgress: string | null;
+  repositories: RepositoryCoverage[];
+}
+
+export interface GroupResult {
+  period: QueryPeriod;
+  range: DateRange;
+  n: number;
+  fetchedAt: string;
+  dayPeriodMaxMonths: number;
+  repositories: string[];
+  workSchedule?: WorkSchedule;
+  metrics: GroupMetric[];
+  panels?: Panel[];
+  emptyMessage?: string;
+  migration?: MigrationFacts;
+  damaged?: DamagedEntries[];
+  localCache?: LocalCacheCoverage;
+}

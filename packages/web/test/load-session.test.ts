@@ -2,8 +2,8 @@ import type { Dashboard, DashboardProgress } from '@fluxion/core';
 import { expect, test, vi } from 'vitest';
 import { loadSettings } from '../src/dashboard-settings.js';
 import { createLoadSession } from '../src/load-session.js';
-import { fakeSource } from './fake-source.js';
-import type { Query } from '../src/query.js';
+import { byGroup, fakeSource } from './fake-source.js';
+import type { GroupQuery, Query } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
 import { aDashboard } from './builders/dashboard.js';
 
@@ -12,7 +12,7 @@ const serverSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', t
 const tuesdays = { ...serverSchedule, days: ['tue' as const] };
 
 interface Pending {
-  query: Query;
+  query: GroupQuery;
   refresh: boolean;
   signal: AbortSignal | undefined;
   progress(progress: DashboardProgress): void;
@@ -24,17 +24,19 @@ function pendingSource(count = 5) {
   const loads: Pending[] = [];
   const source = fakeSource({
     count: async () => count,
-    dashboard: (query, refresh, { signal, onProgress } = {}) =>
-      new Promise((resolve, reject) => {
-        loads.push({
-          query,
-          refresh,
-          signal,
-          progress: (progress) => onProgress?.(progress),
-          resolve: (dashboard) => resolve(aDashboard(dashboard)),
-          reject,
-        });
-      }),
+    result: byGroup({
+      pr: (query, refresh, { signal, onProgress } = {}) =>
+        new Promise((resolve, reject) => {
+          loads.push({
+            query,
+            refresh,
+            signal,
+            progress: (progress) => onProgress?.(progress),
+            resolve: (dashboard) => resolve(aDashboard(dashboard)),
+            reject,
+          });
+        }),
+    }),
   });
   return { source, loads };
 }
@@ -64,7 +66,14 @@ function changedQuery(session: { getState(): { query: Query | null } }, change: 
 test('startingLoadsThePreselectedRepositoriesOverTheDefaultRange', async () => {
   const { load } = await started();
 
-  expect(load(0).query).toEqual({ repos: ['app'], since: '2025-12-01', until: '2026-11-22', period: 'monthly' });
+  expect(load(0).query).toEqual({
+    repos: ['app'],
+    since: '2025-12-01',
+    until: '2026-11-22',
+    period: 'monthly',
+    onlyAuthor: false,
+    includeAgents: false,
+  });
 });
 
 test('aStartingLoadShowsTheCountOfItsPullRequests', async () => {
@@ -82,7 +91,14 @@ test('startingAppliesTheRememberedSettings', async () => {
 test('startingIgnoresTheFormerComparisonSettings', async () => {
   const { load } = await started(5, memoryStorage({ 'fluxion.compare': 'never', 'fluxion.largeLoadThreshold': '4' }));
 
-  expect(load(0).query).toEqual({ repos: ['app'], since: '2025-12-01', until: '2026-11-22', period: 'monthly' });
+  expect(load(0).query).toEqual({
+    repos: ['app'],
+    since: '2025-12-01',
+    until: '2026-11-22',
+    period: 'monthly',
+    onlyAuthor: false,
+    includeAgents: false,
+  });
 });
 
 test('aFinishedLoadShowsTheDashboardWithTheScheduleTheServerUsed', async () => {
@@ -91,7 +107,7 @@ test('aFinishedLoadShowsTheDashboardWithTheScheduleTheServerUsed', async () => {
   expect(session.getState()).toMatchObject({
     loading: false,
     error: null,
-    dashboard: { workSchedule: serverSchedule },
+    results: { pr: { workSchedule: serverSchedule } },
     query: { workSchedule: serverSchedule },
   });
 });
@@ -147,7 +163,7 @@ test('aSupersededLoadIsNotShown', async () => {
   load(1).progress({ fetchedMonths: 1, totalMonths: 12 });
   await settle();
 
-  expect(session.getState()).toMatchObject({ dashboard: { repositories: ['newer'] }, progress: null });
+  expect(session.getState()).toMatchObject({ results: { pr: { repositories: ['newer'] } }, progress: null });
 });
 
 test('aSupersededLoadIsNotRemembered', async () => {
@@ -183,7 +199,8 @@ test('cancellingStopsTheLoadAndIgnoresItsResult', async () => {
   await settle();
 
   expect(load(0).signal?.aborted).toBe(true);
-  expect(session.getState()).toMatchObject({ loading: false, cancelled: true, error: null, dashboard: null });
+  expect(session.getState()).toMatchObject({ loading: false, cancelled: true, error: null });
+  expect(session.getState().results).toEqual({});
 });
 
 test('cancellingBeforeTheRepositoriesArriveStartsNoLoad', async () => {

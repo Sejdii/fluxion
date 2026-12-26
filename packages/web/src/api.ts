@@ -1,16 +1,15 @@
 import type {
   AgentEntry,
-  Dashboard,
   DashboardProgress,
-  GitDashboard,
   GroupAvailability,
+  GroupResult,
   LocalCacheCoverage,
   LocalCacheStorage,
   LocalCacheSummary,
   RepositoryOption,
   ShownSprint,
 } from '@fluxion/core';
-import { countQueryString, queryString, type Query } from './query.js';
+import { countQueryString, queryString, type GroupQuery } from './query.js';
 
 const GATEWAY_TIMEOUTS = [502, 504];
 const HTTP_ACCEPTED = 202;
@@ -90,15 +89,16 @@ async function runJob<T>(jobsPath: string, query: string, options: LoadOptions):
   return bodyOf<T>(response);
 }
 
-export function fetchDashboard(query: Query, refresh: boolean, options: LoadOptions = {}): Promise<Dashboard> {
-  return runJob<Dashboard>('/api/pr/jobs', queryString(query, refresh), options);
+export function fetchGroupResult(
+  group: string,
+  query: GroupQuery,
+  refresh: boolean,
+  options: LoadOptions = {},
+): Promise<GroupResult> {
+  return runJob<GroupResult>(`/api/${group}/jobs`, queryString(query, refresh), options);
 }
 
-export function fetchGitDashboard(query: Query, options: LoadOptions = {}): Promise<GitDashboard> {
-  return runJob<GitDashboard>('/api/git/jobs', queryString(query, false), options);
-}
-
-export function saveRange(query: Query, options: LoadOptions = {}): Promise<LocalCacheCoverage> {
+export function saveRange(query: GroupQuery, options: LoadOptions = {}): Promise<LocalCacheCoverage> {
   return runJob<LocalCacheCoverage>('/api/local-cache/jobs', queryString(query, false), options);
 }
 
@@ -128,7 +128,7 @@ export async function turnAutoSave(on: boolean): Promise<LocalCacheSummary> {
   return bodyOf<LocalCacheSummary>(response);
 }
 
-export async function fetchPullRequestCount(query: Query): Promise<number> {
+export async function fetchPullRequestCount(query: GroupQuery): Promise<number> {
   return (await bodyOf<{ count: number }>(await fetch(`/api/pr/count?${countQueryString(query)}`))).count;
 }
 

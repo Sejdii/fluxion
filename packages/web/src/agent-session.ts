@@ -1,13 +1,12 @@
-import type { AgentEntry, Dashboard, GitDashboard } from '@fluxion/core';
-import type { ForgetsResults, ReloadsInPlace } from './loader.js';
+import type { AgentEntry } from '@fluxion/core';
+import type { ForgetsResults, GroupResults, ReloadsInPlace } from './loader.js';
 import type { Query } from './query.js';
 import type { Ticket } from './session-store.js';
 
 export interface AgentState {
   query: Query | null;
   loading: boolean;
-  dashboard: Dashboard | null;
-  gitDashboard: GitDashboard | null;
+  results: GroupResults;
   activeGroup: string | null;
   agents: AgentEntry[] | null;
   agentsError: string | null;
@@ -41,7 +40,7 @@ export interface AgentContext {
   store: { getState(): AgentState; update(change: Partial<AgentState>): void };
   tickets: { next(): Ticket<AgentState> };
   results: ForgetsResults;
-  loaderFor(group: string | null): ReloadsInPlace;
+  loaderFor(group: string): ReloadsInPlace;
   restart(query: Query): void;
 }
 
@@ -50,19 +49,24 @@ type ErrorSlot = 'agentsError' | 'agentModeError';
 const lastLoaded = new WeakMap<Query, Query | null>();
 
 function reloadInPlace(context: AgentContext, query: Query, errorSlot: ErrorSlot): void {
+  const { activeGroup } = context.store.getState();
+  if (!activeGroup) return;
   const shown = context.store.getState().query;
   const previous = (shown && lastLoaded.get(shown)) || shown;
   lastLoaded.set(query, previous);
   context.store.update({ query });
   const ticket = context.tickets.next();
-  const loader = context.loaderFor(context.store.getState().activeGroup);
-  loader.reload(query, { signal: ticket.signal }).then(
-    (loaded) => {
-      lastLoaded.delete(query);
-      ticket.apply({ ...loaded, agentsError: null, agentModeError: null });
-    },
-    (error: Error) => ticket.apply({ query: previous, [errorSlot]: error.message }),
-  );
+  context
+    .loaderFor(activeGroup)
+    .reload(query, { signal: ticket.signal })
+    .then(
+      (result) => {
+        lastLoaded.delete(query);
+        const results = { ...context.store.getState().results, [activeGroup]: result };
+        ticket.apply({ results, agentsError: null, agentModeError: null });
+      },
+      (error: Error) => ticket.apply({ query: previous, [errorSlot]: error.message }),
+    );
 }
 
 function applyAgentChange(context: AgentContext, query: Query): void {
@@ -90,8 +94,9 @@ export function agentActions(context: AgentContext): AgentActions {
   return {
     chooseAgentMode(onlyAuthor) {
       const { query, activeGroup } = store.getState();
-      const mode = context.loaderFor(activeGroup).onlyAuthorChange(onlyAuthor);
-      if (query) reloadInPlace(context, { ...query, ...mode }, 'agentModeError');
+      if (!query || !activeGroup) return;
+      const choices = { ...query.onlyAuthor, [activeGroup]: onlyAuthor };
+      reloadInPlace(context, { ...query, onlyAuthor: choices }, 'agentModeError');
     },
     chooseIncludeAgents(includeAgents) {
       const { query } = store.getState();

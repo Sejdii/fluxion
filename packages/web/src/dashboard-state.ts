@@ -1,8 +1,7 @@
 import type {
-  Dashboard,
   DashboardProgress,
-  GitDashboard,
   GroupAvailability,
+  GroupResult,
   LocalCacheCoverage,
   LocalCacheStorage,
   LocalCacheSummary,
@@ -11,7 +10,8 @@ import type {
 } from '@fluxion/core';
 import { NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from './agent-session.js';
 import type { LoadOptions } from './api.js';
-import type { Query } from './query.js';
+import type { GroupResults } from './loader.js';
+import type { GroupQuery, Query } from './query.js';
 import type { ZoomActions, ZoomState } from './zoom-session.js';
 
 export interface DashboardState
@@ -22,8 +22,7 @@ export interface DashboardState
   activeGroup: string | null;
   cancelled: boolean;
   query: Query | null;
-  dashboard: Dashboard | null;
-  gitDashboard: GitDashboard | null;
+  results: GroupResults;
   error: string | null;
   loading: boolean;
   pullRequestCount: number | null;
@@ -57,12 +56,11 @@ export interface DashboardSource extends AgentSource {
   sprint(timeZone?: string): Promise<ShownSprint | null>;
   saveSprint(start: string, end: string, timeZone?: string): Promise<ShownSprint>;
   groups(repos: string[], refresh: boolean): Promise<GroupAvailability[]>;
-  count(query: Query): Promise<number>;
-  dashboard(query: Query, refresh: boolean, options?: LoadOptions): Promise<Dashboard>;
-  gitDashboard(query: Query, options?: LoadOptions): Promise<GitDashboard>;
+  count(query: GroupQuery): Promise<number>;
+  result(group: string, query: GroupQuery, refresh: boolean, options?: LoadOptions): Promise<GroupResult>;
   localCache(): Promise<LocalCacheSummary>;
   turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
-  saveRange(query: Query): Promise<LocalCacheCoverage>;
+  saveRange(query: GroupQuery): Promise<LocalCacheCoverage>;
   storage(): Promise<LocalCacheStorage>;
   deleteRepository(name: string): Promise<LocalCacheStorage>;
   deleteAll(): Promise<LocalCacheStorage>;
@@ -81,8 +79,7 @@ export const INITIAL: DashboardState = {
   activeGroup: null,
   cancelled: false,
   query: null,
-  dashboard: null,
-  gitDashboard: null,
+  results: {},
   error: null,
   loading: true,
   pullRequestCount: null,

@@ -5,6 +5,14 @@ import { aRepositoryOption } from './builders/repository-option.js';
 
 const unused = () => Promise.reject(new Error('not used'));
 
+type Answer = DashboardSource['result'] extends (group: string, ...rest: infer Rest) => infer Result
+  ? (...rest: Rest) => Result
+  : never;
+
+export function byGroup(answers: Record<string, Answer>): DashboardSource['result'] {
+  return (group, ...rest) => (answers[group] ?? unused)(...rest);
+}
+
 export function fakeSource(overrides: Partial<DashboardSource> = {}): DashboardSource {
   return {
     repositories: async () => [aRepositoryOption()],
@@ -18,8 +26,7 @@ export function fakeSource(overrides: Partial<DashboardSource> = {}): DashboardS
     addAgent: unused,
     removeAgent: unused,
     resetAgents: unused,
-    dashboard: unused,
-    gitDashboard: unused,
+    result: unused,
     turnAutoSave: unused,
     saveRange: unused,
     storage: unused,

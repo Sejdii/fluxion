@@ -1,3 +1,4 @@
+import type { GroupResult } from '../../group-result.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { CommitActivity } from '../../source/git-history-source.js';
 import type { DateRange } from '../../calendar/date-range.js';
@@ -53,14 +54,7 @@ export interface GitDashboardMetric {
   onlyAuthor?: boolean;
 }
 
-export interface GitDashboard {
-  period: QueryPeriod;
-  range: DateRange;
-  n: number;
-  fetchedAt: string;
-  dayPeriodMaxMonths: number;
-  repositories: string[];
-  workSchedule?: WorkSchedule;
+export interface GitDashboard extends GroupResult {
   metrics: GitDashboardMetric[];
   panels: Panel[];
   emptyMessage: string;

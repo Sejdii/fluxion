@@ -1,9 +1,9 @@
-import type { Dashboard, DashboardMetric, Panel } from '@fluxion/core';
+import type { DashboardMetric, GroupResult, Panel } from '@fluxion/core';
 
-export type DetailFacts = Pick<Dashboard, 'period' | 'n' | 'workSchedule' | 'damaged' | 'migration'> & {
-  panels?: Panel[];
-  emptyMessage?: string;
-};
+export type DetailFacts = Pick<
+  GroupResult,
+  'period' | 'n' | 'workSchedule' | 'damaged' | 'migration' | 'panels' | 'emptyMessage'
+>;
 import { useState } from 'react';
 import { Chart, Distribution, type PeriodSelection } from './chart/index.js';
 import type { Range } from './query.js';
@@ -179,22 +179,23 @@ function Heatmaps({ metric }: { metric: DashboardMetric }) {
   );
 }
 
-function emptyText(metric: DashboardMetric, message: string | undefined): string {
-  if (message) return message;
+function emptyText(metric: DashboardMetric, { emptyMessage }: DetailFacts, noun: string): string {
+  if (emptyMessage) return emptyMessage;
   const { noCountedDays, partial } = metric.singleValue;
   if (noCountedDays) return `No counted days in this range: ${PARTIAL_LABEL}`;
-  return partial ? `No merged PRs in this range, ${PARTIAL_LABEL}` : 'No merged PRs in this range';
+  return partial ? `No ${noun} in this range, ${PARTIAL_LABEL}` : `No ${noun} in this range`;
 }
 
 interface DetailProps {
   dashboard: DetailFacts;
   metric: DashboardMetric;
+  noun: string;
   onChoose?(id: string): void;
   agents?: AgentControls;
   onZoom?: ((range: Range) => void) | undefined;
 }
 
-export function Detail({ dashboard, metric, onChoose = () => undefined, agents, onZoom }: DetailProps) {
+export function Detail({ dashboard, metric, noun, onChoose = () => undefined, agents, onZoom }: DetailProps) {
   const day = workingDayOf(dashboard.workSchedule);
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
@@ -203,7 +204,7 @@ export function Detail({ dashboard, metric, onChoose = () => undefined, agents, 
       {dashboard.migration ? <MigrationNotice migration={dashboard.migration} /> : null}
       {dashboard.panels ? <Panels panels={dashboard.panels} /> : null}
       {dashboard.n === 0 ? (
-        <div className="empty">{emptyText(metric, dashboard.emptyMessage)}</div>
+        <div className="empty">{emptyText(metric, dashboard, noun)}</div>
       ) : (
         <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} onZoom={onZoom} />
       )}

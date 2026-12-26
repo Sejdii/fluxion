@@ -3,11 +3,11 @@ import { agentActions } from './agent-session.js';
 import { calendarToday, calendarZone } from './calendar-today.js';
 import { INITIAL, type DashboardSource, type DashboardState, type LoadSession } from './dashboard-state.js';
 import { loadSettings, type SettingsStorage } from './dashboard-settings.js';
-import { createGitHistoryLoader, GIT_HISTORY } from './git-history-session.js';
+import { GROUP_HOOKS } from './group-hooks.js';
+import { createGroupLoader, type GroupLoader } from './group-loader.js';
 import { createGroupSession } from './group-session.js';
-import type { ForgetsResults, Loader } from './loader.js';
+import type { ForgetsResults } from './loader.js';
 import { afterDelete, saveRange, turnAutoSave } from './local-cache-session.js';
-import { createPullRequestLoader, PULL_REQUESTS } from './pull-request-session.js';
 import { defaultQuery, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
 import { createStore, createTickets, type Store } from './session-store.js';
@@ -79,15 +79,16 @@ function loadActions(context: Context, groups: Groups, results: ForgetsResults) 
 }
 
 function createLoaders(context: Context) {
-  const pullRequests = createPullRequestLoader(context);
-  const loaders = new Map<string, Loader>([
-    [PULL_REQUESTS, pullRequests],
-    [GIT_HISTORY, createGitHistoryLoader(context)],
-  ]);
+  const loaders = new Map<string, GroupLoader>();
+  const loaderFor = (group: string) => {
+    const loader = loaders.get(group) ?? createGroupLoader(context, group, GROUP_HOOKS[group]);
+    loaders.set(group, loader);
+    return loader;
+  };
+  const cachedGroup = Object.keys(GROUP_HOOKS).find((group) => GROUP_HOOKS[group]?.keepsLocalCache);
   return {
-    pullRequests,
-    loaders,
-    loaderFor: (group: string | null) => loaders.get(group ?? PULL_REQUESTS) ?? pullRequests,
+    loaderFor,
+    localCacheLoader: cachedGroup ? loaderFor(cachedGroup) : undefined,
     results: { forget: () => loaders.forEach((loader) => loader.forget()) },
   };
 }
@@ -95,10 +96,10 @@ function createLoaders(context: Context) {
 export function createLoadSession(environment: Environment): LoadSession {
   const store = createStore(INITIAL);
   const context: Context = { ...environment, store, tickets: createTickets(store) };
-  const { pullRequests, loaders, loaderFor, results } = createLoaders(context);
-  const groups = createGroupSession({ ...context, loaders });
+  const { loaderFor, localCacheLoader, results } = createLoaders(context);
+  const groups = createGroupSession({ ...context, loaderFor });
   const reload = (query: Query) => groups.load(query, false);
-  const localCache = { ...context, pullRequests };
+  const localCache = { ...context, localCacheLoader };
   return {
     getState: store.getState,
     subscribe: store.subscribe,

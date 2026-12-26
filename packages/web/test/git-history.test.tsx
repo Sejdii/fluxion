@@ -81,7 +81,7 @@ function draw(overrides: Partial<GitDashboard> = {}, shown = 'linesChanged'): st
   const dashboard = { ...git, ...overrides };
   const selected = dashboard.metrics.find(({ id }) => id === shown) ?? dashboard.metrics[0];
   if (!selected) throw new Error('No such metric');
-  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={selected} />);
+  return renderToStaticMarkup(<Detail noun="commits" dashboard={dashboard} metric={selected} />);
 }
 
 function notice(tone: Panel['tone'], text: string): Panel {

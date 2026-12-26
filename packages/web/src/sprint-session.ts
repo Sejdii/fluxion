@@ -1,5 +1,5 @@
-import type { Dashboard, GitDashboard, ShownSprint } from '@fluxion/core';
-import type { ForgetsResults } from './loader.js';
+import type { ShownSprint } from '@fluxion/core';
+import type { ForgetsResults, GroupResults } from './loader.js';
 import type { Query } from './query.js';
 import type { Ticket } from './session-store.js';
 
@@ -10,8 +10,7 @@ export interface SprintState {
   error: string | null;
   sprint: ShownSprint | null;
   sprintError: string | null;
-  dashboard: Dashboard | null;
-  gitDashboard: GitDashboard | null;
+  results: GroupResults;
 }
 
 export interface SprintGateContext {
@@ -43,7 +42,7 @@ export function afterSprint(
         ticket.apply({ sprint });
         return proceed();
       }
-      ticket.apply({ loading: false, sprint: null, dashboard: null, gitDashboard: null });
+      ticket.apply({ loading: false, sprint: null, results: {} });
     },
     (error: Error) => ticket.apply({ loading: false, error: error.message }),
   );
