@@ -1,6 +1,6 @@
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import { agentShare, agentTally } from '../agent-prs.js';
-import type { AgentTally } from '../../insight/agent-tally.js';
+import type { AgentTally } from '../agent-tally.js';
 import { commentedCount } from '../commented-prs.js';
 import { dayLimitText, mergedWithinDayCount } from '../merged-within-day.js';
 import { NEUTRAL_JUDGEMENT } from '../../insight/presentation.js';

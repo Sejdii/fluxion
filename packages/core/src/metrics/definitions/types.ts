@@ -1,7 +1,7 @@
 import type { CommitActivity } from '../../source/git-history-source.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import type { AgentRule } from '../agent-prs.js';
-import type { AgentTally } from '../../insight/agent-tally.js';
+import type { AgentTally } from '../agent-tally.js';
 import type { DistributionMeasure } from '../distribution.js';
 import type { LineTotals } from '../lines-changed.js';
 import type { OptionSelection } from '../metric-option.js';

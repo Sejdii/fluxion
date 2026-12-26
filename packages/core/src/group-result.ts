@@ -8,7 +8,8 @@ import type { MetricChart } from './metrics/metric-chart.js';
 import type { MetricPresentation } from './insight/presentation.js';
 import type { ReviewTimeMap } from './metrics/review-time-map.js';
 import type { ReviewTimeBySize } from './metrics/review-time-by-size.js';
-import type { SampleSummary } from './insight/sample-summary.js';
+import type { CommitSummary } from './metrics/commit-summary.js';
+import type { PullRequestSummary } from './metrics/pull-request-summary.js';
 import type { SharePanel } from './insight/share-panel.js';
 import type { Trend } from './insight/trend.js';
 import type { ViewKind } from './metrics/view-kind.js';
@@ -16,7 +17,9 @@ import type { WeeklyHeatmap } from './metrics/weekly-heatmap.js';
 import type { Panel } from './metrics/panel.js';
 import type { MigrationFacts } from './repositories/migration.js';
 
-export interface GroupRow extends SampleSummary, DateRange {
+export type GroupSummary = PullRequestSummary & CommitSummary;
+
+export interface GroupRow extends PullRequestSummary, CommitSummary, DateRange {
   period: string;
   inProgress?: true;
 }
@@ -28,7 +31,7 @@ export interface GroupMetric {
   chart?: MetricChart;
   view?: ViewKind;
   rows: GroupRow[];
-  singleValue: SampleSummary;
+  singleValue: GroupSummary;
   trend: Trend;
   distribution?: Distribution;
   weeklyHeatmap?: WeeklyHeatmap;

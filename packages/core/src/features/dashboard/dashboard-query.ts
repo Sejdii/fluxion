@@ -2,8 +2,7 @@ import type { GroupMetric, GroupResult, GroupRow, LocalCacheCoverage } from '../
 import { trendOf } from '../../insight/trend.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
-import type { SampleSummary } from '../../insight/sample-summary.js';
-import { pullRequestSummaryOf, type Sample } from '../../metrics/pull-request-summary.js';
+import { pullRequestSummaryOf, type PullRequestSummary, type Sample } from '../../metrics/pull-request-summary.js';
 import { LOW_SAMPLE_THRESHOLD } from '../../insight/low-sample.js';
 import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entries.js';
 import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
@@ -25,6 +24,7 @@ import type {
   PullRequestMetricDefinition,
   ShownPullRequestMetric,
 } from '../../metrics/definitions/types.js';
+import { shareCountOf } from '../../metrics/definitions/share-panel-metric.js';
 import { presentationOf } from '../../insight/presentation.js';
 import { sampleDistributionOf } from '../../metrics/distribution.js';
 import { reviewTimeMapOf } from '../../metrics/review-time-map.js';
@@ -71,7 +71,7 @@ interface Pools {
   agents: AgentRule;
 }
 
-function dashboardSummaryOf(definition: PullRequestMetricDefinition, sample: Sample, pools: Pools): SampleSummary {
+function dashboardSummaryOf(definition: PullRequestMetricDefinition, sample: Sample, pools: Pools): PullRequestSummary {
   return pullRequestSummaryOf(definition, sample, definition.statistics, measurementOf(pools));
 }
 
@@ -146,11 +146,10 @@ function accompanyingPanelOf(
   buckets: PeriodBucket<PullRequestActivity>[],
   pools: Pools,
 ): SharePanel {
-  const { judgement, wording, partCount } = definition.sharePanel;
+  const { judgement, wording } = definition.sharePanel;
   const measurement = measurementOf(pools);
   const countOf = (pullRequests: PullRequestActivity[], span: DateRange) => ({
-    n: pullRequests.length,
-    part: partCount(pullRequests, measurement),
+    ...shareCountOf(definition.sharePanel, pullRequests, measurement),
     coverage: pools.history.coverageOf(span),
   });
   return sharePanelOf({

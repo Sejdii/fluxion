@@ -1,6 +1,6 @@
 import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.js';
 import type { AgentIdentity } from '../agent-list.js';
-import type { AgentTally } from '../insight/agent-tally.js';
+import type { AgentTally } from './agent-tally.js';
 import { percentShare } from '../insight/percent-share.js';
 
 export interface AgentRule {

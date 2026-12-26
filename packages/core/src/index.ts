@@ -76,7 +76,7 @@ export type { FirstResponse } from './metrics/review-time.js';
 export type { PullRequestCount } from './features/count/count-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
 export type { Dashboard, DashboardMetric, DashboardRow } from './features/dashboard/dashboard-query.js';
-export type { SampleSummary as DashboardSummary } from './insight/sample-summary.js';
+export type { GroupSummary as DashboardSummary } from './group-result.js';
 export type {
   NotEnoughPeriods,
   Trend,
@@ -124,7 +124,7 @@ export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';
 export type { ShallowNote } from './metrics/shallow-note.js';
 export { BUILT_IN_AGENTS, InMemoryAgentListSetting, NO_AGENT_CHANGES } from './agent-list.js';
 export type { AgentEntry, AgentListChanges, AgentListSetting } from './agent-list.js';
-export type { AgentTally } from './insight/agent-tally.js';
+export type { AgentTally } from './metrics/agent-tally.js';
 export type { ChartDimension, MetricChart } from './metrics/metric-chart.js';
 export type { MetricPresentation, Preference } from './insight/presentation.js';
 export type { ViewKind } from './metrics/view-kind.js';

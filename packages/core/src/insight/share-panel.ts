@@ -47,11 +47,16 @@ export interface SharePanelInput {
   period: QueryPeriod;
 }
 
-function summarized({ n, part, coverage }: ShareCount): SharePanelSummary {
+export function shareOf({ n, part }: Pick<ShareCount, 'n' | 'part'>): number | null {
+  return percentShare(part, n);
+}
+
+function summarized(count: ShareCount): SharePanelSummary {
+  const { n, part, coverage } = count;
   const summary = summaryOf({
     n,
     statistics: ['share' as const],
-    valueOf: () => percentShare(part, n),
+    valueOf: () => shareOf(count),
     coverage,
     flagsLowSample: true,
   });

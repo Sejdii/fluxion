@@ -1,4 +1,3 @@
-import type { AgentTally } from './agent-tally.js';
 import type { Coverage } from './coverage.js';
 import { isLowSample } from './low-sample.js';
 import type { Statistic } from './statistics.js';
@@ -9,15 +8,12 @@ export interface SummaryInput<Name extends Statistic> {
   valueOf(statistic: Name): number | null;
   coverage: Coverage;
   flagsLowSample: boolean;
-  agents?: AgentTally | undefined;
 }
 
 export interface SampleSummary<Name extends string = string> extends Coverage {
   n: number;
   values: Record<Name, number | null>;
   lowSample?: true;
-  detail?: string;
-  agents?: AgentTally;
 }
 
 export function summaryOf<Name extends Statistic>({
@@ -26,7 +22,6 @@ export function summaryOf<Name extends Statistic>({
   valueOf,
   coverage,
   flagsLowSample,
-  agents,
 }: SummaryInput<Name>): SampleSummary<Name> {
   const values = Object.fromEntries(
     statistics.map((statistic) => [statistic, coverage.noCountedDays ? null : valueOf(statistic)]),
@@ -37,6 +32,5 @@ export function summaryOf<Name extends Statistic>({
     values,
     ...coverage,
     ...(lowSample ? { lowSample: true as const } : {}),
-    ...(agents ? { agents } : {}),
   };
 }

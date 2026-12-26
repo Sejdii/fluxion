@@ -1,4 +1,4 @@
-import type { AgentTally } from '../insight/agent-tally.js';
+import type { AgentTally } from './agent-tally.js';
 import type { DateRange } from '../calendar/date-range.js';
 import type { Coverage } from '../insight/coverage.js';
 import type { MigrationFacts } from '../repositories/migration.js';
