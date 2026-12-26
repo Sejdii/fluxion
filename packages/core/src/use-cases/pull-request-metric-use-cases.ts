@@ -1,10 +1,9 @@
 import type { AgentListSetting } from '../agent-list.js';
-import type { WorkSchedule } from '../calendar/work-schedule.js';
+import type { WorkSchedule, SprintSetting } from '@fluxion/insight';
 import { explainPullRequest, type Explanation } from '../features/explain/explain-pull-request.js';
 import { queryMetric } from '../features/query-metric/query-metric.js';
 import type { MetricPorts } from '../metric-ports.js';
 import type { RepositoryLocator } from '../repositories/repository-locator.js';
-import type { SprintSetting } from '../sprint-setting.js';
 import type { PullRequestSource } from '../source/pull-request-source.js';
 import { withSprint, type MetricQueries } from './metric-query.js';
 import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.js';

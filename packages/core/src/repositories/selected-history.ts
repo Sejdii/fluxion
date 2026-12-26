@@ -1,6 +1,5 @@
-import type { DateRange } from '../calendar/date-range.js';
+import { type DateRange, instantsCovering, utcDatesCovering } from '@fluxion/insight';
 import { mergedWithin } from '../calendar/merged-within.js';
-import { instantsCovering, utcDatesCovering } from '../calendar/time-zone.js';
 import type { MetricPorts } from '../metric-ports.js';
 import { NO_EXPORT_READER } from './export-store.js';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';

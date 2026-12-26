@@ -1,4 +1,4 @@
-import { UsageError } from '../errors.js';
+import { UsageError } from '@fluxion/insight';
 import { LINE_PARTS } from './lines-changed.js';
 
 interface OptionSpec {

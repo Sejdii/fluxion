@@ -1,0 +1,10 @@
+{
+  "name": "@fluxion/insight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/domain/index.ts",
+    "./adapters": "./src/adapters/index.ts"
+  }
+}

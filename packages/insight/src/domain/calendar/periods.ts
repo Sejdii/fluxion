@@ -1,8 +1,7 @@
 import { UsageError } from '../errors.js';
 import { MIN_TREND_PERIODS, OVERALL_LABEL, type Period, type QueryPeriod } from './range.js';
 import { DAY_MS, dayBefore, isoDate, utcDay } from './dates.js';
-import type { DateRange } from './date-range.js';
-import { overlapOf } from './read-window.js';
+import { overlapOf, type DateRange } from './date-range.js';
 import { isWorkingWeekday, type WorkSchedule } from './work-schedule.js';
 import { nextSprintStart, requireSprint, sprintStartOn, type Sprint } from './sprint.js';
 import { calendarDateOf, calendarZoneOf } from './time-zone.js';

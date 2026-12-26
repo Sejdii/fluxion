@@ -1,4 +1,4 @@
-import { UsageError } from './errors.js';
+import { UsageError } from '@fluxion/insight';
 
 export const BUILT_IN_AGENTS: readonly string[] = [
   'claude',

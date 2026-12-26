@@ -1,4 +1,4 @@
-import { DataError } from '../errors.js';
+import { DataError, type DateRange, type InstantRange } from '@fluxion/insight';
 import {
   repositoryKey,
   type FetchedPullRequest,
@@ -7,7 +7,6 @@ import {
   type RepositoryFinder,
   type RepositoryRef,
 } from './pull-request-source.js';
-import type { DateRange, InstantRange } from '../calendar/date-range.js';
 import { mergedBetween, mergedWithin } from '../calendar/merged-within.js';
 
 export class InMemoryPullRequestSource implements PullRequestSource {

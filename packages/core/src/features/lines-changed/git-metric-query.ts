@@ -1,12 +1,17 @@
 import { agentRuleOf } from '../../agent-rule.js';
 import type { AgentListSetting } from '../../agent-list.js';
-import { DataError, UsageError } from '../../errors.js';
-import type { DateRange } from '../../calendar/date-range.js';
-import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
-import { resolvePeriods } from '../../calendar/resolve-periods.js';
-import type { Sprint } from '../../calendar/sprint.js';
-import { calendarDateOf } from '../../calendar/time-zone.js';
-import { countedDays } from '../../calendar/counted-days.js';
+import {
+  DataError,
+  UsageError,
+  type DateRange,
+  bucketsOf,
+  type PeriodBucket,
+  resolvePeriods,
+  type Sprint,
+  calendarDateOf,
+  countedDays,
+  type WorkSchedule,
+} from '@fluxion/insight';
 import { gitProblemText, type LineTotals } from '../../metrics/lines-changed.js';
 import { gitMetrics } from '../../metrics/definitions/git.js';
 import type { CommitMeasurement, CommitMetricDefinition, CommitValue } from '../../metrics/definitions/types.js';
@@ -15,7 +20,6 @@ import type { MetricInfo } from '../../metrics/metric-info.js';
 import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
 import { listMetricsOf, statisticsOf } from '../../metrics/registry.js';
-import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import type {
   CommitActivity,
   GitHistorySource,

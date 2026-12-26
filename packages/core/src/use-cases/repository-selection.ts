@@ -1,4 +1,4 @@
-import { UsageError } from '../errors.js';
+import { UsageError } from '@fluxion/insight';
 import type { RepositoryLocator, RepositoryOption } from '../repositories/repository-locator.js';
 import type { Migration } from '../repositories/migration.js';
 import type { ExportStore } from '../repositories/export-store.js';

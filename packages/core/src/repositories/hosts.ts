@@ -1,4 +1,4 @@
-import { UsageError } from '../errors.js';
+import { UsageError } from '@fluxion/insight';
 import { locationName } from './location.js';
 import { isFormerLocation, type Migration } from './migration.js';
 import { displayName, type RepositoryFinder, type RepositoryRef } from '../source/pull-request-source.js';

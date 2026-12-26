@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createSprintUseCases, InMemorySprintSetting } from '../../src/index.js';
+import { createSprintUseCases, InMemorySprintSetting } from '../../src/domain/index.js';
 
 function sprints() {
   return createSprintUseCases({ sprint: new InMemorySprintSetting(), now: () => new Date('2026-05-20T10:00:00Z') });

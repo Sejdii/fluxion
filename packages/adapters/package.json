@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@fluxion/core": "workspace:*",
+    "@fluxion/insight": "workspace:*",
     "yaml": "^2.9.1"
   }
 }

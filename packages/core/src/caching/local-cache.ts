@@ -1,4 +1,4 @@
-import type { DateRange } from '../calendar/date-range.js';
+import type { DateRange } from '@fluxion/insight';
 import { monthOf } from './ended-months.js';
 import { locationName } from '../repositories/location.js';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';

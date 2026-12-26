@@ -1,10 +1,9 @@
 import type { Cache } from './cache.js';
 import { mapWithConcurrency } from './concurrency.js';
-import { isoDate } from '../calendar/dates.js';
+import { isoDate, overlapOf, type DateRange, type InstantRange } from '@fluxion/insight';
 import { mergedWithin } from '../calendar/merged-within.js';
 import { monthChunks, monthHasEnded } from '../calendar/month-chunks.js';
 import { NO_LOCAL_MONTHS, type LocalMonths } from './auto-save.js';
-import { overlapOf } from '../calendar/read-window.js';
 import {
   repositoryKey,
   type DamagedEntryReport,
@@ -15,7 +14,6 @@ import {
   type ReadOptions,
   type RepositoryRef,
 } from '../source/pull-request-source.js';
-import type { DateRange, InstantRange } from '../calendar/date-range.js';
 
 export const IN_PROGRESS_TTL_MINUTES = 30;
 const MAX_CONCURRENT_MONTHS = 3;

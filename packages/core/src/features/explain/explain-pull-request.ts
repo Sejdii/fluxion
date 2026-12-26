@@ -1,4 +1,4 @@
-import { DataError, UsageError } from '../../errors.js';
+import { DataError, UsageError, workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { AgentListSetting } from '../../agent-list.js';
 import { isAgentPr, isOpenedByAgent, type AgentRule } from '../../metrics/agent-prs.js';
@@ -13,7 +13,6 @@ import {
 } from '../../source/pull-request-source.js';
 import { firstResponseOf, readyForReviewAt, type FirstResponse } from '../../metrics/review-time.js';
 import { rounded } from '../../insight/statistics.js';
-import { workingHoursBetween, type WorkSchedule } from '../../calendar/work-schedule.js';
 import { valuesOfPullRequest, type MetricValue } from '../../metrics/registry.js';
 
 export interface ExplainPorts {

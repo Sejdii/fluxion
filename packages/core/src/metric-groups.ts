@@ -1,6 +1,5 @@
 import type { ProgressListener } from './features/dashboard/dashboard-progress.js';
-import type { WorkSchedule } from './calendar/work-schedule.js';
-import type { Sprint } from './calendar/sprint.js';
+import type { WorkSchedule, Sprint } from '@fluxion/insight';
 import type { GroupResult } from './group-result.js';
 import { optionNamesOf, type MetricOptionName, type MetricOptions } from './metrics/metric-option.js';
 import type { MetricInfo } from './metrics/metric-info.js';

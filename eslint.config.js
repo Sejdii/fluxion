@@ -138,7 +138,10 @@ export default defineConfig(
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
-  { files: ['packages/core/src/**/*.ts'], rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] } },
+  {
+    files: ['packages/core/src/**/*.ts', 'packages/insight/src/domain/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] },
+  },
   {
     files: ['packages/core/src/index.ts'],
     rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore, ...behaviourInIndex] },
@@ -149,7 +152,11 @@ export default defineConfig(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['@fluxion/core'], importNamePattern: factories, message: NO_FACTORY }] },
+        {
+          patterns: [
+            { group: ['@fluxion/core', '@fluxion/insight'], importNamePattern: factories, message: NO_FACTORY },
+          ],
+        },
       ],
     },
   },

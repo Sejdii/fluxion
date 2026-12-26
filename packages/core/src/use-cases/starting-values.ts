@@ -1,4 +1,4 @@
-import type { WorkSchedule } from '../calendar/work-schedule.js';
+import type { WorkSchedule } from '@fluxion/insight';
 
 export interface StartingChoices {
   repos?: string[];

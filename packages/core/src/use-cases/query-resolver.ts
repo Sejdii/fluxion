@@ -1,9 +1,6 @@
-import type { WorkSchedule } from '../calendar/work-schedule.js';
-import { sprintOfPeriod } from '../features/sprint/sprint-use-cases.js';
-import { overrideWorkSchedule } from '../features/work-schedule/override-work-schedule.js';
+import { type WorkSchedule, sprintOfPeriod, overrideWorkSchedule, type SprintSetting } from '@fluxion/insight';
 import type { GroupQuery } from '../metric-groups.js';
 import type { MetricOptions } from '../metrics/metric-option.js';
-import type { SprintSetting } from '../sprint-setting.js';
 import type { StartingChoices } from './starting-values.js';
 
 export interface DashboardQuery {

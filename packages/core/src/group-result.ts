@@ -1,6 +1,4 @@
-import type { DateRange } from './calendar/date-range.js';
-import type { QueryPeriod } from './calendar/range.js';
-import type { WorkSchedule } from './calendar/work-schedule.js';
+import type { DateRange, QueryPeriod, WorkSchedule } from '@fluxion/insight';
 import type { MetricPresentation } from './insight/presentation.js';
 import type { SampleSummary } from './insight/sample-summary.js';
 import type { Trend } from './insight/trend.js';

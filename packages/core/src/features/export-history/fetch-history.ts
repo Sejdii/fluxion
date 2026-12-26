@@ -1,8 +1,6 @@
 import { mapWithConcurrency } from '../../caching/concurrency.js';
-import type { DateRange } from '../../calendar/date-range.js';
+import { type DateRange, EARLIEST_DATE, instantsCovering, UTC } from '@fluxion/insight';
 import { monthChunks } from '../../calendar/month-chunks.js';
-import { EARLIEST_DATE } from '../../calendar/range.js';
-import { instantsCovering, UTC } from '../../calendar/time-zone.js';
 import type { PullRequestActivity, PullRequestSource, RepositoryRef } from '../../source/pull-request-source.js';
 
 const MAX_CONCURRENT_MONTHS = 3;

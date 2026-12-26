@@ -1,5 +1,5 @@
 import type { LocalCache, RepositoryUsage } from '../../caching/local-cache.js';
-import { UsageError } from '../../errors.js';
+import { UsageError } from '@fluxion/insight';
 import { locationName, sameText } from '../../repositories/location.js';
 import type { RepositoryRef } from '../../source/pull-request-source.js';
 import { localCacheStatus } from './local-cache-status.js';

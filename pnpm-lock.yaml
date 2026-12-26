@@ -229,6 +229,9 @@ importers:
       '@fluxion/core':
         specifier: workspace:*
         version: link:../core
+      '@fluxion/insight':
+        specifier: workspace:*
+        version: link:../insight
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -267,7 +270,13 @@ importers:
         specifier: ^15.1.0
         version: 15.1.0
 
-  packages/core: {}
+  packages/core:
+    dependencies:
+      '@fluxion/insight':
+        specifier: workspace:*
+        version: link:../insight
+
+  packages/insight: {}
 
   packages/server:
     dependencies:

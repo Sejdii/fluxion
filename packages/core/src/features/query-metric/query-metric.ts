@@ -4,13 +4,16 @@ import { DamagedEntryLog } from '../../caching/damaged-entries.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import { pullRequestSummaryOf } from '../../metrics/pull-request-summary.js';
-import { UsageError } from '../../errors.js';
+import {
+  UsageError,
+  OVERALL_LABEL,
+  bucketsOf,
+  type PeriodBucket,
+  resolvePeriods,
+  type Sprint,
+  type WorkSchedule,
+} from '@fluxion/insight';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import { OVERALL_LABEL } from '../../calendar/range.js';
-import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
-import { resolvePeriods } from '../../calendar/resolve-periods.js';
-import type { Sprint } from '../../calendar/sprint.js';
-import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
 import { findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
 import type { Measurement } from '../../metrics/measurement.js';

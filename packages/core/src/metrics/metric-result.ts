@@ -1,7 +1,6 @@
-import type { DateRange } from '../calendar/date-range.js';
+import type { DateRange, WorkSchedule } from '@fluxion/insight';
 import type { Coverage } from '../insight/coverage.js';
 import type { ShallowNote } from './shallow-note.js';
-import type { WorkSchedule } from '../calendar/work-schedule.js';
 
 export interface MetricRow extends Coverage {
   period: string;

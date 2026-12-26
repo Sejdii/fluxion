@@ -1,11 +1,3 @@
-export interface DateRange {
-  since: string;
-  until: string;
-}
-
-export interface InstantRange {
-  first: string;
-  last: string;
-}
+import type { DateRange } from '@fluxion/insight';
 
 export type ReadWindow = Partial<DateRange>;

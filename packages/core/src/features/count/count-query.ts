@@ -1,9 +1,6 @@
 import { selectedHistoryOf } from '../../repositories/selected-history.js';
-import type { DateRange } from '../../calendar/date-range.js';
+import { type DateRange, resolveRange, calendarDateOf, calendarZoneOf, type WorkSchedule } from '@fluxion/insight';
 import type { MetricPorts } from '../../metric-ports.js';
-import { resolveRange } from '../../calendar/range.js';
-import { calendarDateOf, calendarZoneOf } from '../../calendar/time-zone.js';
-import type { WorkSchedule } from '../../calendar/work-schedule.js';
 
 export interface CountRequest {
   since?: string | undefined;
