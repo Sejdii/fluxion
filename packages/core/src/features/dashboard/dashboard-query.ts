@@ -27,6 +27,7 @@ import type {
 import { presentationOf } from '../../metrics/presentation.js';
 import { sampleDistributionOf } from '../../metrics/distribution.js';
 import { reviewTimeMapOf } from '../../metrics/review-time-map.js';
+import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.js';
 import { sharePanelOf, type SharePanel } from '../../metrics/share-panel.js';
 import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
 import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
@@ -120,6 +121,9 @@ function panelsOf(
     ...(definition.calendarHeatmap ? { calendarHeatmap: calendarHeatmapOf(pools, now) } : {}),
     ...(definition.reviewTimeMap
       ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, measurement: measurementOf(pools) }) }
+      : {}),
+    ...(definition.reviewTimeBySize
+      ? { reviewTimeBySize: reviewTimeBySizeOf(definition.reviewTimeBySize, pools.selected, measurementOf(pools)) }
       : {}),
     ...(definition.accompanyingPanel
       ? { sharePanel: accompanyingPanelOf(definition.accompanyingPanel, buckets, pools) }

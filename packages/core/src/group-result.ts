@@ -7,6 +7,7 @@ import type { Distribution } from './metrics/distribution.js';
 import type { MetricChart } from './metrics/metric-chart.js';
 import type { MetricPresentation } from './metrics/presentation.js';
 import type { ReviewTimeMap } from './metrics/review-time-map.js';
+import type { ReviewTimeBySize } from './metrics/review-time-by-size.js';
 import type { SampleSummary } from './metrics/sample-summary.js';
 import type { SharePanel } from './metrics/share-panel.js';
 import type { Trend } from './metrics/trend.js';
@@ -33,6 +34,7 @@ export interface GroupMetric {
   weeklyHeatmap?: WeeklyHeatmap;
   calendarHeatmap?: CalendarHeatmap;
   reviewTimeMap?: ReviewTimeMap;
+  reviewTimeBySize?: ReviewTimeBySize;
   sharePanel?: SharePanel;
   onlyAuthor?: boolean;
   includeAgents?: boolean;

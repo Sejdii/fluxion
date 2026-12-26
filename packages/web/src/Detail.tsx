@@ -20,6 +20,7 @@ import { workingDayOf, type WorkingDay } from './working-day.js';
 import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.js';
 import { SharePanelFigure } from './SharePanel.js';
 import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
+import { ReviewTimeBySizeFigure } from './ReviewTimeBySize.js';
 import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
 import { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
 import type { Moment } from './weekly-heatmap.js';
@@ -106,6 +107,7 @@ function MetricPanels({ metric, dashboard, day, period }: MetricViewProps & { pe
         <SharePanelFigure key={metric.id} panel={metric.sharePanel} period={dashboard.period} day={day} />
       ) : null}
       {metric.reviewTimeMap ? <ReviewTimeMapFigure map={metric.reviewTimeMap} period={period} day={day} /> : null}
+      {metric.reviewTimeBySize ? <ReviewTimeBySizeFigure bySize={metric.reviewTimeBySize} day={day} /> : null}
     </>
   );
 }

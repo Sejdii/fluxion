@@ -583,6 +583,31 @@ select {
   font-size: 0.75em;
   color: var(--muted);
 }
+.review-time-by-size {
+  --series-waiting: #3987e5;
+  --series-total: #c98500;
+}
+.distribution .plot .grouped-bar.waiting {
+  fill: var(--series-waiting);
+}
+.distribution .plot .grouped-bar.total {
+  fill: var(--series-total);
+}
+.distribution .plot .grouped-bar.faded {
+  opacity: 0.35;
+}
+.review-time-by-size .swatch {
+  width: 0.8em;
+  height: 0.8em;
+  border: 0;
+  border-radius: 3px;
+}
+.review-time-by-size .swatch.waiting {
+  background: var(--series-waiting);
+}
+.review-time-by-size .swatch.total {
+  background: var(--series-total);
+}
 .heatmap {
   margin: 1.2em 0 0;
   display: flex;
