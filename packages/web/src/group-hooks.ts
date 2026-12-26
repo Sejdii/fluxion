@@ -10,6 +10,5 @@ export const GROUP_HOOKS: GroupHooks = {
       ),
     loaded: showLocalCacheSummary,
     keepsLocalCache: true,
-    refreshesSource: true,
   },
 };

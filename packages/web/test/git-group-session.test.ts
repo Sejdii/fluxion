@@ -101,13 +101,13 @@ async function onGitHistory() {
   return { session, asked };
 }
 
-test('refreshingGitHistoryDoesNotAskTheServerToRefresh', async () => {
+test('refreshingGitHistoryAsksTheServerToRefresh', async () => {
   const { session, asked } = await onGitHistory();
 
   session.refresh();
   await settle();
 
-  expect(asked).toEqual([false, false]);
+  expect(asked).toEqual([false, true]);
 });
 
 test('aRepeatedZoomOfGitHistoryIsNotFetchedAgain', async () => {

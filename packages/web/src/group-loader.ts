@@ -43,8 +43,7 @@ async function resolve(group: Group, query: Query, { refresh, ...options }: Load
   const key = queryKey(asked);
   const cached = refresh ? undefined : group.cache.get(key);
   if (cached) return cached;
-  const refreshSource = refresh && group.hooks.refreshesSource === true;
-  const result = await group.context.source.result(group.id, asked, refreshSource, options);
+  const result = await group.context.source.result(group.id, asked, refresh, options);
   if (!query.fitPeriod || !result.localCache) group.cache.set(key, result);
   return result;
 }
