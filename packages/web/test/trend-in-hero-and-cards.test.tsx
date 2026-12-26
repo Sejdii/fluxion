@@ -34,7 +34,7 @@ function metric(id: string, trend: Trend): DashboardMetric {
 
 function detail(shown: DashboardMetric, period: QueryPeriod = 'monthly'): string {
   const dashboard = aDashboard({ period, n: 40, metrics: [shown] });
-  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={shown} />);
+  return renderToStaticMarkup(<Detail noun="merged PRs" dashboard={dashboard} metric={shown} />);
 }
 
 function card(shown: DashboardMetric): string {

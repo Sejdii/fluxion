@@ -67,7 +67,7 @@ function agentControlsOf(state: DashboardState & DashboardActions): AgentControl
 
 interface MetricDetailProps {
   dashboard: GroupResult | null;
-  noun: string | undefined;
+  noun: string;
   selection: Selection;
   agents: AgentControls;
   onZoom: DashboardActions['zoom'];
@@ -96,14 +96,14 @@ function DetailPane({ state, selection }: { state: DashboardState & DashboardAct
     );
   }
   if (cancelled && activeGroup) {
-    const label = state.groups.find((group) => group.id === activeGroup)?.label ?? activeGroup;
+    const label = activeGroupOf(state)?.label ?? activeGroup;
     return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
   }
   if (error) return <ErrorPane message={error} onRetry={state.retry} />;
   return (
     <MetricDetail
       dashboard={shownOf(state)}
-      noun={activeGroupOf(state)?.noun}
+      noun={activeGroupOf(state)?.noun ?? ''}
       selection={selection}
       agents={agentControlsOf(state)}
       onZoom={state.zoom}

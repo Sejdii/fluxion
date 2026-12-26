@@ -40,7 +40,7 @@ function detail(metric: DashboardMetric, overrides: Partial<Dashboard> = {}): st
     metrics: [metric],
     ...overrides,
   });
-  return renderToStaticMarkup(<Detail dashboard={dashboard} metric={metric} />);
+  return renderToStaticMarkup(<Detail noun="merged PRs" dashboard={dashboard} metric={metric} />);
 }
 
 function statText(markup: string, label: string): string {

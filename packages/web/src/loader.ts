@@ -28,6 +28,7 @@ export interface LoaderHooks {
   fetching?(context: HookContext, query: GroupQuery, ticket: Ticket<OpeningState>): void;
   loaded?(context: HookContext): void;
   keepsLocalCache?: true;
+  refreshesSource?: true;
 }
 
 export type GroupHooks = Readonly<Record<string, LoaderHooks>>;

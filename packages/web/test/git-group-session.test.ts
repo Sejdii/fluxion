@@ -88,3 +88,38 @@ test('refreshReloadsTheGitHistoryWhenItIsOpenedAgain', async () => {
 
   expect(calls.filter((call) => call === 'git')).toHaveLength(2);
 });
+
+async function onGitHistory() {
+  const asked: boolean[] = [];
+  const source = fakeSource({
+    groups: async () => [gitGroup],
+    result: byGroup({ git: async (_query, refresh) => (asked.push(refresh), aGitDashboard()) }),
+  });
+  const session = createLoadSession({ source, storage: undefined, today: () => today });
+  session.start();
+  await settle();
+  return { session, asked };
+}
+
+test('refreshingGitHistoryDoesNotAskTheServerToRefresh', async () => {
+  const { session, asked } = await onGitHistory();
+
+  session.refresh();
+  await settle();
+
+  expect(asked).toEqual([false, false]);
+});
+
+test('aRepeatedZoomOfGitHistoryIsNotFetchedAgain', async () => {
+  const { session, asked } = await onGitHistory();
+  const spring = { since: '2026-03-01', until: '2026-05-31' };
+  session.zoom(spring);
+  await settle();
+  session.zoomOut();
+  await settle();
+
+  session.zoom(spring);
+  await settle();
+
+  expect(asked).toHaveLength(2);
+});

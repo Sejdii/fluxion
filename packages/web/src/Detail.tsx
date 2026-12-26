@@ -189,20 +189,13 @@ function emptyText(metric: DashboardMetric, { emptyMessage }: DetailFacts, noun:
 interface DetailProps {
   dashboard: DetailFacts;
   metric: DashboardMetric;
-  noun?: string | undefined;
+  noun: string;
   onChoose?(id: string): void;
   agents?: AgentControls;
   onZoom?: ((range: Range) => void) | undefined;
 }
 
-export function Detail({
-  dashboard,
-  metric,
-  noun = 'merged PRs',
-  onChoose = () => undefined,
-  agents,
-  onZoom,
-}: DetailProps) {
+export function Detail({ dashboard, metric, noun, onChoose = () => undefined, agents, onZoom }: DetailProps) {
   const day = workingDayOf(dashboard.workSchedule);
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>

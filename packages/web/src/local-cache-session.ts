@@ -20,7 +20,7 @@ export interface LocalCacheContext extends StorageRefreshContext {
       saveRange(query: GroupQuery): Promise<LocalCacheCoverage>;
     };
   store: { getState(): LocalCacheState; update(change: Partial<LocalCacheState>): void };
-  cached: Pick<GroupLoader, 'asked' | 'fresh' | 'forget' | 'updateCoverage'> | undefined;
+  localCacheLoader: Pick<GroupLoader, 'asked' | 'fresh' | 'forget' | 'updateCoverage'> | undefined;
 }
 
 export function showLocalCacheSummary({ source, store }: HookContext): void {
@@ -31,18 +31,18 @@ export function showLocalCacheSummary({ source, store }: HookContext): void {
 }
 
 export function afterDelete(context: LocalCacheContext): void {
-  context.cached?.forget();
+  context.localCacheLoader?.forget();
   showFreshCoverage(context);
 }
 
 export function saveRange(context: LocalCacheContext): void {
   const { query, saving } = context.store.getState();
-  const { cached } = context;
-  if (!query || !cached || saving) return;
+  const { localCacheLoader } = context;
+  if (!query || !localCacheLoader || saving) return;
   context.store.update({ saving: true, localCacheError: null });
-  context.source.saveRange(cached.asked(query)).then(
+  context.source.saveRange(localCacheLoader.asked(query)).then(
     (localCache) => {
-      cached.updateCoverage(query, localCache);
+      localCacheLoader.updateCoverage(query, localCache);
       context.store.update({ saving: false });
       showLocalCacheSummary(context);
       refreshStorage(context);
@@ -51,11 +51,11 @@ export function saveRange(context: LocalCacheContext): void {
   );
 }
 
-function showFreshCoverage({ store, cached }: LocalCacheContext): void {
+function showFreshCoverage({ store, localCacheLoader }: LocalCacheContext): void {
   const { query } = store.getState();
-  if (!query || !cached) return;
-  cached.fresh(query).then(
-    ({ localCache }) => localCache && cached.updateCoverage(query, localCache),
+  if (!query || !localCacheLoader) return;
+  localCacheLoader.fresh(query).then(
+    ({ localCache }) => localCache && localCacheLoader.updateCoverage(query, localCache),
     () => undefined,
   );
 }

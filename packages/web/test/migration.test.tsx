@@ -41,7 +41,7 @@ function dashboardWith(overrides: Partial<Dashboard>): Dashboard {
 }
 
 function detail(overrides: Partial<Dashboard>): string {
-  return renderToStaticMarkup(<Detail dashboard={dashboardWith(overrides)} metric={comments} />);
+  return renderToStaticMarkup(<Detail noun="merged PRs" dashboard={dashboardWith(overrides)} metric={comments} />);
 }
 
 function topBar(overrides: Partial<Dashboard>): string {

@@ -6,7 +6,7 @@ import { loadSettings, type SettingsStorage } from './dashboard-settings.js';
 import { GROUP_HOOKS } from './group-hooks.js';
 import { createGroupLoader, type GroupLoader } from './group-loader.js';
 import { createGroupSession } from './group-session.js';
-import type { ForgetsResults, GroupHooks } from './loader.js';
+import type { ForgetsResults } from './loader.js';
 import { afterDelete, saveRange, turnAutoSave } from './local-cache-session.js';
 import { defaultQuery, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
@@ -19,7 +19,6 @@ interface Environment {
   source: DashboardSource;
   storage: SettingsStorage | undefined;
   today(): Date;
-  hooks?: GroupHooks;
 }
 
 interface Context extends Environment {
@@ -80,17 +79,16 @@ function loadActions(context: Context, groups: Groups, results: ForgetsResults) 
 }
 
 function createLoaders(context: Context) {
-  const hooks = context.hooks ?? GROUP_HOOKS;
   const loaders = new Map<string, GroupLoader>();
   const loaderFor = (group: string) => {
-    const loader = loaders.get(group) ?? createGroupLoader(context, group, hooks[group]);
+    const loader = loaders.get(group) ?? createGroupLoader(context, group, GROUP_HOOKS[group]);
     loaders.set(group, loader);
     return loader;
   };
-  const cachedGroup = Object.keys(hooks).find((group) => hooks[group]?.keepsLocalCache);
+  const cachedGroup = Object.keys(GROUP_HOOKS).find((group) => GROUP_HOOKS[group]?.keepsLocalCache);
   return {
     loaderFor,
-    cached: cachedGroup ? loaderFor(cachedGroup) : undefined,
+    localCacheLoader: cachedGroup ? loaderFor(cachedGroup) : undefined,
     results: { forget: () => loaders.forEach((loader) => loader.forget()) },
   };
 }
@@ -98,10 +96,10 @@ function createLoaders(context: Context) {
 export function createLoadSession(environment: Environment): LoadSession {
   const store = createStore(INITIAL);
   const context: Context = { ...environment, store, tickets: createTickets(store) };
-  const { loaderFor, cached, results } = createLoaders(context);
+  const { loaderFor, localCacheLoader, results } = createLoaders(context);
   const groups = createGroupSession({ ...context, loaderFor });
   const reload = (query: Query) => groups.load(query, false);
-  const localCache = { ...context, cached };
+  const localCache = { ...context, localCacheLoader };
   return {
     getState: store.getState,
     subscribe: store.subscribe,
