@@ -1,0 +1,36 @@
+import { InMemoryDefaultPortSetting } from '@fluxion/core';
+import { expect, test } from 'vitest';
+import { composeCli } from '../../src/composition.js';
+import { adaptersOver } from '../adapters-over.js';
+import { outcomeOf } from '../run-cli.js';
+
+async function afterRunning(defaultPort: InMemoryDefaultPortSetting, ...args: string[]) {
+  const outcome = await outcomeOf(composeCli(adaptersOver({ defaultPort })), ['port', 'default', ...args]);
+  return { outcome, stored: await defaultPort.get() };
+}
+
+const printed = (stdout: string) => ({ code: 0, stderr: '', stdout });
+
+test('portDefaultShowsThePortYouSet', async () => {
+  const result = await afterRunning(new InMemoryDefaultPortSetting(8000));
+
+  expect(result).toEqual({ outcome: printed('Default port: 8000 (set by you)\n'), stored: 8000 });
+});
+
+test('portDefaultStoresTheGivenPort', async () => {
+  const result = await afterRunning(new InMemoryDefaultPortSetting(), '8000');
+
+  expect(result).toEqual({
+    outcome: printed('Default port is now 8000. It applies the next time the dashboard starts.\n'),
+    stored: 8000,
+  });
+});
+
+test('portDefaultResetForgetsTheStoredPort', async () => {
+  const result = await afterRunning(new InMemoryDefaultPortSetting(8000), 'reset');
+
+  expect(result).toEqual({
+    outcome: printed('Default port is back to the built-in 7437. It applies the next time the dashboard starts.\n'),
+    stored: undefined,
+  });
+});
