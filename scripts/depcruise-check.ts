@@ -5,7 +5,6 @@ const args = ['exec', 'depcruise', 'packages', '--config', '.dependency-cruiser.
 const result = spawnSync('pnpm', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 if (result.error) throw result.error;
 
-const output = `${result.stdout}${result.stderr}`;
-const problems = checkDepcruiseOutput(output);
-console.log([output, ...problems].join('\n'));
-if (problems.length > 0) process.exitCode = 1;
+const lines = checkDepcruiseOutput(`${result.stdout}${result.stderr}`);
+for (const line of lines) console.log(line);
+if (lines.length > 0) process.exitCode = 1;
