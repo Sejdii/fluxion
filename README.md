@@ -117,7 +117,7 @@ Run Fluxion in a folder that holds several repositories. It finds them all and c
 | ---------------------------------------- | ------------------------------------------------------------ |
 | Commands, periods, options, exit codes   | [docs/details/cli.md](docs/details/cli.md)                   |
 | How each metric is measured              | [docs/details/metrics.md](docs/details/metrics.md)           |
-| Dashboard and its HTTP API               | [docs/details/dashboard.md](docs/details/dashboard.md)       |
+| Dashboard                                | [docs/details/dashboard.md](docs/details/dashboard.md)       |
 | Working time                             | [docs/details/working-time.md](docs/details/working-time.md) |
 | Migrated repositories and history export | [docs/details/migration.md](docs/details/migration.md)       |
 | Architecture decisions                   | [docs/adr](docs/adr)                                         |
