@@ -3,7 +3,7 @@ import type { ChartBinMarker, DistributionProps } from '@fluxion/chart';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
-import { panelOfKind } from './panel-of-kind.js';
+import type { PanelOf } from './panel-of-kind.js';
 
 interface Bin {
   lower: number;
@@ -40,9 +40,11 @@ function markerOf(name: string, value: number | null | undefined, bins: Bin[], d
   return [{ label: name, binIndex: index, offsetInBin: (value - bin.lower) / (bin.upper - bin.lower) }];
 }
 
-export function chartDistributionOf(metric: DashboardMetric, day: WorkingDay): DistributionProps | null {
-  const distribution = panelOfKind(metric.panels, 'distribution')?.distribution;
-  if (!distribution) return null;
+export function chartDistributionOf(
+  metric: DashboardMetric,
+  { distribution }: PanelOf<'distribution'>,
+  day: WorkingDay,
+): DistributionProps {
   return {
     label: `Distribution of ${nameOf(metric).toLowerCase()}`,
     title: 'Distribution over the range',

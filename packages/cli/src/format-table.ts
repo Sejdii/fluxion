@@ -1,4 +1,4 @@
-import type { PullRequestMetricResult, PullRequestMetricRow } from '@fluxion/core';
+import type { MetricResult, PullRequestMetricResult, PullRequestMetricRow } from '@fluxion/core';
 import { columns, headerLines, type Query } from './format-lines.js';
 
 const NO_VALUE = '-';
@@ -55,18 +55,18 @@ export function formatTable(query: Query, result: PullRequestMetricResult): stri
   return `${headerLines(result)}${columns(cells)}`;
 }
 
-export function hasLines({ rows }: PullRequestMetricResult): boolean {
+export function hasLines({ rows }: MetricResult): boolean {
   return rows.some((row) => row.added !== undefined);
 }
 
-export function noRateNote({ rows }: PullRequestMetricResult): string | null {
+export function noRateNote({ rows }: MetricResult): string | null {
   const missing = rows.filter((row) => row.noCountedDays);
   if (missing.length === 0) return null;
   if (rows.length === 1) return 'no working days in this range, so there is no daily rate';
   return 'periods marked - have no working days, so they have no daily rate';
 }
 
-export function formatLinesTable(query: Query, result: PullRequestMetricResult, variant?: string): string {
+export function formatLinesTable(query: Query, result: MetricResult, variant?: string): string {
   const name = variant ? `${query.metric}[${variant}]` : query.metric;
   const heading = `${name} (${result.unit ?? 'lines'})`;
   const cells = [

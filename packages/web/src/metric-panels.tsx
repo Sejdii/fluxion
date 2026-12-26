@@ -29,14 +29,9 @@ interface MetricDrawer<P extends Panel> {
   footer?(panel: P, context: FooterContext): ReactNode;
 }
 
-function DistributionFigure({ metric, day }: Pick<BodyContext, 'metric' | 'day'>) {
-  const distribution = chartDistributionOf(metric, day);
-  return distribution ? <Distribution {...distribution} /> : null;
-}
-
 const DRAWERS: { [K in MetricKind]: MetricDrawer<PanelOf<K>> } = {
   distribution: {
-    body: (_panel, { metric, day }) => <DistributionFigure metric={metric} day={day} />,
+    body: (panel, { metric, day }) => <Distribution {...chartDistributionOf(metric, panel, day)} />,
   },
   share: {
     body: ({ share }, { metric, period, day }) => (
