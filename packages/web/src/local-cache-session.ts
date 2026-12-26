@@ -1,7 +1,7 @@
 import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
 import type { GroupLoader } from './group-loader.js';
 import type { HookContext } from './loader.js';
-import { panelOfKind } from './panels.js';
+import { panelOfKind } from './panel-of-kind.js';
 import type { GroupQuery, Query } from './query.js';
 import { refreshStorage, type StorageRefreshContext } from './storage-session.js';
 

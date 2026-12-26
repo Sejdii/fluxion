@@ -1,6 +1,6 @@
 import type { DashboardProgress, GroupResult, LocalCacheCoverage } from '@fluxion/core';
 import type { LoadOptions } from './api.js';
-import { panelOfKind } from './panels.js';
+import { panelOfKind } from './panel-of-kind.js';
 import { rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';
 import type { ForgetsResults, HookContext, LoaderHooks, OpeningState, OpensGroup, ReloadsInPlace } from './loader.js';
 import { groupQueryOf, queryKey, type GroupQuery, type Query } from './query.js';

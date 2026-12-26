@@ -1,15 +1,9 @@
-import type {
-  DamagedEntriesPanel,
-  LocalCachePanel,
-  LocalCacheSummary,
-  MigrationPanel,
-  NoticePanel,
-  Panel,
-} from '@fluxion/core';
+import type { LocalCacheSummary, Panel } from '@fluxion/core';
 import { Fragment, type ReactNode } from 'react';
 import { DamagedEntriesNotice } from './DamagedEntries.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
 import { MigrationNotice, migrationStatus } from './Migration.js';
+import type { Kind, PanelOf } from './panel-of-kind.js';
 
 export interface LocalCacheControls {
   summary: LocalCacheSummary | null;
@@ -18,12 +12,6 @@ export interface LocalCacheControls {
   onSave(): void;
   onAutoSave(on: boolean): void;
 }
-
-type DrawnPanel = NoticePanel | DamagedEntriesPanel | MigrationPanel | LocalCachePanel;
-
-type Kind = DrawnPanel['kind'];
-
-type PanelOf<K extends Kind> = Extract<DrawnPanel, { kind: K }>;
 
 interface Drawer<P extends Panel> {
   chip?(panel: P): ReactNode;
@@ -54,10 +42,6 @@ const DRAWERS: { [K in Kind]: Drawer<PanelOf<K>> } = {
 
 function drawerOf(panel: Panel): Drawer<Panel> {
   return Object.hasOwn(DRAWERS, panel.kind) ? (DRAWERS[panel.kind as Kind] as Drawer<Panel>) : {};
-}
-
-export function panelOfKind<K extends Kind>(panels: readonly Panel[] | undefined, kind: K): PanelOf<K> | undefined {
-  return panels?.find((panel): panel is PanelOf<K> => panel.kind === kind);
 }
 
 interface PanelsProps {
