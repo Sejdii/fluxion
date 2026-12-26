@@ -26,6 +26,11 @@ import { repositoryPaths } from './repository-paths.js';
 import type { CliIo } from './cli-io.js';
 import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
 import { formatJson } from './format-json.js';
+import {
+  formatReviewTimeBySizeJson,
+  formatReviewTimeBySizeTable,
+  hasReviewTimeBySize,
+} from './format-review-time-by-size.js';
 import { chosenVariant, flagSyntaxOf, usageHint } from './metric-options.js';
 import { errorText } from './error-text.js';
 import type { Query } from './format-lines.js';
@@ -176,8 +181,17 @@ function formatResult(query: Query, { result, declared, json }: Printed): string
     const shown = variant && !variant.isDefault ? variant.value : undefined;
     return json ? formatJson(query, result) : formatLinesTable(query, result, shown);
   }
-  if (hasDistribution(result)) return json ? formatDistributionJson(query, result) : formatDistributionTable(result);
-  return json ? formatJson(query, result) : formatTable(query, result);
+  return json ? jsonOf(query, result) : tableOf(query, result);
+}
+
+function jsonOf(query: Query, result: MetricResult): string {
+  if (hasDistribution(result)) return formatDistributionJson(query, result);
+  return hasReviewTimeBySize(result) ? formatReviewTimeBySizeJson(query, result) : formatJson(query, result);
+}
+
+function tableOf(query: Query, result: MetricResult): string {
+  if (hasDistribution(result)) return formatDistributionTable(result);
+  return hasReviewTimeBySize(result) ? formatReviewTimeBySizeTable(result) : formatTable(query, result);
 }
 
 function familyQuery(family: string, command: Command) {

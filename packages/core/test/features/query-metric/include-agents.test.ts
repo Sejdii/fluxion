@@ -109,10 +109,9 @@ test('thePanelsOfTheDashboardFollowTheOption', async () => {
 
 test.each([
   ['prsMerged', 'total'],
-  ['prSize', 'median'],
   ['agentPrs', 'share'],
 ])('theOptionIsAUsageErrorFor_%s', async (metric, statistic) => {
   await expect(query(metric, statistic)).rejects.toThrow(
-    'Option "includeAgents" works only with reviewWaitingTime, totalReviewTime, comments, reviewers, commentedPrs',
+    'Option "includeAgents" works only with reviewWaitingTime, totalReviewTime, prSize, comments, reviewers, commentedPrs',
   );
 });

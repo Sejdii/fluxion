@@ -88,6 +88,7 @@ export type {
   TrendVerdict,
 } from './metrics/trend.js';
 export type { Distribution, DistributionBin } from './metrics/distribution.js';
+export type { DurationSummary, ReviewTimeBySize, SizeBin } from './metrics/review-time-by-size.js';
 export type { CalendarHeatmap, CalendarHeatmapCell } from './metrics/calendar-heatmap.js';
 export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.js';
 export type { SharePanel, SharePanelRow, SharePanelSummary } from './metrics/share-panel.js';

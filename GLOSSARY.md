@@ -59,7 +59,7 @@ A person, other than the pull request's author, who comments on or reviews the p
 _Avoid_: Participant, commenter
 
 **Include agents**:
-The **metric option** that counts every account on the **agent list**, bot or not, as if it were a **human reviewer**, in review waiting time, review completion time, the review time map, **Comments**, **Reviewers** and **Commented PRs**. It is off by default and is one choice for all of them. Other bots stay excluded, and the pull request's own author is still never its reviewer.
+The **metric option** that counts every account on the **agent list**, bot or not, as if it were a **human reviewer**, in review waiting time, review completion time, the review time map, **review time by size**, **Comments**, **Reviewers** and **Commented PRs**. It is off by default and is one choice for all of them. Other bots stay excluded, and the pull request's own author is still never its reviewer.
 _Avoid_: Count AI, include bots
 
 **First response**:
@@ -237,6 +237,10 @@ _Avoid_: Punch card, activity heatmap
 **Review time map**:
 The merged PRs placed one by one by their review waiting time and their review completion time. A PR with no human response is placed apart, by its review waiting time alone. It belongs to total review time and to no other metric.
 _Avoid_: Review map, pickup map, scatter plot, quadrant chart
+
+**Review time by size**:
+The merged PRs of the whole range grouped into fixed bins of **PR size** (under 50, 50–199, 200–499, 500–999, and 1000 lines or more), with the **median** and **p90** of **review waiting time** and **total review time** in each. It is pooled over every selected repository. A PR with no human response counts, with its merge as the first response. A bin with fewer than 5 merged PRs is a **low sample**, as a period is. It belongs to PR size and to no other metric.
+_Avoid_: Size distribution (a **distribution** counts PRs, this compares their durations), size correlation, size buckets
 
 **Trend**:
 The direction of a metric across the usable periods of the range, read on its headline statistic (the median, or the total for PRs merged): the median of its first periods against the median of its last periods. Each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years, so a trend needs at least 6 usable periods. A period is usable unless it is in progress or a low sample, or, for a total, partial. When the first periods are left out, the ends can span more periods than they count.

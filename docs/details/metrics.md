@@ -9,7 +9,7 @@ The metrics below belong to the `pr` family and count **merged** pull requests. 
 | `prsMerged`         | count | `total`                         | How many PRs were merged                                 |
 | `reviewWaitingTime` | hours | `median`, `p90`, `distribution` | Time from "ready for review" to the first human response |
 | `totalReviewTime`   | hours | `median`, `p90`                 | Time from "ready for review" to merge                    |
-| `prSize`            | lines | `median`, `p90`                 | Additions plus deletions                                 |
+| `prSize`            | lines | `median`, `p90`, `reviewTime`   | Additions plus deletions                                 |
 | `comments`          | count | `median`, `p90`                 | Human comments on the PR                                 |
 | `reviewers`         | count | `median`, `p90`                 | Distinct human reviewers                                 |
 | `commentedPrs`      | share | `share`                         | Percent of merged PRs with a human comment or review     |
@@ -74,6 +74,31 @@ bin      n  share
 - `reviewers`: distinct humans other than the author, so no bots and no agents, who commented or submitted a review. People who were only asked to review do not count.
 - Only the first 100 comments and reviews, and the first 20 inline review threads (20 comments each), of a PR are read. A PR with more than that can, rarely, be missed as commented.
 
+### Review time by size
+
+`prSize` also supports the `reviewTime` statistic. It groups the merged PRs of the whole range into fixed bins of PR size and shows the median and p90 of review waiting time and total review time in each, pooled over every selected repository.
+
+It works only with the `overall` period; any other period is a usage error (exit `1`). The range follows the `overall` defaults, and `--since`, `--until`, `--repos`, `--include-agents`, the work schedule flags and `--migration` all apply.
+
+```bash
+fluxion pr prSize reviewTime overall --since 2026-01-01
+```
+
+```text
+lines    n    waiting median  waiting p90  total median   total p90
+<50      101  1.6h            5.1h         3.7h           11.9h
+50-199   104  3.4h            13.4h        8.5h           18.5h
+200-499  52   4.9h            24.4h        15.5h          72h
+500-999  3    8h (low n)      -            22.3h (low n)  -
+1000+    0    -               -            -              -
+```
+
+- The bins are under 50, 50–199, 200–499, 500–999, and 1000 lines or more.
+- The durations are those of `reviewWaitingTime` and `totalReviewTime`, in hours, so the work schedule and PRs with no human response behave as they do there. `--include-agents` changes who is a human reviewer, and so the waiting time; it does not change PR size.
+- A bin with 1 to 4 merged PRs is a low sample: its medians are flagged `(low n)` and p90 shows `-`. An empty bin keeps its row, with `-` in place of every value.
+- Above the table come the `working time:` and migration lines when they apply, then `partial (migration)` when part of the range has no history.
+- `--json` prints `range`, `unit`, the total `n` and `bins` as `{ lower, upper, n, waiting: { median, p90 }, total: { median, p90 } }`, with `upper` excluded from the bin and `null` for the last one. A bin with fewer than 5 PRs, empty included, carries `lowSample: true`. `partial` appears only when it applies, and `workSchedule`, `migration` and `damaged` as for the other metrics.
+
 ## Commented PRs
 
 `commentedPrs` is the share, in percent, of a period's merged PRs that have at least one comment or review from a human reviewer (not the author, not a bot, not an agent; a deleted account counts as human) before the merge. It is the same rule as a first response that is not the merge itself. The uncommented share is `100` minus it. A period with fewer than 5 merged PRs is a low sample, and a period with none shows `-`.
@@ -102,7 +127,7 @@ On the dashboard it is not in the metric picker: it is a panel under Total revie
 fluxion pr reviewWaitingTime median monthly --include-agents
 ```
 
-It works with `reviewWaitingTime`, `totalReviewTime`, `comments`, `reviewers` and `commentedPrs`, and is an error for other metrics. It does not change the total review time itself, only how the dashboard's review time map splits it into waiting and completion time. It is independent of `--only-author`.
+It works with `reviewWaitingTime`, `totalReviewTime`, `prSize`, `comments`, `reviewers` and `commentedPrs`, and is an error for other metrics. It does not change PR size itself, only the durations of [review time by size](#review-time-by-size). It does not change the total review time itself, only how the dashboard's review time map splits it into waiting and completion time. It is independent of `--only-author`.
 
 ## Agent PR share
 

@@ -117,6 +117,8 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     statistics: ['median', 'p90'],
     unit: 'lines',
     perPullRequest: true,
+    reviewTimeBySize: prSize,
+    options: [metricOption('includeAgents')],
     calculate: (pullRequests, statistic) => summarize(pullRequests.map(prSize), statistic),
   },
   {
