@@ -69,7 +69,7 @@ test('anAddedGroupIsListedWithItsAvailability', async () => {
         description: 'Deployments of the selected repositories',
         noun: 'deployments',
         loadingMessages: ['Reading deployments…'],
-        includeAgents: false,
+        options: [],
         chartCount: 1,
         available: false,
         reason: 'acme/web is never deployed',
