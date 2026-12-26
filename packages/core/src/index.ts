@@ -1,4 +1,4 @@
-export { LOW_SAMPLE_THRESHOLD, isLowSample } from './metrics/low-sample.js';
+export { LOW_SAMPLE_THRESHOLD, isLowSample } from './insight/low-sample.js';
 export type { FormerHost, FormerRepository, Migration, MigrationFacts, ReadDates } from './repositories/migration.js';
 export { DataError, UsageError } from './errors.js';
 export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from './repositories/export-store.js';
@@ -76,7 +76,7 @@ export type { FirstResponse } from './metrics/review-time.js';
 export type { PullRequestCount } from './features/count/count-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
 export type { Dashboard, DashboardMetric, DashboardRow } from './features/dashboard/dashboard-query.js';
-export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
+export type { SampleSummary as DashboardSummary } from './insight/sample-summary.js';
 export type {
   NotEnoughPeriods,
   Trend,
@@ -86,12 +86,12 @@ export type {
   TrendLayers,
   TrendPoint,
   TrendVerdict,
-} from './metrics/trend.js';
+} from './insight/trend.js';
 export type { Distribution, DistributionBin } from './metrics/distribution.js';
 export type { DurationSummary, ReviewTimeBySize, SizeBin } from './metrics/review-time-by-size.js';
 export type { CalendarHeatmap, CalendarHeatmapCell } from './metrics/calendar-heatmap.js';
 export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.js';
-export type { SharePanel, SharePanelRow, SharePanelSummary } from './metrics/share-panel.js';
+export type { SharePanel, SharePanelRow, SharePanelSummary } from './insight/share-panel.js';
 export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from './metrics/review-time-map.js';
 export { parseWorkSchedule } from './calendar/work-schedule.js';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from './calendar/work-schedule.js';
@@ -124,9 +124,9 @@ export type { NoticePanel, NoticeTone, Panel } from './metrics/panel.js';
 export type { ShallowNote } from './metrics/shallow-note.js';
 export { BUILT_IN_AGENTS, InMemoryAgentListSetting, NO_AGENT_CHANGES } from './agent-list.js';
 export type { AgentEntry, AgentListChanges, AgentListSetting } from './agent-list.js';
-export type { AgentTally } from './metrics/agent-prs.js';
+export type { AgentTally } from './insight/agent-tally.js';
 export type { ChartDimension, MetricChart } from './metrics/metric-chart.js';
-export type { MetricPresentation, Preference } from './metrics/presentation.js';
+export type { MetricPresentation, Preference } from './insight/presentation.js';
 export type { ViewKind } from './metrics/view-kind.js';
 export { createSprintUseCases } from './use-cases/sprint-use-cases.js';
 export type { SprintUseCasePorts, SprintUseCases } from './use-cases/sprint-use-cases.js';

@@ -1,4 +1,4 @@
-import { percentShare } from '../percent-share.js';
+import { percentShare } from '../../insight/percent-share.js';
 import type { PanelMetricDefinition, SharePanelDeclaration } from './types.js';
 
 type Declared = Pick<PanelMetricDefinition, 'id' | 'description' | 'readsAgents' | 'options' | 'inWorkingTime'> & {

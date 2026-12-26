@@ -1,5 +1,5 @@
 import type { MetricOption } from './metric-option.js';
-import type { Statistic } from './statistics.js';
+import type { Statistic } from '../insight/statistics.js';
 
 export interface MetricInfo {
   id: string;

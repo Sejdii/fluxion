@@ -1,12 +1,8 @@
+import type { Coverage } from '../insight/coverage.js';
 import { dayCount } from '../calendar/dates.js';
 import type { RepositoryHistory } from './migration.js';
 import type { DateRange } from '../calendar/date-range.js';
 import { overlapOf } from '../calendar/read-window.js';
-
-export interface Coverage {
-  partial?: true;
-  noCountedDays?: true;
-}
 
 function gapDaysIn(history: RepositoryHistory, span: DateRange): number {
   return history.gaps

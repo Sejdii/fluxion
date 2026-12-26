@@ -1,6 +1,6 @@
 import type { CommitActivity } from '../source/git-history-source.js';
 import type { AgentRule } from './agent-prs.js';
-import { percentShare } from './percent-share.js';
+import { percentShare } from '../insight/percent-share.js';
 
 const GITHUB_NOREPLY = /^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i;
 

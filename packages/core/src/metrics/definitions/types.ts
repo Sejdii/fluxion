@@ -1,13 +1,15 @@
 import type { CommitActivity } from '../../source/git-history-source.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import type { AgentRule, AgentTally } from '../agent-prs.js';
+import type { AgentRule } from '../agent-prs.js';
+import type { AgentTally } from '../../insight/agent-tally.js';
 import type { DistributionMeasure } from '../distribution.js';
 import type { LineTotals } from '../lines-changed.js';
 import type { OptionSelection } from '../metric-option.js';
 import type { Measurement } from '../measurement.js';
 import type { MetricInfo } from '../metric-info.js';
-import type { Judgement, Presentation, UnplacedPresentation } from '../presentation.js';
-import type { Statistic } from '../statistics.js';
+import type { Judgement, Presentation, UnplacedPresentation } from '../../insight/presentation.js';
+import type { Statistic } from '../../insight/statistics.js';
+import type { SharePanelWording } from '../../insight/share-panel.js';
 import type { SizeMeasure } from '../review-time-by-size.js';
 import type { AgentShareView, CommitShareView } from '../view-kind.js';
 
@@ -27,13 +29,6 @@ interface PullRequestMetricBase extends MetricInfo {
 }
 
 export type ShownPullRequestMetric = PullRequestMetricBase & { panelOnly?: never; presentation: Presentation };
-
-export interface SharePanelWording {
-  title: string;
-  description: string;
-  partLabel: string;
-  restLabel: string;
-}
 
 export interface SharePanelDeclaration {
   judgement: Judgement;

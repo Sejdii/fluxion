@@ -1,17 +1,12 @@
 import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.js';
 import type { AgentIdentity } from '../agent-list.js';
-import { percentShare } from './percent-share.js';
+import type { AgentTally } from '../insight/agent-tally.js';
+import { percentShare } from '../insight/percent-share.js';
 
 export interface AgentRule {
   isAgent(identity: AgentIdentity): boolean;
   onlyAuthor: boolean;
   includeAgents: boolean;
-}
-
-export interface AgentTally {
-  agent: number;
-  judged: number;
-  unjudged: number;
 }
 
 export function isOpenedByAgent({ author }: FetchedPullRequest, { isAgent }: AgentRule): boolean {

@@ -19,12 +19,12 @@ import type { Panel } from '../../metrics/panel.js';
 import type { MetricOptions } from '../../metrics/metric-option.js';
 import { chartOf, readingsOf, type MetricChart } from '../../metrics/metric-chart.js';
 import type { ViewKind } from '../../metrics/view-kind.js';
-import { presentationOf, type MetricPresentation, type Presentation } from '../../metrics/presentation.js';
+import { presentationOf, type MetricPresentation, type Presentation } from '../../insight/presentation.js';
 import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
-import type { SampleSummary } from '../../metrics/sample-summary.js';
-import { trendOf, type Trend } from '../../metrics/trend.js';
-import type { Statistic } from '../../metrics/statistics.js';
+import type { SampleSummary } from '../../insight/sample-summary.js';
+import { trendOf, type Trend } from '../../insight/trend.js';
+import type { Statistic } from '../../insight/statistics.js';
 import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.js';
 
 export interface GitDashboardRequest {

@@ -5,7 +5,8 @@ import type { MetricPorts } from '../metric-ports.js';
 import { NO_EXPORT_READER } from './export-store.js';
 import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
 import { findOnOneHost } from './hosts.js';
-import { coverageOf, type Coverage } from './migration-coverage.js';
+import type { Coverage } from '../insight/coverage.js';
+import { coverageOf } from './migration-coverage.js';
 import { resolveHistories, type LocationRead, type MigrationFacts } from './migration.js';
 import {
   countMergedAcross,

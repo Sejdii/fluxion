@@ -1,9 +1,10 @@
 import type { GroupMetric, GroupResult, GroupRow, LocalCacheCoverage } from '../../group-result.js';
-import { trendOf } from '../../metrics/trend.js';
+import { trendOf } from '../../insight/trend.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
-import { summaryOf, type Sample, type SampleSummary } from '../../metrics/sample-summary.js';
-import { LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
+import type { SampleSummary } from '../../insight/sample-summary.js';
+import { pullRequestSummaryOf, type Sample } from '../../metrics/pull-request-summary.js';
+import { LOW_SAMPLE_THRESHOLD } from '../../insight/low-sample.js';
 import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entries.js';
 import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
@@ -24,11 +25,11 @@ import type {
   PullRequestMetricDefinition,
   ShownPullRequestMetric,
 } from '../../metrics/definitions/types.js';
-import { presentationOf } from '../../metrics/presentation.js';
+import { presentationOf } from '../../insight/presentation.js';
 import { sampleDistributionOf } from '../../metrics/distribution.js';
 import { reviewTimeMapOf } from '../../metrics/review-time-map.js';
 import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.js';
-import { sharePanelOf, type SharePanel } from '../../metrics/share-panel.js';
+import { sharePanelOf, type SharePanel } from '../../insight/share-panel.js';
 import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
 import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
@@ -71,7 +72,7 @@ interface Pools {
 }
 
 function dashboardSummaryOf(definition: PullRequestMetricDefinition, sample: Sample, pools: Pools): SampleSummary {
-  return summaryOf(definition, sample, definition.statistics, measurementOf(pools));
+  return pullRequestSummaryOf(definition, sample, definition.statistics, measurementOf(pools));
 }
 
 function measurementOf({ workSchedule, agents }: Pools): Measurement {
@@ -145,13 +146,23 @@ function accompanyingPanelOf(
   buckets: PeriodBucket<PullRequestActivity>[],
   pools: Pools,
 ): SharePanel {
+  const { judgement, wording, partCount } = definition.sharePanel;
+  const measurement = measurementOf(pools);
+  const countOf = (pullRequests: PullRequestActivity[], span: DateRange) => ({
+    n: pullRequests.length,
+    part: partCount(pullRequests, measurement),
+    coverage: pools.history.coverageOf(span),
+  });
   return sharePanelOf({
-    definition,
-    buckets,
-    selected: pools.selected,
-    coverageOf: (span) => pools.history.coverageOf(span),
+    wording: wording(measurement),
+    judgement,
+    periods: buckets.map(({ label, items, span, inProgress }) => ({
+      period: label,
+      inProgress,
+      ...countOf(items, span),
+    })),
+    whole: countOf(pools.selected.pullRequests, pools.range),
     period: pools.period,
-    measurement: measurementOf(pools),
   });
 }
 
