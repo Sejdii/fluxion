@@ -1,5 +1,5 @@
 import type { DashboardMetric } from '@fluxion/core';
-import type { ChartBinMarker, DistributionProps } from './chart/index.js';
+import type { ChartBinMarker, DistributionProps } from '@fluxion/chart';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';

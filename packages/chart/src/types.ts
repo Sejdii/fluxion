@@ -43,6 +43,7 @@ export interface PeriodSelection {
 }
 
 export interface ChartProps {
+  partialLabel: string;
   kind: ChartKind;
   periods: ChartPeriod[];
   label: string;

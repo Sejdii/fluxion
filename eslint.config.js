@@ -179,7 +179,7 @@ export default defineConfig(
   },
   { files: ['**/*.cjs'], languageOptions: { globals: globals.node } },
   {
-    files: ['packages/web/**/*.{ts,tsx}'],
+    files: ['packages/{chart,web}/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
       '@typescript-eslint/no-import-type-side-effects': 'error',

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Chart, Sparkline, type ChartPeriod, type ChartProps } from '../src/chart/index.js';
+import { Chart, Sparkline, type ChartPeriod, type ChartProps } from '../src/index.js';
 
 function period(name: string, median: number | null, overrides: Partial<ChartPeriod> = {}): ChartPeriod {
   return {
@@ -20,7 +20,14 @@ function months(...medians: (number | null)[]): ChartPeriod[] {
 
 function draw(periods: ChartPeriod[], overrides: Partial<ChartProps> = {}): string {
   return renderToStaticMarkup(
-    <Chart kind="line" periods={periods} label="Median per period" format={String} {...overrides} />,
+    <Chart
+      kind="line"
+      periods={periods}
+      label="Median per period"
+      format={String}
+      partialLabel="partly counted"
+      {...overrides}
+    />,
   );
 }
 
@@ -157,4 +164,8 @@ test('sparklineShowsAnIsolatedPeriodAsADot', () => {
   expect(
     count(renderToStaticMarkup(<Sparkline kind="line" periods={months(1, null, 3)} />), /class="spark-dot"/g),
   ).toBe(2);
+});
+
+test('theCaptionExplainsAShadedPeriodInTheCallersWords', () => {
+  expect(draw([period('2026-01', 1, { partial: true })])).toContain('>Shaded: partly counted<');
 });

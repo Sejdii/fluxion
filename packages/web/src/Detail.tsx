@@ -5,13 +5,13 @@ export type DetailFacts = Pick<
   'period' | 'n' | 'workSchedule' | 'damaged' | 'migration' | 'panels' | 'emptyMessage'
 >;
 import { useState } from 'react';
-import { Chart, Distribution, type PeriodSelection } from './chart/index.js';
+import { Chart, Distribution, type PeriodSelection } from '@fluxion/chart';
 import type { Range } from './query.js';
 import { switchesOf } from './chart-variants.js';
 import { chartDistributionOf } from './distribution.js';
 import { DamagedEntriesNotice } from './DamagedEntries.js';
 import { DataTable } from './DataTable.js';
-import { formatValue, PARTIAL_LABEL } from './format.js';
+import { formatValue, PARTIAL_LABEL, partialLabelOf } from './format.js';
 import { MigrationNotice } from './Migration.js';
 import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.js';
 import { Strip } from './Strip.js';
@@ -126,6 +126,15 @@ function zoomSelectionOf(rows: DashboardMetric['rows'], onZoom: (range: Range) =
   };
 }
 
+function unitPropsOf(unit: DashboardMetric['unit'], day: WorkingDay) {
+  return {
+    unit,
+    dayHours: day.hours,
+    partialLabel: partialLabelOf(unit),
+    format: (value: number | null) => formatValue(unit, value, day),
+  };
+}
+
 function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailProps, 'onZoom'>) {
   const [showData, setShowData] = useState(false);
   const [chosenPeriod, setPeriod] = useState<string | null>(null);
@@ -137,9 +146,7 @@ function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailP
         periods={chartPeriodsOf(metric)}
         label={`${nameOf(metric)} per period`}
         commentTotals={hasTotalAlongside(metric)}
-        format={(value) => formatValue(metric.unit, value, day)}
-        unit={metric.unit}
-        dayHours={day.hours}
+        {...unitPropsOf(metric.unit, day)}
         trend={chartTrendOf(metric, dashboard.period)}
         selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
         {...(metric.reviewTimeMap
