@@ -1,3 +1,4 @@
+import { panelOf } from '../../metric-panel.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
@@ -45,7 +46,10 @@ async function mapFor(
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(...pullRequests.keys()) };
   const request = { period: 'monthly', since: '2026-02-01', until: '2026-03-20', ...overrides };
   const dashboard = await readPullRequests(ports, request, now);
-  return dashboard.metrics.find((metric) => metric.id === 'totalReviewTime')?.reviewTimeMap;
+  return panelOf(
+    dashboard.metrics.find((metric) => metric.id === 'totalReviewTime'),
+    'review-time-map',
+  )?.map;
 }
 
 function mapOf(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
@@ -59,7 +63,9 @@ test('onlyTotalReviewTimeCarriesAReviewTimeMap', async () => {
 
   const { metrics } = await readPullRequests(ports, { period: 'monthly' }, now);
 
-  expect(metrics.filter((metric) => metric.reviewTimeMap).map((metric) => metric.id)).toEqual(['totalReviewTime']);
+  expect(metrics.filter((metric) => panelOf(metric, 'review-time-map')).map((metric) => metric.id)).toEqual([
+    'totalReviewTime',
+  ]);
 });
 
 test('everyMergedPullRequestOfTheRangeIsOnePoint', async () => {

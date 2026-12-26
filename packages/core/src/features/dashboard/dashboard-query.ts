@@ -11,6 +11,8 @@ import type { DateRange } from '../../calendar/date-range.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { AgentRule } from '../../metrics/agent-prs.js';
 import { declares } from '../../metrics/metric-option.js';
+import type { AgentTally } from '../../metrics/agent-tally.js';
+import type { PullRequestMetricPanel } from '../../metrics/metric-panels.js';
 import type { Measurement } from '../../metrics/measurement.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { DAY_PERIOD_MAX_MONTHS, type QueryPeriod } from '../../calendar/range.js';
@@ -83,31 +85,53 @@ function measurementOf({ workSchedule, agents }: Pools): Measurement {
   return { schedule: workSchedule, agents };
 }
 
+function withoutTally({ agents, ...summary }: PullRequestSummary) {
+  return { summary, tally: agents };
+}
+
+interface CountedPeriod extends ReturnType<typeof withoutTally> {
+  bucket: PeriodBucket<PullRequestActivity>;
+}
+
+function rowOf({ bucket, summary }: CountedPeriod): DashboardRow {
+  const row: DashboardRow = { period: bucket.label, ...bucket.covers, ...summary };
+  return bucket.inProgress ? { ...row, inProgress: true as const } : row;
+}
+
+function agentTallyPanelsOf(periods: CountedPeriod[], range: AgentTally | undefined): PullRequestMetricPanel[] {
+  if (!range) return [];
+  const tallies = Object.fromEntries(periods.map(({ bucket, tally }) => [bucket.label, tally]));
+  return [{ kind: 'agent-tally', periods: tallies as Record<string, AgentTally>, range }];
+}
+
 function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): DashboardMetric {
   const buckets = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt);
-  const rows = buckets.map((bucket) => {
+  const periods = buckets.map((bucket) => {
     const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOf(bucket.span) };
-    const row: DashboardRow = {
-      period: bucket.label,
-      ...bucket.covers,
-      ...dashboardSummaryOf(definition, sample, pools),
-    };
-    return bucket.inProgress ? { ...row, inProgress: true as const } : row;
+    return { bucket, ...withoutTally(dashboardSummaryOf(definition, sample, pools)) };
   });
-  const singleValue = dashboardSummaryOf(definition, pools.selected, pools);
-  const trend = trendOf(rows, definition.statistics[0], pools.period);
+  const rows = periods.map(rowOf);
+  const whole = withoutTally(dashboardSummaryOf(definition, pools.selected, pools));
+  const panels = [...panelsOf(definition, buckets, pools, now), ...agentTallyPanelsOf(periods, whole.tally)];
   return {
     id: definition.id,
     ...(definition.unit ? { unit: definition.unit } : {}),
     ...(definition.view ? { view: definition.view } : {}),
     presentation: presentationOf(definition.presentation, pools.agents.onlyAuthor),
     rows,
-    singleValue,
-    trend,
-    ...panelsOf(definition, buckets, pools, now),
-    ...(definition.tally ? { onlyAuthor: pools.agents.onlyAuthor } : {}),
-    ...(declares(definition, 'includeAgents') ? { includeAgents: pools.agents.includeAgents } : {}),
+    singleValue: whole.summary,
+    trend: trendOf(rows, definition.statistics[0], pools.period),
+    ...(panels.length > 0 ? { panels } : {}),
+    ...appliedOptionsOf(definition, pools.agents),
   };
+}
+
+function appliedOptionsOf(definition: ShownPullRequestMetric, { onlyAuthor, includeAgents }: AgentRule) {
+  const options: MetricOptions = {
+    ...(definition.tally ? { onlyAuthor } : {}),
+    ...(declares(definition, 'includeAgents') ? { includeAgents } : {}),
+  };
+  return Object.keys(options).length > 0 ? { options } : {};
 }
 
 function panelsOf(
@@ -115,25 +139,40 @@ function panelsOf(
   buckets: PeriodBucket<PullRequestActivity>[],
   pools: Pools,
   now: Date,
-) {
-  return {
-    ...(definition.distribution
-      ? { distribution: sampleDistributionOf(definition.distribution, pools.selected, measurementOf(pools)) }
-      : {}),
-    ...(definition.weeklyHeatmap
-      ? { weeklyHeatmap: weeklyHeatmapOf(pools.selected.pullRequests, pools.workSchedule) }
-      : {}),
-    ...(definition.calendarHeatmap ? { calendarHeatmap: calendarHeatmapOf(pools, now) } : {}),
-    ...(definition.reviewTimeMap
-      ? { reviewTimeMap: reviewTimeMapOf({ buckets, locations: pools.locations, measurement: measurementOf(pools) }) }
-      : {}),
-    ...(definition.reviewTimeBySize
-      ? { reviewTimeBySize: reviewTimeBySizeOf(definition.reviewTimeBySize, pools.selected, measurementOf(pools)) }
-      : {}),
-    ...(definition.accompanyingPanel
-      ? { sharePanel: accompanyingPanelOf(definition.accompanyingPanel, buckets, pools) }
-      : {}),
-  };
+): PullRequestMetricPanel[] {
+  const { distribution, accompanyingPanel, reviewTimeMap, reviewTimeBySize } = definition;
+  const measurement = measurementOf(pools);
+  const panels: PullRequestMetricPanel[] = [];
+  if (distribution) {
+    const sampled = sampleDistributionOf(distribution, pools.selected, measurement);
+    panels.push({ kind: 'distribution', distribution: sampled });
+  }
+  if (accompanyingPanel) {
+    panels.push({ kind: 'share', share: accompanyingPanelOf(accompanyingPanel, buckets, pools) });
+  }
+  if (reviewTimeMap) {
+    panels.push({
+      kind: 'review-time-map',
+      map: reviewTimeMapOf({ buckets, locations: pools.locations, measurement }),
+    });
+  }
+  if (reviewTimeBySize) {
+    const bySize = reviewTimeBySizeOf(reviewTimeBySize, pools.selected, measurement);
+    panels.push({ kind: 'review-time-by-size', bySize });
+  }
+  return [...panels, ...heatmapPanelsOf(definition, pools, now)];
+}
+
+function heatmapPanelsOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): PullRequestMetricPanel[] {
+  const panels: PullRequestMetricPanel[] = [];
+  if (definition.weeklyHeatmap) {
+    const heatmap = weeklyHeatmapOf(pools.selected.pullRequests, pools.workSchedule);
+    panels.push({ kind: 'weekly-heatmap', heatmap });
+  }
+  if (definition.calendarHeatmap) {
+    panels.push({ kind: 'calendar-heatmap', heatmap: calendarHeatmapOf(pools, now) });
+  }
+  return panels;
 }
 
 function calendarHeatmapOf(pools: Pools, now: Date): CalendarHeatmap {

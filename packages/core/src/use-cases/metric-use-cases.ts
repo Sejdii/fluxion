@@ -5,7 +5,7 @@ import { queryGitMetric } from '../features/lines-changed/git-metric-query.js';
 import { queryMetric, type MetricRequest } from '../features/query-metric/query-metric.js';
 import { sprintOfPeriod } from '../features/sprint/sprint-use-cases.js';
 import type { MetricPorts } from '../metric-ports.js';
-import type { MetricResult } from '../metrics/metric-result.js';
+import type { PullRequestMetricResult } from '../metrics/pull-request-result.js';
 import type { RepositoryLocator } from '../repositories/repository-locator.js';
 import type { SprintSetting } from '../sprint-setting.js';
 import type { GitHistorySource } from '../source/git-history-source.js';
@@ -25,7 +25,7 @@ export interface ExplainQuery {
 }
 
 export interface MetricUseCases {
-  query(query: MetricQuery): Promise<MetricResult>;
+  query(query: MetricQuery): Promise<PullRequestMetricResult>;
   explain(query: ExplainQuery): Promise<Explanation>;
 }
 

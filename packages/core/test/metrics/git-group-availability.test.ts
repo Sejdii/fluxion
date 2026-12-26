@@ -43,7 +43,7 @@ test('gitHistoryNeedsNeitherGhNorARemote', async () => {
     description: expect.any(String),
     noun: 'commits',
     loadingMessages: ['Reading git history…', 'Adding up lines…', 'Building charts…'],
-    includeAgents: false,
+    options: ['part', 'onlyAuthor'],
     chartCount: 4,
     available: true,
   });

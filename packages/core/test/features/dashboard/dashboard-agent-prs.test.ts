@@ -1,3 +1,4 @@
+import { panelOf } from '../../metric-panel.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
@@ -70,7 +71,8 @@ async function agentMetricOf(pullRequests: PullRequestActivity[], { changes, req
 }
 
 async function rangeOf(pullRequests: PullRequestActivity[], setup: Setup = {}) {
-  return (await agentMetricOf(pullRequests, setup))?.singleValue;
+  const metric = await agentMetricOf(pullRequests, setup);
+  return { ...metric?.singleValue, panels: metric?.panels ?? [] };
 }
 
 test('oneAgentCoAuthoredCommitMakesAnAgentPr', async () => {
@@ -78,13 +80,14 @@ test('oneAgentCoAuthoredCommitMakesAnAgentPr', async () => {
 
   const range = await rangeOf([mixed, ...many(3)]);
 
-  expect(range).toMatchObject({ n: 4, values: { share: 25 }, agents: { agent: 1, judged: 4, unjudged: 0 } });
+  expect(range).toMatchObject({ n: 4, values: { share: 25 } });
+  expect(panelOf(range, 'agent-tally')?.range).toEqual({ agent: 1, judged: 4, unjudged: 0 });
 });
 
 test('aPrAnAgentOpenedIsAnAgentPr', async () => {
   const range = await rangeOf([pullRequest({ author: 'devin-ai-integration' }), ...many(1)]);
 
-  expect(range?.agents?.agent).toBe(1);
+  expect(panelOf(range, 'agent-tally')?.range.agent).toBe(1);
 });
 
 test('onlyAuthorCountsJustThePrsAnAgentOpened', async () => {
@@ -93,14 +96,14 @@ test('onlyAuthorCountsJustThePrsAnAgentOpened', async () => {
 
   const range = await rangeOf([opened, coAuthored], { request: { options: { onlyAuthor: true } } });
 
-  expect(range?.agents).toEqual({ agent: 1, judged: 2, unjudged: 0 });
+  expect(panelOf(range, 'agent-tally')?.range).toEqual({ agent: 1, judged: 2, unjudged: 0 });
 });
 
 test('theMetricSaysWhichModeItWasCountedIn', async () => {
   const included = await agentMetricOf(many(1));
   const onlyAuthor = await agentMetricOf(many(1), { request: { options: { onlyAuthor: true } } });
 
-  expect([included?.onlyAuthor, onlyAuthor?.onlyAuthor]).toEqual([false, true]);
+  expect([included?.options?.onlyAuthor, onlyAuthor?.options?.onlyAuthor]).toEqual([false, true]);
 });
 
 test('aCommitEmailMatchesWithoutAnAccountAndIgnoringCase', async () => {
@@ -108,7 +111,7 @@ test('aCommitEmailMatchesWithoutAnAccountAndIgnoringCase', async () => {
 
   const range = await rangeOf([pullRequest({ commits })]);
 
-  expect(range?.agents?.agent).toBe(1);
+  expect(panelOf(range, 'agent-tally')?.range.agent).toBe(1);
 });
 
 test('aBotSuffixOnALoginMakesNoDifference', async () => {
@@ -116,7 +119,7 @@ test('aBotSuffixOnALoginMakesNoDifference', async () => {
 
   const range = await rangeOf([pullRequest({ commits })]);
 
-  expect(range?.agents?.agent).toBe(1);
+  expect(panelOf(range, 'agent-tally')?.range.agent).toBe(1);
 });
 
 test('dependencyBotsAreNotAgents', async () => {
@@ -126,7 +129,7 @@ test('dependencyBotsAreNotAgents', async () => {
 
   const range = await rangeOf(bots);
 
-  expect(range?.agents?.agent).toBe(0);
+  expect(panelOf(range, 'agent-tally')?.range.agent).toBe(0);
 });
 
 test('anAddedLoginCounts', async () => {
@@ -134,7 +137,7 @@ test('anAddedLoginCounts', async () => {
     changes: { added: ['our-agent'], disabled: [] },
   });
 
-  expect(range?.agents?.agent).toBe(1);
+  expect(panelOf(range, 'agent-tally')?.range.agent).toBe(1);
 });
 
 test('aDisabledBuiltInEntryNoLongerCounts', async () => {
@@ -144,25 +147,26 @@ test('aDisabledBuiltInEntryNoLongerCounts', async () => {
     changes: { added: [], disabled: ['NOREPLY@anthropic.com'] },
   });
 
-  expect(range?.agents?.agent).toBe(0);
+  expect(panelOf(range, 'agent-tally')?.range.agent).toBe(0);
 });
 
 test('aPrWithUnknownCommitAuthorsIsLeftOutAndReported', async () => {
   const range = await rangeOf([withoutCommitAuthors(), ...many(1, { commits: [claude] })]);
 
-  expect(range).toMatchObject({ n: 1, values: { share: 100 }, agents: { agent: 1, judged: 1, unjudged: 1 } });
+  expect(range).toMatchObject({ n: 1, values: { share: 100 } });
+  expect(panelOf(range, 'agent-tally')?.range).toEqual({ agent: 1, judged: 1, unjudged: 1 });
 });
 
 test('aPrWithUnknownCommitAuthorsThatAnAgentOpenedCounts', async () => {
   const range = await rangeOf([withoutCommitAuthors('claude')]);
 
-  expect(range?.agents).toEqual({ agent: 1, judged: 1, unjudged: 0 });
+  expect(panelOf(range, 'agent-tally')?.range).toEqual({ agent: 1, judged: 1, unjudged: 0 });
 });
 
 test('onlyAuthorJudgesEveryPrWithUnknownCommitAuthors', async () => {
   const range = await rangeOf([withoutCommitAuthors()], { request: { options: { onlyAuthor: true } } });
 
-  expect(range?.agents).toEqual({ agent: 0, judged: 1, unjudged: 0 });
+  expect(panelOf(range, 'agent-tally')?.range).toEqual({ agent: 0, judged: 1, unjudged: 0 });
 });
 
 test('aPeriodWithNothingJudgedHasNoShare', async () => {

@@ -1,3 +1,4 @@
+import { panelOf } from '../../metric-panel.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
@@ -41,7 +42,10 @@ async function pooledHeatmapFor(
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(...pullRequests.keys()) };
   const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-03-20', ...overrides };
   const { metrics } = await readPullRequests(ports, request, now);
-  return metrics.find((metric) => metric.id === 'prsMerged')?.weeklyHeatmap;
+  return panelOf(
+    metrics.find((metric) => metric.id === 'prsMerged'),
+    'weekly-heatmap',
+  )?.heatmap;
 }
 
 function heatmapFor(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
@@ -64,7 +68,9 @@ test('onlyPrsMergedCarriesAWeeklyHeatmap', async () => {
 
   const { metrics } = await readPullRequests(ports, { family: 'pr', period: 'monthly' }, now);
 
-  expect(metrics.filter((metric) => metric.weeklyHeatmap).map((metric) => metric.id)).toEqual(['prsMerged']);
+  expect(metrics.filter((metric) => panelOf(metric, 'weekly-heatmap')).map((metric) => metric.id)).toEqual([
+    'prsMerged',
+  ]);
 });
 
 test('withoutAWorkScheduleTheMergedViewCountsEveryMergeOnAllSevenDaysAndHoursInUtc', async () => {

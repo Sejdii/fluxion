@@ -1,6 +1,7 @@
-import type { DashboardMetric, DashboardRow, DashboardSummary, Preference } from '@fluxion/core';
+import type { AgentTally, DashboardMetric, DashboardRow, DashboardSummary, Preference } from '@fluxion/core';
 import type { ChartPeriod } from '@fluxion/chart';
 import { oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
+import { panelOfKind } from './panel-of-kind.js';
 
 export function helpOf(metric: DashboardMetric): string {
   return metric.presentation.help;
@@ -28,8 +29,12 @@ export function isTotal(metric: DashboardMetric): boolean {
   return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
 
-export function agentCountText({ agents }: DashboardSummary): string | undefined {
-  return agents ? `${agents.agent} of ${agents.judged} agent PRs` : undefined;
+export function agentTallyOf(metric: DashboardMetric) {
+  return panelOfKind(metric.panels, 'agent-tally');
+}
+
+export function agentCountText(tally: AgentTally | undefined): string | undefined {
+  return tally ? `${tally.agent} of ${tally.judged} agent PRs` : undefined;
 }
 
 function valueKeyOf(metric: DashboardMetric): 'total' | 'share' | 'median' {
@@ -57,8 +62,10 @@ export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {
   const key = valueKeyOf(metric);
   const commentTotals = hasTotalAlongside(metric);
   const valueLabel = metric.view?.kind === 'commitShare' ? metric.view.valueLabel : 'Rate';
+  const tallies = agentTallyOf(metric)?.periods;
+  const agentDetailOf = ({ period }: DashboardRow) => agentCountText(tallies?.[period]);
   return metric.rows.map((row: DashboardRow) => ({
-    ...(row.agents ? { detail: agentCountText(row) as string, valueLabel: 'Share' } : {}),
+    ...(tallies ? { detail: agentDetailOf(row) as string, valueLabel: 'Share' } : {}),
     period: row.period,
     n: row.n,
     ...(commentTotals && !row.noCountedDays ? { commentTotal: row.values['total'] ?? 0 } : {}),

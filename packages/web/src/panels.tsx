@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from 'react';
 import { DamagedEntriesNotice } from './DamagedEntries.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';
 import { MigrationNotice, migrationStatus } from './Migration.js';
-import type { Kind, PanelOf } from './panel-of-kind.js';
+import type { PanelOf, ResultKind } from './panel-of-kind.js';
 
 export interface LocalCacheControls {
   summary: LocalCacheSummary | null;
@@ -19,7 +19,7 @@ interface Drawer<P extends Panel> {
   body?(panel: P): ReactNode;
 }
 
-const DRAWERS: { [K in Kind]: Drawer<PanelOf<K>> } = {
+const DRAWERS: { [K in ResultKind]: Drawer<PanelOf<K>> } = {
   notice: {
     body: ({ tone, text }) => (
       <div className={`notice notice-${tone}`} role="note">
@@ -41,7 +41,7 @@ const DRAWERS: { [K in Kind]: Drawer<PanelOf<K>> } = {
 };
 
 function drawerOf(panel: Panel): Drawer<Panel> {
-  return Object.hasOwn(DRAWERS, panel.kind) ? (DRAWERS[panel.kind as Kind] as Drawer<Panel>) : {};
+  return Object.hasOwn(DRAWERS, panel.kind) ? (DRAWERS[panel.kind as ResultKind] as Drawer<Panel>) : {};
 }
 
 interface PanelsProps {

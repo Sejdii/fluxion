@@ -1,3 +1,4 @@
+import { panelOf } from '../../metric-panel.js';
 import { expect, test } from 'vitest';
 import { type DashboardMetric, type MetricOptions, type PullRequestActivity } from '../../../src/index.js';
 import { queryMetric } from '../../../src/features/query-metric/query-metric.js';
@@ -40,7 +41,7 @@ test('aPullRequestOnlyAgentsRespondedToIsCommentedWhenTheyAreIncluded', async ()
 test('theCommentedPrsPanelFollowsTheOption', async () => {
   const { metrics } = await readPullRequests(portsOf([onlyAgents]), { ...range, options: included }, now);
 
-  expect(metricIn(metrics)('comments')?.sharePanel?.singleValue).toMatchObject({ part: 1 });
+  expect(panelOf(metricIn(metrics)('comments'), 'share')?.share.singleValue).toMatchObject({ part: 1 });
 });
 
 test('theWaitingDistributionFollowsTheOption', async () => {
@@ -79,7 +80,10 @@ test('theOptionIsIndependentOfTheAgentMode', async () => {
 
   const { metrics } = await readPullRequests(portsOf([agentsThenPerson]), request, now);
 
-  expect(metricIn(metrics)('agentPrs')).toMatchObject({ onlyAuthor: true, singleValue: { values: { share: 0 } } });
+  expect(metricIn(metrics)('agentPrs')).toMatchObject({
+    options: { onlyAuthor: true },
+    singleValue: { values: { share: 0 } },
+  });
   expect(metricIn(metrics)('comments')?.singleValue.values).toMatchObject({ total: 3 });
 });
 
@@ -93,13 +97,13 @@ test('theRowsSingleValueAndDistributionOfTheDashboardFollowTheOption', async () 
 
   expect(waiting?.rows[0]?.values).toMatchObject({ median: 2 });
   expect(waiting?.singleValue.values).toMatchObject({ median: 2 });
-  expect(waiting?.distribution?.bins.find((bin) => bin.count === 1)?.lower).toBe(1);
+  expect(panelOf(waiting, 'distribution')?.distribution.bins.find((bin) => bin.count === 1)?.lower).toBe(1);
 });
 
 test('thePanelsOfTheDashboardFollowTheOption', async () => {
   const total = await includedMetric('totalReviewTime');
 
-  expect(total?.reviewTimeMap?.points[0]).toMatchObject({
+  expect(panelOf(total, 'review-time-map')?.map.points[0]).toMatchObject({
     waitingHours: 2,
     completionHours: 8,
     comments: 3,

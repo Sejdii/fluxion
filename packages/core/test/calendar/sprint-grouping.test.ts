@@ -1,3 +1,4 @@
+import { panelOf } from '../metric-panel.js';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
@@ -152,7 +153,10 @@ test('commentedPullRequestsFollowSprintsToo', async () => {
 
   const dashboard = await readPullRequests(ports, { period: 'sprint', sprint, ...RANGE }, NOW);
 
-  const panel = dashboard.metrics.find(({ id }) => id === 'comments')?.sharePanel;
+  const panel = panelOf(
+    dashboard.metrics.find(({ id }) => id === 'comments'),
+    'share',
+  )?.share;
   expect(panel?.rows.map((row) => [row.period, row.part])).toEqual([
     ['2026-05-04', 1],
     ['2026-05-18', 0],

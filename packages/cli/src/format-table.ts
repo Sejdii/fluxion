@@ -1,9 +1,9 @@
-import type { MetricResult, MetricRow } from '@fluxion/core';
+import type { PullRequestMetricResult, PullRequestMetricRow } from '@fluxion/core';
 import { columns, headerLines, type Query } from './format-lines.js';
 
 const NO_VALUE = '-';
 
-function valueCell(row: MetricRow, format: (value: number) => string = String): string {
+function valueCell(row: PullRequestMetricRow, format: (value: number) => string = String): string {
   if (row.value === null) return NO_VALUE;
   return row.lowSample ? `${format(row.value)} (low n)` : format(row.value);
 }
@@ -15,21 +15,24 @@ function percentOf(value: number): string {
 const ONE_DECIMAL = 10;
 const TWO_DECIMALS = 100;
 
-function rateCell(row: MetricRow, scale: number): string {
+function rateCell(row: PullRequestMetricRow, scale: number): string {
   return row.value === null ? NO_VALUE : String(Math.round(row.value * scale) / scale);
 }
 
-function periodCell(row: MetricRow): string {
+function periodCell(row: PullRequestMetricRow): string {
   const inProgress = row.inProgress ? ' (in progress)' : '';
   const partial = row.partial ? ' partial (migration)' : '';
   return `${row.period}${inProgress}${partial}`;
 }
 
-function countCell(row: MetricRow): string {
+function countCell(row: PullRequestMetricRow): string {
   return row.noCountedDays ? NO_VALUE : String(row.n);
 }
 
-function agentColumns({ rows }: MetricResult): { heading: string[]; cellsOf(row: MetricRow): string[] } {
+function agentColumns({ rows }: PullRequestMetricResult): {
+  heading: string[];
+  cellsOf(row: PullRequestMetricRow): string[];
+} {
   if (!rows.some((row) => row.agents)) return { heading: [], cellsOf: () => [] };
   const unjudged = rows.some((row) => row.agents?.unjudged);
   return {
@@ -38,9 +41,9 @@ function agentColumns({ rows }: MetricResult): { heading: string[]; cellsOf(row:
   };
 }
 
-export function formatTable(query: Query, result: MetricResult): string {
+export function formatTable(query: Query, result: PullRequestMetricResult): string {
   const heading = result.unit ? `${query.metric} (${result.unit})` : query.metric;
-  const cell = (row: MetricRow) => {
+  const cell = (row: PullRequestMetricRow) => {
     if (query.statistic === 'perDay') return rateCell(row, TWO_DECIMALS);
     return query.statistic === 'share' ? valueCell(row, percentOf) : valueCell(row);
   };
@@ -52,18 +55,18 @@ export function formatTable(query: Query, result: MetricResult): string {
   return `${headerLines(result)}${columns(cells)}`;
 }
 
-export function hasLines({ rows }: MetricResult): boolean {
+export function hasLines({ rows }: PullRequestMetricResult): boolean {
   return rows.some((row) => row.added !== undefined);
 }
 
-export function noRateNote({ rows }: MetricResult): string | null {
+export function noRateNote({ rows }: PullRequestMetricResult): string | null {
   const missing = rows.filter((row) => row.noCountedDays);
   if (missing.length === 0) return null;
   if (rows.length === 1) return 'no working days in this range, so there is no daily rate';
   return 'periods marked - have no working days, so they have no daily rate';
 }
 
-export function formatLinesTable(query: Query, result: MetricResult, variant?: string): string {
+export function formatLinesTable(query: Query, result: PullRequestMetricResult, variant?: string): string {
   const name = variant ? `${query.metric}[${variant}]` : query.metric;
   const heading = `${name} (${result.unit ?? 'lines'})`;
   const cells = [

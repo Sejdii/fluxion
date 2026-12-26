@@ -1,4 +1,4 @@
-import type { MetricOptions, MetricResult, MigrationFacts, WorkSchedule } from '@fluxion/core';
+import type { MetricOptions, PullRequestMetricResult, MigrationFacts, WorkSchedule } from '@fluxion/core';
 
 export type Query = MetricOptions & {
   metric: string;
@@ -18,7 +18,7 @@ function migrationLines({ repositories, treatedAsNew, notFound }: MigrationFacts
   return [...applied, ...asNew, ...missing].map((line) => `${line}\n`).join('');
 }
 
-export function headerLines({ workSchedule, migration }: MetricResult): string {
+export function headerLines({ workSchedule, migration }: PullRequestMetricResult): string {
   return `${workSchedule ? scheduleLine(workSchedule) : ''}${migration ? migrationLines(migration) : ''}`;
 }
 

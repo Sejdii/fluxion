@@ -8,7 +8,9 @@ async function readingsOf(includeAgents?: boolean) {
   const options = includeAgents === undefined ? {} : { options: { includeAgents } };
   const dashboard = await readPullRequests(portsOf([pullRequest()]), { ...request, ...options }, now);
   return Object.fromEntries(
-    dashboard.metrics.flatMap(({ id, includeAgents: reading }) => (reading === undefined ? [] : [[id, reading]])),
+    dashboard.metrics.flatMap(({ id, options: applied }) =>
+      applied?.includeAgents === undefined ? [] : [[id, applied.includeAgents]],
+    ),
   );
 }
 

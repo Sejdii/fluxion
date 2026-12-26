@@ -1,3 +1,4 @@
+import { panelOf } from '../../metric-panel.js';
 import { expect, test } from 'vitest';
 import { type AgentListChanges, type PullRequestActivity } from '../../../src/index.js';
 import { explainPullRequest } from '../../../src/features/explain/explain-pull-request.js';
@@ -121,9 +122,9 @@ test('theDashboardAndItsReviewTimeMapLeaveAgentsOut', async () => {
 
   expect(metric('reviewWaitingTime')?.singleValue.values).toMatchObject({ median: 4 });
   expect(metric('comments')?.singleValue.values).toMatchObject({ total: 1 });
-  expect(metric('comments')?.sharePanel?.singleValue).toMatchObject({ part: 1 });
+  expect(panelOf(metric('comments'), 'share')?.share.singleValue).toMatchObject({ part: 1 });
   expect(metric('reviewers')?.singleValue.values).toMatchObject({ median: 1 });
-  expect(metric('totalReviewTime')?.reviewTimeMap?.points[0]).toMatchObject({
+  expect(panelOf(metric('totalReviewTime'), 'review-time-map')?.map.points[0]).toMatchObject({
     waitingHours: 4,
     completionHours: 6,
     comments: 1,
@@ -135,7 +136,10 @@ test('aPullRequestOnlyAgentsRespondedToHasNoCompletionTime', async () => {
   const request = { period: 'monthly', since: '2026-02-01', until: '2026-02-28' };
 
   const { metrics } = await readPullRequests(portsOf([onlyAgents]), request, now);
-  const map = metrics.find((one) => one.id === 'totalReviewTime')?.reviewTimeMap;
+  const map = panelOf(
+    metrics.find((one) => one.id === 'totalReviewTime'),
+    'review-time-map',
+  )?.map;
 
   expect(map?.points[0]).toMatchObject({ waitingHours: 10, completionHours: null, commentOffsets: [] });
 });

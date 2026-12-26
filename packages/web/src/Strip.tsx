@@ -1,6 +1,6 @@
 import type { DashboardMetric } from '@fluxion/core';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
-import { hasTotalAlongside, isTotal } from './metrics.js';
+import { agentTallyOf, hasTotalAlongside, isTotal } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
 interface StatProps {
@@ -20,7 +20,8 @@ function Stat({ label, value, notes }: StatProps) {
 }
 
 function AgentShareStrip({ metric }: { metric: DashboardMetric }) {
-  const { agents, lowSample, partial } = metric.singleValue;
+  const { lowSample, partial } = metric.singleValue;
+  const agents = agentTallyOf(metric)?.range;
   const notes = [lowSample ? 'low sample' : null, partial ? PARTIAL_LABEL : null].filter(Boolean).join(', ');
   return (
     <div className="strip">

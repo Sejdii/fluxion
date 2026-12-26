@@ -47,7 +47,7 @@ test('aChoiceToCountAgentsThatFailsToLoadIsReportedWithTheAgentList', async () =
 
 async function loadingOnlyWithoutTheModeButWithAgents(query: GroupQuery): Promise<Dashboard> {
   if (query.onlyAuthor) throw new Error('No answer');
-  return aDashboard({ metrics: [aDashboardMetric({ includeAgents: query.includeAgents ?? false })] });
+  return aDashboard({ metrics: [aDashboardMetric({ options: { includeAgents: query.includeAgents ?? false } })] });
 }
 
 async function startedFailingTheMode() {

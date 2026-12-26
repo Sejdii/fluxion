@@ -1,4 +1,4 @@
-import type { DashboardMetric, WeeklyHeatmapView } from '@fluxion/core';
+import type { DashboardMetric, WeeklyHeatmapView, PullRequestMetricPanel } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
@@ -158,12 +158,14 @@ const waiting = aDashboardMetric({
   singleValue: aSummary({ n: 6, values: { median: 2, p90: 4 } }),
 });
 
+const weeklyPanel: PullRequestMetricPanel = { kind: 'weekly-heatmap', heatmap: { merged, readyForReview } };
+
 const merges = aDashboardMetric({
   ...presented('prsMerged', { name: 'PRs merged' }),
   rows: [aDashboardRow({ period: '2026-10', n: 6, values: { total: 6 } })],
   trend: aTrend(),
   singleValue: aSummary({ n: 6, values: { total: 6 } }),
-  weeklyHeatmap: { merged, readyForReview },
+  panels: [weeklyPanel],
 });
 
 function detail(metric: DashboardMetric, n = 6): string {

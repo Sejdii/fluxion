@@ -36,7 +36,7 @@ test('apiPrReturnsTheDistributionOfReviewWaitingTime', async ({ request, data })
   const response = await request.post('/api/pr/jobs?period=monthly&since=2026-03-01&until=2026-03-31');
   const waiting = (await response.json()).metrics[1];
 
-  expect(waiting.distribution).toMatchObject({ n: 2 });
+  expect(waiting.panels).toContainEqual({ kind: 'distribution', distribution: expect.objectContaining({ n: 2 }) });
 });
 
 test('apiPrStartsEmptyForTheNextTest', async ({ request, data }) => {

@@ -1,11 +1,17 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
-import { DataError, UsageError, type MetricResult, type MetricQuery, type MetricUseCases } from '@fluxion/core';
+import {
+  DataError,
+  UsageError,
+  type PullRequestMetricResult,
+  type MetricQuery,
+  type MetricUseCases,
+} from '@fluxion/core';
 import { expect, test } from 'vitest';
 import type { ServeRequest } from '../src/program.js';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
-const migrated: MetricResult = {
+const migrated: PullRequestMetricResult = {
   range: { since: '2026-02-01', until: '2026-04-30' },
   migration: { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] },
   rows: [

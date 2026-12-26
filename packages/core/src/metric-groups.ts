@@ -11,7 +11,7 @@ import type { WorkSchedule } from './calendar/work-schedule.js';
 import type { Sprint } from './calendar/sprint.js';
 import type { GroupResult } from './group-result.js';
 import { gitProblemText } from './metrics/lines-changed.js';
-import { declares, type MetricOptions } from './metrics/metric-option.js';
+import { optionNamesOf, type MetricOptionName, type MetricOptions } from './metrics/metric-option.js';
 import type { MetricInfo } from './metrics/metric-info.js';
 import { chartCountOf, infosOf } from './metrics/registry.js';
 
@@ -70,7 +70,7 @@ export interface GroupAvailability {
   description: string;
   noun: string;
   loadingMessages: LoadingMessage[];
-  includeAgents: boolean;
+  options: MetricOptionName[];
   chartCount: number;
   available: boolean;
   reason?: string;
@@ -172,7 +172,7 @@ function factsOf(group: MetricGroup): Omit<GroupAvailability, 'available' | 'rea
     description,
     noun,
     loadingMessages: group.loadingMessages(),
-    includeAgents: group.metrics().some((metric) => declares(metric, 'includeAgents')),
+    options: optionNamesOf(group.metrics()),
     chartCount: group.chartCount(),
   };
 }

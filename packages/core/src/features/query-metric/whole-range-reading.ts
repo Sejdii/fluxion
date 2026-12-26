@@ -1,14 +1,17 @@
 import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
 import { sampleDistributionOf } from '../../metrics/distribution.js';
 import type { Measurement } from '../../metrics/measurement.js';
-import type { MetricResult } from '../../metrics/metric-result.js';
+import type { PullRequestMetricResult } from '../../metrics/pull-request-result.js';
 import { DISTRIBUTION, REVIEW_TIME } from '../../metrics/registry.js';
 import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.js';
 import type { Sample } from '../../metrics/pull-request-summary.js';
 
 export interface WholeRangeReading {
   readsAgents?: true;
-  read(sample: Sample, measurement: Measurement): Pick<MetricResult, 'unit' | 'distribution' | 'reviewTimeBySize'>;
+  read(
+    sample: Sample,
+    measurement: Measurement,
+  ): Pick<PullRequestMetricResult, 'unit' | 'distribution' | 'reviewTimeBySize'>;
 }
 
 export function wholeRangeReadingOf(

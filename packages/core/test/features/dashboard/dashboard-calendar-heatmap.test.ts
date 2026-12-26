@@ -1,3 +1,4 @@
+import { panelOf } from '../../metric-panel.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import {
@@ -41,7 +42,10 @@ async function metricsFor(
 
 async function calendarFor(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
   const metrics = await metricsFor(new Map([[repository, pullRequests]]), overrides);
-  return metrics.find((metric) => metric.id === 'prsMerged')?.calendarHeatmap;
+  return panelOf(
+    metrics.find((metric) => metric.id === 'prsMerged'),
+    'calendar-heatmap',
+  )?.heatmap;
 }
 
 function counted(calendar: { cells: { date: string; count: number }[] } | undefined) {
@@ -59,7 +63,9 @@ function onDays(counts: number[]): PullRequestActivity[] {
 test('onlyPrsMergedCarriesACalendarHeatmap', async () => {
   const metrics = await metricsFor(new Map([[repository, [mergedAt(1, '2026-02-02T10:00:00Z')]]]), {});
 
-  expect(metrics.filter((metric) => metric.calendarHeatmap).map((metric) => metric.id)).toEqual(['prsMerged']);
+  expect(metrics.filter((metric) => panelOf(metric, 'calendar-heatmap')).map((metric) => metric.id)).toEqual([
+    'prsMerged',
+  ]);
 });
 
 test('eachDateOfTheRangeIsACellCountedByItsMergeDateInUtcWithoutASchedule', async () => {
@@ -99,7 +105,10 @@ test('mergesAreCountedOnceAndPooledOverEverySelectedRepository', async () => {
     { since: '2026-02-01', until: '2026-02-10' },
   );
 
-  const calendar = metrics.find((metric) => metric.id === 'prsMerged')?.calendarHeatmap;
+  const calendar = panelOf(
+    metrics.find((metric) => metric.id === 'prsMerged'),
+    'calendar-heatmap',
+  )?.heatmap;
 
   expect(counted(calendar)).toEqual(['2026-02-02: 2']);
 });

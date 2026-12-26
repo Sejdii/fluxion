@@ -36,7 +36,7 @@ interface Opening {
 
 function askedOf({ context, id }: Group, query: Query): GroupQuery {
   const listed = context.store.getState().groups.find((group) => group.id === id);
-  return groupQueryOf(query, { id, includeAgents: listed?.includeAgents === true });
+  return groupQueryOf(query, { id, includeAgents: listed?.options.includes('includeAgents') ?? false });
 }
 
 async function resolve(group: Group, query: Query, { refresh, ...options }: LoadOptions & { refresh: boolean }) {

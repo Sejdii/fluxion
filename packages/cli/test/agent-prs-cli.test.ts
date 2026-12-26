@@ -1,4 +1,4 @@
-import type { AgentEntry, MetricResult } from '@fluxion/core';
+import type { AgentEntry, PullRequestMetricResult } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from './cli-metric.js';
 import { fakeAgents } from '../../core/test/use-case-fakes.js';
@@ -9,7 +9,7 @@ import { recordingChange } from './recording-change.js';
 
 const QUERY = ['pr', 'agentPrs', 'share', 'monthly', '--since', '2026-02-01'];
 
-const SHARE: MetricResult = {
+const SHARE: PullRequestMetricResult = {
   unit: 'share',
   range: { since: '2026-02-01', until: '2026-02-20' },
   rows: [{ period: '2026-02', n: 5, value: 40, inProgress: true, agents: { agent: 2, judged: 5, unjudged: 0 } }],

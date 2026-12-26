@@ -1,10 +1,10 @@
-import type { Distribution, DistributionBin, MetricResult } from '@fluxion/core';
+import type { Distribution, DistributionBin, PullRequestMetricResult } from '@fluxion/core';
 import { columns, headerLines, type Query } from './format-lines.js';
 
 const NO_SHARE = '-';
 const PERCENT = 100;
 
-type DistributionResult = MetricResult & { distribution: Distribution };
+type DistributionResult = PullRequestMetricResult & { distribution: Distribution };
 
 function binLabel({ lower, upper }: DistributionBin): string {
   return upper === null ? `${lower}h+` : `${lower}-${upper}h`;
@@ -20,7 +20,7 @@ function flagLines({ lowSample, partial }: Distribution): string {
     .join('');
 }
 
-export function hasDistribution(result: MetricResult): result is DistributionResult {
+export function hasDistribution(result: PullRequestMetricResult): result is DistributionResult {
   return result.distribution !== undefined;
 }
 
