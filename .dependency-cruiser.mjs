@@ -65,7 +65,7 @@ export default {
       comment: 'Statistics and trend are calculated from neutral values, so any product can use them.',
       severity: 'error',
       from: { path: '^packages/core/src/insight/' },
-      to: { pathNot: '^packages/core/src/(insight/|calendar/|errors\\.ts$)' },
+      to: { pathNot: '^packages/core/src/(insight|calendar)/' },
     },
     {
       name: 'adapters-import-only-core',
