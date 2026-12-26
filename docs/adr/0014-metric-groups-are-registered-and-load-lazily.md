@@ -5,3 +5,5 @@ A metric group (pull requests, git history, later DORA) is a definition in the c
 The dashboard fetches nothing for a group until the user opens it, including the pull request count, the jobs and the local cache summary, so a user who only wants git history never touches `gh`. A loaded group's result stays in memory for the same selection. A changed selection or Refresh marks every group stale, and a group reloads when next opened. The `gh` check is read-only (`gh auth status` once per host), cached for the session and repeated on Refresh.
 
 We rejected hard-coding group ids in the web (every new group would touch every layer, as ADR 0003 already argued for metrics), and putting availability on each repository option (the reason depends on the whole selection). We rejected loading every group at startup because it makes a non-GitHub user pay for, and fail on, data they did not ask for.
+
+Superseded in part by ADR-0022: there is no core registry of groups. Each product implements the metric group interface and `cli` passes the list to the dashboard.
