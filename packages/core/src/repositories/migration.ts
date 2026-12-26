@@ -1,3 +1,4 @@
+import type { Panel } from '../metrics/panel.js';
 import { dayAfter, dayBefore } from '../calendar/dates.js';
 import { DataError } from '../errors.js';
 import {
@@ -30,6 +31,11 @@ export interface FormerRepository extends ReadDates {
 export type Migration =
   | { host: string; from: string; former?: FormerHost[] }
   | { repository: RepositoryRef; from: string; former?: FormerRepository[] };
+
+export interface MigrationPanel extends Panel {
+  kind: 'migration';
+  migration: MigrationFacts;
+}
 
 export interface MigrationFacts {
   repositories: string[];

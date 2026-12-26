@@ -1,9 +1,11 @@
-import { DataError, type Dashboard, type DashboardQuery } from '@fluxion/core';
+import { DataError, type Dashboard, type DashboardQuery, type MigrationPanel } from '@fluxion/core';
 import { fakeDependencies } from './fake-dependencies.js';
 import { expect, test } from 'vitest';
 import { createDashboardServer } from '../src/index.js';
 
 const facts = { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] };
+
+const panel: MigrationPanel = { kind: 'migration', migration: facts };
 
 const migrated: Dashboard = {
   period: 'monthly',
@@ -13,7 +15,7 @@ const migrated: Dashboard = {
   lowSampleThreshold: 5,
   dayPeriodMaxMonths: 12,
   repositories: ['team/web'],
-  migration: facts,
+  panels: [panel],
   metrics: [],
 };
 
@@ -28,7 +30,7 @@ test('theDashboardApiCarriesTheMigrationFacts', async () => {
 
   const response = await app.request('/api/pr/jobs?period=monthly', { method: 'POST' });
 
-  expect(await response.json()).toMatchObject({ migration: facts });
+  expect(await response.json()).toMatchObject({ panels: [panel] });
 });
 
 test('anUnreadableFormerRepositoryIsAnsweredAsADataProblem', async () => {

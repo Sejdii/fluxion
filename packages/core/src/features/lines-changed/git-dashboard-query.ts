@@ -15,7 +15,7 @@ import type {
 } from '../../metrics/definitions/types.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
-import type { Panel } from '../../metrics/panel.js';
+import type { NoticePanel } from '../../metrics/panel.js';
 import type { MetricOptions } from '../../metrics/metric-option.js';
 import { chartOf, readingsOf, type MetricChart } from '../../metrics/metric-chart.js';
 import type { ViewKind } from '../../metrics/view-kind.js';
@@ -56,7 +56,7 @@ export interface GitDashboardMetric {
 
 export interface GitDashboard extends GroupResult {
   metrics: GitDashboardMetric[];
-  panels: Panel[];
+  panels: NoticePanel[];
   emptyMessage: string;
 }
 
@@ -210,14 +210,14 @@ function metricsOf(
   }));
 }
 
-function noRateNoticeOf(periods: PeriodTotals[], whole: PeriodTotals): Panel[] {
+function noRateNoticeOf(periods: PeriodTotals[], whole: PeriodTotals): NoticePanel[] {
   if (whole.days === 0) return [{ kind: 'notice', tone: 'info', text: NO_RATE_IN_RANGE }];
   if (periods.some(({ days }) => days === 0)) return [{ kind: 'notice', tone: 'info', text: NO_RATE_IN_PERIODS }];
   return [];
 }
 
-function panelsOf(shallowNotes: ShallowNote[], periods: PeriodTotals[], whole: PeriodTotals): Panel[] {
-  const shallow = shallowNotes.map(({ text }): Panel => ({ kind: 'notice', tone: 'warning', text }));
+function panelsOf(shallowNotes: ShallowNote[], periods: PeriodTotals[], whole: PeriodTotals): NoticePanel[] {
+  const shallow = shallowNotes.map(({ text }): NoticePanel => ({ kind: 'notice', tone: 'warning', text }));
   return [...shallow, ...noRateNoticeOf(periods, whole)];
 }
 

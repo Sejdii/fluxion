@@ -1,4 +1,4 @@
-import type { GroupResult } from '@fluxion/core';
+import type { GroupResult, NoticePanel } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { AppView } from '../src/AppView.js';
@@ -22,11 +22,15 @@ const deployments = aGroup({
 
 const metric = aDashboardMetric({ id: 'leadTime', rows: [aDashboardRow()] });
 
-const result: GroupResult = aDashboard({
-  n: 12,
-  metrics: [{ ...metric, presentation: { ...metric.presentation, name: 'Deploy frequency' } }],
-  panels: [{ kind: 'notice', tone: 'info', text: 'Rollbacks are not counted' }],
-});
+const notice: NoticePanel = { kind: 'notice', tone: 'info', text: 'Rollbacks are not counted' };
+
+const result: GroupResult = {
+  ...aDashboard({
+    n: 12,
+    metrics: [{ ...metric, presentation: { ...metric.presentation, name: 'Deploy frequency' } }],
+  }),
+  panels: [notice],
+};
 
 async function opened(asked: GroupQuery[] = []) {
   const source = fakeSource({

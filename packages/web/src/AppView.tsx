@@ -1,4 +1,4 @@
-import type { DashboardMetric, GroupAvailability, GroupResult, LocalCacheCoverage } from '@fluxion/core';
+import type { DashboardMetric, GroupAvailability, GroupResult } from '@fluxion/core';
 import { useRef, useState } from 'react';
 import { AgentListDrawer } from './AgentListDrawer.js';
 import type { AgentControls } from './AgentPrs.js';
@@ -6,7 +6,8 @@ import { Controls } from './Controls.js';
 import { Alert, Detail } from './Detail.js';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from './GroupPicker.js';
 import { DetailSkeleton } from './Loading.js';
-import { LocalCacheStrip } from './LocalCacheStrip.js';
+import { panelOfKind } from './panel-of-kind.js';
+import { PanelStrips, type LocalCacheControls } from './panels.js';
 import type { ChosenVariants } from './chart-variants.js';
 import { railMetricsOf } from './metrics.js';
 import { agentChoicesOf, selectionKey } from './query.js';
@@ -133,28 +134,21 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   );
 }
 
-function AppLocalCacheStrip({
-  coverage,
-  state,
-}: {
-  coverage: LocalCacheCoverage;
-  state: DashboardState & DashboardActions;
-}) {
-  return (
-    <LocalCacheStrip
-      coverage={coverage}
-      summary={state.localCache}
-      saving={state.saving}
-      error={state.localCacheError}
-      onSave={state.saveRange}
-      onAutoSave={state.turnAutoSave}
-    />
-  );
+function localCacheControlsOf(state: DashboardState & DashboardActions): LocalCacheControls {
+  return {
+    summary: state.localCache,
+    saving: state.saving,
+    error: state.localCacheError,
+    onSave: state.saveRange,
+    onAutoSave: state.turnAutoSave,
+  };
 }
 
 function AppStorageDrawer({ state }: { state: DashboardState & DashboardActions }) {
   if (!state.storageOpen) return null;
-  const coverage = Object.values(state.results).find((result) => result.localCache)?.localCache;
+  const coverage = Object.values(state.results)
+    .map((result) => panelOfKind(result.panels, 'local-cache'))
+    .find((panel) => panel !== undefined)?.coverage;
   return (
     <StorageDrawer
       storage={state.storage}
@@ -241,7 +235,7 @@ export function AppView({ state }: { state: DashboardState & DashboardActions })
         onStorage={state.openStorage}
       />
       <GroupTabs groups={state.groups} activeGroup={state.activeGroup} onOpen={state.openGroup} />
-      {showing?.localCache ? <AppLocalCacheStrip coverage={showing.localCache} state={state} /> : null}
+      <PanelStrips panels={showing?.panels} controls={localCacheControlsOf(state)} />
       <AppSprintPanel state={state} />
       <AppBody state={state} />
       {state.zoomHistory.length > 0 ? <ZoomOutButton disabled={state.loading} onZoomOut={state.zoomOut} /> : null}

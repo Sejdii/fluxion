@@ -7,7 +7,7 @@ import { memoryStorage } from './memory-storage.js';
 import { aDashboard } from './builders/dashboard.js';
 import { aGitDashboard } from './builders/git-dashboard.js';
 import { aGroup } from './builders/group.js';
-import { aLocalCacheCoverage } from './builders/local-cache.js';
+import { aLocalCacheCoverage, aLocalCachePanel } from './builders/local-cache.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const spring = { since: '2026-03-01', until: '2026-04-30' };
@@ -149,7 +149,7 @@ test('aRepeatedZoomShowsTheLocalCacheAsItIsNow', async () => {
   });
   let coverage = aLocalCacheCoverage();
   const source = fakeSource({
-    result: byGroup({ pr: async (query) => aDashboard({ ...answerTo(query), localCache: coverage }) }),
+    result: byGroup({ pr: async (query) => aDashboard({ ...answerTo(query), panels: [aLocalCachePanel(coverage)] }) }),
     saveRange: async () => (coverage = saved),
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
@@ -161,7 +161,7 @@ test('aRepeatedZoomShowsTheLocalCacheAsItIsNow', async () => {
 
   const state = await after(session, (current) => current.zoom(spring));
 
-  expect(state.results['pr']?.localCache).toEqual(saved);
+  expect(state.results['pr']?.panels).toEqual([aLocalCachePanel(saved)]);
 });
 
 test('aZoomIsIgnoredWhileLoading', async () => {

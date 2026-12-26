@@ -1,10 +1,16 @@
 import type { DateRange } from '../calendar/date-range.js';
+import type { Panel } from '../metrics/panel.js';
 import { locationName } from '../repositories/location.js';
 import type { RepositoryRef } from '../source/pull-request-source.js';
 
 export interface DamagedEntries {
   repository: string;
   months: string[];
+}
+
+export interface DamagedEntriesPanel extends Panel {
+  kind: 'damaged-entries';
+  damaged: DamagedEntries[];
 }
 
 function monthOf({ since }: DateRange): string {

@@ -1,4 +1,4 @@
-import type { GitDashboard, GitDashboardMetric, MetricChart, MetricPresentation, Panel } from '@fluxion/core';
+import type { GitDashboard, GitDashboardMetric, MetricChart, MetricPresentation, NoticePanel } from '@fluxion/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
@@ -84,7 +84,7 @@ function draw(overrides: Partial<GitDashboard> = {}, shown = 'linesChanged'): st
   return renderToStaticMarkup(<Detail noun="commits" dashboard={dashboard} metric={selected} />);
 }
 
-function notice(tone: Panel['tone'], text: string): Panel {
+function notice(tone: NoticePanel['tone'], text: string): NoticePanel {
   return { kind: 'notice', tone, text };
 }
 

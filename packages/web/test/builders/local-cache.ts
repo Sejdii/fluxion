@@ -1,4 +1,4 @@
-import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
+import type { LocalCacheCoverage, LocalCachePanel, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
 
 export function aLocalCacheSummary(overrides: Partial<LocalCacheSummary> = {}): LocalCacheSummary {
   return { autoSave: false, bytes: 0, ...overrides };
@@ -15,4 +15,8 @@ export function aLocalCacheCoverage(overrides: Partial<LocalCacheCoverage> = {})
     repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached: [] }],
     ...overrides,
   };
+}
+
+export function aLocalCachePanel(coverage: LocalCacheCoverage = aLocalCacheCoverage()): LocalCachePanel {
+  return { kind: 'local-cache', coverage };
 }

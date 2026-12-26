@@ -1,11 +1,8 @@
 import type { GroupResult } from '@fluxion/core';
 
-export type TopBarFacts = Pick<
-  GroupResult,
-  'fetchedAt' | 'repositories' | 'range' | 'n' | 'workSchedule' | 'migration'
->;
+export type TopBarFacts = Pick<GroupResult, 'fetchedAt' | 'repositories' | 'range' | 'n' | 'workSchedule' | 'panels'>;
 import type { ReactNode } from 'react';
-import { migrationStatus } from './Migration.js';
+import { PanelChips } from './panels.js';
 import { describeSchedule } from './Settings.js';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
@@ -15,7 +12,6 @@ function repositoriesNote(repositories: string[]): string {
 }
 
 function Chips({ dashboard, noun, onRefresh }: { dashboard: TopBarFacts; noun: string; onRefresh(): void }) {
-  const applied = dashboard.migration ? migrationStatus(dashboard.migration) : null;
   const fetched = new Date(dashboard.fetchedAt).toLocaleTimeString('en-GB', { timeZone: 'UTC' });
   return (
     <>
@@ -29,7 +25,7 @@ function Chips({ dashboard, noun, onRefresh }: { dashboard: TopBarFacts; noun: s
       {dashboard.workSchedule ? (
         <span className="chip">working time: {describeSchedule(dashboard.workSchedule)}</span>
       ) : null}
-      {applied ? <span className="chip">{applied}</span> : null}
+      <PanelChips panels={dashboard.panels} />
       <span className="chip chip-quiet num">
         fetched {fetched} UTC
         <button type="button" className="link-button" onClick={onRefresh}>

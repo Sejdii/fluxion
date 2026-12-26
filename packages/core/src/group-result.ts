@@ -1,4 +1,3 @@
-import type { DamagedEntries } from './caching/damaged-entries.js';
 import type { DateRange } from './calendar/date-range.js';
 import type { QueryPeriod } from './calendar/range.js';
 import type { WorkSchedule } from './calendar/work-schedule.js';
@@ -15,7 +14,6 @@ import type { Trend } from './insight/trend.js';
 import type { ViewKind } from './metrics/view-kind.js';
 import type { WeeklyHeatmap } from './metrics/weekly-heatmap.js';
 import type { Panel } from './metrics/panel.js';
-import type { MigrationFacts } from './repositories/migration.js';
 
 export type GroupSummary = PullRequestSummary & CommitSummary;
 
@@ -43,18 +41,6 @@ export interface GroupMetric {
   includeAgents?: boolean;
 }
 
-export interface RepositoryCoverage {
-  repository: string;
-  months: string[];
-  cached: string[];
-}
-
-export interface LocalCacheCoverage {
-  months: string[];
-  inProgress: string | null;
-  repositories: RepositoryCoverage[];
-}
-
 export interface GroupResult {
   period: QueryPeriod;
   range: DateRange;
@@ -66,7 +52,4 @@ export interface GroupResult {
   metrics: GroupMetric[];
   panels?: Panel[];
   emptyMessage?: string;
-  migration?: MigrationFacts;
-  damaged?: DamagedEntries[];
-  localCache?: LocalCacheCoverage;
 }
