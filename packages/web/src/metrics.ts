@@ -1,5 +1,5 @@
 import type { DashboardMetric, DashboardRow, DashboardSummary, Preference } from '@fluxion/core';
-import type { ChartPeriod } from './chart/index.js';
+import type { ChartPeriod } from '@fluxion/chart';
 import { oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
 
 export function helpOf(metric: DashboardMetric): string {

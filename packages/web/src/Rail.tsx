@@ -2,7 +2,7 @@ import type { DashboardMetric } from '@fluxion/core';
 import type { KeyboardEvent } from 'react';
 import { useRef } from 'react';
 import { RailSkeleton } from './Loading.js';
-import { Sparkline } from './chart/index.js';
+import { Sparkline } from '@fluxion/chart';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { variantNoteOf } from './chart-variants.js';
 import { chartPeriodsOf, headlineOf, isTotal, titleOf } from './metrics.js';

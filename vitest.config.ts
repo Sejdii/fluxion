@@ -8,6 +8,7 @@ export default defineConfig({
     projects: [
       { extends: true, test: { name: 'core', include: ['packages/core/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'adapters', include: ['packages/adapters/test/**/*.test.{ts,tsx}'] } },
+      { extends: true, test: { name: 'chart', include: ['packages/chart/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'web', include: ['packages/web/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'cli', include: ['packages/cli/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'server', include: ['packages/server/test/**/*.test.{ts,tsx}'] } },

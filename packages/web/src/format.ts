@@ -15,10 +15,6 @@ export function isGitUnit(unit: string | undefined): boolean {
   return unit !== undefined && GIT_UNITS.includes(unit);
 }
 
-export function isDailyRateUnit(unit: string | undefined): boolean {
-  return unit?.endsWith('/day') === true;
-}
-
 export function partialLabelOf(unit: string | undefined): string {
   return isGitUnit(unit) ? PARTIAL_PERIOD_LABEL : PARTIAL_LABEL;
 }

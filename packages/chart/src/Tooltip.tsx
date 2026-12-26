@@ -1,4 +1,3 @@
-import { isDailyRateUnit, NO_VALUE, partialLabelOf } from '../format.js';
 import type { ChartPeriod } from './types.js';
 
 interface TooltipProps {
@@ -7,21 +6,24 @@ interface TooltipProps {
   showP90: boolean;
   leftPercent: number;
   unit?: string | undefined;
+  partialLabel: string;
 }
 
-function tag(period: ChartPeriod, unit: string | undefined): string {
+const NO_VALUE = '—';
+
+function tag(period: ChartPeriod, unit: string | undefined, partialLabel: string): string {
   const state = period.inProgress ? ' · in progress' : period.lowSample ? ' · low n' : '';
-  if (period.noCountedDays && isDailyRateUnit(unit)) return `${state} · no working days`;
-  return period.partial ? `${state} · ${partialLabelOf(unit)}` : state;
+  if (period.noCountedDays && unit?.endsWith('/day')) return `${state} · no working days`;
+  return period.partial ? `${state} · ${partialLabel}` : state;
 }
 
-export function Tooltip({ period, format, showP90, leftPercent, unit }: TooltipProps) {
+export function Tooltip({ period, format, showP90, leftPercent, unit, partialLabel }: TooltipProps) {
   const hasP90 = showP90 && !period.lowSample;
   return (
     <div role="tooltip" className="chart-tooltip" style={{ left: `${leftPercent}%` }}>
       <div className="label">
         {period.period}
-        {tag(period, unit)}
+        {tag(period, unit, partialLabel)}
       </div>
       <div>
         {period.valueLabel ?? (showP90 ? 'Median' : 'Total')} {format(period.median)}

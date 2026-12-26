@@ -1,4 +1,3 @@
-import { partialLabelOf } from '../format.js';
 import { Bars } from './Bars.js';
 import type { Frame } from './geometry.js';
 import { P90Bands } from './Lines.js';
@@ -49,11 +48,11 @@ export function Behind({ periods, frame, max, layers }: BehindProps) {
   );
 }
 
-export function captionsOf(layers: Layers, partial: boolean, unit?: string): string[] {
+export function captionsOf(layers: Layers, partialLabel: string | null): string[] {
   return [
     layers.counts ? 'Bars: merged PRs (n)' : null,
     layers.commentTotals ? `${layers.counts ? 'Thin bars' : 'Bars'}: total comments` : null,
     layers.p90 ? 'Band: median to p90' : null,
-    partial ? `Shaded: ${partialLabelOf(unit)}` : null,
+    partialLabel ? `Shaded: ${partialLabel}` : null,
   ].filter((caption): caption is string => caption !== null);
 }

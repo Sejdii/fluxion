@@ -1,5 +1,5 @@
 import type { DashboardMetric, DashboardRow, QueryPeriod, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
-import type { ChartTrend } from './chart/index.js';
+import type { ChartTrend } from '@fluxion/chart';
 import { formatValue } from './format.js';
 import { preferenceOf, wordsOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';

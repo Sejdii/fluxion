@@ -1,5 +1,5 @@
 import type { ReviewTimeBySize, SizeBin } from '@fluxion/core';
-import type { ChartGroup, ChartGroupBar } from './chart/index.js';
+import type { ChartGroup, ChartGroupBar } from '@fluxion/chart';
 import { formatValue } from './format.js';
 import type { WorkingDay } from './working-day.js';
 

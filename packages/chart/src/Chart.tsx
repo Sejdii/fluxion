@@ -137,24 +137,20 @@ function Captions({
   layers,
   periods,
   trend,
-  unit,
+  partialLabel,
 }: {
   kind: ChartProps['kind'];
   layers: Layers;
   periods: ChartPeriod[];
   trend: boolean;
-  unit: string | undefined;
+  partialLabel: string;
 }) {
   return (
     <div className="chart-caption">
       {[
         legendOf(kind),
         ...(trend ? trendCaptionsOf(layers) : []),
-        ...captionsOf(
-          layers,
-          periods.some((period) => period.partial),
-          unit,
-        ),
+        ...captionsOf(layers, periods.some((period) => period.partial) ? partialLabel : null),
       ].map((caption) => (
         <span key={caption}>{caption}</span>
       ))}
@@ -171,6 +167,7 @@ function HoverTooltip({ size, layers, hovered, ...props }: ChartProps & HoverPro
       format={props.format}
       showP90={props.kind === 'line'}
       unit={props.unit}
+      partialLabel={props.partialLabel}
       leftPercent={(xOf(frameOf(size, props, layers), props.periods.length, hovered) / size.width) * 100}
     />
   );
@@ -201,7 +198,7 @@ export function Chart(props: ChartProps) {
         layers={layers}
         periods={props.periods}
         trend={props.trend !== undefined}
-        unit={props.unit}
+        partialLabel={props.partialLabel}
       />
     </div>
   );

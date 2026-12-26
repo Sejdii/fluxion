@@ -111,8 +111,14 @@ export default {
     {
       name: 'chart-module-only-via-index',
       severity: 'error',
-      from: { path: '^packages/web/', pathNot: '^packages/web/src/chart/' },
-      to: { path: '^packages/web/src/chart/', pathNot: '^packages/web/src/chart/index\\.ts$' },
+      from: { pathNot: '^packages/chart/' },
+      to: { path: '^packages/chart/src/', pathNot: '^packages/chart/src/index\\.ts$' },
+    },
+    {
+      name: 'chart-imports-no-other-module',
+      severity: 'error',
+      from: { path: '^packages/chart/' },
+      to: { path: '^packages/', pathNot: '^packages/chart/' },
     },
   ],
   options: {

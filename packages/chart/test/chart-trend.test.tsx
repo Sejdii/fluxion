@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Chart, type ChartPeriod, type ChartProps, type ChartTrend } from '../src/chart/index.js';
+import { Chart, type ChartPeriod, type ChartProps, type ChartTrend } from '../src/index.js';
 
 function months(...medians: number[]): ChartPeriod[] {
   return medians.map((median, index) => ({
@@ -28,7 +28,15 @@ const falling: ChartTrend = {
 
 function draw(overrides: Partial<ChartProps> = {}): string {
   return renderToStaticMarkup(
-    <Chart kind="line" periods={periods} label="Median per period" format={String} trend={falling} {...overrides} />,
+    <Chart
+      kind="line"
+      periods={periods}
+      label="Median per period"
+      format={String}
+      trend={falling}
+      partialLabel="partial period"
+      {...overrides}
+    />,
   );
 }
 
