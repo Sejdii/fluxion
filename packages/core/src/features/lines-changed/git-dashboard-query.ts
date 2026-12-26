@@ -19,12 +19,12 @@ import type { Panel } from '../../metrics/panel.js';
 import type { MetricOptions } from '../../metrics/metric-option.js';
 import { chartOf, readingsOf, type MetricChart } from '../../metrics/metric-chart.js';
 import type { ViewKind } from '../../metrics/view-kind.js';
-import { presentationOf, type MetricPresentation, type Presentation } from '../../metrics/presentation.js';
+import { presentationOf, type MetricPresentation, type Presentation } from '../../insight/presentation.js';
 import type { WorkSchedule } from '../../calendar/work-schedule.js';
 import type { Sprint } from '../../calendar/sprint.js';
-import type { SampleSummary } from '../../metrics/sample-summary.js';
-import { trendOf, type Trend } from '../../metrics/trend.js';
-import type { Statistic } from '../../metrics/statistics.js';
+import type { CommitSummary } from '../../metrics/commit-summary.js';
+import { trendOf, type Trend } from '../../insight/trend.js';
+import type { Statistic } from '../../insight/statistics.js';
 import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.js';
 
 export interface GitDashboardRequest {
@@ -37,7 +37,7 @@ export interface GitDashboardRequest {
   options?: MetricOptions | undefined;
 }
 
-export interface GitDashboardRow extends SampleSummary, DateRange {
+export interface GitDashboardRow extends CommitSummary, DateRange {
   period: string;
   inProgress?: true;
 }
@@ -49,7 +49,7 @@ export interface GitDashboardMetric {
   chart?: MetricChart;
   view?: ViewKind;
   rows: GitDashboardRow[];
-  singleValue: SampleSummary;
+  singleValue: CommitSummary;
   trend: Trend;
   onlyAuthor?: boolean;
 }
@@ -135,7 +135,7 @@ function wholeRangeRowOf(
   };
 }
 
-function asTotal<Summary extends SampleSummary>(summary: Summary): Summary {
+function asTotal<Summary extends CommitSummary>(summary: Summary): Summary {
   return { ...summary, values: { total: summary.values['perDay'] ?? null } };
 }
 
@@ -149,7 +149,7 @@ function metricOf(
   const { n, values, noCountedDays, detail } = rowOf(whole);
   const singleValue = { n, values, ...(noCountedDays ? { noCountedDays } : {}), ...(detail ? { detail } : {}) };
   const trend = trendOf(rows, key, period);
-  const shown = <Summary extends SampleSummary>(summary: Summary): Summary =>
+  const shown = <Summary extends CommitSummary>(summary: Summary): Summary =>
     key === 'perDay' ? asTotal(summary) : summary;
   return { id, unit, rows: rows.map(shown), singleValue: shown(singleValue), trend };
 }

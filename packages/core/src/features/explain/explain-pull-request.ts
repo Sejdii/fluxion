@@ -12,7 +12,7 @@ import {
   type RepositoryRef,
 } from '../../source/pull-request-source.js';
 import { firstResponseOf, readyForReviewAt, type FirstResponse } from '../../metrics/review-time.js';
-import { rounded } from '../../metrics/statistics.js';
+import { rounded } from '../../insight/statistics.js';
 import { workingHoursBetween, type WorkSchedule } from '../../calendar/work-schedule.js';
 import { valuesOfPullRequest, type MetricValue } from '../../metrics/registry.js';
 

@@ -4,7 +4,7 @@ import type { Measurement } from '../../metrics/measurement.js';
 import type { MetricResult } from '../../metrics/metric-result.js';
 import { DISTRIBUTION, REVIEW_TIME } from '../../metrics/registry.js';
 import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.js';
-import type { Sample } from '../../metrics/sample-summary.js';
+import type { Sample } from '../../metrics/pull-request-summary.js';
 
 export interface WholeRangeReading {
   readsAgents?: true;

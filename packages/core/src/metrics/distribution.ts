@@ -1,6 +1,6 @@
-import type { Coverage } from '../repositories/migration-coverage.js';
+import type { Coverage } from '../insight/coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
-import { isLowSample } from './low-sample.js';
+import { isLowSample } from '../insight/low-sample.js';
 import { workingDayHours } from '../calendar/work-schedule.js';
 import type { Measurement } from './measurement.js';
 

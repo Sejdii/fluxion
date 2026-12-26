@@ -1,13 +1,14 @@
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import { agentShare, agentTally, type AgentTally } from '../agent-prs.js';
+import { agentShare, agentTally } from '../agent-prs.js';
+import type { AgentTally } from '../agent-tally.js';
 import { commentedCount } from '../commented-prs.js';
 import { dayLimitText, mergedWithinDayCount } from '../merged-within-day.js';
-import { NEUTRAL_JUDGEMENT } from '../presentation.js';
+import { NEUTRAL_JUDGEMENT } from '../../insight/presentation.js';
 import { sharePanelMetric } from './share-panel-metric.js';
 import { commentCount, prSize, reviewerCount } from '../discussion.js';
 import { metricOption } from '../metric-option.js';
 import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
-import { summarize } from '../statistics.js';
+import { summarize } from '../../insight/statistics.js';
 import type { Measurement } from '../measurement.js';
 import type { PullRequestMetricDefinition } from './types.js';
 

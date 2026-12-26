@@ -1,5 +1,5 @@
 import type { CommitActivity } from '../source/git-history-source.js';
-import { percentShare } from './percent-share.js';
+import { percentShare } from '../insight/percent-share.js';
 
 const REVERT_SUBJECT_START = 'Revert "';
 

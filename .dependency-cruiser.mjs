@@ -61,6 +61,13 @@ export default {
       to: { pathNot: '^packages/core/src/(calendar/|errors\\.ts$)' },
     },
     {
+      name: 'core-insight-imports-nothing-outward',
+      comment: 'Statistics and trend are calculated from neutral values, so any product can use them.',
+      severity: 'error',
+      from: { path: '^packages/core/src/insight/' },
+      to: { pathNot: '^packages/core/src/(insight|calendar)/' },
+    },
+    {
       name: 'adapters-import-only-core',
       severity: 'error',
       from: { path: '^packages/adapters/' },

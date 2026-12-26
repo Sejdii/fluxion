@@ -1,10 +1,20 @@
-import { percentShare } from '../percent-share.js';
+import { shareOf } from '../../insight/share-panel.js';
+import type { PullRequestActivity } from '../../source/pull-request-source.js';
+import type { Measurement } from '../measurement.js';
 import type { PanelMetricDefinition, SharePanelDeclaration } from './types.js';
 
 type Declared = Pick<PanelMetricDefinition, 'id' | 'description' | 'readsAgents' | 'options' | 'inWorkingTime'> & {
   sharePanel: SharePanelDeclaration;
   leftOutOfExplain?: true;
 };
+
+export function shareCountOf(
+  { partCount }: SharePanelDeclaration,
+  pullRequests: PullRequestActivity[],
+  measurement: Measurement,
+): { n: number; part: number } {
+  return { n: pullRequests.length, part: partCount(pullRequests, measurement) };
+}
 
 export function sharePanelMetric(declared: Declared): PanelMetricDefinition {
   return {
@@ -15,6 +25,6 @@ export function sharePanelMetric(declared: Declared): PanelMetricDefinition {
     perPullRequest: true,
     panelOnly: true,
     calculate: (pullRequests, _statistic, measurement) =>
-      percentShare(declared.sharePanel.partCount(pullRequests, measurement), pullRequests.length),
+      shareOf(shareCountOf(declared.sharePanel, pullRequests, measurement)),
   };
 }

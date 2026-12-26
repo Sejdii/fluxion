@@ -1,9 +1,9 @@
-import type { Coverage } from '../repositories/migration-coverage.js';
+import type { Coverage } from '../insight/coverage.js';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
-import { isLowSample } from './low-sample.js';
+import { isLowSample } from '../insight/low-sample.js';
 import type { Measurement } from './measurement.js';
 import { reviewWaitingHours, totalReviewHours } from './review-time.js';
-import { summarize } from './statistics.js';
+import { summarize } from '../insight/statistics.js';
 
 const LOWER_EDGES = [0, 50, 200, 500, 1000] as const;
 

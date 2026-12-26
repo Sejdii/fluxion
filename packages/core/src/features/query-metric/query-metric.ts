@@ -3,7 +3,7 @@ import { selectedHistoryOf, type SelectedHistory } from '../../repositories/sele
 import { DamagedEntryLog } from '../../caching/damaged-entries.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { agentRuleOf } from '../../agent-rule.js';
-import { summaryOf } from '../../metrics/sample-summary.js';
+import { pullRequestSummaryOf } from '../../metrics/pull-request-summary.js';
 import { UsageError } from '../../errors.js';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
 import { OVERALL_LABEL } from '../../calendar/range.js';
@@ -16,7 +16,7 @@ import { findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/
 import type { Measurement } from '../../metrics/measurement.js';
 import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
 import { wholeRangeReadingOf, type WholeRangeReading } from './whole-range-reading.js';
-import type { Statistic } from '../../metrics/statistics.js';
+import type { Statistic } from '../../insight/statistics.js';
 
 export interface MetricRequest {
   family: string;
@@ -81,7 +81,7 @@ function rowOf(
   bucket: PeriodBucket<PullRequestActivity>,
 ): MetricRow {
   const sample = { pullRequests: bucket.items, coverage: history.coverageOf(bucket.span) };
-  const { n, values, ...flags } = summaryOf(definition, sample, [statistic], measurement);
+  const { n, values, ...flags } = pullRequestSummaryOf(definition, sample, [statistic], measurement);
   const row: MetricRow = { period: bucket.label, n, value: values[statistic], ...flags };
   return bucket.inProgress ? { ...row, inProgress: true as const } : row;
 }
