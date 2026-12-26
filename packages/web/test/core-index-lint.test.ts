@@ -16,7 +16,7 @@ async function rejections(source: string): Promise<number> {
 }
 
 test('aValueExportedFromAFeatureThroughTheIndexFailsLint', async () => {
-  const found = await rejections("export { showSprint } from './features/sprint/sprint-use-cases.js';\n");
+  const found = await rejections("export { queryPullRequestCount } from './features/count/count-query.js';\n");
 
   expect(found).toBe(1);
 });
@@ -29,7 +29,7 @@ test('everythingExportedFromAFeatureThroughTheIndexFailsLint', async () => {
 
 test('aValueImportedFromAFeatureIntoTheIndexFailsLint', async () => {
   const found = await rejections(
-    "import { showSprint } from './features/sprint/sprint-use-cases.js';\nexport { showSprint };\n",
+    "import { queryPullRequestCount } from './features/count/count-query.js';\nexport { queryPullRequestCount };\n",
   );
 
   expect(found).toBe(1);

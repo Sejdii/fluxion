@@ -34,5 +34,5 @@ export { DataError, UsageError } from './errors.js';
 export { overrideWorkSchedule } from './override-work-schedule.js';
 export { InMemorySprintSetting } from './sprint-setting.js';
 export type { SprintSetting } from './sprint-setting.js';
-export { createSprintUseCases, resetSprint, setSprint, showSprint, sprintOfPeriod } from './sprint-use-cases.js';
+export { createSprintUseCases, sprintOfPeriod } from './sprint-use-cases.js';
 export type { SprintUseCasePorts, SprintUseCases } from './sprint-use-cases.js';

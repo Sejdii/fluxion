@@ -113,7 +113,7 @@ export default {
       name: 'server-imports-only-core',
       severity: 'error',
       from: { path: '^packages/server/' },
-      to: { path: '^packages/', pathNot: '^packages/(core|server|insight)/' },
+      to: { path: '^packages/', pathNot: '^packages/(core|server)/' },
     },
     {
       name: 'only-cli-imports-server',
@@ -128,7 +128,7 @@ export default {
       to: { path: '^packages/server/src/', pathNot: '^packages/server/src/index\\.ts$' },
     },
     {
-      name: 'web-imports-only-types-from-core',
+      name: 'web-imports-only-types-from-domain',
       severity: 'error',
       from: { path: '^packages/web/' },
       to: { path: '^packages/(core|insight)/', dependencyTypesNot: ['type-only'] },
