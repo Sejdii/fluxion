@@ -6,7 +6,6 @@ import { afterSprint, type SprintGateContext, type SprintState } from './sprint-
 
 interface GroupState extends OpeningState, SprintState {
   cancelled: boolean;
-  groups: GroupAvailability[];
   activeGroup: string | null;
 }
 
@@ -16,7 +15,7 @@ export interface GroupContext {
   };
   store: { getState(): GroupState; update(change: Partial<GroupState>): void };
   tickets: { next(): Ticket<GroupState> };
-  loaders: ReadonlyMap<string, OpensGroup>;
+  loaderFor(group: string): OpensGroup;
 }
 
 interface Request {
@@ -35,10 +34,9 @@ function groupsKey({ repos }: Query): string {
 
 function openGroup(context: GroupContext, group: GroupAvailability, { refresh, ticket }: Omit<Request, 'query'>) {
   const { query } = context.store.getState();
-  const loader = context.loaders.get(group.id);
-  if (!query || !loader) return ticket.apply({ loading: false });
+  if (!query) return ticket.apply({ loading: false });
   ticket.apply({ activeGroup: group.id });
-  loader.open(query, refresh, ticket);
+  context.loaderFor(group.id).open(query, refresh, ticket);
 }
 
 function afterGroups(context: GroupContext, groups: GroupAvailability[], request: Request): void {

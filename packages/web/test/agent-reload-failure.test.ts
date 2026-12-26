@@ -1,21 +1,21 @@
 import type { Dashboard } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
-import type { Query } from '../src/query.js';
-import { fakeSource } from './fake-source.js';
+import type { GroupQuery } from '../src/query.js';
+import { byGroup, fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 import { aDashboard, aDashboardMetric } from './builders/dashboard.js';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-async function loadingOnlyWithoutTheMode(query: Query): Promise<Dashboard> {
+async function loadingOnlyWithoutTheMode(query: GroupQuery): Promise<Dashboard> {
   if (query.onlyAuthor) throw new Error('No answer');
   return aDashboard();
 }
 
 test('aModeThatFailsToLoadIsNotKept', async () => {
-  const source = fakeSource({ dashboard: loadingOnlyWithoutTheMode });
+  const source = fakeSource({ result: byGroup({ pr: loadingOnlyWithoutTheMode }) });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
   await settle();
@@ -24,16 +24,16 @@ test('aModeThatFailsToLoadIsNotKept', async () => {
   await settle();
 
   expect(session.getState()).toMatchObject({ agentModeError: 'No answer', agentsError: null });
-  expect(session.getState().query?.onlyAuthor).toBeUndefined();
+  expect(session.getState().query?.onlyAuthor?.['pr']).toBeUndefined();
 });
 
-async function loadingOnlyWithoutAgents(query: Query): Promise<Dashboard> {
+async function loadingOnlyWithoutAgents(query: GroupQuery): Promise<Dashboard> {
   if (query.includeAgents) throw new Error('No answer');
   return aDashboard();
 }
 
 test('aChoiceToCountAgentsThatFailsToLoadIsReportedWithTheAgentList', async () => {
-  const source = fakeSource({ dashboard: loadingOnlyWithoutAgents });
+  const source = fakeSource({ result: byGroup({ pr: loadingOnlyWithoutAgents }) });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
   await settle();
@@ -45,13 +45,13 @@ test('aChoiceToCountAgentsThatFailsToLoadIsReportedWithTheAgentList', async () =
   expect(session.getState().query?.includeAgents).toBeUndefined();
 });
 
-async function loadingOnlyWithoutTheModeButWithAgents(query: Query): Promise<Dashboard> {
+async function loadingOnlyWithoutTheModeButWithAgents(query: GroupQuery): Promise<Dashboard> {
   if (query.onlyAuthor) throw new Error('No answer');
   return aDashboard({ metrics: [aDashboardMetric({ includeAgents: query.includeAgents ?? false })] });
 }
 
 async function startedFailingTheMode() {
-  const source = fakeSource({ dashboard: loadingOnlyWithoutTheModeButWithAgents });
+  const source = fakeSource({ result: byGroup({ pr: loadingOnlyWithoutTheModeButWithAgents }) });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   session.start();
   await settle();

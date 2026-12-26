@@ -2,7 +2,7 @@ import type { GroupAvailability } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import type { DashboardSource } from '../src/dashboard-state.js';
 import { createLoadSession } from '../src/load-session.js';
-import { fakeSource } from './fake-source.js';
+import { byGroup, fakeSource } from './fake-source.js';
 import { aDashboard } from './builders/dashboard.js';
 import { aGroup } from './builders/group.js';
 import { aLocalCacheSummary } from './builders/local-cache.js';
@@ -30,10 +30,12 @@ function sourceWith(group: () => GroupAvailability) {
       calls.push('count');
       return 3;
     },
-    dashboard: async () => {
-      calls.push('dashboard');
-      return aDashboard();
-    },
+    result: byGroup({
+      pr: async () => {
+        calls.push('dashboard');
+        return aDashboard();
+      },
+    }),
   });
   return { source, calls };
 }

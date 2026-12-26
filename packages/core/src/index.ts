@@ -76,7 +76,6 @@ export type { FirstResponse } from './metrics/review-time.js';
 export type { PullRequestCount } from './features/count/count-query.js';
 export type { DashboardProgress, ProgressListener } from './features/dashboard/dashboard-progress.js';
 export type { Dashboard, DashboardMetric, DashboardRow } from './features/dashboard/dashboard-query.js';
-export type { LocalCacheCoverage, RepositoryCoverage } from './features/dashboard/local-cache-coverage.js';
 export type { SampleSummary as DashboardSummary } from './metrics/sample-summary.js';
 export type {
   NotEnoughPeriods,
@@ -104,7 +103,8 @@ export type {
 export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';
 export { listGroups } from './metric-group-listing.js';
 export type { GroupListing } from './metric-group-listing.js';
-export type { GithubAccess, GroupAvailability, GroupResult } from './metric-groups.js';
+export type { GithubAccess, GroupAvailability, LoadingMessage } from './metric-groups.js';
+export type { GroupResult, LocalCacheCoverage, RepositoryCoverage } from './group-result.js';
 export { InMemoryGitHistorySource } from './source/in-memory-git-history-source.js';
 export type {
   CommitActivity,

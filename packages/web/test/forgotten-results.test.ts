@@ -6,7 +6,7 @@ import { aGitDashboard } from './builders/git-dashboard.js';
 import { aGroup } from './builders/group.js';
 import { aLocalCacheStorage } from './builders/local-cache.js';
 import { aShownSprint } from './builders/sprint.js';
-import { fakeSource } from './fake-source.js';
+import { byGroup, fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
@@ -19,14 +19,17 @@ function sourceWith(calls: string[], ids: string[]) {
       calls.push(`groups:${repos.join(',')}`);
       return ids.map(group);
     },
-    dashboard: async () => {
-      calls.push('pr');
-      return aDashboard();
-    },
-    gitDashboard: async () => {
-      calls.push('git');
-      return aGitDashboard();
-    },
+    result: byGroup({
+      pr: async () => {
+        calls.push('pr');
+        return aDashboard();
+      },
+      git: async () => {
+        calls.push('git');
+        return aGitDashboard();
+      },
+    }),
+
     saveSprint: async () => aShownSprint(),
     addAgent: async () => [],
     deleteAll: async () => aLocalCacheStorage(),
@@ -108,17 +111,21 @@ test('refreshingForgetsTheAvailabilityOfTheOtherSelections', async () => {
   expect(calls).toEqual(['groups:app']);
 });
 
-test('aGroupTheDashboardCannotLoadStopsLoadingWithoutAnError', async () => {
-  const { session, calls } = await started(['dora']);
-
-  expect(session.getState()).toMatchObject({ loading: false, error: null, activeGroup: null });
-  expect(calls).toEqual(['groups:app']);
-});
-
-test('aModeChosenWithNoOpenGroupLoadsThePullRequests', async () => {
-  const { session } = await started();
+test('aModeChosenWithNoOpenGroupLoadsNothing', async () => {
+  const { session, calls } = await started();
 
   await after(session, (current) => current.chooseAgentMode(true));
 
-  expect(session.getState()).toMatchObject({ query: { onlyAuthor: true }, dashboard: {} });
+  expect(calls).toEqual(['groups:app']);
+});
+
+test('aModeChosenInOneGroupLeavesTheModeOfTheOtherGroup', async () => {
+  const { session } = await started();
+  await after(session, (current) => current.openGroup('git'));
+
+  await after(session, (current) => current.chooseAgentMode(true));
+  await after(session, (current) => current.openGroup('pr'));
+  await after(session, (current) => current.chooseAgentMode(false));
+
+  expect(session.getState().query?.onlyAuthor).toEqual({ git: true, pr: false });
 });

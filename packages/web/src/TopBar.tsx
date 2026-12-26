@@ -1,6 +1,9 @@
-import type { Dashboard } from '@fluxion/core';
+import type { GroupResult } from '@fluxion/core';
 
-export type TopBarFacts = Pick<Dashboard, 'fetchedAt' | 'repositories' | 'range' | 'n' | 'workSchedule' | 'migration'>;
+export type TopBarFacts = Pick<
+  GroupResult,
+  'fetchedAt' | 'repositories' | 'range' | 'n' | 'workSchedule' | 'migration'
+>;
 import type { ReactNode } from 'react';
 import { migrationStatus } from './Migration.js';
 import { describeSchedule } from './Settings.js';
@@ -39,13 +42,13 @@ function Chips({ dashboard, noun, onRefresh }: { dashboard: TopBarFacts; noun: s
 
 interface TopBarProps {
   dashboard: TopBarFacts | null;
-  noun?: string;
+  noun: string;
   controls: ReactNode;
   onRefresh(): void;
   onStorage(): void;
 }
 
-export function TopBar({ dashboard, noun = 'merged PRs', controls, onRefresh, onStorage }: TopBarProps) {
+export function TopBar({ dashboard, noun, controls, onRefresh, onStorage }: TopBarProps) {
   return (
     <header className="topbar">
       <span className="brand">fluxion</span>

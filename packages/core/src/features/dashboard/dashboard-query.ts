@@ -1,9 +1,9 @@
-import { trendOf, type Trend } from '../../metrics/trend.js';
+import type { GroupMetric, GroupResult, GroupRow, LocalCacheCoverage } from '../../group-result.js';
+import { trendOf } from '../../metrics/trend.js';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
 import { trackMonths, type ProgressListener } from './dashboard-progress.js';
 import { summaryOf, type Sample, type SampleSummary } from '../../metrics/sample-summary.js';
 import { LOW_SAMPLE_THRESHOLD } from '../../metrics/low-sample.js';
-import type { MigrationFacts } from '../../repositories/migration.js';
 import { DamagedEntryLog, type DamagedEntries } from '../../caching/damaged-entries.js';
 import { bucketsOf, type PeriodBucket } from '../../calendar/periods.js';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
@@ -24,16 +24,14 @@ import type {
   PullRequestMetricDefinition,
   ShownPullRequestMetric,
 } from '../../metrics/definitions/types.js';
-import type { MetricChart } from '../../metrics/metric-chart.js';
-import type { ViewKind } from '../../metrics/view-kind.js';
-import { presentationOf, type MetricPresentation } from '../../metrics/presentation.js';
-import { sampleDistributionOf, type Distribution } from '../../metrics/distribution.js';
-import { reviewTimeMapOf, type ReviewTimeMap } from '../../metrics/review-time-map.js';
+import { presentationOf } from '../../metrics/presentation.js';
+import { sampleDistributionOf } from '../../metrics/distribution.js';
+import { reviewTimeMapOf } from '../../metrics/review-time-map.js';
 import { sharePanelOf, type SharePanel } from '../../metrics/share-panel.js';
 import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
-import { weeklyHeatmapOf, type WeeklyHeatmap } from '../../metrics/weekly-heatmap.js';
+import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
-import { localCacheCoverageOf, type LocalCacheCoverage } from './local-cache-coverage.js';
+import { localCacheCoverageOf } from './local-cache-coverage.js';
 
 export interface DashboardPorts extends MetricPorts {
   localCache: LocalCacheReader;
@@ -50,41 +48,12 @@ export interface DashboardRequest {
   options?: MetricOptions | undefined;
 }
 
-export interface DashboardRow extends SampleSummary, DateRange {
-  period: string;
-  inProgress?: true;
-}
+export type DashboardRow = GroupRow;
 
-export interface DashboardMetric {
-  id: string;
-  unit?: string;
-  presentation: MetricPresentation;
-  chart?: MetricChart;
-  view?: ViewKind;
-  rows: DashboardRow[];
-  singleValue: SampleSummary;
-  trend: Trend;
-  distribution?: Distribution;
-  weeklyHeatmap?: WeeklyHeatmap;
-  calendarHeatmap?: CalendarHeatmap;
-  reviewTimeMap?: ReviewTimeMap;
-  sharePanel?: SharePanel;
-  onlyAuthor?: boolean;
-  includeAgents?: boolean;
-}
+export type DashboardMetric = GroupMetric;
 
-export interface Dashboard {
-  period: QueryPeriod;
-  range: DateRange;
-  n: number;
-  fetchedAt: string;
+export interface Dashboard extends GroupResult {
   lowSampleThreshold: number;
-  dayPeriodMaxMonths: number;
-  repositories: string[];
-  workSchedule?: WorkSchedule;
-  migration?: MigrationFacts;
-  damaged?: DamagedEntries[];
-  localCache?: LocalCacheCoverage;
   metrics: DashboardMetric[];
 }
 

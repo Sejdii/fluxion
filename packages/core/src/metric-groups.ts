@@ -1,6 +1,6 @@
-import { queryDashboard, type Dashboard } from './features/dashboard/dashboard-query.js';
+import { queryDashboard } from './features/dashboard/dashboard-query.js';
 import type { ProgressListener } from './features/dashboard/dashboard-progress.js';
-import { queryGitDashboard, type GitDashboard } from './features/lines-changed/git-dashboard-query.js';
+import { queryGitDashboard } from './features/lines-changed/git-dashboard-query.js';
 import type { LocalCacheReader } from './caching/local-cache.js';
 import type { AgentListSetting } from './agent-list.js';
 import type { ExportReader } from './repositories/export-store.js';
@@ -9,8 +9,9 @@ import type { GitHistorySource, GitRepositoryFinder } from './source/git-history
 import type { PullRequestSource, RepositoryFinder } from './source/pull-request-source.js';
 import type { WorkSchedule } from './calendar/work-schedule.js';
 import type { Sprint } from './calendar/sprint.js';
+import type { GroupResult } from './group-result.js';
 import { gitProblemText } from './metrics/lines-changed.js';
-import type { MetricOptions } from './metrics/metric-option.js';
+import { declares, type MetricOptions } from './metrics/metric-option.js';
 import type { MetricInfo } from './metrics/metric-info.js';
 import { chartCountOf, infosOf } from './metrics/registry.js';
 
@@ -44,12 +45,14 @@ export interface GroupPorts {
   now(): Date;
 }
 
-export type GroupResult = Dashboard | GitDashboard;
+export type LoadingMessage = string | { counted: string; uncounted: string };
 
 export interface MetricGroup {
   id: string;
   label: string;
   description: string;
+  noun: string;
+  loadingMessages(): LoadingMessage[];
   metrics(): MetricInfo[];
   chartCount(): number;
   read(request: GroupReadRequest, ports: GroupPorts, onProgress?: ProgressListener): Promise<GroupResult>;
@@ -65,6 +68,9 @@ export interface GroupAvailability {
   id: string;
   label: string;
   description: string;
+  noun: string;
+  loadingMessages: LoadingMessage[];
+  includeAgents: boolean;
   chartCount: number;
   available: boolean;
   reason?: string;
@@ -97,6 +103,13 @@ const groups: readonly MetricGroup[] = [
     id: 'pr',
     label: 'Pull requests',
     description: 'Review waiting time, total review time and merged pull requests, read from GitHub through gh.',
+    noun: 'merged PRs',
+    loadingMessages: () => [
+      `Loading all ${chartCountOf('pr')} metrics…`,
+      { counted: 'Fetching {count} merged pull requests…', uncounted: 'Fetching pull requests…' },
+      'Computing medians…',
+      'Building charts…',
+    ],
     metrics: () => infosOf('pr'),
     chartCount: () => chartCountOf('pr'),
     unavailableReason: pullRequestsUnavailableReason,
@@ -119,6 +132,8 @@ const groups: readonly MetricGroup[] = [
     id: 'git',
     label: 'Git history',
     description: 'Lines changed and commits on the default branch, read from local git history without gh.',
+    noun: 'commits',
+    loadingMessages: () => ['Reading git history…', 'Adding up lines…', 'Building charts…'],
     metrics: () => infosOf('git'),
     chartCount: () => chartCountOf('git'),
     unavailableReason: gitHistoryUnavailableReason,
@@ -149,6 +164,19 @@ async function reasonsOf(
   return named.length > 0 ? named.join('; ') : null;
 }
 
+function factsOf(group: MetricGroup): Omit<GroupAvailability, 'available' | 'reason'> {
+  const { id, label, description, noun } = group;
+  return {
+    id,
+    label,
+    description,
+    noun,
+    loadingMessages: group.loadingMessages(),
+    includeAgents: group.metrics().some((metric) => declares(metric, 'includeAgents')),
+    chartCount: group.chartCount(),
+  };
+}
+
 export async function groupAvailability(
   repositories: readonly GroupRepository[],
   github: () => Promise<GithubAccess>,
@@ -157,8 +185,7 @@ export async function groupAvailability(
   const access = { github, git };
   return Promise.all(
     groups.map(async (group) => {
-      const { id, label, description } = group;
-      const listed = { id, label, description, chartCount: group.chartCount() };
+      const listed = factsOf(group);
       const reason = await reasonsOf(group, repositories, access);
       return reason ? { ...listed, available: false, reason } : { ...listed, available: true };
     }),

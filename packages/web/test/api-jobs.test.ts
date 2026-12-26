@@ -1,8 +1,13 @@
 import { expect, test, vi } from 'vitest';
-import { fetchDashboard, saveRange } from '../src/api.js';
+import { fetchGroupResult, saveRange } from '../src/api.js';
 import type { Query } from '../src/query.js';
 
-const query: Query = { repos: ['app'], since: '2025-01-01', until: '2026-11-22', period: 'monthly' };
+const query: Omit<Query, 'onlyAuthor'> = {
+  repos: ['app'],
+  since: '2025-01-01',
+  until: '2026-11-22',
+  period: 'monthly',
+};
 type Answer = () => Response;
 
 const answer =
@@ -29,7 +34,7 @@ function serve(...answers: Answer[]) {
 test('aQuickQueryNeedsOnlyTheStartRequest', async () => {
   const requests = serve(done);
 
-  const dashboard = await fetchDashboard(query, false, { pollMs: 0 });
+  const dashboard = await fetchGroupResult('pr', query, false, { pollMs: 0 });
 
   expect([dashboard, requests]).toEqual([{ n: 3 }, ['POST /api/pr/jobs']]);
 });
@@ -38,7 +43,7 @@ test('aRunningJobIsPolledUntilItsResultAndReportsProgress', async () => {
   const requests = serve(running(1), running(4), done);
   const reported: number[] = [];
 
-  const dashboard = await fetchDashboard(query, false, {
+  const dashboard = await fetchGroupResult('pr', query, false, {
     pollMs: 0,
     onProgress: (progress) => reported.push(progress.fetchedMonths),
   });
@@ -53,14 +58,14 @@ test('aRunningJobIsPolledUntilItsResultAndReportsProgress', async () => {
 test('aFailedJobRejectsWithItsError', async () => {
   serve(running(1), answer(502, { error: 'acme/app: boom' }));
 
-  await expect(fetchDashboard(query, false, { pollMs: 0 })).rejects.toThrow('acme/app: boom');
+  await expect(fetchGroupResult('pr', query, false, { pollMs: 0 })).rejects.toThrow('acme/app: boom');
 });
 
 test('anAbortedLoadStopsPolling', async () => {
   const requests = serve(running(1), running(2));
   const controller = new AbortController();
 
-  const loading = fetchDashboard(query, false, {
+  const loading = fetchGroupResult('pr', query, false, {
     pollMs: 0,
     signal: controller.signal,
     onProgress: () => controller.abort(),
@@ -73,13 +78,13 @@ test('anAbortedLoadStopsPolling', async () => {
 test('aPollThatIsLostOrTimesOutIsRepeated', async () => {
   serve(running(1), lost, gatewayTimeout, done);
 
-  await expect(fetchDashboard(query, false, { pollMs: 0 })).resolves.toEqual({ n: 3 });
+  await expect(fetchGroupResult('pr', query, false, { pollMs: 0 })).resolves.toEqual({ n: 3 });
 });
 
 test('pollingGivesUpAfterThreeFailuresInARow', async () => {
   serve(running(1), gatewayTimeout, gatewayTimeout, gatewayTimeout, done);
 
-  await expect(fetchDashboard(query, false, { pollMs: 0 })).rejects.toThrow('HTTP 504');
+  await expect(fetchGroupResult('pr', query, false, { pollMs: 0 })).rejects.toThrow('HTTP 504');
 });
 
 test('savingARangeIsAJobPolledUntilItAnswersTheCoverage', async () => {

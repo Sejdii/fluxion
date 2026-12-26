@@ -1,7 +1,7 @@
 import type { ShownSprint } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
-import { fakeSource } from './fake-source.js';
+import { byGroup, fakeSource } from './fake-source.js';
 import type { Query } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
 import { aDashboard } from './builders/dashboard.js';
@@ -26,10 +26,12 @@ function world(initial: ShownSprint | null, timeZone: string | null) {
       sprint = { ...shown, sprint: { start, end } };
       return sprint;
     },
-    dashboard: async (query) => {
-      loaded.push(query.period);
-      return aDashboard({ period: query.period });
-    },
+    result: byGroup({
+      pr: async (query) => {
+        loaded.push(query.period);
+        return aDashboard({ period: query.period });
+      },
+    }),
   });
   const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
   return { session, loaded, asked };
@@ -61,7 +63,7 @@ test('choosingSprintWithNoSprintSetLoadsNoDataAndAsksForTheDates', async () => {
 
   expect({ loaded, state: session.getState() }).toMatchObject({
     loaded: [],
-    state: { loading: false, error: null, dashboard: null, sprint: null, query: { period: 'sprint' } },
+    state: { loading: false, error: null, results: {}, sprint: null, query: { period: 'sprint' } },
   });
 });
 
@@ -73,7 +75,7 @@ test('choosingSprintWithASprintSetLoadsTheDashboardPerSprintAndKeepsTheSpan', as
 
   expect({ loaded, state: session.getState() }).toMatchObject({
     loaded: ['sprint'],
-    state: { loading: false, sprint: shown, dashboard: { period: 'sprint' } },
+    state: { loading: false, sprint: shown, results: { pr: { period: 'sprint' } } },
   });
 });
 
@@ -95,7 +97,12 @@ test('savingTheSprintLoadsTheChartsAgainWithoutARestart', async () => {
 
   expect({ loaded, state: session.getState() }).toMatchObject({
     loaded: ['sprint'],
-    state: { loading: false, sprintError: null, sprint: { sprint: shown.sprint }, dashboard: { period: 'sprint' } },
+    state: {
+      loading: false,
+      sprintError: null,
+      sprint: { sprint: shown.sprint },
+      results: { pr: { period: 'sprint' } },
+    },
   });
 });
 

@@ -1,7 +1,7 @@
 import type { Dashboard } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
-import { fakeSource } from './fake-source.js';
+import { byGroup, fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
 import { aDashboard } from './builders/dashboard.js';
 import { aLocalCacheCoverage, aLocalCacheStorage, aLocalCacheSummary } from './builders/local-cache.js';
@@ -43,7 +43,9 @@ function storageSource(summary: { bytes: number }) {
 async function loaded(shown: Partial<Dashboard> = { localCache: coverage([]) }, { failAutoSave = false } = {}) {
   const summary = aLocalCacheSummary();
   const source = fakeSource({
-    dashboard: async () => aDashboard({ ...shown, ...(summary.autoSave ? { localCache: coverage(['2026-10']) } : {}) }),
+    result: byGroup({
+      pr: async () => aDashboard({ ...shown, ...(summary.autoSave ? { localCache: coverage(['2026-10']) } : {}) }),
+    }),
     localCache: async () => ({ ...summary }),
     turnAutoSave: async (on) => {
       if (failAutoSave) throw new Error('disk full');
@@ -74,7 +76,8 @@ test('savingTheRangeReplacesTheCoverageOfTheShownDashboardAndTheSizeOnDisk', asy
   session.saveRange();
   await settle();
 
-  const { dashboard, localCache, saving } = session.getState();
+  const { results, localCache, saving } = session.getState();
+  const dashboard = results['pr'];
   expect([dashboard?.localCache, localCache, saving]).toEqual([
     coverage(['2026-10']),
     { autoSave: false, bytes: 4096 },
@@ -114,7 +117,7 @@ test('turningAutoSaveOnShowsTheCoverageOfTheMonthsItWrote', async () => {
   session.turnAutoSave(true);
   await settle();
 
-  expect(session.getState().dashboard?.localCache).toEqual(coverage(['2026-10']));
+  expect(session.getState().results['pr']?.localCache).toEqual(coverage(['2026-10']));
 });
 
 test('openingTheStorageDrawerLoadsTheStorageOfTheLocalCache', async () => {

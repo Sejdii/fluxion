@@ -1,8 +1,8 @@
 import type { Dashboard } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
-import { fakeSource } from './fake-source.js';
-import type { Query } from '../src/query.js';
+import { byGroup, fakeSource } from './fake-source.js';
+import type { GroupQuery } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
 
 const utcSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
@@ -12,16 +12,16 @@ const warsawSchedule = { ...utcSchedule, timeZone: 'Europe/Warsaw' };
 const lateInTheMonth = new Date('2026-11-30T23:30:00Z');
 
 async function startedLate({ server = null as string | null, stored = {} as Record<string, string> } = {}) {
-  const loads: Query[] = [];
+  const loads: GroupQuery[] = [];
   const source = fakeSource({
     timeZone: async () => server,
     count: async () => 5000,
-    dashboard: (query) => (loads.push(query), new Promise<Dashboard>(() => undefined)),
+    result: byGroup({ pr: (query: GroupQuery) => (loads.push(query), new Promise<Dashboard>(() => undefined)) }),
   });
   const session = createLoadSession({ source, storage: memoryStorage(stored), today: () => lateInTheMonth });
   session.start();
   await settle();
-  return { session, first: loads[0] as Query };
+  return { session, first: loads[0] as GroupQuery };
 }
 
 test('theStartingRangeEndsOnTodayInTheStoredScheduleTimeZone', async () => {

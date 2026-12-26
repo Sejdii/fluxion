@@ -1,3 +1,4 @@
+import type { LocalCacheCoverage, RepositoryCoverage } from '../../group-result.js';
 import { mapWithConcurrency } from '../../caching/concurrency.js';
 import { localCacheSlotsOf, monthOf, monthsOfRange, type LocalCacheSlot } from '../../caching/ended-months.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
@@ -7,18 +8,6 @@ import { locationName } from '../../repositories/location.js';
 import type { SelectedHistory } from '../../repositories/selected-history.js';
 
 const MAX_CONCURRENT_READS = 3;
-
-export interface RepositoryCoverage {
-  repository: string;
-  months: string[];
-  cached: string[];
-}
-
-export interface LocalCacheCoverage {
-  months: string[];
-  inProgress: string | null;
-  repositories: RepositoryCoverage[];
-}
 
 interface CheckedSlot {
   repository: string;

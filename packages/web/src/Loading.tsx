@@ -1,35 +1,25 @@
-import type { DashboardProgress } from '@fluxion/core';
+import type { DashboardProgress, LoadingMessage } from '@fluxion/core';
 import { useEffect, useState, type CSSProperties } from 'react';
 
 export const SKELETON_DELAY_MS = 150;
 const MESSAGE_INTERVAL_MS = 1800;
-const GIT_MESSAGES = ['Reading git history…', 'Adding up lines…', 'Building charts…'];
 
-export interface LoadingFacts {
-  git: boolean;
-  chartCount: number | undefined;
+function textOf(message: LoadingMessage, pullRequestCount: number | null): string {
+  if (typeof message === 'string') return message;
+  if (pullRequestCount === null) return message.uncounted;
+  return message.counted.replace('{count}', pullRequestCount.toLocaleString('en-US'));
 }
 
-function messagesFor(pullRequestCount: number | null, { git, chartCount }: LoadingFacts): string[] {
-  if (git) return GIT_MESSAGES;
-  const fetching =
-    pullRequestCount === null
-      ? 'Fetching pull requests…'
-      : `Fetching ${pullRequestCount.toLocaleString('en-US')} merged pull requests…`;
-  const loading = chartCount === undefined ? 'Loading metrics…' : `Loading all ${chartCount} metrics…`;
-  return [loading, fetching, 'Computing medians…', 'Building charts…'];
-}
 const THREE = [0, 1, 2];
 const LAYER_STYLE = { '--delay': `${SKELETON_DELAY_MS}ms` } as CSSProperties;
 
-function useCyclingMessage(pullRequestCount: number | null, facts: LoadingFacts): string {
-  const messages = messagesFor(pullRequestCount, facts);
+function useCyclingMessage(messages: string[]): string {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => setIndex((current) => (current + 1) % messages.length), MESSAGE_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, []);
-  return messages[index] ?? '';
+  }, [messages.length]);
+  return messages[index % messages.length] ?? '';
 }
 
 export function RailSkeleton({ count }: { count: number }) {
@@ -47,8 +37,8 @@ export function RailSkeleton({ count }: { count: number }) {
   );
 }
 
-function StatusLine({ pullRequestCount, facts }: { pullRequestCount: number | null; facts: LoadingFacts }) {
-  const message = useCyclingMessage(pullRequestCount, facts);
+function StatusLine({ messages }: { messages: string[] }) {
+  const message = useCyclingMessage(messages);
   return (
     <div className="loading-status" role="status" aria-live="polite">
       <span className="pulse" aria-hidden="true" />
@@ -97,12 +87,12 @@ function StageSkeleton() {
 
 export function DetailSkeleton({
   pullRequestCount,
-  facts,
+  messages = ['Loading metrics…'],
   progress,
   onCancel,
 }: {
   pullRequestCount: number | null;
-  facts: LoadingFacts;
+  messages: LoadingMessage[] | undefined;
   progress: DashboardProgress | null;
   onCancel(): void;
 }) {
@@ -110,7 +100,7 @@ export function DetailSkeleton({
     <main className="stage" aria-busy="true">
       <div className="progress-bar loading-layer" style={LAYER_STYLE} aria-hidden="true" />
       <div className="loading-layer stage-skeleton" style={LAYER_STYLE} data-testid="loading-layer">
-        <StatusLine pullRequestCount={pullRequestCount} facts={facts} />
+        <StatusLine messages={messages.map((message) => textOf(message, pullRequestCount))} />
         {progress ? <JobProgress progress={progress} onCancel={onCancel} /> : null}
         <StageSkeleton />
       </div>

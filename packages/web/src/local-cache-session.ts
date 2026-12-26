@@ -1,10 +1,11 @@
-import type { Dashboard, LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
-import { queryKey, type Query } from './query.js';
+import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
+import type { GroupLoader } from './group-loader.js';
+import type { HookContext } from './loader.js';
+import type { GroupQuery, Query } from './query.js';
 import { refreshStorage, type StorageRefreshContext } from './storage-session.js';
 
 interface LocalCacheState {
   query: Query | null;
-  dashboard: Dashboard | null;
   localCache: LocalCacheSummary | null;
   saving: boolean;
   localCacheError: string | null;
@@ -12,51 +13,36 @@ interface LocalCacheState {
   storage: LocalCacheStorage | null;
 }
 
-export interface SummaryContext {
-  source: { localCache(): Promise<LocalCacheSummary> };
-  store: { update(change: { localCache: LocalCacheSummary }): void };
-}
-
 export interface LocalCacheContext extends StorageRefreshContext {
   source: StorageRefreshContext['source'] &
-    SummaryContext['source'] & {
+    HookContext['source'] & {
       turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
-      saveRange(query: Query): Promise<LocalCacheCoverage>;
-      dashboard(query: Query, refresh: boolean): Promise<Dashboard>;
+      saveRange(query: GroupQuery): Promise<LocalCacheCoverage>;
     };
   store: { getState(): LocalCacheState; update(change: Partial<LocalCacheState>): void };
-  pullRequests: {
-    updateCoverage(query: Query, localCache: LocalCacheCoverage): void;
-    forget(): void;
-  };
+  cached: Pick<GroupLoader, 'asked' | 'fresh' | 'forget' | 'updateCoverage'> | undefined;
 }
 
-export function showLocalCacheSummary({ source, store }: SummaryContext): void {
+export function showLocalCacheSummary({ source, store }: HookContext): void {
   source.localCache().then(
     (localCache) => store.update({ localCache }),
     () => undefined,
   );
 }
 
-function showCoverage(context: LocalCacheContext, query: Query, localCache: LocalCacheCoverage): void {
-  context.pullRequests.updateCoverage(query, localCache);
-  const { dashboard, query: shown } = context.store.getState();
-  if (dashboard && shown && queryKey(shown) === queryKey(query))
-    context.store.update({ dashboard: { ...dashboard, localCache } });
-}
-
 export function afterDelete(context: LocalCacheContext): void {
-  context.pullRequests.forget();
+  context.cached?.forget();
   showFreshCoverage(context);
 }
 
 export function saveRange(context: LocalCacheContext): void {
   const { query, saving } = context.store.getState();
-  if (!query || saving) return;
+  const { cached } = context;
+  if (!query || !cached || saving) return;
   context.store.update({ saving: true, localCacheError: null });
-  context.source.saveRange(query).then(
+  context.source.saveRange(cached.asked(query)).then(
     (localCache) => {
-      showCoverage(context, query, localCache);
+      cached.updateCoverage(query, localCache);
       context.store.update({ saving: false });
       showLocalCacheSummary(context);
       refreshStorage(context);
@@ -65,11 +51,11 @@ export function saveRange(context: LocalCacheContext): void {
   );
 }
 
-function showFreshCoverage(context: LocalCacheContext): void {
-  const { query } = context.store.getState();
-  if (!query) return;
-  context.source.dashboard(query, false).then(
-    ({ localCache }) => localCache && showCoverage(context, query, localCache),
+function showFreshCoverage({ store, cached }: LocalCacheContext): void {
+  const { query } = store.getState();
+  if (!query || !cached) return;
+  cached.fresh(query).then(
+    ({ localCache }) => localCache && cached.updateCoverage(query, localCache),
     () => undefined,
   );
 }

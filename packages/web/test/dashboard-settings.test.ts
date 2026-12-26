@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import { areSettingsValid, loadSettings, rememberSettings, type DashboardSettings } from '../src/dashboard-settings.js';
-import { queryString, type Query } from '../src/query.js';
+import { queryString, type GroupQuery } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
 
 const schedule = { days: ['mon' as const, 'fri' as const], start: '08:00', end: '16:30', timeZone: 'UTC' };
-const query: Query = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' };
+const query: GroupQuery = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' };
 
 test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: null }])(
   'aRememberedSettingComesBack%#',

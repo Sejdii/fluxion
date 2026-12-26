@@ -1,4 +1,4 @@
-import type { MetricOptions, Period } from '@fluxion/core';
+import type { Period } from '@fluxion/core';
 import { settingsKey, settingsParams, type DashboardSettings } from './dashboard-settings.js';
 
 export type { Period };
@@ -8,8 +8,9 @@ export interface Range {
   until: string;
 }
 
-export interface AgentChoices extends Pick<MetricOptions, 'onlyAuthor' | 'includeAgents'> {
-  gitOnlyAuthor?: boolean;
+export interface AgentChoices {
+  onlyAuthor?: Readonly<Record<string, boolean>>;
+  includeAgents?: boolean;
 }
 
 export interface Query extends Range, DashboardSettings, AgentChoices {
@@ -18,17 +19,30 @@ export interface Query extends Range, DashboardSettings, AgentChoices {
   fitPeriod?: boolean;
 }
 
-const SENT_AGENT_CHOICES = ['onlyAuthor', 'includeAgents'] as const;
+export interface GroupQuery extends Omit<Query, 'onlyAuthor'> {
+  onlyAuthor?: boolean;
+}
 
-export function agentChoicesOf(query: AgentChoices): Required<AgentChoices> {
+interface AskedGroup {
+  id: string;
+  includeAgents: boolean;
+}
+
+export function groupQueryOf(query: Query, { id, includeAgents }: AskedGroup): GroupQuery {
   return {
-    onlyAuthor: query.onlyAuthor === true,
-    gitOnlyAuthor: query.gitOnlyAuthor === true,
-    includeAgents: query.includeAgents === true,
+    ...query,
+    onlyAuthor: query.onlyAuthor?.[id] === true,
+    includeAgents: includeAgents && query.includeAgents === true,
   };
 }
 
-function sentChoicesOf(query: AgentChoices) {
+const SENT_AGENT_CHOICES = ['onlyAuthor', 'includeAgents'] as const;
+
+export function agentChoicesOf({ onlyAuthor = {}, includeAgents = false }: AgentChoices): Required<AgentChoices> {
+  return { onlyAuthor, includeAgents };
+}
+
+function sentChoicesOf(query: GroupQuery) {
   return SENT_AGENT_CHOICES.filter((name) => query[name]);
 }
 
@@ -39,12 +53,12 @@ function isoDate(date: Date): string {
   return date.toISOString().slice(0, DATE_LENGTH);
 }
 
-export function defaultQuery(repos: string[], today: Date): Query {
+export function defaultQuery(repos: string[], today: Date): Omit<Query, 'onlyAuthor'> {
   const since = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - (DEFAULT_MONTHS - 1), 1));
   return { repos, since: isoDate(since), until: isoDate(today), period: 'monthly' };
 }
 
-export function countQueryString(query: Query): string {
+export function countQueryString(query: GroupQuery): string {
   return new URLSearchParams({
     repos: query.repos.join(','),
     since: query.since,
@@ -53,7 +67,7 @@ export function countQueryString(query: Query): string {
   }).toString();
 }
 
-export function queryKey(query: Query): string {
+export function queryKey(query: GroupQuery): string {
   const repos = [...query.repos].sort().join(',');
   const fit = query.fitPeriod ? ['fit'] : [];
   return [repos, query.since, query.until, query.period, settingsKey(query), ...sentChoicesOf(query), ...fit].join('|');
@@ -63,7 +77,7 @@ export function selectionKey(query: Query): string {
   return queryKey({ ...withoutFit(query), period: 'monthly', onlyAuthor: false, includeAgents: false });
 }
 
-export function queryString(query: Query, refresh: boolean): string {
+export function queryString(query: GroupQuery, refresh: boolean): string {
   const params = new URLSearchParams({
     repos: query.repos.join(','),
     since: query.since,

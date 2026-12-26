@@ -48,6 +48,7 @@ function topBar(overrides: Partial<Dashboard>): string {
   return renderToStaticMarkup(
     <TopBar
       dashboard={dashboardWith(overrides)}
+      noun="merged PRs"
       controls={null}
       onRefresh={() => undefined}
       onStorage={() => undefined}
