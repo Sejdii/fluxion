@@ -9,6 +9,8 @@ export default {
     },
     {
       name: 'cli-adapter-tests-never-compose',
+      comment:
+        'Tests that compose real core belong in packages/cli/test/module/; edge cases belong in core unit tests.',
       severity: 'error',
       from: { path: '^packages/cli/test/', pathNot: '^packages/cli/test/module/' },
       to: { path: '^packages/cli/src/(composition|config|index)\\.ts$', dependencyTypesNot: ['type-only'] },
