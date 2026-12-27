@@ -148,6 +148,10 @@ _Avoid_: Rollback, undo commit
 The share of the commits of a period that are revert commits: the number of revert commits divided by **Commits**, as a percentage, pooled over every selected repository. A commit belongs to the period of its committer date. A period or range with no commits has no revert rate, which is not the same as 0 %, and it is left out of the **trend**. There is no minimum number of commits, so a quiet period can show a high rate; the revert count and the commit count are shown with it. It is a metric of the git history group with one statistic, the rate, and no daily rate.
 _Avoid_: Rollback rate, revert count, revert share
 
+**Total lines**:
+The number of lines in the files tracked on a repository's **default branch** at the end of a period, pooled over every selected repository. Every line of every text file counts, including blank lines and comments, with no exclusions, and a binary file counts as 0. Files that git does not track, such as ignored ones, never count. It is a size at a moment and not a sum over the period, so a period without commits keeps the previous value and the period in progress shows today's. Lines count from the moment they land on the default branch, by the committer date of the commit that brought them there, a merge commit included. A period that ends before the first commit of every selected repository has no value, and a repository that starts later adds 0 until then. A **range** only limits which periods are shown: every value includes all earlier history. The value of a whole range is the size at its end, shown with the net change over the range. It has no daily rate, and neither direction of its **trend** is good or bad. It is a metric of the git history group.
+_Avoid_: Lines of code, LOC, code size, lines changed (a different measure, how much the code moved)
+
 **Lines added**:
 The added part of lines changed.
 _Avoid_: Insertions
@@ -243,7 +247,7 @@ The merged PRs of the whole range grouped into fixed bins of **PR size** (under 
 _Avoid_: Size distribution (a **distribution** counts PRs, this compares their durations), size correlation, size buckets
 
 **Trend**:
-The direction of a metric across the usable periods of the range, read on its headline statistic (the median, or the total for PRs merged): the median of its first periods against the median of its last periods. Each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years, so a trend needs at least 6 usable periods. A period is usable unless it is in progress or a low sample, or, for a total, partial. When the first periods are left out, the ends can span more periods than they count.
+The direction of a metric across the usable periods of the range, read on its headline statistic (the median, or the total for PRs merged): the median of its first periods against the median of its last periods. Each end is a third of the usable periods, at most 10 days, 8 weeks, 3 months or 2 years, so a trend needs at least 6 usable periods. A period is usable unless it is in progress or a low sample, or, for a total, partial. **Total lines** is a size and not a total in this sense, so its partial periods are usable. When the first periods are left out, the ends can span more periods than they count.
 _Avoid_: Slope
 
 **Trend verdict**:
