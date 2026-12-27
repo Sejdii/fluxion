@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheUseCases } from '@fluxion/pull-requests';
 import type { DashboardQuery } from '@fluxion/insight';
-import { createDashboardServer } from '../src/index.js';
-import { fakeLocalCache } from '../../pull-requests/test/domain/use-case-fakes.js';
-import { fakeDependencies } from './fake-dependencies.js';
+import { pullRequestRoutes } from '../../src/http/index.js';
+import { fakeDashboard, fakeLocalCache, fakePullRequests } from '../domain/use-case-fakes.js';
+import { hosted } from './hosted.js';
 
 const coverage: LocalCacheCoverage = {
   months: ['2026-04'],
@@ -56,9 +56,8 @@ function harness({ saving = Promise.resolve(coverage), quickAnswerMs = 1000 } = 
       return saving;
     },
   });
-  const useCase = fakeDependencies({ localCache });
-  const app = createDashboardServer(useCase, { staticRoot: '/srv/web', quickAnswerMs });
-  const request = (path: string, init?: RequestInit) => app.request(path, init);
+  const routes = pullRequestRoutes({ dashboard: fakeDashboard(), pullRequests: fakePullRequests(), localCache });
+  const request = hosted(routes, { quickAnswerMs });
   return Object.assign(state, { request });
 }
 

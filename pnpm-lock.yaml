@@ -299,7 +299,11 @@ importers:
         specifier: workspace:*
         version: link:../insight
 
-  packages/insight: {}
+  packages/insight:
+    dependencies:
+      hono:
+        specifier: ^5.0.4
+        version: 5.0.4
 
   packages/people:
     dependencies:
@@ -324,6 +328,9 @@ importers:
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace
+      hono:
+        specifier: ^5.0.4
+        version: 5.0.4
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -340,9 +347,6 @@ importers:
       '@fluxion/people':
         specifier: workspace:*
         version: link:../people
-      '@fluxion/pull-requests':
-        specifier: workspace:*
-        version: link:../pull-requests
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace
@@ -352,6 +356,10 @@ importers:
       hono:
         specifier: ^5.0.4
         version: 5.0.4
+    devDependencies:
+      '@fluxion/pull-requests':
+        specifier: workspace:*
+        version: link:../pull-requests
 
   packages/test-git: {}
 

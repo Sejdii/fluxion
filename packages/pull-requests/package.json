@@ -5,13 +5,15 @@
   "type": "module",
   "exports": {
     ".": "./src/domain/index.ts",
-    "./adapters": "./src/adapters/index.ts"
+    "./adapters": "./src/adapters/index.ts",
+    "./http": "./src/http/index.ts"
   },
   "dependencies": {
     "@fluxion/github": "workspace:*",
     "@fluxion/insight": "workspace:*",
     "@fluxion/people": "workspace:*",
     "@fluxion/workspace": "workspace:*",
+    "hono": "^5.0.4",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
