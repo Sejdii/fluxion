@@ -12,7 +12,7 @@ import {
   type WorkSchedule,
   type Sprint,
 } from '@fluxion/insight';
-import { gitMetrics } from './metrics/definitions/git.ts';
+import { commitMetrics } from './metrics/definitions/git.ts';
 import type {
   CommitCount,
   CommitMeasurement,
@@ -200,8 +200,8 @@ function metricsOf(
   period: QueryPeriod,
   measurement: CommitMeasurement,
 ): GitDashboardMetric[] {
-  const summed = gitMetrics.flatMap((definition) => (definition.dailyRate ? totalAndRateOf(definition) : []));
-  const others = gitMetrics
+  const summed = commitMetrics.flatMap((definition) => (definition.dailyRate ? totalAndRateOf(definition) : []));
+  const others = commitMetrics
     .filter((definition) => !definition.dailyRate)
     .map((definition) => wholeRangeReadingOf(definition, measurement));
   const readings = [...summed.map(({ total }) => total), ...summed.map(({ rate }) => rate), ...others];
