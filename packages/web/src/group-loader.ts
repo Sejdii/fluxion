@@ -1,31 +1,32 @@
 import type { DashboardProgress, GroupResult } from '@fluxion/insight';
-import type { LocalCacheCoverage } from '@fluxion/pull-requests';
+import type { ProductSession } from '@fluxion/insight/web';
 import type { LoadOptions } from './api.js';
-import { panelOfKind } from './panel-of-kind.js';
 import { rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';
-import type { ForgetsResults, HookContext, LoaderHooks, OpeningState, OpensGroup, ReloadsInPlace } from './loader.js';
-import { groupQueryOf, queryKey, type GroupQuery, type Query } from './query.js';
+import type { ForgetsResults, OpeningState, OpensGroup, ReloadsInPlace } from './loader.js';
+import { countQueryString, groupQueryOf, queryKey, type GroupQuery, type Query } from './query.js';
 import type { Ticket } from './session-store.js';
 import { settledView } from './zoom-session.js';
 
 export interface LoaderContext {
-  source: HookContext['source'] & {
+  source: {
     result(group: string, query: GroupQuery, refresh: boolean, options?: LoadOptions): Promise<GroupResult>;
   };
   storage: SettingsStorage | undefined;
-  store: HookContext['store'] & { getState(): OpeningState; update(change: Partial<OpeningState>): void };
+  store: { getState(): OpeningState; update(change: Partial<OpeningState>): void };
 }
+
+type Change = (result: GroupResult) => GroupResult;
 
 export interface GroupLoader extends OpensGroup, ForgetsResults, ReloadsInPlace {
   asked(query: Query): GroupQuery;
   fresh(query: Query): Promise<GroupResult>;
-  updateCoverage(query: Query, localCache: LocalCacheCoverage): void;
+  update(query: Query, change: Change): void;
 }
 
 interface Group {
   context: LoaderContext;
   id: string;
-  hooks: LoaderHooks;
+  session: ProductSession | undefined;
   cache: Map<string, GroupResult>;
 }
 
@@ -46,25 +47,32 @@ async function resolve(group: Group, query: Query, { refresh, ...options }: Load
   const cached = refresh ? undefined : group.cache.get(key);
   if (cached) return cached;
   const result = await group.context.source.result(group.id, asked, refresh, options);
-  if (!query.fitPeriod || !panelOfKind(result.panels, 'local-cache')) group.cache.set(key, result);
+  if (!query.fitPeriod || !group.session?.mayChange?.(result)) group.cache.set(key, result);
   return result;
 }
 
 function show(group: Group, result: GroupResult, { query, ticket }: Opening): void {
   if (!ticket.isCurrent()) return;
-  const { context, id, hooks, cache } = group;
+  const { context, id, session, cache } = group;
   rememberSettings(context.storage, query);
   const view = settledView(context, query, withServerSettings(query, result), result);
   cache.set(queryKey(askedOf(group, view.query)), result);
   const results = { ...context.store.getState().results, [id]: result };
   ticket.apply({ loading: false, results, ...view });
-  hooks.loaded?.(context);
+  session?.loaded?.();
+}
+
+function count({ session }: Group, asked: GroupQuery, ticket: Ticket<OpeningState>): void {
+  void session?.loadingCount?.(countQueryString(asked)).then(
+    (loadingCount) => ticket.apply({ loadingCount }),
+    () => undefined,
+  );
 }
 
 function open(group: Group, opening: Opening): void {
   const { query, refresh, ticket } = opening;
   const asked = askedOf(group, query);
-  if (refresh || !group.cache.has(queryKey(asked))) group.hooks.fetching?.(group.context, asked, ticket);
+  if (refresh || !group.cache.has(queryKey(asked))) count(group, asked, ticket);
   const onProgress = (progress: DashboardProgress) => ticket.apply({ progress });
   resolve(group, query, { refresh, signal: ticket.signal, onProgress }).then(
     (result) => show(group, result, opening),
@@ -80,30 +88,25 @@ async function reload(group: Group, query: Query, options: LoadOptions): Promise
   return result;
 }
 
-function withCoverage(result: GroupResult, coverage: LocalCacheCoverage): GroupResult {
-  const panels = result.panels?.map((panel) => (panel.kind === 'local-cache' ? { ...panel, coverage } : panel));
-  return panels ? { ...result, panels } : result;
-}
-
-function updateCoverage(group: Group, query: Query, coverage: LocalCacheCoverage): void {
+function update(group: Group, query: Query, change: Change): void {
   const { context, id, cache } = group;
   const key = queryKey(askedOf(group, query));
   const saved = cache.get(key);
-  if (saved) cache.set(key, withCoverage(saved, coverage));
+  if (saved) cache.set(key, change(saved));
   const { query: shown, results } = context.store.getState();
   const result = results[id];
   if (result && shown && queryKey(askedOf(group, shown)) === key)
-    context.store.update({ results: { ...results, [id]: withCoverage(result, coverage) } });
+    context.store.update({ results: { ...results, [id]: change(result) } });
 }
 
-export function createGroupLoader(context: LoaderContext, id: string, hooks: LoaderHooks = {}): GroupLoader {
-  const group: Group = { context, id, hooks, cache: new Map() };
+export function createGroupLoader(context: LoaderContext, id: string, session?: ProductSession): GroupLoader {
+  const group: Group = { context, id, session, cache: new Map() };
   return {
     open: (query, refresh, ticket) => open(group, { query, refresh, ticket }),
     forget: () => group.cache.clear(),
     reload: (query, options) => reload(group, query, options),
     asked: (query) => askedOf(group, query),
     fresh: (query) => context.source.result(id, askedOf(group, query), false),
-    updateCoverage: (query, coverage) => updateCoverage(group, query, coverage),
+    update: (query, change) => update(group, query, change),
   };
 }

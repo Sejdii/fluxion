@@ -10,6 +10,7 @@ import {
   aLocalCacheStorage,
   aLocalCacheSummary,
 } from './builders/local-cache.js';
+import { pullRequestsOver } from './builders/products.js';
 
 const coverage = (cached: string[]) =>
   aLocalCacheCoverage({ repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached }] });
@@ -55,6 +56,8 @@ async function loaded(
       pr: async () =>
         aDashboard({ ...shown, ...(summary.autoSave ? { panels: [aLocalCachePanel(coverage(['2026-10']))] } : {}) }),
     }),
+  });
+  const { products, cache } = pullRequestsOver({
     localCache: async () => ({ ...summary }),
     turnAutoSave: async (on) => {
       if (failAutoSave) throw new Error('disk full');
@@ -67,25 +70,27 @@ async function loaded(
       return coverage(['2026-10']);
     },
   });
-  const session = createLoadSession({ source, storage: memoryStorage(), today: () => new Date('2026-11-22') });
+  const today = () => new Date('2026-11-22');
+  const session = createLoadSession({ source, products, storage: memoryStorage(), today });
   session.start();
   await settle();
-  return session;
+  return { session, cache: cache() };
 }
 
 test('aLoadedDashboardFetchesTheLocalCacheSummary', async () => {
-  const session = await loaded();
+  const { cache } = await loaded();
 
-  expect(session.getState().localCache).toEqual({ autoSave: false, bytes: 0 });
+  expect(cache.getState().localCache).toEqual({ autoSave: false, bytes: 0 });
 });
 
 test('savingTheRangeReplacesTheCoverageOfTheShownDashboardAndTheSizeOnDisk', async () => {
-  const session = await loaded();
+  const { session, cache } = await loaded();
 
-  session.saveRange();
+  cache.saveRange();
   await settle();
 
-  const { results, localCache, saving } = session.getState();
+  const { results } = session.getState();
+  const { localCache, saving } = cache.getState();
   const dashboard = results['pr'];
   expect([dashboard?.panels, localCache, saving]).toEqual([
     [aLocalCachePanel(coverage(['2026-10']))],
@@ -95,84 +100,84 @@ test('savingTheRangeReplacesTheCoverageOfTheShownDashboardAndTheSizeOnDisk', asy
 });
 
 test('turningAutoSaveOnShowsTheNewSetting', async () => {
-  const session = await loaded();
+  const { cache } = await loaded();
 
-  session.turnAutoSave(true);
+  cache.turnAutoSave(true);
   await settle();
 
-  expect(session.getState().localCache).toEqual({ autoSave: true, bytes: 0 });
+  expect(cache.getState().localCache).toEqual({ autoSave: true, bytes: 0 });
 });
 
 test('theAutoSaveSwitchMovesBeforeTheServerAnswers', async () => {
-  const session = await loaded();
+  const { cache } = await loaded();
 
-  session.turnAutoSave(true);
+  cache.turnAutoSave(true);
 
-  expect(session.getState().localCache?.autoSave).toBe(true);
+  expect(cache.getState().localCache?.autoSave).toBe(true);
 });
 
 test('theAutoSaveSwitchMovesBackWhenTheServerFails', async () => {
-  const session = await loaded({ panels: [aLocalCachePanel(coverage([]))] }, { failAutoSave: true });
+  const { cache } = await loaded({ panels: [aLocalCachePanel(coverage([]))] }, { failAutoSave: true });
 
-  session.turnAutoSave(true);
+  cache.turnAutoSave(true);
   await settle();
 
-  expect([session.getState().localCache?.autoSave, session.getState().localCacheError]).toEqual([false, 'disk full']);
+  expect([cache.getState().localCache?.autoSave, cache.getState().localCacheError]).toEqual([false, 'disk full']);
 });
 
 test('turningAutoSaveOnShowsTheCoverageOfTheMonthsItWrote', async () => {
-  const session = await loaded();
+  const { session, cache } = await loaded();
 
-  session.turnAutoSave(true);
+  cache.turnAutoSave(true);
   await settle();
 
   expect(session.getState().results['pr']?.panels).toEqual([aLocalCachePanel(coverage(['2026-10']))]);
 });
 
 test('openingTheStorageDrawerLoadsTheStorageOfTheLocalCache', async () => {
-  const session = await loaded();
-  session.saveRange();
+  const { cache } = await loaded();
+  cache.saveRange();
   await settle();
 
-  session.openStorage();
+  cache.openStorage();
   await settle();
 
-  expect([session.getState().storageOpen, session.getState().storage]).toEqual([true, fullStorage]);
+  expect([cache.getState().storageOpen, cache.getState().storage]).toEqual([true, fullStorage]);
 });
 
 test('closingTheStorageDrawerDropsTheLoadedStorage', async () => {
-  const session = await loaded();
-  session.openStorage();
+  const { cache } = await loaded();
+  cache.openStorage();
   await settle();
 
-  session.closeStorage();
+  cache.closeStorage();
 
-  expect([session.getState().storageOpen, session.getState().storage]).toEqual([false, null]);
+  expect([cache.getState().storageOpen, cache.getState().storage]).toEqual([false, null]);
 });
 
 test('deletingARepositoryUpdatesTheStorageTheSizeOnDiskAndTheCoverage', async () => {
-  const session = await loaded();
-  session.saveRange();
+  const { cache } = await loaded();
+  cache.saveRange();
   await settle();
-  session.openStorage();
-  await settle();
-
-  session.deleteRepository('github.com/acme/app');
+  cache.openStorage();
   await settle();
 
-  const { storage, localCache } = session.getState();
+  cache.deleteRepository('github.com/acme/app');
+  await settle();
+
+  const { storage, localCache } = cache.getState();
   expect([storage, localCache]).toEqual([emptyStorage, { autoSave: false, bytes: 0 }]);
 });
 
 test('deletingEverythingEmptiesTheStorage', async () => {
-  const session = await loaded();
-  session.saveRange();
+  const { cache } = await loaded();
+  cache.saveRange();
   await settle();
-  session.openStorage();
-  await settle();
-
-  session.deleteAll();
+  cache.openStorage();
   await settle();
 
-  expect(session.getState().storage).toEqual(emptyStorage);
+  cache.deleteAll();
+  await settle();
+
+  expect(cache.getState().storage).toEqual(emptyStorage);
 });

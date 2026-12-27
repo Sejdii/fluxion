@@ -10,7 +10,7 @@ products         pull-requests                git-history
 shared       insight · workspace · people · github · chart
 ```
 
-This is the target. #306 moves the code there in steps and removes `core` and `adapters`. New code follows it as soon as the module it belongs to exists.
+#306 moved the code here in steps and removed `core` and `adapters`.
 
 ## Modules
 
@@ -25,7 +25,7 @@ This is the target. #306 moves the code there in steps and removes `core` and `a
 
 The `test-git` package is not a module: it is test support, which tests may import and production code never does.
 
-A product is one package with `domain` (use cases and ports), `adapters`, `cli`, `http` and `web` parts, each a separate entry point. `insight`, `workspace` and `people` follow the same layout where they have outgoing adapters. `insight` also has an `http` part with what every product's routes share: reading a query, running a job and answering an error. `server` keeps the routes that work for any metric group and hosts the ones each product provides. Each product declares only its own ports, contributes its own commands, HTTP routes and dashboard drawers, and owns everything only it needs. All the dashboard knows about a product is the metric group interface in `insight`, as ADR-0014 describes; `cli` passes the list of them to the dashboard. The web still picks a drawer by panel or view kind, never by group or metric (ADR-0017, ADR-0019). A field that only one product fills is not part of the shared result: it is a panel or metric panel typed by that product (ADR-0017).
+A product is one package with `domain` (use cases and ports), `adapters`, `cli`, `http` and `web` parts, each a separate entry point. `insight`, `workspace` and `people` follow the same layout where they have outgoing adapters. `insight` also has an `http` part with what every product's routes share: reading a query, running a job and answering an error. `insight` also has a `web` part with types only: what the dashboard frame and a product's `web` part say to each other. Behaviour of the frame that a product needs, such as drawing a side drawer or wording a trend, is passed to the product by `web`. A product's `web` part holds its drawers, its styles, its requests and the state only it needs. `server` keeps the routes that work for any metric group and hosts the ones each product provides. Each product declares only its own ports, contributes its own commands, HTTP routes and dashboard drawers, and owns everything only it needs. All the dashboard knows about a product is the metric group interface in `insight`, as ADR-0014 describes; `cli` passes the list of them to the dashboard. The web still picks a drawer by panel or view kind, never by group or metric (ADR-0017, ADR-0019). A field that only one product fills is not part of the shared result: it is a panel or metric panel typed by that product (ADR-0017).
 
 ## Dependencies
 
@@ -35,8 +35,9 @@ A product is one package with `domain` (use cases and ports), `adapters`, `cli`,
 - A product's `domain` part may import `insight`, `workspace` and `people`. It never imports Node built-ins or its own adapters.
 - Only the adapters of `insight`, `workspace` and `people` use the settings file. A product reaches a setting of its own, such as auto-save, through `workspace`.
 - A product's `web` part imports only types from `domain` parts, plus `insight` types and `chart`, so ADR-0001 still holds.
+- The `web` shell is the only one that imports the `web` part of a product, through its single entry, to wire it in. Only those parts of a product import `chart`.
 
-The dependency rules in the gate are to fail on a crossed boundary, and they are added as the modules appear.
+The dependency rules in the gate fail on a crossed boundary.
 
 ## Earlier decisions
 

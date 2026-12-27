@@ -3,13 +3,14 @@ import type { WeeklyHeatmapView, PullRequestMetricPanel } from '@fluxion/pull-re
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';
-import { WeeklyHeatmapFigure } from '../src/WeeklyHeatmap.js';
-import type { Moment } from '../src/weekly-heatmap.js';
+import { WeeklyHeatmapFigure } from '../../pull-requests/src/web/index.js';
+import type { Moment } from '../../pull-requests/src/web/index.js';
 import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.js';
 import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.js';
 import { presented } from './builders/presentation.js';
 import { aSummary } from './builders/summary.js';
 import { aTrend } from './builders/trend.js';
+import { GIT, PR } from './builders/products.js';
 
 function view(overrides: Partial<WeeklyHeatmapView> = {}): WeeklyHeatmapView {
   return {
@@ -176,7 +177,7 @@ function detail(metric: DashboardMetric, n = 6): string {
     fetchedAt: '2026-11-01T10:00:00Z',
     metrics: [merges, waiting],
   });
-  return renderToStaticMarkup(<Detail noun="merged PRs" dashboard={dashboard} metric={metric} />);
+  return renderToStaticMarkup(<Detail product={PR} noun="merged PRs" dashboard={dashboard} metric={metric} />);
 }
 
 test('aMetricWithAWeeklyHeatmapShowsItBelowTheMetric', () => {
@@ -200,7 +201,7 @@ test('theGitHistoryGroupHasNoWeeklyHeatmap', () => {
     metrics: [metric],
   });
 
-  expect(renderToStaticMarkup(<Detail noun="merged PRs" dashboard={git} metric={metric} />)).not.toContain(
-    'Weekly heatmap',
-  );
+  expect(
+    renderToStaticMarkup(<Detail product={GIT} noun="merged PRs" dashboard={git} metric={metric} />),
+  ).not.toContain('Weekly heatmap');
 });

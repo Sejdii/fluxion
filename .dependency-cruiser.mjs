@@ -68,7 +68,10 @@ export default {
       name: 'insight-only-via-entries',
       severity: 'error',
       from: { pathNot: '^packages/insight/' },
-      to: { path: '^packages/insight/src/', pathNot: '^packages/insight/src/(domain|adapters|http|cli)/index\\.ts$' },
+      to: {
+        path: '^packages/insight/src/',
+        pathNot: '^packages/insight/src/(domain|adapters|http|cli)/index\\.ts$|^packages/insight/src/web/index\\.tsx?$',
+      },
     },
     {
       name: 'workspace-domain-imports-nothing-outward',
@@ -134,7 +137,7 @@ export default {
       name: 'git-history-imports-only-shared-modules',
       severity: 'error',
       from: { path: '^packages/git-history/' },
-      to: { path: '^packages/', pathNot: '^packages/(git-history|insight|workspace|people|test-git)/' },
+      to: { path: '^packages/', pathNot: '^packages/(git-history|insight|workspace|people|test-git|chart)/' },
     },
     {
       name: 'git-history-only-via-entries',
@@ -142,7 +145,8 @@ export default {
       from: { pathNot: '^packages/git-history/' },
       to: {
         path: '^packages/git-history/src/',
-        pathNot: '^packages/git-history/src/(domain|adapters|cli)/index\\.ts$',
+        pathNot:
+          '^packages/git-history/src/(domain|adapters|cli)/index\\.ts$|^packages/git-history/src/web/index\\.tsx?$',
       },
     },
     {
@@ -182,7 +186,7 @@ export default {
       name: 'pull-requests-imports-only-shared-modules',
       severity: 'error',
       from: { path: '^packages/pull-requests/' },
-      to: { path: '^packages/', pathNot: '^packages/(pull-requests|insight|workspace|people|github|test-git)/' },
+      to: { path: '^packages/', pathNot: '^packages/(pull-requests|insight|workspace|people|github|test-git|chart)/' },
     },
     {
       name: 'pull-requests-only-via-entries',
@@ -190,7 +194,8 @@ export default {
       from: { pathNot: '^packages/pull-requests/' },
       to: {
         path: '^packages/pull-requests/src/',
-        pathNot: '^packages/pull-requests/src/(domain|adapters|http|cli)/index\\.ts$',
+        pathNot:
+          '^packages/pull-requests/src/(domain|adapters|http|cli)/index\\.ts$|^packages/pull-requests/src/web/index\\.tsx?$',
       },
     },
     {
@@ -266,8 +271,36 @@ export default {
       from: { path: '^packages/web/' },
       to: {
         path: '^packages/(insight|workspace|people|pull-requests|git-history)/',
+        pathNot: '^packages/(pull-requests|git-history)/src/web/index\\.tsx$',
         dependencyTypesNot: ['type-only'],
       },
+    },
+    {
+      name: 'only-web-imports-web-parts',
+      severity: 'error',
+      from: { path: '^packages/', pathNot: '^packages/(web|(pull-requests|git-history)/src/web)/' },
+      to: { path: '^packages/(pull-requests|git-history)/src/web/' },
+    },
+    {
+      name: 'product-web-imports-only-domain-insight-and-chart',
+      severity: 'error',
+      from: { path: '^packages/(pull-requests|git-history)/src/web/' },
+      to: {
+        path: '^packages/',
+        pathNot: '^packages/($1/src/(web|domain)|insight/src/(domain|web)|chart)/',
+      },
+    },
+    {
+      name: 'product-web-imports-only-types-from-domain',
+      severity: 'error',
+      from: { path: '^packages/(pull-requests|git-history)/src/web/' },
+      to: { path: '^packages/[^/]+/src/(domain|web/index\\.ts$)', dependencyTypesNot: ['type-only'] },
+    },
+    {
+      name: 'only-web-parts-of-products-import-chart',
+      severity: 'error',
+      from: { path: '^packages/(pull-requests|git-history)/', pathNot: '^packages/[^/]+/src/web/' },
+      to: { path: '^packages/chart/' },
     },
     {
       name: 'web-no-other-packages',

@@ -1,8 +1,7 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { ChartBinMarker, DistributionProps } from '@fluxion/chart';
-import { formatValue, PARTIAL_LABEL } from './format.js';
-import { nameOf } from './metrics.js';
-import type { WorkingDay } from './working-day.js';
+import type { WorkingDay } from '@fluxion/insight/web';
+import { PARTIAL_LABEL } from './format.js';
 import type { PanelOf } from './panel-of-kind.js';
 
 interface Bin {
@@ -36,7 +35,7 @@ function markerOf(name: string, value: number | null | undefined, bins: Bin[], d
   const bin = bins[index];
   if (!bin) return [];
   if (bin.upper === null)
-    return [{ label: `${name} ${formatValue('hours', value, day)}`, binIndex: index, offsetInBin: OPEN_BIN_CENTRE }];
+    return [{ label: `${name} ${day.format('hours', value)}`, binIndex: index, offsetInBin: OPEN_BIN_CENTRE }];
   return [{ label: name, binIndex: index, offsetInBin: (value - bin.lower) / (bin.upper - bin.lower) }];
 }
 
@@ -46,9 +45,9 @@ export function chartDistributionOf(
   day: WorkingDay,
 ): DistributionProps {
   return {
-    label: `Distribution of ${nameOf(metric).toLowerCase()}`,
+    label: `Distribution of ${metric.presentation.name.toLowerCase()}`,
     title: 'Distribution over the range',
-    description: `How the ${distribution.n.toLocaleString('en-US')} merged ${distribution.n === 1 ? 'PR' : 'PRs'} of the range spread across ${nameOf(metric).toLowerCase()}`,
+    description: `How the ${distribution.n.toLocaleString('en-US')} merged ${distribution.n === 1 ? 'PR' : 'PRs'} of the range spread across ${metric.presentation.name.toLowerCase()}`,
     bins: distribution.bins.map((bin) => ({
       label: binLabel(bin, day),
       count: bin.count,

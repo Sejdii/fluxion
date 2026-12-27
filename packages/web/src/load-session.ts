@@ -1,22 +1,21 @@
+import type { ProductSession, ProductWeb, SessionHost } from '@fluxion/insight/web';
 import type { RepositoryOption } from '@fluxion/workspace';
 import { agentActions } from './agent-session.js';
 import { calendarToday, calendarZone } from './calendar-today.js';
 import { INITIAL, type DashboardSource, type DashboardState, type LoadSession } from './dashboard-state.js';
 import { loadSettings, type SettingsStorage } from './dashboard-settings.js';
-import { GROUP_HOOKS } from './group-hooks.js';
 import { createGroupLoader, type GroupLoader } from './group-loader.js';
 import { createGroupSession } from './group-session.js';
 import type { ForgetsResults } from './loader.js';
-import { afterDelete, saveRange, turnAutoSave } from './local-cache-session.js';
-import { defaultQuery, type Query } from './query.js';
+import { defaultQuery, queryString, type Query } from './query.js';
 import { preselectedRepositories } from './repositories.js';
 import { createStore, createTickets, type Store } from './session-store.js';
 import { saveSprint } from './sprint-session.js';
-import { storageActions } from './storage-session.js';
 import { zoomActions } from './zoom-session.js';
 
 interface Environment {
   source: DashboardSource;
+  products?: readonly ProductWeb[];
   storage: SettingsStorage | undefined;
   today(): Date;
 }
@@ -78,37 +77,49 @@ function loadActions(context: Context, groups: Groups, results: ForgetsResults) 
   };
 }
 
+function hostOf(context: Context, loader: () => GroupLoader): SessionHost {
+  return {
+    forget: () => loader().forget(),
+    asked() {
+      const { query } = context.store.getState();
+      if (!query) return null;
+      return {
+        queryString: queryString(loader().asked(query), false),
+        fresh: () => loader().fresh(query),
+        update: (change) => loader().update(query, change),
+      };
+    },
+  };
+}
+
 function createLoaders(context: Context) {
   const loaders = new Map<string, GroupLoader>();
-  const loaderFor = (group: string) => {
-    const loader = loaders.get(group) ?? createGroupLoader(context, group, GROUP_HOOKS[group]);
+  const sessions = new Map<string, ProductSession>();
+  const loaderFor = (group: string): GroupLoader => {
+    const loader = loaders.get(group) ?? createGroupLoader(context, group, sessions.get(group));
     loaders.set(group, loader);
     return loader;
   };
-  const cachedGroup = Object.keys(GROUP_HOOKS).find((group) => GROUP_HOOKS[group]?.keepsLocalCache);
-  return {
-    loaderFor,
-    localCacheLoader: cachedGroup ? loaderFor(cachedGroup) : undefined,
-    results: { forget: () => loaders.forEach((loader) => loader.forget()) },
-  };
+  for (const { groupId, session } of context.products ?? []) {
+    if (session) sessions.set(groupId, session(hostOf(context, () => loaderFor(groupId))));
+  }
+  return { loaderFor, sessions, results: { forget: () => loaders.forEach((loader) => loader.forget()) } };
 }
 
 export function createLoadSession(environment: Environment): LoadSession {
   const store = createStore(INITIAL);
   const context: Context = { ...environment, store, tickets: createTickets(store) };
-  const { loaderFor, localCacheLoader, results } = createLoaders(context);
+  const { loaderFor, sessions, results } = createLoaders(context);
   const groups = createGroupSession({ ...context, loaderFor });
   const reload = (query: Query) => groups.load(query, false);
-  const localCache = { ...context, localCacheLoader };
   return {
     getState: store.getState,
     subscribe: store.subscribe,
+    products: environment.products ?? [],
+    productSessions: sessions,
     ...loadActions(context, groups, results),
     ...zoomActions(context, reload),
-    saveRange: () => saveRange(localCache),
     saveSprint: (start, end) => saveSprint({ ...context, results }, start, end, reload),
-    turnAutoSave: (on) => turnAutoSave(localCache, on),
-    ...storageActions(context, () => afterDelete(localCache)),
     ...agentActions({ ...context, results, loaderFor, restart: reload }),
   };
 }

@@ -1,12 +1,13 @@
 import type { GroupMetric as DashboardMetric, GroupResult } from '@fluxion/insight';
 
 export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'panels' | 'emptyMessage'>;
+import type { ProductWeb } from '@fluxion/insight/web';
 import { useState } from 'react';
 import { Chart, type PeriodSelection } from '@fluxion/chart';
 import type { Range } from './query.js';
 import { switchesOf } from './chart-variants.js';
 import { DataTable } from './DataTable.js';
-import { formatValue, PARTIAL_LABEL, partialLabelOf } from './format.js';
+import { formatValue } from './format.js';
 import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.js';
 import { MetricPanelBodies, MetricPanelFooters, selectsPeriod } from './metric-panels.js';
 import { PanelBodies } from './panels.js';
@@ -14,7 +15,7 @@ import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
 import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.js';
-import type { Moment } from './weekly-heatmap.js';
+import { viewDrawerOf } from './view-drawer.js';
 
 interface MetricViewProps {
   metric: DashboardMetric;
@@ -100,16 +101,18 @@ function zoomSelectionOf(rows: DashboardMetric['rows'], onZoom: (range: Range) =
   };
 }
 
-function valuePropsOf(unit: DashboardMetric['unit'], day: WorkingDay) {
+function valuePropsOf(unit: DashboardMetric['unit'], day: WorkingDay, partialLabel: string) {
   return {
     unit,
     dayHours: day.hours,
-    partialLabel: partialLabelOf(unit),
+    partialLabel,
     format: (value: number | null) => formatValue(unit, value, day),
   };
 }
 
-function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailProps, 'onZoom'>) {
+type BodyProps = MetricViewProps & Pick<DetailProps, 'onZoom' | 'product'>;
+
+function Body({ metric, dashboard, day, onZoom, product }: BodyProps) {
   const [showData, setShowData] = useState(false);
   const [chosenPeriod, setPeriod] = useState<string | null>(null);
   const period = metric.rows.some((row) => row.period === chosenPeriod) ? chosenPeriod : null;
@@ -117,59 +120,62 @@ function Body({ metric, dashboard, day, onZoom }: MetricViewProps & Pick<DetailP
     <>
       <Chart
         kind={isTotal(metric) ? 'bars' : 'line'}
-        periods={chartPeriodsOf(metric)}
+        periods={chartPeriodsOf(metric, viewDrawerOf(product, metric))}
         label={`${nameOf(metric)} per period`}
         commentTotals={hasTotalAlongside(metric)}
-        {...valuePropsOf(metric.unit, day)}
+        {...valuePropsOf(metric.unit, day, product.partialLabel)}
         trend={chartTrendOf(metric, dashboard.period)}
         selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
-        {...(selectsPeriod(metric)
+        {...(selectsPeriod(product, metric)
           ? { selectedPeriod: period, onSelectPeriod: (chosen: string) => setPeriod(chosen === period ? null : chosen) }
           : {})}
       />
-      <Strip metric={metric} day={day} />
-      <MetricPanelBodies metric={metric} period={dashboard.period} selectedPeriod={period} day={day} />
+      <Strip metric={metric} day={day} product={product} />
+      <MetricPanelBodies {...{ metric, day, product }} period={dashboard.period} selectedPeriod={period} />
       <button className="link-button" onClick={() => setShowData(!showData)}>
         {showData ? 'Hide data' : 'View data'}
       </button>
-      {showData ? <DataTable metric={metric} day={day} /> : null}
+      {showData ? <DataTable metric={metric} day={day} product={product} /> : null}
     </>
   );
 }
 
-function Footers({ metric }: { metric: DashboardMetric }) {
-  const [moment, setMoment] = useState<Moment>('merged');
-  return <MetricPanelFooters metric={metric} moment={moment} onMoment={setMoment} />;
+function Footers({ metric, product }: { metric: DashboardMetric; product: ProductWeb }) {
+  const [choice, setChoice] = useState<string>();
+  return <MetricPanelFooters metric={metric} product={product} choice={choice} onChoose={setChoice} />;
 }
 
-function emptyText(metric: DashboardMetric, { emptyMessage }: DetailFacts, noun: string): string {
+type EmptyWording = { noun: string; partialLabel: string };
+
+function emptyText(metric: DashboardMetric, { emptyMessage }: DetailFacts, { noun, partialLabel }: EmptyWording) {
   if (emptyMessage) return emptyMessage;
   const { noCountedDays, partial } = metric.singleValue;
-  if (noCountedDays) return `No counted days in this range: ${PARTIAL_LABEL}`;
-  return partial ? `No ${noun} in this range, ${PARTIAL_LABEL}` : `No ${noun} in this range`;
+  if (noCountedDays) return `No counted days in this range: ${partialLabel}`;
+  return partial ? `No ${noun} in this range, ${partialLabel}` : `No ${noun} in this range`;
 }
 
 interface DetailProps {
   dashboard: DetailFacts;
   metric: DashboardMetric;
   noun: string;
+  product: ProductWeb;
   onChoose?(id: string): void;
   agents?: AgentControls;
   onZoom?: ((range: Range) => void) | undefined;
 }
 
-export function Detail({ dashboard, metric, noun, onChoose = () => undefined, agents, onZoom }: DetailProps) {
-  const day = workingDayOf(dashboard.workSchedule);
+export function Detail({ dashboard, metric, noun, product, onChoose = () => undefined, agents, onZoom }: DetailProps) {
+  const day = workingDayOf(dashboard.workSchedule, product.unitDecimals);
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
       <Hero metric={metric} dashboard={dashboard} day={day} onChoose={onChoose} agents={agents} />
-      <PanelBodies panels={dashboard.panels} />
+      <PanelBodies panels={dashboard.panels} product={product} />
       {dashboard.n === 0 ? (
-        <div className="empty">{emptyText(metric, dashboard, noun)}</div>
+        <div className="empty">{emptyText(metric, dashboard, { noun, partialLabel: product.partialLabel })}</div>
       ) : (
-        <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} onZoom={onZoom} />
+        <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} onZoom={onZoom} product={product} />
       )}
-      {dashboard.n > 0 ? <Footers metric={metric} /> : null}
+      {dashboard.n > 0 ? <Footers metric={metric} product={product} /> : null}
       <ManageAgents metric={metric} controls={agents} />
     </main>
   );

@@ -1,14 +1,12 @@
-import type { AgentTally } from '@fluxion/pull-requests';
 import type {
   GroupMetric as DashboardMetric,
   GroupRow as DashboardRow,
   GroupSummary as DashboardSummary,
   Preference,
 } from '@fluxion/insight';
+import type { PeriodFacts, ViewDrawer } from '@fluxion/insight/web';
 import type { ChartPeriod } from '@fluxion/chart';
 import { oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
-import { drawnViewOf } from './drawn-view.js';
-import { panelOfKind } from './panel-of-kind.js';
 
 export function helpOf(metric: DashboardMetric): string {
   return metric.presentation.help;
@@ -36,14 +34,6 @@ export function isTotal(metric: DashboardMetric): boolean {
   return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
 }
 
-export function agentTallyOf(metric: DashboardMetric) {
-  return panelOfKind(metric.panels, 'agent-tally');
-}
-
-export function agentCountText(tally: AgentTally | undefined): string | undefined {
-  return tally ? `${tally.agent} of ${tally.judged} agent PRs` : undefined;
-}
-
 function valueKeyOf(metric: DashboardMetric): 'total' | 'share' | 'median' {
   if (metric.unit === 'share') return 'share';
   return isTotal(metric) ? 'total' : 'median';
@@ -65,19 +55,19 @@ export function railMetricsOf(metrics: DashboardMetric[], chosen: ChosenVariants
   return oneVariantPerChart(inRailOrder(metrics), chosen);
 }
 
-export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {
+function factsOf(metric: DashboardMetric, row: DashboardRow, view: ViewDrawer | undefined): PeriodFacts {
+  if (view) return view.periodFacts(metric, row);
+  return row.detail ? { detail: row.detail, valueLabel: 'Rate' } : {};
+}
+
+export function chartPeriodsOf(metric: DashboardMetric, view?: ViewDrawer): ChartPeriod[] {
   const key = valueKeyOf(metric);
   const commentTotals = hasTotalAlongside(metric);
-  const view = drawnViewOf(metric);
-  const valueLabel = view?.kind === 'commitShare' ? view.valueLabel : 'Rate';
-  const tallies = agentTallyOf(metric)?.periods;
-  const agentDetailOf = ({ period }: DashboardRow) => agentCountText(tallies?.[period]);
   return metric.rows.map((row: DashboardRow) => ({
-    ...(tallies ? { detail: agentDetailOf(row) as string, valueLabel: 'Share' } : {}),
+    ...factsOf(metric, row, view),
     period: row.period,
     n: row.n,
     ...(commentTotals && !row.noCountedDays ? { commentTotal: row.values['total'] ?? 0 } : {}),
-    ...(row.detail ? { detail: row.detail, valueLabel } : {}),
     ...(row.partial ? { partial: true } : {}),
     ...(row.noCountedDays ? { noCountedDays: true } : {}),
     median: row.values[key] ?? null,

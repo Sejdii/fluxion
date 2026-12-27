@@ -1,7 +1,7 @@
 import type { CalendarHeatmap } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { CalendarHeatmapFigure } from '../src/CalendarHeatmap.js';
+import { CalendarHeatmapFigure } from '../../pull-requests/src/web/index.js';
 
 const WEEKDAYS: CalendarHeatmap['weekdays'] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 

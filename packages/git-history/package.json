@@ -6,16 +6,19 @@
   "exports": {
     ".": "./src/domain/index.ts",
     "./adapters": "./src/adapters/index.ts",
-    "./cli": "./src/cli/index.ts"
+    "./cli": "./src/cli/index.ts",
+    "./web": "./src/web/index.tsx"
   },
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
     "@fluxion/insight": "workspace:*",
     "@fluxion/people": "workspace:*",
     "@fluxion/workspace": "workspace:*",
-    "commander": "^15.1.0"
+    "commander": "^15.1.0",
+    "react": "^19.3.1"
   },
   "devDependencies": {
-    "@fluxion/test-git": "workspace:*"
+    "@fluxion/test-git": "workspace:*",
+    "@types/react": "^19.3.4"
   }
 }

@@ -1,7 +1,6 @@
 import type { ReviewTimeBySize, SizeBin } from '@fluxion/pull-requests';
 import type { ChartGroup, ChartGroupBar } from '@fluxion/chart';
-import { formatValue } from './format.js';
-import type { WorkingDay } from './working-day.js';
+import type { WorkingDay } from '@fluxion/insight/web';
 
 export const SIZE_STATISTICS = ['median', 'p90'] as const;
 export const SIZE_SERIES = ['waiting', 'total'] as const;
@@ -23,7 +22,7 @@ function barsOf(bin: SizeBin, statistic: SizeStatistic, day: WorkingDay): ChartG
   const hidden = statistic === 'p90' && bin.lowSample;
   return SIZE_SERIES.map((series) => {
     const value = hidden ? null : bin[series][statistic];
-    const text = formatValue('hours', value, day);
+    const text = day.format('hours', value);
     return { series, value, text, title: `${sizeLabelOf(bin)} lines`, detail: `${series} ${statistic} ${text}` };
   });
 }

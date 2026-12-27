@@ -1,10 +1,15 @@
 import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { ReviewTimeMapFigure, Timeline } from '../src/ReviewTimeMap.js';
-import { CLOCK_DAY } from '../src/working-day.js';
+import { ReviewTimeMapFigure, Timeline } from '../../pull-requests/src/web/index.js';
+import { CLOCK_DAY, workingDayOf } from '../src/working-day.js';
 
-const WORKING_DAY = { hours: 8, scheduled: true };
+const WORKING_DAY = workingDayOf({
+  days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+  start: '09:00',
+  end: '17:00',
+  timeZone: 'UTC',
+});
 
 function point(overrides: Partial<ReviewTimeMapPoint> = {}): ReviewTimeMapPoint {
   return {

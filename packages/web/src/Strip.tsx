@@ -1,7 +1,8 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
-import { drawnViewOf } from './drawn-view.js';
-import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
-import { agentTallyOf, hasTotalAlongside, isTotal } from './metrics.js';
+import type { ProductWeb } from '@fluxion/insight/web';
+import { formatValue, NO_VALUE } from './format.js';
+import { hasTotalAlongside, isTotal } from './metrics.js';
+import { viewDrawerOf } from './view-drawer.js';
 import type { WorkingDay } from './working-day.js';
 
 interface StatProps {
@@ -10,7 +11,7 @@ interface StatProps {
   notes: string;
 }
 
-function Stat({ label, value, notes }: StatProps) {
+export function Stat({ label, value, notes }: StatProps) {
   return (
     <div role="group" aria-label={label} className="stat">
       <span className="stat-label">{label}</span>
@@ -20,37 +21,13 @@ function Stat({ label, value, notes }: StatProps) {
   );
 }
 
-function AgentShareStrip({ metric }: { metric: DashboardMetric }) {
-  const { lowSample, partial } = metric.singleValue;
-  const agents = agentTallyOf(metric)?.range;
-  const notes = [lowSample ? 'low sample' : null, partial ? PARTIAL_LABEL : null].filter(Boolean).join(', ');
-  return (
-    <div className="strip">
-      <Stat label="Agent PRs" value={(agents?.agent ?? 0).toLocaleString('en-US')} notes={notes} />
-      <Stat label="Merged PRs judged" value={(agents?.judged ?? 0).toLocaleString('en-US')} notes={notes} />
-      {agents?.unjudged ? (
-        <Stat label="Not judged" value={agents.unjudged.toLocaleString('en-US')} notes="commit authors unknown" />
-      ) : null}
-    </div>
-  );
-}
-
-function CommitShareStrip({ label, metric }: { label: string; metric: DashboardMetric }) {
-  return (
-    <div className="strip">
-      <Stat label={label} value={metric.singleValue.detail ?? NO_VALUE} notes="" />
-    </div>
-  );
-}
-
-export function Strip({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  const view = drawnViewOf(metric);
-  if (view?.kind === 'agentShare') return <AgentShareStrip metric={metric} />;
-  if (view?.kind === 'commitShare') return <CommitShareStrip label={view.countLabel} metric={metric} />;
+export function Strip({ metric, day, product }: { metric: DashboardMetric; day: WorkingDay; product: ProductWeb }) {
+  const view = viewDrawerOf(product, metric);
+  if (view) return view.strip({ metric, day });
   if (isTotal(metric)) return null;
   const { n, values, lowSample, noCountedDays, partial } = metric.singleValue;
   const notesWith = (note: string | null = null): string =>
-    [note, partial ? PARTIAL_LABEL : null].filter(Boolean).join(', ');
+    [note, partial ? product.partialLabel : null].filter(Boolean).join(', ');
   return (
     <div className="strip">
       <Stat
@@ -61,7 +38,11 @@ export function Strip({ metric, day }: { metric: DashboardMetric; day: WorkingDa
       {hasTotalAlongside(metric) ? (
         <Stat label="Total" value={formatValue(metric.unit, values['total'], day)} notes={notesWith()} />
       ) : null}
-      <Stat label="Merged PRs (n)" value={noCountedDays ? NO_VALUE : n.toLocaleString('en-US')} notes={notesWith()} />
+      <Stat
+        label={product.countStat}
+        value={noCountedDays ? NO_VALUE : n.toLocaleString('en-US')}
+        notes={notesWith()}
+      />
     </div>
   );
 }

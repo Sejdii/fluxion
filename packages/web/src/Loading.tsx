@@ -4,10 +4,10 @@ import { useEffect, useState, type CSSProperties } from 'react';
 export const SKELETON_DELAY_MS = 150;
 const MESSAGE_INTERVAL_MS = 1800;
 
-function textOf(message: LoadingMessage, pullRequestCount: number | null): string {
+function textOf(message: LoadingMessage, loadingCount: number | null): string {
   if (typeof message === 'string') return message;
-  if (pullRequestCount === null) return message.uncounted;
-  return message.counted.replace('{count}', pullRequestCount.toLocaleString('en-US'));
+  if (loadingCount === null) return message.uncounted;
+  return message.counted.replace('{count}', loadingCount.toLocaleString('en-US'));
 }
 
 const THREE = [0, 1, 2];
@@ -86,12 +86,12 @@ function StageSkeleton() {
 }
 
 export function DetailSkeleton({
-  pullRequestCount,
+  loadingCount,
   messages = ['Loading metrics…'],
   progress,
   onCancel,
 }: {
-  pullRequestCount: number | null;
+  loadingCount: number | null;
   messages: LoadingMessage[] | undefined;
   progress: DashboardProgress | null;
   onCancel(): void;
@@ -100,7 +100,7 @@ export function DetailSkeleton({
     <main className="stage" aria-busy="true">
       <div className="progress-bar loading-layer" style={LAYER_STYLE} aria-hidden="true" />
       <div className="loading-layer stage-skeleton" style={LAYER_STYLE} data-testid="loading-layer">
-        <StatusLine messages={messages.map((message) => textOf(message, pullRequestCount))} />
+        <StatusLine messages={messages.map((message) => textOf(message, loadingCount))} />
         {progress ? <JobProgress progress={progress} onCancel={onCancel} /> : null}
         <StageSkeleton />
       </div>

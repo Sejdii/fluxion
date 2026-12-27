@@ -16,7 +16,6 @@ function sourceWith(calls: string[]) {
       calls.push(`groups:${repos.join(',')}`);
       return [available, gitGroup];
     },
-    count: async () => 3,
     result: byGroup({
       pr: async () => {
         calls.push('dashboard');

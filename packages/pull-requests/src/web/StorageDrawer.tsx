@@ -1,6 +1,6 @@
 import type { LocalCacheCoverage, LocalCacheStorage, RepositoryUsage } from '@fluxion/pull-requests';
 import { useState } from 'react';
-import { Drawer } from './Drawer.js';
+import type { WebKit } from '@fluxion/insight/web';
 import { formatBytes } from './format.js';
 
 const COLOURS = ['#8fc4ff', '#3fe0a4', '#c9a2ff', '#ffd36e', '#ff8d5c'];
@@ -181,7 +181,9 @@ function AutoSave({ on, onChange }: { on: boolean; onChange(on: boolean): void }
   );
 }
 
-type ContentProps = Omit<StorageDrawerProps, 'error' | 'onClose' | 'storage'> & { storage: LocalCacheStorage };
+type ContentProps = Omit<StorageDrawerProps, 'error' | 'onClose' | 'storage' | 'Drawer'> & {
+  storage: LocalCacheStorage;
+};
 
 function Repositories({ storage, coverage, onDeleteRepository }: ContentProps) {
   if (storage.repositories.length === 0)
@@ -211,6 +213,7 @@ function Content(props: ContentProps) {
 }
 
 export interface StorageDrawerProps {
+  Drawer: WebKit['Drawer'];
   storage: LocalCacheStorage | null;
   coverage: LocalCacheCoverage | null;
   error: string | null;
@@ -220,7 +223,7 @@ export interface StorageDrawerProps {
   onDeleteAll(): void;
 }
 
-export function StorageDrawer({ error, onClose, storage, ...actions }: StorageDrawerProps) {
+export function StorageDrawer({ Drawer, error, onClose, storage, ...actions }: StorageDrawerProps) {
   return (
     <Drawer label="Local cache storage" onClose={onClose}>
       {error ? <p className="cache-error">{error}</p> : null}

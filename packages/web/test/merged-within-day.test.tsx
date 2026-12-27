@@ -1,9 +1,10 @@
 import type { SharePanel } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { SharePanelFigure } from '../src/SharePanel.js';
+import { SharePanelFigure } from '../../pull-requests/src/web/index.js';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { aTrend } from './builders/trend.js';
+import { KIT } from '../src/kit.js';
 
 const panel: SharePanel = {
   title: 'Merged within a day',
@@ -22,7 +23,7 @@ const panel: SharePanel = {
 };
 
 function figure(): string {
-  return renderToStaticMarkup(<SharePanelFigure panel={panel} period="monthly" day={CLOCK_DAY} />);
+  return renderToStaticMarkup(<SharePanelFigure kit={KIT} panel={panel} period="monthly" day={CLOCK_DAY} />);
 }
 
 test('thePanelShowsItsWordingAndTheCountsBehindTheShare', () => {

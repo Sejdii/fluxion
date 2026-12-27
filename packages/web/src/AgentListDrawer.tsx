@@ -73,11 +73,17 @@ function Editor({ entries, controls }: { entries: AgentEntry[]; controls: AgentL
   );
 }
 
-function IncludeAgents({ included, onChange }: { included: boolean; onChange(included: boolean): void }) {
+interface IncludeProps {
+  label: string;
+  included: boolean;
+  onChange(included: boolean): void;
+}
+
+function IncludeAgents({ label, included, onChange }: IncludeProps) {
   return (
     <label className="check">
       <input type="checkbox" checked={included} onChange={(event) => onChange(event.target.checked)} />
-      Count agents as human reviewers
+      {label}
     </label>
   );
 }
@@ -85,17 +91,19 @@ function IncludeAgents({ included, onChange }: { included: boolean; onChange(inc
 interface AgentListDrawerProps extends AgentListControls {
   entries: AgentEntry[] | null;
   included: boolean;
+  includeLabel: string | undefined;
   error: string | null;
   onInclude(included: boolean): void;
   onClose(): void;
 }
 
-export function AgentListDrawer({ entries, included, error, onInclude, onClose, ...controls }: AgentListDrawerProps) {
+export function AgentListDrawer(props: AgentListDrawerProps) {
+  const { entries, included, includeLabel, error, onInclude, onClose, ...controls } = props;
   return (
     <Drawer label="Agent list" onClose={onClose}>
       <h2 className="label">Agent list</h2>
       {error ? <p role="alert">{error}</p> : null}
-      <IncludeAgents included={included} onChange={onInclude} />
+      {includeLabel ? <IncludeAgents label={includeLabel} included={included} onChange={onInclude} /> : null}
       <div className="agent-panel">
         {entries ? <Editor entries={entries} controls={controls} /> : null}
         {entries || error ? null : <p className="muted">Loading…</p>}

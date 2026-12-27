@@ -1,10 +1,11 @@
 import type { SharePanel, SharePanelRow } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { SharePanelFigure } from '../src/SharePanel.js';
+import { SharePanelFigure } from '../../pull-requests/src/web/index.js';
 import { CLOCK_DAY } from '../src/working-day.js';
 import { aPresentation } from './builders/presentation.js';
 import { aTrend } from './builders/trend.js';
+import { KIT } from '../src/kit.js';
 
 function row(period: string, commented: number, n: number, extra: Partial<SharePanelRow> = {}): SharePanelRow {
   return {
@@ -30,7 +31,7 @@ function panelOf(rows: SharePanelRow[]): SharePanel {
 }
 
 function figure(rows: SharePanelRow[]): string {
-  return renderToStaticMarkup(<SharePanelFigure panel={panelOf(rows)} period="monthly" day={CLOCK_DAY} />);
+  return renderToStaticMarkup(<SharePanelFigure kit={KIT} panel={panelOf(rows)} period="monthly" day={CLOCK_DAY} />);
 }
 
 test('eachPeriodBarNamesTheCommentedAndTotalCounts', () => {

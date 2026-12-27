@@ -7,6 +7,7 @@ import { byGroup, fakeSource } from './fake-source.js';
 import type { GroupQuery, Query } from '../src/query.js';
 import { memoryStorage } from './memory-storage.js';
 import { aDashboard } from './builders/dashboard.js';
+import { pullRequestsOver } from './builders/products.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const serverSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
@@ -24,7 +25,6 @@ interface Pending {
 function pendingSource(count = 5) {
   const loads: Pending[] = [];
   const source = fakeSource({
-    count: async () => count,
     result: byGroup({
       pr: (query, refresh, { signal, onProgress } = {}) =>
         new Promise((resolve, reject) => {
@@ -39,14 +39,15 @@ function pendingSource(count = 5) {
         }),
     }),
   });
-  return { source, loads };
+  const { products } = pullRequestsOver({ count: async () => count });
+  return { source, products, loads };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 async function started(count?: number, storage = memoryStorage()) {
-  const { source, loads } = pendingSource(count);
-  const session = createLoadSession({ source, storage, today: () => today });
+  const { source, products, loads } = pendingSource(count);
+  const session = createLoadSession({ source, products, storage, today: () => today });
   session.start();
   await settle();
   const load = (index: number) => loads[index] as Pending;
@@ -80,7 +81,7 @@ test('startingLoadsThePreselectedRepositoriesOverTheDefaultRange', async () => {
 test('aStartingLoadShowsTheCountOfItsPullRequests', async () => {
   const { session } = await started();
 
-  expect(session.getState()).toMatchObject({ loading: true, pullRequestCount: 5 });
+  expect(session.getState()).toMatchObject({ loading: true, loadingCount: 5 });
 });
 
 test('startingAppliesTheRememberedSettings', async () => {

@@ -15,7 +15,6 @@ async function startedLate({ server = null as string | null, stored = {} as Reco
   const loads: GroupQuery[] = [];
   const source = fakeSource({
     timeZone: async () => server,
-    count: async () => 5000,
     result: byGroup({ pr: (query: GroupQuery) => (loads.push(query), new Promise<Dashboard>(() => undefined)) }),
   });
   const session = createLoadSession({ source, storage: memoryStorage(stored), today: () => lateInTheMonth });

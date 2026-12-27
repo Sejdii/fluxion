@@ -7,6 +7,7 @@ import { aDashboard } from './builders/dashboard.js';
 import { aGroup } from './builders/group.js';
 import { aLocalCacheSummary } from './builders/local-cache.js';
 import { aRepositoryOption } from './builders/repository-option.js';
+import { pullRequestsOver } from './builders/products.js';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const available = aGroup();
@@ -17,18 +18,10 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 function sourceWith(group: () => GroupAvailability) {
   const calls: string[] = [];
   const source = fakeSource({
-    localCache: async () => {
-      calls.push('localCache');
-      return aLocalCacheSummary();
-    },
     repositories: async () => [aRepositoryOption(), aRepositoryOption({ path: 'lib', name: 'acme/lib' })],
     groups: async (repos, refresh) => {
       calls.push(`groups:${repos.join(',')}${refresh ? ':refresh' : ''}`);
       return [group()];
-    },
-    count: async () => {
-      calls.push('count');
-      return 3;
     },
     result: byGroup({
       pr: async () => {
@@ -37,12 +30,22 @@ function sourceWith(group: () => GroupAvailability) {
       },
     }),
   });
-  return { source, calls };
+  const { products } = pullRequestsOver({
+    count: async () => {
+      calls.push('count');
+      return 3;
+    },
+    localCache: async () => {
+      calls.push('localCache');
+      return aLocalCacheSummary();
+    },
+  });
+  return { source, products, calls };
 }
 
 async function started(group: () => GroupAvailability) {
-  const { source, calls } = sourceWith(group);
-  const session = createLoadSession({ source, storage: undefined, today: () => today });
+  const { source, products, calls } = sourceWith(group);
+  const session = createLoadSession({ source, products, storage: undefined, today: () => today });
   session.start();
   await settle();
   return { session, calls };
@@ -68,13 +71,13 @@ test('whenNoGroupIsAvailableTheSessionStaysOnTheEmptyStateWithTheReasons', async
 });
 
 test('retryAsksForTheGroupsAgainWhenTheyWereNeverLoaded', async () => {
-  const { source, calls } = sourceWith(() => available);
+  const { source, products, calls } = sourceWith(() => available);
   const answers = [Promise.reject(new Error('boom'))];
   const flaky: DashboardSource = {
     ...source,
     groups: (repos, refresh) => answers.shift() ?? source.groups(repos, refresh),
   };
-  const session = createLoadSession({ source: flaky, storage: undefined, today: () => today });
+  const session = createLoadSession({ source: flaky, products, storage: undefined, today: () => today });
   session.start();
   await settle();
 
@@ -128,9 +131,10 @@ const git = aGroup({ id: 'git', label: 'Git', description: 'Commits' });
 const lockedGit = aGroup({ ...git, available: false, reason: 'acme/lib has no git history' });
 
 async function startedWith(groups: () => GroupAvailability[]) {
-  const { source, calls } = sourceWith(() => available);
+  const { source, products, calls } = sourceWith(() => available);
   const session = createLoadSession({
     source: { ...source, groups: async () => groups() },
+    products,
     storage: undefined,
     today: () => today,
   });

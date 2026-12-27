@@ -1,4 +1,5 @@
 import type { GroupMetric as DashboardMetric, GroupAvailability, GroupResult } from '@fluxion/insight';
+import type { ProductWeb } from '@fluxion/insight/web';
 import { useRef, useState } from 'react';
 import { AgentListDrawer } from './AgentListDrawer.js';
 import type { AgentControls } from './AgentPrs.js';
@@ -6,12 +7,11 @@ import { Controls } from './Controls.js';
 import { Alert, Detail } from './Detail.js';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from './GroupPicker.js';
 import { DetailSkeleton } from './Loading.js';
-import { panelOfKind } from './panel-of-kind.js';
-import { PanelStrips, type LocalCacheControls } from './panels.js';
+import { PanelStrips } from './panels.js';
+import { productOf } from './no-product.js';
 import type { ChosenVariants } from './chart-variants.js';
 import { railMetricsOf } from './metrics.js';
 import { agentChoicesOf, selectionKey } from './query.js';
-import { StorageDrawer } from './StorageDrawer.js';
 import { Rail } from './Rail.js';
 import { SprintPanel } from './SprintPanel.js';
 import type { DashboardActions, DashboardState } from './dashboard-state.js';
@@ -23,6 +23,10 @@ const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
 
 function activeGroupOf({ groups, activeGroup }: DashboardState): GroupAvailability | undefined {
   return groups.find(({ id }) => id === activeGroup);
+}
+
+function activeProductOf({ products, activeGroup }: DashboardState & DashboardActions): ProductWeb {
+  return productOf(products, activeGroup);
 }
 
 function ErrorPane({ message, onRetry }: { message: string; onRetry(): void }) {
@@ -69,18 +73,27 @@ function agentControlsOf(state: DashboardState & DashboardActions): AgentControl
 interface MetricDetailProps {
   dashboard: GroupResult | null;
   noun: string;
+  product: ProductWeb;
   selection: Selection;
   agents: AgentControls;
   onZoom: DashboardActions['zoom'];
 }
 
-function MetricDetail({ dashboard, noun, selection, agents, onZoom }: MetricDetailProps) {
+function MetricDetail({ dashboard, noun, product, selection, agents, onZoom }: MetricDetailProps) {
   const metrics = dashboard ? railMetricsOf(dashboard.metrics, selection.chosen) : [];
   const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
   const choose = (id: string): void => selection.choose({ id, chart: selected.chart });
   return (
-    <Detail dashboard={dashboard} metric={selected} noun={noun} onChoose={choose} agents={agents} onZoom={onZoom} />
+    <Detail
+      dashboard={dashboard}
+      metric={selected}
+      noun={noun}
+      product={product}
+      onChoose={choose}
+      agents={agents}
+      onZoom={onZoom}
+    />
   );
 }
 
@@ -89,7 +102,7 @@ function DetailPane({ state, selection }: { state: DashboardState & DashboardAct
   if (loading) {
     return (
       <DetailSkeleton
-        pullRequestCount={state.pullRequestCount}
+        loadingCount={state.loadingCount}
         messages={activeGroupOf(state)?.loadingMessages}
         progress={state.progress}
         onCancel={state.cancel}
@@ -105,6 +118,7 @@ function DetailPane({ state, selection }: { state: DashboardState & DashboardAct
     <MetricDetail
       dashboard={shownOf(state)}
       noun={activeGroupOf(state)?.noun ?? ''}
+      product={activeProductOf(state)}
       selection={selection}
       agents={agentControlsOf(state)}
       onZoom={state.zoom}
@@ -134,31 +148,14 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   );
 }
 
-function localCacheControlsOf(state: DashboardState & DashboardActions): LocalCacheControls {
-  return {
-    summary: state.localCache,
-    saving: state.saving,
-    error: state.localCacheError,
-    onSave: state.saveRange,
-    onAutoSave: state.turnAutoSave,
-  };
+function ProductActions({ sessions }: { sessions: DashboardActions['productSessions'] }) {
+  return [...sessions].map(([group, { Action }]) => (Action ? <Action key={group} /> : null));
 }
 
-function AppStorageDrawer({ state }: { state: DashboardState & DashboardActions }) {
-  if (!state.storageOpen) return null;
-  const coverage = Object.values(state.results)
-    .map((result) => panelOfKind(result.panels, 'local-cache'))
-    .find((panel) => panel !== undefined)?.coverage;
-  return (
-    <StorageDrawer
-      storage={state.storage}
-      coverage={coverage ?? null}
-      error={state.localCacheError}
-      onClose={state.closeStorage}
-      onAutoSave={state.turnAutoSave}
-      onDeleteRepository={state.deleteRepository}
-      onDeleteAll={state.deleteAll}
-    />
+function ProductOverlays({ state }: { state: DashboardState & DashboardActions }) {
+  const results = Object.values(state.results);
+  return [...state.productSessions].map(([group, { Overlay }]) =>
+    Overlay ? <Overlay key={group} results={results} /> : null,
   );
 }
 
@@ -168,6 +165,7 @@ function AppAgentListDrawer({ state }: { state: DashboardState & DashboardAction
     <AgentListDrawer
       entries={state.agents}
       included={agentChoicesOf(state.query ?? {}).includeAgents}
+      includeLabel={state.products.find((product) => product.includeAgentsLabel)?.includeAgentsLabel}
       error={state.agentsError}
       onInclude={state.chooseIncludeAgents}
       onAdd={state.addAgent}
@@ -188,17 +186,22 @@ function isChoosing({ groups, activeGroup, loading, error }: DashboardState): bo
   return groups.length > 0 && activeGroup === null && !loading && !error;
 }
 
-function railOf(state: DashboardState, chosen: ChosenVariants): { metrics: DashboardMetric[]; day: WorkingDay } {
+function railOf(
+  state: DashboardState & DashboardActions,
+  chosen: ChosenVariants,
+): { metrics: DashboardMetric[]; day: WorkingDay; product: ProductWeb } {
+  const product = activeProductOf(state);
   const showing = state.loading || state.error || state.cancelled ? null : shownOf(state);
   return {
     metrics: showing ? railMetricsOf(showing.metrics, chosen) : [],
-    day: workingDayOf(showing?.workSchedule),
+    day: workingDayOf(showing?.workSchedule, product.unitDecimals),
+    product,
   };
 }
 
 function AppBody({ state }: { state: DashboardState & DashboardActions }) {
   const selection = useSelection();
-  const { metrics, day } = railOf(state, selection.chosen);
+  const { metrics, day, product } = railOf(state, selection.chosen);
   if (isChoosing(state)) return <GroupStart state={state} />;
   return (
     <div className="layout">
@@ -209,6 +212,7 @@ function AppBody({ state }: { state: DashboardState & DashboardActions }) {
         loading={state.loading}
         placeholders={activeGroupOf(state)?.chartCount ?? 0}
         day={day}
+        product={product}
       />
       <DetailPane state={state} selection={selection} />
     </div>
@@ -231,15 +235,16 @@ export function AppView({ state }: { state: DashboardState & DashboardActions })
         dashboard={showing}
         noun={activeGroupOf(state)?.noun ?? ''}
         controls={<AppControls state={state} />}
+        product={activeProductOf(state)}
+        actions={<ProductActions sessions={state.productSessions} />}
         onRefresh={state.refresh}
-        onStorage={state.openStorage}
       />
       <GroupTabs groups={state.groups} activeGroup={state.activeGroup} onOpen={state.openGroup} />
-      <PanelStrips panels={showing?.panels} controls={localCacheControlsOf(state)} />
+      <PanelStrips panels={showing?.panels} session={state.productSessions.get(state.activeGroup ?? '')} />
       <AppSprintPanel state={state} />
       <AppBody state={state} />
       {state.zoomHistory.length > 0 ? <ZoomOutButton disabled={state.loading} onZoomOut={state.zoomOut} /> : null}
-      <AppStorageDrawer state={state} />
+      <ProductOverlays state={state} />
       <AppAgentListDrawer state={state} />
     </div>
   );

@@ -1,6 +1,7 @@
 import type { GroupResult } from '@fluxion/insight';
 
 export type TopBarFacts = Pick<GroupResult, 'fetchedAt' | 'repositories' | 'range' | 'n' | 'workSchedule' | 'panels'>;
+import type { ProductWeb } from '@fluxion/insight/web';
 import type { ReactNode } from 'react';
 import { PanelChips } from './panels.js';
 import { describeSchedule } from './Settings.js';
@@ -11,7 +12,14 @@ function repositoriesNote(repositories: string[]): string {
   return repositories.length > 1 ? `pooled from ${repositories.length} repositories` : (repositories[0] ?? '');
 }
 
-function Chips({ dashboard, noun, onRefresh }: { dashboard: TopBarFacts; noun: string; onRefresh(): void }) {
+interface ChipsProps {
+  dashboard: TopBarFacts;
+  noun: string;
+  product: ProductWeb;
+  onRefresh(): void;
+}
+
+function Chips({ dashboard, noun, product, onRefresh }: ChipsProps) {
   const fetched = new Date(dashboard.fetchedAt).toLocaleTimeString('en-GB', { timeZone: 'UTC' });
   return (
     <>
@@ -25,7 +33,7 @@ function Chips({ dashboard, noun, onRefresh }: { dashboard: TopBarFacts; noun: s
       {dashboard.workSchedule ? (
         <span className="chip">working time: {describeSchedule(dashboard.workSchedule)}</span>
       ) : null}
-      <PanelChips panels={dashboard.panels} />
+      <PanelChips panels={dashboard.panels} product={product} />
       <span className="chip chip-quiet num">
         fetched {fetched} UTC
         <button type="button" className="link-button" onClick={onRefresh}>
@@ -40,20 +48,19 @@ interface TopBarProps {
   dashboard: TopBarFacts | null;
   noun: string;
   controls: ReactNode;
+  product: ProductWeb;
+  actions?: ReactNode;
   onRefresh(): void;
-  onStorage(): void;
 }
 
-export function TopBar({ dashboard, noun, controls, onRefresh, onStorage }: TopBarProps) {
+export function TopBar({ dashboard, noun, controls, product, actions, onRefresh }: TopBarProps) {
   return (
     <header className="topbar">
       <span className="brand">fluxion</span>
-      {dashboard ? <Chips dashboard={dashboard} noun={noun} onRefresh={onRefresh} /> : null}
+      {dashboard ? <Chips dashboard={dashboard} noun={noun} product={product} onRefresh={onRefresh} /> : null}
       <span className="spacer" />
       {controls}
-      <button type="button" className="link-button" onClick={onStorage}>
-        Storage
-      </button>
+      {actions}
       <a className="goodhart" href={GOODHARTS_LAW_URL} target="_blank" rel="noopener">
         Goodhart’s law
       </a>

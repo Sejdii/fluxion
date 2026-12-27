@@ -4,6 +4,7 @@ import { createLoadSession } from '../src/load-session.js';
 import type { GroupQuery, Query } from '../src/query.js';
 import { byGroup, fakeSource } from './fake-source.js';
 import { memoryStorage } from './memory-storage.js';
+import { pullRequestsOver } from './builders/products.js';
 import { aDashboard } from './builders/dashboard.js';
 import { aGitDashboard } from './builders/git-dashboard.js';
 import { aGroup } from './builders/group.js';
@@ -150,13 +151,13 @@ test('aRepeatedZoomShowsTheLocalCacheAsItIsNow', async () => {
   let coverage = aLocalCacheCoverage();
   const source = fakeSource({
     result: byGroup({ pr: async (query) => aDashboard({ ...answerTo(query), panels: [aLocalCachePanel(coverage)] }) }),
-    saveRange: async () => (coverage = saved),
   });
-  const session = createLoadSession({ source, storage: memoryStorage(), today: () => today });
+  const { products, cache } = pullRequestsOver({ saveRange: async () => (coverage = saved) });
+  const session = createLoadSession({ source, products, storage: memoryStorage(), today: () => today });
   session.start();
   await settle();
   await after(session, (current) => current.zoom(spring));
-  await after(session, (current) => current.saveRange());
+  await after(session, () => cache().saveRange());
   await after(session, (current) => current.zoomOut());
 
   const state = await after(session, (current) => current.zoom(spring));
