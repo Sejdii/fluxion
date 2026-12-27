@@ -1,7 +1,6 @@
-import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import { DataError, type Explanation, type ExplainQuery, type PullRequestMetricUseCases } from '@fluxion/core';
-import { fakeDependencies } from './fake-dependencies.js';
+import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const mergedExplanation: Explanation = {

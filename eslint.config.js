@@ -85,9 +85,15 @@ const NO_FACTORY =
   'Only the composition root creates use cases. Take the interface as a parameter and let composition.ts pass it in.';
 const factories = '^(create\\w*UseCases|create\\w*Group|createFetchedActivity|readStartingValues)$';
 
-const metricDefinitions = 'packages/core/src/metrics/definitions';
-const metricIds = metricIdsIn(new URL(`${metricDefinitions}/`, import.meta.url));
+const metricDefinitions = [
+  'packages/core/src/metrics/definitions',
+  'packages/git-history/src/domain/metrics/definitions',
+].map((folder) => ({ folder, ids: metricIdsIn(new URL(`${folder}/`, import.meta.url)) }));
 const ordinaryWords = ['comments', 'reviewers', 'commits'];
+
+const metricIdRule = (definitions) => ({
+  'fluxion/no-metric-id': ['error', { ids: definitions.flatMap(({ ids }) => ids), ordinaryWords }],
+});
 
 const callMatchers = [
   'toHaveBeenCalled',
@@ -138,7 +144,10 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
   {
-    files: ['packages/core/src/**/*.ts', 'packages/{insight,workspace,people,pull-requests}/src/domain/**/*.ts'],
+    files: [
+      'packages/core/src/**/*.ts',
+      'packages/{insight,workspace,people,pull-requests,git-history}/src/domain/**/*.ts',
+    ],
     rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] },
   },
   {
@@ -160,6 +169,7 @@ export default defineConfig(
                 '@fluxion/workspace',
                 '@fluxion/people',
                 '@fluxion/pull-requests',
+                '@fluxion/git-history',
               ],
               importNamePattern: factories,
               message: NO_FACTORY,
@@ -171,9 +181,13 @@ export default defineConfig(
   },
   {
     files: ['packages/*/src/**/*.{ts,tsx}', 'scripts/**/*.ts'],
-    ignores: [`${metricDefinitions}/**`, ...testCode],
-    rules: { 'fluxion/no-metric-id': ['error', { ids: metricIds, ordinaryWords }] },
+    ignores: [...metricDefinitions.map(({ folder }) => `${folder}/**`), ...testCode],
+    rules: metricIdRule(metricDefinitions),
   },
+  ...metricDefinitions.map((own) => ({
+    files: [`${own.folder}/**`],
+    rules: metricIdRule(metricDefinitions.filter((other) => other !== own)),
+  })),
   {
     files: testCode,
     rules: {

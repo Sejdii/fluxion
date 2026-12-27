@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { GitMetricResult, ShallowNote } from '@fluxion/core';
+import type { GitMetricResult, ShallowNote } from '@fluxion/git-history';
 import { runWithMetricResult } from './cli-metric.js';
 
 const result: GitMetricResult = {

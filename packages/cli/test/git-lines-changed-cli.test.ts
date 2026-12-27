@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { GitMetricResult } from '@fluxion/core';
+import type { GitMetricResult } from '@fluxion/git-history';
 import { runWithMetricResult } from './cli-metric.js';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';

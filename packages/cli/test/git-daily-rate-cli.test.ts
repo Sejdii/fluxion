@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { GitMetricResult } from '@fluxion/core';
+import type { GitMetricResult } from '@fluxion/git-history';
 import { runWithMetricResult } from './cli-metric.js';
 
 const range = { since: '2026-03-07', until: '2026-03-15' };

@@ -3,11 +3,11 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryDefaultPortSetting,
   InMemoryExportStore,
-  InMemoryGitHistorySource,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   InMemorySprintSetting,
 } from '@fluxion/core';
+import { InMemoryGitHistorySource } from '@fluxion/git-history';
 import type { Adapters } from '../src/composition.js';
 import { locatorOf } from './fake-locator.js';
 

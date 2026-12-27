@@ -5,19 +5,22 @@ import {
   DataError,
   damagedEntriesWarning,
   UsageError,
-  listFamilies,
   parseWorkSchedule,
-  listMetricOptions,
-  metricOptionsFrom,
-  listMetricsOf,
-  type MetricOption,
-  type MetricQueries,
   type PullRequestMetricUseCases,
-  type CommandMetricResult,
-  type PullRequestMetricResult,
   type SprintUseCases,
   type WorkSchedule,
+  type PullRequestMetricResult,
 } from '@fluxion/core';
+import type { MetricOption, MetricOptions } from '@fluxion/insight';
+import {
+  listFamilies,
+  listMetricOptions,
+  listMetricsOf,
+  optionsFrom,
+  type CommandMetricResult,
+  type FamilyQueries,
+} from './metric-families.js';
+import type { GitHistoryMetricUseCases } from '@fluxion/git-history';
 import { formatExplanation, formatExplanationJson } from './format-explanation.js';
 import { addCache, type CacheUseCases } from './cache-command.js';
 import { addPort, type DefaultPortUseCases } from './port-command.js';
@@ -51,7 +54,7 @@ export interface ServeRequest {
 export type RunServe = (request: ServeRequest) => Promise<string>;
 
 export interface CliDependencies {
-  metrics: { pr: PullRequestMetricUseCases; git: MetricQueries };
+  metrics: { pr: PullRequestMetricUseCases; git: GitHistoryMetricUseCases };
   localCache: CacheUseCases;
   history: HistoryExportUseCases;
   dashboardPort: DefaultPortUseCases;
@@ -215,10 +218,10 @@ function familyQuery(family: string, command: Command) {
   return query;
 }
 
-type ParsedFlags = Partial<Record<MetricOption['name'], string | boolean>> & { migration?: string };
+type ParsedFlags = MetricOptions & { migration?: string };
 
-function extrasOf(parsed: ParsedFlags) {
-  const options = metricOptionsFrom(({ name }) => parsed[name]);
+function extrasOf(parsed: ParsedFlags, declared: readonly MetricOption[]) {
+  const options = optionsFrom(declared, parsed);
   const chosen = Object.keys(options).length > 0 ? { options } : {};
   return { request: { ...migrationOf(parsed), ...chosen }, options };
 }
@@ -231,14 +234,14 @@ function printNotes(family: string, result: CommandMetricResult, io: CliIo): voi
 }
 
 function addFamily(program: Command, family: string, metrics: CliDependencies['metrics'], io: CliIo): void {
-  const queries: Record<string, MetricQueries> = metrics;
+  const queries: Record<string, FamilyQueries> = metrics;
   const command = program
     .command(family)
     .description(`Metrics of the "${family}" family`)
     .addHelpText('after', familyHelp(family));
   const declared = listMetricOptions(family);
   familyQuery(family, command).action(async (metric, statistic, period, options) => {
-    const extras = extrasOf(options as ParsedFlags);
+    const extras = extrasOf(options as ParsedFlags, declared);
     const workSchedule = workScheduleOf(options);
     const asked = { family, metric, statistic, period, since: options.since, until: options.until };
     const request = { ...asked, ...(workSchedule ? { workSchedule } : {}), ...extras.request };

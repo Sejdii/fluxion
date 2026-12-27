@@ -1,10 +1,5 @@
-import {
-  InMemoryGitHistorySource,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
-  type GitDashboard,
-  type LocalCacheCoverage,
-} from '@fluxion/core';
+import { InMemoryLocalCache, InMemoryPullRequestSource, type LocalCacheCoverage } from '@fluxion/core';
+import { InMemoryGitHistorySource, type GitDashboard } from '@fluxion/git-history';
 import { afterEach, expect, test, vi } from 'vitest';
 import { composeDashboard, dashboardServer, type Adapters } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

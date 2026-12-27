@@ -5,11 +5,11 @@ import {
   InMemoryAutoSaveSetting,
   InMemorySprintSetting,
   InMemoryLocalCache,
-  InMemoryGitHistorySource,
   InMemoryPullRequestSource,
   type Migration,
   type RepositoryRef,
 } from '../packages/core/src/index.js';
+import { InMemoryGitHistorySource } from '../packages/git-history/src/domain/index.js';
 import { locatorOf } from '../packages/cli/test/fake-locator.js';
 import { adaptersOver } from '../packages/cli/test/adapters-over.js';
 

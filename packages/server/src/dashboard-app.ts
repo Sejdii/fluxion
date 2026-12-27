@@ -5,10 +5,6 @@ import {
   UsageError,
   parseWorkSchedule,
   type AgentEntry,
-  metricOptionsFrom,
-  checkOptionValues,
-  type MetricOption,
-  type MetricOptions,
   type GroupResult,
   type DashboardProgress,
   type LocalCacheCoverage,
@@ -17,6 +13,7 @@ import {
   type DashboardQuery,
   type WorkSchedule,
 } from '@fluxion/core';
+import { checkOptionValue, type MetricOption, type MetricOptions } from '@fluxion/insight';
 import { Hono, type Context } from 'hono';
 import { Jobs, settledWithin, type Job } from './jobs.js';
 import type { ServerDependencies } from './server-dependencies.js';
@@ -49,13 +46,17 @@ function optionValue(params: URLSearchParams, { name, allowed }: MetricOption): 
   return value === 'true' ? true : undefined;
 }
 
-function optionsOf(params: URLSearchParams): MetricOptions {
-  const options = metricOptionsFrom((option) => optionValue(params, option));
-  checkOptionValues(options);
-  return options;
+function optionsOf(params: URLSearchParams, declared: readonly MetricOption[]): MetricOptions {
+  const given = declared.flatMap((option) => {
+    const value = optionValue(params, option);
+    if (value === undefined) return [];
+    checkOptionValue(option, value);
+    return [[option.name, value] as const];
+  });
+  return Object.fromEntries(given);
 }
 
-function queryOf(params: URLSearchParams): DashboardQuery {
+function queryOf(params: URLSearchParams, declared: readonly MetricOption[]): DashboardQuery {
   const period = params.get('period');
   if (!period) throw new UsageError('Missing query parameter "period"');
   const query: DashboardQuery = { period };
@@ -68,7 +69,7 @@ function queryOf(params: URLSearchParams): DashboardQuery {
   if (until) query.until = until;
   if (repos) query.repos = repos;
   if (params.get('fitPeriod') === 'true') query.fitPeriod = true;
-  const options = optionsOf(params);
+  const options = optionsOf(params, declared);
   if (Object.keys(options).length > 0) query.options = options;
   return query;
 }
@@ -97,7 +98,7 @@ function addJobRoutes(app: Hono, { dashboard }: ServerDependencies, quickAnswerM
   dashboard.groupIds.forEach((id) => {
     const jobs = new Jobs<GroupResult, DashboardProgress>();
     app.post(`/api/${id}/jobs`, async (context) => {
-      const { query, refresh } = dashboardRequestOf(context);
+      const { query, refresh } = dashboardRequestOf(context, dashboard);
       if (refresh) await dashboard.refresh();
       const job = jobs.start((onProgress) => dashboard.read(id, query, onProgress));
       await settledWithin(job, quickAnswerMs);
@@ -130,7 +131,7 @@ function addDeletionRoutes(app: Hono, localCache: ServerDependencies['localCache
   });
 }
 
-function addLocalCacheRoutes(app: Hono, { localCache }: ServerDependencies, quickAnswerMs: number): void {
+function addLocalCacheRoutes(app: Hono, { localCache, dashboard }: ServerDependencies, quickAnswerMs: number): void {
   const jobs = new Jobs<LocalCacheCoverage>();
   app.get('/api/local-cache', async (context) => context.json(await localCache.status()));
   app.get('/api/local-cache/storage', async (context) => context.json(await localCache.storage()));
@@ -141,7 +142,7 @@ function addLocalCacheRoutes(app: Hono, { localCache }: ServerDependencies, quic
     return context.json(await localCache.status());
   });
   app.post('/api/local-cache/jobs', async (context) => {
-    const { query } = dashboardRequestOf(context);
+    const { query } = dashboardRequestOf(context, dashboard);
     const job = jobs.start(() => localCache.saveViewedRange(query));
     await settledWithin(job, quickAnswerMs);
     return answerJob(context, job);
@@ -188,9 +189,9 @@ function addGroupsRoute(app: Hono, { dashboard }: ServerDependencies): void {
   });
 }
 
-function dashboardRequestOf(context: Context) {
+function dashboardRequestOf(context: Context, { options }: ServerDependencies['dashboard']) {
   const params = new URL(context.req.url).searchParams;
-  return { query: queryOf(params), refresh: params.get('refresh') === 'true' };
+  return { query: queryOf(params, options), refresh: params.get('refresh') === 'true' };
 }
 
 export interface DashboardAppOptions {

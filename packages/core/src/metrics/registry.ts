@@ -1,21 +1,13 @@
 import type { PullRequestActivity } from '@fluxion/pull-requests';
-import { gitMetrics } from './definitions/git.js';
 import { pullRequestMetrics } from './definitions/pull-request.js';
 import type { PullRequestMetricDefinition } from './definitions/types.js';
 import type { Measurement } from './measurement.js';
 import type { MetricInfo } from './metric-info.js';
-import { describedOptions } from '@fluxion/insight';
+import { describedOptions, type MetricSummary } from '@fluxion/insight';
 import { type DeclaredMetricOption } from './metric-option.js';
 
 export const DISTRIBUTION = 'distribution';
 export const REVIEW_TIME = 'reviewTime';
-
-export interface MetricSummary {
-  family: string;
-  id: string;
-  description: string;
-  statistics: readonly string[];
-}
 
 type Declared = MetricInfo & { distribution?: unknown; reviewTimeBySize?: unknown };
 
@@ -23,10 +15,8 @@ export function statisticsOf({ statistics, distribution, reviewTimeBySize }: Dec
   return [...statistics, ...(distribution ? [DISTRIBUTION] : []), ...(reviewTimeBySize ? [REVIEW_TIME] : [])];
 }
 
-const allMetrics: readonly MetricInfo[] = [...pullRequestMetrics, ...gitMetrics];
-
 export function listMetrics(): MetricSummary[] {
-  return allMetrics.map((definition) => ({
+  return pullRequestMetrics.map((definition) => ({
     family: definition.family,
     id: definition.id,
     description: definition.description,
@@ -47,12 +37,11 @@ export function definitionsOf(family: string): PullRequestMetricDefinition[] {
 }
 
 export function listFamilies(): string[] {
-  return [...new Set(allMetrics.map((metric) => metric.family))];
+  return [...new Set(pullRequestMetrics.map((metric) => metric.family))];
 }
 
 export function chartCountOf(family: string): number {
-  const pullRequestCharts = definitionsOf(family).filter((metric) => !metric.panelOnly).length;
-  return pullRequestCharts + gitMetrics.filter((metric) => metric.family === family).length;
+  return definitionsOf(family).filter((metric) => !metric.panelOnly).length;
 }
 
 export function findMetric(family: string, id: string): PullRequestMetricDefinition | undefined {
@@ -85,5 +74,5 @@ export function valuesOfPullRequest(
 }
 
 export function infosOf(family: string): MetricInfo[] {
-  return allMetrics.filter((metric) => metric.family === family);
+  return pullRequestMetrics.filter((metric) => metric.family === family);
 }

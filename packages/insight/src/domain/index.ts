@@ -34,7 +34,7 @@ export { DataError, UsageError } from './errors.js';
 export { overrideWorkSchedule } from './override-work-schedule.js';
 export { InMemorySprintSetting } from './sprint-setting.js';
 export type { SprintSetting } from './sprint-setting.js';
-export { createSprintUseCases, sprintOfPeriod } from './sprint-use-cases.js';
+export { createSprintUseCases, sprintOfPeriod, withSprint } from './sprint-use-cases.js';
 export type { SprintUseCasePorts, SprintUseCases } from './sprint-use-cases.js';
 export { createDashboardUseCases } from './dashboard-use-cases.js';
 export type {
@@ -54,8 +54,16 @@ export type {
   Repository,
 } from './metric-group.js';
 export type { DashboardProgress, ProgressListener } from './progress.js';
-export type { MetricInfo } from './metric-info.js';
-export { OptionNotAcceptedError, checkOptionValue, checkOptions, declares, describedOptions } from './metric-option.js';
+export { summariesOf } from './metric-info.js';
+export type { MetricInfo, MetricSummary } from './metric-info.js';
+export {
+  OptionNotAcceptedError,
+  checkOptionValue,
+  checkOptions,
+  declaredBy,
+  declares,
+  describedOptions,
+} from './metric-option.js';
 export type { DeclaredMetricOption, MetricOption, MetricOptions, OptionSpec } from './metric-option.js';
 export type { GroupMetric, GroupResult, GroupRow, GroupSummary } from './result/group-result.js';
 export type { MetricResult, MetricRow } from './result/metric-result.js';
@@ -65,8 +73,14 @@ export type { ViewKind } from './result/view-kind.js';
 export type { Coverage } from './statistics/coverage.js';
 export { LOW_SAMPLE_THRESHOLD, isLowSample } from './statistics/low-sample.js';
 export { percentShare } from './statistics/percent-share.js';
-export { NEUTRAL_JUDGEMENT } from './statistics/presentation.js';
-export type { Judgement, MetricPresentation, Preference } from './statistics/presentation.js';
+export { NEUTRAL_JUDGEMENT, presentationOf } from './statistics/presentation.js';
+export type {
+  Judgement,
+  MetricPresentation,
+  Preference,
+  Presentation,
+  UnplacedPresentation,
+} from './statistics/presentation.js';
 export { summaryOf } from './statistics/sample-summary.js';
 export type { SampleSummary } from './statistics/sample-summary.js';
 export { shareOf, sharePanelOf } from './statistics/share-panel.js';

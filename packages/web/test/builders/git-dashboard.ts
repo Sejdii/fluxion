@@ -1,4 +1,4 @@
-import type { GitDashboard, GitDashboardMetric, GitDashboardRow } from '@fluxion/core';
+import type { GitDashboard, GitDashboardMetric, GitDashboardRow } from '@fluxion/git-history';
 import { monthOf } from './month.js';
 import { presented } from './presentation.js';
 import { aSummary } from './summary.js';

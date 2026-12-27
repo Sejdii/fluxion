@@ -1,0 +1,35 @@
+import type { AgentListSetting } from '@fluxion/people';
+import { withSprint, type SprintSetting } from '@fluxion/insight';
+import type { RepositoryLocator } from '@fluxion/workspace';
+import { queryGitMetric, type GitMetricRequest } from './git-metric-query.js';
+import type { GitHistorySource } from './git-history-source.js';
+import { gitRepositoriesOf } from './git-repositories.js';
+import type { GitMetricResult } from './metrics/git-result.js';
+
+export interface GitHistoryMetricQuery extends GitMetricRequest {
+  family: string;
+  repos?: string[];
+}
+
+export interface GitHistoryMetricUseCases {
+  query(query: GitHistoryMetricQuery): Promise<GitMetricResult>;
+}
+
+export interface GitHistoryMetricUseCasePorts {
+  gitHistory: GitHistorySource;
+  repositories: RepositoryLocator;
+  agentList: AgentListSetting;
+  sprint: SprintSetting;
+  now(): Date;
+}
+
+export function createGitHistoryMetricUseCases(ports: GitHistoryMetricUseCasePorts): GitHistoryMetricUseCases {
+  const { repositories: locator, gitHistory, agentList } = ports;
+  return {
+    query: async ({ repos, ...queried }) => {
+      const request = await withSprint(ports.sprint, queried);
+      const repositories = gitRepositoriesOf(locator, () => locator.locate(repos));
+      return queryGitMetric({ history: gitHistory, repositories, agentList }, request, ports.now());
+    },
+  };
+}

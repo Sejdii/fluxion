@@ -1,5 +1,3 @@
-import { expect } from 'vitest';
-
 export const REGISTERED_METRICS = [
   { family: 'pr', id: 'prsMerged', description: 'Pull requests merged per period', statistics: ['total'] },
   {
@@ -48,30 +46,6 @@ export const REGISTERED_METRICS = [
     family: 'pr',
     id: 'agentPrs',
     description: 'Share of merged pull requests an agent opened or has a commit in, in percent',
-    statistics: ['share'],
-  },
-  {
-    family: 'git',
-    id: 'linesChanged',
-    description: expect.stringContaining('not PR size'),
-    statistics: ['total', 'perDay'],
-  },
-  {
-    family: 'git',
-    id: 'commits',
-    description: expect.stringContaining('merge commits left out'),
-    statistics: ['total', 'perDay'],
-  },
-  {
-    family: 'git',
-    id: 'revertRate',
-    description: expect.stringContaining('revert commits'),
-    statistics: ['share'],
-  },
-  {
-    family: 'git',
-    id: 'agentCommits',
-    description: expect.stringContaining('agent'),
     statistics: ['share'],
   },
 ];

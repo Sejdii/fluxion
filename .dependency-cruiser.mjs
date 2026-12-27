@@ -141,6 +141,36 @@ export default {
       to: { path: '^packages/people/src/', pathNot: '^packages/people/src/(domain|adapters)/index\\.ts$' },
     },
     {
+      name: 'git-history-domain-imports-nothing-outward',
+      severity: 'error',
+      from: { path: '^packages/git-history/src/domain/' },
+      to: { pathNot: '^packages/(git-history|insight|workspace|people)/src/domain/' },
+    },
+    {
+      name: 'git-history-domain-no-node-builtins',
+      severity: 'error',
+      from: { path: '^packages/git-history/src/domain/' },
+      to: { dependencyTypes: ['core'] },
+    },
+    {
+      name: 'git-history-imports-only-shared-modules',
+      severity: 'error',
+      from: { path: '^packages/git-history/' },
+      to: { path: '^packages/', pathNot: '^packages/(git-history|insight|workspace|people)/' },
+    },
+    {
+      name: 'git-history-only-via-entries',
+      severity: 'error',
+      from: { pathNot: '^packages/git-history/' },
+      to: { path: '^packages/git-history/src/', pathNot: '^packages/git-history/src/(domain|adapters)/index\\.ts$' },
+    },
+    {
+      name: 'adapters-never-import-git-history',
+      severity: 'error',
+      from: { path: '^packages/adapters/' },
+      to: { path: '^packages/git-history/' },
+    },
+    {
       name: 'github-imports-only-insight',
       severity: 'error',
       from: { path: '^packages/github/' },
@@ -204,13 +234,13 @@ export default {
       name: 'only-cli-imports-adapters',
       severity: 'error',
       from: { path: '^packages/(core|web|server)/' },
-      to: { path: '^packages/(adapters|(insight|workspace|people|pull-requests)/src/adapters)/' },
+      to: { path: '^packages/(adapters|(insight|workspace|people|pull-requests|git-history)/src/adapters)/' },
     },
     {
-      name: 'server-imports-only-core',
+      name: 'server-imports-only-core-and-insight',
       severity: 'error',
       from: { path: '^packages/server/' },
-      to: { path: '^packages/', pathNot: '^packages/(core|server)/' },
+      to: { path: '^packages/', pathNot: '^packages/(core|server|insight/src/domain)/' },
     },
     {
       name: 'only-cli-imports-server',
@@ -228,7 +258,10 @@ export default {
       name: 'web-imports-only-types-from-domain',
       severity: 'error',
       from: { path: '^packages/web/' },
-      to: { path: '^packages/(core|insight|workspace|people|pull-requests)/', dependencyTypesNot: ['type-only'] },
+      to: {
+        path: '^packages/(core|insight|workspace|people|pull-requests|git-history)/',
+        dependencyTypesNot: ['type-only'],
+      },
     },
     {
       name: 'web-no-other-packages',

@@ -1,18 +1,15 @@
 import {
   createDashboardUseCases,
   createFetchedActivity,
-  createGitHistoryGroup,
   createPullRequestGroup,
   InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
   InMemoryExportStore,
-  InMemoryGitHistorySource,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   InMemorySprintSetting,
   type DashboardUseCasePorts,
   type FetchedPullRequest,
-  type GitHistoryGroupPorts,
   type LocalCacheUseCasePorts,
   type PullRequestGroupPorts,
   type RepositoryRef,
@@ -40,13 +37,12 @@ export function mergedOn(day: string, number = 1): FetchedPullRequest & { merged
 }
 
 export type WorldPorts = PullRequestGroupPorts &
-  GitHistoryGroupPorts &
   Omit<DashboardUseCasePorts, 'groups' | 'repositories' | 'start'> &
   LocalCacheUseCasePorts;
 
 export function dashboardOver(ports: WorldPorts) {
   const pullRequests = createPullRequestGroup(ports);
-  const groups = [pullRequests, createGitHistoryGroup(ports)];
+  const groups = [pullRequests];
   const repositories = selectRepositories(ports.repositories, ports.start?.repos);
   const dashboard = createDashboardUseCases({ ...ports, groups, repositories });
   return { ...dashboard, count: pullRequests.count };
@@ -67,7 +63,6 @@ export function world(start?: Partial<StartingValues>) {
   const ports: WorldPorts = {
     ...stores,
     fetchedActivity: createFetchedActivity({ ...stores, now }),
-    gitHistory: new InMemoryGitHistorySource(),
     repositories: checkoutsAt({ web, '../outside': outside }),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),

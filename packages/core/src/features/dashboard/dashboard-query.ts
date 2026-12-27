@@ -32,11 +32,10 @@ import type {
   ShownPullRequestMetric,
 } from '../../metrics/definitions/types.js';
 import { shareCountOf } from '../../metrics/definitions/share-panel-metric.js';
-import { presentationOf } from '../../metrics/presentation.js';
 import { sampleDistributionOf } from '../../metrics/distribution.js';
 import { reviewTimeMapOf } from '../../metrics/review-time-map.js';
 import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.js';
-import { sharePanelOf, type SharePanel } from '@fluxion/insight';
+import { presentationOf, sharePanelOf, type SharePanel } from '@fluxion/insight';
 import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
 import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';

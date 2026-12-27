@@ -1,7 +1,7 @@
-import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
-import { listMetricOptions, OptionNotAcceptedError, type MetricOption } from '@fluxion/core';
-import { fakeDependencies } from './fake-dependencies.js';
+import { OptionNotAcceptedError, type MetricOption } from '@fluxion/core';
+import { listMetricOptions } from '../src/metric-families.js';
+import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const optionOf = (family: string, name: string) =>

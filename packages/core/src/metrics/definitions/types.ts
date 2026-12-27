@@ -1,18 +1,14 @@
-import type { CommitActivity } from '../../source/git-history-source.js';
 import type { PullRequestActivity } from '@fluxion/pull-requests';
-import type { AgentRule } from '../agent-prs.js';
 import type { AgentTally } from '../agent-tally.js';
 import type { DistributionMeasure } from '../distribution.js';
-import type { LineTotals } from '../lines-changed.js';
-import type { OptionSelection } from '../metric-option.js';
 import type { Measurement } from '../measurement.js';
 import type { MetricInfo } from '../metric-info.js';
 import type { Judgement } from '@fluxion/insight';
-import type { Presentation, UnplacedPresentation } from '../presentation.js';
+import type { Presentation } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
 import type { SharePanelWording } from '@fluxion/insight';
 import type { SizeMeasure } from '../review-time-by-size.js';
-import type { AgentShareView, CommitShareView } from '../view-kind.js';
+import type { AgentShareView } from '../view-kind.js';
 
 interface PullRequestMetricBase extends MetricInfo {
   perPullRequest: boolean;
@@ -45,53 +41,3 @@ export type PanelMetricDefinition = PullRequestMetricBase & {
 };
 
 export type PullRequestMetricDefinition = ShownPullRequestMetric | PanelMetricDefinition;
-
-export interface CommitMeasurement {
-  agents: AgentRule;
-}
-
-export type CommitValue = (commits: readonly CommitActivity[], measurement: CommitMeasurement) => number | null;
-export type CommitCount = (commits: readonly CommitActivity[]) => number;
-
-export interface DailyRateVariant {
-  id: string;
-  unit: string;
-  presentation: UnplacedPresentation;
-}
-
-export interface CommitVariant {
-  id: string;
-  dailyRateId: string;
-  selectedBy: OptionSelection;
-  switchLabel: string;
-  presentation: UnplacedPresentation;
-  dailyRatePresentation: UnplacedPresentation;
-  value: CommitCount;
-}
-
-interface CommitMetricBase extends MetricInfo {
-  unit: string;
-  presentation: Presentation;
-  queryOmitsUnit?: true;
-  readsAgents?: true;
-  detail?(commits: readonly CommitActivity[], measurement: CommitMeasurement): string | undefined;
-  columns?(commits: readonly CommitActivity[]): LineTotals;
-}
-
-export interface SummedCommitMetric extends CommitMetricBase {
-  value: CommitCount;
-  dailyRate: DailyRateVariant;
-  view?: never;
-  chart: { title: string; variantSwitch?: { label: string; ownLabel: string } };
-  variants?: readonly CommitVariant[];
-}
-
-export interface WholeRangeCommitMetric extends CommitMetricBase {
-  value: CommitValue;
-  dailyRate?: never;
-  variants?: never;
-  chart?: never;
-  view?: CommitShareView;
-}
-
-export type CommitMetricDefinition = SummedCommitMetric | WholeRangeCommitMetric;

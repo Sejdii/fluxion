@@ -39,3 +39,11 @@ export function createSprintUseCases({ sprint, now }: SprintUseCasePorts): Sprin
     reset: () => sprint.reset(),
   };
 }
+
+export async function withSprint<Query extends { period: string; sprint?: Sprint | undefined }>(
+  setting: SprintSetting,
+  query: Query,
+): Promise<Query> {
+  const sprint = await sprintOfPeriod(setting, query.period);
+  return sprint ? { ...query, sprint } : query;
+}

@@ -7,17 +7,8 @@ import {
   type MetricRequest,
   type PullRequestActivity,
   type RepositoryRef,
-  type WorkSchedule,
 } from '../../src/index.js';
-import { queryGitMetric } from '../../src/features/lines-changed/git-metric-query.js';
 import { queryMetric } from '../../src/features/query-metric/query-metric.js';
-import {
-  commit,
-  metricById,
-  ports as gitPorts,
-  queryGitDashboard,
-  repository,
-} from '../features/lines-changed/git-read.js';
 import { readPullRequests } from '../read-pull-requests.js';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
@@ -57,21 +48,8 @@ function rows(ports: ReturnType<typeof prPorts>, overrides: Partial<MetricReques
 
 const labels = async (read: ReturnType<typeof rows>) => (await read).map(({ period }) => period);
 
-async function commitRows(instants: string[], workSchedule?: WorkSchedule) {
-  const commits = instants.map((instant) => commit(instant, 1, 0));
-  const request = { metric: 'commits', statistic: 'total', period: 'sprint', sprint, ...RANGE, workSchedule };
-  const result = await queryGitMetric(gitPorts({ [repository.path]: commits }), request, NOW);
-  return result.rows.map((row) => [row.period, row.value]);
-}
-
 test('aPullRequestSprintQueryWithNoSprintSetIsAUsageError', async () => {
   await expect(rows(mergedOn(), { sprint: undefined })).rejects.toThrow('No sprint is set. Set a sprint first');
-});
-
-test('aGitSprintQueryWithNoSprintSetIsAUsageError', async () => {
-  const request = { metric: 'commits', statistic: 'total', period: 'sprint' };
-
-  await expect(queryGitMetric(gitPorts({}), request, NOW)).rejects.toThrow(new NoSprintError());
 });
 
 test('aSprintDashboardWithNoSprintSetIsAUsageError', async () => {
@@ -111,31 +89,6 @@ test('aSprintCutOffByTheRangeIsPartialAsAWeekIs', async () => {
   ]);
 });
 
-test('commitsAreGroupedPerSprint', async () => {
-  const instants = ['2026-05-05T10:00:00Z', '2026-05-16T10:00:00Z', '2026-05-18T10:00:00Z'];
-
-  expect(await commitRows(instants)).toEqual([
-    ['2026-05-04', 2],
-    ['2026-05-18', 1],
-  ]);
-});
-
-test('sprintBoundariesAreCalendarDatesInTheWorkScheduleTimeZone', async () => {
-  const lateSunday = ['2026-05-17T23:30:00Z'];
-  const auckland: WorkSchedule = { days: ['mon'], start: '09:00', end: '17:00', timeZone: 'Pacific/Auckland' };
-
-  expect([await commitRows(lateSunday), await commitRows(lateSunday, auckland)]).toEqual([
-    [
-      ['2026-05-04', 1],
-      ['2026-05-18', 0],
-    ],
-    [
-      ['2026-05-04', 0],
-      ['2026-05-18', 1],
-    ],
-  ]);
-});
-
 test('thePullRequestDashboardGroupsMergedPullRequestsPerSprint', async () => {
   const ports = mergedOn('2026-05-05', '2026-05-14', '2026-05-19');
 
@@ -160,18 +113,6 @@ test('commentedPullRequestsFollowSprintsToo', async () => {
   expect(panel?.rows.map((row) => [row.period, row.part])).toEqual([
     ['2026-05-04', 1],
     ['2026-05-18', 0],
-  ]);
-});
-
-test('theGitDashboardGroupsCommitsPerSprint', async () => {
-  const commits = [commit('2026-05-06T10:00:00Z', 1, 0), commit('2026-05-20T10:00:00Z', 1, 0)];
-  const request = { period: 'sprint', sprint, ...RANGE };
-
-  const dashboard = await queryGitDashboard(gitPorts({ [repository.path]: commits }), request, NOW);
-
-  expect(metricById(dashboard, 'commits').rows.map((row) => [row.period, row.values['total']])).toEqual([
-    ['2026-05-04', 1],
-    ['2026-05-18', 1],
   ]);
 });
 

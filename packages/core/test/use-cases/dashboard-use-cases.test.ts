@@ -1,12 +1,5 @@
 import { expect, test } from 'vitest';
-import {
-  DataError,
-  InMemoryGitHistorySource,
-  UsageError,
-  type Dashboard,
-  type GitDashboard,
-  type GithubAccess,
-} from '../../src/index.js';
+import { UsageError, type Dashboard, type GithubAccess } from '../../src/index.js';
 import { mergedOn, web, world, dashboardOver, type WorldPorts } from './dashboard-world.js';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };
@@ -90,34 +83,6 @@ test('theSprintPeriodGroupsByTheSetSprint', async () => {
   const dashboard = await dashboardOver(ports).read('pr', { period: 'sprint', ...april });
 
   expect((dashboard as Dashboard).metrics[0]?.rows.map((row) => row.period)).toContain('2026-04-06');
-});
-
-test('theGitGroupReadsTheCommitsOfTheSelectedRepositories', async () => {
-  const gitHistory = new InMemoryGitHistorySource();
-  gitHistory.set('/work/web', [
-    {
-      committedAt: '2026-04-06T10:00:00Z',
-      additions: 3,
-      deletions: 0,
-      isRevert: false,
-      authorEmail: 'dev@acme.com',
-      coAuthorEmails: [],
-    },
-  ]);
-  const useCases = dashboardOver({ ...world().ports, gitHistory });
-
-  const dashboard = (await useCases.read('git', monthly)) as GitDashboard;
-
-  expect([dashboard.n, dashboard.repositories]).toEqual([1, ['acme/web']]);
-});
-
-test('readingTheGitGroupAsksNothingOfThePullRequestSource', async () => {
-  const { ports, pullRequests } = world();
-  pullRequests.failWith(new DataError('pull requests were read'));
-
-  const dashboard = await dashboardOver(ports).read('git', monthly);
-
-  expect(dashboard.repositories).toEqual(['acme/web']);
 });
 
 test('anUnknownMetricGroupIsAUsageError', async () => {
