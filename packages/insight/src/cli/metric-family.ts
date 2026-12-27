@@ -33,7 +33,7 @@ export interface MetricFamily {
   name: string;
   metrics: MetricSummary[];
   options: DeclaredMetricOption[];
-  dated: 'merge' | 'commit';
+  dateNoun: string;
   flags: CommandFlag[];
   answer(request: FamilyRequest, asked: Asked): Promise<Answer>;
   addSubcommands?(family: Command, io: CliIo): void;
@@ -55,9 +55,9 @@ export function familiesHelp(families: readonly MetricFamily[]): string {
 function queryCommand(command: Command, family: MetricFamily) {
   const query = command
     .command('query <metric> <statistic> <period>', { isDefault: true, hidden: true })
-    .option('--since <date>', `first ${family.dated} date, YYYY-MM-DD (default depends on the period)`)
+    .option('--since <date>', `first ${family.dateNoun} date, YYYY-MM-DD (default depends on the period)`)
     .option('--json', 'print JSON instead of a table')
-    .option('--until <date>', `last ${family.dated} date, YYYY-MM-DD (default: today)`)
+    .option('--until <date>', `last ${family.dateNoun} date, YYYY-MM-DD (default: today)`)
     .option(
       '--repos <paths...>',
       'repositories to pool, as comma-separated relative paths (default: this repository, or all found below)',

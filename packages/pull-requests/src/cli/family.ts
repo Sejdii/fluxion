@@ -32,7 +32,7 @@ function familyOf(name: string, metrics: PullRequestMetricUseCases): MetricFamil
     name,
     metrics: listMetricsOf(name),
     options: listMetricOptions(name),
-    dated: 'merge',
+    dateNoun: 'merge',
     flags: [MIGRATION_FLAG],
     answer: async (request, { query, json }) => {
       const result = await metrics.query(request);

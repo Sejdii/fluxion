@@ -36,7 +36,7 @@ export function gitHistoryCli(metrics: GitHistoryMetricUseCases): ProductCli {
         name: 'git',
         metrics: listGitHistoryMetrics(),
         options,
-        dated: 'commit',
+        dateNoun: 'commit',
         flags: [],
         answer: async (request, asked) => {
           const result = await metrics.query(request);
