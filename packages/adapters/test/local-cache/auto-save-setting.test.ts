@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { fileDefaultPortSetting } from '@fluxion/workspace/adapters';
 import { fileAutoSaveSetting } from '../../src/index.js';
 
 let home: string;
@@ -49,4 +50,15 @@ test('aDamagedSettingsFileLeavesAutoSaveOff', async () => {
   await writeFile(join(home, 'settings.json'), '{"autoSave": tr');
 
   expect(await fileAutoSaveSetting(home).isOn()).toBe(false);
+});
+
+test('autoSaveAndTheDefaultPortKeepEachOther', async () => {
+  await fileDefaultPortSetting(home).set(5599);
+  await fileAutoSaveSetting(home).turn(true);
+
+  expect(await fileDefaultPortSetting(home).get()).toBe(5599);
+
+  await fileDefaultPortSetting(home).reset();
+
+  expect(await fileAutoSaveSetting(home).isOn()).toBe(true);
 });

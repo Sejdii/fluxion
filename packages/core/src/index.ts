@@ -89,6 +89,7 @@ export {
   InMemoryDefaultPortSetting,
   MAX_PORT,
   MIN_DEFAULT_PORT,
+  IN_MEMORY_WORK_FOLDER,
   isValidDefaultPort,
   createDashboardPortUseCases,
 } from '@fluxion/workspace';

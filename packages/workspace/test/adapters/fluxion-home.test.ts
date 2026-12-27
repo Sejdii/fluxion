@@ -4,10 +4,10 @@ import { fluxionHome } from '../../src/adapters/index.js';
 
 const home = '/tmp/fluxion-elsewhere';
 
-test('theLocalCacheIsKeptInFluxionHomeWhenItIsSet', () => {
+test('theFluxionHomeIsTheOneThatIsSet', () => {
   expect(fluxionHome({ FLUXION_HOME: home }, '/home/ann')).toBe(home);
 });
 
-test('theLocalCacheIsKeptInDotFluxionInTheHomeFolderByDefault', () => {
+test('theFluxionHomeIsDotFluxionInTheHomeFolderByDefault', () => {
   expect(fluxionHome({}, '/home/ann')).toBe(join('/home/ann', '.fluxion'));
 });

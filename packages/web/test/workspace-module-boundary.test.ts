@@ -30,3 +30,30 @@ test('importingWorkspaceInternalsFailsTheDependencyRule', async () => {
 
   expect(found).toEqual(['workspace-only-via-entries']);
 });
+
+test('theWorkspaceAdaptersImportingAnotherModuleFailsTheDependencyRules', async () => {
+  const found = await violations(
+    workspaceFile('packages/workspace/src/adapters/index.ts', '../../../core/src/index.js'),
+  );
+
+  expect(found).toEqual(['workspace-imports-only-insight']);
+});
+
+test('coreImportingTheWorkspaceAdaptersFailsTheDependencyRules', async () => {
+  const found = await violations({
+    'packages/workspace/src/adapters/index.ts': 'export const other = 1;',
+    'packages/core/src/index.ts':
+      "import { other } from '../../workspace/src/adapters/index.js';\nexport const x = other;",
+  });
+
+  expect(found.sort()).toEqual(['core-imports-nothing-outward', 'only-cli-imports-adapters']);
+});
+
+test('theWebImportingAValueFromWorkspaceFailsTheDependencyRules', async () => {
+  const found = await violations({
+    'packages/workspace/src/domain/index.ts': 'export const other = 1;',
+    'packages/web/src/port.ts': "import { other } from '../../workspace/src/domain/index.js';\nexport const x = other;",
+  });
+
+  expect(found).toEqual(['web-imports-only-types-from-domain']);
+});
