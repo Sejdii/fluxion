@@ -9,6 +9,7 @@
   "dependencies": {
     "@fluxion/chart": "workspace:*",
     "@fluxion/core": "workspace:*",
+    "@fluxion/git-history": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

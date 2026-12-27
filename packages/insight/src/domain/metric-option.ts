@@ -31,7 +31,7 @@ export function declares(metric: OptionOwner, name: string): boolean {
   return metric.options?.some((option) => option.name === name) ?? false;
 }
 
-function declaredBy<Name extends string>(metrics: readonly OptionOwner<Name>[]): MetricOption<Name>[] {
+export function declaredBy<Name extends string>(metrics: readonly OptionOwner<Name>[]): MetricOption<Name>[] {
   const declared = metrics.flatMap((metric) => metric.options ?? []);
   return [...new Map(declared.map((option) => [option.name, option])).values()];
 }

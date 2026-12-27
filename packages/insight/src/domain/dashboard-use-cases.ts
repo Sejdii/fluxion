@@ -1,4 +1,5 @@
 import { UsageError } from './errors.js';
+import { declaredBy, type MetricOption } from './metric-option.js';
 import { groupAvailability, type GroupAvailability, type MetricGroup, type Repository } from './metric-group.js';
 import type { ProgressListener } from './progress.js';
 import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './query-resolver.js';
@@ -17,6 +18,7 @@ export interface RepositoryChoices {
 export interface DashboardUseCases {
   timeZone: string | null;
   groupIds: readonly string[];
+  options: readonly MetricOption[];
   read(groupId: string, query: DashboardQuery, onProgress?: ProgressListener): Promise<GroupResult>;
   groups(query: GroupsQuery): Promise<GroupAvailability[]>;
   repositories(): Promise<Repository[]>;
@@ -37,6 +39,7 @@ export function createDashboardUseCases(ports: DashboardUseCasePorts): Dashboard
   return {
     timeZone: ports.start?.workSchedule?.timeZone ?? null,
     groupIds: groups.map(({ listing }) => listing.id),
+    options: declaredBy(groups.flatMap(({ listing }) => listing.metrics())),
     read: async (groupId, query, onProgress) => {
       const group = groups.find(({ listing }) => listing.id === groupId);
       if (!group) throw new UsageError(`Unknown metric group "${groupId}"`);

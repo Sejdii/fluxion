@@ -266,9 +266,15 @@ importers:
       '@fluxion/core':
         specifier: workspace:*
         version: link:../core
+      '@fluxion/git-history':
+        specifier: workspace:*
+        version: link:../git-history
       '@fluxion/github':
         specifier: workspace:*
         version: link:../github
+      '@fluxion/insight':
+        specifier: workspace:*
+        version: link:../insight
       '@fluxion/people':
         specifier: workspace:*
         version: link:../people
@@ -296,6 +302,18 @@ importers:
       '@fluxion/pull-requests':
         specifier: workspace:*
         version: link:../pull-requests
+      '@fluxion/workspace':
+        specifier: workspace:*
+        version: link:../workspace
+
+  packages/git-history:
+    dependencies:
+      '@fluxion/insight':
+        specifier: workspace:*
+        version: link:../insight
+      '@fluxion/people':
+        specifier: workspace:*
+        version: link:../people
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace
@@ -337,6 +355,9 @@ importers:
       '@fluxion/core':
         specifier: workspace:*
         version: link:../core
+      '@fluxion/insight':
+        specifier: workspace:*
+        version: link:../insight
       '@hono/node-server':
         specifier: ^2.1.13
         version: 2.1.13(hono@5.0.4)
@@ -352,6 +373,9 @@ importers:
       '@fluxion/core':
         specifier: workspace:*
         version: link:../core
+      '@fluxion/git-history':
+        specifier: workspace:*
+        version: link:../git-history
       react:
         specifier: ^19.3.1
         version: 19.3.1

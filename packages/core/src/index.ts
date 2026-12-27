@@ -60,10 +60,10 @@ export type { MetricResult, MetricRow } from '@fluxion/insight';
 export type { PullRequestMetricResult, PullRequestMetricRow } from './metrics/pull-request-result.js';
 export type { PullRequestMetricPanel } from './metrics/metric-panels.js';
 export { OptionNotAcceptedError } from '@fluxion/insight';
-export { checkOptionValues, metricOptionsFrom } from './metrics/metric-option.js';
 export type { DeclaredMetricOption, MetricOption, MetricOptionName, MetricOptions } from './metrics/metric-option.js';
 export { isInWorkingTime, listFamilies, listMetricOptions, listMetrics, listMetricsOf } from './metrics/registry.js';
-export type { MetricSummary, MetricValue } from './metrics/registry.js';
+export type { MetricValue } from './metrics/registry.js';
+export type { MetricSummary } from '@fluxion/insight';
 export { InMemoryCache } from './caching/cache.js';
 export {
   DAMAGED_ENTRY,
@@ -156,30 +156,14 @@ export type {
   RepositoryCoverage,
 } from './features/dashboard/local-cache-coverage.js';
 export type { PullRequestPanel } from './features/dashboard/dashboard-query.js';
-export { InMemoryGitHistorySource } from './source/in-memory-git-history-source.js';
-export type {
-  CommitActivity,
-  GitHistorySource,
-  GitProblem,
-  GitRepository,
-  GitRepositoryFinder,
-} from './source/git-history-source.js';
-export type {
-  GitDashboard,
-  GitDashboardMetric,
-  GitDashboardRow,
-} from './features/lines-changed/git-dashboard-query.js';
-export { isRevertSubject } from './metrics/revert-rate.js';
 export type { NoticePanel, NoticeTone, Panel } from '@fluxion/insight';
-export type { ShallowNote } from './metrics/shallow-note.js';
 export { BUILT_IN_AGENTS, InMemoryAgentListSetting, NO_AGENT_CHANGES } from '@fluxion/people';
 export type { AgentEntry, AgentListChanges, AgentListSetting } from '@fluxion/people';
 export type { AgentTally } from './metrics/agent-tally.js';
 export type { ChartDimension, MetricChart } from '@fluxion/insight';
 export type { MetricPresentation, Preference } from '@fluxion/insight';
 export type { ViewKind } from '@fluxion/insight';
-export type { DrawnView } from './metrics/view-kind.js';
-export type { GitMetricResult, GitMetricRow } from './metrics/git-result.js';
+export type { AgentShareView } from './metrics/view-kind.js';
 export { createAgentListUseCases } from '@fluxion/people';
 export type { AgentListUseCasePorts, AgentListUseCases } from '@fluxion/people';
 export type { RepositoryIdentifier } from '@fluxion/pull-requests';
@@ -196,9 +180,7 @@ export type {
   PullRequestMetricUseCasePorts,
   PullRequestMetricUseCases,
 } from './use-cases/pull-request-metric-use-cases.js';
-export { createGitHistoryMetricUseCases } from './use-cases/git-history-metric-use-cases.js';
-export type { GitHistoryMetricUseCasePorts } from './use-cases/git-history-metric-use-cases.js';
-export type { CommandMetricResult, MetricQueries, MetricQuery } from './use-cases/metric-query.js';
+export type { MetricQueries, MetricQuery } from './use-cases/metric-query.js';
 export type { StartingChoices } from './use-cases/starting-values.js';
 export { readStartingValues } from './use-cases/pull-request-starting-values.js';
 export type { StartingValues } from './use-cases/pull-request-starting-values.js';
@@ -211,8 +193,6 @@ export type {
   PullRequestGroup,
   PullRequestGroupPorts,
 } from './use-cases/pull-request-group.js';
-export { createGitHistoryGroup } from './use-cases/git-history-group.js';
-export type { GitHistoryGroupPorts } from './use-cases/git-history-group.js';
 export { createDashboardUseCases } from '@fluxion/insight';
 export type { DashboardUseCasePorts, DashboardUseCases, GroupsQuery } from '@fluxion/insight';
 export { createLocalCacheUseCases } from './use-cases/local-cache-use-cases.js';

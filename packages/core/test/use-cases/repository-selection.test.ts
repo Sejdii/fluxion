@@ -45,7 +45,7 @@ test('withNoStartingRepositoriesEveryRepositoryOfTheFolderIsRead', async () => {
 
   const groups = await dashboardOver(ports).groups({ refresh: false });
 
-  expect(groups.map(({ id }) => id)).toEqual(['pr', 'git']);
+  expect(groups.map(({ id }) => id)).toEqual(['pr']);
 });
 
 test('withNoStartingRepositoriesAnOutsideRepositoryIsRefused', async () => {

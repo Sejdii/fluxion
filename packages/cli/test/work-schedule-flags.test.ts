@@ -1,7 +1,6 @@
-import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import type { Explanation, MetricResult, MetricQuery, PullRequestMetricUseCases, ExplainQuery } from '@fluxion/core';
-import { fakeDependencies } from './fake-dependencies.js';
+import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const explanation: Explanation = {

@@ -1,4 +1,4 @@
-import { InMemoryGitHistorySource, type CommitActivity, type GitDashboard } from '@fluxion/core';
+import { InMemoryGitHistorySource, type CommitActivity, type GitDashboard } from '@fluxion/git-history';
 import { expect, test } from 'vitest';
 import { composeDashboard, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

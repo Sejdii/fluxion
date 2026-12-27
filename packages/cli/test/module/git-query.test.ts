@@ -1,4 +1,4 @@
-import { gitHistorySource } from '@fluxion/adapters';
+import { gitHistorySource } from '@fluxion/git-history/adapters';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

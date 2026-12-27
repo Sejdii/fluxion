@@ -5,8 +5,6 @@ import {
   createDashboardPortUseCases,
   createDashboardUseCases,
   createFetchedActivity,
-  createGitHistoryGroup,
-  createGitHistoryMetricUseCases,
   createHistoryExportUseCases,
   createLocalCacheUseCases,
   createPullRequestGroup,
@@ -15,8 +13,6 @@ import {
   readStartingValues,
   type CachingPullRequestSource,
   type DashboardUseCasePorts,
-  type GitHistoryGroupPorts,
-  type GitHistoryMetricUseCasePorts,
   type FetchedActivityPorts,
   type HistoryExportUseCasePorts,
   type LocalCacheUseCasePorts,
@@ -25,6 +21,12 @@ import {
   type DefaultPortSetting,
   type StartingChoices,
 } from '@fluxion/core';
+import {
+  createGitHistoryGroup,
+  createGitHistoryMetricUseCases,
+  type GitHistoryGroupPorts,
+  type GitHistoryMetricUseCasePorts,
+} from '@fluxion/git-history';
 import {
   createDashboardServer,
   type DashboardServer,

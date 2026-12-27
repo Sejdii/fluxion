@@ -1,4 +1,3 @@
-import { fakeMetrics } from '../../core/test/use-case-fakes.js';
 import {
   DataError,
   UsageError,
@@ -8,7 +7,7 @@ import {
 } from '@fluxion/core';
 import { expect, test } from 'vitest';
 import type { ServeRequest } from '../src/program.js';
-import { fakeDependencies } from './fake-dependencies.js';
+import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
 const migrated: PullRequestMetricResult = {
