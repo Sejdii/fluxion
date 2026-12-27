@@ -21,6 +21,9 @@ test.each([
   ['a dynamic import', "export const x = import('./dependency-violations.js');\n"],
   ['an import type', "export type X = import('./dependency-violations.js').X;\n"],
   ['a module mock', "vi.mock('./dependency-violations.js');\n"],
+  ['a module unmock', "vi.doUnmock('./dependency-violations.js');\n"],
+  ['a require import', "import x = require('./dependency-violations.js');\nexport const y = x;\n"],
+  ['a module declaration', "declare module './dependency-violations.js' {}\n"],
   ['an import of a .tsx file', "export * from '../../chart/src/Chart.js';\n"],
 ])('aJavaScriptSpecifierForATypeScriptFileFailsLintIn %s', async (_, source) => {
   const found = await rejections(source);

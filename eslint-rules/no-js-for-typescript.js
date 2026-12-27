@@ -3,7 +3,7 @@ import ts from 'typescript';
 const OPTIONS = { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext };
 const JAVASCRIPT = /\.[cm]?jsx?$/;
 const TYPESCRIPT = /(?<!\.d)\.[cm]?tsx?$/;
-const MOCKS = 'mock|doMock|unmock|importActual|importMock';
+const MOCKS = 'mock|doMock|unmock|doUnmock|importActual|importMock';
 
 function typeScriptExtension(specifier, filename) {
   const { resolvedModule } = ts.resolveModuleName(specifier, filename, OPTIONS, ts.sys);
@@ -40,6 +40,7 @@ export default {
       ImportExpression: checkSource,
       TSImportType: checkSource,
       'TSModuleDeclaration > Literal': check,
+      'TSExternalModuleReference > Literal': check,
       [`CallExpression[callee.object.name='vi'][callee.property.name=/^(${MOCKS})$/]`]: (node) =>
         check(node.arguments[0]),
     };
