@@ -1,9 +1,14 @@
-import { UsageError } from './errors.ts';
-import { declaredBy, type MetricOption } from './metric-option.ts';
-import { groupAvailability, type GroupAvailability, type MetricGroup, type Repository } from './metric-group.ts';
-import type { ProgressListener } from './progress.ts';
-import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './query-resolver.ts';
-import type { GroupResult } from './result/group-result.ts';
+import { UsageError } from '#src/domain/errors.ts';
+import { declaredBy, type MetricOption } from '#src/domain/metric-option.ts';
+import {
+  groupAvailability,
+  type GroupAvailability,
+  type MetricGroup,
+  type Repository,
+} from '#src/domain/metric-group.ts';
+import type { ProgressListener } from '#src/domain/progress.ts';
+import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from '#src/domain/query-resolver.ts';
+import type { GroupResult } from '#src/domain/result/group-result.ts';
 
 export interface GroupsQuery {
   repos?: string[];

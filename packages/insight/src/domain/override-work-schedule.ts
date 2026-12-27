@@ -1,4 +1,4 @@
-import type { WorkSchedule } from './calendar/work-schedule.ts';
+import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
 
 export function overrideWorkSchedule(
   atStart: WorkSchedule | undefined,

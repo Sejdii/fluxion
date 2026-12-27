@@ -1,4 +1,4 @@
-import type { MetricOption, MetricOptions, OptionNotAcceptedError } from '../domain/index.ts';
+import type { MetricOption, MetricOptions, OptionNotAcceptedError } from '#src/domain/index.ts';
 
 function flagOf({ name }: Pick<OptionNotAcceptedError['option'], 'name'>): string {
   return `--${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;

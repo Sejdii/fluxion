@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { datedEnvironment, isolatedEnvironment } from './environment.ts';
+import { datedEnvironment, isolatedEnvironment } from '#src/environment.ts';
 
 export interface TestCommit {
   message?: string;

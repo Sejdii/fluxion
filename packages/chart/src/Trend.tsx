@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { bandOf, linePath, xOf, yOf, type Frame, type Point } from './geometry.ts';
-import type { ChartSpan, ChartTrend, ChartTrendEnd, Layers } from './types.ts';
+import { bandOf, linePath, xOf, yOf, type Frame, type Point } from '#src/geometry.ts';
+import type { ChartSpan, ChartTrend, ChartTrendEnd, Layers } from '#src/types.ts';
 
 const LABEL_TOP = 0.4;
 const VALUE_TOP = 1.7;

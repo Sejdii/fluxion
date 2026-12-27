@@ -1,6 +1,6 @@
-import type { DateRange } from '../calendar/date-range.ts';
-import type { WorkSchedule } from '../calendar/work-schedule.ts';
-import type { Coverage } from '../statistics/coverage.ts';
+import type { DateRange } from '#src/domain/calendar/date-range.ts';
+import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
+import type { Coverage } from '#src/domain/statistics/coverage.ts';
 
 export interface MetricRow extends Coverage {
   period: string;

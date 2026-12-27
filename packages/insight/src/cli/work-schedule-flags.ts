@@ -1,5 +1,5 @@
-import { parseWorkSchedule, type WorkSchedule } from '../domain/index.ts';
-import type { FlaggedCommand } from './command-flags.ts';
+import { parseWorkSchedule, type WorkSchedule } from '#src/domain/index.ts';
+import type { FlaggedCommand } from '#src/cli/command-flags.ts';
 
 const WORK_DAYS_HELP =
   'measure review times in working time on these days, e.g. mon-fri or mon,wed,fri (default with any work flag: mon-fri)';

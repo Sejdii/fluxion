@@ -1,4 +1,4 @@
-import type { CheckoutFolder, RepositoryLocator, RepositoryOption } from './repository-locator.ts';
+import type { CheckoutFolder, RepositoryLocator, RepositoryOption } from '#src/domain/repository-locator.ts';
 
 export class InMemoryRepositoryLocator implements RepositoryLocator {
   constructor(

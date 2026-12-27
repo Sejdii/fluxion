@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createDashboardPortUseCases, InMemoryDefaultPortSetting, type DefaultPort } from '../../src/domain/index.ts';
+import { createDashboardPortUseCases, InMemoryDefaultPortSetting, type DefaultPort } from '#src/domain/index.ts';
 
 function over(defaultPort: InMemoryDefaultPortSetting) {
   return createDashboardPortUseCases({ defaultPort });

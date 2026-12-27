@@ -1,9 +1,9 @@
-import type { Sprint } from './calendar/sprint.ts';
-import type { WorkSchedule } from './calendar/work-schedule.ts';
-import type { MetricInfo } from './metric-info.ts';
-import { optionNamesOf, type MetricOptions } from './metric-option.ts';
-import type { ProgressListener } from './progress.ts';
-import type { GroupResult } from './result/group-result.ts';
+import type { Sprint } from '#src/domain/calendar/sprint.ts';
+import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
+import type { MetricInfo } from '#src/domain/metric-info.ts';
+import { optionNamesOf, type MetricOptions } from '#src/domain/metric-option.ts';
+import type { ProgressListener } from '#src/domain/progress.ts';
+import type { GroupResult } from '#src/domain/result/group-result.ts';
 
 export interface Repository {
   path: string;

@@ -8,7 +8,7 @@ import {
   utcDatesCovering,
   workingDayHours,
   workingHoursBetween,
-} from '../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 
 const WARSAW = parseWorkSchedule({ timeZone: 'Europe/Warsaw' });
 

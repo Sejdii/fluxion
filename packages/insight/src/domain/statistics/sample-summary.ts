@@ -1,6 +1,6 @@
-import type { Coverage } from './coverage.ts';
-import { isLowSample } from './low-sample.ts';
-import type { Statistic } from './statistics.ts';
+import type { Coverage } from '#src/domain/statistics/coverage.ts';
+import { isLowSample } from '#src/domain/statistics/low-sample.ts';
+import type { Statistic } from '#src/domain/statistics/statistics.ts';
 
 export interface SummaryInput<Name extends Statistic> {
   n: number;

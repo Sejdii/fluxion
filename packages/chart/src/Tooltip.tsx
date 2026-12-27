@@ -1,4 +1,4 @@
-import type { ChartPeriod } from './types.ts';
+import type { ChartPeriod } from '#src/types.ts';
 
 interface TooltipProps {
   period: ChartPeriod;
