@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { InMemoryAgentListSetting } from '../../../../../people/src/domain/index.js';
+import { InMemoryAgentListSetting } from '@fluxion/people';
 import { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '../../../../src/domain/index.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 

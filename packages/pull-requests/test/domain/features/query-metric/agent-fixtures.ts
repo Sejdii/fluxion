@@ -1,8 +1,4 @@
-import {
-  InMemoryAgentListSetting,
-  NO_AGENT_CHANGES,
-  type AgentListChanges,
-} from '../../../../../people/src/domain/index.js';
+import { InMemoryAgentListSetting, NO_AGENT_CHANGES, type AgentListChanges } from '@fluxion/people';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,

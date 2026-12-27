@@ -8,6 +8,16 @@ export default {
       to: { path: '^packages/[^/]+/test/' },
     },
     {
+      name: 'tests-only-via-testing-entry',
+      comment: 'A package offers test doubles to other packages only through its testing entry point.',
+      severity: 'error',
+      from: { path: '^packages/([^/]+)/' },
+      to: {
+        path: '^packages/[^/]+/test/',
+        pathNot: ['^packages/$1/', '^packages/(cli|pull-requests)/test/testing\\.ts$'],
+      },
+    },
+    {
       name: 'cli-adapter-tests-never-compose',
       comment:
         'Tests that compose the real use cases belong in packages/cli/test/module/; edge cases belong in domain unit tests.',
@@ -232,8 +242,10 @@ export default {
       from: { path: '^packages/server/test/' },
       to: {
         path: '^packages/',
-        pathNot:
-          '^packages/(server|insight/src/(domain|http)|(workspace|people|pull-requests)/src/domain|pull-requests/test/domain)/',
+        pathNot: [
+          '^packages/(server|insight/src/(domain|http)|(workspace|people|pull-requests)/src/domain)/',
+          '^packages/pull-requests/test/testing\\.ts$',
+        ],
       },
     },
     {

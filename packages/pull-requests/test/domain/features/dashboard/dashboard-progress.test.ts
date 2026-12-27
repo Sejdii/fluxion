@@ -7,7 +7,7 @@ import {
   InMemoryRepositoryFinder,
   type RepositoryRef,
 } from '../../../../src/domain/index.js';
-import type { DashboardProgress } from '../../../../../insight/src/domain/index.js';
+import type { DashboardProgress } from '@fluxion/insight';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };

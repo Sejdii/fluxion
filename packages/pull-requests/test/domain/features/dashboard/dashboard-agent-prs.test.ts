@@ -1,7 +1,7 @@
 import { panelOf } from '../../metric-panel.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
-import { InMemoryAgentListSetting, type AgentListChanges } from '../../../../../people/src/domain/index.js';
+import { InMemoryAgentListSetting, type AgentListChanges } from '@fluxion/people';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,

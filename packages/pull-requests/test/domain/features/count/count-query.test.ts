@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { DataError } from '../../../../../insight/src/domain/index.js';
+import { DataError } from '@fluxion/insight';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,

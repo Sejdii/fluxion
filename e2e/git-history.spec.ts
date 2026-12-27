@@ -1,5 +1,5 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
-import { InMemoryGitHistorySource, type CommitActivity } from '../packages/git-history/src/domain/index.js';
+import { InMemoryGitHistorySource, type CommitActivity } from '@fluxion/git-history';
 import { drag, shownRange } from './chart-drag.js';
 import { repository } from './fixtures.js';
 import { holdRequests } from './pull-requests.js';

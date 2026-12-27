@@ -1,6 +1,6 @@
 import { panelOf } from '../../metric-panel.js';
 import { expect, test } from 'vitest';
-import type { GroupMetric as DashboardMetric } from '../../../../../insight/src/domain/index.js';
+import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { MetricOptions, PullRequestActivity } from '../../../../src/domain/index.js';
 import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';
 import { agentBot, agentUser, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.js';

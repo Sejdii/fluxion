@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { InMemoryAgentListSetting } from '../../../../../people/src/domain/index.js';
+import { InMemoryAgentListSetting } from '@fluxion/people';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
@@ -7,7 +7,7 @@ import {
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../../../src/domain/index.js';
-import { UsageError } from '../../../../../insight/src/domain/index.js';
+import { UsageError } from '@fluxion/insight';
 import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };

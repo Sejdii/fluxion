@@ -8,7 +8,7 @@ import {
   StaleExportError,
   type Migration,
 } from '../../../../src/domain/index.js';
-import { DataError, type DashboardProgress } from '../../../../../insight/src/domain/index.js';
+import { DataError, type DashboardProgress } from '@fluxion/insight';
 import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';
 import { queryPullRequestCount } from '../../../../src/domain/features/count/count-query.js';
 import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '../../repositories/merged-per-period.js';

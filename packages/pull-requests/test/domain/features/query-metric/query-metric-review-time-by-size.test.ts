@@ -6,7 +6,7 @@ import {
   type MetricRequest,
   type RepositoryRef,
 } from '../../../../src/domain/index.js';
-import { UsageError, parseWorkSchedule } from '../../../../../insight/src/domain/index.js';
+import { UsageError, parseWorkSchedule } from '@fluxion/insight';
 import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';
 import { now, portsOf, pullRequest, repository } from './agent-fixtures.js';
 

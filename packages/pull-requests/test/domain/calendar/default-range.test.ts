@@ -5,7 +5,7 @@ import {
   type MetricRequest,
   type RepositoryRef,
 } from '../../../src/domain/index.js';
-import type { DateRange } from '../../../../insight/src/domain/index.js';
+import type { DateRange } from '@fluxion/insight';
 import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };

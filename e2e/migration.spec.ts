@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { RepositoryRef } from '../packages/pull-requests/src/domain/index.js';
+import type { RepositoryRef } from '@fluxion/pull-requests';
 import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
 import { metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
 

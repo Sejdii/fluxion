@@ -6,8 +6,8 @@ import {
   type LocalCacheReader,
   type PullRequestGroupPorts,
 } from '../../src/domain/index.js';
-import { InMemoryAgentListSetting } from '../../../people/src/domain/index.js';
-import type { GroupQuery, ProgressListener } from '../../../insight/src/domain/index.js';
+import { InMemoryAgentListSetting } from '@fluxion/people';
+import type { GroupQuery, ProgressListener } from '@fluxion/insight';
 import type { MetricPorts } from '../../src/domain/metric-ports.js';
 import { checkoutsAt } from './in-memory-folder.js';
 

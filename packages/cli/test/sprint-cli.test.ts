@@ -1,6 +1,6 @@
 import { UsageError, type ShownSprint, type SprintUseCases } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { fakeSprint } from '../../pull-requests/test/domain/use-case-fakes.js';
+import { fakeSprint } from '@fluxion/pull-requests/testing';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 

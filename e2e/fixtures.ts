@@ -1,5 +1,5 @@
 import { test as base } from '@playwright/test';
-import type { FetchedPullRequest, RepositoryRef } from '../packages/pull-requests/src/domain/index.js';
+import type { FetchedPullRequest, RepositoryRef } from '@fluxion/pull-requests';
 import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
 
 export const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
