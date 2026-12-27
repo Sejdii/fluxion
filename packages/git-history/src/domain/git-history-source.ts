@@ -1,7 +1,10 @@
-export interface CommitActivity {
+export interface LineDelta {
   committedAt: string;
   additions: number;
   deletions: number;
+}
+
+export interface CommitActivity extends LineDelta {
   isRevert: boolean;
   authorEmail: string;
   coAuthorEmails: string[];
@@ -22,4 +25,5 @@ export interface GitHistorySource {
   problemWith(path: string): Promise<GitProblem | null>;
   isShallow(path: string): Promise<boolean>;
   defaultBranchCommits(path: string): Promise<CommitActivity[]>;
+  defaultBranchLineDeltas(path: string): Promise<LineDelta[]>;
 }

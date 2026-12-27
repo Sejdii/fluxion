@@ -27,5 +27,6 @@ test('theListedMetricsDescribeGitHistoryWithTheirStatistics', () => {
       description: expect.stringContaining('agent'),
       statistics: ['share'],
     },
+    expect.objectContaining({ id: 'totalLines', statistics: ['total'] }),
   ]);
 });

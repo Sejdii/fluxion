@@ -5,6 +5,7 @@ export type {
   GitProblem,
   GitRepository,
   GitRepositoryFinder,
+  LineDelta,
 } from './git-history-source.ts';
 export { createGitHistoryGroup } from './git-history-group.ts';
 export type { GitHistoryGroupPorts } from './git-history-group.ts';

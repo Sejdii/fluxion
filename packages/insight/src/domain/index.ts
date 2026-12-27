@@ -15,7 +15,7 @@ export {
 } from './calendar/range.ts';
 export type { Period, QueryPeriod } from './calendar/range.ts';
 export { resolvePeriods } from './calendar/resolve-periods.ts';
-export type { PeriodRequest } from './calendar/resolve-periods.ts';
+export type { PeriodRequest, ResolvedPeriods } from './calendar/resolve-periods.ts';
 export { NoSprintError, isValidSprint } from './calendar/sprint.ts';
 export type { ShownSprint, Sprint } from './calendar/sprint.ts';
 export { MINUTES_PER_HOUR, UTC, calendarDateOf, calendarZoneOf, clockAt } from './calendar/time-zone.ts';

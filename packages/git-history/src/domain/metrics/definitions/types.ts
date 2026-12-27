@@ -30,6 +30,7 @@ export interface CommitVariant {
 }
 
 interface CommitMetricBase extends MetricInfo<CommitOptionName> {
+  reads?: never;
   unit: string;
   presentation: Presentation;
   queryOmitsUnit?: true;
@@ -55,3 +56,10 @@ export interface WholeRangeCommitMetric extends CommitMetricBase {
 }
 
 export type CommitMetricDefinition = SummedCommitMetric | WholeRangeCommitMetric;
+
+export interface SizeMetricDefinition extends MetricInfo<CommitOptionName> {
+  reads: 'lineDeltas';
+  unit: string;
+}
+
+export type GitMetricDefinition = CommitMetricDefinition | SizeMetricDefinition;
