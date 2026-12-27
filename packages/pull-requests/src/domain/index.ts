@@ -84,6 +84,6 @@ export type { FetchedActivityPorts } from './fetched-activity.js';
 export { createLocalCacheUseCases } from './local-cache-use-cases.js';
 export type { LocalCacheUseCasePorts, LocalCacheUseCases, RangeToSave } from './local-cache-use-cases.js';
 export { pullRequestViewOf } from './pull-request-view.js';
-export type { PullRequestView, PullRequestViewPorts, ViewedPorts } from './pull-request-view.js';
-export { NO_STARTING_VALUES, readStartingValues } from './starting-values.js';
+export type { PullRequestViewPorts } from './pull-request-view.js';
+export { readStartingValues } from './starting-values.js';
 export type { StartingChoices, StartingValues } from './starting-values.js';

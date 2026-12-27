@@ -8,15 +8,16 @@ import {
   InMemoryExportStore,
   InMemoryLocalCache,
   type SaveOutcome,
-} from '../../../src/domain/index.js';
-import { checkoutsAt } from '../in-memory-folder.js';
-import { mergedOn, sourceWith } from '../repositories/migration-fixtures.js';
+} from '../../src/domain/index.js';
+import { checkoutsAt } from './in-memory-folder.js';
+import { mergedOn, sourceWith } from './repositories/migration-fixtures.js';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };
+const outside = { host: 'github.com', owner: 'acme', name: 'outside' };
 
 function world() {
   const stores = {
-    pullRequests: sourceWith([web, mergedOn('2026-04-10')]),
+    pullRequests: sourceWith([web, mergedOn('2026-04-10')], [outside, mergedOn('2026-04-11', '2026-04-12')]),
     localCache: new InMemoryLocalCache(),
     autoSave: new InMemoryAutoSaveSetting(),
   };
@@ -24,12 +25,13 @@ function world() {
   const ports = {
     ...stores,
     fetchedActivity: createFetchedActivity({ ...stores, now }),
-    repositories: checkoutsAt({ web }),
+    repositories: checkoutsAt({ web, '../outside': outside }),
     sprint: new InMemorySprintSetting(),
     agentList: new InMemoryAgentListSetting(),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
     now,
+    start: { repos: ['web'], migrations: [] },
   };
   return { ...stores, ports };
 }
