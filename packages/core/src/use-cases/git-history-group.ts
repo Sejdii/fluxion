@@ -3,10 +3,9 @@ import { queryGitDashboard } from '../features/lines-changed/git-dashboard-query
 import type { GroupListing, MetricGroup } from '../metric-groups.js';
 import { gitProblemText } from '../metrics/lines-changed.js';
 import { chartCountOf, infosOf } from '../metrics/registry.js';
-import type { RepositoryLocator } from '../repositories/repository-locator.js';
+import { selectRepositories, type RepositoryLocator } from '@fluxion/workspace';
 import type { GitHistorySource } from '../source/git-history-source.js';
 import { gitRepositoriesOf } from './git-repositories.js';
-import { selectRepositories } from './repository-selection.js';
 import type { StartingChoices } from './starting-values.js';
 
 export interface GitHistoryGroupPorts {

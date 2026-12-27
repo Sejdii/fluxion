@@ -1,5 +1,3 @@
-import type { RepositoryRef } from '../source/pull-request-source.js';
-
 export interface RepositoryOption {
   path: string;
   name: string;
@@ -11,5 +9,6 @@ export interface RepositoryLocator {
   resolve(path: string): string;
   isInside(path: string): boolean;
   locate(paths?: string[]): Promise<RepositoryOption[]>;
-  identify(paths?: string[]): Promise<RepositoryRef[]>;
 }
+
+export type CheckoutFolder = Pick<RepositoryLocator, 'directory' | 'resolve' | 'isInside'>;

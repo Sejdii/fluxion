@@ -1,7 +1,8 @@
 import { readdir } from 'node:fs/promises';
-import { join, relative, resolve } from 'node:path';
-import { DataError, repositoryKey, type RepositoryOption, type RepositoryRef } from '@fluxion/core';
-import { isInsideRepository, nameCurrentRepository, resolveCurrentRepository } from './resolve-repository.js';
+import { basename, join, relative, resolve } from 'node:path';
+import { DataError } from '@fluxion/insight';
+import type { RepositoryOption } from '../../domain/index.js';
+import { isInsideRepository, remotesOf } from './remotes.js';
 
 const SKIPPED_FOLDERS = new Set(['node_modules']);
 
@@ -17,7 +18,7 @@ async function scanDownward(directory: string): Promise<string[]> {
   return found.flat().sort();
 }
 
-async function repositoryDirectories(directory: string, paths: string[] | undefined): Promise<string[]> {
+export async function repositoryDirectories(directory: string, paths: string[] | undefined): Promise<string[]> {
   if (paths && paths.length > 0) return paths.map((path) => resolve(directory, path));
   if (await isInsideRepository(directory)) return [directory];
   const found = await scanDownward(directory);
@@ -25,14 +26,16 @@ async function repositoryDirectories(directory: string, paths: string[] | undefi
   return found;
 }
 
+async function nameOf(directory: string): Promise<{ name: string; host?: string; key: string }> {
+  const [remote] = (await remotesOf(directory)).filter((found) => found.repository !== undefined);
+  if (!remote?.repository) return { name: basename(directory), key: `path:${directory}` };
+  const { host, repository } = remote;
+  const name = `${repository.owner}/${repository.name}`;
+  return { name, host, key: `${host}:${name}` };
+}
+
 async function located(directory: string, found: string): Promise<RepositoryOption & { key: string }> {
-  const { name, host, remote } = await nameCurrentRepository(found);
-  return {
-    path: relative(directory, found) || '.',
-    name,
-    ...(host ? { host } : {}),
-    key: remote ? repositoryKey(remote) : `path:${found}`,
-  };
+  return { path: relative(directory, found) || '.', ...(await nameOf(found)) };
 }
 
 export async function locateRepositories(directory: string, paths?: string[]): Promise<RepositoryOption[]> {
@@ -40,15 +43,4 @@ export async function locateRepositories(directory: string, paths?: string[]): P
   const all = await Promise.all(directories.map((found) => located(directory, found)));
   const firstOfEach = all.filter((entry, index) => all.findIndex((other) => other.key === entry.key) === index);
   return firstOfEach.map(({ path, name, host }) => ({ path, name, ...(host ? { host } : {}) }));
-}
-
-export async function findRepositories(
-  directory: string,
-  loadHosts: () => Promise<string[]>,
-  paths?: string[],
-): Promise<RepositoryRef[]> {
-  const directories = await repositoryDirectories(directory, paths);
-  const hosts = await loadHosts();
-  const repositories = await Promise.all(directories.map((found) => resolveCurrentRepository(found, hosts)));
-  return [...new Map(repositories.map((repository) => [repositoryKey(repository), repository])).values()];
 }

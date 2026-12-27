@@ -1,6 +1,6 @@
 import { UsageError, type AgentListChanges, type AgentListSetting } from '@fluxion/core';
+import { settingsFile } from '@fluxion/workspace/adapters';
 import { isObject } from '../activity-records.js';
-import { changeSetting, readSettings, removeSetting, settingsFileIn } from './settings-file.js';
 
 const KEY = 'agents';
 
@@ -12,18 +12,18 @@ function isChanges(value: unknown): value is AgentListChanges {
 }
 
 export function fileAgentListSetting(home: string): AgentListSetting {
-  const file = settingsFileIn(home);
+  const file = settingsFile(home);
   return {
     get: async () => {
-      const settings = await readSettings(file);
+      const settings = await file.read();
       if (!(KEY in settings)) return { added: [], disabled: [] };
       const stored = settings[KEY];
       if (isChanges(stored)) return { added: stored.added, disabled: stored.disabled };
       throw new UsageError(
-        `Invalid agent list in ${file}: ${JSON.stringify(stored)}. Fix the file or run fluxion agent reset`,
+        `Invalid agent list in ${file.path}: ${JSON.stringify(stored)}. Fix the file or run fluxion agent reset`,
       );
     },
-    set: (changes) => changeSetting(file, KEY, changes),
-    reset: () => removeSetting(file, KEY),
+    set: (changes) => file.change(KEY, changes),
+    reset: () => file.remove(KEY),
   };
 }

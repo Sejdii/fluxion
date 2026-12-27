@@ -15,17 +15,12 @@ import {
   type RepositoryUsage,
 } from '@fluxion/core';
 import { isObject, isPullRequest, recordOf } from '../activity-records.js';
-import { writeAtomically } from '../write-atomically.js';
+import { writeAtomically } from '@fluxion/workspace/adapters';
 
 const FORMAT_VERSION = 2;
 const CACHE_FOLDER = 'cache';
-const HOME_FOLDER = '.fluxion';
 const ENTRY_EXTENSION = '.json';
 const MONTH_LENGTH = 7;
-
-export function fluxionHome(env: Record<string, string | undefined>, homeDirectory: string): string {
-  return env['FLUXION_HOME'] || join(homeDirectory, HOME_FOLDER);
-}
 
 function folderOf(home: string, { host, owner, name }: RepositoryRef): string {
   return join(home, CACHE_FOLDER, host.toLowerCase(), owner.toLowerCase(), name.toLowerCase());

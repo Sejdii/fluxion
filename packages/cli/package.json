@@ -14,6 +14,7 @@
     "@fluxion/adapters": "workspace:*",
     "@fluxion/core": "workspace:*",
     "@fluxion/server": "workspace:*",
+    "@fluxion/workspace": "workspace:*",
     "commander": "^15.1.0"
   }
 }

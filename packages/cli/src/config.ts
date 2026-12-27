@@ -3,18 +3,17 @@ import {
   exportStore,
   fileAgentListSetting,
   fileAutoSaveSetting,
-  fileDefaultPortSetting,
   fileLocalCache,
   fileSprintSetting,
-  fluxionHome,
   githubAccess,
   GithubCliExecutor,
-  repositoryLocator,
+  githubRepositories,
   GitHubPullRequestSource,
   gitHistorySource,
   loggedInHosts,
   readMigrations,
 } from '@fluxion/adapters';
+import { fileDefaultPortSetting, fluxionHome, repositoryLocator } from '@fluxion/workspace/adapters';
 import { composeCli } from './composition.js';
 import type { CliDependencies } from './program.js';
 
@@ -23,7 +22,7 @@ export function createCli(directory: string, now: () => Date): CliDependencies {
   return composeCli({
     pullRequests: new GitHubPullRequestSource(new GithubCliExecutor()),
     gitHistory: gitHistorySource,
-    repositories: repositoryLocator(directory, loggedInHosts),
+    repositories: { ...repositoryLocator(directory), ...githubRepositories(directory, loggedInHosts) },
     githubAccess,
     readMigrations: (path) => readMigrations(directory, path),
     exportStore: (migrationPath) => exportStore(directory, migrationPath),

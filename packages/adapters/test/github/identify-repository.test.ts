@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { DataError } from '@fluxion/core';
-import { parseRemote, resolveCurrentRepository } from '../../src/git/resolve-repository.js';
+import { parseGitHubRemote, resolveCurrentRepository } from '../../src/github/identify-repositories.js';
 
 const HOSTS = ['github.com', 'github.corp.example'];
 
@@ -47,7 +47,7 @@ test('repositoryWithoutAGitHubRemoteIsADataError', async () => {
 });
 
 test('parsesHttpsRemoteWithoutGitSuffix', () => {
-  const result = parseRemote('https://github.com/acme/app', HOSTS);
+  const result = parseGitHubRemote('https://github.com/acme/app', HOSTS);
 
   expect(result).toEqual({ host: 'github.com', owner: 'acme', name: 'app' });
 });
@@ -57,7 +57,7 @@ test.each([
   'ssh://git@github.corp.example:2222/acme/app.git',
   'https://ann@GitHub.Corp.Example/acme/app/',
 ])('parsesARemoteOnAnyKnownHost %s', (url) => {
-  const result = parseRemote(url, HOSTS);
+  const result = parseGitHubRemote(url, HOSTS);
 
   expect(result).toEqual({ host: 'github.corp.example', owner: 'acme', name: 'app' });
 });
@@ -65,7 +65,7 @@ test.each([
 test.each(['https://notgithub.com/acme/app', '/mirrors/github.com/acme/app', 'https://github.com/acme'])(
   'ignoresARemoteThatIsNotARepositoryOnAKnownHost %s',
   (url) => {
-    const result = parseRemote(url, HOSTS);
+    const result = parseGitHubRemote(url, HOSTS);
 
     expect(result).toBeUndefined();
   },
@@ -116,7 +116,7 @@ test.each([
   'ssh://git@ssh.github.com:443/acme/app.git',
   'https://www.github.com/acme/app',
 ])('treatsAnAlternativeGitHubHostnameAsGitHubDotCom %s', (url) => {
-  const result = parseRemote(url, HOSTS);
+  const result = parseGitHubRemote(url, HOSTS);
 
   expect(result).toEqual({ host: 'github.com', owner: 'acme', name: 'app' });
 });

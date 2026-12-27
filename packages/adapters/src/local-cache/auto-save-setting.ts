@@ -1,12 +1,12 @@
 import type { AutoSaveSetting } from '@fluxion/core';
-import { changeSetting, readSettings, settingsFileIn } from './settings-file.js';
+import { settingsFile } from '@fluxion/workspace/adapters';
 
 const KEY = 'autoSave';
 
 export function fileAutoSaveSetting(home: string): AutoSaveSetting {
-  const file = settingsFileIn(home);
+  const file = settingsFile(home);
   return {
-    isOn: async () => (await readSettings(file))[KEY] === true,
-    turn: (on) => changeSetting(file, KEY, on),
+    isOn: async () => (await file.read())[KEY] === true,
+    turn: (on) => file.change(KEY, on),
   };
 }

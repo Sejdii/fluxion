@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@fluxion/insight": "workspace:*"
+    "@fluxion/insight": "workspace:*",
+    "@fluxion/workspace": "workspace:*"
   }
 }

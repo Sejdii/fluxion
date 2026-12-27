@@ -1,5 +1,5 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
-import type { CheckoutFolder } from '@fluxion/core';
+import type { CheckoutFolder } from '../../domain/index.js';
 
 export function folderPaths(directory: string): CheckoutFolder {
   return {

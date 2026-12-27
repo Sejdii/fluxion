@@ -1,24 +1,22 @@
 import { expect, test } from 'vitest';
-import { InMemoryDefaultPortSetting, type DefaultPort } from '../../../src/index.js';
-import {
-  chooseDashboardPort,
-  resetDefaultPort,
-  setDefaultPort,
-  showDefaultPort,
-} from '../../../src/features/dashboard-port/dashboard-port-use-cases.js';
+import { createDashboardPortUseCases, InMemoryDefaultPortSetting, type DefaultPort } from '../../src/domain/index.js';
+
+function over(defaultPort: InMemoryDefaultPortSetting) {
+  return createDashboardPortUseCases({ defaultPort });
+}
 
 test('withNothingStoredTheBuiltInPortIsShown', async () => {
-  expect(await showDefaultPort(new InMemoryDefaultPortSetting())).toEqual({ port: 7437, builtIn: true });
+  expect(await over(new InMemoryDefaultPortSetting()).show()).toEqual({ port: 7437, builtIn: true });
 });
 
 test.each<DefaultPort>([5599, 'random'])('theStoredPort%sIsShownAsSetByTheUser', async (port) => {
-  expect(await showDefaultPort(new InMemoryDefaultPortSetting(port))).toEqual({ port, builtIn: false });
+  expect(await over(new InMemoryDefaultPortSetting(port)).show()).toEqual({ port, builtIn: false });
 });
 
 test('settingThePortStoresIt', async () => {
   const setting = new InMemoryDefaultPortSetting();
 
-  await setDefaultPort(setting, 5599);
+  await over(setting).set(5599);
 
   expect(await setting.get()).toBe(5599);
 });
@@ -26,7 +24,7 @@ test('settingThePortStoresIt', async () => {
 test('resettingRemovesTheStoredPort', async () => {
   const setting = new InMemoryDefaultPortSetting(5599);
 
-  await resetDefaultPort(setting);
+  await over(setting).reset();
 
   expect(await setting.get()).toBeUndefined();
 });
@@ -40,12 +38,12 @@ test.each<[string, DefaultPort | undefined, number | undefined, number]>([
   ['theRequestedPortOverTheBuiltInPort', undefined, 4000, 4000],
   ['requestedPortZeroOverAStoredNumber', 5599, 0, 0],
 ])('theDashboardStartsOn_%s', async (_name, stored, requested, expected) => {
-  expect(await chooseDashboardPort(new InMemoryDefaultPortSetting(stored), requested)).toBe(expected);
+  expect(await over(new InMemoryDefaultPortSetting(stored)).choose(requested)).toBe(expected);
 });
 
 test('aRequestedPortNeedsNoStoredValue', async () => {
   const unreadable = new InMemoryDefaultPortSetting();
   unreadable.get = () => Promise.reject(new Error('the setting was read'));
 
-  expect(await chooseDashboardPort(unreadable, 4000)).toBe(4000);
+  expect(await over(unreadable).choose(4000)).toBe(4000);
 });

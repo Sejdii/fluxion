@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileAutoSaveSetting, fileDefaultPortSetting } from '../../src/index.js';
+import { fileDefaultPortSetting, settingsFile } from '../../src/adapters/index.js';
 
 let home: string;
 
@@ -38,19 +38,19 @@ test('resetMakesThePortNotSetAgain', async () => {
 });
 
 test('settingAndResettingThePortKeepTheOtherSettings', async () => {
-  await fileAutoSaveSetting(home).turn(true);
+  await settingsFile(home).change('autoSave', true);
 
   await fileDefaultPortSetting(home).set(5599);
-  expect(await fileAutoSaveSetting(home).isOn()).toBe(true);
+  expect(await settingsFile(home).read()).toMatchObject({ autoSave: true });
 
   await fileDefaultPortSetting(home).reset();
   expect(JSON.parse(await readFile(join(home, 'settings.json'), 'utf8'))).toEqual({ autoSave: true });
 });
 
-test('turningAutoSaveKeepsThePort', async () => {
+test('changingAnotherSettingKeepsThePort', async () => {
   await fileDefaultPortSetting(home).set(5599);
 
-  await fileAutoSaveSetting(home).turn(true);
+  await settingsFile(home).change('autoSave', true);
 
   expect(await fileDefaultPortSetting(home).get()).toBe(5599);
 });

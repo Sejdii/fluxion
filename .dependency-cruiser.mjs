@@ -25,7 +25,7 @@ export default {
       name: 'core-imports-nothing-outward',
       severity: 'error',
       from: { path: '^packages/core/' },
-      to: { pathNot: '^packages/(core/|insight/src/domain/)' },
+      to: { pathNot: '^packages/(core/|(insight|workspace)/src/domain/)' },
     },
     {
       name: 'core-no-node-builtins',
@@ -92,6 +92,30 @@ export default {
       to: { path: '^packages/insight/src/', pathNot: '^packages/insight/src/(domain|adapters)/index\\.ts$' },
     },
     {
+      name: 'workspace-domain-imports-nothing-outward',
+      severity: 'error',
+      from: { path: '^packages/workspace/src/domain/' },
+      to: { pathNot: '^packages/(workspace|insight)/src/domain/' },
+    },
+    {
+      name: 'workspace-domain-no-node-builtins',
+      severity: 'error',
+      from: { path: '^packages/workspace/src/domain/' },
+      to: { dependencyTypes: ['core'] },
+    },
+    {
+      name: 'workspace-imports-only-insight',
+      severity: 'error',
+      from: { path: '^packages/workspace/' },
+      to: { path: '^packages/', pathNot: '^packages/(workspace|insight)/' },
+    },
+    {
+      name: 'workspace-only-via-entries',
+      severity: 'error',
+      from: { pathNot: '^packages/workspace/' },
+      to: { path: '^packages/workspace/src/', pathNot: '^packages/workspace/src/(domain|adapters)/index\\.ts$' },
+    },
+    {
       name: 'adapters-import-only-core',
       severity: 'error',
       from: { path: '^packages/adapters/' },
@@ -107,7 +131,7 @@ export default {
       name: 'only-cli-imports-adapters',
       severity: 'error',
       from: { path: '^packages/(core|web|server)/' },
-      to: { path: '^packages/(adapters|insight/src/adapters)/' },
+      to: { path: '^packages/(adapters|(insight|workspace)/src/adapters)/' },
     },
     {
       name: 'server-imports-only-core',
@@ -131,7 +155,7 @@ export default {
       name: 'web-imports-only-types-from-domain',
       severity: 'error',
       from: { path: '^packages/web/' },
-      to: { path: '^packages/(core|insight)/', dependencyTypesNot: ['type-only'] },
+      to: { path: '^packages/(core|insight|workspace)/', dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'web-no-other-packages',

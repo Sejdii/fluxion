@@ -1,6 +1,6 @@
 import type { AgentListSetting } from '../agent-list.js';
 import { queryGitMetric } from '../features/lines-changed/git-metric-query.js';
-import type { RepositoryLocator } from '../repositories/repository-locator.js';
+import type { RepositoryLocator } from '@fluxion/workspace';
 import type { SprintSetting } from '@fluxion/insight';
 import type { GitHistorySource } from '../source/git-history-source.js';
 import { gitRepositoriesOf } from './git-repositories.js';
