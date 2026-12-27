@@ -1,4 +1,4 @@
-import { UsageError } from './errors.js';
+import { UsageError } from './errors.ts';
 
 export interface OptionSpec {
   help: string;

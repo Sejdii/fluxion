@@ -1,15 +1,15 @@
 import { Distribution } from '@fluxion/chart';
 import type { GroupMetric as DashboardMetric, GroupResult, Panel } from '@fluxion/insight';
 import { Fragment, type ReactNode } from 'react';
-import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
-import { chartDistributionOf } from './distribution.js';
-import type { MetricKind, PanelOf } from './panel-of-kind.js';
-import { ReviewTimeBySizeFigure } from './ReviewTimeBySize.js';
-import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
-import { SharePanelFigure } from './SharePanel.js';
-import type { Moment } from './weekly-heatmap.js';
-import { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
-import type { WorkingDay } from './working-day.js';
+import { CalendarHeatmapFigure } from './CalendarHeatmap.tsx';
+import { chartDistributionOf } from './distribution.ts';
+import type { MetricKind, PanelOf } from './panel-of-kind.ts';
+import { ReviewTimeBySizeFigure } from './ReviewTimeBySize.tsx';
+import { ReviewTimeMapFigure } from './ReviewTimeMap.tsx';
+import { SharePanelFigure } from './SharePanel.tsx';
+import type { Moment } from './weekly-heatmap.ts';
+import { WeeklyHeatmapFigure } from './WeeklyHeatmap.tsx';
+import type { WorkingDay } from './working-day.ts';
 
 export interface BodyContext {
   metric: DashboardMetric;

@@ -1,8 +1,8 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
-import { drawnViewOf } from './drawn-view.js';
-import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
-import { agentTallyOf, hasTotalAlongside, isTotal } from './metrics.js';
-import type { WorkingDay } from './working-day.js';
+import { drawnViewOf } from './drawn-view.ts';
+import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.ts';
+import { agentTallyOf, hasTotalAlongside, isTotal } from './metrics.ts';
+import type { WorkingDay } from './working-day.ts';
 
 interface StatProps {
   label: string;

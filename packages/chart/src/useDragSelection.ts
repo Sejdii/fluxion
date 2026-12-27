@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import type { PeriodSelection } from './types.js';
+import type { PeriodSelection } from './types.ts';
 
 const DRAG_PIXELS = 5;
 

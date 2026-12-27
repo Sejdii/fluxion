@@ -16,20 +16,20 @@ async function rejections(source: string): Promise<number> {
 }
 
 test('aValueExportedFromAFeatureThroughTheIndexFailsLint', async () => {
-  const found = await rejections("export { queryPullRequestCount } from './features/count/count-query.js';\n");
+  const found = await rejections("export { queryPullRequestCount } from './features/count/count-query.ts';\n");
 
   expect(found).toBe(1);
 });
 
 test('everythingExportedFromAFeatureThroughTheIndexFailsLint', async () => {
-  const found = await rejections("export * from './features/explain/explain-pull-request.js';\n");
+  const found = await rejections("export * from './features/explain/explain-pull-request.ts';\n");
 
   expect(found).toBe(1);
 });
 
 test('aValueImportedFromAFeatureIntoTheIndexFailsLint', async () => {
   const found = await rejections(
-    "import { queryPullRequestCount } from './features/count/count-query.js';\nexport { queryPullRequestCount };\n",
+    "import { queryPullRequestCount } from './features/count/count-query.ts';\nexport { queryPullRequestCount };\n",
   );
 
   expect(found).toBe(1);
@@ -38,8 +38,8 @@ test('aValueImportedFromAFeatureIntoTheIndexFailsLint', async () => {
 test('aTypeExportedFromAFeatureThroughTheIndexIsAllowed', async () => {
   const found = await rejections(
     [
-      "export type { ExportOutcome } from './features/export-history/export-history.js';",
-      "export { type Explanation } from './features/explain/explain-pull-request.js';",
+      "export type { ExportOutcome } from './features/export-history/export-history.ts';",
+      "export { type Explanation } from './features/explain/explain-pull-request.ts';",
       '',
     ].join('\n'),
   );
@@ -49,7 +49,7 @@ test('aTypeExportedFromAFeatureThroughTheIndexIsAllowed', async () => {
 
 test('aValueExportedFromOutsideTheFeaturesThroughTheIndexIsAllowed', async () => {
   const found = await rejections(
-    "export { createPullRequestMetricUseCases } from './pull-request-metric-use-cases.js';\n",
+    "export { createPullRequestMetricUseCases } from './pull-request-metric-use-cases.ts';\n",
   );
 
   expect(found).toBe(0);

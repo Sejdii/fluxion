@@ -1,6 +1,6 @@
 import type { Context, Hono } from 'hono';
-import { DataError, UsageError } from '../domain/index.js';
-import { settledWithin, type Job, type Jobs } from './jobs.js';
+import { DataError, UsageError } from '../domain/index.ts';
+import { settledWithin, type Job, type Jobs } from './jobs.ts';
 
 const HTTP_ACCEPTED = 202;
 const HTTP_BAD_REQUEST = 400;

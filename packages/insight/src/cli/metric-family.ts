@@ -1,11 +1,11 @@
 import type { Command } from '@commander-js/extra-typings';
-import type { DeclaredMetricOption, MetricOptions, MetricSummary, WorkSchedule } from '../domain/index.js';
-import type { CliIo } from './cli-io.js';
-import { addFlags, givenFlags, type CommandFlag } from './command-flags.js';
-import { flagSyntaxOf, usageHint } from './metric-options.js';
-import type { Query } from './query.js';
-import { withRepos } from './repository-paths.js';
-import { addWorkScheduleFlags, workScheduleOf } from './work-schedule-flags.js';
+import type { DeclaredMetricOption, MetricOptions, MetricSummary, WorkSchedule } from '../domain/index.ts';
+import type { CliIo } from './cli-io.ts';
+import { addFlags, givenFlags, type CommandFlag } from './command-flags.ts';
+import { flagSyntaxOf, usageHint } from './metric-options.ts';
+import type { Query } from './query.ts';
+import { withRepos } from './repository-paths.ts';
+import { addWorkScheduleFlags, workScheduleOf } from './work-schedule-flags.ts';
 
 export interface FamilyRequest {
   family: string;

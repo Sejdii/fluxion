@@ -2,8 +2,8 @@ import type { GroupResult } from '@fluxion/insight';
 
 export type TopBarFacts = Pick<GroupResult, 'fetchedAt' | 'repositories' | 'range' | 'n' | 'workSchedule' | 'panels'>;
 import type { ReactNode } from 'react';
-import { PanelChips } from './panels.js';
-import { describeSchedule } from './Settings.js';
+import { PanelChips } from './panels.tsx';
+import { describeSchedule } from './Settings.tsx';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
 

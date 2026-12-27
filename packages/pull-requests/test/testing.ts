@@ -5,4 +5,4 @@ export {
   fakeHistoryExport,
   fakeLocalCache,
   fakeSprint,
-} from './domain/use-case-fakes.js';
+} from './domain/use-case-fakes.ts';

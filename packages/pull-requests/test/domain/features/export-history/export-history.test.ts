@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
-import { InMemoryExportStore, InMemoryRepositoryFinder } from '../../../../src/domain/index.js';
-import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';
+import { InMemoryExportStore, InMemoryRepositoryFinder } from '../../../../src/domain/index.ts';
+import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.ts';
 import {
   hostWide,
   mergedOn,
@@ -10,8 +10,8 @@ import {
   oldWeb,
   sourceWith,
   web,
-} from '../../repositories/merged-per-period.js';
-import { exported } from '../../export-history/export-fixtures.js';
+} from '../../repositories/merged-per-period.ts';
+import { exported } from '../../export-history/export-fixtures.ts';
 
 const request = {
   family: 'pr',

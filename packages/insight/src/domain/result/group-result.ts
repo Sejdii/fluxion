@@ -1,13 +1,13 @@
-import type { DateRange } from '../calendar/date-range.js';
-import type { QueryPeriod } from '../calendar/range.js';
-import type { WorkSchedule } from '../calendar/work-schedule.js';
-import type { MetricOptions } from '../metric-option.js';
-import type { MetricPresentation } from '../statistics/presentation.js';
-import type { SampleSummary } from '../statistics/sample-summary.js';
-import type { Trend } from '../statistics/trend.js';
-import type { MetricChart } from './metric-chart.js';
-import type { Panel } from './panel.js';
-import type { ViewKind } from './view-kind.js';
+import type { DateRange } from '../calendar/date-range.ts';
+import type { QueryPeriod } from '../calendar/range.ts';
+import type { WorkSchedule } from '../calendar/work-schedule.ts';
+import type { MetricOptions } from '../metric-option.ts';
+import type { MetricPresentation } from '../statistics/presentation.ts';
+import type { SampleSummary } from '../statistics/sample-summary.ts';
+import type { Trend } from '../statistics/trend.ts';
+import type { MetricChart } from './metric-chart.ts';
+import type { Panel } from './panel.ts';
+import type { ViewKind } from './view-kind.ts';
 
 export interface GroupSummary extends SampleSummary {
   detail?: string;

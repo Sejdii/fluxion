@@ -3,7 +3,7 @@ import {
   type Migration,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../src/domain/index.js';
+} from '../../../src/domain/index.ts';
 
 export const web: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'web' };
 export const api: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'api' };

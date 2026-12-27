@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkMigrations, InvalidMigrationError, type FormerHost, type Migration } from '../../../src/domain/index.js';
+import { checkMigrations, InvalidMigrationError, type FormerHost, type Migration } from '../../../src/domain/index.ts';
 import { UsageError } from '@fluxion/insight';
 
 function chain(...former: FormerHost[]): Migration {

@@ -7,9 +7,9 @@ import type {
   TrendPoint,
 } from '@fluxion/insight';
 import type { ChartTrend } from '@fluxion/chart';
-import { formatValue } from './format.js';
-import { preferenceOf, wordsOf } from './metrics.js';
-import type { WorkingDay } from './working-day.js';
+import { formatValue } from './format.ts';
+import { preferenceOf, wordsOf } from './metrics.ts';
+import type { WorkingDay } from './working-day.ts';
 
 export type Tone = 'good' | 'bad' | 'neutral';
 

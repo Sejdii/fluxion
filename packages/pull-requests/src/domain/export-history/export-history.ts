@@ -1,20 +1,20 @@
 import { isoDate, DataError, UsageError } from '@fluxion/insight';
-import type { ExportSlot, ExportStore } from '../repositories/export-store.js';
-import { locationName } from '../repositories/location.js';
+import type { ExportSlot, ExportStore } from '../repositories/export-store.ts';
+import { locationName } from '../repositories/location.ts';
 import {
   entryFor,
   formerLocationsOf,
   latestDeclaredUntil,
   type FormerLocation,
   type Migration,
-} from '../repositories/migration.js';
+} from '../repositories/migration.ts';
 import {
   displayName,
   type PullRequestSource,
   type RepositoryFinder,
   type RepositoryRef,
-} from '../source/pull-request-source.js';
-import { wholeHistory } from './fetch-history.js';
+} from '../source/pull-request-source.ts';
+import { wholeHistory } from './fetch-history.ts';
 
 export interface ExportPorts {
   pullRequests: PullRequestSource;

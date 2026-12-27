@@ -6,16 +6,16 @@ import {
   listMetricsOf,
   type PullRequestMetricResult,
   type PullRequestMetricUseCases,
-} from '../domain/index.js';
-import { addExplain } from './explain-command.js';
-import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.js';
+} from '../domain/index.ts';
+import { addExplain } from './explain-command.ts';
+import { formatDistributionJson, formatDistributionTable, hasDistribution } from './format-distribution.ts';
 import {
   formatReviewTimeBySizeJson,
   formatReviewTimeBySizeTable,
   hasReviewTimeBySize,
-} from './format-review-time-by-size.js';
-import { formatTable } from './format-table.js';
-import { MIGRATION_FLAG } from './migration-flag.js';
+} from './format-review-time-by-size.ts';
+import { formatTable } from './format-table.ts';
+import { MIGRATION_FLAG } from './migration-flag.ts';
 
 function jsonOf(query: Query, result: PullRequestMetricResult): string {
   if (hasDistribution(result)) return formatDistributionJson(query, result);

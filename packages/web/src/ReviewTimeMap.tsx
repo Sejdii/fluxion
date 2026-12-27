@@ -16,8 +16,8 @@ import {
   type MapAxes,
   type MapDot,
   type MapView,
-} from './review-time-map.js';
-import type { WorkingDay } from './working-day.js';
+} from './review-time-map.ts';
+import type { WorkingDay } from './working-day.ts';
 
 const TICK_GAP = 10;
 const TICK_BASELINE = 4;

@@ -1,14 +1,14 @@
-import type { AutoSaveSetting } from './local-cache/auto-save.js';
-import type { CachingPullRequestSource } from './local-cache/caching-pull-request-source.js';
-import type { LocalCache } from './local-cache/local-cache.js';
-import { queryLocalCacheCoverage, type LocalCacheCoverage } from './local-cache/local-cache-coverage.js';
-import { clearLocalCache, type ClearedLocalCache } from './local-cache/clear-local-cache.js';
-import { localCacheStatus, type LocalCacheStorage, type LocalCacheSummary } from './local-cache/local-cache-status.js';
-import { saveRangeToLocalCache, type SaveOutcome } from './local-cache/save-range.js';
-import type { PullRequestSource, RepositoryRef } from './source/pull-request-source.js';
+import type { AutoSaveSetting } from './local-cache/auto-save.ts';
+import type { CachingPullRequestSource } from './local-cache/caching-pull-request-source.ts';
+import type { LocalCache } from './local-cache/local-cache.ts';
+import { queryLocalCacheCoverage, type LocalCacheCoverage } from './local-cache/local-cache-coverage.ts';
+import { clearLocalCache, type ClearedLocalCache } from './local-cache/clear-local-cache.ts';
+import { localCacheStatus, type LocalCacheStorage, type LocalCacheSummary } from './local-cache/local-cache-status.ts';
+import { saveRangeToLocalCache, type SaveOutcome } from './local-cache/save-range.ts';
+import type { PullRequestSource, RepositoryRef } from './source/pull-request-source.ts';
 import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from '@fluxion/insight';
-import { pullRequestViewOf, type PullRequestView, type PullRequestViewPorts } from './pull-request-view.js';
-import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.js';
+import { pullRequestViewOf, type PullRequestView, type PullRequestViewPorts } from './pull-request-view.ts';
+import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.ts';
 
 export interface RangeToSave {
   since?: string;

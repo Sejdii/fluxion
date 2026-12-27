@@ -4,11 +4,11 @@ import {
   type MetricRequest,
   type Migration,
   type RepositoryRef,
-} from '../../../src/domain/index.js';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
-import { now, web } from './migration-fixtures.js';
+} from '../../../src/domain/index.ts';
+import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
+import { now, web } from './migration-fixtures.ts';
 
-export * from './migration-fixtures.js';
+export * from './migration-fixtures.ts';
 
 export function mergedPerPeriod(
   source: InMemoryPullRequestSource,

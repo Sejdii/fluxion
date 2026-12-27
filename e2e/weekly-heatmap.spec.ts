@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '@fluxion/pull-requests';
-import { expect, test } from './fixtures.js';
-import { HOUR_MS, metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
+import { expect, test } from './fixtures.ts';
+import { HOUR_MS, metricRow, openDashboard, recentPullRequests } from './pull-requests.ts';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const READY_BEFORE_MERGE_HOURS = 5;

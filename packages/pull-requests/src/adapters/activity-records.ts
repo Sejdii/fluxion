@@ -1,4 +1,4 @@
-import type { Actor, CommitAuthor, PullRequestActivity, ReviewActivity } from '../domain/source/pull-request-source.js';
+import type { Actor, CommitAuthor, PullRequestActivity, ReviewActivity } from '../domain/source/pull-request-source.ts';
 
 type Check = (value: unknown) => boolean;
 

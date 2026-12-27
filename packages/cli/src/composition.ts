@@ -35,8 +35,8 @@ import {
   type ServerDependencies,
 } from '@fluxion/server';
 import { pullRequestRoutes } from '@fluxion/pull-requests/http';
-import { openBrowser } from './open-browser.js';
-import type { CliDependencies, RunServe } from './program.js';
+import { openBrowser } from './open-browser.ts';
+import type { CliDependencies, RunServe } from './program.ts';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 

@@ -1,10 +1,10 @@
-import { panelOf } from '../../metric-panel.js';
+import { panelOf } from '../../metric-panel.ts';
 import { expect, test } from 'vitest';
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
-import type { MetricOptions, PullRequestActivity } from '../../../../src/domain/index.js';
-import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';
-import { agentBot, agentUser, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.js';
-import { readPullRequests } from '../../read-pull-requests.js';
+import type { MetricOptions, PullRequestActivity } from '../../../../src/domain/index.ts';
+import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.ts';
+import { agentBot, agentUser, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.ts';
+import { readPullRequests } from '../../read-pull-requests.ts';
 
 const range = { period: 'monthly', since: '2026-02-01', until: '2026-02-28' };
 const included: MetricOptions = { includeAgents: true };

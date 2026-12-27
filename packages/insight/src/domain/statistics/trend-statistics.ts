@@ -1,4 +1,4 @@
-import { medianOf } from './statistics.js';
+import { medianOf } from './statistics.ts';
 
 const VARIANCE_DIVISOR = 18;
 

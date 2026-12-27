@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '@fluxion/pull-requests';
-import { expect, test } from './fixtures.js';
+import { expect, test } from './fixtures.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 

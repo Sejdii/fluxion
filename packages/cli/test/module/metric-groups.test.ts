@@ -2,9 +2,9 @@ import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import { InMemoryPullRequestSource } from '@fluxion/pull-requests';
 import { InMemoryGitHistorySource, type GitDashboard } from '@fluxion/git-history';
-import { composeDashboard } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { locatorOf } from '../fake-locator.js';
+import { composeDashboard } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { locatorOf } from '../fake-locator.ts';
 
 const repository = { host: 'github.com', owner: 'acme', name: 'web' };
 const monthly = { period: 'monthly', since: '2026-04-01', until: '2026-04-30' };

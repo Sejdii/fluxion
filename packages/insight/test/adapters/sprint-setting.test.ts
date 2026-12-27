@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { sprintSettingIn, type SettingsFile } from '../../src/adapters/index.js';
+import { sprintSettingIn, type SettingsFile } from '../../src/adapters/index.ts';
 
 const sprint = { start: '2026-05-04', end: '2026-05-15' };
 

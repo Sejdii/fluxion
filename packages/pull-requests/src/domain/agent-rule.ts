@@ -1,6 +1,6 @@
 import { agentMatcher, NO_AGENT_CHANGES, type AgentListSetting } from '@fluxion/people';
-import type { AgentRule } from './metrics/agent-prs.js';
-import type { MetricOptions } from './metrics/metric-option.js';
+import type { AgentRule } from './metrics/agent-prs.ts';
+import type { MetricOptions } from './metrics/metric-option.ts';
 
 export async function agentRuleOf(
   setting: Pick<AgentListSetting, 'get'> | undefined,

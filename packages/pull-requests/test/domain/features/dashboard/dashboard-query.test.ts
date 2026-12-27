@@ -1,4 +1,4 @@
-import { readPullRequests } from '../../read-pull-requests.js';
+import { readPullRequests } from '../../read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import { DataError, LOW_SAMPLE_THRESHOLD, UsageError } from '@fluxion/insight';
 import {
@@ -6,9 +6,9 @@ import {
   InMemoryRepositoryFinder,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../../src/domain/index.js';
-import type { DashboardRequest } from '../../../../src/domain/features/dashboard/dashboard-query.js';
-import type { MetricPorts } from '../../../../src/domain/metric-ports.js';
+} from '../../../../src/domain/index.ts';
+import type { DashboardRequest } from '../../../../src/domain/features/dashboard/dashboard-query.ts';
+import type { MetricPorts } from '../../../../src/domain/metric-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');

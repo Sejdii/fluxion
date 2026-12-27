@@ -1,11 +1,11 @@
 import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
 import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
 import type { RepositoryOption } from '@fluxion/workspace';
-import { NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from './agent-session.js';
-import type { LoadOptions } from './api.js';
-import type { GroupResults } from './loader.js';
-import type { GroupQuery, Query } from './query.js';
-import type { ZoomActions, ZoomState } from './zoom-session.js';
+import { NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from './agent-session.ts';
+import type { LoadOptions } from './api.ts';
+import type { GroupResults } from './loader.ts';
+import type { GroupQuery, Query } from './query.ts';
+import type { ZoomActions, ZoomState } from './zoom-session.ts';
 
 export interface DashboardState
   extends Pick<AgentState, 'agents' | 'agentsError' | 'agentModeError' | 'agentsOpen'>, Pick<ZoomState, 'zoomHistory'> {

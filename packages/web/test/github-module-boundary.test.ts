@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { violations } from './dependency-violations.js';
+import { violations } from './dependency-violations.ts';
 
 function otherImportedBy(path: string, imported: string, specifier: string): Record<string, string> {
   return {
@@ -13,7 +13,7 @@ test('githubImportingThePullRequestCodeFailsTheDependencyRules', async () => {
     otherImportedBy(
       'packages/github/src/index.ts',
       'packages/pull-requests/src/domain/index.ts',
-      '../../pull-requests/src/domain/index.js',
+      '../../pull-requests/src/domain/index.ts',
     ),
   );
 
@@ -22,7 +22,7 @@ test('githubImportingThePullRequestCodeFailsTheDependencyRules', async () => {
 
 test('importingGithubInternalsFailsTheDependencyRule', async () => {
   const found = await violations(
-    otherImportedBy('packages/cli/src/gh.ts', 'packages/github/src/gh.ts', '../../github/src/gh.js'),
+    otherImportedBy('packages/cli/src/gh.ts', 'packages/github/src/gh.ts', '../../github/src/gh.ts'),
   );
 
   expect(found).toEqual(['github-only-via-index']);
@@ -33,7 +33,7 @@ test('thePullRequestsDomainImportingGithubFailsTheDependencyRules', async () => 
     otherImportedBy(
       'packages/pull-requests/src/domain/index.ts',
       'packages/github/src/index.ts',
-      '../../../github/src/index.js',
+      '../../../github/src/index.ts',
     ),
   );
 
@@ -45,7 +45,7 @@ test('thePullRequestsDomainImportingGithubFailsTheDependencyRules', async () => 
 
 test('theWebImportingGithubFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/web/src/gh.ts', 'packages/github/src/index.ts', '../../github/src/index.js'),
+    otherImportedBy('packages/web/src/gh.ts', 'packages/github/src/index.ts', '../../github/src/index.ts'),
   );
 
   expect(found.sort()).toEqual(['only-cli-and-pull-requests-import-github', 'web-no-other-packages']);

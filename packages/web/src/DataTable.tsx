@@ -1,8 +1,8 @@
 import type { GroupMetric as DashboardMetric, GroupRow as DashboardRow } from '@fluxion/insight';
-import { formatValue, isGitUnit, LINE_AND_RATE_UNITS, NO_VALUE, partialLabelOf } from './format.js';
-import { drawnViewOf } from './drawn-view.js';
-import { agentTallyOf, hasTotalAlongside, isTotal, nameOf } from './metrics.js';
-import type { WorkingDay } from './working-day.js';
+import { formatValue, isGitUnit, LINE_AND_RATE_UNITS, NO_VALUE, partialLabelOf } from './format.ts';
+import { drawnViewOf } from './drawn-view.ts';
+import { agentTallyOf, hasTotalAlongside, isTotal, nameOf } from './metrics.ts';
+import type { WorkingDay } from './working-day.ts';
 
 function periodOf(row: DashboardRow, unit: string | undefined): string {
   const inProgress = row.inProgress ? ' (in progress)' : '';

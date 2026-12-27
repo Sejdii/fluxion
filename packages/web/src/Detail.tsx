@@ -3,18 +3,18 @@ import type { GroupMetric as DashboardMetric, GroupResult } from '@fluxion/insig
 export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'panels' | 'emptyMessage'>;
 import { useState } from 'react';
 import { Chart, type PeriodSelection } from '@fluxion/chart';
-import type { Range } from './query.js';
-import { switchesOf } from './chart-variants.js';
-import { DataTable } from './DataTable.js';
-import { formatValue, PARTIAL_LABEL, partialLabelOf } from './format.js';
-import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.js';
-import { MetricPanelBodies, MetricPanelFooters, selectsPeriod } from './metric-panels.js';
-import { PanelBodies } from './panels.js';
-import { Strip } from './Strip.js';
-import { chartTrendOf, trendViewOf } from './trend.js';
-import { workingDayOf, type WorkingDay } from './working-day.js';
-import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.js';
-import type { Moment } from './weekly-heatmap.js';
+import type { Range } from './query.ts';
+import { switchesOf } from './chart-variants.ts';
+import { DataTable } from './DataTable.tsx';
+import { formatValue, PARTIAL_LABEL, partialLabelOf } from './format.ts';
+import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.ts';
+import { MetricPanelBodies, MetricPanelFooters, selectsPeriod } from './metric-panels.tsx';
+import { PanelBodies } from './panels.tsx';
+import { Strip } from './Strip.tsx';
+import { chartTrendOf, trendViewOf } from './trend.ts';
+import { workingDayOf, type WorkingDay } from './working-day.ts';
+import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.tsx';
+import type { Moment } from './weekly-heatmap.ts';
 
 interface MetricViewProps {
   metric: DashboardMetric;

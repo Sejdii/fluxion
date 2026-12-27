@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { DamagedEntriesNotice } from '../src/DamagedEntries.js';
+import { DamagedEntriesNotice } from '../src/DamagedEntries.tsx';
 
 test('oneDamagedCachedMonthIsNamedInTheSingular', () => {
   const html = renderToStaticMarkup(

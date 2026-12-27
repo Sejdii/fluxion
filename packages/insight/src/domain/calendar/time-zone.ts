@@ -1,5 +1,5 @@
-import type { DateRange, InstantRange } from './date-range.js';
-import { dayAfter, isoDate, utcDay } from './dates.js';
+import type { DateRange, InstantRange } from './date-range.ts';
+import { dayAfter, isoDate, utcDay } from './dates.ts';
 
 const MS_PER_SECOND = 1000;
 const SEARCH_SECONDS = 2 * 24 * 60 * 60;

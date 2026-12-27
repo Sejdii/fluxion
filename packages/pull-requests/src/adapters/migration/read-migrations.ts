@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { UsageError } from '@fluxion/insight';
-import type { Migration } from '../../domain/repositories/migration.js';
+import type { Migration } from '../../domain/repositories/migration.ts';
 import { parse } from 'yaml';
-import { parseMigrations } from './parse-migrations.js';
+import { parseMigrations } from './parse-migrations.ts';
 
 export const DEFAULT_MIGRATION_FILE = 'migration.yaml';
 

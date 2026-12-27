@@ -1,16 +1,16 @@
-import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import { agentShare, agentTally } from '../agent-prs.js';
-import type { AgentTally } from '../agent-tally.js';
-import { commentedCount } from '../commented-prs.js';
-import { dayLimitText, mergedWithinDayCount } from '../merged-within-day.js';
+import type { PullRequestActivity } from '../../source/pull-request-source.ts';
+import { agentShare, agentTally } from '../agent-prs.ts';
+import type { AgentTally } from '../agent-tally.ts';
+import { commentedCount } from '../commented-prs.ts';
+import { dayLimitText, mergedWithinDayCount } from '../merged-within-day.ts';
 import { NEUTRAL_JUDGEMENT } from '@fluxion/insight';
-import { sharePanelMetric } from './share-panel-metric.js';
-import { commentCount, prSize, reviewerCount } from '../discussion.js';
-import { metricOption } from '../metric-option.js';
-import { reviewWaitingHours, totalReviewHours } from '../review-time.js';
+import { sharePanelMetric } from './share-panel-metric.ts';
+import { commentCount, prSize, reviewerCount } from '../discussion.ts';
+import { metricOption } from '../metric-option.ts';
+import { reviewWaitingHours, totalReviewHours } from '../review-time.ts';
 import { summarize } from '@fluxion/insight';
-import type { Measurement } from '../measurement.js';
-import type { PullRequestMetricDefinition } from './types.js';
+import type { Measurement } from '../measurement.ts';
+import type { PullRequestMetricDefinition } from './types.ts';
 
 function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally {
   return agentTally(pullRequests, measurement.agents);

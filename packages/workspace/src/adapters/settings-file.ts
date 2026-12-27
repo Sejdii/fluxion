@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { SettingsFile } from '@fluxion/insight/adapters';
-import { writeAtomically } from './write-atomically.js';
+import { writeAtomically } from './write-atomically.ts';
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

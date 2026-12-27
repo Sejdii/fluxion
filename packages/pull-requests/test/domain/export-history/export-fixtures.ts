@@ -5,9 +5,9 @@ import {
   type ExportOutcome,
   type Migration,
   type RepositoryRef,
-} from '../../../src/domain/index.js';
-import { exportFormerHistory } from '../../../src/domain/export-history/export-history.js';
-import { hostWide, now, web } from '../repositories/migration-fixtures.js';
+} from '../../../src/domain/index.ts';
+import { exportFormerHistory } from '../../../src/domain/export-history/export-history.ts';
+import { hostWide, now, web } from '../repositories/migration-fixtures.ts';
 
 export interface ExportRun {
   source: InMemoryPullRequestSource;

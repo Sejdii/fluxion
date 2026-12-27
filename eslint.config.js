@@ -3,6 +3,7 @@ import { URL } from 'node:url';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
 import noComments from './eslint-rules/no-comments.js';
+import noJsForTypescript from './eslint-rules/no-js-for-typescript.js';
 import noMetricId, { metricIdsIn } from './eslint-rules/no-metric-id.js';
 import { defineConfig } from 'eslint/config';
 
@@ -133,9 +134,13 @@ export default defineConfig(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    plugins: { fluxion: { rules: { 'no-comments': noComments, 'no-metric-id': noMetricId } } },
+    plugins: {
+      fluxion: {
+        rules: { 'no-comments': noComments, 'no-js-for-typescript': noJsForTypescript, 'no-metric-id': noMetricId },
+      },
+    },
     linterOptions: { reportUnusedDisableDirectives: 'error' },
-    rules: { 'fluxion/no-comments': 'error' },
+    rules: { 'fluxion/no-comments': 'error', 'fluxion/no-js-for-typescript': 'error' },
   },
   { files: ['**/*.{ts,tsx}'], rules: limits },
   {
@@ -171,7 +176,7 @@ export default defineConfig(
                 '@fluxion/people',
                 '@fluxion/pull-requests',
                 '@fluxion/git-history',
-                '**/domain/index.js',
+                '**/domain/index.ts',
               ],
               importNamePattern: factories,
               message: NO_FACTORY,

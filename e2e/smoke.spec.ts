@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { expect, test } from './fixtures.ts';
 
 test('pageShowsFluxion', async ({ page }) => {
   await page.goto('/');

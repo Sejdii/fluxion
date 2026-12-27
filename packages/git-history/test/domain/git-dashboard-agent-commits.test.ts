@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { InMemoryAgentListSetting, type AgentListChanges } from '@fluxion/people';
-import { type CommitActivity } from '../../src/domain/index.js';
+import { type CommitActivity } from '../../src/domain/index.ts';
 import type { GroupQuery } from '@fluxion/insight';
-import { commit, metricById, NOW, other, ports, queryGitDashboard, repository } from './git-read.js';
+import { commit, metricById, NOW, other, ports, queryGitDashboard, repository } from './git-read.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
 const ANN = 'ann@acme.dev';

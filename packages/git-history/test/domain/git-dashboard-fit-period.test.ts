@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { NOW, ports, queryGitDashboard } from './git-read.js';
+import { NOW, ports, queryGitDashboard } from './git-read.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-02-28' };
 

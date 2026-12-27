@@ -1,7 +1,7 @@
-import { Bars } from './Bars.js';
-import type { Frame } from './geometry.js';
-import { P90Bands } from './Lines.js';
-import type { ChartPeriod, Layers } from './types.js';
+import { Bars } from './Bars.tsx';
+import type { Frame } from './geometry.ts';
+import { P90Bands } from './Lines.tsx';
+import type { ChartPeriod, Layers } from './types.ts';
 
 const COUNT_SHARE = 0.3;
 const COMMENT_BAR_FILL = 0.3;

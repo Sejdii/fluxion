@@ -1,5 +1,5 @@
 import type { Period } from '@fluxion/insight';
-import { settingsKey, settingsParams, type DashboardSettings } from './dashboard-settings.js';
+import { settingsKey, settingsParams, type DashboardSettings } from './dashboard-settings.ts';
 
 export type { Period };
 

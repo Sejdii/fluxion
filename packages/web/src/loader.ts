@@ -1,8 +1,8 @@
 import type { DashboardProgress, GroupAvailability, GroupResult } from '@fluxion/insight';
 import type { LocalCacheSummary } from '@fluxion/pull-requests';
-import type { GroupQuery, Query } from './query.js';
-import type { Ticket } from './session-store.js';
-import type { ZoomStep } from './zoom-session.js';
+import type { GroupQuery, Query } from './query.ts';
+import type { Ticket } from './session-store.ts';
+import type { ZoomStep } from './zoom-session.ts';
 
 export type GroupResults = Readonly<Record<string, GroupResult>>;
 

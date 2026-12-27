@@ -1,5 +1,5 @@
-import type { AgentRule } from './agent-prs.js';
-import type { Actor, FetchedPullRequest } from '../source/pull-request-source.js';
+import type { AgentRule } from './agent-prs.ts';
+import type { Actor, FetchedPullRequest } from '../source/pull-request-source.ts';
 
 export const DELETED_ACCOUNT = '(deleted account)';
 

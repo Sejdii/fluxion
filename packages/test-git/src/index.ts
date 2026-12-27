@@ -1,2 +1,2 @@
-export { gitSandbox, type GitSandbox } from './git-sandbox.js';
-export type { TestCommit, TestRepo } from './test-repo.js';
+export { gitSandbox, type GitSandbox } from './git-sandbox.ts';
+export type { TestCommit, TestRepo } from './test-repo.ts';

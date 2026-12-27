@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
-import type { LoadSession } from '../src/dashboard-state.js';
-import { createLoadSession } from '../src/load-session.js';
-import { aDashboard } from './builders/dashboard.js';
-import { aGitDashboard } from './builders/git-dashboard.js';
-import { aGroup } from './builders/group.js';
-import { aLocalCacheStorage } from './builders/local-cache.js';
-import { aShownSprint } from './builders/sprint.js';
-import { byGroup, fakeSource } from './fake-source.js';
-import { memoryStorage } from './memory-storage.js';
+import type { LoadSession } from '../src/dashboard-state.ts';
+import { createLoadSession } from '../src/load-session.ts';
+import { aDashboard } from './builders/dashboard.ts';
+import { aGitDashboard } from './builders/git-dashboard.ts';
+import { aGroup } from './builders/group.ts';
+import { aLocalCacheStorage } from './builders/local-cache.ts';
+import { aShownSprint } from './builders/sprint.ts';
+import { byGroup, fakeSource } from './fake-source.ts';
+import { memoryStorage } from './memory-storage.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const settle = () => new Promise((resolve) => setImmediate(resolve));

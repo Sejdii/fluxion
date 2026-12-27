@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { PullRequestMetricResult, MetricQuery, PullRequestMetricUseCases } from '@fluxion/pull-requests';
-import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
-import { outcomeOf } from './run-cli.js';
+import { fakeDependencies, fakeMetrics } from './fake-dependencies.ts';
+import { outcomeOf } from './run-cli.ts';
 
 const result: PullRequestMetricResult = {
   range: { since: '2026-01-01', until: '2026-02-28' },

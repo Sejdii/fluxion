@@ -1,2 +1,2 @@
-export { adaptersOver } from './adapters-over.js';
-export { locatorOf } from './fake-locator.js';
+export { adaptersOver } from './adapters-over.ts';
+export { locatorOf } from './fake-locator.ts';

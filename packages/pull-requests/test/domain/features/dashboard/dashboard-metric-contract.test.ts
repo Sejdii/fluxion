@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '../../../../src/domain/index.js';
-import { readPullRequests } from '../../read-pull-requests.js';
+import { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '../../../../src/domain/index.ts';
+import { readPullRequests } from '../../read-pull-requests.ts';
 
 const repository = { host: 'github.com', owner: 'acme', name: 'app' };
 const SHARED = ['chart', 'id', 'options', 'panels', 'presentation', 'rows', 'singleValue', 'trend', 'unit', 'view'];

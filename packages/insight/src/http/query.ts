@@ -7,7 +7,7 @@ import {
   type MetricOption,
   type MetricOptions,
   type WorkSchedule,
-} from '../domain/index.js';
+} from '../domain/index.ts';
 
 type RangeQuery = Pick<DashboardQuery, 'since' | 'until' | 'repos' | 'workSchedule'>;
 

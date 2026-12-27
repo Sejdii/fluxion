@@ -1,9 +1,9 @@
 import type { Dashboard } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { createLoadSession } from '../src/load-session.js';
-import { byGroup, fakeSource } from './fake-source.js';
-import type { GroupQuery } from '../src/query.js';
-import { memoryStorage } from './memory-storage.js';
+import { createLoadSession } from '../src/load-session.ts';
+import { byGroup, fakeSource } from './fake-source.ts';
+import type { GroupQuery } from '../src/query.ts';
+import { memoryStorage } from './memory-storage.ts';
 
 const utcSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
 const settle = () => new Promise((resolve) => setImmediate(resolve));

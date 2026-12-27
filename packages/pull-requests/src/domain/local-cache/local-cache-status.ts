@@ -1,5 +1,5 @@
-import type { LocalCache, RepositoryUsage } from './local-cache.js';
-import { locationName } from '../repositories/location.js';
+import type { LocalCache, RepositoryUsage } from './local-cache.ts';
+import { locationName } from '../repositories/location.ts';
 
 export interface LocalCacheSummary {
   autoSave: boolean;

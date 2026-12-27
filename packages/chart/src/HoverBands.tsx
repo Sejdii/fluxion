@@ -1,4 +1,4 @@
-import { bandOf, xOf, type Frame } from './geometry.js';
+import { bandOf, xOf, type Frame } from './geometry.ts';
 
 interface HoverBandsProps {
   keys: string[];

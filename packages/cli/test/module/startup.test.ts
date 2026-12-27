@@ -1,10 +1,10 @@
 import { DataError } from '@fluxion/insight';
 import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.js';
-import { createCli } from '../../src/config.js';
-import { adaptersOver } from '../adapters-over.js';
-import { outcomeOf } from '../run-cli.js';
+import { composeCli } from '../../src/composition.ts';
+import { createCli } from '../../src/config.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { outcomeOf } from '../run-cli.ts';
 
 let sandbox: GitSandbox;
 

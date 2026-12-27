@@ -1,5 +1,5 @@
 import type { LocalCacheCoverage, LocalCacheSummary } from '@fluxion/pull-requests';
-import { formatBytes } from './format.js';
+import { formatBytes } from './format.ts';
 
 interface CoverageView {
   cells: { month: string; filled: boolean }[];

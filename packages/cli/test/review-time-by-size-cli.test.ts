@@ -1,6 +1,6 @@
 import type { PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { runWithMetricResult } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.ts';
 
 const EMPTY = { n: 0, waiting: { median: null, p90: null }, total: { median: null, p90: null } };
 

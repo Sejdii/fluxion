@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { violations } from './dependency-violations.js';
+import { violations } from './dependency-violations.ts';
 
 function otherImportedBy(path: string, target: string, specifier: string): Record<string, string> {
   return {
@@ -13,14 +13,14 @@ const ADAPTERS = 'packages/git-history/src/adapters/index.ts';
 
 test('gitHistoryImportingGithubFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy(ADAPTERS, 'packages/github/src/index.ts', '../../../github/src/index.js'),
+    otherImportedBy(ADAPTERS, 'packages/github/src/index.ts', '../../../github/src/index.ts'),
   );
 
   expect(found.sort()).toEqual(['git-history-imports-only-shared-modules', 'only-cli-and-pull-requests-import-github']);
 });
 
 test('theGitHistoryDomainImportingItsAdaptersFailsTheDependencyRules', async () => {
-  const found = await violations(otherImportedBy(DOMAIN, ADAPTERS, '../adapters/index.js'));
+  const found = await violations(otherImportedBy(DOMAIN, ADAPTERS, '../adapters/index.ts'));
 
   expect(found).toEqual(['git-history-domain-imports-nothing-outward']);
 });
@@ -36,7 +36,7 @@ test('importingGitHistoryInternalsFailsTheDependencyRule', async () => {
     otherImportedBy(
       'packages/cli/src/history.ts',
       'packages/git-history/src/domain/commits.ts',
-      '../../git-history/src/domain/commits.js',
+      '../../git-history/src/domain/commits.ts',
     ),
   );
 
@@ -45,7 +45,7 @@ test('importingGitHistoryInternalsFailsTheDependencyRule', async () => {
 
 test('thePullRequestsDomainImportingGitHistoryFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/pull-requests/src/domain/index.ts', DOMAIN, '../../../git-history/src/domain/index.js'),
+    otherImportedBy('packages/pull-requests/src/domain/index.ts', DOMAIN, '../../../git-history/src/domain/index.ts'),
   );
 
   expect(found.sort()).toEqual([
@@ -56,7 +56,7 @@ test('thePullRequestsDomainImportingGitHistoryFailsTheDependencyRules', async ()
 
 test('theWebImportingAValueFromGitHistoryFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/web/src/history.ts', DOMAIN, '../../git-history/src/domain/index.js'),
+    otherImportedBy('packages/web/src/history.ts', DOMAIN, '../../git-history/src/domain/index.ts'),
   );
 
   expect(found).toEqual(['web-imports-only-types-from-domain']);
@@ -67,7 +67,7 @@ test('gitHistoryImportingPullRequestsFailsTheDependencyRules', async () => {
     otherImportedBy(
       ADAPTERS,
       'packages/pull-requests/src/domain/index.ts',
-      '../../../pull-requests/src/domain/index.js',
+      '../../../pull-requests/src/domain/index.ts',
     ),
   );
 
@@ -76,7 +76,7 @@ test('gitHistoryImportingPullRequestsFailsTheDependencyRules', async () => {
 
 test('pullRequestsImportingGitHistoryFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/pull-requests/src/adapters/index.ts', DOMAIN, '../../../git-history/src/domain/index.js'),
+    otherImportedBy('packages/pull-requests/src/adapters/index.ts', DOMAIN, '../../../git-history/src/domain/index.ts'),
   );
 
   expect(found).toEqual(['pull-requests-imports-only-shared-modules']);

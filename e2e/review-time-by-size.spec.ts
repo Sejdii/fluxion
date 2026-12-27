@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '@fluxion/pull-requests';
-import { expect, test } from './fixtures.js';
-import { metricRow, openDashboard, reviewedPullRequests } from './pull-requests.js';
+import { expect, test } from './fixtures.ts';
+import { metricRow, openDashboard, reviewedPullRequests } from './pull-requests.ts';
 
 const SMALL = { lines: 10, waitingHours: 2, totalHours: 8 };
 const SLOW_SMALL = { lines: 10, waitingHours: 6, totalHours: 30 };

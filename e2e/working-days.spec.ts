@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '@fluxion/pull-requests';
-import { expect, test } from './fixtures.js';
-import { HOUR_MS, openDashboard, waitingPullRequests } from './pull-requests.js';
+import { expect, test } from './fixtures.ts';
+import { HOUR_MS, openDashboard, waitingPullRequests } from './pull-requests.ts';
 
 const DAY_MS = 24 * HOUR_MS;
 const WORKING_DAY_HOURS = 8;

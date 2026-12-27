@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { InMemoryAgentListSetting } from '@fluxion/people';
-import { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '../../../../src/domain/index.js';
-import { readPullRequests } from '../../read-pull-requests.js';
+import { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '../../../../src/domain/index.ts';
+import { readPullRequests } from '../../read-pull-requests.ts';
 
 const repository = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');

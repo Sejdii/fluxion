@@ -2,7 +2,7 @@ import type { AgentEntry } from '@fluxion/people';
 import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
 import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
 import type { RepositoryOption } from '@fluxion/workspace';
-import { countQueryString, queryString, type GroupQuery } from './query.js';
+import { countQueryString, queryString, type GroupQuery } from './query.ts';
 
 const GATEWAY_TIMEOUTS = [502, 504];
 const HTTP_ACCEPTED = 202;

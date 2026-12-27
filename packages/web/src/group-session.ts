@@ -1,8 +1,8 @@
 import type { GroupAvailability } from '@fluxion/insight';
-import type { OpeningState, OpensGroup } from './loader.js';
-import type { Query } from './query.js';
-import type { Ticket } from './session-store.js';
-import { afterSprint, type SprintGateContext, type SprintState } from './sprint-session.js';
+import type { OpeningState, OpensGroup } from './loader.ts';
+import type { Query } from './query.ts';
+import type { Ticket } from './session-store.ts';
+import { afterSprint, type SprintGateContext, type SprintState } from './sprint-session.ts';
 
 interface GroupState extends OpeningState, SprintState {
   cancelled: boolean;

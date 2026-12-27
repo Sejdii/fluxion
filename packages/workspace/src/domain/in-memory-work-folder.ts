@@ -1,4 +1,4 @@
-import type { CheckoutFolder } from './repository-locator.js';
+import type { CheckoutFolder } from './repository-locator.ts';
 
 const resolved = (path: string) => (path.startsWith('/') ? path : `/work/${path}`);
 

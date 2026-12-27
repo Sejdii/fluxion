@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { runWithMetricResult } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.ts';
 
 test('includeAgentsIsAFlagOfTheMetricCommand', async () => {
   const result = { range: { since: '2026-01-01', until: '2026-01-31' }, rows: [] };

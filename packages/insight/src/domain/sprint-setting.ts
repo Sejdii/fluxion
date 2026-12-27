@@ -1,4 +1,4 @@
-import type { Sprint } from './calendar/sprint.js';
+import type { Sprint } from './calendar/sprint.ts';
 
 export interface SprintSetting {
   get(): Promise<Sprint | undefined>;

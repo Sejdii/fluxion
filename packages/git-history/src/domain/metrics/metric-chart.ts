@@ -1,5 +1,5 @@
 import type { ChartDimension, MetricChart } from '@fluxion/insight';
-import type { SummedCommitMetric } from './definitions/types.js';
+import type { SummedCommitMetric } from './definitions/types.ts';
 
 export function readingsOf({ id, value, presentation, dailyRate, variants = [] }: SummedCommitMetric) {
   const own = {

@@ -2,9 +2,9 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import type { ExportSlot } from '../../../src/domain/index.js';
+import type { ExportSlot } from '../../../src/domain/index.ts';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { exportStore, readMigrations } from '../../../src/adapters/index.js';
+import { exportStore, readMigrations } from '../../../src/adapters/index.ts';
 
 const hostSlot = (name: string): ExportSlot => ({
   current: { host: 'new.ghe.com', owner: 'team', name },

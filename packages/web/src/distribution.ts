@@ -1,9 +1,9 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { ChartBinMarker, DistributionProps } from '@fluxion/chart';
-import { formatValue, PARTIAL_LABEL } from './format.js';
-import { nameOf } from './metrics.js';
-import type { WorkingDay } from './working-day.js';
-import type { PanelOf } from './panel-of-kind.js';
+import { formatValue, PARTIAL_LABEL } from './format.ts';
+import { nameOf } from './metrics.ts';
+import type { WorkingDay } from './working-day.ts';
+import type { PanelOf } from './panel-of-kind.ts';
 
 interface Bin {
   lower: number;

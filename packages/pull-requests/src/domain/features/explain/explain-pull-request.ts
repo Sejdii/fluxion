@@ -1,8 +1,8 @@
 import { DataError, UsageError, workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
-import { agentRuleOf } from '../../agent-rule.js';
+import { agentRuleOf } from '../../agent-rule.ts';
 import type { AgentListSetting } from '@fluxion/people';
-import { isAgentPr, isOpenedByAgent, type AgentRule } from '../../metrics/agent-prs.js';
-import { commentCount, reviewerLogins } from '../../metrics/discussion.js';
+import { isAgentPr, isOpenedByAgent, type AgentRule } from '../../metrics/agent-prs.ts';
+import { commentCount, reviewerLogins } from '../../metrics/discussion.ts';
 import {
   displayName,
   type FetchedPullRequest,
@@ -10,10 +10,10 @@ import {
   type PullRequestSource,
   type RepositoryFinder,
   type RepositoryRef,
-} from '../../source/pull-request-source.js';
-import { firstResponseOf, readyForReviewAt, type FirstResponse } from '../../metrics/review-time.js';
+} from '../../source/pull-request-source.ts';
+import { firstResponseOf, readyForReviewAt, type FirstResponse } from '../../metrics/review-time.ts';
 import { rounded } from '@fluxion/insight';
-import { valuesOfPullRequest, type MetricValue } from '../../metrics/registry.js';
+import { valuesOfPullRequest, type MetricValue } from '../../metrics/registry.ts';
 
 export interface ExplainPorts {
   pullRequests: PullRequestSource;

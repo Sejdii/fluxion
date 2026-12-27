@@ -5,8 +5,8 @@ import {
   InMemoryPullRequestSource,
   type ExportOutcome,
   type Migration,
-} from '../../src/domain/index.js';
-import { checkoutsAt } from './in-memory-folder.js';
+} from '../../src/domain/index.ts';
+import { checkoutsAt } from './in-memory-folder.ts';
 
 const web = { host: 'new.ghe.com', owner: 'team', name: 'web' };
 const oldWeb = { host: 'old.example.com', owner: 'team', name: 'web' };

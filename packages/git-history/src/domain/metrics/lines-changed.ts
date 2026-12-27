@@ -1,4 +1,4 @@
-import type { CommitActivity, GitProblem } from '../git-history-source.js';
+import type { CommitActivity, GitProblem } from '../git-history-source.ts';
 
 export const LINE_PARTS = ['changed', 'added', 'deleted'] as const;
 

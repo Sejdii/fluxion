@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { GithubAccess } from '../../../src/domain/index.js';
-import { groupAvailability, groupsOver } from './groups-over.js';
+import type { GithubAccess } from '../../../src/domain/index.ts';
+import { groupAvailability, groupsOver } from './groups-over.ts';
 
 const ready: GithubAccess = { state: 'ready', hosts: ['github.com'] };
 const app = { path: '.', name: 'acme/app', host: 'github.com' };

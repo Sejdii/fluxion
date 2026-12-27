@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Chart, Sparkline, type ChartPeriod, type ChartProps } from '../src/index.js';
+import { Chart, Sparkline, type ChartPeriod, type ChartProps } from '../src/index.ts';
 
 function period(name: string, median: number | null, overrides: Partial<ChartPeriod> = {}): ChartPeriod {
   return {

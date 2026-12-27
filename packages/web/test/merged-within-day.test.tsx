@@ -1,9 +1,9 @@
 import type { SharePanel } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { SharePanelFigure } from '../src/SharePanel.js';
-import { CLOCK_DAY } from '../src/working-day.js';
-import { aTrend } from './builders/trend.js';
+import { SharePanelFigure } from '../src/SharePanel.tsx';
+import { CLOCK_DAY } from '../src/working-day.ts';
+import { aTrend } from './builders/trend.ts';
 
 const panel: SharePanel = {
   title: 'Merged within a day',

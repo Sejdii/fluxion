@@ -1,6 +1,6 @@
 import { UsageError } from '@fluxion/insight';
-import { locationName } from './location.js';
-import type { Migration, ReadDates } from './migration.js';
+import { locationName } from './location.ts';
+import type { Migration, ReadDates } from './migration.ts';
 
 export type MigrationBreach =
   | { rule: 'fromAfterUntil'; former: number; from: string; until: string }

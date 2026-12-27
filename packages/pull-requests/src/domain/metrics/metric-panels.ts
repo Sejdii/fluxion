@@ -1,10 +1,10 @@
 import type { SharePanel } from '@fluxion/insight';
-import type { AgentTally } from './agent-tally.js';
-import type { CalendarHeatmap } from './calendar-heatmap.js';
-import type { Distribution } from './distribution.js';
-import type { ReviewTimeBySize } from './review-time-by-size.js';
-import type { ReviewTimeMap } from './review-time-map.js';
-import type { WeeklyHeatmap } from './weekly-heatmap.js';
+import type { AgentTally } from './agent-tally.ts';
+import type { CalendarHeatmap } from './calendar-heatmap.ts';
+import type { Distribution } from './distribution.ts';
+import type { ReviewTimeBySize } from './review-time-by-size.ts';
+import type { ReviewTimeMap } from './review-time-map.ts';
+import type { WeeklyHeatmap } from './weekly-heatmap.ts';
 
 export type PullRequestMetricPanel =
   | { kind: 'distribution'; distribution: Distribution }

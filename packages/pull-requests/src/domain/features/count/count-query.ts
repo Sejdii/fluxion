@@ -1,6 +1,6 @@
-import { selectedHistoryOf } from '../../repositories/selected-history.js';
+import { selectedHistoryOf } from '../../repositories/selected-history.ts';
 import { type DateRange, resolveRange, calendarDateOf, calendarZoneOf, type WorkSchedule } from '@fluxion/insight';
-import type { MetricPorts } from '../../metric-ports.js';
+import type { MetricPorts } from '../../metric-ports.ts';
 
 export interface CountRequest {
   since?: string | undefined;

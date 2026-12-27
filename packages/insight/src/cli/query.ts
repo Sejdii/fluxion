@@ -1,4 +1,4 @@
-import type { MetricOptions } from '../domain/index.js';
+import type { MetricOptions } from '../domain/index.ts';
 
 export type Query = MetricOptions & {
   metric: string;

@@ -1,9 +1,9 @@
 import { InMemoryPullRequestSource } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { composeDashboard, dashboardServer } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { locatorOf } from '../fake-locator.js';
-import { mergedOn, web } from './merged-pull-request.js';
+import { composeDashboard, dashboardServer } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { locatorOf } from '../fake-locator.ts';
+import { mergedOn, web } from './merged-pull-request.ts';
 
 test('theCountOfTheRangeIsTheNumberOfMergedPullRequests', async () => {
   const source = new InMemoryPullRequestSource();

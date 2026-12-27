@@ -1,5 +1,5 @@
-import { expect, test } from './fixtures.js';
-import { metricRow, monthlyPullRequests, openDashboard } from './pull-requests.js';
+import { expect, test } from './fixtures.ts';
+import { metricRow, monthlyPullRequests, openDashboard } from './pull-requests.ts';
 
 test('theHeroLeadsWithTheTrendAcrossThePeriods', async ({ page, data }) => {
   await data.setPullRequests(monthlyPullRequests([10, 12, 14, 16, 18, 20, 22, 24, 26, 28]));

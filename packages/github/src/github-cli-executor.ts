@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { DataError } from '@fluxion/insight';
-import type { GithubApi, GraphqlVariables } from './github-api.js';
+import type { GithubApi, GraphqlVariables } from './github-api.ts';
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 

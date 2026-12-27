@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { type CommitActivity } from '../../src/domain/index.js';
-import { queryGitMetric } from '../../src/domain/git-metric-query.js';
-import { commit, NOW, ports, repository } from './git-read.js';
+import { type CommitActivity } from '../../src/domain/index.ts';
+import { queryGitMetric } from '../../src/domain/git-metric-query.ts';
+import { commit, NOW, ports, repository } from './git-read.ts';
 
 const coAuthored: CommitActivity = {
   ...commit('2026-03-10T10:00:00Z', 1, 0),

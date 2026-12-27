@@ -1,8 +1,8 @@
 import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { ReviewTimeMapFigure, Timeline } from '../src/ReviewTimeMap.js';
-import { CLOCK_DAY } from '../src/working-day.js';
+import { ReviewTimeMapFigure, Timeline } from '../src/ReviewTimeMap.tsx';
+import { CLOCK_DAY } from '../src/working-day.ts';
 
 const WORKING_DAY = { hours: 8, scheduled: true };
 

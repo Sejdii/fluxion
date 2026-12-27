@@ -1,6 +1,6 @@
 import { UsageError } from '@fluxion/insight';
 import { settingsFile } from '@fluxion/workspace/adapters';
-import type { AgentListChanges, AgentListSetting } from '../domain/index.js';
+import type { AgentListChanges, AgentListSetting } from '../domain/index.ts';
 
 const KEY = 'agents';
 

@@ -1,1 +1,1 @@
-export { gitHistoryCli } from './git-history-cli.js';
+export { gitHistoryCli } from './git-history-cli.ts';

@@ -1,8 +1,8 @@
 import { InMemoryDefaultPortSetting } from '@fluxion/workspace';
 import { expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { outcomeOf, printed } from '../run-cli.js';
+import { composeCli } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { outcomeOf, printed } from '../run-cli.ts';
 
 async function afterRunning(defaultPort: InMemoryDefaultPortSetting, ...args: string[]) {
   const outcome = await outcomeOf(composeCli(adaptersOver({ defaultPort })), ['port', 'default', ...args]);

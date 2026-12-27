@@ -4,7 +4,7 @@ import {
   type FirstResponse,
   type MetricValue,
   type PullRequestFacts,
-} from '../domain/index.js';
+} from '../domain/index.ts';
 import type { WorkSchedule } from '@fluxion/insight';
 
 const NOT_MERGED_NO_VALUES = 'not merged, no values';

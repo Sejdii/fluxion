@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GitMetricResult } from '@fluxion/git-history';
-import { runWithMetricResult } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.ts';
 
 const range = { since: '2026-03-07', until: '2026-03-15' };
 const perDay = (rows: GitMetricResult['rows']): GitMetricResult => ({ range, unit: 'lines/day', rows });

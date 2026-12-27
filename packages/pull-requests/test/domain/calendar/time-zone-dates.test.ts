@@ -6,11 +6,11 @@ import {
   type MetricRequest,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../src/domain/index.js';
+} from '../../../src/domain/index.ts';
 import { parseWorkSchedule } from '@fluxion/insight';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
-import { queryPullRequestCount } from '../../../src/domain/features/count/count-query.js';
-import type { MetricPorts } from '../../../src/domain/metric-ports.js';
+import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
+import { queryPullRequestCount } from '../../../src/domain/features/count/count-query.ts';
+import type { MetricPorts } from '../../../src/domain/metric-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-06-20T10:00:00Z');

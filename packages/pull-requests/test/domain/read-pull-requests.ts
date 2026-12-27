@@ -5,11 +5,11 @@ import {
   type Dashboard,
   type LocalCacheReader,
   type PullRequestGroupPorts,
-} from '../../src/domain/index.js';
+} from '../../src/domain/index.ts';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import type { GroupQuery, ProgressListener } from '@fluxion/insight';
-import type { MetricPorts } from '../../src/domain/metric-ports.js';
-import { checkoutsAt } from './in-memory-folder.js';
+import type { MetricPorts } from '../../src/domain/metric-ports.ts';
+import { checkoutsAt } from './in-memory-folder.ts';
 
 type ReadPorts = MetricPorts & { localCache?: LocalCacheReader };
 

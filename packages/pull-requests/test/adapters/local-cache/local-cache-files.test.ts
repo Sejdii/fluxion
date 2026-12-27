@@ -1,9 +1,9 @@
 import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { LocalEntry, PullRequestActivity, RepositoryRef } from '../../../src/domain/index.js';
+import type { LocalEntry, PullRequestActivity, RepositoryRef } from '../../../src/domain/index.ts';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileLocalCache } from '../../../src/adapters/index.js';
+import { fileLocalCache } from '../../../src/adapters/index.ts';
 
 const repository: RepositoryRef = { host: 'GHE.example.com', owner: 'Team', name: 'web' };
 const april = { since: '2026-04-01', until: '2026-04-30' };

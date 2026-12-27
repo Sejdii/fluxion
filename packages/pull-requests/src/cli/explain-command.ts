@@ -1,8 +1,8 @@
 import type { Command } from '@commander-js/extra-typings';
 import { UsageError } from '@fluxion/insight';
 import { addWorkScheduleFlags, repositoryPaths, withRepos, workScheduleOf, type CliIo } from '@fluxion/insight/cli';
-import type { PullRequestMetricUseCases } from '../domain/index.js';
-import { formatExplanation, formatExplanationJson } from './format-explanation.js';
+import type { PullRequestMetricUseCases } from '../domain/index.ts';
+import { formatExplanation, formatExplanationJson } from './format-explanation.ts';
 
 function parsePullRequestNumber(text: string): number {
   if (!/^[1-9]\d*$/.test(text)) throw new UsageError(`Invalid pull request number "${text}"`);

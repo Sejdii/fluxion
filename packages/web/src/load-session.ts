@@ -1,19 +1,19 @@
 import type { RepositoryOption } from '@fluxion/workspace';
-import { agentActions } from './agent-session.js';
-import { calendarToday, calendarZone } from './calendar-today.js';
-import { INITIAL, type DashboardSource, type DashboardState, type LoadSession } from './dashboard-state.js';
-import { loadSettings, type SettingsStorage } from './dashboard-settings.js';
-import { GROUP_HOOKS } from './group-hooks.js';
-import { createGroupLoader, type GroupLoader } from './group-loader.js';
-import { createGroupSession } from './group-session.js';
-import type { ForgetsResults } from './loader.js';
-import { afterDelete, saveRange, turnAutoSave } from './local-cache-session.js';
-import { defaultQuery, type Query } from './query.js';
-import { preselectedRepositories } from './repositories.js';
-import { createStore, createTickets, type Store } from './session-store.js';
-import { saveSprint } from './sprint-session.js';
-import { storageActions } from './storage-session.js';
-import { zoomActions } from './zoom-session.js';
+import { agentActions } from './agent-session.ts';
+import { calendarToday, calendarZone } from './calendar-today.ts';
+import { INITIAL, type DashboardSource, type DashboardState, type LoadSession } from './dashboard-state.ts';
+import { loadSettings, type SettingsStorage } from './dashboard-settings.ts';
+import { GROUP_HOOKS } from './group-hooks.ts';
+import { createGroupLoader, type GroupLoader } from './group-loader.ts';
+import { createGroupSession } from './group-session.ts';
+import type { ForgetsResults } from './loader.ts';
+import { afterDelete, saveRange, turnAutoSave } from './local-cache-session.ts';
+import { defaultQuery, type Query } from './query.ts';
+import { preselectedRepositories } from './repositories.ts';
+import { createStore, createTickets, type Store } from './session-store.ts';
+import { saveSprint } from './sprint-session.ts';
+import { storageActions } from './storage-session.ts';
+import { zoomActions } from './zoom-session.ts';
 
 interface Environment {
   source: DashboardSource;

@@ -1,4 +1,4 @@
-import { agentRuleOf } from './metrics/agent-commits.js';
+import { agentRuleOf } from './metrics/agent-commits.ts';
 import type { AgentListSetting } from '@fluxion/people';
 import {
   DataError,
@@ -12,14 +12,14 @@ import {
   countedDays,
   type WorkSchedule,
 } from '@fluxion/insight';
-import { gitProblemText, type LineTotals } from './metrics/lines-changed.js';
-import { gitMetrics } from './metrics/definitions/git.js';
-import type { CommitMeasurement, CommitMetricDefinition, CommitValue } from './metrics/definitions/types.js';
-import { dailyRate } from './metrics/daily-rate.js';
+import { gitProblemText, type LineTotals } from './metrics/lines-changed.ts';
+import { gitMetrics } from './metrics/definitions/git.ts';
+import type { CommitMeasurement, CommitMetricDefinition, CommitValue } from './metrics/definitions/types.ts';
+import { dailyRate } from './metrics/daily-rate.ts';
 import { checkOptions, type MetricInfo, type MetricOptions } from '@fluxion/insight';
-import { shallowNoteOf, type ShallowNote } from './metrics/shallow-note.js';
-import type { CommitActivity, GitHistorySource, GitRepository, GitRepositoryFinder } from './git-history-source.js';
-import type { GitMetricResult, GitMetricRow } from './metrics/git-result.js';
+import { shallowNoteOf, type ShallowNote } from './metrics/shallow-note.ts';
+import type { CommitActivity, GitHistorySource, GitRepository, GitRepositoryFinder } from './git-history-source.ts';
+import type { GitMetricResult, GitMetricRow } from './metrics/git-result.ts';
 
 export interface GitHistoryPorts {
   history: GitHistorySource;

@@ -1,1 +1,1 @@
-export { fileAgentListSetting } from './agent-list-setting.js';
+export { fileAgentListSetting } from './agent-list-setting.ts';
