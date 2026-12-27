@@ -56,7 +56,6 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - A test file is named after the behavior it covers.
 - In `web`, `cli` and `server`, tests import the production code of their own package from `src`.
 - In `server`, tests import only the public entry point, `src/index.ts`.
-- Another package is imported by its package name. Test doubles it offers to other packages come from its `./testing` entry point, and no test imports the rest of another package's `test` folder.
 - A module keeps the tests of its parts in `test/domain`, `test/adapters` and `test/http`. Inside them, a test sits in the folder that matches its source folder.
 
 ### What Not to Unit Test
@@ -102,7 +101,7 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 
 - A test double for a port should be defined once and shared by the tests. A test shouldn't build its own copy of the whole interface.
 - Fix: add a shared builder with defaults that a test can leave alone, and override in each test only the members that the test uses.
-- In `cli` tests and `e2e`, build `Adapters` with `adaptersOver` (in `packages/cli/test/adapters-over.ts`; `e2e` imports it from `@fluxion/cli/testing`), and pass only the adapters the test cares about.
+- In `cli` tests and `e2e`, build `Adapters` with `adaptersOver` from `packages/cli/test/adapters-over.ts`, and pass only the adapters the test cares about.
 
 ### Interaction Verification
 
