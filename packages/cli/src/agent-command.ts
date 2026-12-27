@@ -1,7 +1,6 @@
 import type { Command } from '@commander-js/extra-typings';
 import type { AgentEntry, AgentListUseCases } from '@fluxion/people';
-import type { CliIo } from './cli-io.js';
-import { columns } from './format-lines.js';
+import { columns, type CliIo } from '@fluxion/insight/cli';
 
 function originOf({ builtIn, disabled }: AgentEntry): string {
   if (disabled) return 'built in, disabled';

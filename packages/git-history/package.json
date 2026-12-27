@@ -5,12 +5,15 @@
   "type": "module",
   "exports": {
     ".": "./src/domain/index.ts",
-    "./adapters": "./src/adapters/index.ts"
+    "./adapters": "./src/adapters/index.ts",
+    "./cli": "./src/cli/index.ts"
   },
   "dependencies": {
+    "@commander-js/extra-typings": "^15.1.0",
     "@fluxion/insight": "workspace:*",
     "@fluxion/people": "workspace:*",
-    "@fluxion/workspace": "workspace:*"
+    "@fluxion/workspace": "workspace:*",
+    "commander": "^15.1.0"
   },
   "devDependencies": {
     "@fluxion/test-git": "workspace:*"

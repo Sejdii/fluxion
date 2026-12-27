@@ -9,10 +9,9 @@ import {
   type RepositoryRef,
   type RepositoryUsage,
   type SaveOutcome,
-} from '@fluxion/pull-requests';
-import type { CliIo } from './cli-io.js';
-import { columns } from './format-lines.js';
-import { repositoryPaths } from './repository-paths.js';
+} from '../domain/index.js';
+import { columns, repositoryPaths, type CliIo } from '@fluxion/insight/cli';
+import { MIGRATION_FLAG } from './migration-flag.js';
 
 export type CacheUseCases = Pick<LocalCacheUseCases, 'storage' | 'clear' | 'turnAutoSave' | 'saveRange'>;
 
@@ -122,10 +121,7 @@ function addSave(cache: Command, useCases: Pick<CacheUseCases, 'saveRange'>, io:
       '--repos <paths...>',
       'repositories to save, as comma-separated relative paths (default: this repository, or all found below)',
     )
-    .option(
-      '--migration <path>',
-      'file declaring migrated repositories (default: migration.yaml in this folder, if present)',
-    )
+    .option(MIGRATION_FLAG.syntax, MIGRATION_FLAG.help)
     .option('--force', 'save again the months that are already cached')
     .action(async (options) => {
       const repos = repositoryPaths(options.repos);

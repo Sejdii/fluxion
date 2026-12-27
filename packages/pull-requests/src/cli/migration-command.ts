@@ -1,9 +1,8 @@
 import type { Command } from '@commander-js/extra-typings';
 import { DataError, UsageError } from '@fluxion/insight';
-import type { ExportOutcome, HistoryExportUseCases } from '@fluxion/pull-requests';
+import type { ExportOutcome, HistoryExportUseCases } from '../domain/index.js';
 import { formatExportOutcome, formatExportSummary } from './format-export.js';
-import type { CliIo } from './cli-io.js';
-import { repositoryPaths } from './repository-paths.js';
+import { repositoryPaths, type CliIo } from '@fluxion/insight/cli';
 
 function checkAllExported(outcomes: ExportOutcome[]): void {
   const failed = outcomes.filter((outcome) => outcome.status === 'failed').length;

@@ -1,7 +1,7 @@
-import type { DurationSummary, PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/pull-requests';
-import { columns, headerLines, type Query } from './format-lines.js';
+import type { DurationSummary, PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '../domain/index.js';
+import { columns, NO_VALUE, type Query } from '@fluxion/insight/cli';
+import { headerLines } from './format-header.js';
 
-const NO_VALUE = '-';
 const HEADING = ['lines', 'n', 'waiting median', 'waiting p90', 'total median', 'total p90'];
 
 type ReviewTimeBySizeResult = PullRequestMetricResult & { reviewTimeBySize: ReviewTimeBySize };

@@ -9,7 +9,7 @@ import {
   type ShownDefaultPort,
 } from '@fluxion/workspace';
 import { UsageError } from '@fluxion/insight';
-import type { CliIo } from './cli-io.js';
+import type { CliIo } from '@fluxion/insight/cli';
 
 export type DefaultPortUseCases = Pick<DashboardPortUseCases, 'show' | 'set' | 'reset'>;
 
