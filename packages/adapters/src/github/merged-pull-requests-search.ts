@@ -10,7 +10,7 @@ import type {
   ReviewActivity,
   ReviewSubmission,
 } from '@fluxion/core';
-import type { GraphqlVariables } from './github-api.js';
+import type { GraphqlVariables } from '@fluxion/github';
 
 const PAGE_SIZE = 50;
 export const NESTED_PAGE_SIZE = 100;

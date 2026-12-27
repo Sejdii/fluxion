@@ -1,4 +1,4 @@
-import type { AgentListSetting } from '../agent-list.js';
+import type { AgentListSetting } from '@fluxion/people';
 import { queryGitDashboard } from '../features/lines-changed/git-dashboard-query.js';
 import type { GroupListing, MetricGroup } from '@fluxion/insight';
 import { gitProblemText } from '../metrics/lines-changed.js';

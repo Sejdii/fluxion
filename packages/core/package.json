@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@fluxion/insight": "workspace:*",
+    "@fluxion/people": "workspace:*",
     "@fluxion/workspace": "workspace:*"
   }
 }

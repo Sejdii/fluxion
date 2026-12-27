@@ -7,7 +7,7 @@ import {
   type PullRequestSource,
   type RepositoryRef,
 } from '@fluxion/core';
-import type { GithubApi } from './github-api.js';
+import type { GithubApi } from '@fluxion/github';
 import {
   GITHUB_SEARCH_RESULT_LIMIT,
   MERGED_PULL_REQUEST_COUNT_DOCUMENT,

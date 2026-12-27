@@ -25,7 +25,7 @@ export default {
       name: 'core-imports-nothing-outward',
       severity: 'error',
       from: { path: '^packages/core/' },
-      to: { pathNot: '^packages/(core/|(insight|workspace)/src/domain/)' },
+      to: { pathNot: '^packages/(core/|(insight|workspace|people)/src/domain/)' },
     },
     {
       name: 'core-no-node-builtins',
@@ -109,6 +109,48 @@ export default {
       to: { path: '^packages/workspace/src/', pathNot: '^packages/workspace/src/(domain|adapters)/index\\.ts$' },
     },
     {
+      name: 'people-domain-imports-nothing-outward',
+      severity: 'error',
+      from: { path: '^packages/people/src/domain/' },
+      to: { pathNot: '^packages/(people|insight|workspace)/src/domain/' },
+    },
+    {
+      name: 'people-domain-no-node-builtins',
+      severity: 'error',
+      from: { path: '^packages/people/src/domain/' },
+      to: { dependencyTypes: ['core'] },
+    },
+    {
+      name: 'people-imports-only-insight-and-workspace',
+      severity: 'error',
+      from: { path: '^packages/people/' },
+      to: { path: '^packages/', pathNot: '^packages/(people|insight|workspace)/' },
+    },
+    {
+      name: 'people-only-via-entries',
+      severity: 'error',
+      from: { pathNot: '^packages/people/' },
+      to: { path: '^packages/people/src/', pathNot: '^packages/people/src/(domain|adapters)/index\\.ts$' },
+    },
+    {
+      name: 'github-imports-only-insight',
+      severity: 'error',
+      from: { path: '^packages/github/' },
+      to: { path: '^packages/', pathNot: '^packages/(github|insight/src/domain)/' },
+    },
+    {
+      name: 'github-only-via-index',
+      severity: 'error',
+      from: { pathNot: '^packages/github/' },
+      to: { path: '^packages/github/src/', pathNot: '^packages/github/src/index\\.ts$' },
+    },
+    {
+      name: 'only-cli-and-adapters-import-github',
+      severity: 'error',
+      from: { path: '^packages/', pathNot: '^packages/(github|cli|adapters)/' },
+      to: { path: '^packages/github/' },
+    },
+    {
       name: 'adapters-import-only-core',
       severity: 'error',
       from: { path: '^packages/adapters/' },
@@ -124,7 +166,7 @@ export default {
       name: 'only-cli-imports-adapters',
       severity: 'error',
       from: { path: '^packages/(core|web|server)/' },
-      to: { path: '^packages/(adapters|(insight|workspace)/src/adapters)/' },
+      to: { path: '^packages/(adapters|(insight|workspace|people)/src/adapters)/' },
     },
     {
       name: 'server-imports-only-core',
@@ -148,13 +190,13 @@ export default {
       name: 'web-imports-only-types-from-domain',
       severity: 'error',
       from: { path: '^packages/web/' },
-      to: { path: '^packages/(core|insight|workspace)/', dependencyTypesNot: ['type-only'] },
+      to: { path: '^packages/(core|insight|workspace|people)/', dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'web-no-other-packages',
       severity: 'error',
       from: { path: '^packages/web/' },
-      to: { path: '^packages/(adapters|cli)/' },
+      to: { path: '^packages/(adapters|cli|github)/' },
     },
     {
       name: 'chart-module-only-via-index',

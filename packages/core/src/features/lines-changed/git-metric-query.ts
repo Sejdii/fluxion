@@ -1,5 +1,5 @@
 import { agentRuleOf } from '../../agent-rule.js';
-import type { AgentListSetting } from '../../agent-list.js';
+import type { AgentListSetting } from '@fluxion/people';
 import {
   DataError,
   UsageError,

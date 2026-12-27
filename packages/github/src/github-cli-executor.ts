@@ -1,8 +1,10 @@
 import { execFile } from 'node:child_process';
-import { DataError, type GithubAccess } from '@fluxion/core';
+import { DataError } from '@fluxion/insight';
 import type { GithubApi, GraphqlVariables } from './github-api.js';
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
+export type GithubAccess = { state: 'missing' } | { state: 'loggedOut' } | { state: 'ready'; hosts: string[] };
 
 interface GraphqlResponse {
   data?: unknown;

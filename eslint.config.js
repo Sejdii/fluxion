@@ -138,7 +138,7 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
   {
-    files: ['packages/core/src/**/*.ts', 'packages/{insight,workspace}/src/domain/**/*.ts'],
+    files: ['packages/core/src/**/*.ts', 'packages/{insight,workspace,people}/src/domain/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] },
   },
   {
@@ -154,7 +154,7 @@ export default defineConfig(
         {
           patterns: [
             {
-              group: ['@fluxion/core', '@fluxion/insight', '@fluxion/workspace'],
+              group: ['@fluxion/core', '@fluxion/insight', '@fluxion/workspace', '@fluxion/people'],
               importNamePattern: factories,
               message: NO_FACTORY,
             },

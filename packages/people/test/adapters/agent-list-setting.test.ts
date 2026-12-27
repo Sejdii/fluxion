@@ -2,7 +2,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileAgentListSetting, fileSprintSetting } from '../../src/index.js';
+import { settingsFile } from '@fluxion/workspace/adapters';
+import { fileAgentListSetting } from '../../src/adapters/index.js';
 
 let home: string;
 const changes = { added: ['our-agent'], disabled: ['claude'] };
@@ -26,7 +27,7 @@ test('theChangesAreReadBackByALaterRun', async () => {
 });
 
 test('resetDropsTheChangesAndKeepsTheOtherSettings', async () => {
-  await fileSprintSetting(home).set({ start: '2026-05-04', end: '2026-05-15' });
+  await settingsFile(home).change('sprint', { start: '2026-05-04', end: '2026-05-15' });
   await fileAgentListSetting(home).set(changes);
 
   await fileAgentListSetting(home).reset();

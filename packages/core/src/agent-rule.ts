@@ -1,4 +1,4 @@
-import { agentMatcher, NO_AGENT_CHANGES, type AgentListSetting } from './agent-list.js';
+import { agentMatcher, NO_AGENT_CHANGES, type AgentListSetting } from '@fluxion/people';
 import type { AgentRule } from './metrics/agent-prs.js';
 import type { MetricOptions } from './metrics/metric-option.js';
 

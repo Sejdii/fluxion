@@ -1,11 +1,15 @@
-import { UsageError, type AgentListChanges, type AgentListSetting } from '@fluxion/core';
+import { UsageError } from '@fluxion/insight';
 import { settingsFile } from '@fluxion/workspace/adapters';
-import { isObject } from '../activity-records.js';
+import type { AgentListChanges, AgentListSetting } from '../domain/index.js';
 
 const KEY = 'agents';
 
 const isEntries = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 function isChanges(value: unknown): value is AgentListChanges {
   return isObject(value) && isEntries(value['added']) && isEntries(value['disabled']);
