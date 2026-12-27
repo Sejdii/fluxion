@@ -6,13 +6,16 @@
   "exports": {
     ".": "./src/domain/index.ts",
     "./adapters": "./src/adapters/index.ts",
-    "./http": "./src/http/index.ts"
+    "./http": "./src/http/index.ts",
+    "./cli": "./src/cli/index.ts"
   },
   "dependencies": {
+    "@commander-js/extra-typings": "^15.1.0",
     "@fluxion/github": "workspace:*",
     "@fluxion/insight": "workspace:*",
     "@fluxion/people": "workspace:*",
     "@fluxion/workspace": "workspace:*",
+    "commander": "^15.1.0",
     "hono": "^5.0.4",
     "yaml": "^2.9.1"
   },

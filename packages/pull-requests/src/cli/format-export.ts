@@ -1,4 +1,4 @@
-import type { ExportOutcome } from '@fluxion/pull-requests';
+import type { ExportOutcome } from '../domain/index.js';
 
 export function formatExportOutcome(outcome: ExportOutcome): string {
   switch (outcome.status) {

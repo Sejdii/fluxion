@@ -152,7 +152,12 @@ export default defineConfig(
     rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInDomain, ...behaviourInIndex] },
   },
   {
-    files: ['packages/server/src/**/*.ts', 'packages/cli/src/**/*.ts', 'packages/*/src/http/**/*.ts'],
+    files: [
+      'packages/server/src/**/*.ts',
+      'packages/cli/src/**/*.ts',
+      'packages/*/src/http/**/*.ts',
+      'packages/*/src/cli/**/*.ts',
+    ],
     ignores: ['packages/cli/src/composition.ts'],
     rules: {
       'no-restricted-imports': [

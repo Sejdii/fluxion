@@ -279,6 +279,9 @@ importers:
 
   packages/git-history:
     dependencies:
+      '@commander-js/extra-typings':
+        specifier: ^15.1.0
+        version: 15.1.0(commander@15.1.0)
       '@fluxion/insight':
         specifier: workspace:*
         version: link:../insight
@@ -288,6 +291,9 @@ importers:
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
     devDependencies:
       '@fluxion/test-git':
         specifier: workspace:*
@@ -301,6 +307,12 @@ importers:
 
   packages/insight:
     dependencies:
+      '@commander-js/extra-typings':
+        specifier: ^15.1.0
+        version: 15.1.0(commander@15.1.0)
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
       hono:
         specifier: ^5.0.4
         version: 5.0.4
@@ -316,6 +328,9 @@ importers:
 
   packages/pull-requests:
     dependencies:
+      '@commander-js/extra-typings':
+        specifier: ^15.1.0
+        version: 15.1.0(commander@15.1.0)
       '@fluxion/github':
         specifier: workspace:*
         version: link:../github
@@ -328,6 +343,9 @@ importers:
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
       hono:
         specifier: ^5.0.4
         version: 5.0.4

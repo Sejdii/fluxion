@@ -1,6 +1,6 @@
 import type { Command } from '@commander-js/extra-typings';
 import { parseWorkSchedule, type ShownSprint, type SprintUseCases } from '@fluxion/insight';
-import type { CliIo } from './cli-io.js';
+import type { CliIo } from '@fluxion/insight/cli';
 
 function spanOf({ sprint, current, days }: ShownSprint): string {
   return (

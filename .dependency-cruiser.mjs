@@ -68,7 +68,7 @@ export default {
       name: 'insight-only-via-entries',
       severity: 'error',
       from: { pathNot: '^packages/insight/' },
-      to: { path: '^packages/insight/src/', pathNot: '^packages/insight/src/(domain|adapters|http)/index\\.ts$' },
+      to: { path: '^packages/insight/src/', pathNot: '^packages/insight/src/(domain|adapters|http|cli)/index\\.ts$' },
     },
     {
       name: 'workspace-domain-imports-nothing-outward',
@@ -140,7 +140,10 @@ export default {
       name: 'git-history-only-via-entries',
       severity: 'error',
       from: { pathNot: '^packages/git-history/' },
-      to: { path: '^packages/git-history/src/', pathNot: '^packages/git-history/src/(domain|adapters)/index\\.ts$' },
+      to: {
+        path: '^packages/git-history/src/',
+        pathNot: '^packages/git-history/src/(domain|adapters|cli)/index\\.ts$',
+      },
     },
     {
       name: 'github-imports-only-insight',
@@ -187,8 +190,26 @@ export default {
       from: { pathNot: '^packages/pull-requests/' },
       to: {
         path: '^packages/pull-requests/src/',
-        pathNot: '^packages/pull-requests/src/(domain|adapters|http)/index\\.ts$',
+        pathNot: '^packages/pull-requests/src/(domain|adapters|http|cli)/index\\.ts$',
       },
+    },
+    {
+      name: 'only-cli-imports-cli-parts',
+      severity: 'error',
+      from: { path: '^packages/', pathNot: '^packages/(cli|[^/]+/src/cli)/' },
+      to: { path: '^packages/[^/]+/src/cli/' },
+    },
+    {
+      name: 'cli-parts-never-import-adapters',
+      severity: 'error',
+      from: { path: '^packages/[^/]+/src/cli/' },
+      to: { path: '^packages/[^/]+/src/adapters/' },
+    },
+    {
+      name: 'cli-parts-reach-the-domain-through-its-entry',
+      severity: 'error',
+      from: { path: '^packages/[^/]+/src/cli/' },
+      to: { path: '^packages/[^/]+/src/domain/', pathNot: '^packages/[^/]+/src/domain/index\\.ts$' },
     },
     {
       name: 'only-cli-imports-adapters',

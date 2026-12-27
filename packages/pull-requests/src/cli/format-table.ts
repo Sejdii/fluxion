@@ -1,0 +1,20 @@
+import { formatRowsTable, type Query, type TableAdditions } from '@fluxion/insight/cli';
+import type { PullRequestMetricResult, PullRequestMetricRow } from '../domain/index.js';
+import { migrationLines } from './format-header.js';
+
+function agentColumns({ rows }: PullRequestMetricResult): TableAdditions<PullRequestMetricRow> {
+  if (!rows.some((row) => row.agents)) return {};
+  const unjudged = rows.some((row) => row.agents?.unjudged);
+  return {
+    heading: ['agent PRs', ...(unjudged ? ['not judged'] : [])],
+    cellsOf: ({ agents }) => [String(agents?.agent), ...(unjudged ? [String(agents?.unjudged)] : [])],
+  };
+}
+
+export function formatTable(query: Query, result: PullRequestMetricResult): string {
+  return formatRowsTable(query, result, {
+    header: migrationLines(result.migration),
+    periodNote: (row) => (row.partial ? ' partial (migration)' : ''),
+    ...agentColumns(result),
+  });
+}

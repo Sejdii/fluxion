@@ -1,5 +1,6 @@
-import type { Distribution, DistributionBin, PullRequestMetricResult } from '@fluxion/pull-requests';
-import { columns, headerLines, type Query } from './format-lines.js';
+import type { Distribution, DistributionBin, PullRequestMetricResult } from '../domain/index.js';
+import { columns, type Query } from '@fluxion/insight/cli';
+import { headerLines } from './format-header.js';
 
 const NO_SHARE = '-';
 const PERCENT = 100;
