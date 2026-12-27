@@ -2,6 +2,7 @@ import type { GroupMetric as DashboardMetric, GroupRow as DashboardRow } from '@
 import type { ProductWeb } from '@fluxion/insight/web';
 import { formatValue, NO_VALUE } from './format.js';
 import { hasTotalAlongside, isTotal, nameOf } from './metrics.js';
+import { wordingOf } from './no-product.js';
 import { viewDrawerOf } from './view-drawer.js';
 import type { WorkingDay } from './working-day.js';
 
@@ -28,7 +29,7 @@ function hasValueBesideCount(unit: string | undefined, { unitsBesideCount = [] }
 function TotalRow({ row, unit, day, product }: Columns & { row: DashboardRow }) {
   return (
     <tr>
-      <td>{periodOf(row, product.partialLabel)}</td>
+      <td>{periodOf(row, wordingOf(product, unit).partialLabel)}</td>
       <td>{countOf(row)}</td>
       {hasValueBesideCount(unit, product) ? <td>{formatValue(unit, row.values['total'], day)}</td> : null}
     </tr>
@@ -38,7 +39,7 @@ function TotalRow({ row, unit, day, product }: Columns & { row: DashboardRow }) 
 function DistributionRow({ row, unit, withTotal, day, product }: Columns & { row: DashboardRow; withTotal: boolean }) {
   return (
     <tr>
-      <td>{periodOf(row, product.partialLabel)}</td>
+      <td>{periodOf(row, wordingOf(product, unit).partialLabel)}</td>
       <td>{countOf(row)}</td>
       <td>{formatValue(unit, row.values['median'], day)}</td>
       <td>{formatValue(unit, row.values['p90'], day)}</td>
@@ -55,7 +56,8 @@ interface TableProps {
 
 export function DataTable({ metric, day, product }: TableProps) {
   const view = viewDrawerOf(product, metric);
-  if (view) return view.table({ metric, day, periodOf: (row) => periodOf(row, product.partialLabel) });
+  if (view)
+    return view.table({ metric, day, periodOf: (row) => periodOf(row, wordingOf(product, metric.unit).partialLabel) });
   return <PeriodTable metric={metric} day={day} product={product} />;
 }
 
@@ -68,7 +70,7 @@ function PeriodTable({ metric, day, product }: TableProps) {
       <thead>
         <tr>
           <th>Period</th>
-          <th>{product.countHeader}</th>
+          <th>{wordingOf(product, metric.unit).countHeader}</th>
           {total && hasValueBesideCount(metric.unit, product) ? <th>{nameOf(metric)}</th> : null}
           {total ? null : <th>Median</th>}
           {total ? null : <th>p90</th>}

@@ -97,11 +97,17 @@ export interface ProductSession {
   strips?: Readonly<Record<string, ComponentType<{ panel: Panel }>>>;
 }
 
+export interface UnitWording {
+  countHeader: string;
+  partialLabel: string;
+}
+
 export interface ProductWeb {
   groupId: string;
   countHeader: string;
   countStat: string;
   partialLabel: string;
+  unitWording?: Readonly<Record<string, UnitWording>>;
   unitsBesideCount?: readonly string[];
   unitDecimals?: Readonly<Record<string, number>>;
   includeAgentsLabel?: string;

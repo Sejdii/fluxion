@@ -15,6 +15,7 @@ import { Strip } from './Strip.js';
 import { chartTrendOf, trendViewOf } from './trend.js';
 import { workingDayOf, type WorkingDay } from './working-day.js';
 import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.js';
+import { wordingOf } from './no-product.js';
 import { viewDrawerOf } from './view-drawer.js';
 
 interface MetricViewProps {
@@ -123,7 +124,7 @@ function Body({ metric, dashboard, day, onZoom, product }: BodyProps) {
         periods={chartPeriodsOf(metric, viewDrawerOf(product, metric))}
         label={`${nameOf(metric)} per period`}
         commentTotals={hasTotalAlongside(metric)}
-        {...valuePropsOf(metric.unit, day, product.partialLabel)}
+        {...valuePropsOf(metric.unit, day, wordingOf(product, metric.unit).partialLabel)}
         trend={chartTrendOf(metric, dashboard.period)}
         selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
         {...(selectsPeriod(product, metric)

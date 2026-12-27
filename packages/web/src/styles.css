@@ -1199,3 +1199,62 @@ table.data th {
 .app:has(> .zoom-out) .stage {
   padding-bottom: 5em;
 }
+
+.distribution {
+  --distribution-bg: color-mix(in srgb, var(--panel) 70%, #000);
+  margin: 1.2em 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 1em;
+  padding: 1em 1.2em 0.6em;
+  background: var(--distribution-bg);
+}
+
+.distribution-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6em;
+  padding-bottom: 0.7em;
+  border-bottom: 1px solid var(--line);
+}
+
+.distribution-head h2 {
+  margin: 0;
+  font-size: 1.15em;
+  letter-spacing: -0.01em;
+}
+
+.distribution-head p {
+  margin: 0.2em 0 0;
+  font-size: 0.85em;
+}
+
+.distribution-notes {
+  display: flex;
+  gap: 0.4em;
+}
+
+.distribution-note {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 0.15em 0.7em;
+  font-size: 0.75em;
+  color: var(--muted);
+}
+
+.distribution .plot .grouped-bar.faded {
+  opacity: 0.35;
+}
+
+.distribution .plot {
+  flex: none;
+  height: 240px;
+}
+
+.distribution .plot .value-label {
+  stroke: var(--distribution-bg);
+}
