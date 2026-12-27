@@ -1,5 +1,5 @@
-import { shownSprint, sprintFrom, type ShownSprint, type Sprint } from './calendar/sprint.ts';
-import type { SprintSetting } from './sprint-setting.ts';
+import { shownSprint, sprintFrom, type ShownSprint, type Sprint } from '#src/domain/calendar/sprint.ts';
+import type { SprintSetting } from '#src/domain/sprint-setting.ts';
 
 async function showSprint(setting: SprintSetting, now: Date, timeZone?: string): Promise<ShownSprint | undefined> {
   const sprint = await setting.get();

@@ -1,11 +1,11 @@
-import { Grid } from './Axes.tsx';
-import { Bars } from './Bars.tsx';
+import { Grid } from '#src/Axes.tsx';
+import { Bars } from '#src/Bars.tsx';
 import { useState } from 'react';
-import { bandOf, PLOT_MARGIN, xOf, yOf, type Frame } from './geometry.ts';
-import { HoverBands } from './HoverBands.tsx';
-import { scaleOf } from './scale.ts';
-import type { ChartBin, ChartBinMarker, ChartPeriod, DistributionProps } from './types.ts';
-import { useSize, type Size } from './useSize.ts';
+import { bandOf, PLOT_MARGIN, xOf, yOf, type Frame } from '#src/geometry.ts';
+import { HoverBands } from '#src/HoverBands.tsx';
+import { scaleOf } from '#src/scale.ts';
+import type { ChartBin, ChartBinMarker, ChartPeriod, DistributionProps } from '#src/types.ts';
+import { useSize, type Size } from '#src/useSize.ts';
 
 const BIN_FILL = 0.8;
 const X_LABEL_OFFSET = 22;

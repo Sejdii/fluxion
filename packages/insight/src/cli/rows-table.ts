@@ -1,7 +1,7 @@
-import type { MetricResult, MetricRow } from '../domain/index.ts';
-import { columns } from './columns.ts';
-import type { Query } from './query.ts';
-import { scheduleLine } from './work-schedule-flags.ts';
+import type { MetricResult, MetricRow } from '#src/domain/index.ts';
+import { columns } from '#src/cli/columns.ts';
+import type { Query } from '#src/cli/query.ts';
+import { scheduleLine } from '#src/cli/work-schedule-flags.ts';
 
 export const NO_VALUE = '-';
 const TWO_DECIMALS = 100;

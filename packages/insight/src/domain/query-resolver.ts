@@ -1,9 +1,9 @@
-import type { WorkSchedule } from './calendar/work-schedule.ts';
-import type { GroupQuery } from './metric-group.ts';
-import type { MetricOptions } from './metric-option.ts';
-import { overrideWorkSchedule } from './override-work-schedule.ts';
-import type { SprintSetting } from './sprint-setting.ts';
-import { sprintOfPeriod } from './sprint-use-cases.ts';
+import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
+import type { GroupQuery } from '#src/domain/metric-group.ts';
+import type { MetricOptions } from '#src/domain/metric-option.ts';
+import { overrideWorkSchedule } from '#src/domain/override-work-schedule.ts';
+import type { SprintSetting } from '#src/domain/sprint-setting.ts';
+import { sprintOfPeriod } from '#src/domain/sprint-use-cases.ts';
 
 export interface DashboardQuery {
   period: string;

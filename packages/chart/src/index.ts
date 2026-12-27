@@ -1,7 +1,7 @@
-export { Chart } from './Chart.tsx';
-export { Distribution } from './Distribution.tsx';
-export { GroupedBars } from './GroupedBars.tsx';
-export { Sparkline } from './Sparkline.tsx';
+export { Chart } from '#src/Chart.tsx';
+export { Distribution } from '#src/Distribution.tsx';
+export { GroupedBars } from '#src/GroupedBars.tsx';
+export { Sparkline } from '#src/Sparkline.tsx';
 export type {
   ChartBin,
   ChartBinMarker,
@@ -15,4 +15,4 @@ export type {
   GroupedBarsProps,
   PeriodSelection,
   SparklineProps,
-} from './types.ts';
+} from '#src/types.ts';

@@ -8,7 +8,7 @@ import {
   overlapOf,
   resolvePeriods,
   resolveRange,
-} from '../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
 const SPRINT = { start: '2026-05-04', end: '2026-05-15' };

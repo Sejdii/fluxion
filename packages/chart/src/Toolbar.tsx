@@ -1,4 +1,4 @@
-import type { ChartKind, Layers } from './types.ts';
+import type { ChartKind, Layers } from '#src/types.ts';
 
 interface ToolbarProps {
   kind: ChartKind;

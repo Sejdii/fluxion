@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
-import { Bars } from './Bars.tsx';
-import { hasMedian, linePath, runs, settled, xOf, yOf, type Frame, type Point } from './geometry.ts';
-import { hasValueLabels } from './labels.ts';
-import type { ChartPeriod } from './types.ts';
+import { Bars } from '#src/Bars.tsx';
+import { hasMedian, linePath, runs, settled, xOf, yOf, type Frame, type Point } from '#src/geometry.ts';
+import { hasValueLabels } from '#src/labels.ts';
+import type { ChartPeriod } from '#src/types.ts';
 
 const WIDE_PX = 600;
 const LINE_WEIGHT = 4;

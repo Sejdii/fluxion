@@ -1,5 +1,5 @@
-import { bandOf, xOf, type Frame } from './geometry.ts';
-import type { Span } from './useDragSelection.ts';
+import { bandOf, xOf, type Frame } from '#src/geometry.ts';
+import type { Span } from '#src/useDragSelection.ts';
 
 const LABEL_HALF_WIDTH = 90;
 const LABEL_GAP = 12;

@@ -1,5 +1,5 @@
-import type { MetricOption } from './metric-option.ts';
-import type { Statistic } from './statistics/statistics.ts';
+import type { MetricOption } from '#src/domain/metric-option.ts';
+import type { Statistic } from '#src/domain/statistics/statistics.ts';
 
 export interface MetricInfo<Name extends string = string> {
   id: string;

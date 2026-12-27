@@ -7,6 +7,10 @@
     ".": "./src/domain/index.ts",
     "./adapters": "./src/adapters/index.ts"
   },
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
   "dependencies": {
     "@fluxion/insight": "workspace:*"
   },

@@ -1,4 +1,4 @@
-import { settingsFile } from './settings-file.ts';
+import { settingsFile } from '#src/adapters/settings-file.ts';
 
 export function fileFlagSetting(home: string, key: string) {
   const file = settingsFile(home);

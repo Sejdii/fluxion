@@ -1,8 +1,8 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { isolatedEnvironment } from './environment.ts';
-import { createRepo, type TestRepo } from './test-repo.ts';
+import { isolatedEnvironment } from '#src/environment.ts';
+import { createRepo, type TestRepo } from '#src/test-repo.ts';
 
 export interface GitSandbox {
   root: string;

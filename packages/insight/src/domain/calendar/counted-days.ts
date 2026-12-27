@@ -1,6 +1,6 @@
-import { dayAfter, utcDay } from './dates.ts';
-import type { DateRange } from './date-range.ts';
-import { isWorkingWeekday, type WorkSchedule } from './work-schedule.ts';
+import { dayAfter, utcDay } from '#src/domain/calendar/dates.ts';
+import type { DateRange } from '#src/domain/calendar/date-range.ts';
+import { isWorkingWeekday, type WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
 
 export function countedDays(span: DateRange, today: string, workSchedule?: WorkSchedule): number {
   const last = span.until < today ? span.until : today;

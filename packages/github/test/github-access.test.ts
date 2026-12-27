@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { githubAccess, loggedInHosts } from '../src/index.ts';
+import { githubAccess, loggedInHosts } from '#src/index.ts';
 
 const originalPath = process.env.PATH;
 

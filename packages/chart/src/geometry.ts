@@ -1,4 +1,4 @@
-import type { ChartPeriod } from './types.ts';
+import type { ChartPeriod } from '#src/types.ts';
 
 export interface Frame {
   width: number;

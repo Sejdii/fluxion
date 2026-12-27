@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { fluxionHome } from '../../src/adapters/index.ts';
+import { fluxionHome } from '#src/adapters/index.ts';
 
 const home = '/tmp/fluxion-elsewhere';
 

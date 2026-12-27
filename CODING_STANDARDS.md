@@ -120,3 +120,9 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - A test shouldn't contain a mock, stub, or field that it does not use.
 - A test shouldn't have a "no other interactions" check added by default.
 - Fix: remove the unused mock, stub, or field. In frameworks where mocks are lenient by default, check that each stub is necessary.
+
+# Imports
+
+- A file imports another file of its own package through a subpath alias, never a relative path, even for a file in the same folder: `#src/…` for `src` and `#test/…` for `test`. The specifier keeps the file's extension, as in `#src/domain/index.ts`.
+- The package declares the aliases in `imports` of its `package.json`, not in `paths` of the TypeScript config.
+- Another package is imported by its package name, never through an alias.
