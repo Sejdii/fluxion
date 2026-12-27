@@ -1,5 +1,5 @@
 import type { DateRange } from '@fluxion/insight';
-import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
+import type { PullRequestActivity, RepositoryRef } from '@fluxion/pull-requests';
 import { NO_LOCAL_CACHE, type LocalCache, type LocalCacheReader } from './local-cache.js';
 
 export interface AutoSaveSetting {

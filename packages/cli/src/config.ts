@@ -1,15 +1,12 @@
 import { homedir } from 'node:os';
+import { fileAutoSaveSetting, fileLocalCache, fileSprintSetting, gitHistorySource } from '@fluxion/adapters';
+import { githubAccess, GithubCliExecutor, loggedInHosts } from '@fluxion/github';
 import {
   exportStore,
-  fileAutoSaveSetting,
-  fileLocalCache,
-  fileSprintSetting,
   githubRepositories,
   GitHubPullRequestSource,
-  gitHistorySource,
   readMigrations,
-} from '@fluxion/adapters';
-import { githubAccess, GithubCliExecutor, loggedInHosts } from '@fluxion/github';
+} from '@fluxion/pull-requests/adapters';
 import { fileAgentListSetting } from '@fluxion/people/adapters';
 import { fileDefaultPortSetting, fluxionHome, repositoryLocator } from '@fluxion/workspace/adapters';
 import { composeCli } from './composition.js';

@@ -15,6 +15,7 @@
     "@fluxion/core": "workspace:*",
     "@fluxion/github": "workspace:*",
     "@fluxion/people": "workspace:*",
+    "@fluxion/pull-requests": "workspace:*",
     "@fluxion/server": "workspace:*",
     "@fluxion/workspace": "workspace:*",
     "commander": "^15.1.0"

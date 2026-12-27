@@ -31,14 +31,14 @@ export type {
   MigrationFacts,
   MigrationPanel,
   ReadDates,
-} from './repositories/migration.js';
-export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from './repositories/export-store.js';
-export { locationName, parseLocationName, sameText } from './repositories/location.js';
-export { checkMigrations, InvalidMigrationError } from './repositories/check-migrations.js';
-export type { MigrationBreach } from './repositories/check-migrations.js';
-export { InMemoryExportStore } from './repositories/in-memory-export-store.js';
-export type { ExportOutcome } from './features/export-history/export-history.js';
-export { InMemoryPullRequestSource, InMemoryRepositoryFinder } from './source/in-memory-pull-request-source.js';
+} from '@fluxion/pull-requests';
+export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from '@fluxion/pull-requests';
+export { locationName, parseLocationName, sameText } from '@fluxion/pull-requests';
+export { checkMigrations, InvalidMigrationError } from '@fluxion/pull-requests';
+export type { MigrationBreach } from '@fluxion/pull-requests';
+export { InMemoryExportStore } from '@fluxion/pull-requests';
+export type { ExportOutcome } from '@fluxion/pull-requests';
+export { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '@fluxion/pull-requests';
 export type {
   Actor,
   CommitAuthor,
@@ -50,11 +50,11 @@ export type {
   RepositoryRef,
   ReviewActivity,
   ReviewSubmission,
-} from './source/pull-request-source.js';
-export type { ReadWindow } from './calendar/date-range.js';
-export { MixedHostsError } from './repositories/hosts.js';
-export { StaleExportError } from './repositories/exported-history.js';
-export type { StaleExport } from './repositories/exported-history.js';
+} from '@fluxion/pull-requests';
+export type { ReadWindow } from '@fluxion/pull-requests';
+export { MixedHostsError } from '@fluxion/pull-requests';
+export { StaleExportError } from '@fluxion/pull-requests';
+export type { StaleExport } from '@fluxion/pull-requests';
 export type { MetricRequest } from './features/query-metric/query-metric.js';
 export type { MetricResult, MetricRow } from '@fluxion/insight';
 export type { PullRequestMetricResult, PullRequestMetricRow } from './metrics/pull-request-result.js';
@@ -107,7 +107,7 @@ export type {
 export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './caching/auto-save.js';
 export type { AutoSaveSetting, LocalMonths } from './caching/auto-save.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';
-export { displayName, repositoryKey } from './source/pull-request-source.js';
+export { displayName, repositoryKey } from '@fluxion/pull-requests';
 export type { Explanation, PullRequestFacts } from './features/explain/explain-pull-request.js';
 export type { FirstResponse } from './metrics/review-time.js';
 export type { PullRequestCount } from './features/count/count-query.js';
@@ -182,16 +182,12 @@ export type { DrawnView } from './metrics/view-kind.js';
 export type { GitMetricResult, GitMetricRow } from './metrics/git-result.js';
 export { createAgentListUseCases } from '@fluxion/people';
 export type { AgentListUseCasePorts, AgentListUseCases } from '@fluxion/people';
-export type { RepositoryIdentifier } from './source/repository-identifier.js';
-export { InMemoryCheckouts } from './repositories/in-memory-checkouts.js';
-export type { Checkout } from './repositories/in-memory-checkouts.js';
-export type { MigrationSources } from './use-cases/repository-selection.js';
-export { createHistoryExportUseCases } from './use-cases/history-export-use-cases.js';
-export type {
-  HistoryExportRequest,
-  HistoryExportUseCasePorts,
-  HistoryExportUseCases,
-} from './use-cases/history-export-use-cases.js';
+export type { RepositoryIdentifier } from '@fluxion/pull-requests';
+export { InMemoryCheckouts } from '@fluxion/pull-requests';
+export type { Checkout } from '@fluxion/pull-requests';
+export type { MigrationSources } from '@fluxion/pull-requests';
+export { createHistoryExportUseCases } from '@fluxion/pull-requests';
+export type { HistoryExportRequest, HistoryExportUseCasePorts, HistoryExportUseCases } from '@fluxion/pull-requests';
 export { createFetchedActivity } from './use-cases/fetched-activity.js';
 export type { FetchedActivityPorts } from './use-cases/fetched-activity.js';
 export { createPullRequestMetricUseCases } from './use-cases/pull-request-metric-use-cases.js';

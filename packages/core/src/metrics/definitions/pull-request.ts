@@ -1,4 +1,4 @@
-import type { PullRequestActivity } from '../../source/pull-request-source.js';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 import { agentShare, agentTally } from '../agent-prs.js';
 import type { AgentTally } from '../agent-tally.js';
 import { commentedCount } from '../commented-prs.js';

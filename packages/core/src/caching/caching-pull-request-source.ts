@@ -1,8 +1,8 @@
 import type { Cache } from './cache.js';
-import { mapWithConcurrency } from './concurrency.js';
+import { mapWithConcurrency } from '@fluxion/pull-requests';
 import { isoDate, overlapOf, type DateRange, type InstantRange } from '@fluxion/insight';
-import { mergedWithin } from '../calendar/merged-within.js';
-import { monthChunks, monthHasEnded } from '../calendar/month-chunks.js';
+import { mergedWithin } from '@fluxion/pull-requests';
+import { monthChunks, monthHasEnded } from '@fluxion/pull-requests';
 import { NO_LOCAL_MONTHS, type LocalMonths } from './auto-save.js';
 import {
   repositoryKey,
@@ -13,7 +13,7 @@ import {
   type PullRequestSource,
   type ReadOptions,
   type RepositoryRef,
-} from '../source/pull-request-source.js';
+} from '@fluxion/pull-requests';
 
 export const IN_PROGRESS_TTL_MINUTES = 30;
 const MAX_CONCURRENT_MONTHS = 3;

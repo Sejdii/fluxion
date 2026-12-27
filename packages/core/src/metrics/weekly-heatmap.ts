@@ -9,7 +9,7 @@ import {
   type Weekday,
   type WorkSchedule,
 } from '@fluxion/insight';
-import type { PullRequestActivity } from '../source/pull-request-source.js';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 import { readyForReviewAt } from './review-time.js';
 
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;

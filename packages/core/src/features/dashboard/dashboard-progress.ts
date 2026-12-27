@@ -1,7 +1,7 @@
-import type { ReadMonthListener } from '../../repositories/pooled-reads.js';
-import type { LocationRead } from '../../repositories/migration.js';
-import { monthChunks } from '../../calendar/month-chunks.js';
-import { repositoryKey } from '../../source/pull-request-source.js';
+import type { ReadMonthListener } from '@fluxion/pull-requests';
+import type { LocationRead } from '@fluxion/pull-requests';
+import { monthChunks } from '@fluxion/pull-requests';
+import { repositoryKey } from '@fluxion/pull-requests';
 import { type DateRange, overlapOf, type ProgressListener } from '@fluxion/insight';
 
 type KeysByMonth = Map<string, Set<string>>;

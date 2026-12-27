@@ -1,5 +1,5 @@
 import type { AgentRule } from './agent-prs.js';
-import type { Actor, FetchedPullRequest } from '../source/pull-request-source.js';
+import type { Actor, FetchedPullRequest } from '@fluxion/pull-requests';
 
 export const DELETED_ACCOUNT = '(deleted account)';
 

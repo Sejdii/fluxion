@@ -14,7 +14,7 @@ import {
   type RepositoryRef,
   type RepositoryUsage,
 } from '@fluxion/core';
-import { isObject, isPullRequest, recordOf } from '../activity-records.js';
+import { isObject, isPullRequest, recordOf } from '@fluxion/pull-requests/adapters';
 import { writeAtomically } from '@fluxion/workspace/adapters';
 
 const FORMAT_VERSION = 2;

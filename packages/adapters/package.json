@@ -8,9 +8,8 @@
   },
   "dependencies": {
     "@fluxion/core": "workspace:*",
-    "@fluxion/github": "workspace:*",
     "@fluxion/insight": "workspace:*",
-    "@fluxion/workspace": "workspace:*",
-    "yaml": "^2.9.1"
+    "@fluxion/pull-requests": "workspace:*",
+    "@fluxion/workspace": "workspace:*"
   }
 }

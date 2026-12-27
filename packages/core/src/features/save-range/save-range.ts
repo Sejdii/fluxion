@@ -1,10 +1,10 @@
-import { mapWithConcurrency } from '../../caching/concurrency.js';
+import { mapWithConcurrency } from '@fluxion/pull-requests';
 import type { LocalCache } from '../../caching/local-cache.js';
 import { localCacheSlotsOf, monthsOfRange, type LocalCacheSlot } from '../../caching/ended-months.js';
 import { type DateRange, isoDate, resolveRange, calendarDateOf, UTC } from '@fluxion/insight';
 import type { MetricPorts } from '../../metric-ports.js';
-import { locationName } from '../../repositories/location.js';
-import { selectedHistoryOf } from '../../repositories/selected-history.js';
+import { locationName } from '@fluxion/pull-requests';
+import { selectedHistoryOf } from '@fluxion/pull-requests';
 
 const MAX_CONCURRENT_MONTHS = 3;
 const DEFAULT_PERIOD = 'weekly';

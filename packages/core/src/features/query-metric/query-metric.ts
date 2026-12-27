@@ -1,5 +1,5 @@
 import type { PullRequestMetricResult, PullRequestMetricRow } from '../../metrics/pull-request-result.js';
-import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
+import { selectedHistoryOf, type SelectedHistory } from '@fluxion/pull-requests';
 import { DamagedEntryLog } from '../../caching/damaged-entries.js';
 import type { MetricPorts } from '../../metric-ports.js';
 import { agentRuleOf } from '../../agent-rule.js';
@@ -13,7 +13,7 @@ import {
   type Sprint,
   type WorkSchedule,
 } from '@fluxion/insight';
-import type { PullRequestActivity } from '../../source/pull-request-source.js';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 import { checkOptions } from '@fluxion/insight';
 import { type MetricOptions } from '../../metrics/metric-option.js';
 import { findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';

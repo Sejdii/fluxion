@@ -1,4 +1,4 @@
-import { displayName, type PullRequestActivity, type RepositoryRef } from '../source/pull-request-source.js';
+import { displayName, type PullRequestActivity, type RepositoryRef } from '@fluxion/pull-requests';
 import type { PeriodBucket } from '@fluxion/insight';
 import { humanComments } from './discussion.js';
 import type { Measurement } from './measurement.js';

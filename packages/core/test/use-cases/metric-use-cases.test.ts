@@ -8,7 +8,7 @@ import {
   InMemoryPullRequestSource,
   InMemorySprintSetting,
 } from '../../src/index.js';
-import { checkoutsAt } from './in-memory-folder.js';
+import { checkoutsAt } from '../../../pull-requests/test/domain/in-memory-folder.js';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };
 

@@ -1,4 +1,4 @@
-import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.js';
+import type { PullRequestActivity, FetchedPullRequest } from '@fluxion/pull-requests';
 import type { AgentIdentity } from '@fluxion/people';
 import type { AgentTally } from './agent-tally.js';
 import { percentShare } from '@fluxion/insight';

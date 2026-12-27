@@ -1,12 +1,6 @@
 import type { AgentListSetting } from '@fluxion/people';
-import type { ExportReader } from './repositories/export-store.js';
-import type { Migration } from './repositories/migration.js';
-import type { PullRequestSource, RepositoryFinder } from './source/pull-request-source.js';
+import type { HistoryPorts } from '@fluxion/pull-requests';
 
-export interface MetricPorts {
-  pullRequests: PullRequestSource;
-  repositories: RepositoryFinder;
-  migrations?: Migration[];
-  exports?: ExportReader;
+export interface MetricPorts extends HistoryPorts {
   agentList?: Pick<AgentListSetting, 'get'>;
 }

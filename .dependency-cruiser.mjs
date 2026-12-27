@@ -24,8 +24,16 @@ export default {
     {
       name: 'core-imports-nothing-outward',
       severity: 'error',
-      from: { path: '^packages/core/' },
-      to: { pathNot: '^packages/(core/|(insight|workspace|people)/src/domain/)' },
+      from: { path: '^packages/core/src/' },
+      to: { pathNot: '^packages/(core/|(insight|workspace|people|pull-requests)/src/domain/)' },
+    },
+    {
+      name: 'core-tests-may-also-use-pull-requests-doubles',
+      severity: 'error',
+      from: { path: '^packages/core/test/' },
+      to: {
+        pathNot: '^packages/(core/|(insight|workspace|people|pull-requests)/src/domain/|pull-requests/test/domain/)',
+      },
     },
     {
       name: 'core-no-node-builtins',
@@ -147,8 +155,38 @@ export default {
     {
       name: 'only-cli-and-adapters-import-github',
       severity: 'error',
-      from: { path: '^packages/', pathNot: '^packages/(github|cli|adapters)/' },
+      from: {
+        path: '^packages/',
+        pathNot: '^packages/(github|cli|adapters|pull-requests/src/adapters|pull-requests/test/adapters)/',
+      },
       to: { path: '^packages/github/' },
+    },
+    {
+      name: 'pull-requests-domain-imports-nothing-outward',
+      severity: 'error',
+      from: { path: '^packages/pull-requests/src/domain/' },
+      to: { pathNot: '^packages/(pull-requests|insight|workspace|people)/src/domain/' },
+    },
+    {
+      name: 'pull-requests-domain-no-node-builtins',
+      severity: 'error',
+      from: { path: '^packages/pull-requests/src/domain/' },
+      to: { dependencyTypes: ['core'] },
+    },
+    {
+      name: 'pull-requests-imports-only-shared-modules',
+      severity: 'error',
+      from: { path: '^packages/pull-requests/' },
+      to: { path: '^packages/', pathNot: '^packages/(pull-requests|insight|workspace|people|github)/' },
+    },
+    {
+      name: 'pull-requests-only-via-entries',
+      severity: 'error',
+      from: { pathNot: '^packages/pull-requests/' },
+      to: {
+        path: '^packages/pull-requests/src/',
+        pathNot: '^packages/pull-requests/src/(domain|adapters)/index\\.ts$',
+      },
     },
     {
       name: 'adapters-import-only-core',
@@ -166,7 +204,7 @@ export default {
       name: 'only-cli-imports-adapters',
       severity: 'error',
       from: { path: '^packages/(core|web|server)/' },
-      to: { path: '^packages/(adapters|(insight|workspace|people)/src/adapters)/' },
+      to: { path: '^packages/(adapters|(insight|workspace|people|pull-requests)/src/adapters)/' },
     },
     {
       name: 'server-imports-only-core',
@@ -190,7 +228,7 @@ export default {
       name: 'web-imports-only-types-from-domain',
       severity: 'error',
       from: { path: '^packages/web/' },
-      to: { path: '^packages/(core|insight|workspace|people)/', dependencyTypesNot: ['type-only'] },
+      to: { path: '^packages/(core|insight|workspace|people|pull-requests)/', dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'web-no-other-packages',

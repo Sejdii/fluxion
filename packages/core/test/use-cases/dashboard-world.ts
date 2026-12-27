@@ -19,7 +19,7 @@ import {
   type StartingValues,
 } from '../../src/index.js';
 import { selectRepositories } from '@fluxion/workspace';
-import { checkoutsAt } from './in-memory-folder.js';
+import { checkoutsAt } from '../../../pull-requests/test/domain/in-memory-folder.js';
 
 export const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 export const outside: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'outside' };
