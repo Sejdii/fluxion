@@ -4,8 +4,8 @@ import {
   InMemoryExportStore,
   InMemoryPullRequestSource,
 } from '../../src/domain/index.js';
-import { InMemoryAgentListSetting } from '../../../people/src/domain/index.js';
-import { InMemorySprintSetting } from '../../../insight/src/domain/index.js';
+import { InMemoryAgentListSetting } from '@fluxion/people';
+import { InMemorySprintSetting } from '@fluxion/insight';
 import { checkoutsAt } from './in-memory-folder.js';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };

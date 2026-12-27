@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { UsageError } from '../../../insight/src/domain/index.js';
+import { UsageError } from '@fluxion/insight';
 import type { Dashboard, GithubAccess } from '../../src/domain/index.js';
 import { mergedOn, web, world, dashboardOver, type WorldPorts } from './dashboard-world.js';
 

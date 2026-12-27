@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { InMemoryPullRequestSource, InMemoryRepositoryFinder, type Dashboard } from '../../../../src/domain/index.js';
-import { UsageError } from '../../../../../insight/src/domain/index.js';
+import { UsageError } from '@fluxion/insight';
 import type { DashboardRequest } from '../../../../src/domain/features/dashboard/dashboard-query.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 

@@ -6,7 +6,7 @@ import {
   InMemoryRepositoryFinder,
   type Migration,
 } from '../../../src/domain/index.js';
-import type { DashboardProgress } from '../../../../insight/src/domain/index.js';
+import type { DashboardProgress } from '@fluxion/insight';
 import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
 import { queryPullRequestCount } from '../../../src/domain/features/count/count-query.js';
 import { hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './merged-per-period.js';

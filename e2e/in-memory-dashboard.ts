@@ -1,17 +1,16 @@
 import { resolve } from 'node:path';
-import { composeDashboard, startDashboard } from '../packages/cli/src/index.js';
-import { InMemoryAgentListSetting } from '../packages/people/src/domain/index.js';
+import { composeDashboard, startDashboard } from '@fluxion/cli';
+import { InMemoryAgentListSetting } from '@fluxion/people';
 import {
   InMemoryAutoSaveSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type Migration,
   type RepositoryRef,
-} from '../packages/pull-requests/src/domain/index.js';
-import { InMemorySprintSetting } from '../packages/insight/src/domain/index.js';
-import { InMemoryGitHistorySource } from '../packages/git-history/src/domain/index.js';
-import { locatorOf } from '../packages/cli/test/fake-locator.js';
-import { adaptersOver } from '../packages/cli/test/adapters-over.js';
+} from '@fluxion/pull-requests';
+import { InMemorySprintSetting } from '@fluxion/insight';
+import { InMemoryGitHistorySource } from '@fluxion/git-history';
+import { adaptersOver, locatorOf } from '@fluxion/cli/testing';
 
 export interface InMemoryDashboard {
   url: string;

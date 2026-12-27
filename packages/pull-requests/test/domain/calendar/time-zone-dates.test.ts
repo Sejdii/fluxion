@@ -7,7 +7,7 @@ import {
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../../src/domain/index.js';
-import { parseWorkSchedule } from '../../../../insight/src/domain/index.js';
+import { parseWorkSchedule } from '@fluxion/insight';
 import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
 import { queryPullRequestCount } from '../../../src/domain/features/count/count-query.js';
 import type { MetricPorts } from '../../../src/domain/metric-ports.js';

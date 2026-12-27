@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { DataError } from '../packages/insight/src/domain/index.js';
+import { DataError } from '@fluxion/insight';
 import { expect, test } from './fixtures.js';
 import { holdRequests, metricRow, openDashboard, openSettings, recentPullRequests } from './pull-requests.js';
 

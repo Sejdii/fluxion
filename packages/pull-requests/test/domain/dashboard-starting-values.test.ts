@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Dashboard } from '../../src/domain/index.js';
-import type { WorkSchedule } from '../../../insight/src/domain/index.js';
+import type { WorkSchedule } from '@fluxion/insight';
 import { dashboardOver, world } from './dashboard-world.js';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };

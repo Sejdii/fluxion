@@ -1,7 +1,7 @@
 import type { DashboardUseCases, ShownSprint, SprintUseCases } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { createDashboardServer } from '../src/index.js';
-import { fakeSprint } from '../../pull-requests/test/domain/use-case-fakes.js';
+import { fakeSprint } from '@fluxion/pull-requests/testing';
 import { fakeDependencies } from './fake-dependencies.js';
 
 const SET = { start: '2026-05-04', end: '2026-05-15' };

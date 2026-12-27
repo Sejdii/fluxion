@@ -1,6 +1,6 @@
 import { panelOf } from '../../metric-panel.js';
 import { expect, test } from 'vitest';
-import type { AgentListChanges } from '../../../../../people/src/domain/index.js';
+import type { AgentListChanges } from '@fluxion/people';
 import type { PullRequestActivity } from '../../../../src/domain/index.js';
 import { explainPullRequest } from '../../../../src/domain/features/explain/explain-pull-request.js';
 import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';

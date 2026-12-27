@@ -1,6 +1,6 @@
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
-import { DataError, LOW_SAMPLE_THRESHOLD, UsageError } from '../../../../../insight/src/domain/index.js';
+import { DataError, LOW_SAMPLE_THRESHOLD, UsageError } from '@fluxion/insight';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,

@@ -7,7 +7,7 @@ import {
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../../src/domain/index.js';
-import { NoSprintError } from '../../../../insight/src/domain/index.js';
+import { NoSprintError } from '@fluxion/insight';
 import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
 import { readPullRequests } from '../read-pull-requests.js';
 

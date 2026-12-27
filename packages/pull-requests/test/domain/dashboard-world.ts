@@ -1,8 +1,4 @@
-import {
-  createDashboardUseCases,
-  InMemorySprintSetting,
-  type DashboardUseCasePorts,
-} from '../../../insight/src/domain/index.js';
+import { createDashboardUseCases, InMemorySprintSetting, type DashboardUseCasePorts } from '@fluxion/insight';
 import {
   createFetchedActivity,
   createPullRequestGroup,
@@ -16,7 +12,7 @@ import {
   type RepositoryRef,
   type StartingValues,
 } from '../../src/domain/index.js';
-import { InMemoryAgentListSetting } from '../../../people/src/domain/index.js';
+import { InMemoryAgentListSetting } from '@fluxion/people';
 import { selectRepositories } from '@fluxion/workspace';
 import { checkoutsAt } from './in-memory-folder.js';
 

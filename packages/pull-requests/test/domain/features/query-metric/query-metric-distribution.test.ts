@@ -7,7 +7,7 @@ import {
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../../../src/domain/index.js';
-import { UsageError, parseWorkSchedule } from '../../../../../insight/src/domain/index.js';
+import { UsageError, parseWorkSchedule } from '@fluxion/insight';
 import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };

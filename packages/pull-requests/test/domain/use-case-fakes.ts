@@ -1,6 +1,6 @@
-import type { AgentListUseCases } from '../../../people/src/domain/index.js';
-import type { DashboardPortUseCases } from '../../../workspace/src/domain/index.js';
-import type { DashboardUseCases, SprintUseCases } from '../../../insight/src/domain/index.js';
+import type { AgentListUseCases } from '@fluxion/people';
+import type { DashboardPortUseCases } from '@fluxion/workspace';
+import type { DashboardUseCases, SprintUseCases } from '@fluxion/insight';
 import type { HistoryExportUseCases, LocalCacheUseCases, PullRequestGroup } from '../../src/domain/index.js';
 
 const unused = () => Promise.reject(new Error('not used'));

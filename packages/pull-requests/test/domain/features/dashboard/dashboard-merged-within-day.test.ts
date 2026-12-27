@@ -6,7 +6,7 @@ import {
   type PullRequestActivity,
   type RepositoryRef,
 } from '../../../../src/domain/index.js';
-import { parseWorkSchedule } from '../../../../../insight/src/domain/index.js';
+import { parseWorkSchedule } from '@fluxion/insight';
 import type { DashboardRequest } from '../../../../src/domain/features/dashboard/dashboard-query.js';
 import { readPullRequests } from '../../read-pull-requests.js';
 
