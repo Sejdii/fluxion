@@ -202,7 +202,7 @@ export type {
 } from './use-cases/pull-request-metric-use-cases.js';
 export { createGitHistoryMetricUseCases } from './use-cases/git-history-metric-use-cases.js';
 export type { GitHistoryMetricUseCasePorts } from './use-cases/git-history-metric-use-cases.js';
-export type { AnyMetricResult, MetricQueries, MetricQuery } from './use-cases/metric-query.js';
+export type { CommandMetricResult, MetricQueries, MetricQuery } from './use-cases/metric-query.js';
 export type { StartingChoices } from './use-cases/starting-values.js';
 export { readStartingValues } from './use-cases/pull-request-starting-values.js';
 export type { StartingValues } from './use-cases/pull-request-starting-values.js';

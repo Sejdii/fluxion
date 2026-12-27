@@ -2,7 +2,7 @@ import type { AgentListSetting } from '../agent-list.js';
 import { queryGitDashboard } from '../features/lines-changed/git-dashboard-query.js';
 import type { GroupListing, MetricGroup } from '@fluxion/insight';
 import { gitProblemText } from '../metrics/lines-changed.js';
-import { metricOptionsFrom } from '../metrics/metric-option.js';
+import { knownOptions } from '../metrics/metric-option.js';
 import { chartCountOf, infosOf } from '../metrics/registry.js';
 import { selectRepositories, type RepositoryLocator } from '@fluxion/workspace';
 import type { GitHistorySource } from '../source/git-history-source.js';
@@ -39,7 +39,7 @@ export function createGitHistoryGroup(ports: GitHistoryGroupPorts): MetricGroup 
     read: async ({ repos, options, ...request }) => {
       selection.check(repos);
       const repositories = gitRepositoriesOf(locator, () => selection.optionsOf(repos));
-      const query = { ...request, options: metricOptionsFrom(({ name }) => options?.[name]) };
+      const query = { ...request, options: knownOptions(options) };
       return queryGitDashboard({ history: gitHistory, repositories, agentList }, query, ports.now());
     },
     recheckAvailability: () => undefined,

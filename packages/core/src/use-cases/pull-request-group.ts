@@ -3,7 +3,7 @@ import type { WorkSchedule } from '@fluxion/insight';
 import { queryPullRequestCount, type PullRequestCount } from '../features/count/count-query.js';
 import { queryDashboard } from '../features/dashboard/dashboard-query.js';
 import type { GroupListing, MetricGroup, Repository } from '@fluxion/insight';
-import { metricOptionsFrom } from '../metrics/metric-option.js';
+import { knownOptions } from '../metrics/metric-option.js';
 import { chartCountOf, infosOf } from '../metrics/registry.js';
 import type { PullRequestSource } from '../source/pull-request-source.js';
 import { scheduleOverride } from '@fluxion/insight';
@@ -66,7 +66,7 @@ export function createPullRequestGroup(ports: PullRequestGroupPorts): PullReques
     listing,
     unavailableReason: (repository) => unavailableReasonOf(repository, github.get),
     read: async ({ repos, options, ...request }, onProgress) => {
-      const query = { family: 'pr', ...request, options: metricOptionsFrom(({ name }) => options?.[name]) };
+      const query = { family: 'pr', ...request, options: knownOptions(options) };
       return queryDashboard(view.portsOf(repos), query, ports.now(), onProgress);
     },
     count: async ({ repos, workSchedule, ...query }) =>

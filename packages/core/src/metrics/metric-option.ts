@@ -45,6 +45,10 @@ export function metricOptionsFrom(read: (option: MetricOption) => RawOption): Me
   return Object.fromEntries(given.filter(([, value]) => value !== undefined));
 }
 
+export function knownOptions(options: Readonly<Record<string, string | boolean | undefined>> = {}): MetricOptions {
+  return metricOptionsFrom(({ name }) => options[name]);
+}
+
 export function checkOptionValues(options: MetricOptions): void {
   Object.entries(options).forEach(([name, value]) => checkOptionValue(metricOption(name as MetricOptionName), value));
 }

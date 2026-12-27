@@ -8,12 +8,12 @@ export interface MetricQuery extends MetricRequest {
   migration?: string;
 }
 
-export interface AnyMetricResult extends PullRequestMetricResult, GitMetricResult {
+export interface CommandMetricResult extends PullRequestMetricResult, GitMetricResult {
   rows: (PullRequestMetricRow & GitMetricRow)[];
 }
 
 export interface MetricQueries {
-  query(query: MetricQuery): Promise<AnyMetricResult>;
+  query(query: MetricQuery): Promise<CommandMetricResult>;
 }
 
 export async function withSprint<Query extends MetricRequest>(setting: SprintSetting, query: Query): Promise<Query> {
