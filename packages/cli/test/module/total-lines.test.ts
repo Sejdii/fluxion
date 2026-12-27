@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { rmSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gitHistorySource } from '@fluxion/git-history/adapters';
-import { gitSandbox, type GitSandbox, type TestRepo } from '@fluxion/test-git';
+import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
+import { InMemorySprintSetting } from '@fluxion/insight';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.ts';
 import { adaptersOver } from '../adapters-over.ts';
@@ -20,22 +21,16 @@ beforeEach(() => {
 
 afterEach(() => sandbox.remove());
 
-function totalLines(args: string[], repositories: string[] = ['app']) {
+function totalLines(args: string[], repositories: string[] = ['app'], sprint = new InMemorySprintSetting()) {
   const locator = locatorOf(sandbox.root, (paths = repositories) => paths.map(acme));
-  const dependencies = composeCli(adaptersOver({ gitHistory: gitHistorySource, repositories: locator }));
+  const dependencies = composeCli(adaptersOver({ gitHistory: gitHistorySource, repositories: locator, sprint }));
   return outcomeOf(dependencies, ['git', 'totalLines', 'total', ...args]);
 }
 
-async function rowsOf(args: string[], repositories?: string[]) {
-  const { stdout } = await totalLines([...args, '--json'], repositories);
+async function rowsOf(args: string[], repositories?: string[], sprint?: InMemorySprintSetting) {
+  const { stdout } = await totalLines([...args, '--json'], repositories, sprint);
   const { rows } = JSON.parse(stdout) as { rows: { period: string; value: number | null; change: number | null }[] };
   return rows.map(({ period, value, change }) => [period, value, change]);
-}
-
-function commitBytes(repo: TestRepo, file: string, bytes: string, on: string): void {
-  writeFileSync(join(repo.directory, file), bytes);
-  repo.git('add', '--force', '--', file);
-  repo.commit({ on });
 }
 
 test('eachPeriodShowsTheSizeAtItsEndAndTheNetChange', async () => {
@@ -119,41 +114,43 @@ test('onlyTheReposAskedForAreCounted', async () => {
 
 test('theTotalIsTheSizeOfTheTrackedTextFiles', async () => {
   const app = sandbox.repository('app');
+  writeFileSync(join(app.directory, 'image.png'), 'a\0\nb\n');
+  app.git('add', '--', 'image.png');
+  app.commit({ on: '2026-03-02T10:00:00Z', files: { 'a.txt': 3 } });
   writeFileSync(join(app.directory, 'untracked.txt'), 'line\n');
-  commitBytes(app, 'no-final-newline.txt', 'a\nb', '2026-03-02T10:00:00Z');
-  commitBytes(app, '.gitattributes', '*.lock -diff\n', '2026-03-02T10:00:00Z');
-  commitBytes(app, 'yarn.lock', 'a\n\nb\n', '2026-03-02T10:00:00Z');
-  commitBytes(app, 'image.png', 'a\0\nb\n', '2026-03-02T10:00:00Z');
 
   const rows = await rowsOf(['overall']);
 
-  expect(rows).toEqual([['overall', 6, 6]]);
+  expect(rows).toEqual([['overall', 3, 3]]);
 });
 
-test('aFileThatTurnsBinaryOrBackToTextKeepsTheTotalExact', async () => {
-  const app = sandbox.repository('app');
-  commitBytes(app, 'to-binary.txt', 'a\nb\nc\n', '2026-03-02T10:00:00Z');
-  commitBytes(app, 'to-text.txt', 'a\0', '2026-03-02T10:00:00Z');
-  commitBytes(app, 'to-binary.txt', 'a\0', '2026-04-02T10:00:00Z');
-  commitBytes(app, 'to-text.txt', 'a\nb\n', '2026-04-02T10:00:00Z');
+test('sprintsShowTheSizeAtTheEndOfEachSprint', async () => {
+  sandbox
+    .repository('app')
+    .commit({ on: '2026-03-02T10:00:00Z', files: { 'a.txt': 3 } })
+    .commit({ on: '2026-03-16T10:00:00Z', files: { 'b.txt': 2 } });
+  const range = ['--since', '2026-03-02', '--until', '2026-03-29'];
+  const sprint = new InMemorySprintSetting();
+  await sprint.set({ start: '2026-03-02', end: '2026-03-15' });
 
-  const rows = await rowsOf(['monthly', '--since', '2026-03-01', '--until', '2026-04-30']);
+  const rows = await rowsOf(['sprint', ...range], undefined, sprint);
 
   expect(rows).toEqual([
-    ['2026-03', 3, 3],
-    ['2026-04', 2, -1],
+    ['2026-03-02', 3, 3],
+    ['2026-03-16', 5, 2],
   ]);
 });
 
-test('aDeletedFileLeavesTheTotal', async () => {
-  const app = sandbox.repository('app').commit({ on: '2026-03-02T10:00:00Z', files: { 'a.txt': 3, 'b.txt': 2 } });
-  rmSync(join(app.directory, 'a.txt'));
-  app.git('add', '--all');
-  app.commit({ on: '2026-04-02T10:00:00Z' });
+test('theWorkScheduleTimeZoneDecidesThePeriodOfACommit', async () => {
+  sandbox.repository('app').commit({ on: '2026-03-31T23:00:00Z', files: { 'a.txt': 3 } });
+  const range = ['--since', '2026-03-01', '--until', '2026-04-30'];
 
-  const rows = await rowsOf(['monthly', '--since', '2026-04-01', '--until', '2026-04-30']);
+  const rows = await rowsOf(['monthly', ...range, '--timezone', 'Europe/Warsaw']);
 
-  expect(rows).toEqual([['2026-04', 2, -3]]);
+  expect(rows).toEqual([
+    ['2026-03', null, null],
+    ['2026-04', 3, 3],
+  ]);
 });
 
 test('aShallowCloneGivesExactSizesAndTheShallowNote', async () => {

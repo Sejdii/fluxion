@@ -16,27 +16,48 @@ const LOG_OPTIONS = [
   '--format=%x00%cI%x00',
 ];
 
-interface UncountedChange {
-  delta: LineDelta;
+const GITLINK_MODE = '160000';
+const NOTHING = '0';
+
+interface BlobPair {
   before: string;
   after: string;
+  gitlink: boolean;
+}
+
+interface UncountedChange extends BlobPair {
+  delta: LineDelta;
+}
+
+function blobPairOf(raw: string): BlobPair {
+  const [oldMode = '', newMode, oldId = '', newId = ''] = raw.slice(1).split(' ');
+  const fileId = (mode: string | undefined, id: string) => (mode === GITLINK_MODE ? NOTHING : id);
+  const gitlink = oldMode === GITLINK_MODE || newMode === GITLINK_MODE;
+  return { before: fileId(oldMode, oldId), after: fileId(newMode, newId), gitlink };
+}
+
+async function withoutAttributes(cwd: string): Promise<NodeJS.ProcessEnv> {
+  const emptyTree = await git(cwd, ['hash-object', '-t', 'tree', '--stdin'], { input: '' });
+  return { GIT_ATTR_SOURCE: emptyTree.trim() };
 }
 
 function parseCommit(committedAt: string, changes: string, uncounted: UncountedChange[]): LineDelta {
   const delta = { committedAt, additions: 0, deletions: 0 };
-  const blobs = new Map<string, { before: string; after: string }>();
+  const blobs = new Map<string, BlobPair>();
   for (const line of changes.split('\n')) {
-    const [first = '', second, third] = line.split('\t');
-    if (first.startsWith(':')) {
-      const [, , before = '', after = ''] = first.split(' ');
-      blobs.set(second ?? '', { before, after });
-    } else if (third !== undefined) {
-      const changed = blobs.get(third);
-      if (first === '-' && changed) uncounted.push({ delta, ...changed });
-      else {
-        delta.additions += Number(first);
-        delta.deletions += Number(second);
-      }
+    const fields = line.split('\t');
+    if (line.startsWith(':')) {
+      const [raw = '', path = ''] = fields;
+      blobs.set(path, blobPairOf(raw));
+      continue;
+    }
+    const [added, deleted, path] = fields;
+    if (path === undefined) continue;
+    const changed = blobs.get(path);
+    if (changed && (added === '-' || changed.gitlink)) uncounted.push({ delta, ...changed });
+    else {
+      delta.additions += Number(added);
+      delta.deletions += Number(deleted);
     }
   }
   return delta;
@@ -52,7 +73,8 @@ async function countFromBlobs(cwd: string, uncounted: UncountedChange[]): Promis
 }
 
 export async function lineDeltas(cwd: string, branch: string): Promise<LineDelta[]> {
-  const fields = (await git(cwd, ['log', branch, ...LOG_OPTIONS])).split(FIELD_MARK).slice(1);
+  const log = await git(cwd, ['log', branch, ...LOG_OPTIONS], { env: await withoutAttributes(cwd) });
+  const fields = log.split(FIELD_MARK).slice(1);
   const uncounted: UncountedChange[] = [];
   const deltas = Array.from({ length: fields.length / FIELDS_PER_COMMIT }, (_, index) => {
     const [committedAt = '', changes = ''] = fields.slice(index * FIELDS_PER_COMMIT);

@@ -29,7 +29,7 @@ export async function blobLines(cwd: string, ids: string[]): Promise<Map<string,
   const counts = new Map<string, number>();
   for (let from = 0; from < wanted.length; from += BLOBS_PER_READ) {
     const input = wanted.slice(from, from + BLOBS_PER_READ).join('\n');
-    countBatch(await gitBytes(cwd, ['cat-file', '--batch'], input), counts);
+    countBatch(await gitBytes(cwd, ['cat-file', '--batch'], { input }), counts);
   }
   return counts;
 }
