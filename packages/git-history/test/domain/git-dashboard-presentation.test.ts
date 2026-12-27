@@ -16,7 +16,7 @@ test('aVariantCarriesItsOwnNameAndTheChartOfItsMetric', async () => {
 
   expect(metric?.presentation.name).toBe('Daily rate of lines added');
   expect(metric?.chart).toEqual({
-    title: 'Lines of code',
+    title: 'Lines changed',
     dimensions: [
       { label: 'Lines', options: ['Changed', 'Added', 'Deleted'] },
       { label: 'Statistic', options: ['Total', 'Daily rate'] },

@@ -13,7 +13,7 @@ import { aSummary } from './builders/summary.js';
 import { aTrend } from './builders/trend.js';
 
 const LINES: MetricChart = {
-  title: 'Lines of code',
+  title: 'Lines changed',
   dimensions: [
     { label: 'Lines', options: ['Changed', 'Added', 'Deleted'] },
     { label: 'Statistic', options: ['Total', 'Daily rate'] },
@@ -113,21 +113,21 @@ function pressedOf(markup: string, group: string): (string | undefined)[] {
   );
 }
 
-test('theRailListsOneChartForLinesOfCodeAndOneForCommits', () => {
-  expect(cardNamesOf(rail())).toEqual(['Lines of code', 'Commits']);
+test('theRailListsOneChartForLinesChangedAndOneForCommits', () => {
+  expect(cardNamesOf(rail())).toEqual(['Lines changed', 'Commits']);
 });
 
 test('aRailCardShowsTheValueOfTheChosenSwitches', () => {
-  const markup = rail({ 'Lines of code': 'linesAddedPerDay' });
+  const markup = rail({ 'Lines changed': 'linesAddedPerDay' });
 
   expect(markup).toContain('<span class="card-value num">1.6</span>');
   expect(markup).toContain('added, daily rate');
 });
 
-test('linesOfCodeSwitchesBetweenChangedAddedDeletedAndTheDailyRate', () => {
+test('linesChangedSwitchesBetweenChangedAddedDeletedAndTheDailyRate', () => {
   const markup = draw({}, 'linesAddedPerDay');
 
-  expect(markup).toContain('<h1>Lines of code</h1>');
+  expect(markup).toContain('<h1>Lines changed</h1>');
   expect(pressedOf(markup, 'Lines')).toEqual(['Changed', 'Added*', 'Deleted']);
   expect(pressedOf(markup, 'Statistic')).toEqual(['Total', 'Daily rate*']);
 });

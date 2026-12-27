@@ -30,7 +30,7 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
         help: 'per day, added plus deleted; working days when a schedule is set',
       },
     },
-    chart: { title: 'Lines of code', variantSwitch: { label: 'Lines', ownLabel: 'Changed' } },
+    chart: { title: 'Lines changed', variantSwitch: { label: 'Lines', ownLabel: 'Changed' } },
     value: (commits: readonly CommitActivity[]) => linesOf(commits).changed,
     columns: linesOf,
     options: [PART],
