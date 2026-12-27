@@ -1,5 +1,5 @@
-import { UsageError, isValidSprint, type SprintSetting } from '../domain/index.js';
-import type { SettingsFile } from './settings-file.js';
+import { UsageError, isValidSprint, type SprintSetting } from '#src/domain/index.ts';
+import type { SettingsFile } from '#src/adapters/settings-file.ts';
 
 const KEY = 'sprint';
 

@@ -2,8 +2,8 @@ import './styles.css';
 import { createGitHistoryWeb } from '@fluxion/git-history/web';
 import { createPullRequestsWeb } from '@fluxion/pull-requests/web';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.js';
-import { KIT } from './kit.js';
+import { App } from './App.tsx';
+import { KIT } from './kit.tsx';
 
 const PRODUCTS = [createPullRequestsWeb(KIT), createGitHistoryWeb(KIT)];
 

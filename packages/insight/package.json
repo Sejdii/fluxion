@@ -10,6 +10,10 @@
     "./cli": "./src/cli/index.ts",
     "./web": "./src/web/index.ts"
   },
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
     "commander": "^15.1.0",

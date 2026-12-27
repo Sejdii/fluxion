@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache } from '../../../src/domain/index.js';
+import { InMemoryLocalCache } from '../../../src/domain/index.ts';
 import { UsageError } from '@fluxion/insight';
-import { clearLocalCache } from '../../../src/domain/local-cache/clear-local-cache.js';
-import { localCacheStatus } from '../../../src/domain/local-cache/local-cache-status.js';
-import { api, web } from '../repositories/migration-fixtures.js';
+import { clearLocalCache } from '../../../src/domain/local-cache/clear-local-cache.ts';
+import { localCacheStatus } from '../../../src/domain/local-cache/local-cache-status.ts';
+import { api, web } from '../repositories/migration-fixtures.ts';
 
 const docs = { ...web, name: 'docs' };
 const march = { since: '2026-03-01', until: '2026-03-31' };

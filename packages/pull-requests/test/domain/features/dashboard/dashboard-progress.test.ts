@@ -1,4 +1,4 @@
-import { readPullRequests } from '../../read-pull-requests.js';
+import { readPullRequests } from '../../read-pull-requests.ts';
 import { expect, test, vi } from 'vitest';
 import {
   CachingPullRequestSource,
@@ -6,8 +6,8 @@ import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type RepositoryRef,
-} from '../../../../src/domain/index.js';
-import type { DashboardProgress } from '../../../../../insight/src/domain/index.js';
+} from '../../../../src/domain/index.ts';
+import type { DashboardProgress } from '@fluxion/insight';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };

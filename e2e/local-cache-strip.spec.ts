@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { DateRange } from '../packages/insight/src/domain/index.js';
-import type { RepositoryRef } from '../packages/pull-requests/src/domain/index.js';
-import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
-import { recentPullRequests } from './pull-requests.js';
+import type { DateRange } from '@fluxion/insight';
+import type { RepositoryRef } from '@fluxion/pull-requests';
+import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.ts';
+import { recentPullRequests } from './pull-requests.ts';
 
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
 const ENDED_MONTHS_OF_THE_DEFAULT_VIEW = 11;

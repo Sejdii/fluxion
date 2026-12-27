@@ -1,6 +1,6 @@
 import type { AgentEntry } from '@fluxion/people';
 import { useState, type SyntheticEvent } from 'react';
-import { Drawer } from './Drawer.js';
+import { Drawer } from './Drawer.tsx';
 
 export interface AgentListControls {
   onAdd(entry: string): void;

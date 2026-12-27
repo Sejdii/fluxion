@@ -1,8 +1,8 @@
 import { DataError } from '@fluxion/insight';
-import { repositoryKey, type RepositoryRef } from '../../domain/source/pull-request-source.js';
-import type { RepositoryIdentifier } from '../../domain/source/repository-identifier.js';
+import { repositoryKey, type RepositoryRef } from '../../domain/source/pull-request-source.ts';
+import type { RepositoryIdentifier } from '../../domain/source/repository-identifier.ts';
 import { parseRemote, remotesOf, repositoryDirectories, type Remote } from '@fluxion/workspace/adapters';
-import { rememberedHosts } from './remembered-hosts.js';
+import { rememberedHosts } from './remembered-hosts.ts';
 
 function knownHost(hostname: string, hosts: string[]): string | undefined {
   return hosts.find((known) => known.toLowerCase() === hostname);

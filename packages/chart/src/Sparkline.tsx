@@ -1,7 +1,7 @@
-import { Bars } from './Bars.js';
-import { hasMedian, maxOf, runs, xOf, yOf, type Frame } from './geometry.js';
-import { Lines } from './Lines.js';
-import type { SparklineProps } from './types.js';
+import { Bars } from '#src/Bars.tsx';
+import { hasMedian, maxOf, runs, xOf, yOf, type Frame } from '#src/geometry.ts';
+import { Lines } from '#src/Lines.tsx';
+import type { SparklineProps } from '#src/types.ts';
 
 const FRAME: Frame = { width: 200, height: 34, left: 4, right: 4, top: 4, bottom: 4 };
 const WEIGHT = 1.75;

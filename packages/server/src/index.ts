@@ -1,4 +1,4 @@
-export { createDashboardServer, type DashboardServer, type DashboardServerOptions } from './dashboard-server.js';
-export { PortBusyError } from './errors.js';
-export type { RunningServer } from './serve.js';
-export type { ServerDependencies } from './server-dependencies.js';
+export { createDashboardServer, type DashboardServer, type DashboardServerOptions } from './dashboard-server.ts';
+export { PortBusyError } from './errors.ts';
+export type { RunningServer } from './serve.ts';
+export type { ServerDependencies } from './server-dependencies.ts';

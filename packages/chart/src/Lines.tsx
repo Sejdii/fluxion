@@ -1,5 +1,16 @@
-import { bandPath, hasMedian, hasP90, linePath, runs, settled, xOf, yOf, type Frame, type Point } from './geometry.js';
-import type { ChartPeriod } from './types.js';
+import {
+  bandPath,
+  hasMedian,
+  hasP90,
+  linePath,
+  runs,
+  settled,
+  xOf,
+  yOf,
+  type Frame,
+  type Point,
+} from '#src/geometry.ts';
+import type { ChartPeriod } from '#src/types.ts';
 
 interface LinesProps {
   periods: ChartPeriod[];

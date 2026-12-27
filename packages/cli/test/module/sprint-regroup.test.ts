@@ -1,11 +1,11 @@
 import { InMemoryPullRequestSource, type Dashboard } from '@fluxion/pull-requests';
 import { InMemorySprintSetting } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { composeDashboard, composeCli, type Adapters, dashboardServer } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { locatorOf } from '../fake-locator.js';
-import { outcomeOf } from '../run-cli.js';
-import { mergedOn, web } from './merged-pull-request.js';
+import { composeDashboard, composeCli, type Adapters, dashboardServer } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { locatorOf } from '../fake-locator.ts';
+import { outcomeOf } from '../run-cli.ts';
+import { mergedOn, web } from './merged-pull-request.ts';
 
 const EDITED = { start: '2026-05-11', end: '2026-05-17' };
 

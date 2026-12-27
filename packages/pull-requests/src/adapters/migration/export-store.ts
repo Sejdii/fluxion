@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import type { ExportStore, RepositoryExport } from '../../domain/repositories/export-store.js';
-import { exportOf, exportText } from './export-format.js';
-import { DEFAULT_MIGRATION_FILE } from './read-migrations.js';
-import { recordFile, recordNotFound } from './record-export.js';
+import type { ExportStore, RepositoryExport } from '../../domain/repositories/export-store.ts';
+import { exportOf, exportText } from './export-format.ts';
+import { DEFAULT_MIGRATION_FILE } from './read-migrations.ts';
+import { recordFile, recordNotFound } from './record-export.ts';
 import { writeAtomically } from '@fluxion/workspace/adapters';
 
 const EXPORT_FOLDER = 'exports';

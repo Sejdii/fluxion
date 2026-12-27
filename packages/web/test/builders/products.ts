@@ -1,13 +1,13 @@
 import type { ProductWeb } from '@fluxion/insight/web';
-import { createGitHistoryWeb } from '../../../git-history/src/web/index.js';
+import { createGitHistoryWeb } from '@fluxion/git-history/web';
 import {
   createPullRequestsSession,
   createPullRequestsWeb,
   type PullRequestsSession,
   type PullRequestsSource,
-} from '../../../pull-requests/src/web/index.js';
-import { KIT } from '../../src/kit.js';
-import { aLocalCacheSummary } from './local-cache.js';
+} from '@fluxion/pull-requests/web';
+import { KIT } from '../../src/kit.tsx';
+import { aLocalCacheSummary } from './local-cache.ts';
 
 const unused = () => Promise.reject(new Error('not used'));
 

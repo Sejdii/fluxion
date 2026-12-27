@@ -1,9 +1,9 @@
 import type { ProductWeb, WebKit } from '@fluxion/insight/web';
-import { agentShareView } from './agent-share.js';
-import { metricPanelsOf, PANELS } from './drawers.js';
-import { PARTIAL_LABEL } from './format.js';
-import { createPullRequestsSession } from './session.js';
-import { httpSource, type PullRequestsSource } from './source.js';
+import { agentShareView } from './agent-share.tsx';
+import { metricPanelsOf, PANELS } from './drawers.tsx';
+import { PARTIAL_LABEL } from './format.ts';
+import { createPullRequestsSession } from './session.tsx';
+import { httpSource, type PullRequestsSource } from './source.ts';
 import './styles.css';
 
 export function createPullRequestsWeb(kit: WebKit, source: PullRequestsSource = httpSource(kit)): ProductWeb {
@@ -21,12 +21,12 @@ export function createPullRequestsWeb(kit: WebKit, source: PullRequestsSource = 
   };
 }
 
-export { CalendarHeatmapFigure } from './CalendarHeatmap.js';
-export { DamagedEntriesNotice } from './DamagedEntries.js';
-export { LocalCacheStrip } from './LocalCacheStrip.js';
-export { ReviewTimeMapFigure, Timeline } from './ReviewTimeMap.js';
-export { createPullRequestsSession, type PullRequestsSession } from './session.js';
-export { SharePanelFigure } from './SharePanel.js';
-export { httpSource, type PullRequestsSource } from './source.js';
-export type { Moment } from './weekly-heatmap.js';
-export { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
+export { CalendarHeatmapFigure } from './CalendarHeatmap.tsx';
+export { DamagedEntriesNotice } from './DamagedEntries.tsx';
+export { LocalCacheStrip } from './LocalCacheStrip.tsx';
+export { ReviewTimeMapFigure, Timeline } from './ReviewTimeMap.tsx';
+export { createPullRequestsSession, type PullRequestsSession } from './session.tsx';
+export { SharePanelFigure } from './SharePanel.tsx';
+export { httpSource, type PullRequestsSource } from './source.ts';
+export type { Moment } from './weekly-heatmap.ts';
+export { WeeklyHeatmapFigure } from './WeeklyHeatmap.tsx';

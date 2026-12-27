@@ -1,9 +1,9 @@
-import type { QueryPeriod } from '../calendar/range.js';
-import type { Coverage } from './coverage.js';
-import { percentShare } from './percent-share.js';
-import type { Judgement } from './presentation.js';
-import { summaryOf, type SampleSummary } from './sample-summary.js';
-import { trendOf, type Trend } from './trend.js';
+import type { QueryPeriod } from '#src/domain/calendar/range.ts';
+import type { Coverage } from '#src/domain/statistics/coverage.ts';
+import { percentShare } from '#src/domain/statistics/percent-share.ts';
+import type { Judgement } from '#src/domain/statistics/presentation.ts';
+import { summaryOf, type SampleSummary } from '#src/domain/statistics/sample-summary.ts';
+import { trendOf, type Trend } from '#src/domain/statistics/trend.ts';
 
 export interface SharePanelWording {
   title: string;

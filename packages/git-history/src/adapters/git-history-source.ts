@@ -1,24 +1,13 @@
-import { execFile } from 'node:child_process';
-import type { CommitActivity, GitHistorySource, GitProblem } from '../domain/git-history-source.js';
-import { isRevertSubject } from '../domain/metrics/revert-rate.js';
+import type { CommitActivity, GitHistorySource, GitProblem } from '../domain/git-history-source.ts';
+import { isRevertSubject } from '../domain/metrics/revert-rate.ts';
+import { git, GitMissing } from './git.ts';
+import { lineDeltas } from './line-deltas.ts';
 
 const FIELD_MARK = '\u0000';
 const FIELDS_PER_COMMIT = 5;
 const LOG_FORMAT = '--format=%x00%cI%x00%ae%x00%s%x00%B%x00';
 const CO_AUTHOR_LINE = /^[ \t]*co-authored-by:[^<\n]*<([^<>\n]+)>\s*$/gim;
-const NO_LIMIT = Infinity;
 const DEFAULT_BRANCH_CANDIDATES = ['refs/remotes/origin/HEAD', 'refs/heads/main', 'refs/heads/master'];
-
-class GitMissing extends Error {}
-
-function git(cwd: string, args: string[]): Promise<string> {
-  return new Promise((resolve, reject) => {
-    execFile('git', args, { cwd, maxBuffer: NO_LIMIT }, (error, stdout) => {
-      if (!error) return resolve(stdout);
-      return reject((error as NodeJS.ErrnoException).code === 'ENOENT' ? new GitMissing('git was not found') : error);
-    });
-  });
-}
 
 async function resolves(cwd: string, ref: string): Promise<boolean> {
   return git(cwd, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).then(
@@ -92,5 +81,9 @@ export const gitHistorySource: GitHistorySource = {
     const branch = await defaultBranch(path);
     if (!branch) return [];
     return parseCommits(await git(path, ['log', branch, '--no-merges', '--numstat', '-M', LOG_FORMAT]));
+  },
+  defaultBranchLineDeltas: async (path) => {
+    const branch = await defaultBranch(path);
+    return branch ? lineDeltas(path, branch) : [];
   },
 };

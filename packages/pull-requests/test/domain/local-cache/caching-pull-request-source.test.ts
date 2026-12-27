@@ -8,7 +8,7 @@ import {
   type PullRequestActivity,
   type PullRequestSource,
   type RepositoryRef,
-} from '../../../src/domain/index.js';
+} from '../../../src/domain/index.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const range: DateRange = { since: '2026-01-01', until: '2026-01-31' };

@@ -1,6 +1,6 @@
 import { percentShare, type MetricOptions } from '@fluxion/insight';
 import { agentMatcher, NO_AGENT_CHANGES, type AgentIdentity, type AgentListSetting } from '@fluxion/people';
-import type { CommitActivity } from '../git-history-source.js';
+import type { CommitActivity } from '../git-history-source.ts';
 
 export interface AgentRule {
   isAgent(identity: AgentIdentity): boolean;

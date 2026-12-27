@@ -1,6 +1,6 @@
 import type { PullRequestMetricResult } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { runWithMetricResult } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.ts';
 
 const result: PullRequestMetricResult = {
   range: { since: '2026-03-01', until: '2026-04-30' },

@@ -1,6 +1,6 @@
 import type { CalendarHeatmap } from '@fluxion/pull-requests';
 import { useState, type CSSProperties, type MouseEvent } from 'react';
-import { calendarModelOf, type CalendarCell, type CalendarModel, type CalendarWeek } from './calendar-heatmap.js';
+import { calendarModelOf, type CalendarCell, type CalendarModel, type CalendarWeek } from './calendar-heatmap.ts';
 
 function placement(column: number, row: number): CSSProperties {
   return { gridColumn: column + 2, gridRow: row + 2 };

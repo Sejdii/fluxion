@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { isLowSample } from '../../../../insight/src/domain/index.js';
+import { isLowSample } from '@fluxion/insight';
 
 test('periodWithFewerThanFiveMergedPrsIsLowSample', () => {
   const merged = 4;

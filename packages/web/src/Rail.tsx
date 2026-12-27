@@ -2,13 +2,13 @@ import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { ProductWeb } from '@fluxion/insight/web';
 import type { KeyboardEvent } from 'react';
 import { useRef } from 'react';
-import { RailSkeleton } from './Loading.js';
+import { RailSkeleton } from './Loading.tsx';
 import { Sparkline } from '@fluxion/chart';
-import { formatValue } from './format.js';
-import { variantNoteOf } from './chart-variants.js';
-import { chartPeriodsOf, headlineOf, isTotal, titleOf } from './metrics.js';
-import { trendLabelOf } from './trend.js';
-import type { WorkingDay } from './working-day.js';
+import { formatValue } from './format.ts';
+import { variantNoteOf } from './chart-variants.ts';
+import { chartPeriodsOf, headlineOf, isTotal, titleOf } from './metrics.ts';
+import { trendLabelOf } from './trend.ts';
+import type { WorkingDay } from './working-day.ts';
 
 interface RailProps {
   metrics: DashboardMetric[];

@@ -1,8 +1,8 @@
 import { readdir } from 'node:fs/promises';
 import { basename, join, relative, resolve } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import type { RepositoryOption } from '../../domain/index.js';
-import { isInsideRepository, remotesOf } from './remotes.js';
+import type { RepositoryOption } from '#src/domain/index.ts';
+import { isInsideRepository, remotesOf } from '#src/adapters/git/remotes.ts';
 
 const SKIPPED_FOLDERS = new Set(['node_modules']);
 

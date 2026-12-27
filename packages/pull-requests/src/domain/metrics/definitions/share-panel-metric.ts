@@ -1,7 +1,7 @@
 import { shareOf } from '@fluxion/insight';
-import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import type { Measurement } from '../measurement.js';
-import type { PanelMetricDefinition, SharePanelDeclaration } from './types.js';
+import type { PullRequestActivity } from '../../source/pull-request-source.ts';
+import type { Measurement } from '../measurement.ts';
+import type { PanelMetricDefinition, SharePanelDeclaration } from './types.ts';
 
 type Declared = Pick<PanelMetricDefinition, 'id' | 'description' | 'readsAgents' | 'options' | 'inWorkingTime'> & {
   sharePanel: SharePanelDeclaration;

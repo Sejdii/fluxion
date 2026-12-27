@@ -1,6 +1,6 @@
 import { presentationOf, type GroupResult, type MetricOptions, type Presentation } from '@fluxion/insight';
-import { agentRuleOf } from './metrics/agent-commits.js';
-import type { CommitActivity } from './git-history-source.js';
+import { agentRuleOf } from './metrics/agent-commits.ts';
+import type { CommitActivity } from './git-history-source.ts';
 import {
   type DateRange,
   bucketsOf,
@@ -12,24 +12,24 @@ import {
   type WorkSchedule,
   type Sprint,
 } from '@fluxion/insight';
-import { gitMetrics } from './metrics/definitions/git.js';
+import { commitMetrics } from './metrics/definitions/git.ts';
 import type {
   CommitCount,
   CommitMeasurement,
   CommitMetricDefinition,
   SummedCommitMetric,
-} from './metrics/definitions/types.js';
-import { dailyRate } from './metrics/daily-rate.js';
-import type { ShallowNote } from './metrics/shallow-note.js';
+} from './metrics/definitions/types.ts';
+import { dailyRate } from './metrics/daily-rate.ts';
+import type { ShallowNote } from './metrics/shallow-note.ts';
 import type { NoticePanel } from '@fluxion/insight';
 import { type MetricChart } from '@fluxion/insight';
-import { chartOf, readingsOf } from './metrics/metric-chart.js';
+import { chartOf, readingsOf } from './metrics/metric-chart.ts';
 import type { ViewKind } from '@fluxion/insight';
 import { type MetricPresentation } from '@fluxion/insight';
-import type { CommitSummary } from './metrics/commit-summary.js';
+import type { CommitSummary } from './metrics/commit-summary.ts';
 import { trendOf, type Trend } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
-import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.js';
+import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.ts';
 
 export interface GitDashboardRequest {
   period: string;
@@ -200,8 +200,8 @@ function metricsOf(
   period: QueryPeriod,
   measurement: CommitMeasurement,
 ): GitDashboardMetric[] {
-  const summed = gitMetrics.flatMap((definition) => (definition.dailyRate ? totalAndRateOf(definition) : []));
-  const others = gitMetrics
+  const summed = commitMetrics.flatMap((definition) => (definition.dailyRate ? totalAndRateOf(definition) : []));
+  const others = commitMetrics
     .filter((definition) => !definition.dailyRate)
     .map((definition) => wholeRangeReadingOf(definition, measurement));
   const readings = [...summed.map(({ total }) => total), ...summed.map(({ rate }) => rate), ...others];

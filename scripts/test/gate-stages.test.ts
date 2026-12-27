@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { runStages, type Stage } from '../gate-stages.js';
+import { runStages, type Stage } from '../gate-stages.ts';
 
 function step(name: string) {
   return { name, run: name };

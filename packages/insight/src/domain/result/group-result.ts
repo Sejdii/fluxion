@@ -1,13 +1,13 @@
-import type { DateRange } from '../calendar/date-range.js';
-import type { QueryPeriod } from '../calendar/range.js';
-import type { WorkSchedule } from '../calendar/work-schedule.js';
-import type { MetricOptions } from '../metric-option.js';
-import type { MetricPresentation } from '../statistics/presentation.js';
-import type { SampleSummary } from '../statistics/sample-summary.js';
-import type { Trend } from '../statistics/trend.js';
-import type { MetricChart } from './metric-chart.js';
-import type { Panel } from './panel.js';
-import type { ViewKind } from './view-kind.js';
+import type { DateRange } from '#src/domain/calendar/date-range.ts';
+import type { QueryPeriod } from '#src/domain/calendar/range.ts';
+import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
+import type { MetricOptions } from '#src/domain/metric-option.ts';
+import type { MetricPresentation } from '#src/domain/statistics/presentation.ts';
+import type { SampleSummary } from '#src/domain/statistics/sample-summary.ts';
+import type { Trend } from '#src/domain/statistics/trend.ts';
+import type { MetricChart } from '#src/domain/result/metric-chart.ts';
+import type { Panel } from '#src/domain/result/panel.ts';
+import type { ViewKind } from '#src/domain/result/view-kind.ts';
 
 export interface GroupSummary extends SampleSummary {
   detail?: string;

@@ -1,6 +1,6 @@
 import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { findRepositories } from '../../../src/adapters/github/identify-repositories.js';
+import { findRepositories } from '../../../src/adapters/github/identify-repositories.ts';
 
 const HOSTS = () => Promise.resolve(['github.com']);
 

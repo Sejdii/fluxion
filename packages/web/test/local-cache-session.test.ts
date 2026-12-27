@@ -1,16 +1,16 @@
 import type { Dashboard } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { createLoadSession } from '../src/load-session.js';
-import { byGroup, fakeSource } from './fake-source.js';
-import { memoryStorage } from './memory-storage.js';
-import { aDashboard } from './builders/dashboard.js';
+import { createLoadSession } from '../src/load-session.ts';
+import { byGroup, fakeSource } from './fake-source.ts';
+import { memoryStorage } from './memory-storage.ts';
+import { aDashboard } from './builders/dashboard.ts';
 import {
   aLocalCacheCoverage,
   aLocalCachePanel,
   aLocalCacheStorage,
   aLocalCacheSummary,
-} from './builders/local-cache.js';
-import { pullRequestsOver } from './builders/products.js';
+} from './builders/local-cache.ts';
+import { pullRequestsOver } from './builders/products.ts';
 
 const coverage = (cached: string[]) =>
   aLocalCacheCoverage({ repositories: [{ repository: 'github.com/acme/app', months: ['2026-10'], cached }] });

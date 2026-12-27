@@ -8,6 +8,7 @@
     "./adapters": "./src/adapters/index.ts",
     "./http": "./src/http/index.ts",
     "./cli": "./src/cli/index.ts",
+    "./testing": "./test/testing.ts",
     "./web": "./src/web/index.tsx"
   },
   "dependencies": {

@@ -1,7 +1,7 @@
-import { readPullRequests } from '../../read-pull-requests.js';
+import { readPullRequests } from '../../read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache, InMemoryRepositoryFinder } from '../../../../src/domain/index.js';
-import { api, mergedOn, sourceWith, web } from '../../repositories/merged-per-period.js';
+import { InMemoryLocalCache, InMemoryRepositoryFinder } from '../../../../src/domain/index.ts';
+import { api, mergedOn, sourceWith, web } from '../../repositories/merged-per-period.ts';
 
 const now = new Date('2026-05-20T10:00:00Z');
 const march = { since: '2026-03-01', until: '2026-03-31' };

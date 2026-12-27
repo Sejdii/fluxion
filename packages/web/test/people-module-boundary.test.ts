@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { violations } from './dependency-violations.js';
+import { violations } from './dependency-violations.ts';
 
 const OTHER = { 'packages/pull-requests/src/domain/index.ts': 'export const other = 1;' };
 
@@ -9,7 +9,7 @@ function otherImportedBy(path: string, specifier: string): Record<string, string
 
 test('thePeopleDomainImportingAnotherModuleFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/people/src/domain/index.ts', '../../../pull-requests/src/domain/index.js'),
+    otherImportedBy('packages/people/src/domain/index.ts', '../../../pull-requests/src/domain/index.ts'),
   );
 
   expect(found.sort()).toEqual(['people-domain-imports-nothing-outward', 'people-imports-only-insight-and-workspace']);
@@ -27,7 +27,7 @@ test('importingPeopleInternalsFailsTheDependencyRule', async () => {
   const found = await violations({
     'packages/people/src/domain/agent-list.ts': 'export const other = 1;',
     'packages/cli/src/agents.ts':
-      "import { other } from '../../people/src/domain/agent-list.js';\nexport const x = other;",
+      "import { other } from '../../people/src/domain/agent-list.ts';\nexport const x = other;",
   });
 
   expect(found).toEqual(['people-only-via-entries']);
@@ -35,7 +35,7 @@ test('importingPeopleInternalsFailsTheDependencyRule', async () => {
 
 test('thePeopleAdaptersImportingAnotherModuleFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/people/src/adapters/index.ts', '../../../pull-requests/src/domain/index.js'),
+    otherImportedBy('packages/people/src/adapters/index.ts', '../../../pull-requests/src/domain/index.ts'),
   );
 
   expect(found).toEqual(['people-imports-only-insight-and-workspace']);
@@ -45,7 +45,7 @@ test('theServerImportingThePeopleAdaptersFailsTheDependencyRules', async () => {
   const found = await violations({
     'packages/people/src/adapters/index.ts': 'export const other = 1;',
     'packages/server/src/index.ts':
-      "import { other } from '../../people/src/adapters/index.js';\nexport const x = other;",
+      "import { other } from '../../people/src/adapters/index.ts';\nexport const x = other;",
   });
 
   expect(found.sort()).toEqual(['only-cli-imports-adapters', 'server-imports-only-domain']);
@@ -54,7 +54,7 @@ test('theServerImportingThePeopleAdaptersFailsTheDependencyRules', async () => {
 test('theWebImportingAValueFromPeopleFailsTheDependencyRules', async () => {
   const found = await violations({
     'packages/people/src/domain/index.ts': 'export const other = 1;',
-    'packages/web/src/agents.ts': "import { other } from '../../people/src/domain/index.js';\nexport const x = other;",
+    'packages/web/src/agents.ts': "import { other } from '../../people/src/domain/index.ts';\nexport const x = other;",
   });
 
   expect(found).toEqual(['web-imports-only-types-from-domain']);

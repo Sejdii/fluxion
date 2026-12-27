@@ -1,15 +1,15 @@
 import type { Panel } from '@fluxion/insight';
 import { dayAfter, dayBefore, DataError, type DateRange } from '@fluxion/insight';
-import type { ReadWindow } from '../calendar/date-range.js';
+import type { ReadWindow } from '../calendar/date-range.ts';
 import {
   displayName,
   type PullRequestActivity,
   type PullRequestSource,
   type RepositoryRef,
-} from '../source/pull-request-source.js';
-import type { ExportReader } from './export-store.js';
-import { exportedPullRequests, StaleExportError } from './exported-history.js';
-import { locationName, sameText } from './location.js';
+} from '../source/pull-request-source.ts';
+import type { ExportReader } from './export-store.ts';
+import { exportedPullRequests, StaleExportError } from './exported-history.ts';
+import { locationName, sameText } from './location.ts';
 
 export interface ReadDates {
   from?: string;

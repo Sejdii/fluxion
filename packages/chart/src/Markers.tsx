@@ -1,5 +1,5 @@
-import { xOf, type Frame } from './geometry.js';
-import type { ChartPeriod } from './types.js';
+import { xOf, type Frame } from '#src/geometry.ts';
+import type { ChartPeriod } from '#src/types.ts';
 
 interface MarkersProps {
   periods: ChartPeriod[];

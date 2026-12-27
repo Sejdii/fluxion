@@ -1,5 +1,5 @@
 import { homedir } from 'node:os';
-import { fileSprintSetting } from './sprint-setting.js';
+import { fileSprintSetting } from './sprint-setting.ts';
 import {
   exportStore,
   githubRepositories,
@@ -12,8 +12,8 @@ import { githubAccess, GithubCliExecutor, loggedInHosts } from '@fluxion/github'
 import { gitHistorySource } from '@fluxion/git-history/adapters';
 import { fileAgentListSetting } from '@fluxion/people/adapters';
 import { fileDefaultPortSetting, fluxionHome, repositoryLocator } from '@fluxion/workspace/adapters';
-import { composeCli } from './composition.js';
-import type { CliDependencies } from './program.js';
+import { composeCli } from './composition.ts';
+import type { CliDependencies } from './program.ts';
 
 export function createCli(directory: string, now: () => Date): CliDependencies {
   const home = fluxionHome(process.env, homedir());

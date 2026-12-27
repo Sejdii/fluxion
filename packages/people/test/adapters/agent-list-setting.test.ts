@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { settingsFile } from '@fluxion/workspace/adapters';
-import { fileAgentListSetting } from '../../src/adapters/index.js';
+import { fileAgentListSetting } from '#src/adapters/index.ts';
 
 let home: string;
 const changes = { added: ['our-agent'], disabled: ['claude'] };

@@ -1,8 +1,8 @@
-import type { CommitActivity } from '../../git-history-source.js';
-import { agentCommitDetail, agentCommitShare } from '../agent-commits.js';
-import { LINE_PARTS, linesOf } from '../lines-changed.js';
-import { revertDetail, revertShare } from '../revert-rate.js';
-import type { CommitMeasurement, CommitMetricDefinition } from './types.js';
+import type { CommitActivity } from '../../git-history-source.ts';
+import { agentCommitDetail, agentCommitShare } from '../agent-commits.ts';
+import { LINE_PARTS, linesOf } from '../lines-changed.ts';
+import { revertDetail, revertShare } from '../revert-rate.ts';
+import type { CommitMeasurement, CommitMetricDefinition, GitMetricDefinition, SizeMetricDefinition } from './types.ts';
 
 const PART = {
   name: 'part',
@@ -13,7 +13,7 @@ const PART = {
 
 const ONLY_AUTHOR = { name: 'onlyAuthor', help: 'count just the commits with an agent as author' } as const;
 
-export const gitMetrics: readonly CommitMetricDefinition[] = [
+export const commitMetrics: readonly CommitMetricDefinition[] = [
   {
     id: 'linesChanged',
     family: 'git',
@@ -126,3 +126,17 @@ export const gitMetrics: readonly CommitMetricDefinition[] = [
     detail: (commits: readonly CommitActivity[], { agents }: CommitMeasurement) => agentCommitDetail(commits, agents),
   },
 ];
+
+const sizeMetrics: readonly SizeMetricDefinition[] = [
+  {
+    id: 'totalLines',
+    family: 'git',
+    reads: 'lineDeltas',
+    description:
+      'Lines in the tracked text files of the default branch at the end of each period, with the net change from the previous one',
+    statistics: ['total'],
+    unit: 'lines',
+  },
+];
+
+export const gitMetrics: readonly GitMetricDefinition[] = [...commitMetrics, ...sizeMetrics];

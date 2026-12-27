@@ -1,7 +1,7 @@
-import { panelOf } from '../../metric-panel.js';
+import { panelOf } from '../../metric-panel.ts';
 import { expect, test } from 'vitest';
-import { readPullRequests } from '../../read-pull-requests.js';
-import { agentUser, commentBy, now, portsOf, pullRequest } from '../query-metric/agent-fixtures.js';
+import { readPullRequests } from '../../read-pull-requests.ts';
+import { agentUser, commentBy, now, portsOf, pullRequest } from '../query-metric/agent-fixtures.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-03-20' };
 

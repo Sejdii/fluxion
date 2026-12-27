@@ -1,2 +1,2 @@
-export { sprintSettingIn } from './sprint-setting.js';
-export type { SettingsFile } from './settings-file.js';
+export { sprintSettingIn } from '#src/adapters/sprint-setting.ts';
+export type { SettingsFile } from '#src/adapters/settings-file.ts';

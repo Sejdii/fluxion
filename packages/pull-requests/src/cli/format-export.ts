@@ -1,4 +1,4 @@
-import type { ExportOutcome } from '../domain/index.js';
+import type { ExportOutcome } from '../domain/index.ts';
 
 export function formatExportOutcome(outcome: ExportOutcome): string {
   switch (outcome.status) {

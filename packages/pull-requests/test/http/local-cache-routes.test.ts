@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheUseCases } from '@fluxion/pull-requests';
 import type { DashboardQuery } from '@fluxion/insight';
-import { pullRequestRoutes } from '../../src/http/index.js';
-import { fakeDashboard, fakeLocalCache, fakePullRequests } from '../domain/use-case-fakes.js';
-import { hosted } from './hosted.js';
+import { pullRequestRoutes } from '../../src/http/index.ts';
+import { fakeDashboard, fakeLocalCache, fakePullRequests } from '../domain/use-case-fakes.ts';
+import { hosted } from './hosted.ts';
 
 const coverage: LocalCacheCoverage = {
   months: ['2026-04'],

@@ -1,18 +1,18 @@
 import { useId, useState } from 'react';
-import { Grid, PeriodLabels } from './Axes.js';
-import { indexAt, maxOf, PLOT_MARGIN, xOf, type Frame } from './geometry.js';
-import { HoverBands } from './HoverBands.js';
-import { Behind, captionsOf } from './Layers.js';
-import { PartialShades } from './Markers.js';
-import { scaleOf, type Scale } from './scale.js';
-import { SelectionHighlight } from './SelectionHighlight.js';
-import { BarSeries, LineSeries } from './Series.js';
-import { Toolbar } from './Toolbar.js';
-import { Tooltip } from './Tooltip.js';
-import { TrendBehind, TrendInFront, trendCaptionsOf, trendPeakOf, trendTopOf } from './Trend.js';
-import type { ChartPeriod, ChartProps, Layers } from './types.js';
-import { useDragSelection, type DragSelection } from './useDragSelection.js';
-import { useSize, type Size } from './useSize.js';
+import { Grid, PeriodLabels } from '#src/Axes.tsx';
+import { indexAt, maxOf, PLOT_MARGIN, xOf, type Frame } from '#src/geometry.ts';
+import { HoverBands } from '#src/HoverBands.tsx';
+import { Behind, captionsOf } from '#src/Layers.tsx';
+import { PartialShades } from '#src/Markers.tsx';
+import { scaleOf, type Scale } from '#src/scale.ts';
+import { SelectionHighlight } from '#src/SelectionHighlight.tsx';
+import { BarSeries, LineSeries } from '#src/Series.tsx';
+import { Toolbar } from '#src/Toolbar.tsx';
+import { Tooltip } from '#src/Tooltip.tsx';
+import { TrendBehind, TrendInFront, trendCaptionsOf, trendPeakOf, trendTopOf } from '#src/Trend.tsx';
+import type { ChartPeriod, ChartProps, Layers } from '#src/types.ts';
+import { useDragSelection, type DragSelection } from '#src/useDragSelection.ts';
+import { useSize, type Size } from '#src/useSize.ts';
 
 const DEFAULT_LAYERS: Layers = {
   ends: true,

@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Controls } from '../src/Controls.js';
+import { Controls } from '../src/Controls.tsx';
 import type { WorkSchedule } from '@fluxion/insight';
-import type { Query } from '../src/query.js';
-import { aRepositoryOption } from './builders/repository-option.js';
+import type { Query } from '../src/query.ts';
+import { aRepositoryOption } from './builders/repository-option.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 

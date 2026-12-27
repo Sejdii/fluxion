@@ -1,6 +1,6 @@
 import type { DashboardUseCases } from '@fluxion/insight';
-import { fakeAgents, fakeDashboard, fakeSprint } from '../../pull-requests/test/domain/use-case-fakes.js';
-import type { ServerDependencies } from '../src/index.js';
+import { fakeAgents, fakeDashboard, fakeSprint } from '@fluxion/pull-requests/testing';
+import type { ServerDependencies } from '../src/index.ts';
 
 type Overrides = Partial<Omit<ServerDependencies, 'dashboard'>> & { dashboard?: Partial<DashboardUseCases> };
 

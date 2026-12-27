@@ -1,4 +1,4 @@
-export { addJobPolling, answerError, answerStartedJob } from './answers.js';
-export { Jobs } from './jobs.js';
-export { dashboardRequestOf, groupsRequestOf, rangeRequestOf } from './query.js';
-export type { HttpRoutes, RouteSettings } from './routes.js';
+export { addJobPolling, answerError, answerStartedJob } from '#src/http/answers.ts';
+export { Jobs } from '#src/http/jobs.ts';
+export { dashboardRequestOf, groupsRequestOf, rangeRequestOf } from '#src/http/query.ts';
+export type { HttpRoutes, RouteSettings } from '#src/http/routes.ts';

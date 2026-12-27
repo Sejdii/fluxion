@@ -1,9 +1,9 @@
 import type { WebKit } from '@fluxion/insight/web';
-import { fetchJson, runJob } from './api.js';
-import { Drawer } from './Drawer.js';
-import { createStore } from './session-store.js';
-import { Stat } from './Strip.js';
-import { trendViewOf } from './trend.js';
+import { fetchJson, runJob } from './api.ts';
+import { Drawer } from './Drawer.tsx';
+import { createStore } from './session-store.ts';
+import { Stat } from './Strip.tsx';
+import { trendViewOf } from './trend.ts';
 
 export const KIT: WebKit = {
   createStore,

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { listGitHistoryMetrics } from '../../src/domain/index.js';
+import { listGitHistoryMetrics } from '../../src/domain/index.ts';
 
 test('theListedMetricsDescribeGitHistoryWithTheirStatistics', () => {
   expect(listGitHistoryMetrics()).toEqual([
@@ -27,5 +27,6 @@ test('theListedMetricsDescribeGitHistoryWithTheirStatistics', () => {
       description: expect.stringContaining('agent'),
       statistics: ['share'],
     },
+    expect.objectContaining({ id: 'totalLines', statistics: ['total'] }),
   ]);
 });

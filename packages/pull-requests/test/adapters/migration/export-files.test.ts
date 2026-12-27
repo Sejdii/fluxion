@@ -2,9 +2,9 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import type { RepositoryExport } from '../../../src/domain/index.js';
+import type { RepositoryExport } from '../../../src/domain/index.ts';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { exportStore } from '../../../src/adapters/index.js';
+import { exportStore } from '../../../src/adapters/index.ts';
 
 const exported: RepositoryExport = {
   repository: { host: 'old.example.com', owner: 'team', name: 'web' },

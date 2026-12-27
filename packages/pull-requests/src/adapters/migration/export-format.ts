@@ -1,9 +1,9 @@
 import { DataError } from '@fluxion/insight';
-import { locationName } from '../../domain/repositories/location.js';
-import type { PullRequestActivity } from '../../domain/source/pull-request-source.js';
-import type { RepositoryExport } from '../../domain/repositories/export-store.js';
-import { isObject, isPullRequest, recordOf } from '../activity-records.js';
-import { repositoryOf } from './fields.js';
+import { locationName } from '../../domain/repositories/location.ts';
+import type { PullRequestActivity } from '../../domain/source/pull-request-source.ts';
+import type { RepositoryExport } from '../../domain/repositories/export-store.ts';
+import { isObject, isPullRequest, recordOf } from '../activity-records.ts';
+import { repositoryOf } from './fields.ts';
 
 const FORMAT_VERSION = 2;
 const READ_VERSIONS: unknown[] = [1, FORMAT_VERSION];

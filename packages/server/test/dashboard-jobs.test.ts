@@ -1,8 +1,8 @@
-import { fakeDependencies } from './fake-dependencies.js';
+import { fakeDependencies } from './fake-dependencies.ts';
 import { expect, test, vi } from 'vitest';
 import { DataError, type ProgressListener, type DashboardQuery } from '@fluxion/insight';
 import type { Dashboard } from '@fluxion/pull-requests';
-import { createDashboardServer } from '../src/index.js';
+import { createDashboardServer } from '../src/index.ts';
 
 const dashboard: Dashboard = {
   period: 'monthly',

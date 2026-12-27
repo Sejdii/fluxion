@@ -1,5 +1,5 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
-import type { CheckoutFolder } from '../../domain/index.js';
+import type { CheckoutFolder } from '#src/domain/index.ts';
 
 export function folderPaths(directory: string): CheckoutFolder {
   return {

@@ -1,8 +1,4 @@
-import {
-  createDashboardUseCases,
-  InMemorySprintSetting,
-  type DashboardUseCasePorts,
-} from '../../../insight/src/domain/index.js';
+import { createDashboardUseCases, InMemorySprintSetting, type DashboardUseCasePorts } from '@fluxion/insight';
 import {
   createFetchedActivity,
   createPullRequestGroup,
@@ -15,10 +11,10 @@ import {
   type PullRequestGroupPorts,
   type RepositoryRef,
   type StartingValues,
-} from '../../src/domain/index.js';
-import { InMemoryAgentListSetting } from '../../../people/src/domain/index.js';
+} from '../../src/domain/index.ts';
+import { InMemoryAgentListSetting } from '@fluxion/people';
 import { selectRepositories } from '@fluxion/workspace';
-import { checkoutsAt } from './in-memory-folder.js';
+import { checkoutsAt } from './in-memory-folder.ts';
 
 export const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 export const outside: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'outside' };

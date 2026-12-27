@@ -1,11 +1,11 @@
-import { panelOf } from '../../metric-panel.js';
+import { panelOf } from '../../metric-panel.ts';
 import { expect, test } from 'vitest';
-import type { AgentListChanges } from '../../../../../people/src/domain/index.js';
-import type { PullRequestActivity } from '../../../../src/domain/index.js';
-import { explainPullRequest } from '../../../../src/domain/features/explain/explain-pull-request.js';
-import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.js';
-import { agentBot, agentUser, ann, at, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.js';
-import { readPullRequests } from '../../read-pull-requests.js';
+import type { AgentListChanges } from '@fluxion/people';
+import type { PullRequestActivity } from '../../../../src/domain/index.ts';
+import { explainPullRequest } from '../../../../src/domain/features/explain/explain-pull-request.ts';
+import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.ts';
+import { agentBot, agentUser, ann, at, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.ts';
+import { readPullRequests } from '../../read-pull-requests.ts';
 
 const agentThenPerson = pullRequest({
   comments: [commentBy(agentUser, '09'), commentBy(agentBot, '10'), commentBy(bob, '12')],

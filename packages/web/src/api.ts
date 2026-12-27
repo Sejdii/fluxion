@@ -1,7 +1,7 @@
 import type { AgentEntry } from '@fluxion/people';
 import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
 import type { RepositoryOption } from '@fluxion/workspace';
-import { queryString, type GroupQuery } from './query.js';
+import { queryString, type GroupQuery } from './query.ts';
 
 const GATEWAY_TIMEOUTS = [502, 504];
 const HTTP_ACCEPTED = 202;

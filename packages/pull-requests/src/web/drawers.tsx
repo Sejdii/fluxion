@@ -1,15 +1,15 @@
 import { Distribution } from '@fluxion/chart';
 import type { MetricPanelDrawer, PanelDrawer, WebKit } from '@fluxion/insight/web';
-import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
-import { DamagedEntriesNotice } from './DamagedEntries.js';
-import { chartDistributionOf } from './distribution.js';
-import { MigrationNotice, migrationStatus } from './Migration.js';
-import type { MetricKind, PanelOf, ResultKind } from './panel-of-kind.js';
-import { ReviewTimeBySizeFigure } from './ReviewTimeBySize.js';
-import { ReviewTimeMapFigure } from './ReviewTimeMap.js';
-import { SharePanelFigure } from './SharePanel.js';
-import type { Moment } from './weekly-heatmap.js';
-import { WeeklyHeatmapFigure } from './WeeklyHeatmap.js';
+import { CalendarHeatmapFigure } from './CalendarHeatmap.tsx';
+import { DamagedEntriesNotice } from './DamagedEntries.tsx';
+import { chartDistributionOf } from './distribution.ts';
+import { MigrationNotice, migrationStatus } from './Migration.tsx';
+import type { MetricKind, PanelOf, ResultKind } from './panel-of-kind.ts';
+import { ReviewTimeBySizeFigure } from './ReviewTimeBySize.tsx';
+import { ReviewTimeMapFigure } from './ReviewTimeMap.tsx';
+import { SharePanelFigure } from './SharePanel.tsx';
+import type { Moment } from './weekly-heatmap.ts';
+import { WeeklyHeatmapFigure } from './WeeklyHeatmap.tsx';
 
 export const PANELS: { [K in Exclude<ResultKind, 'local-cache'>]: PanelDrawer<PanelOf<K>> } = {
   'damaged-entries': { body: ({ damaged }) => <DamagedEntriesNotice damaged={damaged} /> },

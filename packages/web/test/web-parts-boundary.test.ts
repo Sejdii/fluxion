@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { violations } from './dependency-violations.js';
+import { violations } from './dependency-violations.ts';
 
 function importing(path: string, target: string, specifier: string): Record<string, string> {
   return {
@@ -12,7 +12,7 @@ const WEB_PART = 'packages/pull-requests/src/web/index.tsx';
 
 test('theWebShellImportingTheWebPartOfAProductIsAllowed', async () => {
   const found = await violations(
-    importing('packages/web/src/main.tsx', WEB_PART, '../../pull-requests/src/web/index.js'),
+    importing('packages/web/src/main.tsx', WEB_PART, '../../pull-requests/src/web/index.tsx'),
   );
 
   expect(found).toEqual([]);
@@ -20,14 +20,14 @@ test('theWebShellImportingTheWebPartOfAProductIsAllowed', async () => {
 
 test('theServerImportingTheWebPartOfAProductFailsTheDependencyRules', async () => {
   const found = await violations(
-    importing('packages/server/src/index.ts', WEB_PART, '../../pull-requests/src/web/index.js'),
+    importing('packages/server/src/index.ts', WEB_PART, '../../pull-requests/src/web/index.tsx'),
   );
 
   expect(found.sort()).toEqual(['only-web-imports-web-parts', 'server-imports-only-domain']);
 });
 
 test('aProductWebPartImportingTheWebShellFailsTheDependencyRules', async () => {
-  const found = await violations(importing(WEB_PART, 'packages/web/src/format.ts', '../../../web/src/format.js'));
+  const found = await violations(importing(WEB_PART, 'packages/web/src/format.ts', '../../../web/src/format.ts'));
 
   expect(found.sort()).toEqual([
     'product-web-imports-only-domain-insight-and-chart',
@@ -37,14 +37,14 @@ test('aProductWebPartImportingTheWebShellFailsTheDependencyRules', async () => {
 
 test('aProductWebPartImportingBehaviourOfItsDomainFailsTheDependencyRules', async () => {
   const found = await violations(
-    importing(WEB_PART, 'packages/pull-requests/src/domain/index.ts', '../domain/index.js'),
+    importing(WEB_PART, 'packages/pull-requests/src/domain/index.ts', '../domain/index.ts'),
   );
 
   expect(found).toEqual(['product-web-imports-only-types-from-domain']);
 });
 
 test('aProductWebPartImportingTheChartIsAllowed', async () => {
-  const found = await violations(importing(WEB_PART, 'packages/chart/src/index.ts', '../../../chart/src/index.js'));
+  const found = await violations(importing(WEB_PART, 'packages/chart/src/index.ts', '../../../chart/src/index.ts'));
 
   expect(found).toEqual([]);
 });
@@ -54,7 +54,7 @@ test('aProductDomainImportingTheChartFailsTheDependencyRules', async () => {
     importing(
       'packages/pull-requests/src/domain/index.ts',
       'packages/chart/src/index.ts',
-      '../../../chart/src/index.js',
+      '../../../chart/src/index.ts',
     ),
   );
 

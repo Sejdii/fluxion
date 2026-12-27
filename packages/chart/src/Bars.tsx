@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { xOf, yOf, type Frame } from './geometry.js';
-import type { ChartPeriod } from './types.js';
+import { xOf, yOf, type Frame } from '#src/geometry.ts';
+import type { ChartPeriod } from '#src/types.ts';
 
 interface BarsProps {
   periods: ChartPeriod[];

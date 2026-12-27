@@ -1,9 +1,9 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { RepositoryRef } from '../../../src/domain/index.js';
+import type { RepositoryRef } from '../../../src/domain/index.ts';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileLocalCache } from '../../../src/adapters/index.js';
+import { fileLocalCache } from '../../../src/adapters/index.ts';
 
 const web: RepositoryRef = { host: 'GHE.example.com', owner: 'Team', name: 'web' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

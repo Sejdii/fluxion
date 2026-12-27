@@ -1,15 +1,15 @@
-import { readPullRequests } from '../read-pull-requests.js';
+import { readPullRequests } from '../read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
   CachingPullRequestSource,
   InMemoryCache,
   InMemoryRepositoryFinder,
   type Migration,
-} from '../../../src/domain/index.js';
-import type { DashboardProgress } from '../../../../insight/src/domain/index.js';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
-import { queryPullRequestCount } from '../../../src/domain/features/count/count-query.js';
-import { hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './merged-per-period.js';
+} from '../../../src/domain/index.ts';
+import type { DashboardProgress } from '@fluxion/insight';
+import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
+import { queryPullRequestCount } from '../../../src/domain/features/count/count-query.ts';
+import { hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './merged-per-period.ts';
 
 const totals = (rows: { period: string; value: number | null }[]) => rows.map((row) => [row.period, row.value]);
 

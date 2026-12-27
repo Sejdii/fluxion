@@ -4,19 +4,19 @@ export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'p
 import type { ProductWeb } from '@fluxion/insight/web';
 import { useState } from 'react';
 import { Chart, type PeriodSelection } from '@fluxion/chart';
-import type { Range } from './query.js';
-import { switchesOf } from './chart-variants.js';
-import { DataTable } from './DataTable.js';
-import { formatValue } from './format.js';
-import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.js';
-import { MetricPanelBodies, MetricPanelFooters, selectsPeriod } from './metric-panels.js';
-import { PanelBodies } from './panels.js';
-import { Strip } from './Strip.js';
-import { chartTrendOf, trendViewOf } from './trend.js';
-import { workingDayOf, type WorkingDay } from './working-day.js';
-import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.js';
-import { wordingOf } from './no-product.js';
-import { viewDrawerOf } from './view-drawer.js';
+import type { Range } from './query.ts';
+import { switchesOf } from './chart-variants.ts';
+import { DataTable } from './DataTable.tsx';
+import { formatValue } from './format.ts';
+import { chartPeriodsOf, hasTotalAlongside, headlineOf, helpOf, isTotal, nameOf, titleOf } from './metrics.ts';
+import { MetricPanelBodies, MetricPanelFooters, selectsPeriod } from './metric-panels.tsx';
+import { PanelBodies } from './panels.tsx';
+import { Strip } from './Strip.tsx';
+import { chartTrendOf, trendViewOf } from './trend.ts';
+import { workingDayOf, type WorkingDay } from './working-day.ts';
+import { AgentModeSwitch, ManageAgents, type AgentControls } from './AgentPrs.tsx';
+import { wordingOf } from './no-product.ts';
+import { viewDrawerOf } from './view-drawer.ts';
 
 interface MetricViewProps {
   metric: DashboardMetric;

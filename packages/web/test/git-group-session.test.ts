@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
-import { createLoadSession } from '../src/load-session.js';
-import { byGroup, fakeSource } from './fake-source.js';
-import { aDashboard } from './builders/dashboard.js';
-import { aGitDashboard } from './builders/git-dashboard.js';
-import { aGroup } from './builders/group.js';
+import { createLoadSession } from '../src/load-session.ts';
+import { byGroup, fakeSource } from './fake-source.ts';
+import { aDashboard } from './builders/dashboard.ts';
+import { aGitDashboard } from './builders/git-dashboard.ts';
+import { aGroup } from './builders/group.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const available = aGroup();

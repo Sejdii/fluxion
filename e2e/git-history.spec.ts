@@ -1,9 +1,9 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
-import { InMemoryGitHistorySource, type CommitActivity } from '../packages/git-history/src/domain/index.js';
-import { drag, shownRange } from './chart-drag.js';
-import { repository } from './fixtures.js';
-import { holdRequests } from './pull-requests.js';
-import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
+import { InMemoryGitHistorySource, type CommitActivity } from '@fluxion/git-history';
+import { drag, shownRange } from './chart-drag.ts';
+import { repository } from './fixtures.ts';
+import { holdRequests } from './pull-requests.ts';
+import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.ts';
 import { resolve } from 'node:path';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

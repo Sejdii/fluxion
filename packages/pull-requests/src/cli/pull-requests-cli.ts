@@ -1,10 +1,10 @@
 import type { ProductCli } from '@fluxion/insight/cli';
-import type { HistoryExportUseCases, PullRequestMetricUseCases } from '../domain/index.js';
-import { addCache, type CacheUseCases } from './cache-command.js';
-import { errorText } from './error-text.js';
-import { pullRequestFamilies } from './family.js';
-import { addMigration } from './migration-command.js';
-import { MIGRATION_FLAG } from './migration-flag.js';
+import type { HistoryExportUseCases, PullRequestMetricUseCases } from '../domain/index.ts';
+import { addCache, type CacheUseCases } from './cache-command.ts';
+import { errorText } from './error-text.ts';
+import { pullRequestFamilies } from './family.ts';
+import { addMigration } from './migration-command.ts';
+import { MIGRATION_FLAG } from './migration-flag.ts';
 
 export interface PullRequestsCliUseCases {
   metrics: PullRequestMetricUseCases;

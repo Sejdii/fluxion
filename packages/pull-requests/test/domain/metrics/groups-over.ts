@@ -1,6 +1,6 @@
-import { createDashboardUseCases, type Repository } from '../../../../insight/src/domain/index.js';
-import { createPullRequestGroup, type GithubAccess } from '../../../src/domain/index.js';
-import { world } from '../dashboard-world.js';
+import { createDashboardUseCases, type Repository } from '@fluxion/insight';
+import { createPullRequestGroup, type GithubAccess } from '../../../src/domain/index.ts';
+import { world } from '../dashboard-world.ts';
 
 export function groupsOver(githubAccess: () => Promise<GithubAccess>) {
   const { ports } = world();

@@ -1,7 +1,7 @@
-import { fakeLocalCache } from '../../pull-requests/test/domain/use-case-fakes.js';
+import { fakeLocalCache } from '@fluxion/pull-requests/testing';
 import { expect, test } from 'vitest';
-import { fakeDependencies } from './fake-dependencies.js';
-import { outcomeOf } from './run-cli.js';
+import { fakeDependencies } from './fake-dependencies.ts';
+import { outcomeOf } from './run-cli.ts';
 
 async function turn(state: string) {
   const turned: boolean[] = [];

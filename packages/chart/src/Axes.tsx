@@ -1,7 +1,7 @@
-import { xOf, yOf, type Frame } from './geometry.js';
-import { labelledIndexes, periodLabel } from './labels.js';
-import { tickLabel, type Scale } from './scale.js';
-import type { ChartPeriod } from './types.js';
+import { xOf, yOf, type Frame } from '#src/geometry.ts';
+import { labelledIndexes, periodLabel } from '#src/labels.ts';
+import { tickLabel, type Scale } from '#src/scale.ts';
+import type { ChartPeriod } from '#src/types.ts';
 
 const TICK_GAP = 10;
 const TICK_BASELINE = 4;

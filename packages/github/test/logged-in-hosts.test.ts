@@ -1,6 +1,6 @@
 import { DataError } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { hostsWithALogin } from '../src/index.js';
+import { hostsWithALogin } from '#src/index.ts';
 
 test('onlyHostsWithALoginCount', () => {
   const result = hostsWithALogin({

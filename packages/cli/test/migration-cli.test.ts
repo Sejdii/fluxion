@@ -1,9 +1,9 @@
 import { DataError, UsageError } from '@fluxion/insight';
 import type { PullRequestMetricResult, MetricQuery, PullRequestMetricUseCases } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import type { ServeRequest } from '../src/program.js';
-import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
-import { outcomeOf } from './run-cli.js';
+import type { ServeRequest } from '../src/program.ts';
+import { fakeDependencies, fakeMetrics } from './fake-dependencies.ts';
+import { outcomeOf } from './run-cli.ts';
 
 const migrated: PullRequestMetricResult = {
   range: { since: '2026-02-01', until: '2026-04-30' },

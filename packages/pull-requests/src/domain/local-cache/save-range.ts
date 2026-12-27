@@ -1,9 +1,9 @@
-import { mapWithConcurrency } from '../concurrency.js';
-import type { LocalCache } from './local-cache.js';
-import { localCacheSlotsOf, monthsOfRange, type LocalCacheSlot } from './ended-months.js';
+import { mapWithConcurrency } from '../concurrency.ts';
+import type { LocalCache } from './local-cache.ts';
+import { localCacheSlotsOf, monthsOfRange, type LocalCacheSlot } from './ended-months.ts';
 import { type DateRange, isoDate, resolveRange, calendarDateOf, UTC } from '@fluxion/insight';
-import { locationName } from '../repositories/location.js';
-import { selectedHistoryOf, type HistoryPorts } from '../repositories/selected-history.js';
+import { locationName } from '../repositories/location.ts';
+import { selectedHistoryOf, type HistoryPorts } from '../repositories/selected-history.ts';
 
 const MAX_CONCURRENT_MONTHS = 3;
 const DEFAULT_PERIOD = 'weekly';

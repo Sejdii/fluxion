@@ -1,10 +1,10 @@
 import { InMemoryLocalCache, InMemoryPullRequestSource, type LocalCacheCoverage } from '@fluxion/pull-requests';
 import { InMemoryGitHistorySource, type GitDashboard } from '@fluxion/git-history';
 import { afterEach, expect, test, vi } from 'vitest';
-import { composeDashboard, dashboardServer, type Adapters } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { locatorOf } from '../fake-locator.js';
-import { mergedOn, web } from './merged-pull-request.js';
+import { composeDashboard, dashboardServer, type Adapters } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { locatorOf } from '../fake-locator.ts';
+import { mergedOn, web } from './merged-pull-request.ts';
 
 const LONGER_THAN_THE_QUICK_ANSWER_MS = 2000;
 const VIEW = 'period=monthly&since=2026-04-01&until=2026-04-30';

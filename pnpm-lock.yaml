@@ -178,6 +178,21 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(supports-color@7.2.0))
+      '@fluxion/cli':
+        specifier: workspace:*
+        version: link:packages/cli
+      '@fluxion/git-history':
+        specifier: workspace:*
+        version: link:packages/git-history
+      '@fluxion/insight':
+        specifier: workspace:*
+        version: link:packages/insight
+      '@fluxion/people':
+        specifier: workspace:*
+        version: link:packages/people
+      '@fluxion/pull-requests':
+        specifier: workspace:*
+        version: link:packages/pull-requests
       '@fluxion/test-git':
         specifier: workspace:*
         version: link:packages/test-git

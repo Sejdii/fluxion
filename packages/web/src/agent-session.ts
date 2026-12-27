@@ -1,7 +1,7 @@
 import type { AgentEntry } from '@fluxion/people';
-import type { ForgetsResults, GroupResults, ReloadsInPlace } from './loader.js';
-import type { Query } from './query.js';
-import type { Ticket } from './session-store.js';
+import type { ForgetsResults, GroupResults, ReloadsInPlace } from './loader.ts';
+import type { Query } from './query.ts';
+import type { Ticket } from './session-store.ts';
 
 export interface AgentState {
   query: Query | null;

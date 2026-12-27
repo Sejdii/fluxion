@@ -1,7 +1,7 @@
 import { UsageError, type DashboardUseCases } from '@fluxion/insight';
 import { addJobPolling, answerStartedJob, dashboardRequestOf, Jobs, type RouteSettings } from '@fluxion/insight/http';
 import type { Hono } from 'hono';
-import { parseLocationName, type LocalCacheCoverage, type LocalCacheUseCases } from '../domain/index.js';
+import { parseLocationName, type LocalCacheCoverage, type LocalCacheUseCases } from '../domain/index.ts';
 
 export interface LocalCacheRouteUseCases {
   dashboard: Pick<DashboardUseCases, 'options'>;

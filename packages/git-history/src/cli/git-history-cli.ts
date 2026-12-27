@@ -5,11 +5,13 @@ import {
   listGitHistoryMetrics,
   type GitHistoryMetricUseCases,
   type GitMetricResult,
-} from '../domain/index.js';
-import { formatLinesTable, hasLines } from './lines-table.js';
+} from '../domain/index.ts';
+import { formatLinesTable, hasLines } from './lines-table.ts';
+import { formatSizeTable, hasChange } from './size-table.ts';
 
 function outputOf(result: GitMetricResult, { query, json }: Asked, options: DeclaredMetricOption[]): string {
   if (json) return formatJson(query, result);
+  if (hasChange(result)) return formatSizeTable(query, result);
   const variant = chosenVariant(options, query);
   if (!variant && !hasLines(result)) return formatRowsTable(query, result);
   return formatLinesTable(query, result, variant && !variant.isDefault ? variant.value : undefined);

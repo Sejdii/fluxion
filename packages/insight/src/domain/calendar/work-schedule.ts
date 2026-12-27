@@ -1,5 +1,5 @@
-import { instantOf, datePartsAt, type DateParts } from './time-zone.js';
-import { UsageError } from '../errors.js';
+import { instantOf, datePartsAt, type DateParts } from '#src/domain/calendar/time-zone.ts';
+import { UsageError } from '#src/domain/errors.ts';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 const HOURS_PER_CLOCK_DAY = 24;

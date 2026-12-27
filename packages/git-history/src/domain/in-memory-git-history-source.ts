@@ -1,4 +1,4 @@
-import type { CommitActivity, GitHistorySource, GitProblem } from './git-history-source.js';
+import type { CommitActivity, GitHistorySource, GitProblem, LineDelta } from './git-history-source.ts';
 
 export class InMemoryGitHistorySource implements GitHistorySource {
   private readonly commits = new Map<string, CommitActivity[]>();
@@ -29,5 +29,9 @@ export class InMemoryGitHistorySource implements GitHistorySource {
 
   defaultBranchCommits(path: string): Promise<CommitActivity[]> {
     return Promise.resolve(this.commits.get(path) ?? []);
+  }
+
+  defaultBranchLineDeltas(path: string): Promise<LineDelta[]> {
+    return this.defaultBranchCommits(path);
   }
 }

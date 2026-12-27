@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest';
-import type { LoadSession } from '../src/dashboard-state.js';
-import { createLoadSession } from '../src/load-session.js';
-import type { GroupQuery, Query } from '../src/query.js';
-import { byGroup, fakeSource } from './fake-source.js';
-import { memoryStorage } from './memory-storage.js';
-import { pullRequestsOver } from './builders/products.js';
-import { aDashboard } from './builders/dashboard.js';
-import { aGitDashboard } from './builders/git-dashboard.js';
-import { aGroup } from './builders/group.js';
-import { aLocalCacheCoverage, aLocalCachePanel } from './builders/local-cache.js';
+import type { LoadSession } from '../src/dashboard-state.ts';
+import { createLoadSession } from '../src/load-session.ts';
+import type { GroupQuery, Query } from '../src/query.ts';
+import { byGroup, fakeSource } from './fake-source.ts';
+import { memoryStorage } from './memory-storage.ts';
+import { pullRequestsOver } from './builders/products.ts';
+import { aDashboard } from './builders/dashboard.ts';
+import { aGitDashboard } from './builders/git-dashboard.ts';
+import { aGroup } from './builders/group.ts';
+import { aLocalCacheCoverage, aLocalCachePanel } from './builders/local-cache.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const spring = { since: '2026-03-01', until: '2026-04-30' };

@@ -1,4 +1,4 @@
-import { isLowSample } from './low-sample.js';
+import { isLowSample } from '#src/domain/statistics/low-sample.ts';
 
 const P90_RANK = 0.9;
 const DECIMALS = 100;

@@ -9,9 +9,9 @@ import {
   type RepositoryRef,
   type RepositoryUsage,
   type SaveOutcome,
-} from '../domain/index.js';
+} from '../domain/index.ts';
 import { columns, repositoryPaths, type CliIo } from '@fluxion/insight/cli';
-import { MIGRATION_FLAG } from './migration-flag.js';
+import { MIGRATION_FLAG } from './migration-flag.ts';
 
 export type CacheUseCases = Pick<LocalCacheUseCases, 'storage' | 'clear' | 'turnAutoSave' | 'saveRange'>;
 

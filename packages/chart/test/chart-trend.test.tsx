@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Chart, type ChartPeriod, type ChartProps, type ChartTrend } from '../src/index.js';
+import { Chart, type ChartPeriod, type ChartProps, type ChartTrend } from '#src/index.ts';
 
 function months(...medians: number[]): ChartPeriod[] {
   return medians.map((median, index) => ({

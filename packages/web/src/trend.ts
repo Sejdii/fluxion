@@ -1,9 +1,9 @@
 import type { QueryPeriod, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/insight';
 import type { ChartTrend } from '@fluxion/chart';
 import type { Tone, TrendSubject } from '@fluxion/insight/web';
-import { formatValue } from './format.js';
-import { preferenceOf, wordsOf } from './metrics.js';
-import type { WorkingDay } from './working-day.js';
+import { formatValue } from './format.ts';
+import { preferenceOf, wordsOf } from './metrics.ts';
+import type { WorkingDay } from './working-day.ts';
 
 export type { Tone, TrendSubject };
 

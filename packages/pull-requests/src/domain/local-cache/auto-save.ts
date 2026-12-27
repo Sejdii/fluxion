@@ -1,6 +1,6 @@
 import type { DateRange } from '@fluxion/insight';
-import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
-import { NO_LOCAL_CACHE, type LocalCache, type LocalCacheReader } from './local-cache.js';
+import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.ts';
+import { NO_LOCAL_CACHE, type LocalCache, type LocalCacheReader } from './local-cache.ts';
 
 export interface AutoSaveSetting {
   isOn(): Promise<boolean>;

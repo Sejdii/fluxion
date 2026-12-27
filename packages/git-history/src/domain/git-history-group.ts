@@ -1,11 +1,11 @@
 import type { AgentListSetting } from '@fluxion/people';
 import type { GroupListing, MetricGroup } from '@fluxion/insight';
-import { queryGitDashboard } from './git-dashboard-query.js';
-import { gitMetrics } from './metrics/definitions/git.js';
-import { gitProblemText } from './metrics/lines-changed.js';
+import { queryGitDashboard } from './git-dashboard-query.ts';
+import { commitMetrics } from './metrics/definitions/git.ts';
+import { gitProblemText } from './metrics/lines-changed.ts';
 import { selectRepositories, type RepositoryLocator } from '@fluxion/workspace';
-import type { GitHistorySource } from './git-history-source.js';
-import { gitRepositoriesOf } from './git-repositories.js';
+import type { GitHistorySource } from './git-history-source.ts';
+import { gitRepositoriesOf } from './git-repositories.ts';
 
 export interface GitHistoryGroupPorts {
   gitHistory: GitHistorySource;
@@ -21,8 +21,8 @@ const listing: GroupListing = {
   description: 'Lines changed and commits on the default branch, read from local git history without gh.',
   noun: 'commits',
   loadingMessages: () => ['Reading git history…', 'Adding up lines…', 'Building charts…'],
-  metrics: () => [...gitMetrics],
-  chartCount: () => gitMetrics.length,
+  metrics: () => [...commitMetrics],
+  chartCount: () => commitMetrics.length,
 };
 
 export function createGitHistoryGroup(ports: GitHistoryGroupPorts): MetricGroup {

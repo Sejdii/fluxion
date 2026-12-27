@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource } from '../../src/domain/index.js';
-import { queryGitMetric, type GitMetricRequest } from '../../src/domain/git-metric-query.js';
-import { commit, NOW, other, ports, repository, WEEKDAYS } from './git-read.js';
+import { InMemoryGitHistorySource } from '../../src/domain/index.ts';
+import { queryGitMetric, type GitMetricRequest } from '../../src/domain/git-metric-query.ts';
+import { commit, NOW, other, ports, repository, WEEKDAYS } from './git-read.ts';
 
 const march: GitMetricRequest = {
   metric: 'linesChanged',

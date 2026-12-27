@@ -5,7 +5,7 @@ import {
   type AgentEntry,
   type AgentListChanges,
   type AgentListSetting,
-} from './agent-list.js';
+} from '#src/domain/agent-list.ts';
 
 export interface AgentListUseCases {
   list(): Promise<AgentEntry[]>;

@@ -1,13 +1,13 @@
 import type { Dashboard } from '@fluxion/pull-requests';
 import type { DashboardProgress } from '@fluxion/insight';
 import { expect, test, vi } from 'vitest';
-import { loadSettings } from '../src/dashboard-settings.js';
-import { createLoadSession } from '../src/load-session.js';
-import { byGroup, fakeSource } from './fake-source.js';
-import type { GroupQuery, Query } from '../src/query.js';
-import { memoryStorage } from './memory-storage.js';
-import { aDashboard } from './builders/dashboard.js';
-import { pullRequestsOver } from './builders/products.js';
+import { loadSettings } from '../src/dashboard-settings.ts';
+import { createLoadSession } from '../src/load-session.ts';
+import { byGroup, fakeSource } from './fake-source.ts';
+import type { GroupQuery, Query } from '../src/query.ts';
+import { memoryStorage } from './memory-storage.ts';
+import { aDashboard } from './builders/dashboard.ts';
+import { pullRequestsOver } from './builders/products.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const serverSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };

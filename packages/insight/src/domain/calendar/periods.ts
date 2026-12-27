@@ -1,10 +1,10 @@
-import { UsageError } from '../errors.js';
-import { MIN_TREND_PERIODS, OVERALL_LABEL, type Period, type QueryPeriod } from './range.js';
-import { DAY_MS, dayBefore, isoDate, utcDay } from './dates.js';
-import { overlapOf, type DateRange } from './date-range.js';
-import { isWorkingWeekday, type WorkSchedule } from './work-schedule.js';
-import { nextSprintStart, requireSprint, sprintStartOn, type Sprint } from './sprint.js';
-import { calendarDateOf, calendarZoneOf } from './time-zone.js';
+import { UsageError } from '#src/domain/errors.ts';
+import { MIN_TREND_PERIODS, OVERALL_LABEL, type Period, type QueryPeriod } from '#src/domain/calendar/range.ts';
+import { DAY_MS, dayBefore, isoDate, utcDay } from '#src/domain/calendar/dates.ts';
+import { overlapOf, type DateRange } from '#src/domain/calendar/date-range.ts';
+import { isWorkingWeekday, type WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
+import { nextSprintStart, requireSprint, sprintStartOn, type Sprint } from '#src/domain/calendar/sprint.ts';
+import { calendarDateOf, calendarZoneOf } from '#src/domain/calendar/time-zone.ts';
 
 export interface Bucketing {
   period: QueryPeriod;

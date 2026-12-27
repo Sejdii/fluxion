@@ -2,8 +2,8 @@ import {
   checkMigrations,
   InvalidMigrationError,
   type MigrationBreach,
-} from '../../domain/repositories/check-migrations.js';
-import type { Migration, ReadDates } from '../../domain/repositories/migration.js';
+} from '../../domain/repositories/check-migrations.ts';
+import type { Migration, ReadDates } from '../../domain/repositories/migration.ts';
 import { type UsageError } from '@fluxion/insight';
 import {
   dateOf,
@@ -16,7 +16,7 @@ import {
   nameOf,
   repositoryOf,
   type Mapping,
-} from './fields.js';
+} from './fields.ts';
 
 function datesOf(item: Mapping, where: string): ReadDates {
   const until = dateOf(item, 'until', where);

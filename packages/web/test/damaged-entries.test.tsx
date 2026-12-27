@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { DamagedEntriesNotice } from '../../pull-requests/src/web/index.js';
+import { DamagedEntriesNotice } from '@fluxion/pull-requests/web';
 
 test('oneDamagedCachedMonthIsNamedInTheSingular', () => {
   const html = renderToStaticMarkup(

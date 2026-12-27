@@ -1,8 +1,4 @@
-import {
-  InMemoryAgentListSetting,
-  NO_AGENT_CHANGES,
-  type AgentListChanges,
-} from '../../../../../people/src/domain/index.js';
+import { InMemoryAgentListSetting, NO_AGENT_CHANGES, type AgentListChanges } from '@fluxion/people';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
@@ -10,7 +6,7 @@ import {
   type FetchedPullRequest,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../../src/domain/index.js';
+} from '../../../../src/domain/index.ts';
 
 export const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 export const now = new Date('2026-03-20T10:00:00Z');

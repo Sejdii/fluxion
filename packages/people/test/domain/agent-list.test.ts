@@ -5,7 +5,7 @@ import {
   InMemoryAgentListSetting,
   NO_AGENT_CHANGES,
   type AgentListSetting,
-} from '../../src/domain/index.js';
+} from '#src/domain/index.ts';
 
 const agentsOver = (agentList: AgentListSetting) => createAgentListUseCases({ agentList });
 const withOwn = () => new InMemoryAgentListSetting({ added: ['our-agent'], disabled: [] });

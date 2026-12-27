@@ -1,4 +1,4 @@
-import { agentRuleOf } from './metrics/agent-commits.js';
+import { agentRuleOf } from './metrics/agent-commits.ts';
 import type { AgentListSetting } from '@fluxion/people';
 import {
   DataError,
@@ -7,19 +7,33 @@ import {
   bucketsOf,
   type PeriodBucket,
   resolvePeriods,
+  type ResolvedPeriods,
   type Sprint,
   calendarDateOf,
   countedDays,
   type WorkSchedule,
 } from '@fluxion/insight';
-import { gitProblemText, type LineTotals } from './metrics/lines-changed.js';
-import { gitMetrics } from './metrics/definitions/git.js';
-import type { CommitMeasurement, CommitMetricDefinition, CommitValue } from './metrics/definitions/types.js';
-import { dailyRate } from './metrics/daily-rate.js';
+import { gitProblemText, type LineTotals } from './metrics/lines-changed.ts';
+import { gitMetrics } from './metrics/definitions/git.ts';
+import type {
+  CommitMeasurement,
+  CommitMetricDefinition,
+  CommitValue,
+  GitMetricDefinition,
+  SizeMetricDefinition,
+} from './metrics/definitions/types.ts';
+import { sizeRowOf } from './metrics/total-lines.ts';
+import { dailyRate } from './metrics/daily-rate.ts';
 import { checkOptions, type MetricInfo, type MetricOptions } from '@fluxion/insight';
-import { shallowNoteOf, type ShallowNote } from './metrics/shallow-note.js';
-import type { CommitActivity, GitHistorySource, GitRepository, GitRepositoryFinder } from './git-history-source.js';
-import type { GitMetricResult, GitMetricRow } from './metrics/git-result.js';
+import { shallowNoteOf, type ShallowNote } from './metrics/shallow-note.ts';
+import type {
+  CommitActivity,
+  GitHistorySource,
+  GitRepository,
+  GitRepositoryFinder,
+  LineDelta,
+} from './git-history-source.ts';
+import type { GitMetricResult, GitMetricRow } from './metrics/git-result.ts';
 
 export interface GitHistoryPorts {
   history: GitHistorySource;
@@ -56,7 +70,7 @@ function checkStatistic(metric: MetricInfo, statistic: string): void {
   }
 }
 
-function definitionFor(metric: string): CommitMetricDefinition {
+function definitionFor(metric: string): GitMetricDefinition {
   const definition = gitMetrics.find(({ id }) => id === metric);
   if (definition) return definition;
   const available = gitMetrics.map(({ id }) => id).join(', ');
@@ -68,10 +82,14 @@ function chosenValue({ value, variants = [] }: CommitMetricDefinition, options: 
   return chosen?.value ?? value;
 }
 
-function measureOf({ metric, statistic, options }: GitMetricRequest): Measure {
+function askedDefinition({ metric, statistic, options }: GitMetricRequest): GitMetricDefinition {
   const definition = definitionFor(metric);
   checkStatistic(definition, statistic);
   checkOptions({ family: gitMetrics, metric: definition, options });
+  return definition;
+}
+
+function measureOf(definition: CommitMetricDefinition, options: MetricOptions | undefined): Measure {
   return {
     unit: definition.queryOmitsUnit ? undefined : definition.unit,
     rateUnit: definition.dailyRate?.unit,
@@ -100,10 +118,32 @@ export interface ReadCommits {
 
 const AFTER_ANY_COMMIT = '9999-12-31';
 
-function oldestDate(commits: CommitActivity[], timeZone: string): string {
-  return commits
+function oldestDate(entries: LineDelta[], timeZone: string): string {
+  return entries
     .map(({ committedAt }) => calendarDateOf(committedAt, timeZone))
     .reduce((oldest, date) => (date < oldest ? date : oldest), AFTER_ANY_COMMIT);
+}
+
+async function readPooled<Entry extends LineDelta>(
+  history: GitHistorySource,
+  repositories: GitRepository[],
+  readOne: (path: string) => Promise<Entry[]>,
+  timeZone: string,
+): Promise<{ entries: Entry[]; shallowNotes: ShallowNote[] }> {
+  const read = await Promise.all(
+    repositories.map(async ({ path, name }) => {
+      const [entries, shallow] = await Promise.all([readOne(path), history.isShallow(path)]);
+      return { name, entries, shallow };
+    }),
+  );
+  const shallowNotes = read
+    .filter(({ shallow }) => shallow)
+    .map(({ name, entries }) => shallowNoteOf(name, oldestDate(entries, timeZone)));
+  return { entries: read.flatMap((one) => one.entries), shallowNotes };
+}
+
+function within({ since, until }: DateRange, date: string): boolean {
+  return since <= date && date <= until;
 }
 
 export async function readCommits(
@@ -112,21 +152,9 @@ export async function readCommits(
   range: DateRange,
   timeZone: string,
 ): Promise<ReadCommits> {
-  const read = await Promise.all(
-    repositories.map(async ({ path, name }) => {
-      const [commits, shallow] = await Promise.all([history.defaultBranchCommits(path), history.isShallow(path)]);
-      return { name, commits, shallow };
-    }),
-  );
-  const shallowNotes = read
-    .filter(({ shallow }) => shallow)
-    .map(({ name, commits }) => shallowNoteOf(name, oldestDate(commits, timeZone)));
-  const commits = read
-    .flatMap((one) => one.commits)
-    .filter(({ committedAt }) => {
-      const date = calendarDateOf(committedAt, timeZone);
-      return range.since <= date && date <= range.until;
-    });
+  const readOne = (path: string) => history.defaultBranchCommits(path);
+  const { entries, shallowNotes } = await readPooled(history, repositories, readOne, timeZone);
+  const commits = entries.filter(({ committedAt }) => within(range, calendarDateOf(committedAt, timeZone)));
   return { commits, shallowNotes };
 }
 
@@ -157,15 +185,60 @@ function rowOf(
   return { ...row, ...noValue, ...(bucket.inProgress ? { inProgress: true as const } : {}) };
 }
 
-export async function queryGitMetric(
+interface Answered {
+  unit: string | undefined;
+  shallowNotes: ShallowNote[];
+  rows: GitMetricRow[];
+}
+
+function resultOf(
+  { range }: ResolvedPeriods,
+  { workSchedule }: GitMetricRequest,
+  { unit, shallowNotes, rows }: Answered,
+): GitMetricResult {
+  return {
+    range,
+    ...(unit ? { unit } : {}),
+    ...(workSchedule ? { workSchedule } : {}),
+    ...(shallowNotes.length > 0 ? { shallowNotes } : {}),
+    rows,
+  };
+}
+
+async function availableRepositories({ history, repositories }: GitHistoryPorts): Promise<GitRepository[]> {
+  const found = await repositories.find();
+  await checkAvailable(history, found);
+  return found;
+}
+
+async function querySizeMetric(
   ports: GitHistoryPorts,
+  definition: SizeMetricDefinition,
   request: GitMetricRequest,
   now: Date,
 ): Promise<GitMetricResult> {
-  const measure = measureOf(request);
-  const { range, bucketing, today, timeZone } = resolvePeriods(request, now, false);
-  const repositories = await ports.repositories.find();
-  await checkAvailable(ports.history, repositories);
+  const periods = resolvePeriods(request, now, false);
+  const { range, bucketing, timeZone } = periods;
+  const repositories = await availableRepositories(ports);
+  const readOne = (path: string) => ports.history.defaultBranchLineDeltas(path);
+  const { entries, shallowNotes } = await readPooled(ports.history, repositories, readOne, timeZone);
+  const deltas = entries.map((delta) => ({ ...delta, date: calendarDateOf(delta.committedAt, timeZone) }));
+  const inRange = deltas.filter(({ date }) => within(range, date));
+  const buckets = bucketsOf(bucketing, inRange, now, ({ committedAt }) => committedAt);
+  const rows = buckets.map((bucket) => sizeRowOf(deltas, bucket));
+  return resultOf(periods, request, { unit: definition.unit, shallowNotes, rows });
+}
+
+async function queryCommitMetric(
+  ports: GitHistoryPorts,
+  definition: CommitMetricDefinition,
+  request: GitMetricRequest,
+  now: Date,
+): Promise<GitMetricResult> {
+  const measure = measureOf(definition, request.options);
+  const periods = resolvePeriods(request, now, false);
+  const { range, bucketing, today, timeZone } = periods;
+  const repositories = await availableRepositories(ports);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const perDay = request.statistic === 'perDay';
   const agents = await agentRuleOf(measure.readsAgents ? ports.agentList : undefined, request.options);
@@ -173,11 +246,16 @@ export async function queryGitMetric(
     rowOf(bucket, measure, { agents }, perDay ? { today, workSchedule: request.workSchedule } : null),
   );
   const unit = perDay ? measure.rateUnit : measure.unit;
-  return {
-    range,
-    ...(unit ? { unit } : {}),
-    ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
-    ...(shallowNotes.length > 0 ? { shallowNotes } : {}),
-    rows,
-  };
+  return resultOf(periods, request, { unit, shallowNotes, rows });
+}
+
+export async function queryGitMetric(
+  ports: GitHistoryPorts,
+  request: GitMetricRequest,
+  now: Date,
+): Promise<GitMetricResult> {
+  const definition = askedDefinition(request);
+  return definition.reads
+    ? querySizeMetric(ports, definition, request, now)
+    : queryCommitMetric(ports, definition, request, now);
 }

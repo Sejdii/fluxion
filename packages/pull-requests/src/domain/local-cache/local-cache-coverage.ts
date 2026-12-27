@@ -1,10 +1,10 @@
 import type { Panel } from '@fluxion/insight';
-import { mapWithConcurrency } from '../concurrency.js';
-import { localCacheSlotsOf, monthOf, monthsOfRange, type LocalCacheSlot } from './ended-months.js';
-import type { LocalCacheReader } from './local-cache.js';
+import { mapWithConcurrency } from '../concurrency.ts';
+import { localCacheSlotsOf, monthOf, monthsOfRange, type LocalCacheSlot } from './ended-months.ts';
+import type { LocalCacheReader } from './local-cache.ts';
 import { type DateRange, isoDate, resolvePeriods, type PeriodRequest } from '@fluxion/insight';
-import { locationName } from '../repositories/location.js';
-import { selectedHistoryOf, type HistoryPorts, type SelectedHistory } from '../repositories/selected-history.js';
+import { locationName } from '../repositories/location.ts';
+import { selectedHistoryOf, type HistoryPorts, type SelectedHistory } from '../repositories/selected-history.ts';
 
 export interface RepositoryCoverage {
   repository: string;

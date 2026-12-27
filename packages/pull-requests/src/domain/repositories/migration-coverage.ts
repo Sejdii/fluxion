@@ -1,6 +1,6 @@
 import type { Coverage } from '@fluxion/insight';
 import { dayCount, type DateRange, overlapOf } from '@fluxion/insight';
-import type { RepositoryHistory } from './migration.js';
+import type { RepositoryHistory } from './migration.ts';
 
 function gapDaysIn(history: RepositoryHistory, span: DateRange): number {
   return history.gaps

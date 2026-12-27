@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource } from '../../src/domain/index.js';
-import { gitGroup, groupAvailability } from './groups-over.js';
+import { InMemoryGitHistorySource } from '../../src/domain/index.ts';
+import { gitGroup, groupAvailability } from './groups-over.ts';
 
 const notes = { path: 'notes', name: 'notes' };
 const app: { path: string; name: string; host?: string } = { path: 'app', name: 'acme/app', host: 'gitlab.com' };

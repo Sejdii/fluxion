@@ -1,9 +1,9 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { ProductWeb } from '@fluxion/insight/web';
-import { formatValue, NO_VALUE } from './format.js';
-import { hasTotalAlongside, isTotal } from './metrics.js';
-import { viewDrawerOf } from './view-drawer.js';
-import type { WorkingDay } from './working-day.js';
+import { formatValue, NO_VALUE } from './format.ts';
+import { hasTotalAlongside, isTotal } from './metrics.ts';
+import { viewDrawerOf } from './view-drawer.ts';
+import type { WorkingDay } from './working-day.ts';
 
 interface StatProps {
   label: string;

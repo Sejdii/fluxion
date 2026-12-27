@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createAgentListUseCases, InMemoryAgentListSetting } from '../../src/domain/index.js';
+import { createAgentListUseCases, InMemoryAgentListSetting } from '#src/domain/index.ts';
 
 function agents() {
   return createAgentListUseCases({ agentList: new InMemoryAgentListSetting() });

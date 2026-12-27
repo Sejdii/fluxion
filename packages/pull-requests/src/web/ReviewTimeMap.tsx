@@ -16,7 +16,7 @@ import {
   type MapAxes,
   type MapDot,
   type MapView,
-} from './review-time-map.js';
+} from './review-time-map.ts';
 import type { WorkingDay } from '@fluxion/insight/web';
 
 const TICK_GAP = 10;

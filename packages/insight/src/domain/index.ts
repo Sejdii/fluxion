@@ -1,9 +1,9 @@
-export { countedDays } from './calendar/counted-days.js';
-export { overlapOf } from './calendar/date-range.js';
-export type { DateRange, InstantRange } from './calendar/date-range.js';
-export { DAY_MS, dayAfter, dayBefore, dayCount, isoDate, utcDay } from './calendar/dates.js';
-export { bucketsOf } from './calendar/periods.js';
-export type { Bucketing, PeriodBucket } from './calendar/periods.js';
+export { countedDays } from '#src/domain/calendar/counted-days.ts';
+export { overlapOf } from '#src/domain/calendar/date-range.ts';
+export type { DateRange, InstantRange } from '#src/domain/calendar/date-range.ts';
+export { DAY_MS, dayAfter, dayBefore, dayCount, isoDate, utcDay } from '#src/domain/calendar/dates.ts';
+export { bucketsOf } from '#src/domain/calendar/periods.ts';
+export type { Bucketing, PeriodBucket } from '#src/domain/calendar/periods.ts';
 export {
   DAY_PERIOD_MAX_MONTHS,
   EARLIEST_DATE,
@@ -12,15 +12,15 @@ export {
   PERIODS,
   ReversedRangeError,
   resolveRange,
-} from './calendar/range.js';
-export type { Period, QueryPeriod } from './calendar/range.js';
-export { resolvePeriods } from './calendar/resolve-periods.js';
-export type { PeriodRequest } from './calendar/resolve-periods.js';
-export { NoSprintError, isValidSprint } from './calendar/sprint.js';
-export type { ShownSprint, Sprint } from './calendar/sprint.js';
-export { MINUTES_PER_HOUR, UTC, calendarDateOf, calendarZoneOf, clockAt } from './calendar/time-zone.js';
-export { instantsCovering, utcDatesCovering } from './calendar/time-zone.js';
-export type { ClockReading } from './calendar/time-zone.js';
+} from '#src/domain/calendar/range.ts';
+export type { Period, QueryPeriod } from '#src/domain/calendar/range.ts';
+export { resolvePeriods } from '#src/domain/calendar/resolve-periods.ts';
+export type { PeriodRequest, ResolvedPeriods } from '#src/domain/calendar/resolve-periods.ts';
+export { NoSprintError, isValidSprint } from '#src/domain/calendar/sprint.ts';
+export type { ShownSprint, Sprint } from '#src/domain/calendar/sprint.ts';
+export { MINUTES_PER_HOUR, UTC, calendarDateOf, calendarZoneOf, clockAt } from '#src/domain/calendar/time-zone.ts';
+export { instantsCovering, utcDatesCovering } from '#src/domain/calendar/time-zone.ts';
+export type { ClockReading } from '#src/domain/calendar/time-zone.ts';
 export {
   MONDAY_FIRST,
   isWorkingWeekday,
@@ -29,23 +29,23 @@ export {
   workingDayHours,
   workingHoursBetween,
   workingMinutesOf,
-} from './calendar/work-schedule.js';
-export type { Weekday, WorkSchedule, WorkScheduleInput } from './calendar/work-schedule.js';
-export { DataError, UsageError } from './errors.js';
-export { overrideWorkSchedule } from './override-work-schedule.js';
-export { InMemorySprintSetting } from './sprint-setting.js';
-export type { SprintSetting } from './sprint-setting.js';
-export { createSprintUseCases, sprintOfPeriod, withSprint } from './sprint-use-cases.js';
-export type { SprintUseCasePorts, SprintUseCases } from './sprint-use-cases.js';
-export { createDashboardUseCases } from './dashboard-use-cases.js';
+} from '#src/domain/calendar/work-schedule.ts';
+export type { Weekday, WorkSchedule, WorkScheduleInput } from '#src/domain/calendar/work-schedule.ts';
+export { DataError, UsageError } from '#src/domain/errors.ts';
+export { overrideWorkSchedule } from '#src/domain/override-work-schedule.ts';
+export { InMemorySprintSetting } from '#src/domain/sprint-setting.ts';
+export type { SprintSetting } from '#src/domain/sprint-setting.ts';
+export { createSprintUseCases, sprintOfPeriod, withSprint } from '#src/domain/sprint-use-cases.ts';
+export type { SprintUseCasePorts, SprintUseCases } from '#src/domain/sprint-use-cases.ts';
+export { createDashboardUseCases } from '#src/domain/dashboard-use-cases.ts';
 export type {
   DashboardUseCasePorts,
   DashboardUseCases,
   GroupsQuery,
   RepositoryChoices,
-} from './dashboard-use-cases.js';
-export { queryResolverOf, scheduleOverride } from './query-resolver.js';
-export type { DashboardQuery, QueryResolverPorts } from './query-resolver.js';
+} from '#src/domain/dashboard-use-cases.ts';
+export { queryResolverOf, scheduleOverride } from '#src/domain/query-resolver.ts';
+export type { DashboardQuery, QueryResolverPorts } from '#src/domain/query-resolver.ts';
 export type {
   GroupAvailability,
   GroupListing,
@@ -53,10 +53,10 @@ export type {
   LoadingMessage,
   MetricGroup,
   Repository,
-} from './metric-group.js';
-export type { DashboardProgress, ProgressListener } from './progress.js';
-export { summariesOf } from './metric-info.js';
-export type { MetricInfo, MetricSummary } from './metric-info.js';
+} from '#src/domain/metric-group.ts';
+export type { DashboardProgress, ProgressListener } from '#src/domain/progress.ts';
+export { summariesOf } from '#src/domain/metric-info.ts';
+export type { MetricInfo, MetricSummary } from '#src/domain/metric-info.ts';
 export {
   OptionNotAcceptedError,
   checkOptionValue,
@@ -64,27 +64,27 @@ export {
   declaredBy,
   declares,
   describedOptions,
-} from './metric-option.js';
-export type { DeclaredMetricOption, MetricOption, MetricOptions, OptionSpec } from './metric-option.js';
-export type { GroupMetric, GroupResult, GroupRow, GroupSummary } from './result/group-result.js';
-export type { MetricResult, MetricRow } from './result/metric-result.js';
-export type { ChartDimension, MetricChart } from './result/metric-chart.js';
-export type { NoticePanel, NoticeTone, Panel } from './result/panel.js';
-export type { ViewKind } from './result/view-kind.js';
-export type { Coverage } from './statistics/coverage.js';
-export { LOW_SAMPLE_THRESHOLD, isLowSample } from './statistics/low-sample.js';
-export { percentShare } from './statistics/percent-share.js';
-export { NEUTRAL_JUDGEMENT, presentationOf } from './statistics/presentation.js';
+} from '#src/domain/metric-option.ts';
+export type { DeclaredMetricOption, MetricOption, MetricOptions, OptionSpec } from '#src/domain/metric-option.ts';
+export type { GroupMetric, GroupResult, GroupRow, GroupSummary } from '#src/domain/result/group-result.ts';
+export type { MetricResult, MetricRow } from '#src/domain/result/metric-result.ts';
+export type { ChartDimension, MetricChart } from '#src/domain/result/metric-chart.ts';
+export type { NoticePanel, NoticeTone, Panel } from '#src/domain/result/panel.ts';
+export type { ViewKind } from '#src/domain/result/view-kind.ts';
+export type { Coverage } from '#src/domain/statistics/coverage.ts';
+export { LOW_SAMPLE_THRESHOLD, isLowSample } from '#src/domain/statistics/low-sample.ts';
+export { percentShare } from '#src/domain/statistics/percent-share.ts';
+export { NEUTRAL_JUDGEMENT, presentationOf } from '#src/domain/statistics/presentation.ts';
 export type {
   Judgement,
   MetricPresentation,
   Preference,
   Presentation,
   UnplacedPresentation,
-} from './statistics/presentation.js';
-export { summaryOf } from './statistics/sample-summary.js';
-export type { SampleSummary } from './statistics/sample-summary.js';
-export { shareOf, sharePanelOf } from './statistics/share-panel.js';
+} from '#src/domain/statistics/presentation.ts';
+export { summaryOf } from '#src/domain/statistics/sample-summary.ts';
+export type { SampleSummary } from '#src/domain/statistics/sample-summary.ts';
+export { shareOf, sharePanelOf } from '#src/domain/statistics/share-panel.ts';
 export type {
   ShareCount,
   SharePanel,
@@ -93,10 +93,10 @@ export type {
   SharePanelSummary,
   SharePanelWording,
   SharePeriod,
-} from './statistics/share-panel.js';
-export { medianOf, rounded, summarize } from './statistics/statistics.js';
-export type { Statistic } from './statistics/statistics.js';
-export { trendOf } from './statistics/trend.js';
+} from '#src/domain/statistics/share-panel.ts';
+export { medianOf, rounded, summarize } from '#src/domain/statistics/statistics.ts';
+export type { Statistic } from '#src/domain/statistics/statistics.ts';
+export { trendOf } from '#src/domain/statistics/trend.ts';
 export type {
   NotEnoughPeriods,
   Trend,
@@ -107,4 +107,4 @@ export type {
   TrendPoint,
   TrendRow,
   TrendVerdict,
-} from './statistics/trend.js';
+} from '#src/domain/statistics/trend.ts';

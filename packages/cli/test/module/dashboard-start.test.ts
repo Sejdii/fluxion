@@ -1,10 +1,10 @@
 import { InMemoryDefaultPortSetting } from '@fluxion/workspace';
 import type { RunningServer, ServerDependencies } from '@fluxion/server';
 import { afterEach, expect, test } from 'vitest';
-import { composeCli, startDashboard } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { locatorOf } from '../fake-locator.js';
-import { outcomeOf, printed } from '../run-cli.js';
+import { composeCli, startDashboard } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { locatorOf } from '../fake-locator.ts';
+import { outcomeOf, printed } from '../run-cli.ts';
 
 const checkouts = ['web', 'api'].map((name) => ({
   path: name,

@@ -1,4 +1,4 @@
-import { runCli, type CliDependencies } from '../src/program.js';
+import { runCli, type CliDependencies } from '../src/program.ts';
 
 export async function outcomeOf(dependencies: CliDependencies, args: string[]) {
   const outcome = { code: -1, stdout: '', stderr: '' };

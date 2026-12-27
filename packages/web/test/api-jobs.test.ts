@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
-import { fetchGroupResult, runJob } from '../src/api.js';
-import { queryString } from '../src/query.js';
-import { httpSource } from '../../pull-requests/src/web/index.js';
-import { KIT } from '../src/kit.js';
-import type { Query } from '../src/query.js';
+import { fetchGroupResult, runJob } from '../src/api.ts';
+import { queryString } from '../src/query.ts';
+import { httpSource } from '@fluxion/pull-requests/web';
+import { KIT } from '../src/kit.tsx';
+import type { Query } from '../src/query.ts';
 
 const query: Omit<Query, 'onlyAuthor'> = {
   repos: ['app'],

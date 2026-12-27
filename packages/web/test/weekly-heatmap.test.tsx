@@ -2,15 +2,15 @@ import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { WeeklyHeatmapView, PullRequestMetricPanel } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Detail } from '../src/Detail.js';
-import { WeeklyHeatmapFigure } from '../../pull-requests/src/web/index.js';
-import type { Moment } from '../../pull-requests/src/web/index.js';
-import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.js';
-import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.js';
-import { presented } from './builders/presentation.js';
-import { aSummary } from './builders/summary.js';
-import { aTrend } from './builders/trend.js';
-import { GIT, PR } from './builders/products.js';
+import { Detail } from '../src/Detail.tsx';
+import { WeeklyHeatmapFigure } from '@fluxion/pull-requests/web';
+import type { Moment } from '@fluxion/pull-requests/web';
+import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.ts';
+import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.ts';
+import { presented } from './builders/presentation.ts';
+import { aSummary } from './builders/summary.ts';
+import { aTrend } from './builders/trend.ts';
+import { GIT, PR } from './builders/products.ts';
 
 function view(overrides: Partial<WeeklyHeatmapView> = {}): WeeklyHeatmapView {
   return {

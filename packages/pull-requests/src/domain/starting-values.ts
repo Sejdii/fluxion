@@ -1,5 +1,5 @@
-import type { Migration } from './repositories/migration.js';
-import type { MigrationSources } from './repository-selection.js';
+import type { Migration } from './repositories/migration.ts';
+import type { MigrationSources } from './repository-selection.ts';
 import type { WorkSchedule } from '@fluxion/insight';
 
 export interface StartingChoices {
