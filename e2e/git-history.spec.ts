@@ -48,7 +48,7 @@ test('gitHistoryHasFourChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', asy
   await expect(page.getByRole('img', { name: 'Lines changed per period' })).toBeVisible();
   const rail = page.getByRole('listbox', { name: 'Metrics' });
   await expect(rail.getByRole('option')).toHaveCount(4);
-  await expect(rail.getByRole('option', { selected: true })).toHaveText(/Lines of code/);
+  await expect(rail.getByRole('option', { selected: true })).toHaveText(/Lines changed/);
   expect(requests.some((path) => path.startsWith('/api/git/jobs'))).toBe(true);
   expect(requests.some((path) => path.startsWith('/api/pr'))).toBe(false);
   const before = requests.length;
@@ -61,7 +61,7 @@ test('gitHistoryHasFourChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', asy
   await rail.getByRole('option', { name: /^Commits/ }).click();
   await expect(page.getByRole('img', { name: 'Commits per period' })).toBeVisible();
   await expect(lines).toHaveCount(0);
-  await rail.getByRole('option', { name: /^Lines of code/ }).click();
+  await rail.getByRole('option', { name: /^Lines changed/ }).click();
   await expect(page.getByRole('img', { name: 'Daily rate of lines deleted per period' })).toBeVisible();
   expect(requests).toHaveLength(before);
 });
