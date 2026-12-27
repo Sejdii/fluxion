@@ -8,7 +8,7 @@ import {
   type Weekday,
   type WorkSchedule,
 } from '@fluxion/insight';
-import type { PullRequestActivity } from '../source/pull-request-source.js';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 
 export interface CalendarHeatmapCell {
   date: string;

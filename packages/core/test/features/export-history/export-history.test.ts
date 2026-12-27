@@ -10,7 +10,7 @@ import {
   sourceWith,
   web,
 } from '../../repositories/migration-fixtures.js';
-import { exported } from './export-fixtures.js';
+import { exported } from '../../../../pull-requests/test/domain/export-history/export-fixtures.js';
 
 const request = {
   family: 'pr',

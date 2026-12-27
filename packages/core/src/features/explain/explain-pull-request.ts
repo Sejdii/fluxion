@@ -10,7 +10,7 @@ import {
   type PullRequestSource,
   type RepositoryFinder,
   type RepositoryRef,
-} from '../../source/pull-request-source.js';
+} from '@fluxion/pull-requests';
 import { firstResponseOf, readyForReviewAt, type FirstResponse } from '../../metrics/review-time.js';
 import { rounded } from '@fluxion/insight';
 import { valuesOfPullRequest, type MetricValue } from '../../metrics/registry.js';

@@ -11,6 +11,7 @@ export default defineConfig({
       { extends: true, test: { name: 'workspace', include: ['packages/workspace/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'people', include: ['packages/people/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'github', include: ['packages/github/test/**/*.test.{ts,tsx}'] } },
+      { extends: true, test: { name: 'pull-requests', include: ['packages/pull-requests/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'adapters', include: ['packages/adapters/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'chart', include: ['packages/chart/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'web', include: ['packages/web/test/**/*.test.{ts,tsx}'] } },
@@ -20,12 +21,11 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['packages/core/**/*.ts', 'packages/{insight,workspace,people}/src/domain/**/*.ts'],
+      include: ['packages/core/**/*.ts', 'packages/{insight,workspace,people,pull-requests}/src/domain/**/*.ts'],
       exclude: [
         '**/*.test.ts',
         'packages/core/test/read-pull-requests.ts',
         'packages/core/test/use-case-fakes.ts',
-        'packages/core/test/use-cases/in-memory-folder.ts',
         'packages/core/test/use-cases/dashboard-world.ts',
         'packages/core/test/features/lines-changed/git-read.ts',
       ],

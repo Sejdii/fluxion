@@ -4,10 +4,10 @@ import { explainPullRequest, type Explanation } from '../features/explain/explai
 import { queryMetric } from '../features/query-metric/query-metric.js';
 import type { MetricPorts } from '../metric-ports.js';
 import type { RepositoryLocator } from '@fluxion/workspace';
-import type { RepositoryIdentifier } from '../source/repository-identifier.js';
-import type { PullRequestSource } from '../source/pull-request-source.js';
+import type { RepositoryIdentifier } from '@fluxion/pull-requests';
+import type { PullRequestSource } from '@fluxion/pull-requests';
 import { withSprint, type MetricQueries } from './metric-query.js';
-import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.js';
+import { locatedRepositories, migrationPorts, type MigrationSources } from '@fluxion/pull-requests';
 
 export interface ExplainQuery {
   number: number;

@@ -1,4 +1,4 @@
-import type { FetchedPullRequest } from '../source/pull-request-source.js';
+import type { FetchedPullRequest } from '@fluxion/pull-requests';
 import type { AgentRule } from './agent-prs.js';
 import { firstResponseOf } from './review-time.js';
 

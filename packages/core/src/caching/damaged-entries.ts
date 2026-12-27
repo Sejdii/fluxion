@@ -1,7 +1,7 @@
 import type { DateRange } from '@fluxion/insight';
 import type { Panel } from '@fluxion/insight';
-import { locationName } from '../repositories/location.js';
-import type { RepositoryRef } from '../source/pull-request-source.js';
+import { locationName } from '@fluxion/pull-requests';
+import type { RepositoryRef } from '@fluxion/pull-requests';
 
 export interface DamagedEntries {
   repository: string;

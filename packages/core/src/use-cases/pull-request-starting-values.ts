@@ -1,5 +1,5 @@
-import type { Migration } from '../repositories/migration.js';
-import type { MigrationSources } from './repository-selection.js';
+import type { Migration } from '@fluxion/pull-requests';
+import type { MigrationSources } from '@fluxion/pull-requests';
 import type { StartingChoices } from './starting-values.js';
 
 export interface StartingValues extends StartingChoices {

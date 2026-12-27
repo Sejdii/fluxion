@@ -1,4 +1,4 @@
-import { selectedHistoryOf } from '../../repositories/selected-history.js';
+import { selectedHistoryOf } from '@fluxion/pull-requests';
 import { type DateRange, resolveRange, calendarDateOf, calendarZoneOf, type WorkSchedule } from '@fluxion/insight';
 import type { MetricPorts } from '../../metric-ports.js';
 

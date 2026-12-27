@@ -10,7 +10,7 @@ import {
   type PullRequestGroupPorts,
 } from '../src/index.js';
 import type { MetricPorts } from '../src/metric-ports.js';
-import { checkoutsAt } from './use-cases/in-memory-folder.js';
+import { checkoutsAt } from '../../pull-requests/test/domain/in-memory-folder.js';
 
 type ReadPorts = MetricPorts & { localCache?: LocalCacheReader };
 

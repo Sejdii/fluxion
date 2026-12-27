@@ -1,5 +1,5 @@
 import type { LocalCache, RepositoryUsage } from '../../caching/local-cache.js';
-import { locationName } from '../../repositories/location.js';
+import { locationName } from '@fluxion/pull-requests';
 
 export interface LocalCacheSummary {
   autoSave: boolean;

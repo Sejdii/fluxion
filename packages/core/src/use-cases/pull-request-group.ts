@@ -5,7 +5,7 @@ import { queryDashboard } from '../features/dashboard/dashboard-query.js';
 import type { GroupListing, MetricGroup, Repository } from '@fluxion/insight';
 import { knownOptions } from '../metrics/metric-option.js';
 import { chartCountOf, infosOf } from '../metrics/registry.js';
-import type { PullRequestSource } from '../source/pull-request-source.js';
+import type { PullRequestSource } from '@fluxion/pull-requests';
 import { scheduleOverride } from '@fluxion/insight';
 import { pullRequestViewOf, type PullRequestViewPorts } from './pull-request-view.js';
 import { sessionCached } from './session-cached.js';

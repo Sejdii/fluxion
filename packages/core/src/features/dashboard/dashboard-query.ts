@@ -1,6 +1,6 @@
 import type { GroupMetric, GroupResult, GroupRow } from '@fluxion/insight';
 import { trendOf } from '@fluxion/insight';
-import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
+import { selectedHistoryOf, type SelectedHistory } from '@fluxion/pull-requests';
 import { type ProgressListener } from '@fluxion/insight';
 import { trackMonths } from './dashboard-progress.js';
 import { pullRequestSummaryOf, type PullRequestSummary, type Sample } from '../../metrics/pull-request-summary.js';
@@ -16,7 +16,7 @@ import {
   type WorkSchedule,
   type Sprint,
 } from '@fluxion/insight';
-import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
+import { displayName, type PullRequestActivity, type RepositoryRef } from '@fluxion/pull-requests';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { AgentRule } from '../../metrics/agent-prs.js';
 import { declares } from '@fluxion/insight';
@@ -41,7 +41,7 @@ import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '.
 import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
 import { localCacheCoverageOf, type LocalCacheCoverage, type LocalCachePanel } from './local-cache-coverage.js';
-import type { MigrationPanel } from '../../repositories/migration.js';
+import type { MigrationPanel } from '@fluxion/pull-requests';
 
 export interface DashboardPorts extends MetricPorts {
   localCache: LocalCacheReader;

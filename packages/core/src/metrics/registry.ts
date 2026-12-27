@@ -1,4 +1,4 @@
-import type { PullRequestActivity } from '../source/pull-request-source.js';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 import { gitMetrics } from './definitions/git.js';
 import { pullRequestMetrics } from './definitions/pull-request.js';
 import type { PullRequestMetricDefinition } from './definitions/types.js';

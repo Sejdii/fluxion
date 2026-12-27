@@ -1,6 +1,6 @@
 import type { AgentRule } from './agent-prs.js';
 import { DELETED_ACCOUNT, isHuman, isHumanReviewer } from './human-reviewer.js';
-import type { FetchedPullRequest, PullRequestActivity, ReviewActivity } from '../source/pull-request-source.js';
+import type { FetchedPullRequest, PullRequestActivity, ReviewActivity } from '@fluxion/pull-requests';
 
 export function prSize(pullRequest: PullRequestActivity): number {
   return pullRequest.additions + pullRequest.deletions;

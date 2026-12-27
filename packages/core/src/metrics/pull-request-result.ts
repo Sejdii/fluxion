@@ -1,5 +1,5 @@
 import type { DamagedEntries } from '../caching/damaged-entries.js';
-import type { MigrationFacts } from '../repositories/migration.js';
+import type { MigrationFacts } from '@fluxion/pull-requests';
 import type { AgentTally } from './agent-tally.js';
 import type { Distribution } from './distribution.js';
 import type { MetricResult, MetricRow } from '@fluxion/insight';

@@ -1,0 +1,16 @@
+{
+  "name": "@fluxion/pull-requests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/domain/index.ts",
+    "./adapters": "./src/adapters/index.ts"
+  },
+  "dependencies": {
+    "@fluxion/github": "workspace:*",
+    "@fluxion/insight": "workspace:*",
+    "@fluxion/workspace": "workspace:*",
+    "yaml": "^2.9.1"
+  }
+}

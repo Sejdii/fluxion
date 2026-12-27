@@ -1,12 +1,12 @@
 import type { AgentListSetting } from '@fluxion/people';
 import type { LocalCacheReader } from '../caching/local-cache.js';
 import type { DashboardPorts } from '../features/dashboard/dashboard-query.js';
-import type { ExportReader } from '../repositories/export-store.js';
-import type { Migration } from '../repositories/migration.js';
+import type { ExportReader } from '@fluxion/pull-requests';
+import type { Migration } from '@fluxion/pull-requests';
 import { selectRepositories, type RepositoryLocator, type RepositorySelection } from '@fluxion/workspace';
-import type { RepositoryIdentifier } from '../source/repository-identifier.js';
-import type { PullRequestSource } from '../source/pull-request-source.js';
-import { locatedRepositories, type MigrationSources } from './repository-selection.js';
+import type { RepositoryIdentifier } from '@fluxion/pull-requests';
+import type { PullRequestSource } from '@fluxion/pull-requests';
+import { locatedRepositories, type MigrationSources } from '@fluxion/pull-requests';
 import { NO_STARTING_VALUES, type StartingValues } from './pull-request-starting-values.js';
 
 export interface PullRequestViewPorts extends Pick<MigrationSources, 'exportStore'> {

@@ -10,10 +10,10 @@ import {
   type LocalCacheSummary,
 } from '../features/local-cache-storage/local-cache-status.js';
 import { saveRangeToLocalCache, type SaveOutcome } from '../features/save-range/save-range.js';
-import type { PullRequestSource, RepositoryRef } from '../source/pull-request-source.js';
+import type { PullRequestSource, RepositoryRef } from '@fluxion/pull-requests';
 import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from '@fluxion/insight';
 import { pullRequestViewOf, type PullRequestView, type PullRequestViewPorts } from './pull-request-view.js';
-import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.js';
+import { locatedRepositories, migrationPorts, type MigrationSources } from '@fluxion/pull-requests';
 
 export interface RangeToSave {
   since?: string;

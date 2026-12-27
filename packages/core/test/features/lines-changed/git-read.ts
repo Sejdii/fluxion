@@ -10,7 +10,7 @@ import {
   type GroupQuery,
   type WorkSchedule,
 } from '../../../src/index.js';
-import { checkoutsAt } from '../../use-cases/in-memory-folder.js';
+import { checkoutsAt } from '../../../../pull-requests/test/domain/in-memory-folder.js';
 
 export const NOW = new Date('2026-05-20T10:00:00Z');
 export const repository = { path: '/work/app', name: 'acme/app' };

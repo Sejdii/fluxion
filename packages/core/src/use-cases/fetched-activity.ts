@@ -2,7 +2,7 @@ import { autoSaving, type AutoSaveSetting } from '../caching/auto-save.js';
 import { InMemoryCache } from '../caching/cache.js';
 import { CachingPullRequestSource } from '../caching/caching-pull-request-source.js';
 import type { LocalCache } from '../caching/local-cache.js';
-import type { PullRequestSource } from '../source/pull-request-source.js';
+import type { PullRequestSource } from '@fluxion/pull-requests';
 
 export interface FetchedActivityPorts {
   pullRequests: PullRequestSource;

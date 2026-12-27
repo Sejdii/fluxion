@@ -1,5 +1,5 @@
 import { shareOf } from '@fluxion/insight';
-import type { PullRequestActivity } from '../../source/pull-request-source.js';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 import type { Measurement } from '../measurement.js';
 import type { PanelMetricDefinition, SharePanelDeclaration } from './types.js';
 
