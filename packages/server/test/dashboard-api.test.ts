@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { fakeDependencies } from './fake-dependencies.js';
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type DashboardQuery } from '@fluxion/insight';
-import type { Dashboard, CountQuery } from '@fluxion/pull-requests';
+import type { Dashboard } from '@fluxion/pull-requests';
 import type { RepositoryOption } from '@fluxion/workspace';
-import { createDashboardServer, type ServerDependencies } from '../src/index.js';
+import { createDashboardServer } from '../src/index.js';
 
 const dashboard: Dashboard = {
   period: 'monthly',
@@ -23,28 +23,17 @@ const options: RepositoryOption[] = [{ path: 'app', name: 'acme/app', host: 'git
 
 interface Harness {
   queries: DashboardQuery[];
-  counts: CountQuery[];
   refreshes: number;
   request(path: string): Promise<Response>;
   start(path: string): Promise<Response>;
-}
-
-function countingInto(counts: CountQuery[]): ServerDependencies['pullRequests'] {
-  return {
-    count: (request) => {
-      counts.push(request);
-      return Promise.resolve({ range: { since: '2026-01-01', until: '2026-02-01' }, count: 7 });
-    },
-  };
 }
 
 function harness(
   query: (query: DashboardQuery) => Promise<Dashboard> = () => Promise.resolve(dashboard),
   staticRoot = '/srv/web',
 ): Harness {
-  const state = { queries: [] as DashboardQuery[], counts: [] as CountQuery[], refreshes: 0 };
+  const state = { queries: [] as DashboardQuery[], refreshes: 0 };
   const useCase = fakeDependencies({
-    pullRequests: countingInto(state.counts),
     dashboard: {
       read: (_group, request) => {
         state.queries.push(request);
@@ -216,18 +205,6 @@ test('relativeStaticRootIsRejected', () => {
   expect(() => harness(undefined, 'packages/web/dist')).toThrow('Static root must be an absolute path');
 });
 
-test('apiPrCountReturnsTheCountAndMapsQueryParameters', async () => {
-  const api = harness();
-
-  const response = await api.request('/api/pr/count?repos=a,b&since=2026-01-01&until=2026-02-01');
-
-  expect([response.status, await response.json(), api.counts]).toEqual([
-    200,
-    { range: { since: '2026-01-01', until: '2026-02-01' }, count: 7 },
-    [{ since: '2026-01-01', until: '2026-02-01', repos: ['a', 'b'] }],
-  ]);
-});
-
 test.each(['compare=never', 'compare=sometimes', 'compare=', 'largeLoadThreshold=1500', 'largeLoadThreshold=0'])(
   'apiPrIgnoresTheFormerComparisonParameter %s',
   async (parameter) => {
@@ -238,24 +215,6 @@ test.each(['compare=never', 'compare=sometimes', 'compare=', 'largeLoadThreshold
     expect([response.status, api.queries]).toEqual([200, [{ period: 'monthly' }]]);
   },
 );
-
-test('apiPrCountPassesTheWorkScheduleToTheUseCase', async () => {
-  const api = harness();
-
-  await api.request('/api/pr/count?workDays=mon&workHours=07:00-18:00&timezone=Europe/Warsaw');
-
-  expect(api.counts).toEqual([
-    { workSchedule: { days: ['mon'], start: '07:00', end: '18:00', timeZone: 'Europe/Warsaw' } },
-  ]);
-});
-
-test('apiPrCountPassesATurnedOffWorkScheduleToTheUseCase', async () => {
-  const api = harness();
-
-  await api.request('/api/pr/count?workSchedule=off');
-
-  expect(api.counts).toEqual([{ workSchedule: null }]);
-});
 
 test('apiCalendarReturnsTheTimeZoneOfTheServerSchedule', async () => {
   const api = harness();

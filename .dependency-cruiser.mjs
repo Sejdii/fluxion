@@ -68,7 +68,7 @@ export default {
       name: 'insight-only-via-entries',
       severity: 'error',
       from: { pathNot: '^packages/insight/' },
-      to: { path: '^packages/insight/src/', pathNot: '^packages/insight/src/(domain|adapters)/index\\.ts$' },
+      to: { path: '^packages/insight/src/', pathNot: '^packages/insight/src/(domain|adapters|http)/index\\.ts$' },
     },
     {
       name: 'workspace-domain-imports-nothing-outward',
@@ -187,7 +187,7 @@ export default {
       from: { pathNot: '^packages/pull-requests/' },
       to: {
         path: '^packages/pull-requests/src/',
-        pathNot: '^packages/pull-requests/src/(domain|adapters)/index\\.ts$',
+        pathNot: '^packages/pull-requests/src/(domain|adapters|http)/index\\.ts$',
       },
     },
     {
@@ -200,7 +200,10 @@ export default {
       name: 'server-imports-only-domain',
       severity: 'error',
       from: { path: '^packages/server/src/' },
-      to: { path: '^packages/', pathNot: '^packages/(server|(insight|workspace|people|pull-requests)/src/domain)/' },
+      to: {
+        path: '^packages/',
+        pathNot: '^packages/(server|insight/src/(domain|http)|(workspace|people|pull-requests)/src/domain)/',
+      },
     },
     {
       name: 'server-tests-may-also-use-pull-requests-doubles',
@@ -208,8 +211,21 @@ export default {
       from: { path: '^packages/server/test/' },
       to: {
         path: '^packages/',
-        pathNot: '^packages/(server|(insight|workspace|people|pull-requests)/src/domain|pull-requests/test/domain)/',
+        pathNot:
+          '^packages/(server|insight/src/(domain|http)|(workspace|people|pull-requests)/src/domain|pull-requests/test/domain)/',
       },
+    },
+    {
+      name: 'http-parts-never-import-adapters',
+      severity: 'error',
+      from: { path: '^packages/[^/]+/src/http/' },
+      to: { path: '^packages/[^/]+/src/adapters/' },
+    },
+    {
+      name: 'adapters-never-import-http-parts',
+      severity: 'error',
+      from: { path: '^packages/[^/]+/src/adapters/' },
+      to: { path: '^packages/[^/]+/src/http/' },
     },
     {
       name: 'only-cli-imports-server',

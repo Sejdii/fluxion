@@ -9,9 +9,11 @@
   "dependencies": {
     "@fluxion/insight": "workspace:*",
     "@fluxion/people": "workspace:*",
-    "@fluxion/pull-requests": "workspace:*",
     "@fluxion/workspace": "workspace:*",
     "@hono/node-server": "^2.1.13",
     "hono": "^5.0.4"
+  },
+  "devDependencies": {
+    "@fluxion/pull-requests": "workspace:*"
   }
 }

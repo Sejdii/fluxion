@@ -34,6 +34,7 @@ import {
   type RunningServer,
   type ServerDependencies,
 } from '@fluxion/server';
+import { pullRequestRoutes } from '@fluxion/pull-requests/http';
 import { openBrowser } from './open-browser.js';
 import type { CliDependencies, RunServe } from './program.js';
 
@@ -60,14 +61,15 @@ export async function composeDashboard(
   const ports = { ...adapters, fetchedActivity, start: await readStartingValues(adapters, choices) };
   const pullRequests = createPullRequestGroup(ports);
   const groups = [pullRequests, createGitHistoryGroup(ports)];
+  const dashboard = createDashboardUseCases({
+    ...ports,
+    groups,
+    repositories: selectRepositories(ports.repositories, ports.start.repos),
+  });
+  const localCache = createLocalCacheUseCases(ports);
   return {
-    dashboard: createDashboardUseCases({
-      ...ports,
-      groups,
-      repositories: selectRepositories(ports.repositories, ports.start.repos),
-    }),
-    pullRequests,
-    localCache: createLocalCacheUseCases(ports),
+    dashboard,
+    routes: [pullRequestRoutes({ dashboard, pullRequests, localCache })],
     sprint: createSprintUseCases(adapters),
     agents: createAgentListUseCases(adapters),
   };

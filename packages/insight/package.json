@@ -5,6 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/domain/index.ts",
-    "./adapters": "./src/adapters/index.ts"
+    "./adapters": "./src/adapters/index.ts",
+    "./http": "./src/http/index.ts"
+  },
+  "dependencies": {
+    "hono": "^5.0.4"
   }
 }

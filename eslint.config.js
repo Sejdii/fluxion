@@ -152,7 +152,7 @@ export default defineConfig(
     rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInDomain, ...behaviourInIndex] },
   },
   {
-    files: ['packages/server/src/**/*.ts', 'packages/cli/src/**/*.ts'],
+    files: ['packages/server/src/**/*.ts', 'packages/cli/src/**/*.ts', 'packages/*/src/http/**/*.ts'],
     ignores: ['packages/cli/src/composition.ts'],
     rules: {
       'no-restricted-imports': [
@@ -166,6 +166,7 @@ export default defineConfig(
                 '@fluxion/people',
                 '@fluxion/pull-requests',
                 '@fluxion/git-history',
+                '**/domain/index.js',
               ],
               importNamePattern: factories,
               message: NO_FACTORY,

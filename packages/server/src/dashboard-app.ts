@@ -1,155 +1,29 @@
 import { isAbsolute } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
+import { UsageError, type DashboardProgress, type GroupResult } from '@fluxion/insight';
 import {
-  DataError,
-  UsageError,
-  parseWorkSchedule,
-  type GroupResult,
-  type DashboardProgress,
-  type DashboardQuery,
-  type WorkSchedule,
-  checkOptionValue,
-  type MetricOption,
-  type MetricOptions,
-} from '@fluxion/insight';
+  addJobPolling,
+  answerError,
+  answerStartedJob,
+  dashboardRequestOf,
+  Jobs,
+  groupsRequestOf,
+} from '@fluxion/insight/http';
 import type { AgentEntry } from '@fluxion/people';
-import { type LocalCacheCoverage, parseLocationName, type CountQuery } from '@fluxion/pull-requests';
 import { Hono, type Context } from 'hono';
-import { Jobs, settledWithin, type Job } from './jobs.js';
 import type { ServerDependencies } from './server-dependencies.js';
 
 const QUICK_ANSWER_MS = 1000;
-const HTTP_ACCEPTED = 202;
-const HTTP_BAD_REQUEST = 400;
-const HTTP_NOT_FOUND = 404;
-const HTTP_BAD_GATEWAY = 502;
-const HTTP_INTERNAL_ERROR = 500;
-
-function splitRepos(value: string | undefined): string[] | undefined {
-  const paths = (value ?? '')
-    .split(',')
-    .map((path) => path.trim())
-    .filter((path) => path !== '');
-  return paths.length === 0 ? undefined : paths;
-}
-
-function workScheduleOf(params: URLSearchParams): WorkSchedule | null | undefined {
-  if (params.get('workSchedule') === 'off') return null;
-  const [days, hours, timeZone] = ['workDays', 'workHours', 'timezone'].map((name) => params.get(name) || undefined);
-  if (days === undefined && hours === undefined && timeZone === undefined) return undefined;
-  return parseWorkSchedule({ days, hours, timeZone });
-}
-
-function optionValue(params: URLSearchParams, { name, allowed }: MetricOption): string | true | undefined {
-  const value = params.get(name) || undefined;
-  if (allowed) return value;
-  return value === 'true' ? true : undefined;
-}
-
-function optionsOf(params: URLSearchParams, declared: readonly MetricOption[]): MetricOptions {
-  const given = declared.flatMap((option) => {
-    const value = optionValue(params, option);
-    if (value === undefined) return [];
-    checkOptionValue(option, value);
-    return [[option.name, value] as const];
-  });
-  return Object.fromEntries(given);
-}
-
-function queryOf(params: URLSearchParams, declared: readonly MetricOption[]): DashboardQuery {
-  const period = params.get('period');
-  if (!period) throw new UsageError('Missing query parameter "period"');
-  const query: DashboardQuery = { period };
-  const since = params.get('since');
-  const until = params.get('until');
-  const repos = splitRepos(params.get('repos') ?? undefined);
-  const workSchedule = workScheduleOf(params);
-  if (workSchedule !== undefined) query.workSchedule = workSchedule;
-  if (since) query.since = since;
-  if (until) query.until = until;
-  if (repos) query.repos = repos;
-  if (params.get('fitPeriod') === 'true') query.fitPeriod = true;
-  const options = optionsOf(params, declared);
-  if (Object.keys(options).length > 0) query.options = options;
-  return query;
-}
-
-function countQueryOf(params: URLSearchParams): CountQuery {
-  const query: CountQuery = {};
-  const workSchedule = workScheduleOf(params);
-  if (workSchedule !== undefined) query.workSchedule = workSchedule;
-  const since = params.get('since');
-  const until = params.get('until');
-  const repos = splitRepos(params.get('repos') ?? undefined);
-  if (since) query.since = since;
-  if (until) query.until = until;
-  if (repos) query.repos = repos;
-  return query;
-}
-
-function answerJob<Result, Progress>(context: Context, job: Job<Result, Progress>): Response {
-  const { outcome } = job;
-  if (!outcome) return context.json({ jobId: job.id, progress: job.progress }, HTTP_ACCEPTED);
-  if ('error' in outcome) throw outcome.error;
-  return context.json(outcome.result);
-}
 
 function addJobRoutes(app: Hono, { dashboard }: ServerDependencies, quickAnswerMs: number): void {
   dashboard.groupIds.forEach((id) => {
     const jobs = new Jobs<GroupResult, DashboardProgress>();
     app.post(`/api/${id}/jobs`, async (context) => {
-      const { query, refresh } = dashboardRequestOf(context, dashboard);
+      const { query, refresh } = dashboardRequestOf(context, dashboard.options);
       if (refresh) await dashboard.refresh();
-      const job = jobs.start((onProgress) => dashboard.read(id, query, onProgress));
-      await settledWithin(job, quickAnswerMs);
-      return answerJob(context, job);
+      return answerStartedJob(context, jobs, (onProgress) => dashboard.read(id, query, onProgress), quickAnswerMs);
     });
-    app.get(`/api/${id}/jobs/:id`, (context) => {
-      const job = jobs.find(context.req.param('id'));
-      return job ? answerJob(context, job) : context.json({ error: 'Unknown dashboard job' }, HTTP_NOT_FOUND);
-    });
-  });
-}
-
-function autoSaveOf(body: unknown): boolean {
-  const on = typeof body === 'object' && body !== null && 'on' in body ? body.on : undefined;
-  if (typeof on !== 'boolean') throw new UsageError('The body must be {"on": true} or {"on": false}');
-  return on;
-}
-
-function addDeletionRoutes(app: Hono, localCache: ServerDependencies['localCache']): void {
-  app.delete('/api/local-cache/repositories', async (context) => {
-    const name = context.req.query('name') ?? '';
-    const repository = parseLocationName(name);
-    if (!repository) throw new UsageError(`Invalid repository "${name}". Use host/owner/name`);
-    await localCache.clear(repository);
-    return context.json(await localCache.storage());
-  });
-  app.delete('/api/local-cache', async (context) => {
-    await localCache.clear();
-    return context.json(await localCache.storage());
-  });
-}
-
-function addLocalCacheRoutes(app: Hono, { localCache, dashboard }: ServerDependencies, quickAnswerMs: number): void {
-  const jobs = new Jobs<LocalCacheCoverage>();
-  app.get('/api/local-cache', async (context) => context.json(await localCache.status()));
-  app.get('/api/local-cache/storage', async (context) => context.json(await localCache.storage()));
-  addDeletionRoutes(app, localCache);
-  app.put('/api/local-cache/auto-save', async (context) => {
-    const on = autoSaveOf(await context.req.json().catch(() => undefined));
-    await localCache.turnAutoSave(on);
-    return context.json(await localCache.status());
-  });
-  app.post('/api/local-cache/jobs', async (context) => {
-    const { query } = dashboardRequestOf(context, dashboard);
-    const job = jobs.start(() => localCache.saveViewedRange(query));
-    await settledWithin(job, quickAnswerMs);
-    return answerJob(context, job);
-  });
-  app.get('/api/local-cache/jobs/:id', (context) => {
-    const job = jobs.find(context.req.param('id'));
-    return job ? answerJob(context, job) : context.json({ error: 'Unknown save job' }, HTTP_NOT_FOUND);
+    addJobPolling(app, `/api/${id}/jobs`, jobs, 'Unknown dashboard job');
   });
 }
 
@@ -180,18 +54,7 @@ function addAgentRoutes(app: Hono, { agents }: ServerDependencies): void {
 }
 
 function addGroupsRoute(app: Hono, { dashboard }: ServerDependencies): void {
-  app.get('/api/groups', async (context) => {
-    const params = new URL(context.req.url).searchParams;
-    const repos = splitRepos(params.get('repos') ?? undefined);
-    return context.json({
-      groups: await dashboard.groups({ refresh: params.get('refresh') === 'true', ...(repos ? { repos } : {}) }),
-    });
-  });
-}
-
-function dashboardRequestOf(context: Context, { options }: ServerDependencies['dashboard']) {
-  const params = new URL(context.req.url).searchParams;
-  return { query: queryOf(params, options), refresh: params.get('refresh') === 'true' };
+  app.get('/api/groups', async (context) => context.json({ groups: await dashboard.groups(groupsRequestOf(context)) }));
 }
 
 export interface DashboardAppOptions {
@@ -203,23 +66,15 @@ export function createDashboardApp(dependencies: ServerDependencies, options: Da
   const { staticRoot, quickAnswerMs = QUICK_ANSWER_MS } = options;
   if (!isAbsolute(staticRoot)) throw new Error(`Static root must be an absolute path, got "${staticRoot}"`);
   const app = new Hono();
-  const { dashboard, pullRequests } = dependencies;
+  const { dashboard, routes } = dependencies;
   addJobRoutes(app, dependencies, quickAnswerMs);
-  addLocalCacheRoutes(app, dependencies, quickAnswerMs);
-  app.get('/api/pr/count', async (context) =>
-    context.json(await pullRequests.count(countQueryOf(new URL(context.req.url).searchParams))),
-  );
+  routes.forEach((addRoutes) => addRoutes(app, { quickAnswerMs }));
   app.get('/api/calendar', (context) => context.json({ timeZone: dashboard.timeZone }));
   addGroupsRoute(app, dependencies);
   addSprintRoutes(app, dependencies);
   addAgentRoutes(app, dependencies);
   app.get('/api/repositories', async (context) => context.json({ repositories: await dashboard.repositories() }));
-  app.onError((error, context) => {
-    if (error instanceof UsageError) return context.json({ error: error.message }, HTTP_BAD_REQUEST);
-    if (error instanceof DataError) return context.json({ error: error.message }, HTTP_BAD_GATEWAY);
-    console.error(error);
-    return context.json({ error: 'Internal error' }, HTTP_INTERNAL_ERROR);
-  });
+  app.onError(answerError);
   app.use('*', serveStatic({ root: staticRoot }));
   return app;
 }
