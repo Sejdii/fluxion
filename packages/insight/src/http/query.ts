@@ -9,9 +9,9 @@ import {
   type WorkSchedule,
 } from '../domain/index.js';
 
-export type RangeQuery = Pick<DashboardQuery, 'since' | 'until' | 'repos' | 'workSchedule'>;
+type RangeQuery = Pick<DashboardQuery, 'since' | 'until' | 'repos' | 'workSchedule'>;
 
-export function splitRepos(value: string | undefined): string[] | undefined {
+function splitRepos(value: string | undefined): string[] | undefined {
   const paths = (value ?? '')
     .split(',')
     .map((path) => path.trim())
@@ -26,7 +26,7 @@ function workScheduleOf(params: URLSearchParams): WorkSchedule | null | undefine
   return parseWorkSchedule({ days, hours, timeZone });
 }
 
-export function rangeQueryOf(params: URLSearchParams): RangeQuery {
+function rangeQueryOf(params: URLSearchParams): RangeQuery {
   const query: RangeQuery = {};
   const workSchedule = workScheduleOf(params);
   const since = params.get('since');
@@ -65,7 +65,21 @@ function dashboardQueryOf(params: URLSearchParams, declared: readonly MetricOpti
   return query;
 }
 
+function paramsOf(context: Context): URLSearchParams {
+  return new URL(context.req.url).searchParams;
+}
+
+export function rangeRequestOf(context: Context): RangeQuery {
+  return rangeQueryOf(paramsOf(context));
+}
+
+export function groupsRequestOf(context: Context) {
+  const params = paramsOf(context);
+  const repos = splitRepos(params.get('repos') ?? undefined);
+  return { refresh: params.get('refresh') === 'true', ...(repos ? { repos } : {}) };
+}
+
 export function dashboardRequestOf(context: Context, declared: readonly MetricOption[]) {
-  const params = new URL(context.req.url).searchParams;
+  const params = paramsOf(context);
   return { query: dashboardQueryOf(params, declared), refresh: params.get('refresh') === 'true' };
 }

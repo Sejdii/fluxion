@@ -7,7 +7,7 @@ import {
   answerStartedJob,
   dashboardRequestOf,
   Jobs,
-  splitRepos,
+  groupsRequestOf,
 } from '@fluxion/insight/http';
 import type { AgentEntry } from '@fluxion/people';
 import { Hono, type Context } from 'hono';
@@ -54,13 +54,7 @@ function addAgentRoutes(app: Hono, { agents }: ServerDependencies): void {
 }
 
 function addGroupsRoute(app: Hono, { dashboard }: ServerDependencies): void {
-  app.get('/api/groups', async (context) => {
-    const params = new URL(context.req.url).searchParams;
-    const repos = splitRepos(params.get('repos') ?? undefined);
-    return context.json({
-      groups: await dashboard.groups({ refresh: params.get('refresh') === 'true', ...(repos ? { repos } : {}) }),
-    });
-  });
+  app.get('/api/groups', async (context) => context.json({ groups: await dashboard.groups(groupsRequestOf(context)) }));
 }
 
 export interface DashboardAppOptions {
