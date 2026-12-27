@@ -1,4 +1,5 @@
-import type { DashboardProgress, GroupAvailability, GroupResult, LocalCacheSummary } from '@fluxion/core';
+import type { DashboardProgress, GroupAvailability, GroupResult } from '@fluxion/insight';
+import type { LocalCacheSummary } from '@fluxion/pull-requests';
 import type { GroupQuery, Query } from './query.js';
 import type { Ticket } from './session-store.js';
 import type { ZoomStep } from './zoom-session.js';

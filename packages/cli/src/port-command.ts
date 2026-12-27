@@ -3,12 +3,12 @@ import {
   BUILT_IN_PORT,
   MAX_PORT,
   MIN_DEFAULT_PORT,
-  UsageError,
   isValidDefaultPort,
   type DashboardPortUseCases,
   type DefaultPort,
   type ShownDefaultPort,
-} from '@fluxion/core';
+} from '@fluxion/workspace';
+import { UsageError } from '@fluxion/insight';
 import type { CliIo } from './cli-io.js';
 
 export type DefaultPortUseCases = Pick<DashboardPortUseCases, 'show' | 'set' | 'reset'>;

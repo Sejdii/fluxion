@@ -3,7 +3,7 @@ import {
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type RepositoryRef,
-} from '@fluxion/core';
+} from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

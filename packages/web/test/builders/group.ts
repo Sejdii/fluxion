@@ -1,4 +1,4 @@
-import type { GroupAvailability } from '@fluxion/core';
+import type { GroupAvailability } from '@fluxion/insight';
 
 export function aGroup(overrides: Partial<GroupAvailability> = {}): GroupAvailability {
   return {

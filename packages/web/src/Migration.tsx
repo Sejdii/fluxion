@@ -1,4 +1,4 @@
-import type { MigrationFacts } from '@fluxion/core';
+import type { MigrationFacts } from '@fluxion/pull-requests';
 
 export function migrationStatus({ repositories }: MigrationFacts): string | null {
   return repositories.length > 0 ? `migration applied: ${repositories.join(', ')}` : null;

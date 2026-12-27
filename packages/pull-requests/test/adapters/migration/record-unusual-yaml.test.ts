@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import { type ExportSlot } from '@fluxion/pull-requests';
+import type { ExportSlot } from '../../../src/domain/index.js';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { exportStore, readMigrations } from '../../../src/adapters/index.js';
 

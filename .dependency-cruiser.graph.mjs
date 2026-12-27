@@ -15,7 +15,7 @@ export default {
       ].join('|'),
     },
     reporterOptions: {
-      dot: { collapsePattern: '^packages/adapters/src/[^/]+/|^packages/[^/]+' },
+      dot: { collapsePattern: '^packages/[^/]+' },
     },
   },
 };

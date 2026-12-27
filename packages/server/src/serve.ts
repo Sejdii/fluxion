@@ -1,4 +1,4 @@
-import { DataError } from '@fluxion/core';
+import { DataError } from '@fluxion/insight';
 import { serve } from '@hono/node-server';
 import type { Hono } from 'hono';
 import { cannotStart, PortBusyError } from './errors.js';

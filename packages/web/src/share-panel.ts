@@ -1,4 +1,4 @@
-import type { SharePanel } from '@fluxion/core';
+import type { SharePanel } from '@fluxion/insight';
 import type { TrendSubject } from './trend.js';
 
 const PERCENT = 100;

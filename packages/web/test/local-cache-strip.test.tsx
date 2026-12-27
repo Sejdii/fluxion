@@ -1,4 +1,4 @@
-import type { LocalCacheCoverage } from '@fluxion/core';
+import type { LocalCacheCoverage } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { LocalCacheStrip } from '../src/LocalCacheStrip.js';

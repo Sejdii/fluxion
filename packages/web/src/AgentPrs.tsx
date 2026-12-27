@@ -1,4 +1,4 @@
-import type { DashboardMetric } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 
 export interface AgentControls {
   error: string | null;

@@ -1,4 +1,4 @@
-import type { Dashboard } from '@fluxion/core';
+import type { Dashboard } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { byGroup, fakeSource } from './fake-source.js';

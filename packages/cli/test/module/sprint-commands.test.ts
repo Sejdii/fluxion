@@ -1,4 +1,4 @@
-import { InMemorySprintSetting } from '@fluxion/core';
+import { InMemorySprintSetting } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

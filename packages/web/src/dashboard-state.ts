@@ -1,13 +1,6 @@
-import type {
-  DashboardProgress,
-  GroupAvailability,
-  GroupResult,
-  LocalCacheCoverage,
-  LocalCacheStorage,
-  LocalCacheSummary,
-  RepositoryOption,
-  ShownSprint,
-} from '@fluxion/core';
+import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
+import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
+import type { RepositoryOption } from '@fluxion/workspace';
 import { NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from './agent-session.js';
 import type { LoadOptions } from './api.js';
 import type { GroupResults } from './loader.js';

@@ -1,14 +1,14 @@
 import { resolve } from 'node:path';
 import { composeDashboard, startDashboard } from '../packages/cli/src/index.js';
+import { InMemoryAgentListSetting } from '../packages/people/src/domain/index.js';
 import {
-  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
-  InMemorySprintSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type Migration,
   type RepositoryRef,
-} from '../packages/core/src/index.js';
+} from '../packages/pull-requests/src/domain/index.js';
+import { InMemorySprintSetting } from '../packages/insight/src/domain/index.js';
 import { InMemoryGitHistorySource } from '../packages/git-history/src/domain/index.js';
 import { locatorOf } from '../packages/cli/test/fake-locator.js';
 import { adaptersOver } from '../packages/cli/test/adapters-over.js';

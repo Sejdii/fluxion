@@ -1,4 +1,4 @@
-import type { CalendarHeatmap } from '@fluxion/core';
+import type { CalendarHeatmap } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CalendarHeatmapFigure } from '../src/CalendarHeatmap.js';

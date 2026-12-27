@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { DataError, type Explanation, type ExplainQuery, type PullRequestMetricUseCases } from '@fluxion/core';
+import { DataError } from '@fluxion/insight';
+import type { Explanation, ExplainQuery, PullRequestMetricUseCases } from '@fluxion/pull-requests';
 import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 

@@ -1,14 +1,16 @@
 import { expect, test } from 'vitest';
 import { violations } from './dependency-violations.js';
 
-const OTHER = { 'packages/core/src/index.ts': 'export const other = 1;' };
+const OTHER = { 'packages/pull-requests/src/domain/index.ts': 'export const other = 1;' };
 
 function workspaceFile(path: string, specifier: string): Record<string, string> {
   return { ...OTHER, [path]: `import { other } from '${specifier}';\nexport const x = other;` };
 }
 
 test('theWorkspaceDomainImportingAnotherModuleFailsTheDependencyRules', async () => {
-  const found = await violations(workspaceFile('packages/workspace/src/domain/index.ts', '../../../core/src/index.js'));
+  const found = await violations(
+    workspaceFile('packages/workspace/src/domain/index.ts', '../../../pull-requests/src/domain/index.js'),
+  );
 
   expect(found.sort()).toEqual(['workspace-domain-imports-nothing-outward', 'workspace-imports-only-insight']);
 });
@@ -33,20 +35,20 @@ test('importingWorkspaceInternalsFailsTheDependencyRule', async () => {
 
 test('theWorkspaceAdaptersImportingAnotherModuleFailsTheDependencyRules', async () => {
   const found = await violations(
-    workspaceFile('packages/workspace/src/adapters/index.ts', '../../../core/src/index.js'),
+    workspaceFile('packages/workspace/src/adapters/index.ts', '../../../pull-requests/src/domain/index.js'),
   );
 
   expect(found).toEqual(['workspace-imports-only-insight']);
 });
 
-test('coreImportingTheWorkspaceAdaptersFailsTheDependencyRules', async () => {
+test('theServerImportingTheWorkspaceAdaptersFailsTheDependencyRules', async () => {
   const found = await violations({
     'packages/workspace/src/adapters/index.ts': 'export const other = 1;',
-    'packages/core/src/index.ts':
+    'packages/server/src/index.ts':
       "import { other } from '../../workspace/src/adapters/index.js';\nexport const x = other;",
   });
 
-  expect(found.sort()).toEqual(['core-imports-nothing-outward', 'only-cli-imports-adapters']);
+  expect(found.sort()).toEqual(['only-cli-imports-adapters', 'server-imports-only-domain']);
 });
 
 test('theWebImportingAValueFromWorkspaceFailsTheDependencyRules', async () => {

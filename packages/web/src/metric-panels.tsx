@@ -1,5 +1,5 @@
 import { Distribution } from '@fluxion/chart';
-import type { DashboardMetric, GroupResult, Panel } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric, GroupResult, Panel } from '@fluxion/insight';
 import { Fragment, type ReactNode } from 'react';
 import { CalendarHeatmapFigure } from './CalendarHeatmap.js';
 import { chartDistributionOf } from './distribution.js';

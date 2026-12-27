@@ -1,16 +1,15 @@
 import { Argument, type Command } from '@commander-js/extra-typings';
+import { UsageError, type DateRange } from '@fluxion/insight';
 import {
-  UsageError,
   locationName,
   parseLocationName,
   type ClearedLocalCache,
-  type DateRange,
   type LocalCacheStatus,
   type LocalCacheUseCases,
   type RepositoryRef,
   type RepositoryUsage,
   type SaveOutcome,
-} from '@fluxion/core';
+} from '@fluxion/pull-requests';
 import type { CliIo } from './cli-io.js';
 import { columns } from './format-lines.js';
 import { repositoryPaths } from './repository-paths.js';

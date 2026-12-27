@@ -1,4 +1,5 @@
-import type { LocalCacheSummary, Panel } from '@fluxion/core';
+import type { LocalCacheSummary } from '@fluxion/pull-requests';
+import type { Panel } from '@fluxion/insight';
 import { Fragment, type ReactNode } from 'react';
 import { DamagedEntriesNotice } from './DamagedEntries.js';
 import { LocalCacheStrip } from './LocalCacheStrip.js';

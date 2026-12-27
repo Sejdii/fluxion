@@ -1,4 +1,5 @@
-import type { Weekday, WeeklyHeatmap, WeeklyHeatmapView } from '@fluxion/core';
+import type { Weekday } from '@fluxion/insight';
+import type { WeeklyHeatmap, WeeklyHeatmapView } from '@fluxion/pull-requests';
 
 export type Moment = keyof WeeklyHeatmap;
 

@@ -1,4 +1,4 @@
-import type { GroupAvailability } from '@fluxion/core';
+import type { GroupAvailability } from '@fluxion/insight';
 
 const LOCK = '🔒';
 

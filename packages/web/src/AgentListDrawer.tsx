@@ -1,4 +1,4 @@
-import type { AgentEntry } from '@fluxion/core';
+import type { AgentEntry } from '@fluxion/people';
 import { useState, type SyntheticEvent } from 'react';
 import { Drawer } from './Drawer.js';
 

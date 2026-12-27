@@ -66,9 +66,9 @@ const bannedInTests = [
 ];
 
 const NO_CLI_SYNTAX =
-  'Core names no flag or command of the CLI. Report the facts in an error and let the adapter word it.';
+  'A domain names no flag or command of the CLI. Report the facts in an error and let the adapter word it.';
 const cliSyntax = '/--([a-z]|$)|\\bfluxion /';
-const cliSyntaxInCore = [
+const cliSyntaxInDomain = [
   { selector: `Literal[value=${cliSyntax}]`, message: NO_CLI_SYNTAX },
   { selector: `TemplateElement[value.raw=${cliSyntax}]`, message: NO_CLI_SYNTAX },
 ];
@@ -86,7 +86,7 @@ const NO_FACTORY =
 const factories = '^(create\\w*UseCases|create\\w*Group|createFetchedActivity|readStartingValues)$';
 
 const metricDefinitions = [
-  'packages/core/src/metrics/definitions',
+  'packages/pull-requests/src/domain/metrics/definitions',
   'packages/git-history/src/domain/metrics/definitions',
 ].map((folder) => ({ folder, ids: metricIdsIn(new URL(`${folder}/`, import.meta.url)) }));
 const ordinaryWords = ['comments', 'reviewers', 'commits'];
@@ -144,15 +144,12 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
   {
-    files: [
-      'packages/core/src/**/*.ts',
-      'packages/{insight,workspace,people,pull-requests,git-history}/src/domain/**/*.ts',
-    ],
-    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore] },
+    files: ['packages/{insight,workspace,people,pull-requests,git-history}/src/domain/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInDomain] },
   },
   {
-    files: ['packages/core/src/index.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInCore, ...behaviourInIndex] },
+    files: ['packages/pull-requests/src/domain/index.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInDomain, ...behaviourInIndex] },
   },
   {
     files: ['packages/server/src/**/*.ts', 'packages/cli/src/**/*.ts'],
@@ -164,7 +161,6 @@ export default defineConfig(
           patterns: [
             {
               group: [
-                '@fluxion/core',
                 '@fluxion/insight',
                 '@fluxion/workspace',
                 '@fluxion/people',

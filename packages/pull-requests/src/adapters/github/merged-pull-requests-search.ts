@@ -7,7 +7,7 @@ import type {
   RepositoryRef,
   ReviewActivity,
   ReviewSubmission,
-} from '@fluxion/pull-requests';
+} from '../../domain/source/pull-request-source.js';
 import type { DateRange, InstantRange } from '@fluxion/insight';
 import type { GraphqlVariables } from '@fluxion/github';
 

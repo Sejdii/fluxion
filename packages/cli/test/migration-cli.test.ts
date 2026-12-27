@@ -1,10 +1,5 @@
-import {
-  DataError,
-  UsageError,
-  type PullRequestMetricResult,
-  type MetricQuery,
-  type PullRequestMetricUseCases,
-} from '@fluxion/core';
+import { DataError, UsageError } from '@fluxion/insight';
+import type { PullRequestMetricResult, MetricQuery, PullRequestMetricUseCases } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import type { ServeRequest } from '../src/program.js';
 import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';

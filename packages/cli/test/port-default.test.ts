@@ -1,12 +1,7 @@
-import {
-  DataError,
-  UsageError,
-  type DashboardPortUseCases,
-  type DefaultPort,
-  type ShownDefaultPort,
-} from '@fluxion/core';
+import { DataError, UsageError } from '@fluxion/insight';
+import type { DashboardPortUseCases, DefaultPort, ShownDefaultPort } from '@fluxion/workspace';
 import { expect, test } from 'vitest';
-import { fakeDashboardPort } from '../../core/test/use-case-fakes.js';
+import { fakeDashboardPort } from '../../pull-requests/test/domain/use-case-fakes.js';
 import type { CliDependencies } from '../src/program.js';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';

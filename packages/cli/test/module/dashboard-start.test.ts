@@ -1,4 +1,4 @@
-import { InMemoryDefaultPortSetting } from '@fluxion/core';
+import { InMemoryDefaultPortSetting } from '@fluxion/workspace';
 import type { RunningServer, ServerDependencies } from '@fluxion/server';
 import { afterEach, expect, test } from 'vitest';
 import { composeCli, startDashboard } from '../../src/composition.js';

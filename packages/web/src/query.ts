@@ -1,4 +1,4 @@
-import type { Period } from '@fluxion/core';
+import type { Period } from '@fluxion/insight';
 import { settingsKey, settingsParams, type DashboardSettings } from './dashboard-settings.js';
 
 export type { Period };

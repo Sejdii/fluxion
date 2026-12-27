@@ -1,10 +1,5 @@
-import {
-  MixedHostsError,
-  NoSprintError,
-  OptionNotAcceptedError,
-  ReversedRangeError,
-  StaleExportError,
-} from '@fluxion/core';
+import { MixedHostsError, StaleExportError } from '@fluxion/pull-requests';
+import { NoSprintError, OptionNotAcceptedError, ReversedRangeError } from '@fluxion/insight';
 import { PortBusyError } from '@fluxion/server';
 import { refusalText } from './metric-options.js';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { MetricResult } from '@fluxion/core';
+import type { MetricResult } from '@fluxion/insight';
 import { runWithMetricResult } from './cli-metric.js';
 
 const result: MetricResult = {

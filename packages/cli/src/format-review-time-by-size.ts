@@ -1,4 +1,4 @@
-import type { DurationSummary, PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/core';
+import type { DurationSummary, PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/pull-requests';
 import { columns, headerLines, type Query } from './format-lines.js';
 
 const NO_VALUE = '-';

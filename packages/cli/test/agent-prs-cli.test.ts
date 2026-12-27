@@ -1,7 +1,8 @@
-import type { AgentEntry, PullRequestMetricResult } from '@fluxion/core';
+import type { AgentEntry } from '@fluxion/people';
+import type { PullRequestMetricResult } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from './cli-metric.js';
-import { fakeAgents } from '../../core/test/use-case-fakes.js';
+import { fakeAgents } from '../../pull-requests/test/domain/use-case-fakes.js';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 import type { CliDependencies } from '../src/program.js';

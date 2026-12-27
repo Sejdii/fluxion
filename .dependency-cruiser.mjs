@@ -10,63 +10,41 @@ export default {
     {
       name: 'cli-adapter-tests-never-compose',
       comment:
-        'Tests that compose real core belong in packages/cli/test/module/; edge cases belong in core unit tests.',
+        'Tests that compose the real use cases belong in packages/cli/test/module/; edge cases belong in domain unit tests.',
       severity: 'error',
       from: { path: '^packages/cli/test/', pathNot: '^packages/cli/test/module/' },
       to: { path: '^packages/cli/src/(composition|config|index)\\.ts$', dependencyTypesNot: ['type-only'] },
     },
     {
-      name: 'core-internals-only-inside-core',
+      name: 'pull-requests-features-isolated',
       severity: 'error',
-      from: { pathNot: '^packages/core/' },
-      to: { path: '^packages/core/src/', pathNot: '^packages/core/src/index\\.ts$' },
-    },
-    {
-      name: 'core-imports-nothing-outward',
-      severity: 'error',
-      from: { path: '^packages/core/src/' },
-      to: { pathNot: '^packages/(core/|(insight|workspace|people|pull-requests)/src/domain/)' },
-    },
-    {
-      name: 'core-tests-may-also-use-pull-requests-doubles',
-      severity: 'error',
-      from: { path: '^packages/core/test/' },
+      from: { path: '^packages/pull-requests/src/domain/features/([^/]+)/' },
       to: {
-        pathNot: '^packages/(core/|(insight|workspace|people|pull-requests)/src/domain/|pull-requests/test/domain/)',
+        path: '^packages/pull-requests/src/domain/features/',
+        pathNot: '^packages/pull-requests/src/domain/features/$1/',
       },
     },
     {
-      name: 'core-no-node-builtins',
-      severity: 'error',
-      from: { path: '^packages/core/' },
-      to: { dependencyTypes: ['core'] },
-    },
-    {
-      name: 'core-features-isolated',
-      severity: 'error',
-      from: { path: '^packages/core/src/features/([^/]+)/' },
-      to: { path: '^packages/core/src/features/', pathNot: '^packages/core/src/features/$1/' },
-    },
-    {
-      name: 'core-shared-never-imports-features',
+      name: 'pull-requests-features-only-behind-use-cases',
       severity: 'error',
       from: {
-        path: '^packages/core/src/',
-        pathNot: '^packages/core/src/(features/|use-cases/|index\\.ts$)',
+        path: '^packages/pull-requests/src/domain/',
+        pathNot:
+          '^packages/pull-requests/src/domain/(features/|index\\.ts$|pull-request-(group|metric-use-cases)\\.ts$|metric-query\\.ts$)',
       },
-      to: { path: '^packages/core/src/features/' },
+      to: { path: '^packages/pull-requests/src/domain/features/' },
     },
     {
-      name: 'core-use-cases-only-behind-index',
+      name: 'pull-requests-use-cases-only-behind-the-entry',
       severity: 'error',
-      from: { path: '^packages/core/src/', pathNot: '^packages/core/src/(use-cases/|index\\.ts$)' },
-      to: { path: '^packages/core/src/use-cases/' },
+      from: { path: '^packages/pull-requests/src/domain/[^/]+/' },
+      to: { path: '^packages/pull-requests/src/domain/[^/]*(use-cases|group)\\.ts$' },
     },
     {
-      name: 'core-calendar-isolated',
+      name: 'pull-requests-calendar-isolated',
       severity: 'error',
-      from: { path: '^packages/core/src/calendar/' },
-      to: { pathNot: '^packages/(core/src/calendar/|insight/src/domain/)' },
+      from: { path: '^packages/pull-requests/src/domain/calendar/' },
+      to: { pathNot: '^packages/(pull-requests/src/domain/calendar|insight/src/domain)/' },
     },
     {
       name: 'insight-domain-imports-nothing-outward',
@@ -165,12 +143,6 @@ export default {
       to: { path: '^packages/git-history/src/', pathNot: '^packages/git-history/src/(domain|adapters)/index\\.ts$' },
     },
     {
-      name: 'adapters-never-import-git-history',
-      severity: 'error',
-      from: { path: '^packages/adapters/' },
-      to: { path: '^packages/git-history/' },
-    },
-    {
       name: 'github-imports-only-insight',
       severity: 'error',
       from: { path: '^packages/github/' },
@@ -183,11 +155,11 @@ export default {
       to: { path: '^packages/github/src/', pathNot: '^packages/github/src/index\\.ts$' },
     },
     {
-      name: 'only-cli-and-adapters-import-github',
+      name: 'only-cli-and-pull-requests-import-github',
       severity: 'error',
       from: {
         path: '^packages/',
-        pathNot: '^packages/(github|cli|adapters|pull-requests/src/adapters|pull-requests/test/adapters)/',
+        pathNot: '^packages/(github|cli|pull-requests/src/adapters|pull-requests/test/adapters)/',
       },
       to: { path: '^packages/github/' },
     },
@@ -219,28 +191,25 @@ export default {
       },
     },
     {
-      name: 'adapters-import-only-core',
-      severity: 'error',
-      from: { path: '^packages/adapters/' },
-      to: { path: '^packages/(web|cli)/' },
-    },
-    {
-      name: 'adapter-folders-isolated',
-      severity: 'error',
-      from: { path: '^packages/adapters/src/([^/]+)/' },
-      to: { path: '^packages/adapters/src/([^/]+)/', pathNot: '^packages/adapters/src/$1/' },
-    },
-    {
       name: 'only-cli-imports-adapters',
       severity: 'error',
-      from: { path: '^packages/(core|web|server)/' },
-      to: { path: '^packages/(adapters|(insight|workspace|people|pull-requests|git-history)/src/adapters)/' },
+      from: { path: '^packages/(web|server)/' },
+      to: { path: '^packages/(insight|workspace|people|pull-requests|git-history)/src/adapters/' },
     },
     {
-      name: 'server-imports-only-core-and-insight',
+      name: 'server-imports-only-domain',
       severity: 'error',
-      from: { path: '^packages/server/' },
-      to: { path: '^packages/', pathNot: '^packages/(core|server|insight/src/domain)/' },
+      from: { path: '^packages/server/src/' },
+      to: { path: '^packages/', pathNot: '^packages/(server|(insight|workspace|people|pull-requests)/src/domain)/' },
+    },
+    {
+      name: 'server-tests-may-also-use-pull-requests-doubles',
+      severity: 'error',
+      from: { path: '^packages/server/test/' },
+      to: {
+        path: '^packages/',
+        pathNot: '^packages/(server|(insight|workspace|people|pull-requests)/src/domain|pull-requests/test/domain)/',
+      },
     },
     {
       name: 'only-cli-imports-server',
@@ -259,7 +228,7 @@ export default {
       severity: 'error',
       from: { path: '^packages/web/' },
       to: {
-        path: '^packages/(core|insight|workspace|people|pull-requests|git-history)/',
+        path: '^packages/(insight|workspace|people|pull-requests|git-history)/',
         dependencyTypesNot: ['type-only'],
       },
     },
@@ -267,7 +236,7 @@ export default {
       name: 'web-no-other-packages',
       severity: 'error',
       from: { path: '^packages/web/' },
-      to: { path: '^packages/(adapters|cli|github)/' },
+      to: { path: '^packages/(cli|github)/' },
     },
     {
       name: 'only-tests-import-test-git',

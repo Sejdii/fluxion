@@ -1,6 +1,9 @@
 import { readFile, realpath } from 'node:fs/promises';
 import { DataError } from '@fluxion/insight';
-import { displayName, locationName, sameText, type ExportSlot, type Migration } from '@fluxion/pull-requests';
+import { displayName } from '../../domain/source/pull-request-source.js';
+import { locationName, sameText } from '../../domain/repositories/location.js';
+import type { ExportSlot } from '../../domain/repositories/export-store.js';
+import type { Migration } from '../../domain/repositories/migration.js';
 import { isMap, isScalar, parse, parseDocument, type Node, type YAMLMap, type YAMLSeq } from 'yaml';
 import { parseMigrations } from './parse-migrations.js';
 import { writeAtomically } from '@fluxion/workspace/adapters';

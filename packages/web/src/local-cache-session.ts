@@ -1,4 +1,4 @@
-import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
+import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
 import type { GroupLoader } from './group-loader.js';
 import type { HookContext } from './loader.js';
 import { panelOfKind } from './panel-of-kind.js';

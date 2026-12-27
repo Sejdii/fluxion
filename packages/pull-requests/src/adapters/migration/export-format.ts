@@ -1,5 +1,7 @@
 import { DataError } from '@fluxion/insight';
-import { locationName, type PullRequestActivity, type RepositoryExport } from '@fluxion/pull-requests';
+import { locationName } from '../../domain/repositories/location.js';
+import type { PullRequestActivity } from '../../domain/source/pull-request-source.js';
+import type { RepositoryExport } from '../../domain/repositories/export-store.js';
 import { isObject, isPullRequest, recordOf } from '../activity-records.js';
 import { repositoryOf } from './fields.js';
 

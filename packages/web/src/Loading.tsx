@@ -1,4 +1,4 @@
-import type { DashboardProgress, LoadingMessage } from '@fluxion/core';
+import type { DashboardProgress, LoadingMessage } from '@fluxion/insight';
 import { useEffect, useState, type CSSProperties } from 'react';
 
 export const SKELETON_DELAY_MS = 150;

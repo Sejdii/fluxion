@@ -1,4 +1,4 @@
-import type { DashboardMetric } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { ChartBinMarker, DistributionProps } from '@fluxion/chart';
 import { formatValue, PARTIAL_LABEL } from './format.js';
 import { nameOf } from './metrics.js';

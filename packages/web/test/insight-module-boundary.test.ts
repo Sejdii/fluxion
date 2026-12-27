@@ -1,14 +1,16 @@
 import { expect, test } from 'vitest';
 import { violations } from './dependency-violations.js';
 
-const OTHER = { 'packages/core/src/index.ts': 'export const other = 1;' };
+const OTHER = { 'packages/pull-requests/src/domain/index.ts': 'export const other = 1;' };
 
 function insightFile(path: string, specifier: string): Record<string, string> {
   return { ...OTHER, [path]: `import { other } from '${specifier}';\nexport const x = other;` };
 }
 
 test('theInsightDomainImportingAnotherModuleFailsTheDependencyRules', async () => {
-  const found = await violations(insightFile('packages/insight/src/domain/index.ts', '../../../core/src/index.js'));
+  const found = await violations(
+    insightFile('packages/insight/src/domain/index.ts', '../../../pull-requests/src/domain/index.js'),
+  );
 
   expect(found.sort()).toEqual(['insight-domain-imports-nothing-outward', 'insight-imports-no-other-module']);
 });

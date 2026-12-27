@@ -1,4 +1,4 @@
-import type { LocalCacheCoverage, LocalCacheStorage, RepositoryUsage } from '@fluxion/core';
+import type { LocalCacheCoverage, LocalCacheStorage, RepositoryUsage } from '@fluxion/pull-requests';
 import { useState } from 'react';
 import { Drawer } from './Drawer.js';
 import { formatBytes } from './format.js';

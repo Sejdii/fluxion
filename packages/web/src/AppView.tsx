@@ -1,4 +1,4 @@
-import type { DashboardMetric, GroupAvailability, GroupResult } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric, GroupAvailability, GroupResult } from '@fluxion/insight';
 import { useRef, useState } from 'react';
 import { AgentListDrawer } from './AgentListDrawer.js';
 import type { AgentControls } from './AgentPrs.js';

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { DataError, InMemoryPullRequestSource } from '@fluxion/core';
+import { DataError } from '@fluxion/insight';
+import { InMemoryPullRequestSource } from '@fluxion/pull-requests';
 import { InMemoryGitHistorySource, type GitDashboard } from '@fluxion/git-history';
 import { composeDashboard } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

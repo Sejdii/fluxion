@@ -1,4 +1,4 @@
-import type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from '@fluxion/core';
+import type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from '@fluxion/pull-requests';
 import { formatValue } from './format.js';
 import type { WorkingDay } from './working-day.js';
 

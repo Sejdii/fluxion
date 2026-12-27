@@ -1,7 +1,8 @@
-import type { AgentEntry, AgentListUseCases, DashboardQuery } from '@fluxion/core';
+import type { AgentEntry, AgentListUseCases } from '@fluxion/people';
+import type { DashboardQuery } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { createDashboardServer } from '../src/index.js';
-import { fakeAgents } from '../../core/test/use-case-fakes.js';
+import { fakeAgents } from '../../pull-requests/test/domain/use-case-fakes.js';
 import { fakeDependencies } from './fake-dependencies.js';
 import { recordingChange } from './recording-change.js';
 

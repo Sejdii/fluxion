@@ -1,4 +1,4 @@
-import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
+import { fakeLocalCache } from '../../pull-requests/test/domain/use-case-fakes.js';
 import { expect, test } from 'vitest';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';

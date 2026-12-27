@@ -1,4 +1,4 @@
-import type { PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/core';
+import type { PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from './cli-metric.js';
 

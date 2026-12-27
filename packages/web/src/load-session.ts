@@ -1,4 +1,4 @@
-import type { RepositoryOption } from '@fluxion/core';
+import type { RepositoryOption } from '@fluxion/workspace';
 import { agentActions } from './agent-session.js';
 import { calendarToday, calendarZone } from './calendar-today.js';
 import { INITIAL, type DashboardSource, type DashboardState, type LoadSession } from './dashboard-state.js';

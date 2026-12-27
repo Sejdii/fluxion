@@ -3,14 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fakeDependencies } from './fake-dependencies.js';
 import { expect, test } from 'vitest';
-import {
-  DataError,
-  UsageError,
-  type Dashboard,
-  type RepositoryOption,
-  type CountQuery,
-  type DashboardQuery,
-} from '@fluxion/core';
+import { DataError, UsageError, type DashboardQuery } from '@fluxion/insight';
+import type { Dashboard, CountQuery } from '@fluxion/pull-requests';
+import type { RepositoryOption } from '@fluxion/workspace';
 import { createDashboardServer, type ServerDependencies } from '../src/index.js';
 
 const dashboard: Dashboard = {

@@ -1,4 +1,4 @@
-import type { GroupResult, Weekday, WorkSchedule } from '@fluxion/core';
+import type { GroupResult, Weekday, WorkSchedule } from '@fluxion/insight';
 
 export type ScheduleChoice = WorkSchedule | null | undefined;
 

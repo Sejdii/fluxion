@@ -1,4 +1,4 @@
-import type { PullRequestMetricResult, PullRequestMetricRow } from '@fluxion/core';
+import type { PullRequestMetricResult, PullRequestMetricRow } from '@fluxion/pull-requests';
 import type { GitMetricResult } from '@fluxion/git-history';
 import { columns, headerLines, type Query } from './format-lines.js';
 

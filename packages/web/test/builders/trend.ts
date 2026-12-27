@@ -1,4 +1,4 @@
-import type { NotEnoughPeriods, Trend, TrendFigure, TrendLayers } from '@fluxion/core';
+import type { NotEnoughPeriods, Trend, TrendFigure, TrendLayers } from '@fluxion/insight';
 
 type Figure = TrendFigure & TrendLayers;
 type TooFewPeriods = NotEnoughPeriods & TrendLayers;

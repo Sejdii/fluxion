@@ -1,4 +1,4 @@
-import type { ReviewTimeBySize, SizeBin } from '@fluxion/core';
+import type { ReviewTimeBySize, SizeBin } from '@fluxion/pull-requests';
 import type { ChartGroup, ChartGroupBar } from '@fluxion/chart';
 import { formatValue } from './format.js';
 import type { WorkingDay } from './working-day.js';

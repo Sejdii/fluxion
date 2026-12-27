@@ -1,4 +1,4 @@
-import type { GroupResult } from '@fluxion/core';
+import type { GroupResult } from '@fluxion/insight';
 
 export type TopBarFacts = Pick<GroupResult, 'fetchedAt' | 'repositories' | 'range' | 'n' | 'workSchedule' | 'panels'>;
 import type { ReactNode } from 'react';

@@ -1,4 +1,4 @@
-import type { CalendarHeatmap } from '@fluxion/core';
+import type { CalendarHeatmap } from '@fluxion/pull-requests';
 import { useState, type CSSProperties, type MouseEvent } from 'react';
 import { calendarModelOf, type CalendarCell, type CalendarModel, type CalendarWeek } from './calendar-heatmap.js';
 

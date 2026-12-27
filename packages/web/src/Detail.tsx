@@ -1,4 +1,4 @@
-import type { DashboardMetric, GroupResult } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric, GroupResult } from '@fluxion/insight';
 
 export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'panels' | 'emptyMessage'>;
 import { useState } from 'react';

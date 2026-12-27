@@ -1,4 +1,4 @@
-import type { ChartDimension, DashboardMetric } from '@fluxion/core';
+import type { ChartDimension, GroupMetric as DashboardMetric } from '@fluxion/insight';
 
 export interface Switch {
   label: string;

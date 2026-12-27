@@ -1,12 +1,12 @@
+import { InMemoryAgentListSetting } from '@fluxion/people';
 import {
-  InMemoryAgentListSetting,
   InMemoryAutoSaveSetting,
-  InMemoryDefaultPortSetting,
   InMemoryExportStore,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
-  InMemorySprintSetting,
-} from '@fluxion/core';
+} from '@fluxion/pull-requests';
+import { InMemoryDefaultPortSetting } from '@fluxion/workspace';
+import { InMemorySprintSetting } from '@fluxion/insight';
 import { InMemoryGitHistorySource } from '@fluxion/git-history';
 import type { Adapters } from '../src/composition.js';
 import { locatorOf } from './fake-locator.js';
