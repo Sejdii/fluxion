@@ -1,11 +1,13 @@
-import type { DateRange, QueryPeriod, WorkSchedule } from '@fluxion/insight';
-import type { MetricPresentation } from './insight/presentation.js';
-import type { SampleSummary } from './insight/sample-summary.js';
-import type { Trend } from './insight/trend.js';
-import type { MetricChart } from './metrics/metric-chart.js';
-import type { MetricOptions } from './metrics/metric-option.js';
-import type { Panel } from './metrics/panel.js';
-import type { ViewKind } from './metrics/view-kind.js';
+import type { DateRange } from '../calendar/date-range.js';
+import type { QueryPeriod } from '../calendar/range.js';
+import type { WorkSchedule } from '../calendar/work-schedule.js';
+import type { MetricOptions } from '../metric-option.js';
+import type { MetricPresentation } from '../statistics/presentation.js';
+import type { SampleSummary } from '../statistics/sample-summary.js';
+import type { Trend } from '../statistics/trend.js';
+import type { MetricChart } from './metric-chart.js';
+import type { Panel } from './panel.js';
+import type { ViewKind } from './view-kind.js';
 
 export interface GroupSummary extends SampleSummary {
   detail?: string;

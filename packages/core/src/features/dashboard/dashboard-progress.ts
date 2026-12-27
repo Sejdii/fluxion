@@ -2,14 +2,7 @@ import type { ReadMonthListener } from '../../repositories/pooled-reads.js';
 import type { LocationRead } from '../../repositories/migration.js';
 import { monthChunks } from '../../calendar/month-chunks.js';
 import { repositoryKey } from '../../source/pull-request-source.js';
-import { type DateRange, overlapOf } from '@fluxion/insight';
-
-export interface DashboardProgress {
-  fetchedMonths: number;
-  totalMonths: number;
-}
-
-export type ProgressListener = (progress: DashboardProgress) => void;
+import { type DateRange, overlapOf, type ProgressListener } from '@fluxion/insight';
 
 type KeysByMonth = Map<string, Set<string>>;
 

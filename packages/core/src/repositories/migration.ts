@@ -1,4 +1,4 @@
-import type { Panel } from '../metrics/panel.js';
+import type { Panel } from '@fluxion/insight';
 import { dayAfter, dayBefore, DataError, type DateRange } from '@fluxion/insight';
 import type { ReadWindow } from '../calendar/date-range.js';
 import {

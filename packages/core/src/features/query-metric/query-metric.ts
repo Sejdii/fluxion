@@ -14,12 +14,13 @@ import {
   type WorkSchedule,
 } from '@fluxion/insight';
 import type { PullRequestActivity } from '../../source/pull-request-source.js';
-import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
+import { checkOptions } from '@fluxion/insight';
+import { type MetricOptions } from '../../metrics/metric-option.js';
 import { findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
 import type { Measurement } from '../../metrics/measurement.js';
 import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
 import { wholeRangeReadingOf, type WholeRangeReading } from './whole-range-reading.js';
-import type { Statistic } from '../../insight/statistics.js';
+import type { Statistic } from '@fluxion/insight';
 
 export interface MetricRequest {
   family: string;

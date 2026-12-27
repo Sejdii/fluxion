@@ -1,4 +1,4 @@
-import type { SharePanel } from '../insight/share-panel.js';
+import type { SharePanel } from '@fluxion/insight';
 import type { AgentTally } from './agent-tally.js';
 import type { CalendarHeatmap } from './calendar-heatmap.js';
 import type { Distribution } from './distribution.js';

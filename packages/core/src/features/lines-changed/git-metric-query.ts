@@ -17,7 +17,8 @@ import { gitMetrics } from '../../metrics/definitions/git.js';
 import type { CommitMeasurement, CommitMetricDefinition, CommitValue } from '../../metrics/definitions/types.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { MetricInfo } from '../../metrics/metric-info.js';
-import { checkOptions, type MetricOptions } from '../../metrics/metric-option.js';
+import { checkOptions } from '@fluxion/insight';
+import { type MetricOptions } from '../../metrics/metric-option.js';
 import { shallowNoteOf, type ShallowNote } from '../../metrics/shallow-note.js';
 import { listMetricsOf, statisticsOf } from '../../metrics/registry.js';
 import type {
@@ -26,7 +27,7 @@ import type {
   GitRepository,
   GitRepositoryFinder,
 } from '../../source/git-history-source.js';
-import type { MetricResult, MetricRow } from '../../metrics/metric-result.js';
+import type { GitMetricResult, GitMetricRow } from '../../metrics/git-result.js';
 
 export interface GitHistoryPorts {
   history: GitHistorySource;
@@ -149,7 +150,7 @@ function rowOf(
   measure: Measure,
   measurement: CommitMeasurement,
   rate: RateBasis | null,
-): MetricRow {
+): GitMetricRow {
   const total = measure.totalOf(bucket.items, measurement);
   const perDay =
     rate && total !== null ? dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule)) : null;
@@ -170,7 +171,7 @@ export async function queryGitMetric(
   ports: GitHistoryPorts,
   request: GitMetricRequest,
   now: Date,
-): Promise<MetricResult> {
+): Promise<GitMetricResult> {
   const measure = measureOf(request);
   const { range, bucketing, today, timeZone } = resolvePeriods(request, now, false);
   const repositories = await ports.repositories.find();

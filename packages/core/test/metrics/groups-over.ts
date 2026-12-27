@@ -21,9 +21,10 @@ export function groupAvailability(
   gitHistory: InMemoryGitHistorySource,
 ) {
   const { ports } = world();
+  const located = () => Promise.resolve(repositories);
   const dashboard = createDashboardUseCases({
     groups: groupsOver(githubAccess, gitHistory),
-    repositories: Object.assign(ports.repositories, { locate: () => Promise.resolve(repositories) }),
+    repositories: { options: located, optionsOf: located },
     sprint: ports.sprint,
   });
   return dashboard.groups({ refresh: false });

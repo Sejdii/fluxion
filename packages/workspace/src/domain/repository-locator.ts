@@ -1,8 +1,6 @@
-export interface RepositoryOption {
-  path: string;
-  name: string;
-  host?: string;
-}
+import type { Repository } from '@fluxion/insight';
+
+export type RepositoryOption = Repository;
 
 export interface RepositoryLocator {
   directory: string;

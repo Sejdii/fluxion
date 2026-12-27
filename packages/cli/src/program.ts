@@ -13,6 +13,7 @@ import {
   type MetricOption,
   type MetricQueries,
   type PullRequestMetricUseCases,
+  type CommandMetricResult,
   type PullRequestMetricResult,
   type SprintUseCases,
   type WorkSchedule,
@@ -171,7 +172,7 @@ function addExplain(family: Command, metrics: Pick<PullRequestMetricUseCases, 'e
 }
 
 interface Printed {
-  result: PullRequestMetricResult;
+  result: CommandMetricResult;
   declared: readonly MetricOption[];
   json: boolean;
 }
@@ -222,7 +223,7 @@ function extrasOf(parsed: ParsedFlags) {
   return { request: { ...migrationOf(parsed), ...chosen }, options };
 }
 
-function printNotes(family: string, result: PullRequestMetricResult, io: CliIo): void {
+function printNotes(family: string, result: CommandMetricResult, io: CliIo): void {
   result.shallowNotes?.forEach((note) => io.stderr(`note: ${note.text}\n`));
   const rateNote = family === 'git' ? noRateNote(result) : null;
   if (rateNote) io.stderr(`note: ${rateNote}\n`);

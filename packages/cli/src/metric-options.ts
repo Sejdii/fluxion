@@ -1,6 +1,6 @@
 import type { MetricOption, MetricOptions, OptionNotAcceptedError } from '@fluxion/core';
 
-function flagOf({ name }: MetricOption): string {
+function flagOf({ name }: Pick<OptionNotAcceptedError['option'], 'name'>): string {
   return `--${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 }
 

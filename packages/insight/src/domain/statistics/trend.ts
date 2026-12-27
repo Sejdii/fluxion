@@ -1,7 +1,7 @@
 import { mannKendallScore, theilSenLine } from './trend-statistics.js';
 import { rounded, summarize, type Statistic } from './statistics.js';
 import type { SampleSummary } from './sample-summary.js';
-import { MIN_TREND_PERIODS, type QueryPeriod } from '@fluxion/insight';
+import { MIN_TREND_PERIODS, type QueryPeriod } from '../calendar/range.js';
 
 const PERCENT = 100;
 const STEADY_PERCENT = 10;

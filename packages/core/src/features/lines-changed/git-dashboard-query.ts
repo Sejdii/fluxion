@@ -1,4 +1,4 @@
-import type { GroupResult } from '../../group-result.js';
+import type { GroupResult } from '@fluxion/insight';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { CommitActivity } from '../../source/git-history-source.js';
 import {
@@ -21,14 +21,16 @@ import type {
 } from '../../metrics/definitions/types.js';
 import { dailyRate } from '../../metrics/daily-rate.js';
 import type { ShallowNote } from '../../metrics/shallow-note.js';
-import type { NoticePanel } from '../../metrics/panel.js';
+import type { NoticePanel } from '@fluxion/insight';
 import type { MetricOptions } from '../../metrics/metric-option.js';
-import { chartOf, readingsOf, type MetricChart } from '../../metrics/metric-chart.js';
-import type { ViewKind } from '../../metrics/view-kind.js';
-import { presentationOf, type MetricPresentation, type Presentation } from '../../insight/presentation.js';
+import { type MetricChart } from '@fluxion/insight';
+import { chartOf, readingsOf } from '../../metrics/metric-chart.js';
+import type { ViewKind } from '@fluxion/insight';
+import { type MetricPresentation } from '@fluxion/insight';
+import { presentationOf, type Presentation } from '../../metrics/presentation.js';
 import type { CommitSummary } from '../../metrics/commit-summary.js';
-import { trendOf, type Trend } from '../../insight/trend.js';
-import type { Statistic } from '../../insight/statistics.js';
+import { trendOf, type Trend } from '@fluxion/insight';
+import type { Statistic } from '@fluxion/insight';
 import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.js';
 
 export interface GitDashboardRequest {

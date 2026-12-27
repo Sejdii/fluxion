@@ -1,5 +1,5 @@
 import type { CommitActivity } from '../source/git-history-source.js';
-import { percentShare } from '../insight/percent-share.js';
+import { percentShare } from '@fluxion/insight';
 
 const REVERT_SUBJECT_START = 'Revert "';
 

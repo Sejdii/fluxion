@@ -12,7 +12,7 @@ import {
   type RepositoryRef,
 } from '../../source/pull-request-source.js';
 import { firstResponseOf, readyForReviewAt, type FirstResponse } from '../../metrics/review-time.js';
-import { rounded } from '../../insight/statistics.js';
+import { rounded } from '@fluxion/insight';
 import { valuesOfPullRequest, type MetricValue } from '../../metrics/registry.js';
 
 export interface ExplainPorts {

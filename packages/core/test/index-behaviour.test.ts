@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import * as index from '../src/index.js';
 
-const behaviour = import.meta.glob(['../src/features/**/*.ts', '../src/metric-groups.ts'], { eager: true });
+const behaviour = import.meta.glob(['../src/features/**/*.ts'], { eager: true });
 
 function exportedBehaviour(): string[] {
   const hidden = new Set(Object.values(behaviour).flatMap((module) => Object.values(module)));

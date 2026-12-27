@@ -1,7 +1,7 @@
 import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.js';
 import type { AgentIdentity } from '../agent-list.js';
 import type { AgentTally } from './agent-tally.js';
-import { percentShare } from '../insight/percent-share.js';
+import { percentShare } from '@fluxion/insight';
 
 export interface AgentRule {
   isAgent(identity: AgentIdentity): boolean;

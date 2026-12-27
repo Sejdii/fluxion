@@ -9,7 +9,7 @@ import {
   reviewWaitingHours,
   totalReviewHours,
 } from './review-time.js';
-import { summarize } from '../insight/statistics.js';
+import { summarize } from '@fluxion/insight';
 
 export interface ReviewTimeMapPoint {
   repository: string;

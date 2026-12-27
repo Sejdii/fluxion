@@ -18,6 +18,7 @@ import {
   type RepositoryRef,
   type StartingValues,
 } from '../../src/index.js';
+import { selectRepositories } from '@fluxion/workspace';
 import { checkoutsAt } from './in-memory-folder.js';
 
 export const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
@@ -40,13 +41,14 @@ export function mergedOn(day: string, number = 1): FetchedPullRequest & { merged
 
 export type WorldPorts = PullRequestGroupPorts &
   GitHistoryGroupPorts &
-  Omit<DashboardUseCasePorts, 'groups' | 'start'> &
+  Omit<DashboardUseCasePorts, 'groups' | 'repositories' | 'start'> &
   LocalCacheUseCasePorts;
 
 export function dashboardOver(ports: WorldPorts) {
   const pullRequests = createPullRequestGroup(ports);
   const groups = [pullRequests, createGitHistoryGroup(ports)];
-  const dashboard = createDashboardUseCases({ ...ports, groups });
+  const repositories = selectRepositories(ports.repositories, ports.start?.repos);
+  const dashboard = createDashboardUseCases({ ...ports, groups, repositories });
   return { ...dashboard, count: pullRequests.count };
 }
 

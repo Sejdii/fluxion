@@ -36,3 +36,60 @@ export { InMemorySprintSetting } from './sprint-setting.js';
 export type { SprintSetting } from './sprint-setting.js';
 export { createSprintUseCases, sprintOfPeriod } from './sprint-use-cases.js';
 export type { SprintUseCasePorts, SprintUseCases } from './sprint-use-cases.js';
+export { createDashboardUseCases } from './dashboard-use-cases.js';
+export type {
+  DashboardUseCasePorts,
+  DashboardUseCases,
+  GroupsQuery,
+  RepositoryChoices,
+} from './dashboard-use-cases.js';
+export { queryResolverOf, scheduleOverride } from './query-resolver.js';
+export type { DashboardQuery, QueryResolverPorts } from './query-resolver.js';
+export type {
+  GroupAvailability,
+  GroupListing,
+  GroupQuery,
+  LoadingMessage,
+  MetricGroup,
+  Repository,
+} from './metric-group.js';
+export type { DashboardProgress, ProgressListener } from './progress.js';
+export type { MetricInfo } from './metric-info.js';
+export { OptionNotAcceptedError, checkOptionValue, checkOptions, declares, describedOptions } from './metric-option.js';
+export type { DeclaredMetricOption, MetricOption, MetricOptions, OptionSpec } from './metric-option.js';
+export type { GroupMetric, GroupResult, GroupRow, GroupSummary } from './result/group-result.js';
+export type { MetricResult, MetricRow } from './result/metric-result.js';
+export type { ChartDimension, MetricChart } from './result/metric-chart.js';
+export type { NoticePanel, NoticeTone, Panel } from './result/panel.js';
+export type { ViewKind } from './result/view-kind.js';
+export type { Coverage } from './statistics/coverage.js';
+export { LOW_SAMPLE_THRESHOLD, isLowSample } from './statistics/low-sample.js';
+export { percentShare } from './statistics/percent-share.js';
+export { NEUTRAL_JUDGEMENT } from './statistics/presentation.js';
+export type { Judgement, MetricPresentation, Preference } from './statistics/presentation.js';
+export { summaryOf } from './statistics/sample-summary.js';
+export type { SampleSummary } from './statistics/sample-summary.js';
+export { shareOf, sharePanelOf } from './statistics/share-panel.js';
+export type {
+  ShareCount,
+  SharePanel,
+  SharePanelInput,
+  SharePanelRow,
+  SharePanelSummary,
+  SharePanelWording,
+  SharePeriod,
+} from './statistics/share-panel.js';
+export { medianOf, rounded, summarize } from './statistics/statistics.js';
+export type { Statistic } from './statistics/statistics.js';
+export { trendOf } from './statistics/trend.js';
+export type {
+  NotEnoughPeriods,
+  Trend,
+  TrendEnd,
+  TrendFigure,
+  TrendFit,
+  TrendLayers,
+  TrendPoint,
+  TrendRow,
+  TrendVerdict,
+} from './statistics/trend.js';

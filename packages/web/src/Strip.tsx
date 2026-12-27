@@ -1,4 +1,5 @@
 import type { DashboardMetric } from '@fluxion/core';
+import { drawnViewOf } from './drawn-view.js';
 import { formatValue, NO_VALUE, PARTIAL_LABEL } from './format.js';
 import { agentTallyOf, hasTotalAlongside, isTotal } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
@@ -43,8 +44,9 @@ function CommitShareStrip({ label, metric }: { label: string; metric: DashboardM
 }
 
 export function Strip({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  if (metric.view?.kind === 'agentShare') return <AgentShareStrip metric={metric} />;
-  if (metric.view?.kind === 'commitShare') return <CommitShareStrip label={metric.view.countLabel} metric={metric} />;
+  const view = drawnViewOf(metric);
+  if (view?.kind === 'agentShare') return <AgentShareStrip metric={metric} />;
+  if (view?.kind === 'commitShare') return <CommitShareStrip label={view.countLabel} metric={metric} />;
   if (isTotal(metric)) return null;
   const { n, values, lowSample, noCountedDays, partial } = metric.singleValue;
   const notesWith = (note: string | null = null): string =>

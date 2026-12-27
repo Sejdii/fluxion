@@ -31,6 +31,7 @@ import {
   type RunningServer,
   type ServerDependencies,
 } from '@fluxion/server';
+import { selectRepositories } from '@fluxion/workspace';
 import { openBrowser } from './open-browser.js';
 import type { CliDependencies, RunServe } from './program.js';
 
@@ -43,7 +44,7 @@ type UseCasePorts = FetchedActivityPorts &
   Omit<PullRequestGroupPorts, 'fetchedActivity' | 'start'> &
   Omit<GitHistoryGroupPorts, 'start'> &
   Omit<LocalCacheUseCasePorts, 'fetchedActivity' | 'start'> &
-  Omit<DashboardUseCasePorts, 'groups' | 'start'>;
+  Omit<DashboardUseCasePorts, 'groups' | 'repositories' | 'start'>;
 
 export interface Adapters extends UseCasePorts {
   defaultPort: DefaultPortSetting;
@@ -58,7 +59,11 @@ export async function composeDashboard(
   const pullRequests = createPullRequestGroup(ports);
   const groups = [pullRequests, createGitHistoryGroup(ports)];
   return {
-    dashboard: createDashboardUseCases({ ...ports, groups }),
+    dashboard: createDashboardUseCases({
+      ...ports,
+      groups,
+      repositories: selectRepositories(ports.repositories, ports.start.repos),
+    }),
     pullRequests,
     localCache: createLocalCacheUseCases(ports),
     sprint: createSprintUseCases(adapters),

@@ -1,9 +1,9 @@
 import { fakeMetrics } from '../../core/test/use-case-fakes.js';
-import type { MetricQuery, PullRequestMetricResult } from '@fluxion/core';
+import type { CommandMetricResult, MetricQuery } from '@fluxion/core';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
-export async function runWithMetricResult(result: PullRequestMetricResult, args: string[]) {
+export async function runWithMetricResult(result: CommandMetricResult, args: string[]) {
   const requests: MetricQuery[] = [];
   const dependencies = fakeDependencies({
     metrics: fakeMetrics({

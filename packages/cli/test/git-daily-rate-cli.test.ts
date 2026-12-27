@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
-import type { MetricResult } from '@fluxion/core';
+import type { GitMetricResult } from '@fluxion/core';
 import { runWithMetricResult } from './cli-metric.js';
 
 const range = { since: '2026-03-07', until: '2026-03-15' };
-const perDay = (rows: MetricResult['rows']): MetricResult => ({ range, unit: 'lines/day', rows });
+const perDay = (rows: GitMetricResult['rows']): GitMetricResult => ({ range, unit: 'lines/day', rows });
 const noDays = { n: 0, value: null, noCountedDays: true as const, added: 0, deleted: 0, changed: 0 };
 
 test('perDayPrintsTheDailyRateWithOneDecimalAndTheLinesPerDayUnit', async () => {
