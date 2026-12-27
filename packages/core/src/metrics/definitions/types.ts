@@ -7,9 +7,10 @@ import type { LineTotals } from '../lines-changed.js';
 import type { OptionSelection } from '../metric-option.js';
 import type { Measurement } from '../measurement.js';
 import type { MetricInfo } from '../metric-info.js';
-import type { Judgement, Presentation, UnplacedPresentation } from '../../insight/presentation.js';
-import type { Statistic } from '../../insight/statistics.js';
-import type { SharePanelWording } from '../../insight/share-panel.js';
+import type { Judgement } from '@fluxion/insight';
+import type { Presentation, UnplacedPresentation } from '../presentation.js';
+import type { Statistic } from '@fluxion/insight';
+import type { SharePanelWording } from '@fluxion/insight';
 import type { SizeMeasure } from '../review-time-by-size.js';
 import type { AgentShareView, CommitShareView } from '../view-kind.js';
 

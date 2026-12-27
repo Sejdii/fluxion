@@ -1,6 +1,6 @@
-import type { Coverage } from '../insight/coverage.js';
+import type { Coverage } from '@fluxion/insight';
 import type { PullRequestActivity } from '../source/pull-request-source.js';
-import { isLowSample } from '../insight/low-sample.js';
+import { isLowSample } from '@fluxion/insight';
 import { workingDayHours } from '@fluxion/insight';
 import type { Measurement } from './measurement.js';
 

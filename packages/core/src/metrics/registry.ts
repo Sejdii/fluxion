@@ -4,7 +4,8 @@ import { pullRequestMetrics } from './definitions/pull-request.js';
 import type { PullRequestMetricDefinition } from './definitions/types.js';
 import type { Measurement } from './measurement.js';
 import type { MetricInfo } from './metric-info.js';
-import { describedOptions, type DeclaredMetricOption } from './metric-option.js';
+import { describedOptions } from '@fluxion/insight';
+import { type DeclaredMetricOption } from './metric-option.js';
 
 export const DISTRIBUTION = 'distribution';
 export const REVIEW_TIME = 'reviewTime';

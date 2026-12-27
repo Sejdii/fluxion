@@ -44,7 +44,7 @@ export default {
       severity: 'error',
       from: {
         path: '^packages/core/src/',
-        pathNot: '^packages/core/src/(features/|use-cases/|index\\.ts$|metric-groups\\.ts$)',
+        pathNot: '^packages/core/src/(features/|use-cases/|index\\.ts$)',
       },
       to: { path: '^packages/core/src/features/' },
     },
@@ -59,13 +59,6 @@ export default {
       severity: 'error',
       from: { path: '^packages/core/src/calendar/' },
       to: { pathNot: '^packages/(core/src/calendar/|insight/src/domain/)' },
-    },
-    {
-      name: 'core-insight-imports-nothing-outward',
-      comment: 'Statistics and trend are calculated from neutral values, so any product can use them.',
-      severity: 'error',
-      from: { path: '^packages/core/src/insight/' },
-      to: { pathNot: '^packages/(core/src/(insight|calendar)|insight/src/domain)/' },
     },
     {
       name: 'insight-domain-imports-nothing-outward',

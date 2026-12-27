@@ -2,10 +2,11 @@ import type { CachingPullRequestSource } from '../caching/caching-pull-request-s
 import type { WorkSchedule } from '@fluxion/insight';
 import { queryPullRequestCount, type PullRequestCount } from '../features/count/count-query.js';
 import { queryDashboard } from '../features/dashboard/dashboard-query.js';
-import type { GroupListing, MetricGroup, Repository } from '../metric-groups.js';
+import type { GroupListing, MetricGroup, Repository } from '@fluxion/insight';
+import { metricOptionsFrom } from '../metrics/metric-option.js';
 import { chartCountOf, infosOf } from '../metrics/registry.js';
 import type { PullRequestSource } from '../source/pull-request-source.js';
-import { scheduleOverride } from './query-resolver.js';
+import { scheduleOverride } from '@fluxion/insight';
 import { pullRequestViewOf, type PullRequestViewPorts } from './pull-request-view.js';
 import { sessionCached } from './session-cached.js';
 
@@ -64,8 +65,10 @@ export function createPullRequestGroup(ports: PullRequestGroupPorts): PullReques
   return {
     listing,
     unavailableReason: (repository) => unavailableReasonOf(repository, github.get),
-    read: async ({ repos, ...request }, onProgress) =>
-      queryDashboard(view.portsOf(repos), { family: 'pr', ...request }, ports.now(), onProgress),
+    read: async ({ repos, options, ...request }, onProgress) => {
+      const query = { family: 'pr', ...request, options: metricOptionsFrom(({ name }) => options?.[name]) };
+      return queryDashboard(view.portsOf(repos), query, ports.now(), onProgress);
+    },
     count: async ({ repos, workSchedule, ...query }) =>
       queryPullRequestCount(view.portsOf(repos), { ...query, ...scheduleOf(workSchedule) }, ports.now()),
     recheckAvailability: github.clear,

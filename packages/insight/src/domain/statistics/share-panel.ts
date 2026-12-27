@@ -1,4 +1,4 @@
-import type { QueryPeriod } from '@fluxion/insight';
+import type { QueryPeriod } from '../calendar/range.js';
 import type { Coverage } from './coverage.js';
 import { percentShare } from './percent-share.js';
 import type { Judgement } from './presentation.js';

@@ -1,5 +1,6 @@
 import type { DashboardMetric, DashboardRow } from '@fluxion/core';
 import { formatValue, isGitUnit, LINE_AND_RATE_UNITS, NO_VALUE, partialLabelOf } from './format.js';
+import { drawnViewOf } from './drawn-view.js';
 import { agentTallyOf, hasTotalAlongside, isTotal, nameOf } from './metrics.js';
 import type { WorkingDay } from './working-day.js';
 
@@ -110,9 +111,10 @@ function AgentShareTable({ metric, day }: { metric: DashboardMetric; day: Workin
 }
 
 export function DataTable({ metric, day }: { metric: DashboardMetric; day: WorkingDay }) {
-  if (metric.view?.kind === 'agentShare') return <AgentShareTable metric={metric} day={day} />;
-  if (metric.view?.kind === 'commitShare') {
-    return <CommitShareTable metric={metric} day={day} countLabel={metric.view.countLabel} />;
+  const view = drawnViewOf(metric);
+  if (view?.kind === 'agentShare') return <AgentShareTable metric={metric} day={day} />;
+  if (view?.kind === 'commitShare') {
+    return <CommitShareTable metric={metric} day={day} countLabel={view.countLabel} />;
   }
   return <PeriodTable metric={metric} day={day} />;
 }

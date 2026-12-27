@@ -1,6 +1,7 @@
 import type { AgentTally, DashboardMetric, DashboardRow, DashboardSummary, Preference } from '@fluxion/core';
 import type { ChartPeriod } from '@fluxion/chart';
 import { oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
+import { drawnViewOf } from './drawn-view.js';
 import { panelOfKind } from './panel-of-kind.js';
 
 export function helpOf(metric: DashboardMetric): string {
@@ -61,7 +62,8 @@ export function railMetricsOf(metrics: DashboardMetric[], chosen: ChosenVariants
 export function chartPeriodsOf(metric: DashboardMetric): ChartPeriod[] {
   const key = valueKeyOf(metric);
   const commentTotals = hasTotalAlongside(metric);
-  const valueLabel = metric.view?.kind === 'commitShare' ? metric.view.valueLabel : 'Rate';
+  const view = drawnViewOf(metric);
+  const valueLabel = view?.kind === 'commitShare' ? view.valueLabel : 'Rate';
   const tallies = agentTallyOf(metric)?.periods;
   const agentDetailOf = ({ period }: DashboardRow) => agentCountText(tallies?.[period]);
   return metric.rows.map((row: DashboardRow) => ({

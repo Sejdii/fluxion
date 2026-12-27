@@ -1,8 +1,9 @@
-import type { ProgressListener } from './features/dashboard/dashboard-progress.js';
-import type { WorkSchedule, Sprint } from '@fluxion/insight';
-import type { GroupResult } from './group-result.js';
-import { optionNamesOf, type MetricOptionName, type MetricOptions } from './metrics/metric-option.js';
-import type { MetricInfo } from './metrics/metric-info.js';
+import type { Sprint } from './calendar/sprint.js';
+import type { WorkSchedule } from './calendar/work-schedule.js';
+import type { MetricInfo } from './metric-info.js';
+import { optionNamesOf, type MetricOptions } from './metric-option.js';
+import type { ProgressListener } from './progress.js';
+import type { GroupResult } from './result/group-result.js';
 
 export interface Repository {
   path: string;
@@ -47,7 +48,7 @@ export interface GroupAvailability {
   description: string;
   noun: string;
   loadingMessages: LoadingMessage[];
-  options: MetricOptionName[];
+  options: string[];
   chartCount: number;
   available: boolean;
   reason?: string;

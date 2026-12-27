@@ -1,14 +1,17 @@
-import type { ProgressListener } from '../features/dashboard/dashboard-progress.js';
-import { UsageError } from '@fluxion/insight';
-import type { GroupResult } from '../group-result.js';
-import { groupAvailability, type GroupAvailability, type MetricGroup } from '../metric-groups.js';
-import { selectRepositories, type RepositoryLocator, type RepositoryOption } from '@fluxion/workspace';
+import { UsageError } from './errors.js';
+import { groupAvailability, type GroupAvailability, type MetricGroup, type Repository } from './metric-group.js';
+import type { ProgressListener } from './progress.js';
 import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './query-resolver.js';
-import type { StartingChoices } from './starting-values.js';
+import type { GroupResult } from './result/group-result.js';
 
 export interface GroupsQuery {
   repos?: string[];
   refresh: boolean;
+}
+
+export interface RepositoryChoices {
+  options(): Promise<Repository[]>;
+  optionsOf(paths: string[] | undefined): Promise<Repository[]>;
 }
 
 export interface DashboardUseCases {
@@ -16,19 +19,17 @@ export interface DashboardUseCases {
   groupIds: readonly string[];
   read(groupId: string, query: DashboardQuery, onProgress?: ProgressListener): Promise<GroupResult>;
   groups(query: GroupsQuery): Promise<GroupAvailability[]>;
-  repositories(): Promise<RepositoryOption[]>;
+  repositories(): Promise<Repository[]>;
   refresh(): Promise<void>;
 }
 
 export interface DashboardUseCasePorts extends QueryResolverPorts {
   groups: readonly MetricGroup[];
-  repositories: RepositoryLocator;
-  start?: Pick<StartingChoices, 'repos' | 'workSchedule'>;
+  repositories: RepositoryChoices;
 }
 
 export function createDashboardUseCases(ports: DashboardUseCasePorts): DashboardUseCases {
-  const { groups } = ports;
-  const selection = selectRepositories(ports.repositories, ports.start?.repos);
+  const { groups, repositories } = ports;
   const resolve = queryResolverOf(ports);
   const refresh = async () => {
     await Promise.all(groups.map((group) => group.refresh()));
@@ -43,9 +44,9 @@ export function createDashboardUseCases(ports: DashboardUseCasePorts): Dashboard
     },
     groups: async (query) => {
       if (query.refresh) groups.forEach((group) => group.recheckAvailability());
-      return groupAvailability(groups, await selection.optionsOf(query.repos));
+      return groupAvailability(groups, await repositories.optionsOf(query.repos));
     },
-    repositories: selection.options,
+    repositories: () => repositories.options(),
     refresh,
   };
 }

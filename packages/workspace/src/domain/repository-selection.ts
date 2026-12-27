@@ -1,9 +1,7 @@
-import { UsageError } from '@fluxion/insight';
-import type { RepositoryLocator, RepositoryOption } from './repository-locator.js';
+import { UsageError, type RepositoryChoices } from '@fluxion/insight';
+import type { RepositoryLocator } from './repository-locator.js';
 
-export interface RepositorySelection {
-  options(): Promise<RepositoryOption[]>;
-  optionsOf(paths: string[] | undefined): Promise<RepositoryOption[]>;
+export interface RepositorySelection extends RepositoryChoices {
   chosen(paths: string[] | undefined): string[] | undefined;
   check(paths: string[] | undefined): void;
 }

@@ -1,4 +1,4 @@
-export type Preference = 'lower' | 'higher' | 'neutral';
+import { NEUTRAL_JUDGEMENT, type MetricPresentation, type Preference } from '@fluxion/insight';
 
 export interface Presentation {
   name: string;
@@ -10,18 +10,6 @@ export interface Presentation {
 }
 
 export type UnplacedPresentation = Omit<Presentation, 'position'>;
-
-export interface MetricPresentation {
-  name: string;
-  help: string;
-  preference: Preference;
-  words: [rising: string, falling: string];
-  position: number;
-}
-
-export type Judgement = Pick<MetricPresentation, 'preference' | 'words'>;
-
-export const NEUTRAL_JUDGEMENT: Judgement = { preference: 'neutral', words: ['more', 'fewer'] };
 
 export function presentationOf(
   {

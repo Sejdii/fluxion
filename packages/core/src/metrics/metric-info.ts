@@ -1,11 +1,4 @@
-import type { MetricOption } from './metric-option.js';
-import type { Statistic } from '../insight/statistics.js';
+import type { MetricInfo as AnyMetricInfo } from '@fluxion/insight';
+import type { MetricOptionName } from './metric-option.js';
 
-export interface MetricInfo {
-  id: string;
-  family: string;
-  description: string;
-  statistics: readonly [Statistic, ...Statistic[]];
-  unit?: string;
-  options?: readonly MetricOption[];
-}
+export type MetricInfo = AnyMetricInfo<MetricOptionName>;

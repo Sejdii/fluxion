@@ -1,4 +1,4 @@
-import type { SampleSummary } from '../insight/sample-summary.js';
+import type { SampleSummary } from '@fluxion/insight';
 
 export interface CommitSummary extends SampleSummary {
   detail?: string;

@@ -8,4 +8,4 @@ export interface AgentShareView {
   kind: 'agentShare';
 }
 
-export type ViewKind = CommitShareView | AgentShareView;
+export type DrawnView = CommitShareView | AgentShareView;

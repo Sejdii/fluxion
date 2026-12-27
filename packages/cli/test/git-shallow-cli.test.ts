@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
-import type { MetricResult, ShallowNote } from '@fluxion/core';
+import type { GitMetricResult, ShallowNote } from '@fluxion/core';
 import { runWithMetricResult } from './cli-metric.js';
 
-const result: MetricResult = {
+const result: GitMetricResult = {
   range: { since: '2026-03-01', until: '2026-03-31' },
   rows: [{ period: 'overall', n: 1, value: 12, added: 10, deleted: 2, changed: 12 }],
 };
 const note: ShallowNote = { repository: 'acme/app', oldestCommit: '2026-03-10', text: 'acme/app is a shallow clone' };
-const shallow: MetricResult = { ...result, shallowNotes: [note] };
+const shallow: GitMetricResult = { ...result, shallowNotes: [note] };
 const query = ['git', 'linesChanged', 'total', 'overall'];
 
 test('aShallowNoteIsPrintedOnStderr', async () => {

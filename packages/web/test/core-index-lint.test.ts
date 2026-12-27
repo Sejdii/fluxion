@@ -52,9 +52,3 @@ test('aValueExportedFromOutsideTheFeaturesThroughTheIndexIsAllowed', async () =>
 
   expect(found).toBe(0);
 });
-
-test('aValueExportedFromTheMetricGroupRegistryThroughTheIndexFailsLint', async () => {
-  const found = await rejections("export { groupOf } from './metric-groups.js';\n");
-
-  expect(found).toBe(1);
-});

@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import type { MetricResult } from '@fluxion/core';
+import type { GitMetricResult } from '@fluxion/core';
 import { runWithMetricResult } from './cli-metric.js';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 
-const result: MetricResult = {
+const result: GitMetricResult = {
   range: { since: '2026-03-01', until: '2026-04-30' },
   rows: [
     { period: '2026-03', n: 2, value: 22, added: 15, deleted: 7, changed: 22 },

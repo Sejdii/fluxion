@@ -73,9 +73,8 @@ const cliSyntaxInCore = [
   { selector: `TemplateElement[value.raw=${cliSyntax}]`, message: NO_CLI_SYNTAX },
 ];
 
-const NO_BEHAVIOUR =
-  'The index offers behaviour only through use cases. Export only types from a feature or the metric groups.';
-const fromBehaviour = '[source.value=/features\\u002F|metric-groups\\./]';
+const NO_BEHAVIOUR = 'The index offers behaviour only through use cases. Export only types from a feature.';
+const fromBehaviour = '[source.value=/features\\u002F/]';
 const behaviourInIndex = [
   `ExportNamedDeclaration[exportKind='value']${fromBehaviour} > ExportSpecifier[exportKind='value']`,
   `ExportAllDeclaration[exportKind='value']${fromBehaviour}`,

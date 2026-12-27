@@ -1,9 +1,10 @@
-import type { GroupMetric, GroupResult, GroupRow } from '../../group-result.js';
-import { trendOf } from '../../insight/trend.js';
+import type { GroupMetric, GroupResult, GroupRow } from '@fluxion/insight';
+import { trendOf } from '@fluxion/insight';
 import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
-import { trackMonths, type ProgressListener } from './dashboard-progress.js';
+import { type ProgressListener } from '@fluxion/insight';
+import { trackMonths } from './dashboard-progress.js';
 import { pullRequestSummaryOf, type PullRequestSummary, type Sample } from '../../metrics/pull-request-summary.js';
-import { LOW_SAMPLE_THRESHOLD } from '../../insight/low-sample.js';
+import { LOW_SAMPLE_THRESHOLD } from '@fluxion/insight';
 import { DamagedEntryLog, type DamagedEntries, type DamagedEntriesPanel } from '../../caching/damaged-entries.js';
 import {
   bucketsOf,
@@ -18,7 +19,7 @@ import {
 import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import type { AgentRule } from '../../metrics/agent-prs.js';
-import { declares } from '../../metrics/metric-option.js';
+import { declares } from '@fluxion/insight';
 import type { AgentTally } from '../../metrics/agent-tally.js';
 import type { PullRequestMetricPanel } from '../../metrics/metric-panels.js';
 import type { Measurement } from '../../metrics/measurement.js';
@@ -31,11 +32,11 @@ import type {
   ShownPullRequestMetric,
 } from '../../metrics/definitions/types.js';
 import { shareCountOf } from '../../metrics/definitions/share-panel-metric.js';
-import { presentationOf } from '../../insight/presentation.js';
+import { presentationOf } from '../../metrics/presentation.js';
 import { sampleDistributionOf } from '../../metrics/distribution.js';
 import { reviewTimeMapOf } from '../../metrics/review-time-map.js';
 import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.js';
-import { sharePanelOf, type SharePanel } from '../../insight/share-panel.js';
+import { sharePanelOf, type SharePanel } from '@fluxion/insight';
 import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
 import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
 import type { LocalCacheReader } from '../../caching/local-cache.js';
