@@ -2,8 +2,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileDefaultPortSetting } from '@fluxion/workspace/adapters';
-import { fileAutoSaveSetting, fileSprintSetting } from '../../src/index.js';
+import { fileDefaultPortSetting, fileFlagSetting } from '@fluxion/workspace/adapters';
+import { fileSprintSetting } from '../../src/index.js';
 
 let home: string;
 const sprint = { start: '2026-05-04', end: '2026-05-15' };
@@ -34,11 +34,11 @@ test('resetMakesTheSprintNotSetAgain', async () => {
 });
 
 test('settingAndResettingTheSprintKeepTheOtherSettings', async () => {
-  await fileAutoSaveSetting(home).turn(true);
+  await fileFlagSetting(home, 'autoSave').turn(true);
   await fileDefaultPortSetting(home).set(5599);
 
   await fileSprintSetting(home).set(sprint);
-  expect(await fileAutoSaveSetting(home).isOn()).toBe(true);
+  expect(await fileFlagSetting(home, 'autoSave').isOn()).toBe(true);
   expect(await fileDefaultPortSetting(home).get()).toBe(5599);
 
   await fileSprintSetting(home).reset();
@@ -48,7 +48,7 @@ test('settingAndResettingTheSprintKeepTheOtherSettings', async () => {
 test('changingOtherSettingsKeepsTheSprint', async () => {
   await fileSprintSetting(home).set(sprint);
 
-  await fileAutoSaveSetting(home).turn(true);
+  await fileFlagSetting(home, 'autoSave').turn(true);
   await fileDefaultPortSetting(home).set(5599);
 
   expect(await fileSprintSetting(home).get()).toEqual(sprint);

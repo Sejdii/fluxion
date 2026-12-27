@@ -232,9 +232,6 @@ importers:
       '@fluxion/insight':
         specifier: workspace:*
         version: link:../insight
-      '@fluxion/pull-requests':
-        specifier: workspace:*
-        version: link:../pull-requests
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace
@@ -343,6 +340,9 @@ importers:
       '@fluxion/insight':
         specifier: workspace:*
         version: link:../insight
+      '@fluxion/people':
+        specifier: workspace:*
+        version: link:../people
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace

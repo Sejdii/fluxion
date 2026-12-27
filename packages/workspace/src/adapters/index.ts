@@ -4,6 +4,7 @@ export { folderPaths } from './git/folder-paths.js';
 export { parseRemote, remotesOf } from './git/remotes.js';
 export type { Remote } from './git/remotes.js';
 export { repositoryLocator } from './git/repository-locator.js';
+export { fileFlagSetting } from './flag-setting.js';
 export { fluxionHome } from './home.js';
 export { settingsFile } from './settings-file.js';
 export { writeAtomically } from './write-atomically.js';

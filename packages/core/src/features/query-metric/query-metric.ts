@@ -1,6 +1,6 @@
 import type { PullRequestMetricResult, PullRequestMetricRow } from '../../metrics/pull-request-result.js';
 import { selectedHistoryOf, type SelectedHistory } from '@fluxion/pull-requests';
-import { DamagedEntryLog } from '../../caching/damaged-entries.js';
+import { DamagedEntryLog } from '@fluxion/pull-requests';
 import type { MetricPorts } from '../../metric-ports.js';
 import { agentRuleOf } from '../../agent-rule.js';
 import { pullRequestSummaryOf } from '../../metrics/pull-request-summary.js';

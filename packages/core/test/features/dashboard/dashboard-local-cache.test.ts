@@ -1,7 +1,7 @@
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import { InMemoryLocalCache, InMemoryRepositoryFinder } from '../../../src/index.js';
-import { queryLocalCacheCoverage } from '../../../src/features/dashboard/dashboard-query.js';
+import { queryLocalCacheCoverage } from '@fluxion/pull-requests';
 import { api, mergedOn, sourceWith, web } from '../../repositories/migration-fixtures.js';
 
 const now = new Date('2026-05-20T10:00:00Z');

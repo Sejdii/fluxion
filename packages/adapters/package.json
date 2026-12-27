@@ -9,7 +9,6 @@
   "dependencies": {
     "@fluxion/core": "workspace:*",
     "@fluxion/insight": "workspace:*",
-    "@fluxion/pull-requests": "workspace:*",
     "@fluxion/workspace": "workspace:*"
   }
 }

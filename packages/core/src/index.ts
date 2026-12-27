@@ -64,14 +64,14 @@ export type { DeclaredMetricOption, MetricOption, MetricOptionName, MetricOption
 export { isInWorkingTime, listFamilies, listMetricOptions, listMetrics, listMetricsOf } from './metrics/registry.js';
 export type { MetricValue } from './metrics/registry.js';
 export type { MetricSummary } from '@fluxion/insight';
-export { InMemoryCache } from './caching/cache.js';
+export { InMemoryCache } from '@fluxion/pull-requests';
 export {
   DAMAGED_ENTRY,
   InMemoryLocalCache,
   MISSING_ENTRY,
   OUTDATED_ENTRY,
   usageByRepository,
-} from './caching/local-cache.js';
+} from '@fluxion/pull-requests';
 export type {
   CachedMonth,
   LocalCache,
@@ -80,10 +80,10 @@ export type {
   MonthUsage,
   RepositoryUsage,
   WriteOptions,
-} from './caching/local-cache.js';
-export type { Cache } from './caching/cache.js';
-export { damagedEntriesWarning, DamagedEntryLog } from './caching/damaged-entries.js';
-export type { DamagedEntries, DamagedEntriesPanel } from './caching/damaged-entries.js';
+} from '@fluxion/pull-requests';
+export type { Cache } from '@fluxion/pull-requests';
+export { damagedEntriesWarning, DamagedEntryLog } from '@fluxion/pull-requests';
+export type { DamagedEntries, DamagedEntriesPanel } from '@fluxion/pull-requests';
 export {
   ANY_FREE_PORT,
   BUILT_IN_PORT,
@@ -104,9 +104,9 @@ export type {
   RepositoryOption,
   ShownDefaultPort,
 } from '@fluxion/workspace';
-export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './caching/auto-save.js';
-export type { AutoSaveSetting, LocalMonths } from './caching/auto-save.js';
-export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';
+export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from '@fluxion/pull-requests';
+export type { AutoSaveSetting, LocalMonths } from '@fluxion/pull-requests';
+export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from '@fluxion/pull-requests';
 export { displayName, repositoryKey } from '@fluxion/pull-requests';
 export type { Explanation, PullRequestFacts } from './features/explain/explain-pull-request.js';
 export type { FirstResponse } from './metrics/review-time.js';
@@ -134,13 +134,9 @@ export type { CalendarHeatmap, CalendarHeatmapCell } from './metrics/calendar-he
 export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.js';
 export type { SharePanel, SharePanelRow, SharePanelSummary } from '@fluxion/insight';
 export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from './metrics/review-time-map.js';
-export type { SaveOutcome } from './features/save-range/save-range.js';
-export type {
-  LocalCacheStatus,
-  LocalCacheStorage,
-  LocalCacheSummary,
-} from './features/local-cache-storage/local-cache-status.js';
-export type { ClearedLocalCache } from './features/local-cache-storage/clear-local-cache.js';
+export type { SaveOutcome } from '@fluxion/pull-requests';
+export type { LocalCacheStatus, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
+export type { ClearedLocalCache } from '@fluxion/pull-requests';
 export type {
   GroupAvailability,
   GroupListing,
@@ -150,11 +146,7 @@ export type {
   Repository,
 } from '@fluxion/insight';
 export type { GroupResult } from '@fluxion/insight';
-export type {
-  LocalCacheCoverage,
-  LocalCachePanel,
-  RepositoryCoverage,
-} from './features/dashboard/local-cache-coverage.js';
+export type { LocalCacheCoverage, LocalCachePanel, RepositoryCoverage } from '@fluxion/pull-requests';
 export type { PullRequestPanel } from './features/dashboard/dashboard-query.js';
 export type { NoticePanel, NoticeTone, Panel } from '@fluxion/insight';
 export { BUILT_IN_AGENTS, InMemoryAgentListSetting, NO_AGENT_CHANGES } from '@fluxion/people';
@@ -172,8 +164,8 @@ export type { Checkout } from '@fluxion/pull-requests';
 export type { MigrationSources } from '@fluxion/pull-requests';
 export { createHistoryExportUseCases } from '@fluxion/pull-requests';
 export type { HistoryExportRequest, HistoryExportUseCasePorts, HistoryExportUseCases } from '@fluxion/pull-requests';
-export { createFetchedActivity } from './use-cases/fetched-activity.js';
-export type { FetchedActivityPorts } from './use-cases/fetched-activity.js';
+export { createFetchedActivity } from '@fluxion/pull-requests';
+export type { FetchedActivityPorts } from '@fluxion/pull-requests';
 export { createPullRequestMetricUseCases } from './use-cases/pull-request-metric-use-cases.js';
 export type {
   ExplainQuery,
@@ -181,11 +173,11 @@ export type {
   PullRequestMetricUseCases,
 } from './use-cases/pull-request-metric-use-cases.js';
 export type { MetricQueries, MetricQuery } from './use-cases/metric-query.js';
-export type { StartingChoices } from './use-cases/starting-values.js';
-export { readStartingValues } from './use-cases/pull-request-starting-values.js';
-export type { StartingValues } from './use-cases/pull-request-starting-values.js';
+export type { StartingChoices } from '@fluxion/pull-requests';
+export { readStartingValues } from '@fluxion/pull-requests';
+export type { StartingValues } from '@fluxion/pull-requests';
 export type { DashboardQuery } from '@fluxion/insight';
-export type { PullRequestViewPorts } from './use-cases/pull-request-view.js';
+export type { PullRequestViewPorts } from '@fluxion/pull-requests';
 export { createPullRequestGroup } from './use-cases/pull-request-group.js';
 export type {
   CountQuery,
@@ -195,5 +187,5 @@ export type {
 } from './use-cases/pull-request-group.js';
 export { createDashboardUseCases } from '@fluxion/insight';
 export type { DashboardUseCasePorts, DashboardUseCases, GroupsQuery } from '@fluxion/insight';
-export { createLocalCacheUseCases } from './use-cases/local-cache-use-cases.js';
-export type { LocalCacheUseCasePorts, LocalCacheUseCases, RangeToSave } from './use-cases/local-cache-use-cases.js';
+export { createLocalCacheUseCases } from '@fluxion/pull-requests';
+export type { LocalCacheUseCasePorts, LocalCacheUseCases, RangeToSave } from '@fluxion/pull-requests';
