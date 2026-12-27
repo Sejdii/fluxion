@@ -1,4 +1,4 @@
-import type { Actor, CommitAuthor, PullRequestActivity, ReviewActivity } from '@fluxion/pull-requests';
+import type { Actor, CommitAuthor, PullRequestActivity, ReviewActivity } from '../domain/source/pull-request-source.js';
 
 type Check = (value: unknown) => boolean;
 

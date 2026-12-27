@@ -1,4 +1,4 @@
-import type { RepositoryOption } from '@fluxion/core';
+import type { RepositoryOption } from '@fluxion/workspace';
 
 const PREFERRED_HOST = 'github.com';
 

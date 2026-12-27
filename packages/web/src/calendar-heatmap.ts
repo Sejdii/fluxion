@@ -1,4 +1,5 @@
-import type { CalendarHeatmap, Weekday } from '@fluxion/core';
+import type { CalendarHeatmap } from '@fluxion/pull-requests';
+import type { Weekday } from '@fluxion/insight';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PERCENT = 100;

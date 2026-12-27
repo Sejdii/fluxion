@@ -1,5 +1,6 @@
 import { DataError } from '@fluxion/insight';
-import { repositoryKey, type RepositoryIdentifier, type RepositoryRef } from '@fluxion/pull-requests';
+import { repositoryKey, type RepositoryRef } from '../../domain/source/pull-request-source.js';
+import type { RepositoryIdentifier } from '../../domain/source/repository-identifier.js';
 import { parseRemote, remotesOf, repositoryDirectories, type Remote } from '@fluxion/workspace/adapters';
 import { rememberedHosts } from './remembered-hosts.js';
 

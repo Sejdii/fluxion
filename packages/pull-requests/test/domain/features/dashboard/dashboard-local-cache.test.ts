@@ -1,0 +1,49 @@
+import { readPullRequests } from '../../read-pull-requests.js';
+import { expect, test } from 'vitest';
+import { InMemoryLocalCache, InMemoryRepositoryFinder } from '../../../../src/domain/index.js';
+import { api, mergedOn, sourceWith, web } from '../../repositories/merged-per-period.js';
+
+const now = new Date('2026-05-20T10:00:00Z');
+const march = { since: '2026-03-01', until: '2026-03-31' };
+const april = { since: '2026-04-01', until: '2026-04-30' };
+const request = { family: 'pr', period: 'monthly', since: '2026-03-01', until: '2026-05-20' };
+
+function world() {
+  const source = sourceWith([web, mergedOn('2026-03-10')], [api, mergedOn('2026-04-10')]);
+  const localCache = new InMemoryLocalCache();
+  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web, api), localCache };
+  return { localCache, ports };
+}
+
+test('theDashboardReportsWhichEndedMonthsOfEachRepositoryAreInTheLocalCache', async () => {
+  const { localCache, ports } = world();
+  await localCache.write(web, march, mergedOn('2026-03-10'));
+  await localCache.write(web, april, []);
+  await localCache.write(api, april, []);
+
+  const dashboard = await readPullRequests(ports, request, now);
+
+  expect(dashboard.panels).toEqual([
+    {
+      kind: 'local-cache',
+      coverage: {
+        months: ['2026-03', '2026-04'],
+        inProgress: '2026-05',
+        repositories: [
+          { repository: 'new.ghe.com/team/web', months: ['2026-03', '2026-04'], cached: ['2026-03', '2026-04'] },
+          { repository: 'new.ghe.com/team/api', months: ['2026-03', '2026-04'], cached: ['2026-04'] },
+        ],
+      },
+    },
+  ]);
+});
+
+test('aRangeThatEndedReportsNoMonthInProgress', async () => {
+  const { ports } = world();
+
+  const dashboard = await readPullRequests(ports, { ...request, until: '2026-04-30' }, now);
+
+  expect(dashboard.panels).toMatchObject([
+    { kind: 'local-cache', coverage: { months: ['2026-03', '2026-04'], inProgress: null } },
+  ]);
+});

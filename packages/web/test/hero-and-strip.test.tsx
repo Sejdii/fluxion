@@ -1,4 +1,5 @@
-import type { Dashboard, DashboardMetric, PullRequestMetricPanel } from '@fluxion/core';
+import type { Dashboard, PullRequestMetricPanel } from '@fluxion/pull-requests';
+import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';

@@ -10,7 +10,11 @@ function otherImportedBy(path: string, imported: string, specifier: string): Rec
 
 test('githubImportingThePullRequestCodeFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/github/src/index.ts', 'packages/core/src/index.ts', '../../core/src/index.js'),
+    otherImportedBy(
+      'packages/github/src/index.ts',
+      'packages/pull-requests/src/domain/index.ts',
+      '../../pull-requests/src/domain/index.js',
+    ),
   );
 
   expect(found).toEqual(['github-imports-only-insight']);
@@ -24,12 +28,19 @@ test('importingGithubInternalsFailsTheDependencyRule', async () => {
   expect(found).toEqual(['github-only-via-index']);
 });
 
-test('coreImportingGithubFailsTheDependencyRules', async () => {
+test('thePullRequestsDomainImportingGithubFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/core/src/index.ts', 'packages/github/src/index.ts', '../../github/src/index.js'),
+    otherImportedBy(
+      'packages/pull-requests/src/domain/index.ts',
+      'packages/github/src/index.ts',
+      '../../../github/src/index.js',
+    ),
   );
 
-  expect(found.sort()).toEqual(['core-imports-nothing-outward', 'only-cli-and-adapters-import-github']);
+  expect(found.sort()).toEqual([
+    'only-cli-and-pull-requests-import-github',
+    'pull-requests-domain-imports-nothing-outward',
+  ]);
 });
 
 test('theWebImportingGithubFailsTheDependencyRules', async () => {
@@ -37,5 +48,5 @@ test('theWebImportingGithubFailsTheDependencyRules', async () => {
     otherImportedBy('packages/web/src/gh.ts', 'packages/github/src/index.ts', '../../github/src/index.js'),
   );
 
-  expect(found.sort()).toEqual(['only-cli-and-adapters-import-github', 'web-no-other-packages']);
+  expect(found.sort()).toEqual(['only-cli-and-pull-requests-import-github', 'web-no-other-packages']);
 });

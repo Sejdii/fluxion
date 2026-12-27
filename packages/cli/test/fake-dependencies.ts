@@ -4,8 +4,8 @@ import {
   fakeHistoryExport,
   fakeLocalCache,
   fakeSprint,
-} from '../../core/test/use-case-fakes.js';
-import type { PullRequestMetricUseCases } from '@fluxion/core';
+} from '../../pull-requests/test/domain/use-case-fakes.js';
+import type { PullRequestMetricUseCases } from '@fluxion/pull-requests';
 import type { CliDependencies } from '../src/program.js';
 
 export function fakeMetrics(overrides: Partial<PullRequestMetricUseCases> = {}): CliDependencies['metrics'] {

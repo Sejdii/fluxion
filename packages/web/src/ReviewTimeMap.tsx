@@ -1,4 +1,4 @@
-import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/core';
+import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/pull-requests';
 import { useState } from 'react';
 import {
   axesOf,

@@ -1,14 +1,7 @@
-import type {
-  AgentEntry,
-  DashboardProgress,
-  GroupAvailability,
-  GroupResult,
-  LocalCacheCoverage,
-  LocalCacheStorage,
-  LocalCacheSummary,
-  RepositoryOption,
-  ShownSprint,
-} from '@fluxion/core';
+import type { AgentEntry } from '@fluxion/people';
+import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
+import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
+import type { RepositoryOption } from '@fluxion/workspace';
 import { countQueryString, queryString, type GroupQuery } from './query.js';
 
 const GATEWAY_TIMEOUTS = [502, 504];

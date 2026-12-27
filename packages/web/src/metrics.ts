@@ -1,4 +1,10 @@
-import type { AgentTally, DashboardMetric, DashboardRow, DashboardSummary, Preference } from '@fluxion/core';
+import type { AgentTally } from '@fluxion/pull-requests';
+import type {
+  GroupMetric as DashboardMetric,
+  GroupRow as DashboardRow,
+  GroupSummary as DashboardSummary,
+  Preference,
+} from '@fluxion/insight';
 import type { ChartPeriod } from '@fluxion/chart';
 import { oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
 import { drawnViewOf } from './drawn-view.js';

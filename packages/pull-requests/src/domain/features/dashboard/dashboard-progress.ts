@@ -1,0 +1,39 @@
+import type { ReadMonthListener } from '../../repositories/pooled-reads.js';
+import type { LocationRead } from '../../repositories/migration.js';
+import { monthChunks } from '../../calendar/month-chunks.js';
+import { repositoryKey } from '../../source/pull-request-source.js';
+import { type DateRange, overlapOf, type ProgressListener } from '@fluxion/insight';
+
+type KeysByMonth = Map<string, Set<string>>;
+
+function readKey({ location, window }: LocationRead): string {
+  return `${repositoryKey(location)}|${window.since ?? ''}..${window.until ?? ''}`;
+}
+
+function addKey(byMonth: KeysByMonth, month: DateRange, read: LocationRead): Set<string> {
+  const keys = (byMonth.get(month.since) ?? new Set<string>()).add(readKey(read));
+  byMonth.set(month.since, keys);
+  return keys;
+}
+
+function expectedReads(range: DateRange, reads: LocationRead[]): KeysByMonth {
+  const expected: KeysByMonth = new Map();
+  reads.forEach((read) => {
+    const readable = overlapOf(range, read.window);
+    if (readable) monthChunks(readable).forEach((month) => addKey(expected, month, read));
+  });
+  return expected;
+}
+
+export function trackMonths(range: DateRange, reads: LocationRead[], listener: ProgressListener): ReadMonthListener {
+  const expected = expectedReads(range, reads);
+  const fetched: KeysByMonth = new Map();
+  const isComplete = (month: string): boolean => fetched.get(month)?.size === expected.get(month)?.size;
+  const report = (): void =>
+    listener({ fetchedMonths: [...fetched.keys()].filter(isComplete).length, totalMonths: expected.size });
+  report();
+  return (read, month) => {
+    addKey(fetched, month, read);
+    if (isComplete(month.since)) report();
+  };
+}

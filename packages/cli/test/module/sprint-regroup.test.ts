@@ -1,4 +1,5 @@
-import { InMemoryPullRequestSource, InMemorySprintSetting, type Dashboard } from '@fluxion/core';
+import { InMemoryPullRequestSource, type Dashboard } from '@fluxion/pull-requests';
+import { InMemorySprintSetting } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { composeDashboard, composeCli, type Adapters, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

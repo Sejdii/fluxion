@@ -1,4 +1,4 @@
-import type { DashboardMetric } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { KeyboardEvent } from 'react';
 import { useRef } from 'react';
 import { RailSkeleton } from './Loading.js';

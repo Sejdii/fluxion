@@ -1,4 +1,4 @@
-import type { LocalCacheCoverage, LocalCachePanel, LocalCacheStorage, LocalCacheSummary } from '@fluxion/core';
+import type { LocalCacheCoverage, LocalCachePanel, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
 
 export function aLocalCacheSummary(overrides: Partial<LocalCacheSummary> = {}): LocalCacheSummary {
   return { autoSave: false, bytes: 0, ...overrides };

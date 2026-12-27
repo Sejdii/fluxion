@@ -1,4 +1,4 @@
-import type { SharePanel, SharePanelRow } from '@fluxion/core';
+import type { SharePanel, SharePanelRow } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { SharePanelFigure } from '../src/SharePanel.js';

@@ -1,4 +1,4 @@
-import type { ShownSprint } from '@fluxion/core';
+import type { ShownSprint } from '@fluxion/insight';
 import type { ForgetsResults, GroupResults } from './loader.js';
 import type { Query } from './query.js';
 import type { Ticket } from './session-store.js';

@@ -1,26 +1,27 @@
 import { fileURLToPath } from 'node:url';
 import {
   ANY_FREE_PORT,
-  createAgentListUseCases,
   createDashboardPortUseCases,
-  createDashboardUseCases,
+  type DefaultPortSetting,
+  selectRepositories,
+} from '@fluxion/workspace';
+import { createAgentListUseCases } from '@fluxion/people';
+import { createDashboardUseCases, createSprintUseCases, type DashboardUseCasePorts } from '@fluxion/insight';
+import {
   createFetchedActivity,
   createHistoryExportUseCases,
   createLocalCacheUseCases,
   createPullRequestGroup,
   createPullRequestMetricUseCases,
-  createSprintUseCases,
   readStartingValues,
   type CachingPullRequestSource,
-  type DashboardUseCasePorts,
   type FetchedActivityPorts,
   type HistoryExportUseCasePorts,
   type LocalCacheUseCasePorts,
   type PullRequestGroupPorts,
   type PullRequestMetricUseCasePorts,
-  type DefaultPortSetting,
   type StartingChoices,
-} from '@fluxion/core';
+} from '@fluxion/pull-requests';
 import {
   createGitHistoryGroup,
   createGitHistoryMetricUseCases,
@@ -33,7 +34,6 @@ import {
   type RunningServer,
   type ServerDependencies,
 } from '@fluxion/server';
-import { selectRepositories } from '@fluxion/workspace';
 import { openBrowser } from './open-browser.js';
 import type { CliDependencies, RunServe } from './program.js';
 

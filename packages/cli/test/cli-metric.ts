@@ -1,4 +1,4 @@
-import type { MetricQuery } from '@fluxion/core';
+import type { MetricQuery } from '@fluxion/pull-requests';
 import type { CommandMetricResult } from '../src/metric-families.js';
 import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';

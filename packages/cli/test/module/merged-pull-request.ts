@@ -1,4 +1,4 @@
-import type { PullRequestActivity, RepositoryRef } from '@fluxion/core';
+import type { PullRequestActivity, RepositoryRef } from '@fluxion/pull-requests';
 
 export const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 

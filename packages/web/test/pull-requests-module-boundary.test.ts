@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { violations } from './dependency-violations.js';
 
-const OTHER = { 'packages/core/src/index.ts': 'export const other = 1;' };
+const OTHER = { 'packages/git-history/src/domain/index.ts': 'export const other = 1;' };
 
 function otherImportedBy(path: string, specifier: string): Record<string, string> {
   return { ...OTHER, [path]: `import { other } from '${specifier}';\nexport const x = other;` };
@@ -9,7 +9,7 @@ function otherImportedBy(path: string, specifier: string): Record<string, string
 
 test('thePullRequestsDomainImportingAnotherModuleFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/pull-requests/src/domain/index.ts', '../../../core/src/index.js'),
+    otherImportedBy('packages/pull-requests/src/domain/index.ts', '../../../git-history/src/domain/index.js'),
   );
 
   expect(found.sort()).toEqual([
@@ -59,16 +59,6 @@ test('importingPullRequestsInternalsFailsTheDependencyRule', async () => {
   expect(found).toEqual(['pull-requests-only-via-entries']);
 });
 
-test('coreImportingThePullRequestsAdaptersFailsTheDependencyRules', async () => {
-  const found = await violations({
-    'packages/pull-requests/src/adapters/index.ts': 'export const other = 1;',
-    'packages/core/src/index.ts':
-      "import { other } from '../../pull-requests/src/adapters/index.js';\nexport const x = other;",
-  });
-
-  expect(found.sort()).toEqual(['core-imports-nothing-outward', 'only-cli-imports-adapters']);
-});
-
 test('theWebImportingAValueFromPullRequestsFailsTheDependencyRules', async () => {
   const found = await violations({
     'packages/pull-requests/src/domain/index.ts': 'export const other = 1;',
@@ -77,4 +67,57 @@ test('theWebImportingAValueFromPullRequestsFailsTheDependencyRules', async () =>
   });
 
   expect(found).toEqual(['web-imports-only-types-from-domain']);
+});
+
+const FEATURE = 'packages/pull-requests/src/domain/features/count/count.ts';
+
+function featureImportedBy(path: string, specifier: string): Record<string, string> {
+  return {
+    [FEATURE]: 'export const other = 1;',
+    [path]: `import { other } from '${specifier}';\nexport const x = other;`,
+  };
+}
+
+test('aPullRequestFeatureImportingAnotherFeatureFailsTheDependencyRule', async () => {
+  const found = await violations(
+    featureImportedBy('packages/pull-requests/src/domain/features/explain/explain.ts', '../count/count.js'),
+  );
+
+  expect(found).toEqual(['pull-requests-features-isolated']);
+});
+
+test('sharedPullRequestCodeImportingAFeatureFailsTheDependencyRule', async () => {
+  const found = await violations(
+    featureImportedBy('packages/pull-requests/src/domain/metrics/registry.ts', '../features/count/count.js'),
+  );
+
+  expect(found).toEqual(['pull-requests-features-only-behind-use-cases']);
+});
+
+test('aPullRequestUseCaseImportingAFeatureIsAllowed', async () => {
+  const found = await violations(
+    featureImportedBy('packages/pull-requests/src/domain/pull-request-group.ts', './features/count/count.js'),
+  );
+
+  expect(found).toEqual([]);
+});
+
+test('sharedPullRequestCodeImportingAUseCaseFailsTheDependencyRule', async () => {
+  const found = await violations({
+    'packages/pull-requests/src/domain/local-cache-use-cases.ts': 'export const other = 1;',
+    'packages/pull-requests/src/domain/metrics/registry.ts':
+      "import { other } from '../local-cache-use-cases.js';\nexport const x = other;",
+  });
+
+  expect(found).toEqual(['pull-requests-use-cases-only-behind-the-entry']);
+});
+
+test('thePullRequestCalendarImportingOtherPullRequestCodeFailsTheDependencyRule', async () => {
+  const found = await violations({
+    'packages/pull-requests/src/domain/concurrency.ts': 'export const other = 1;',
+    'packages/pull-requests/src/domain/calendar/month-chunks.ts':
+      "import { other } from '../concurrency.js';\nexport const x = other;",
+  });
+
+  expect(found).toEqual(['pull-requests-calendar-isolated']);
 });

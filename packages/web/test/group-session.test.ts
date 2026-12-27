@@ -1,4 +1,4 @@
-import type { GroupAvailability } from '@fluxion/core';
+import type { GroupAvailability } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import type { DashboardSource } from '../src/dashboard-state.js';
 import { createLoadSession } from '../src/load-session.js';

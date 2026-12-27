@@ -1,4 +1,4 @@
-import type { GroupAvailability, GroupsQuery } from '@fluxion/core';
+import type { GroupAvailability, GroupsQuery } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { createDashboardServer } from '../src/index.js';
 import { fakeDependencies } from './fake-dependencies.js';

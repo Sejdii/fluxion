@@ -1,4 +1,4 @@
-import type { RepositoryOption } from '@fluxion/core';
+import type { RepositoryOption } from '@fluxion/workspace';
 import { useId, useState } from 'react';
 import { calendarToday, calendarZone } from './calendar-today.js';
 import { Settings } from './Settings.js';

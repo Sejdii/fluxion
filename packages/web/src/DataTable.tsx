@@ -1,4 +1,4 @@
-import type { DashboardMetric, DashboardRow } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric, GroupRow as DashboardRow } from '@fluxion/insight';
 import { formatValue, isGitUnit, LINE_AND_RATE_UNITS, NO_VALUE, partialLabelOf } from './format.js';
 import { drawnViewOf } from './drawn-view.js';
 import { agentTallyOf, hasTotalAlongside, isTotal, nameOf } from './metrics.js';

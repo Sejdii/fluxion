@@ -1,4 +1,4 @@
-import type { Distribution, DistributionBin, PullRequestMetricResult } from '@fluxion/core';
+import type { Distribution, DistributionBin, PullRequestMetricResult } from '@fluxion/pull-requests';
 import { columns, headerLines, type Query } from './format-lines.js';
 
 const NO_SHARE = '-';

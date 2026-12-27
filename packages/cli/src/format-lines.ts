@@ -1,4 +1,5 @@
-import type { MetricOptions, MetricResult, MigrationFacts, PullRequestMetricResult, WorkSchedule } from '@fluxion/core';
+import type { MetricOptions, MigrationFacts, PullRequestMetricResult } from '@fluxion/pull-requests';
+import type { MetricResult, WorkSchedule } from '@fluxion/insight';
 
 export type Query = MetricOptions & {
   metric: string;

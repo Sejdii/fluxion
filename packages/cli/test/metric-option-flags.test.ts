@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { OptionNotAcceptedError, type MetricOption } from '@fluxion/core';
+import { OptionNotAcceptedError } from '@fluxion/insight';
+import type { MetricOption } from '@fluxion/pull-requests';
 import { listMetricOptions } from '../src/metric-families.js';
 import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';

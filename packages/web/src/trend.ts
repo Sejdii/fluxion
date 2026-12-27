@@ -1,4 +1,11 @@
-import type { DashboardMetric, DashboardRow, QueryPeriod, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/core';
+import type {
+  GroupMetric as DashboardMetric,
+  GroupRow as DashboardRow,
+  QueryPeriod,
+  TrendEnd,
+  TrendFigure,
+  TrendPoint,
+} from '@fluxion/insight';
 import type { ChartTrend } from '@fluxion/chart';
 import { formatValue } from './format.js';
 import { preferenceOf, wordsOf } from './metrics.js';

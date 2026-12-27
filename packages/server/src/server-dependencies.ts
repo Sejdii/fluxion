@@ -1,10 +1,6 @@
-import type {
-  AgentListUseCases,
-  DashboardUseCases,
-  LocalCacheUseCases,
-  PullRequestGroup,
-  SprintUseCases,
-} from '@fluxion/core';
+import type { AgentListUseCases } from '@fluxion/people';
+import type { DashboardUseCases, SprintUseCases } from '@fluxion/insight';
+import type { LocalCacheUseCases, PullRequestGroup } from '@fluxion/pull-requests';
 
 export interface ServerDependencies {
   dashboard: DashboardUseCases;

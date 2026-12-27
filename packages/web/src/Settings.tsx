@@ -1,4 +1,4 @@
-import type { Weekday, WorkSchedule } from '@fluxion/core';
+import type { Weekday, WorkSchedule } from '@fluxion/insight';
 import { defaultSchedule, shownSettings, WEEKDAYS, type DashboardSettings } from './dashboard-settings.js';
 
 const DAY_LABELS: Record<Weekday, string> = {

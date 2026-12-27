@@ -1,4 +1,4 @@
-import { DataError } from '@fluxion/core';
+import { DataError } from '@fluxion/insight';
 
 export class PortBusyError extends DataError {
   constructor(

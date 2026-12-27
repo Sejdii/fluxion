@@ -3,7 +3,7 @@ import {
   InMemoryLocalCache,
   InMemoryPullRequestSource,
   type LocalCacheCoverage,
-} from '@fluxion/core';
+} from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { composeDashboard, composeCli, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

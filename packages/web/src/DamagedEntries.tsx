@@ -1,4 +1,4 @@
-import type { DamagedEntries } from '@fluxion/core';
+import type { DamagedEntries } from '@fluxion/pull-requests';
 import { useState } from 'react';
 
 function damagedEntriesText({ repository, months }: DamagedEntries): string {

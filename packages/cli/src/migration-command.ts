@@ -1,5 +1,6 @@
 import type { Command } from '@commander-js/extra-typings';
-import { DataError, UsageError, type ExportOutcome, type HistoryExportUseCases } from '@fluxion/core';
+import { DataError, UsageError } from '@fluxion/insight';
+import type { ExportOutcome, HistoryExportUseCases } from '@fluxion/pull-requests';
 import { formatExportOutcome, formatExportSummary } from './format-export.js';
 import type { CliIo } from './cli-io.js';
 import { repositoryPaths } from './repository-paths.js';

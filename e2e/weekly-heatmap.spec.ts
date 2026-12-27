@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '../packages/core/src/index.js';
+import type { FetchedPullRequest } from '../packages/pull-requests/src/domain/index.js';
 import { expect, test } from './fixtures.js';
 import { HOUR_MS, metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
 

@@ -1,4 +1,9 @@
-import { InMemoryExportStore, InMemoryPullRequestSource, type Migration, type RepositoryRef } from '@fluxion/core';
+import {
+  InMemoryExportStore,
+  InMemoryPullRequestSource,
+  type Migration,
+  type RepositoryRef,
+} from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

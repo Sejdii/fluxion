@@ -1,4 +1,5 @@
-import { InMemoryAgentListSetting, InMemoryPullRequestSource } from '@fluxion/core';
+import { InMemoryAgentListSetting } from '@fluxion/people';
+import { InMemoryPullRequestSource } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

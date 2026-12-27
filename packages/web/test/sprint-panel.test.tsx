@@ -1,4 +1,4 @@
-import type { ShownSprint } from '@fluxion/core';
+import type { ShownSprint } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { SprintPanel } from '../src/SprintPanel.js';

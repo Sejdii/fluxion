@@ -1,4 +1,5 @@
-import { DataError, type Dashboard, type DashboardQuery, type MigrationPanel } from '@fluxion/core';
+import { DataError, type DashboardQuery } from '@fluxion/insight';
+import type { Dashboard, MigrationPanel } from '@fluxion/pull-requests';
 import { fakeDependencies } from './fake-dependencies.js';
 import { expect, test } from 'vitest';
 import { createDashboardServer } from '../src/index.js';

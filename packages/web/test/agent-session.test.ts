@@ -1,4 +1,4 @@
-import type { AgentEntry } from '@fluxion/core';
+import type { AgentEntry } from '@fluxion/people';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { byGroup, fakeSource } from './fake-source.js';

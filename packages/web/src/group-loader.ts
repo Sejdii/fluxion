@@ -1,4 +1,5 @@
-import type { DashboardProgress, GroupResult, LocalCacheCoverage } from '@fluxion/core';
+import type { DashboardProgress, GroupResult } from '@fluxion/insight';
+import type { LocalCacheCoverage } from '@fluxion/pull-requests';
 import type { LoadOptions } from './api.js';
 import { panelOfKind } from './panel-of-kind.js';
 import { rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.js';

@@ -17,9 +17,6 @@ export type {
 export { InMemoryPullRequestSource, InMemoryRepositoryFinder } from './source/in-memory-pull-request-source.js';
 export type { RepositoryIdentifier } from './source/repository-identifier.js';
 export type { ReadWindow } from './calendar/date-range.js';
-export { mergedBetween, mergedWithin } from './calendar/merged-within.js';
-export { monthChunks, monthHasEnded } from './calendar/month-chunks.js';
-export { mapWithConcurrency } from './concurrency.js';
 export type {
   FormerHost,
   FormerRepository,
@@ -39,11 +36,7 @@ export { StaleExportError } from './repositories/exported-history.js';
 export type { StaleExport } from './repositories/exported-history.js';
 export { InMemoryCheckouts } from './repositories/in-memory-checkouts.js';
 export type { Checkout } from './repositories/in-memory-checkouts.js';
-export type { LocatedPullRequest, PooledReadListeners, ReadMonthListener } from './repositories/pooled-reads.js';
-export { selectedHistoryOf } from './repositories/selected-history.js';
-export type { HistoryPorts, SelectedHistory } from './repositories/selected-history.js';
 export type { ExportOutcome } from './export-history/export-history.js';
-export { locatedRepositories, migrationPorts } from './repository-selection.js';
 export type { MigrationSources } from './repository-selection.js';
 export { createHistoryExportUseCases } from './history-export-use-cases.js';
 export type {
@@ -74,7 +67,7 @@ export type { DamagedEntries, DamagedEntriesPanel } from './local-cache/damaged-
 export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './local-cache/auto-save.js';
 export type { AutoSaveSetting, LocalMonths } from './local-cache/auto-save.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './local-cache/caching-pull-request-source.js';
-export { localCacheCoverageOf, queryLocalCacheCoverage } from './local-cache/local-cache-coverage.js';
+export { queryLocalCacheCoverage } from './local-cache/local-cache-coverage.js';
 export type { LocalCacheCoverage, LocalCachePanel, RepositoryCoverage } from './local-cache/local-cache-coverage.js';
 export type { LocalCacheStatus, LocalCacheStorage, LocalCacheSummary } from './local-cache/local-cache-status.js';
 export type { ClearedLocalCache } from './local-cache/clear-local-cache.js';
@@ -83,7 +76,32 @@ export { createFetchedActivity } from './fetched-activity.js';
 export type { FetchedActivityPorts } from './fetched-activity.js';
 export { createLocalCacheUseCases } from './local-cache-use-cases.js';
 export type { LocalCacheUseCasePorts, LocalCacheUseCases, RangeToSave } from './local-cache-use-cases.js';
-export { pullRequestViewOf } from './pull-request-view.js';
-export type { PullRequestViewPorts } from './pull-request-view.js';
 export { readStartingValues } from './starting-values.js';
 export type { StartingChoices, StartingValues } from './starting-values.js';
+export type { MetricRequest } from './features/query-metric/query-metric.js';
+export type { PullRequestMetricResult, PullRequestMetricRow } from './metrics/pull-request-result.js';
+export type { PullRequestMetricPanel } from './metrics/metric-panels.js';
+export type { DeclaredMetricOption, MetricOption, MetricOptionName, MetricOptions } from './metrics/metric-option.js';
+export { isInWorkingTime, listFamilies, listMetricOptions, listMetrics, listMetricsOf } from './metrics/registry.js';
+export type { MetricValue } from './metrics/registry.js';
+export type { Explanation, PullRequestFacts } from './features/explain/explain-pull-request.js';
+export type { FirstResponse } from './metrics/review-time.js';
+export type { PullRequestCount } from './features/count/count-query.js';
+export type { Dashboard } from './features/dashboard/dashboard-query.js';
+export type { Distribution, DistributionBin } from './metrics/distribution.js';
+export type { DurationSummary, ReviewTimeBySize, SizeBin } from './metrics/review-time-by-size.js';
+export type { CalendarHeatmap, CalendarHeatmapCell } from './metrics/calendar-heatmap.js';
+export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.js';
+export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from './metrics/review-time-map.js';
+export type { PullRequestPanel } from './features/dashboard/dashboard-query.js';
+export type { AgentTally } from './metrics/agent-tally.js';
+export type { AgentShareView } from './metrics/view-kind.js';
+export { createPullRequestMetricUseCases } from './pull-request-metric-use-cases.js';
+export type {
+  ExplainQuery,
+  PullRequestMetricUseCasePorts,
+  PullRequestMetricUseCases,
+} from './pull-request-metric-use-cases.js';
+export type { MetricQueries, MetricQuery } from './metric-query.js';
+export { createPullRequestGroup } from './pull-request-group.js';
+export type { CountQuery, GithubAccess, PullRequestGroup, PullRequestGroupPorts } from './pull-request-group.js';

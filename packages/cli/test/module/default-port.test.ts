@@ -1,4 +1,4 @@
-import { InMemoryDefaultPortSetting } from '@fluxion/core';
+import { InMemoryDefaultPortSetting } from '@fluxion/workspace';
 import { expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

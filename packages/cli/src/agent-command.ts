@@ -1,5 +1,5 @@
 import type { Command } from '@commander-js/extra-typings';
-import type { AgentEntry, AgentListUseCases } from '@fluxion/core';
+import type { AgentEntry, AgentListUseCases } from '@fluxion/people';
 import type { CliIo } from './cli-io.js';
 import { columns } from './format-lines.js';
 

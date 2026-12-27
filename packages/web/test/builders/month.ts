@@ -1,4 +1,4 @@
-import type { DateRange } from '@fluxion/core';
+import type { DateRange } from '@fluxion/insight';
 
 export function monthOf(period: string): DateRange {
   const [year, month] = period.split('-').map(Number) as [number, number];

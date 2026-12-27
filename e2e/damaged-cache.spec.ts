@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { DateRange, RepositoryRef } from '../packages/core/src/index.js';
+import type { DateRange } from '../packages/insight/src/domain/index.js';
+import type { RepositoryRef } from '../packages/pull-requests/src/domain/index.js';
 import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
 import { recentPullRequests } from './pull-requests.js';
 

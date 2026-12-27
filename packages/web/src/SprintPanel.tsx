@@ -1,4 +1,4 @@
-import type { ShownSprint } from '@fluxion/core';
+import type { ShownSprint } from '@fluxion/insight';
 import { useState, type SyntheticEvent } from 'react';
 import { canSaveSprint, sprintDraftProblem } from './sprint-draft.js';
 

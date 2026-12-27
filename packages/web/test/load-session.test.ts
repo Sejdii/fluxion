@@ -1,4 +1,5 @@
-import type { Dashboard, DashboardProgress } from '@fluxion/core';
+import type { Dashboard } from '@fluxion/pull-requests';
+import type { DashboardProgress } from '@fluxion/insight';
 import { expect, test, vi } from 'vitest';
 import { loadSettings } from '../src/dashboard-settings.js';
 import { createLoadSession } from '../src/load-session.js';

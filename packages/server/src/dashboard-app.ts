@@ -4,16 +4,16 @@ import {
   DataError,
   UsageError,
   parseWorkSchedule,
-  type AgentEntry,
   type GroupResult,
   type DashboardProgress,
-  type LocalCacheCoverage,
-  parseLocationName,
-  type CountQuery,
   type DashboardQuery,
   type WorkSchedule,
-} from '@fluxion/core';
-import { checkOptionValue, type MetricOption, type MetricOptions } from '@fluxion/insight';
+  checkOptionValue,
+  type MetricOption,
+  type MetricOptions,
+} from '@fluxion/insight';
+import type { AgentEntry } from '@fluxion/people';
+import { type LocalCacheCoverage, parseLocationName, type CountQuery } from '@fluxion/pull-requests';
 import { Hono, type Context } from 'hono';
 import { Jobs, settledWithin, type Job } from './jobs.js';
 import type { ServerDependencies } from './server-dependencies.js';

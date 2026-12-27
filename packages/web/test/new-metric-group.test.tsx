@@ -1,4 +1,4 @@
-import type { GroupResult, NoticePanel } from '@fluxion/core';
+import type { GroupResult, NoticePanel } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { AppView } from '../src/AppView.js';

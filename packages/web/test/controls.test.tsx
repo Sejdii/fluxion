@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Controls } from '../src/Controls.js';
-import type { WorkSchedule } from '@fluxion/core';
+import type { WorkSchedule } from '@fluxion/insight';
 import type { Query } from '../src/query.js';
 import { aRepositoryOption } from './builders/repository-option.js';
 

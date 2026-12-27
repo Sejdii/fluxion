@@ -1,4 +1,5 @@
-import type { AgentShareView, DashboardMetric } from '@fluxion/core';
+import type { AgentShareView } from '@fluxion/pull-requests';
+import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { CommitShareView } from '@fluxion/git-history';
 
 export type DrawnView = CommitShareView | AgentShareView;

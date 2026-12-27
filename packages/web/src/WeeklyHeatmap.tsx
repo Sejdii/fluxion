@@ -1,4 +1,4 @@
-import type { WeeklyHeatmap as Heatmap } from '@fluxion/core';
+import type { WeeklyHeatmap as Heatmap } from '@fluxion/pull-requests';
 import { Fragment, useState, type MouseEvent } from 'react';
 import { heatmapModelOf, MOMENTS, type HeatmapModel, type Moment } from './weekly-heatmap.js';
 

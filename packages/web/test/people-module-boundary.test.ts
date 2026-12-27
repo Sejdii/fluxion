@@ -1,14 +1,16 @@
 import { expect, test } from 'vitest';
 import { violations } from './dependency-violations.js';
 
-const OTHER = { 'packages/core/src/index.ts': 'export const other = 1;' };
+const OTHER = { 'packages/pull-requests/src/domain/index.ts': 'export const other = 1;' };
 
 function otherImportedBy(path: string, specifier: string): Record<string, string> {
   return { ...OTHER, [path]: `import { other } from '${specifier}';\nexport const x = other;` };
 }
 
 test('thePeopleDomainImportingAnotherModuleFailsTheDependencyRules', async () => {
-  const found = await violations(otherImportedBy('packages/people/src/domain/index.ts', '../../../core/src/index.js'));
+  const found = await violations(
+    otherImportedBy('packages/people/src/domain/index.ts', '../../../pull-requests/src/domain/index.js'),
+  );
 
   expect(found.sort()).toEqual(['people-domain-imports-nothing-outward', 'people-imports-only-insight-and-workspace']);
 });
@@ -33,20 +35,20 @@ test('importingPeopleInternalsFailsTheDependencyRule', async () => {
 
 test('thePeopleAdaptersImportingAnotherModuleFailsTheDependencyRules', async () => {
   const found = await violations(
-    otherImportedBy('packages/people/src/adapters/index.ts', '../../../core/src/index.js'),
+    otherImportedBy('packages/people/src/adapters/index.ts', '../../../pull-requests/src/domain/index.js'),
   );
 
   expect(found).toEqual(['people-imports-only-insight-and-workspace']);
 });
 
-test('coreImportingThePeopleAdaptersFailsTheDependencyRules', async () => {
+test('theServerImportingThePeopleAdaptersFailsTheDependencyRules', async () => {
   const found = await violations({
     'packages/people/src/adapters/index.ts': 'export const other = 1;',
-    'packages/core/src/index.ts':
+    'packages/server/src/index.ts':
       "import { other } from '../../people/src/adapters/index.js';\nexport const x = other;",
   });
 
-  expect(found.sort()).toEqual(['core-imports-nothing-outward', 'only-cli-imports-adapters']);
+  expect(found.sort()).toEqual(['only-cli-imports-adapters', 'server-imports-only-domain']);
 });
 
 test('theWebImportingAValueFromPeopleFailsTheDependencyRules', async () => {

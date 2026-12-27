@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { QueryPeriod, SharePanel } from '@fluxion/core';
+import type { QueryPeriod, SharePanel } from '@fluxion/insight';
 import { barsOf, shareText, trendSubjectOf, type ShareBar } from './share-panel.js';
 import { trendViewOf } from './trend.js';
 import type { WorkingDay } from './working-day.js';

@@ -1,4 +1,4 @@
-import type { DashboardQuery } from '@fluxion/core';
+import type { DashboardQuery } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { createDashboardServer } from '../src/index.js';
 import { fakeDependencies } from './fake-dependencies.js';

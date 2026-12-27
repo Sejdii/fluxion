@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import { type ExportStore, type RepositoryExport } from '@fluxion/pull-requests';
+import type { ExportStore, RepositoryExport } from '../../domain/repositories/export-store.js';
 import { exportOf, exportText } from './export-format.js';
 import { DEFAULT_MIGRATION_FILE } from './read-migrations.js';
 import { recordFile, recordNotFound } from './record-export.js';

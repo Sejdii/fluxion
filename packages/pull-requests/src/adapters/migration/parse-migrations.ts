@@ -1,10 +1,9 @@
 import {
   checkMigrations,
   InvalidMigrationError,
-  type Migration,
   type MigrationBreach,
-  type ReadDates,
-} from '@fluxion/pull-requests';
+} from '../../domain/repositories/check-migrations.js';
+import type { Migration, ReadDates } from '../../domain/repositories/migration.js';
 import { type UsageError } from '@fluxion/insight';
 import {
   dateOf,

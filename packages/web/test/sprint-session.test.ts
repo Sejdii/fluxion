@@ -1,4 +1,4 @@
-import type { ShownSprint } from '@fluxion/core';
+import type { ShownSprint } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { createLoadSession } from '../src/load-session.js';
 import { byGroup, fakeSource } from './fake-source.js';

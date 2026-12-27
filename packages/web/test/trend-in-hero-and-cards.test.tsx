@@ -1,4 +1,4 @@
-import type { DashboardMetric, MetricPresentation, QueryPeriod, Trend } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric, MetricPresentation, QueryPeriod, Trend } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.js';

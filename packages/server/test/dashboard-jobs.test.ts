@@ -1,6 +1,7 @@
 import { fakeDependencies } from './fake-dependencies.js';
 import { expect, test, vi } from 'vitest';
-import { DataError, type Dashboard, type ProgressListener, type DashboardQuery } from '@fluxion/core';
+import { DataError, type ProgressListener, type DashboardQuery } from '@fluxion/insight';
+import type { Dashboard } from '@fluxion/pull-requests';
 import { createDashboardServer } from '../src/index.js';
 
 const dashboard: Dashboard = {

@@ -5,7 +5,7 @@ import {
   type MetricQuery,
   type PullRequestMetricResult,
   type PullRequestMetricRow,
-} from '@fluxion/core';
+} from '@fluxion/pull-requests';
 import {
   listGitHistoryMetricOptions,
   listGitHistoryMetrics,

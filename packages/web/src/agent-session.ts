@@ -1,4 +1,4 @@
-import type { AgentEntry } from '@fluxion/core';
+import type { AgentEntry } from '@fluxion/people';
 import type { ForgetsResults, GroupResults, ReloadsInPlace } from './loader.js';
 import type { Query } from './query.js';
 import type { Ticket } from './session-store.js';

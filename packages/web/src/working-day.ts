@@ -1,4 +1,4 @@
-import type { WorkSchedule } from '@fluxion/core';
+import type { WorkSchedule } from '@fluxion/insight';
 
 const HOURS_PER_CLOCK_DAY = 24;
 const MINUTES_PER_HOUR = 60;

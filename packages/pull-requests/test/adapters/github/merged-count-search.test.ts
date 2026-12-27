@@ -1,4 +1,4 @@
-import type { RepositoryRef } from '@fluxion/pull-requests';
+import type { RepositoryRef } from '../../../src/domain/index.js';
 import { expect, test } from 'vitest';
 import { GitHubPullRequestSource } from '../../../src/adapters/index.js';
 import { githubAnswering } from './fake-github-api.js';

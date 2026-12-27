@@ -1,4 +1,4 @@
-import type { GroupAvailability } from '@fluxion/core';
+import type { GroupAvailability } from '@fluxion/insight';
 import type { OpeningState, OpensGroup } from './loader.js';
 import type { Query } from './query.js';
 import type { Ticket } from './session-store.js';

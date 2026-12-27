@@ -1,4 +1,4 @@
-import type { ShownSprint } from '@fluxion/core';
+import type { ShownSprint } from '@fluxion/insight';
 
 export function aShownSprint(overrides: Partial<ShownSprint> = {}): ShownSprint {
   return {

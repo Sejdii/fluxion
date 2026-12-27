@@ -1,4 +1,5 @@
-import type { DashboardMetric, WeeklyHeatmapView, PullRequestMetricPanel } from '@fluxion/core';
+import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
+import type { WeeklyHeatmapView, PullRequestMetricPanel } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.js';

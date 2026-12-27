@@ -1,4 +1,4 @@
-import { DataError } from '@fluxion/core';
+import { DataError } from '@fluxion/insight';
 import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';

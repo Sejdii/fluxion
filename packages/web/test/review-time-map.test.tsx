@@ -1,4 +1,4 @@
-import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/core';
+import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { ReviewTimeMapFigure, Timeline } from '../src/ReviewTimeMap.js';

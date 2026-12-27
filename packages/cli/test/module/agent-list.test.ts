@@ -1,4 +1,4 @@
-import { InMemoryAgentListSetting, type AgentEntry } from '@fluxion/core';
+import { InMemoryAgentListSetting, type AgentEntry } from '@fluxion/people';
 import { expect, test } from 'vitest';
 import { composeCli, composeDashboard, dashboardServer } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';

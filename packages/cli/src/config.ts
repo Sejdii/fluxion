@@ -1,5 +1,5 @@
 import { homedir } from 'node:os';
-import { fileSprintSetting } from '@fluxion/adapters';
+import { fileSprintSetting } from './sprint-setting.js';
 import {
   exportStore,
   githubRepositories,

@@ -1,10 +1,10 @@
 import { DataError, type DateRange, type InstantRange } from '@fluxion/insight';
-import {
-  type FetchedPullRequest,
-  type PullRequestActivity,
-  type PullRequestSource,
-  type RepositoryRef,
-} from '@fluxion/pull-requests';
+import type {
+  FetchedPullRequest,
+  PullRequestActivity,
+  PullRequestSource,
+  RepositoryRef,
+} from '../../domain/source/pull-request-source.js';
 import type { GithubApi } from '@fluxion/github';
 import {
   GITHUB_SEARCH_RESULT_LIMIT,

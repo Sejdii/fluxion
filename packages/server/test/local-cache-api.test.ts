@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
-import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheUseCases, DashboardQuery } from '@fluxion/core';
+import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheUseCases } from '@fluxion/pull-requests';
+import type { DashboardQuery } from '@fluxion/insight';
 import { createDashboardServer } from '../src/index.js';
-import { fakeLocalCache } from '../../core/test/use-case-fakes.js';
+import { fakeLocalCache } from '../../pull-requests/test/domain/use-case-fakes.js';
 import { fakeDependencies } from './fake-dependencies.js';
 
 const coverage: LocalCacheCoverage = {

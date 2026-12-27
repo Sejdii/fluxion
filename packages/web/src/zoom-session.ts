@@ -1,4 +1,4 @@
-import type { QueryPeriod } from '@fluxion/core';
+import type { QueryPeriod } from '@fluxion/insight';
 import { withoutFit, type Period, type Query, type Range } from './query.js';
 
 export interface ZoomStep extends Range {

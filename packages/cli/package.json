@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
-    "@fluxion/adapters": "workspace:*",
-    "@fluxion/core": "workspace:*",
     "@fluxion/git-history": "workspace:*",
     "@fluxion/github": "workspace:*",
     "@fluxion/insight": "workspace:*",

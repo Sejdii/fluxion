@@ -1,4 +1,4 @@
-import type { MetricChart, MetricPresentation, NoticePanel } from '@fluxion/core';
+import type { MetricChart, MetricPresentation, NoticePanel } from '@fluxion/insight';
 import type { GitDashboard, GitDashboardMetric } from '@fluxion/git-history';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';

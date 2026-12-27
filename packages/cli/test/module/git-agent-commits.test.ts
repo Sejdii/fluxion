@@ -1,4 +1,4 @@
-import { InMemoryAgentListSetting } from '@fluxion/core';
+import { InMemoryAgentListSetting } from '@fluxion/people';
 import { InMemoryGitHistorySource, type CommitActivity } from '@fluxion/git-history';
 import { expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import type { Explanation, MetricResult, MetricQuery, PullRequestMetricUseCases, ExplainQuery } from '@fluxion/core';
+import type { Explanation, MetricQuery, PullRequestMetricUseCases, ExplainQuery } from '@fluxion/pull-requests';
+import type { MetricResult } from '@fluxion/insight';
 import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 

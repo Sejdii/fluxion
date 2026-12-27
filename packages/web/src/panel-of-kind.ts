@@ -1,4 +1,5 @@
-import type { NoticePanel, Panel, PullRequestMetricPanel, PullRequestPanel } from '@fluxion/core';
+import type { NoticePanel, Panel } from '@fluxion/insight';
+import type { PullRequestMetricPanel, PullRequestPanel } from '@fluxion/pull-requests';
 
 type DrawnPanel = NoticePanel | PullRequestPanel | PullRequestMetricPanel;
 

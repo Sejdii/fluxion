@@ -1,6 +1,6 @@
-import type { ExportOutcome, HistoryExportRequest } from '@fluxion/core';
+import type { ExportOutcome, HistoryExportRequest } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { fakeHistoryExport } from '../../core/test/use-case-fakes.js';
+import { fakeHistoryExport } from '../../pull-requests/test/domain/use-case-fakes.js';
 import { fakeDependencies } from './fake-dependencies.js';
 import { outcomeOf } from './run-cli.js';
 

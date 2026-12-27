@@ -1,17 +1,20 @@
 import { Command, CommanderError } from '@commander-js/extra-typings';
 import {
   type HistoryExportUseCases,
-  type AgentListUseCases,
-  DataError,
   damagedEntriesWarning,
+  type PullRequestMetricUseCases,
+  type PullRequestMetricResult,
+} from '@fluxion/pull-requests';
+import type { AgentListUseCases } from '@fluxion/people';
+import {
+  DataError,
   UsageError,
   parseWorkSchedule,
-  type PullRequestMetricUseCases,
   type SprintUseCases,
   type WorkSchedule,
-  type PullRequestMetricResult,
-} from '@fluxion/core';
-import type { MetricOption, MetricOptions } from '@fluxion/insight';
+  type MetricOption,
+  type MetricOptions,
+} from '@fluxion/insight';
 import {
   listFamilies,
   listMetricOptions,

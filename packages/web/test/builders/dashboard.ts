@@ -1,4 +1,5 @@
-import type { Dashboard, DashboardMetric, DashboardRow } from '@fluxion/core';
+import type { Dashboard } from '@fluxion/pull-requests';
+import type { GroupMetric as DashboardMetric, GroupRow as DashboardRow } from '@fluxion/insight';
 import { monthOf } from './month.js';
 import { presented } from './presentation.js';
 import { aSummary } from './summary.js';
