@@ -13,5 +13,8 @@
     "@fluxion/people": "workspace:*",
     "@fluxion/workspace": "workspace:*",
     "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@fluxion/test-git": "workspace:*"
   }
 }

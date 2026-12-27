@@ -21,5 +21,8 @@
     "@fluxion/server": "workspace:*",
     "@fluxion/workspace": "workspace:*",
     "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@fluxion/test-git": "workspace:*"
   }
 }

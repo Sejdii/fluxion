@@ -1,22 +1,22 @@
 import { DataError } from '@fluxion/core';
+import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { createCli } from '../../src/config.js';
 import { adaptersOver } from '../adapters-over.js';
 import { outcomeOf } from '../run-cli.js';
-import { gitCheckout } from './git-checkout.js';
 
-let checkout: ReturnType<typeof gitCheckout>;
+let sandbox: GitSandbox;
 
 beforeEach(() => {
-  checkout = gitCheckout();
+  sandbox = gitSandbox();
 });
 
-afterEach(() => checkout.remove());
+afterEach(() => sandbox.remove());
 
 test('theRealCompositionAnswersAQueryOverTheRepositoriesOfTheFolder', async () => {
-  checkout.commitFile('2026-03-02T10:00:00Z', 'a.txt', 3);
-  const dependencies = createCli(checkout.workDir, () => new Date('2026-03-20T10:00:00Z'));
+  sandbox.repository('app').commit({ on: '2026-03-02T10:00:00Z', files: { 'a.txt': 3 } });
+  const dependencies = createCli(sandbox.root, () => new Date('2026-03-20T10:00:00Z'));
   const range = ['--since', '2026-03-01', '--until', '2026-03-20'];
 
   const outcome = await outcomeOf(dependencies, ['git', 'linesChanged', 'total', 'overall', ...range]);

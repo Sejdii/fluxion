@@ -1,49 +1,38 @@
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
+import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { parseGitHubRemote, resolveCurrentRepository } from '../../../src/adapters/github/identify-repositories.js';
 
 const HOSTS = ['github.com', 'github.corp.example'];
 
-let workDir: string;
+let sandbox: GitSandbox;
 
 beforeEach(() => {
-  workDir = mkdtempSync(join(tmpdir(), 'fluxion-git-'));
+  sandbox = gitSandbox();
 });
 
-afterEach(() => {
-  rmSync(workDir, { recursive: true, force: true });
-});
-
-function git(...args: string[]): void {
-  execFileSync('git', args, { cwd: workDir });
-}
+afterEach(() => sandbox.remove());
 
 test('resolvesTheGitHubRemoteOfTheRepository', async () => {
-  git('init', '-q');
-  git('remote', 'add', 'origin', 'git@github.com:acme/app.git');
+  sandbox.repository().remote('origin', 'git@github.com:acme/app.git');
 
-  const result = await resolveCurrentRepository(workDir, HOSTS);
+  const result = await resolveCurrentRepository(sandbox.root, HOSTS);
 
   expect(result).toEqual({ host: 'github.com', owner: 'acme', name: 'app' });
 });
 
 test('directoryOutsideAGitRepositoryIsADataError', async () => {
-  const result = resolveCurrentRepository(workDir, HOSTS);
+  const result = resolveCurrentRepository(sandbox.root, HOSTS);
 
   await expect(result).rejects.toThrow('is not inside a git repository');
 });
 
 test('repositoryWithoutAGitHubRemoteIsADataError', async () => {
-  git('init', '-q');
-  git('remote', 'add', 'origin', 'https://gitlab.com/acme/app.git');
+  sandbox.repository().remote('origin', 'https://gitlab.com/acme/app.git');
 
-  const result = resolveCurrentRepository(workDir, HOSTS);
+  const result = resolveCurrentRepository(sandbox.root, HOSTS);
 
-  await expect(result).rejects.toThrow(`${workDir} has no GitHub remote`);
+  await expect(result).rejects.toThrow(`${sandbox.root} has no GitHub remote`);
 });
 
 test('parsesHttpsRemoteWithoutGitSuffix', () => {
@@ -72,43 +61,43 @@ test.each(['https://notgithub.com/acme/app', '/mirrors/github.com/acme/app', 'ht
 );
 
 test('originWinsOverARemoteThatSortsBeforeIt', async () => {
-  git('init', '-q');
-  git('remote', 'add', 'backup', 'git@github.com:acme/mirror.git');
-  git('remote', 'add', 'origin', 'git@github.corp.example:acme/app.git');
+  sandbox
+    .repository()
+    .remote('backup', 'git@github.com:acme/mirror.git')
+    .remote('origin', 'git@github.corp.example:acme/app.git');
 
-  const result = await resolveCurrentRepository(workDir, HOSTS);
+  const result = await resolveCurrentRepository(sandbox.root, HOSTS);
 
   expect(result).toEqual({ host: 'github.corp.example', owner: 'acme', name: 'app' });
 });
 
 test('anotherRemoteIsUsedWhenOriginIsNotOnAKnownHost', async () => {
-  git('init', '-q');
-  git('remote', 'add', 'origin', 'https://gitlab.com/acme/app.git');
-  git('remote', 'add', 'upstream', 'git@github.com:acme/app.git');
+  sandbox
+    .repository()
+    .remote('origin', 'https://gitlab.com/acme/app.git')
+    .remote('upstream', 'git@github.com:acme/app.git');
 
-  const result = await resolveCurrentRepository(workDir, HOSTS);
+  const result = await resolveCurrentRepository(sandbox.root, HOSTS);
 
   expect(result).toEqual({ host: 'github.com', owner: 'acme', name: 'app' });
 });
 
 test('unknownHostErrorSuggestsLoggingInToIt', async () => {
-  git('init', '-q');
-  git('remote', 'add', 'origin', 'git@ghe.other.example:acme/app.git');
+  sandbox.repository().remote('origin', 'git@ghe.other.example:acme/app.git');
 
-  const result = resolveCurrentRepository(workDir, HOSTS);
+  const result = resolveCurrentRepository(sandbox.root, HOSTS);
 
   await expect(result).rejects.toThrow(
-    `${workDir} has no GitHub remote. gh is not logged in to ghe.other.example; if it is a GitHub host, run \`gh auth login --hostname ghe.other.example\``,
+    `${sandbox.root} has no GitHub remote. gh is not logged in to ghe.other.example; if it is a GitHub host, run \`gh auth login --hostname ghe.other.example\``,
   );
 });
 
 test('malformedRemoteOnAKnownHostDoesNotSuggestLoggingIn', async () => {
-  git('init', '-q');
-  git('remote', 'add', 'origin', 'https://github.com/acme');
+  sandbox.repository().remote('origin', 'https://github.com/acme');
 
-  const result = resolveCurrentRepository(workDir, HOSTS);
+  const result = resolveCurrentRepository(sandbox.root, HOSTS);
 
-  await expect(result).rejects.toThrow(new DataError(`${workDir} has no GitHub remote`));
+  await expect(result).rejects.toThrow(new DataError(`${sandbox.root} has no GitHub remote`));
 });
 
 test.each([

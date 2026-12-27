@@ -11,5 +11,8 @@
     "@fluxion/insight": "workspace:*",
     "@fluxion/people": "workspace:*",
     "@fluxion/workspace": "workspace:*"
+  },
+  "devDependencies": {
+    "@fluxion/test-git": "workspace:*"
   }
 }

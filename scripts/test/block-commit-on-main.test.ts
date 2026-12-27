@@ -1,45 +1,30 @@
-import { execSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { execSync } from 'node:child_process';
+import { cpSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gitSandbox, type GitSandbox, type TestRepo } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 
 const ROOT = join(import.meta.dirname, '../..');
-const env = {
-  ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_'))),
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_NOSYSTEM: '1',
-  GIT_AUTHOR_NAME: 'Dev',
-  GIT_AUTHOR_EMAIL: 'dev@example.com',
-  GIT_COMMITTER_NAME: 'Dev',
-  GIT_COMMITTER_EMAIL: 'dev@example.com',
-};
-
-let repo: string;
-
-function git(...args: string[]) {
-  return spawnSync('git', args, { cwd: repo, env, encoding: 'utf8' });
-}
+let sandbox: GitSandbox;
+let repo: TestRepo;
 
 function commit(...args: string[]) {
-  return git('commit', '--allow-empty', '-m', 'change', ...args);
+  return repo.attempt('commit', '--allow-empty', '-m', 'change', ...args);
 }
 
 function runPrepareScript(): void {
   const { scripts } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-  execSync(scripts.prepare, { cwd: repo, env });
+  execSync(scripts.prepare, { cwd: repo.directory, env: sandbox.env });
 }
 
 beforeEach(() => {
-  repo = mkdtempSync(join(tmpdir(), 'fluxion-hooks-'));
-  git('init', '--initial-branch=main');
-  cpSync(join(ROOT, '.githooks'), join(repo, '.githooks'), { recursive: true });
+  sandbox = gitSandbox();
+  repo = sandbox.repository();
+  cpSync(join(ROOT, '.githooks'), join(repo.directory, '.githooks'), { recursive: true });
   runPrepareScript();
 });
 
-afterEach(() => {
-  rmSync(repo, { recursive: true, force: true });
-});
+afterEach(() => sandbox.remove());
 
 test('shouldRefuseCommitOnMainAndNameTheBranchConvention', () => {
   const result = commit();
@@ -50,7 +35,7 @@ test('shouldRefuseCommitOnMainAndNameTheBranchConvention', () => {
 });
 
 test.each(['feature/1-a', 'bugfix/2-b', 'prototype/3-c'])('shouldAllowCommitOn %s', (branch) => {
-  git('switch', '--create', branch);
+  repo.branch(branch);
 
   const result = commit();
 

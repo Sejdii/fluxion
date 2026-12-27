@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "@fluxion/insight": "workspace:*"
+  },
+  "devDependencies": {
+    "@fluxion/test-git": "workspace:*"
   }
 }

@@ -108,7 +108,7 @@ export default {
       name: 'workspace-imports-only-insight',
       severity: 'error',
       from: { path: '^packages/workspace/' },
-      to: { path: '^packages/', pathNot: '^packages/(workspace|insight)/' },
+      to: { path: '^packages/', pathNot: '^packages/(workspace|insight|test-git)/' },
     },
     {
       name: 'workspace-only-via-entries',
@@ -156,7 +156,7 @@ export default {
       name: 'git-history-imports-only-shared-modules',
       severity: 'error',
       from: { path: '^packages/git-history/' },
-      to: { path: '^packages/', pathNot: '^packages/(git-history|insight|workspace|people)/' },
+      to: { path: '^packages/', pathNot: '^packages/(git-history|insight|workspace|people|test-git)/' },
     },
     {
       name: 'git-history-only-via-entries',
@@ -207,7 +207,7 @@ export default {
       name: 'pull-requests-imports-only-shared-modules',
       severity: 'error',
       from: { path: '^packages/pull-requests/' },
-      to: { path: '^packages/', pathNot: '^packages/(pull-requests|insight|workspace|people|github)/' },
+      to: { path: '^packages/', pathNot: '^packages/(pull-requests|insight|workspace|people|github|test-git)/' },
     },
     {
       name: 'pull-requests-only-via-entries',
@@ -268,6 +268,25 @@ export default {
       severity: 'error',
       from: { path: '^packages/web/' },
       to: { path: '^packages/(adapters|cli|github)/' },
+    },
+    {
+      name: 'only-tests-import-test-git',
+      comment: 'The git sandbox is test support and never ships.',
+      severity: 'error',
+      from: { path: '^packages/', pathNot: '^packages/(test-git|[^/]+/test)/' },
+      to: { path: '^packages/test-git/' },
+    },
+    {
+      name: 'test-git-imports-only-node-builtins',
+      severity: 'error',
+      from: { path: '^packages/test-git/' },
+      to: { pathNot: '^packages/test-git/', dependencyTypesNot: ['core'] },
+    },
+    {
+      name: 'test-git-only-via-index',
+      severity: 'error',
+      from: { pathNot: '^packages/test-git/' },
+      to: { path: '^packages/test-git/src/', pathNot: '^packages/test-git/src/index\\.ts$' },
     },
     {
       name: 'chart-module-only-via-index',
