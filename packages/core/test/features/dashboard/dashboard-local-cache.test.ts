@@ -1,7 +1,6 @@
 import { readPullRequests } from '../../read-pull-requests.js';
 import { expect, test } from 'vitest';
 import { InMemoryLocalCache, InMemoryRepositoryFinder } from '../../../src/index.js';
-import { queryLocalCacheCoverage } from '../../../src/features/dashboard/dashboard-query.js';
 import { api, mergedOn, sourceWith, web } from '../../repositories/migration-fixtures.js';
 
 const now = new Date('2026-05-20T10:00:00Z');
@@ -46,17 +45,5 @@ test('aRangeThatEndedReportsNoMonthInProgress', async () => {
 
   expect(dashboard.panels).toMatchObject([
     { kind: 'local-cache', coverage: { months: ['2026-03', '2026-04'], inProgress: null } },
-  ]);
-});
-
-test('theCoverageOfARangeCanBeAskedForWithoutTheDashboard', async () => {
-  const { localCache, ports } = world();
-  await localCache.write(api, march, []);
-
-  const coverage = await queryLocalCacheCoverage(ports, request, now);
-
-  expect(coverage.repositories.map(({ repository, cached }) => [repository, cached])).toEqual([
-    ['new.ghe.com/team/web', []],
-    ['new.ghe.com/team/api', ['2026-03']],
   ]);
 });

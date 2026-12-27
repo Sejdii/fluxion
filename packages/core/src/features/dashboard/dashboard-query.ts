@@ -5,7 +5,7 @@ import { type ProgressListener } from '@fluxion/insight';
 import { trackMonths } from './dashboard-progress.js';
 import { pullRequestSummaryOf, type PullRequestSummary, type Sample } from '../../metrics/pull-request-summary.js';
 import { LOW_SAMPLE_THRESHOLD } from '@fluxion/insight';
-import { DamagedEntryLog, type DamagedEntries, type DamagedEntriesPanel } from '../../caching/damaged-entries.js';
+import { DamagedEntryLog, type DamagedEntries, type DamagedEntriesPanel } from '@fluxion/pull-requests';
 import {
   bucketsOf,
   type PeriodBucket,
@@ -38,8 +38,8 @@ import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.js';
 import { presentationOf, sharePanelOf, type SharePanel } from '@fluxion/insight';
 import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
 import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
-import type { LocalCacheReader } from '../../caching/local-cache.js';
-import { localCacheCoverageOf, type LocalCacheCoverage, type LocalCachePanel } from './local-cache-coverage.js';
+import type { LocalCacheReader } from '@fluxion/pull-requests';
+import { localCacheCoverageOf, type LocalCacheCoverage, type LocalCachePanel } from '@fluxion/pull-requests';
 import type { MigrationPanel } from '@fluxion/pull-requests';
 
 export interface DashboardPorts extends MetricPorts {
@@ -278,13 +278,4 @@ export async function queryDashboard(
     metrics,
     panels: pullRequestPanelsOf(pools, localCache),
   };
-}
-
-export async function queryLocalCacheCoverage(
-  ports: DashboardPorts,
-  request: DashboardRequest,
-  now: Date,
-): Promise<LocalCacheCoverage> {
-  const { range, timeZone } = resolvePeriods(request, now, true);
-  return localCacheCoverageOf(ports.localCache, await selectedHistoryOf(ports, timeZone), range, now);
 }

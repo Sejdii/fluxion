@@ -1,10 +1,12 @@
 import { homedir } from 'node:os';
-import { fileAutoSaveSetting, fileLocalCache, fileSprintSetting } from '@fluxion/adapters';
+import { fileSprintSetting } from '@fluxion/adapters';
 import {
   exportStore,
   githubRepositories,
   GitHubPullRequestSource,
   readMigrations,
+  fileAutoSaveSetting,
+  fileLocalCache,
 } from '@fluxion/pull-requests/adapters';
 import { githubAccess, GithubCliExecutor, loggedInHosts } from '@fluxion/github';
 import { gitHistorySource } from '@fluxion/git-history/adapters';

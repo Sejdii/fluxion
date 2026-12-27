@@ -1,4 +1,4 @@
-import type { DamagedEntries } from '../caching/damaged-entries.js';
+import type { DamagedEntries } from '@fluxion/pull-requests';
 import type { MigrationFacts } from '@fluxion/pull-requests';
 import type { AgentTally } from './agent-tally.js';
 import type { Distribution } from './distribution.js';

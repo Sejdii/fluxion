@@ -1,4 +1,4 @@
-import type { CachingPullRequestSource } from '../caching/caching-pull-request-source.js';
+import type { CachingPullRequestSource } from '@fluxion/pull-requests';
 import type { WorkSchedule } from '@fluxion/insight';
 import { queryPullRequestCount, type PullRequestCount } from '../features/count/count-query.js';
 import { queryDashboard } from '../features/dashboard/dashboard-query.js';
@@ -7,7 +7,7 @@ import { knownOptions } from '../metrics/metric-option.js';
 import { chartCountOf, infosOf } from '../metrics/registry.js';
 import type { PullRequestSource } from '@fluxion/pull-requests';
 import { scheduleOverride } from '@fluxion/insight';
-import { pullRequestViewOf, type PullRequestViewPorts } from './pull-request-view.js';
+import { pullRequestViewOf, type PullRequestViewPorts } from '@fluxion/pull-requests';
 import { sessionCached } from './session-cached.js';
 
 export type GithubAccess = { state: 'missing' } | { state: 'loggedOut' } | { state: 'ready'; hosts: readonly string[] };

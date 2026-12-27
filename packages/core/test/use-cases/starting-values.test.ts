@@ -1,29 +1,16 @@
 import { expect, test } from 'vitest';
-import { readStartingValues, type Dashboard, type Migration, type WorkSchedule } from '../../src/index.js';
+import { type Dashboard, type WorkSchedule } from '../../src/index.js';
 import { dashboardOver, world } from './dashboard-world.js';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };
 const atStart: WorkSchedule = { days: ['mon'], start: '09:00', end: '17:00', timeZone: 'Europe/Warsaw' };
 const requested: WorkSchedule = { days: ['tue'], start: '08:00', end: '16:00', timeZone: 'UTC' };
 
-const migrationsIn = (file: string, migration: Migration) => (path?: string) =>
-  Promise.resolve(path === file ? [migration] : []);
-
 async function scheduleOf(workSchedule?: WorkSchedule | null) {
   const { ports } = world({ workSchedule: atStart });
   const query = { period: 'monthly', ...april, ...(workSchedule === undefined ? {} : { workSchedule }) };
   return ((await dashboardOver(ports).read('pr', query)) as Dashboard).workSchedule;
 }
-
-test('theStartingChoicesAreKeptWithTheMigrationsOfTheStartingFile', async () => {
-  const web = { host: 'github.com', owner: 'acme', name: 'web' };
-  const migration: Migration = { repository: web, from: '2026-03-10', former: [] };
-  const readMigrations = migrationsIn('moves.yaml', migration);
-
-  const start = await readStartingValues({ readMigrations }, { repos: ['web'], migration: 'moves.yaml' });
-
-  expect(start).toEqual({ repos: ['web'], migration: 'moves.yaml', migrations: [migration] });
-});
 
 test('aRequestWithoutAWorkScheduleUsesTheStartingOne', async () => {
   expect(await scheduleOf()).toEqual(atStart);

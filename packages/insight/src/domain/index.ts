@@ -15,6 +15,7 @@ export {
 } from './calendar/range.js';
 export type { Period, QueryPeriod } from './calendar/range.js';
 export { resolvePeriods } from './calendar/resolve-periods.js';
+export type { PeriodRequest } from './calendar/resolve-periods.js';
 export { NoSprintError, isValidSprint } from './calendar/sprint.js';
 export type { ShownSprint, Sprint } from './calendar/sprint.js';
 export { MINUTES_PER_HOUR, UTC, calendarDateOf, calendarZoneOf, clockAt } from './calendar/time-zone.js';

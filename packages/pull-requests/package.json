@@ -10,6 +10,7 @@
   "dependencies": {
     "@fluxion/github": "workspace:*",
     "@fluxion/insight": "workspace:*",
+    "@fluxion/people": "workspace:*",
     "@fluxion/workspace": "workspace:*",
     "yaml": "^2.9.1"
   }
