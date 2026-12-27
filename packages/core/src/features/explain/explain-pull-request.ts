@@ -1,6 +1,6 @@
 import { DataError, UsageError, workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
 import { agentRuleOf } from '../../agent-rule.js';
-import type { AgentListSetting } from '../../agent-list.js';
+import type { AgentListSetting } from '@fluxion/people';
 import { isAgentPr, isOpenedByAgent, type AgentRule } from '../../metrics/agent-prs.js';
 import { commentCount, reviewerLogins } from '../../metrics/discussion.js';
 import {

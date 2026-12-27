@@ -1,4 +1,4 @@
-import type { AgentListSetting } from '../agent-list.js';
+import type { AgentListSetting } from '@fluxion/people';
 import type { LocalCacheReader } from '../caching/local-cache.js';
 import type { DashboardPorts } from '../features/dashboard/dashboard-query.js';
 import type { ExportReader } from '../repositories/export-store.js';

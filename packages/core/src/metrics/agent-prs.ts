@@ -1,5 +1,5 @@
 import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.js';
-import type { AgentIdentity } from '../agent-list.js';
+import type { AgentIdentity } from '@fluxion/people';
 import type { AgentTally } from './agent-tally.js';
 import { percentShare } from '@fluxion/insight';
 

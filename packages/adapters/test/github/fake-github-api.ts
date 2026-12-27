@@ -1,4 +1,4 @@
-import type { GithubApi, GraphqlVariables } from '../../src/github/github-api.js';
+import type { GithubApi, GraphqlVariables } from '@fluxion/github';
 
 export interface GithubRequest {
   host: string;

@@ -1,5 +1,5 @@
 import { DataError } from '@fluxion/core';
-import type { GithubApi } from './github-api.js';
+import type { GithubApi } from '@fluxion/github';
 import {
   COMMENT_NODES,
   DRAFT_EVENT_NODES,

@@ -1,0 +1,14 @@
+{
+  "name": "@fluxion/people",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/domain/index.ts",
+    "./adapters": "./src/adapters/index.ts"
+  },
+  "dependencies": {
+    "@fluxion/insight": "workspace:*",
+    "@fluxion/workspace": "workspace:*"
+  }
+}

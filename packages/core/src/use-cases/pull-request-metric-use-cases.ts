@@ -1,4 +1,4 @@
-import type { AgentListSetting } from '../agent-list.js';
+import type { AgentListSetting } from '@fluxion/people';
 import type { WorkSchedule, SprintSetting } from '@fluxion/insight';
 import { explainPullRequest, type Explanation } from '../features/explain/explain-pull-request.js';
 import { queryMetric } from '../features/query-metric/query-metric.js';

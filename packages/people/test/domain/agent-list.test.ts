@@ -1,22 +1,23 @@
 import { expect, test } from 'vitest';
-import { InMemoryAgentListSetting, NO_AGENT_CHANGES, UsageError } from '../../../src/index.js';
+import { UsageError } from '@fluxion/insight';
 import {
-  addAgent,
-  listAgents,
-  removeAgent,
-  resetAgents,
-} from '../../../src/features/agent-list/agent-list-use-cases.js';
+  createAgentListUseCases,
+  InMemoryAgentListSetting,
+  NO_AGENT_CHANGES,
+  type AgentListSetting,
+} from '../../src/domain/index.js';
 
+const agentsOver = (agentList: AgentListSetting) => createAgentListUseCases({ agentList });
 const withOwn = () => new InMemoryAgentListSetting({ added: ['our-agent'], disabled: [] });
 
 test('theListHoldsTheBuiltInEntries', async () => {
-  const entries = await listAgents(new InMemoryAgentListSetting());
+  const entries = await agentsOver(new InMemoryAgentListSetting()).list();
 
   expect(entries).toContainEqual({ entry: 'claude', builtIn: true, disabled: false });
 });
 
 test('anAddedEntryIsListedAfterTheBuiltInOnes', async () => {
-  const entries = await addAgent(new InMemoryAgentListSetting(), 'our-agent');
+  const entries = await agentsOver(new InMemoryAgentListSetting()).add('our-agent');
 
   expect(entries.at(-1)).toEqual({ entry: 'our-agent', builtIn: false, disabled: false });
 });
@@ -24,7 +25,7 @@ test('anAddedEntryIsListedAfterTheBuiltInOnes', async () => {
 test('addingAnEntryTwiceKeepsOne', async () => {
   const setting = withOwn();
 
-  await addAgent(setting, ' Our-Agent ');
+  await agentsOver(setting).add(' Our-Agent ');
 
   expect((await setting.get()).added).toEqual(['our-agent']);
 });
@@ -32,7 +33,7 @@ test('addingAnEntryTwiceKeepsOne', async () => {
 test('addingADisabledEntryEnablesItAgain', async () => {
   const setting = new InMemoryAgentListSetting({ added: [], disabled: ['claude'] });
 
-  await addAgent(setting, 'Claude');
+  await agentsOver(setting).add('Claude');
 
   expect(await setting.get()).toEqual(NO_AGENT_CHANGES);
 });
@@ -40,13 +41,13 @@ test('addingADisabledEntryEnablesItAgain', async () => {
 test('removingAnAddedEntryDropsIt', async () => {
   const setting = withOwn();
 
-  await removeAgent(setting, 'OUR-AGENT');
+  await agentsOver(setting).remove('OUR-AGENT');
 
   expect(await setting.get()).toEqual(NO_AGENT_CHANGES);
 });
 
 test('removingABuiltInEntryListsItAsDisabled', async () => {
-  const entries = await removeAgent(new InMemoryAgentListSetting(), 'claude');
+  const entries = await agentsOver(new InMemoryAgentListSetting()).remove('claude');
 
   expect(entries).toContainEqual({ entry: 'claude', builtIn: true, disabled: true });
 });
@@ -54,26 +55,26 @@ test('removingABuiltInEntryListsItAsDisabled', async () => {
 test('removingABuiltInEntryTwiceDisablesItOnce', async () => {
   const setting = new InMemoryAgentListSetting();
 
-  await removeAgent(setting, 'claude');
-  await removeAgent(setting, 'Claude');
+  await agentsOver(setting).remove('claude');
+  await agentsOver(setting).remove('Claude');
 
   expect(await setting.get()).toEqual({ added: [], disabled: ['claude'] });
 });
 
 test('removingAnUnknownEntryIsAUsageError', async () => {
-  await expect(removeAgent(new InMemoryAgentListSetting(), 'nobody')).rejects.toThrow(
+  await expect(agentsOver(new InMemoryAgentListSetting()).remove('nobody')).rejects.toThrow(
     new UsageError('"nobody" is not on the agent list'),
   );
 });
 
 test('anEntryWithASpaceIsAUsageError', async () => {
-  await expect(addAgent(new InMemoryAgentListSetting(), 'two words')).rejects.toThrow(UsageError);
+  await expect(agentsOver(new InMemoryAgentListSetting()).add('two words')).rejects.toThrow(UsageError);
 });
 
 test('resetDropsEveryChange', async () => {
   const setting = withOwn();
 
-  await resetAgents(setting);
+  await agentsOver(setting).reset();
 
   expect(await setting.get()).toEqual(NO_AGENT_CHANGES);
 });

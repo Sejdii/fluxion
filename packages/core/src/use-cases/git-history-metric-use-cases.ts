@@ -1,4 +1,4 @@
-import type { AgentListSetting } from '../agent-list.js';
+import type { AgentListSetting } from '@fluxion/people';
 import { queryGitMetric } from '../features/lines-changed/git-metric-query.js';
 import type { RepositoryLocator } from '@fluxion/workspace';
 import type { SprintSetting } from '@fluxion/insight';
