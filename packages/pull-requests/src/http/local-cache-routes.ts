@@ -1,12 +1,5 @@
 import { UsageError, type DashboardUseCases } from '@fluxion/insight';
-import {
-  addJobPolling,
-  answerJob,
-  dashboardRequestOf,
-  Jobs,
-  settledWithin,
-  type RouteSettings,
-} from '@fluxion/insight/http';
+import { addJobPolling, answerStartedJob, dashboardRequestOf, Jobs, type RouteSettings } from '@fluxion/insight/http';
 import type { Hono } from 'hono';
 import { parseLocationName, type LocalCacheCoverage, type LocalCacheUseCases } from '../domain/index.js';
 
@@ -43,9 +36,7 @@ function addSaveRoutes(
   const jobs = new Jobs<LocalCacheCoverage>();
   app.post('/api/local-cache/jobs', async (context) => {
     const { query } = dashboardRequestOf(context, dashboard.options);
-    const job = jobs.start(() => localCache.saveViewedRange(query));
-    await settledWithin(job, quickAnswerMs);
-    return answerJob(context, job);
+    return answerStartedJob(context, jobs, () => localCache.saveViewedRange(query), quickAnswerMs);
   });
   addJobPolling(app, '/api/local-cache/jobs', jobs, 'Unknown save job');
 }

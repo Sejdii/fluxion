@@ -4,10 +4,9 @@ import { UsageError, type DashboardProgress, type GroupResult } from '@fluxion/i
 import {
   addJobPolling,
   answerError,
-  answerJob,
+  answerStartedJob,
   dashboardRequestOf,
   Jobs,
-  settledWithin,
   splitRepos,
 } from '@fluxion/insight/http';
 import type { AgentEntry } from '@fluxion/people';
@@ -22,9 +21,7 @@ function addJobRoutes(app: Hono, { dashboard }: ServerDependencies, quickAnswerM
     app.post(`/api/${id}/jobs`, async (context) => {
       const { query, refresh } = dashboardRequestOf(context, dashboard.options);
       if (refresh) await dashboard.refresh();
-      const job = jobs.start((onProgress) => dashboard.read(id, query, onProgress));
-      await settledWithin(job, quickAnswerMs);
-      return answerJob(context, job);
+      return answerStartedJob(context, jobs, (onProgress) => dashboard.read(id, query, onProgress), quickAnswerMs);
     });
     addJobPolling(app, `/api/${id}/jobs`, jobs, 'Unknown dashboard job');
   });
