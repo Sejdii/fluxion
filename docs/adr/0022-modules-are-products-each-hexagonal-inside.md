@@ -23,6 +23,8 @@ This is the target. #306 moves the code there in steps and removes `core` and `a
 - `chart`: the chart, with a single public entry.
 - `cli`, `server` and `web`: the shells. `cli` is the composition root.
 
+The `test-git` package is not a module: it is test support, which tests may import and production code never does.
+
 A product is one package with `domain` (use cases and ports), `adapters`, `cli`, `http` and `web` parts, each a separate entry point. `insight`, `workspace` and `people` follow the same layout where they have outgoing adapters. Each product declares only its own ports, contributes its own commands, HTTP routes and dashboard drawers, and owns everything only it needs. All the dashboard knows about a product is the metric group interface in `insight`, as ADR-0014 describes; `cli` passes the list of them to the dashboard. The web still picks a drawer by panel or view kind, never by group or metric (ADR-0017, ADR-0019). A field that only one product fills is not part of the shared result: it is a panel or metric panel typed by that product (ADR-0017).
 
 ## Dependencies
