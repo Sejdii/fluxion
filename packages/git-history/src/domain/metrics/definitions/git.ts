@@ -1,8 +1,8 @@
-import type { CommitActivity } from '../../git-history-source.js';
-import { agentCommitDetail, agentCommitShare } from '../agent-commits.js';
-import { LINE_PARTS, linesOf } from '../lines-changed.js';
-import { revertDetail, revertShare } from '../revert-rate.js';
-import type { CommitMeasurement, CommitMetricDefinition } from './types.js';
+import type { CommitActivity } from '../../git-history-source.ts';
+import { agentCommitDetail, agentCommitShare } from '../agent-commits.ts';
+import { LINE_PARTS, linesOf } from '../lines-changed.ts';
+import { revertDetail, revertShare } from '../revert-rate.ts';
+import type { CommitMeasurement, CommitMetricDefinition } from './types.ts';
 
 const PART = {
   name: 'part',

@@ -1,10 +1,10 @@
 import { InMemoryPullRequestSource } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { locatorOf } from '../fake-locator.js';
-import { outcomeOf } from '../run-cli.js';
-import { mergedOn, web } from './merged-pull-request.js';
+import { composeCli } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { locatorOf } from '../fake-locator.ts';
+import { outcomeOf } from '../run-cli.ts';
+import { mergedOn, web } from './merged-pull-request.ts';
 
 const empty = { n: 0, waiting: { median: null, p90: null }, total: { median: null, p90: null }, lowSample: true };
 const hour = { median: 1, p90: null };

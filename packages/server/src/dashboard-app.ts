@@ -11,7 +11,7 @@ import {
 } from '@fluxion/insight/http';
 import type { AgentEntry } from '@fluxion/people';
 import { Hono, type Context } from 'hono';
-import type { ServerDependencies } from './server-dependencies.js';
+import type { ServerDependencies } from './server-dependencies.ts';
 
 const QUICK_ANSWER_MS = 1000;
 

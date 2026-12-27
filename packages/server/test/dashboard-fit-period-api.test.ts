@@ -1,7 +1,7 @@
 import type { DashboardQuery } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { createDashboardServer } from '../src/index.js';
-import { fakeDependencies } from './fake-dependencies.js';
+import { createDashboardServer } from '../src/index.ts';
+import { fakeDependencies } from './fake-dependencies.ts';
 
 async function queryRead(path: string): Promise<DashboardQuery[]> {
   const queries: DashboardQuery[] = [];

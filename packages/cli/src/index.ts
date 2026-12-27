@@ -1,4 +1,4 @@
 import { isLowSample } from '@fluxion/insight';
 
 export const cliReady = !isLowSample(5);
-export { composeDashboard, startDashboard } from './composition.js';
+export { composeDashboard, startDashboard } from './composition.ts';

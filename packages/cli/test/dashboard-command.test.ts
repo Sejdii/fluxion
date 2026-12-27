@@ -1,8 +1,8 @@
 import { PortBusyError } from '@fluxion/server';
 import { expect, test } from 'vitest';
-import type { ServeRequest } from '../src/program.js';
-import { fakeDependencies } from './fake-dependencies.js';
-import { outcomeOf } from './run-cli.js';
+import type { ServeRequest } from '../src/program.ts';
+import { fakeDependencies } from './fake-dependencies.ts';
+import { outcomeOf } from './run-cli.ts';
 
 interface Outcome {
   code: number;

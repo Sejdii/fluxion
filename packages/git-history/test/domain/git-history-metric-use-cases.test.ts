@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { InMemorySprintSetting } from '@fluxion/insight';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { IN_MEMORY_WORK_FOLDER, InMemoryRepositoryLocator } from '@fluxion/workspace';
-import { createGitHistoryMetricUseCases, InMemoryGitHistorySource } from '../../src/domain/index.js';
-import { commit } from './git-read.js';
+import { createGitHistoryMetricUseCases, InMemoryGitHistorySource } from '../../src/domain/index.ts';
+import { commit } from './git-read.ts';
 
 function metrics() {
   const gitHistory = new InMemoryGitHistorySource();

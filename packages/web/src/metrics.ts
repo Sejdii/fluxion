@@ -6,9 +6,9 @@ import type {
   Preference,
 } from '@fluxion/insight';
 import type { ChartPeriod } from '@fluxion/chart';
-import { oneVariantPerChart, type ChosenVariants } from './chart-variants.js';
-import { drawnViewOf } from './drawn-view.js';
-import { panelOfKind } from './panel-of-kind.js';
+import { oneVariantPerChart, type ChosenVariants } from './chart-variants.ts';
+import { drawnViewOf } from './drawn-view.ts';
+import { panelOfKind } from './panel-of-kind.ts';
 
 export function helpOf(metric: DashboardMetric): string {
   return metric.presentation.help;

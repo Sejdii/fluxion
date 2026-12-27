@@ -1,7 +1,7 @@
-import { UsageError } from '../errors.js';
-import { DAY_MS, dayCount, isoDate, utcDay } from './dates.js';
-import type { DateRange } from './date-range.js';
-import { UTC, calendarDateOf } from './time-zone.js';
+import { UsageError } from '../errors.ts';
+import { DAY_MS, dayCount, isoDate, utcDay } from './dates.ts';
+import type { DateRange } from './date-range.ts';
+import { UTC, calendarDateOf } from './time-zone.ts';
 
 export interface Sprint {
   start: string;

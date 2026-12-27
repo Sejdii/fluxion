@@ -1,14 +1,14 @@
-import type { CachingPullRequestSource } from './local-cache/caching-pull-request-source.js';
+import type { CachingPullRequestSource } from './local-cache/caching-pull-request-source.ts';
 import type { WorkSchedule } from '@fluxion/insight';
-import { queryPullRequestCount, type PullRequestCount } from './features/count/count-query.js';
-import { queryDashboard } from './features/dashboard/dashboard-query.js';
+import { queryPullRequestCount, type PullRequestCount } from './features/count/count-query.ts';
+import { queryDashboard } from './features/dashboard/dashboard-query.ts';
 import type { GroupListing, MetricGroup, Repository } from '@fluxion/insight';
-import { knownOptions } from './metrics/metric-option.js';
-import { chartCountOf, infosOf } from './metrics/registry.js';
-import type { PullRequestSource } from './source/pull-request-source.js';
+import { knownOptions } from './metrics/metric-option.ts';
+import { chartCountOf, infosOf } from './metrics/registry.ts';
+import type { PullRequestSource } from './source/pull-request-source.ts';
 import { scheduleOverride } from '@fluxion/insight';
-import { pullRequestViewOf, type PullRequestViewPorts } from './pull-request-view.js';
-import { sessionCached } from './session-cached.js';
+import { pullRequestViewOf, type PullRequestViewPorts } from './pull-request-view.ts';
+import { sessionCached } from './session-cached.ts';
 
 export type GithubAccess = { state: 'missing' } | { state: 'loggedOut' } | { state: 'ready'; hosts: readonly string[] };
 

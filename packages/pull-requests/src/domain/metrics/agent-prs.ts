@@ -1,6 +1,6 @@
-import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.js';
+import type { PullRequestActivity, FetchedPullRequest } from '../source/pull-request-source.ts';
 import type { AgentIdentity } from '@fluxion/people';
-import type { AgentTally } from './agent-tally.js';
+import type { AgentTally } from './agent-tally.ts';
 import { percentShare } from '@fluxion/insight';
 
 export interface AgentRule {

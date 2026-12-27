@@ -1,8 +1,8 @@
-import type { LocalCache, RepositoryUsage } from './local-cache.js';
+import type { LocalCache, RepositoryUsage } from './local-cache.ts';
 import { UsageError } from '@fluxion/insight';
-import { locationName, sameText } from '../repositories/location.js';
-import type { RepositoryRef } from '../source/pull-request-source.js';
-import { localCacheStatus } from './local-cache-status.js';
+import { locationName, sameText } from '../repositories/location.ts';
+import type { RepositoryRef } from '../source/pull-request-source.ts';
+import { localCacheStatus } from './local-cache-status.ts';
 
 export interface ClearedLocalCache {
   repositories: number;

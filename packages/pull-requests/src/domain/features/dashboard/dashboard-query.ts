@@ -1,11 +1,11 @@
 import type { GroupMetric, GroupResult, GroupRow } from '@fluxion/insight';
 import { trendOf } from '@fluxion/insight';
-import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
+import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.ts';
 import { type ProgressListener } from '@fluxion/insight';
-import { trackMonths } from './dashboard-progress.js';
-import { pullRequestSummaryOf, type PullRequestSummary, type Sample } from '../../metrics/pull-request-summary.js';
+import { trackMonths } from './dashboard-progress.ts';
+import { pullRequestSummaryOf, type PullRequestSummary, type Sample } from '../../metrics/pull-request-summary.ts';
 import { LOW_SAMPLE_THRESHOLD } from '@fluxion/insight';
-import { DamagedEntryLog, type DamagedEntries, type DamagedEntriesPanel } from '../../local-cache/damaged-entries.js';
+import { DamagedEntryLog, type DamagedEntries, type DamagedEntriesPanel } from '../../local-cache/damaged-entries.ts';
 import {
   bucketsOf,
   type PeriodBucket,
@@ -16,35 +16,35 @@ import {
   type WorkSchedule,
   type Sprint,
 } from '@fluxion/insight';
-import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.js';
-import { agentRuleOf } from '../../agent-rule.js';
-import type { AgentRule } from '../../metrics/agent-prs.js';
+import { displayName, type PullRequestActivity, type RepositoryRef } from '../../source/pull-request-source.ts';
+import { agentRuleOf } from '../../agent-rule.ts';
+import type { AgentRule } from '../../metrics/agent-prs.ts';
 import { declares } from '@fluxion/insight';
-import type { AgentTally } from '../../metrics/agent-tally.js';
-import type { PullRequestMetricPanel } from '../../metrics/metric-panels.js';
-import type { Measurement } from '../../metrics/measurement.js';
-import type { MetricPorts } from '../../metric-ports.js';
-import type { MetricOptions } from '../../metrics/metric-option.js';
-import { definitionsOf } from '../../metrics/registry.js';
+import type { AgentTally } from '../../metrics/agent-tally.ts';
+import type { PullRequestMetricPanel } from '../../metrics/metric-panels.ts';
+import type { Measurement } from '../../metrics/measurement.ts';
+import type { MetricPorts } from '../../metric-ports.ts';
+import type { MetricOptions } from '../../metrics/metric-option.ts';
+import { definitionsOf } from '../../metrics/registry.ts';
 import type {
   PanelMetricDefinition,
   PullRequestMetricDefinition,
   ShownPullRequestMetric,
-} from '../../metrics/definitions/types.js';
-import { shareCountOf } from '../../metrics/definitions/share-panel-metric.js';
-import { sampleDistributionOf } from '../../metrics/distribution.js';
-import { reviewTimeMapOf } from '../../metrics/review-time-map.js';
-import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.js';
+} from '../../metrics/definitions/types.ts';
+import { shareCountOf } from '../../metrics/definitions/share-panel-metric.ts';
+import { sampleDistributionOf } from '../../metrics/distribution.ts';
+import { reviewTimeMapOf } from '../../metrics/review-time-map.ts';
+import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.ts';
 import { presentationOf, sharePanelOf, type SharePanel } from '@fluxion/insight';
-import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.js';
-import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.js';
-import type { LocalCacheReader } from '../../local-cache/local-cache.js';
+import { calendarHeatmapOf as calendarHeatmapFor, type CalendarHeatmap } from '../../metrics/calendar-heatmap.ts';
+import { weeklyHeatmapOf } from '../../metrics/weekly-heatmap.ts';
+import type { LocalCacheReader } from '../../local-cache/local-cache.ts';
 import {
   localCacheCoverageOf,
   type LocalCacheCoverage,
   type LocalCachePanel,
-} from '../../local-cache/local-cache-coverage.js';
-import type { MigrationPanel } from '../../repositories/migration.js';
+} from '../../local-cache/local-cache-coverage.ts';
+import type { MigrationPanel } from '../../repositories/migration.ts';
 
 export interface DashboardPorts extends MetricPorts {
   localCache: LocalCacheReader;

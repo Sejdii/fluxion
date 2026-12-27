@@ -8,7 +8,7 @@ import {
   type MetricGroup,
   type RepositoryChoices,
   type WorkSchedule,
-} from '../../src/domain/index.js';
+} from '../../src/domain/index.ts';
 
 const web = { path: 'web', name: 'acme/web', host: 'github.com' };
 const api = { path: 'api', name: 'acme/api', host: 'github.com' };

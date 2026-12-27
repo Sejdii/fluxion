@@ -1,7 +1,7 @@
-import type { Migration } from './repositories/migration.js';
-import type { ExportStore } from './repositories/export-store.js';
-import type { RepositoryFinder } from './source/pull-request-source.js';
-import type { RepositoryIdentifier } from './source/repository-identifier.js';
+import type { Migration } from './repositories/migration.ts';
+import type { ExportStore } from './repositories/export-store.ts';
+import type { RepositoryFinder } from './source/pull-request-source.ts';
+import type { RepositoryIdentifier } from './source/repository-identifier.ts';
 
 export interface MigrationSources {
   readMigrations(path?: string): Promise<Migration[]>;

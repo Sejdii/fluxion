@@ -1,10 +1,10 @@
 import { gitHistorySource } from '@fluxion/git-history/adapters';
 import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { locatorOf } from '../fake-locator.js';
-import { outcomeOf } from '../run-cli.js';
+import { composeCli } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { locatorOf } from '../fake-locator.ts';
+import { outcomeOf } from '../run-cli.ts';
 
 const app = { path: 'app', repository: { host: 'gitlab.com', owner: 'acme', name: 'app' } };
 let sandbox: GitSandbox;

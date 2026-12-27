@@ -1,6 +1,6 @@
 import { UsageError } from '@fluxion/insight';
-import { parseLocationName } from '../../domain/repositories/location.js';
-import type { RepositoryRef } from '../../domain/source/pull-request-source.js';
+import { parseLocationName } from '../../domain/repositories/location.ts';
+import type { RepositoryRef } from '../../domain/source/pull-request-source.ts';
 
 export type Mapping = Record<string, unknown>;
 

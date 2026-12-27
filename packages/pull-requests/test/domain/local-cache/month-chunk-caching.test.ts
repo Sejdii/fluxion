@@ -6,7 +6,7 @@ import {
   InMemoryPullRequestSource,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../src/domain/index.js';
+} from '../../../src/domain/index.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const firstQuarter: DateRange = { since: '2026-01-01', until: '2026-03-31' };

@@ -1,13 +1,13 @@
 import { type DateRange, type InstantRange, calendarDateOf, instantsCovering, UTC, overlapOf } from '@fluxion/insight';
-import { namingFailures, type LocationRead, type RepositoryHistory } from './migration.js';
+import { namingFailures, type LocationRead, type RepositoryHistory } from './migration.ts';
 import type {
   DamagedEntryReport,
   PullRequestActivity,
   PullRequestSource,
   RepositoryRef,
-} from '../source/pull-request-source.js';
-import { mergedBetween, mergedWithin } from '../calendar/merged-within.js';
-import { monthChunks } from '../calendar/month-chunks.js';
+} from '../source/pull-request-source.ts';
+import { mergedBetween, mergedWithin } from '../calendar/merged-within.ts';
+import { monthChunks } from '../calendar/month-chunks.ts';
 
 export type ReadMonthListener = (read: LocationRead, month: DateRange) => void;
 

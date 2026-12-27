@@ -1,7 +1,7 @@
 import type { GitMetricResult, GitMetricRow } from '@fluxion/git-history';
 import type { MetricQuery, PullRequestMetricResult, PullRequestMetricRow } from '@fluxion/pull-requests';
-import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
-import { outcomeOf } from './run-cli.js';
+import { fakeDependencies, fakeMetrics } from './fake-dependencies.ts';
+import { outcomeOf } from './run-cli.ts';
 
 interface CommandMetricResult extends PullRequestMetricResult, GitMetricResult {
   rows: (PullRequestMetricRow & GitMetricRow)[];

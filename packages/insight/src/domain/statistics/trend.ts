@@ -1,7 +1,7 @@
-import { mannKendallScore, theilSenLine } from './trend-statistics.js';
-import { rounded, summarize, type Statistic } from './statistics.js';
-import type { SampleSummary } from './sample-summary.js';
-import { MIN_TREND_PERIODS, type QueryPeriod } from '../calendar/range.js';
+import { mannKendallScore, theilSenLine } from './trend-statistics.ts';
+import { rounded, summarize, type Statistic } from './statistics.ts';
+import type { SampleSummary } from './sample-summary.ts';
+import { MIN_TREND_PERIODS, type QueryPeriod } from '../calendar/range.ts';
 
 const PERCENT = 100;
 const STEADY_PERCENT = 10;

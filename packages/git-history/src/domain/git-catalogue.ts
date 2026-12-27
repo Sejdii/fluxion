@@ -1,5 +1,5 @@
 import { describedOptions, summariesOf, type DeclaredMetricOption, type MetricSummary } from '@fluxion/insight';
-import { gitMetrics } from './metrics/definitions/git.js';
+import { gitMetrics } from './metrics/definitions/git.ts';
 
 export function listGitHistoryMetrics(): MetricSummary[] {
   return summariesOf(gitMetrics);

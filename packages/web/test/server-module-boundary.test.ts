@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { violations } from './dependency-violations.js';
+import { violations } from './dependency-violations.ts';
 
 function otherImportedByTheServer(target: string, specifier: string): Record<string, string> {
   return {
@@ -10,7 +10,7 @@ function otherImportedByTheServer(target: string, specifier: string): Record<str
 
 test('theServerImportingAProductsDomainIsAllowed', async () => {
   const found = await violations(
-    otherImportedByTheServer('packages/pull-requests/src/domain/index.ts', '../../pull-requests/src/domain/index.js'),
+    otherImportedByTheServer('packages/pull-requests/src/domain/index.ts', '../../pull-requests/src/domain/index.ts'),
   );
 
   expect(found).toEqual([]);
@@ -20,7 +20,7 @@ test('theServerImportingAProductsAdaptersFailsTheDependencyRules', async () => {
   const found = await violations(
     otherImportedByTheServer(
       'packages/pull-requests/src/adapters/index.ts',
-      '../../pull-requests/src/adapters/index.js',
+      '../../pull-requests/src/adapters/index.ts',
     ),
   );
 

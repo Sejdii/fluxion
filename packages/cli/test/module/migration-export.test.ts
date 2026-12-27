@@ -5,11 +5,11 @@ import {
   type RepositoryRef,
 } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.js';
-import { adaptersOver } from '../adapters-over.js';
-import { locatorOf } from '../fake-locator.js';
-import { outcomeOf } from '../run-cli.js';
-import { mergedOn, web } from './merged-pull-request.js';
+import { composeCli } from '../../src/composition.ts';
+import { adaptersOver } from '../adapters-over.ts';
+import { locatorOf } from '../fake-locator.ts';
+import { outcomeOf } from '../run-cli.ts';
+import { mergedOn, web } from './merged-pull-request.ts';
 
 const former: RepositoryRef = { host: 'old.example.com', owner: 'team', name: 'web' };
 const migration: Migration = {

@@ -1,6 +1,6 @@
 import type { HttpRoutes } from '@fluxion/insight/http';
-import { addCountRoutes, type CountRouteUseCases } from './count-routes.js';
-import { addLocalCacheRoutes, type LocalCacheRouteUseCases } from './local-cache-routes.js';
+import { addCountRoutes, type CountRouteUseCases } from './count-routes.ts';
+import { addLocalCacheRoutes, type LocalCacheRouteUseCases } from './local-cache-routes.ts';
 
 export type PullRequestRouteUseCases = CountRouteUseCases & LocalCacheRouteUseCases;
 

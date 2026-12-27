@@ -1,7 +1,7 @@
-import { UsageError } from '../errors.js';
-import { DAY_MS, isoDate } from './dates.js';
-import { isValidDate } from './sprint.js';
-import type { DateRange } from './date-range.js';
+import { UsageError } from '../errors.ts';
+import { DAY_MS, isoDate } from './dates.ts';
+import { isValidDate } from './sprint.ts';
+import type { DateRange } from './date-range.ts';
 
 export const DEFAULT_RANGE_DAYS = 90;
 export const DAILY_RANGE_DAYS = 30;

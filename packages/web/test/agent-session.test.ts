@@ -1,11 +1,11 @@
 import type { AgentEntry } from '@fluxion/people';
 import { expect, test } from 'vitest';
-import { createLoadSession } from '../src/load-session.js';
-import { byGroup, fakeSource } from './fake-source.js';
-import { memoryStorage } from './memory-storage.js';
-import { aDashboard, aDashboardMetric } from './builders/dashboard.js';
-import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.js';
-import { aGroup } from './builders/group.js';
+import { createLoadSession } from '../src/load-session.ts';
+import { byGroup, fakeSource } from './fake-source.ts';
+import { memoryStorage } from './memory-storage.ts';
+import { aDashboard, aDashboardMetric } from './builders/dashboard.ts';
+import { aGitDashboard, aGitDashboardMetric } from './builders/git-dashboard.ts';
+import { aGroup } from './builders/group.ts';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const added: AgentEntry = { entry: 'our-agent', builtIn: false, disabled: false };

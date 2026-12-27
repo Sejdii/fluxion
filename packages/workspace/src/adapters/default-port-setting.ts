@@ -1,6 +1,6 @@
 import { UsageError } from '@fluxion/insight';
-import { isValidDefaultPort, type DefaultPortSetting } from '../domain/index.js';
-import { settingsFile } from './settings-file.js';
+import { isValidDefaultPort, type DefaultPortSetting } from '../domain/index.ts';
+import { settingsFile } from './settings-file.ts';
 
 const KEY = 'port';
 

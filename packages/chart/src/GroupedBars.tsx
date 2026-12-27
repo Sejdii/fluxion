@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Grid } from './Axes.js';
-import { bandOf, PLOT_MARGIN, xOf, yOf, type Frame } from './geometry.js';
-import { scaleOf, type Scale } from './scale.js';
-import type { ChartGroup, ChartGroupBar, GroupedBarsProps } from './types.js';
-import { useSize, type Size } from './useSize.js';
+import { Grid } from './Axes.tsx';
+import { bandOf, PLOT_MARGIN, xOf, yOf, type Frame } from './geometry.ts';
+import { scaleOf, type Scale } from './scale.ts';
+import type { ChartGroup, ChartGroupBar, GroupedBarsProps } from './types.ts';
+import { useSize, type Size } from './useSize.ts';
 
 const GROUP_FILL = 0.6;
 const BAR_GAP = 2;

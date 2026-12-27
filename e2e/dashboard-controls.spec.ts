@@ -1,6 +1,6 @@
 import { DataError } from '@fluxion/insight';
-import { expect, test } from './fixtures.js';
-import { openDashboard, openSettings, recentPullRequests } from './pull-requests.js';
+import { expect, test } from './fixtures.ts';
+import { openDashboard, openSettings, recentPullRequests } from './pull-requests.ts';
 import type { Page } from '@playwright/test';
 
 const RATE_LIMIT_REASON =

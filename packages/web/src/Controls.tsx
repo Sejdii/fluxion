@@ -1,9 +1,9 @@
 import type { RepositoryOption } from '@fluxion/workspace';
 import { useId, useState } from 'react';
-import { calendarToday, calendarZone } from './calendar-today.js';
-import { Settings } from './Settings.js';
-import { groupByHost, toggledRepositories } from './repositories.js';
-import { areSettingsValid, settingsKey } from './dashboard-settings.js';
+import { calendarToday, calendarZone } from './calendar-today.ts';
+import { Settings } from './Settings.tsx';
+import { groupByHost, toggledRepositories } from './repositories.ts';
+import { areSettingsValid, settingsKey } from './dashboard-settings.ts';
 import {
   agentChoicesOf,
   applyChoice,
@@ -15,7 +15,7 @@ import {
   type Period,
   type Query,
   type Range,
-} from './query.js';
+} from './query.ts';
 
 const PERIOD_LABELS: Record<Period, string> = {
   daily: 'Day',

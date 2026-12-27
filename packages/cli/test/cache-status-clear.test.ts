@@ -2,8 +2,8 @@ import { UsageError } from '@fluxion/insight';
 import type { LocalCacheStatus, LocalCacheUseCases, RepositoryRef, RepositoryUsage } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { fakeLocalCache } from '@fluxion/pull-requests/testing';
-import { fakeDependencies } from './fake-dependencies.js';
-import { outcomeOf } from './run-cli.js';
+import { fakeDependencies } from './fake-dependencies.ts';
+import { outcomeOf } from './run-cli.ts';
 
 const web: RepositoryRef = { host: 'ghe.example.com', owner: 'team', name: 'web' };
 

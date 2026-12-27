@@ -1,6 +1,6 @@
 import { rangeRequestOf } from '@fluxion/insight/http';
 import type { Hono } from 'hono';
-import type { PullRequestGroup } from '../domain/index.js';
+import type { PullRequestGroup } from '../domain/index.ts';
 
 export interface CountRouteUseCases {
   pullRequests: Pick<PullRequestGroup, 'count'>;

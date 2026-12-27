@@ -1,10 +1,10 @@
-import { UsageError } from '../errors.js';
-import type { WorkSchedule } from './work-schedule.js';
-import type { DateRange } from './date-range.js';
-import { checkWorkingDays, fittedPeriod, type Bucketing } from './periods.js';
-import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, parsePeriod, resolveRange, validDate } from './range.js';
-import { defaultSprintStart, requireSprint, type Sprint } from './sprint.js';
-import { calendarDateOf, calendarZoneOf } from './time-zone.js';
+import { UsageError } from '../errors.ts';
+import type { WorkSchedule } from './work-schedule.ts';
+import type { DateRange } from './date-range.ts';
+import { checkWorkingDays, fittedPeriod, type Bucketing } from './periods.ts';
+import { DAY_PERIOD_MAX_MONTHS, exceedsDayPeriodLimit, parsePeriod, resolveRange, validDate } from './range.ts';
+import { defaultSprintStart, requireSprint, type Sprint } from './sprint.ts';
+import { calendarDateOf, calendarZoneOf } from './time-zone.ts';
 
 export interface PeriodRequest {
   period: string;

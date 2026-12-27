@@ -1,7 +1,7 @@
 import { UsageError } from '@fluxion/insight';
-import { locationName } from './location.js';
-import { isFormerLocation, type Migration } from './migration.js';
-import { displayName, type RepositoryFinder, type RepositoryRef } from '../source/pull-request-source.js';
+import { locationName } from './location.ts';
+import { isFormerLocation, type Migration } from './migration.ts';
+import { displayName, type RepositoryFinder, type RepositoryRef } from '../source/pull-request-source.ts';
 
 type ByHost = ReadonlyMap<string, readonly RepositoryRef[]>;
 

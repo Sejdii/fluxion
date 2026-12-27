@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { locateRepositories } from '../../../src/adapters/index.js';
+import { locateRepositories } from '../../../src/adapters/index.ts';
 
 let sandbox: GitSandbox;
 

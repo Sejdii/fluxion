@@ -6,8 +6,8 @@ import {
   type PullRequestSource,
   type RepositoryFinder,
   type RepositoryRef,
-} from './pull-request-source.js';
-import { mergedBetween, mergedWithin } from '../calendar/merged-within.js';
+} from './pull-request-source.ts';
+import { mergedBetween, mergedWithin } from '../calendar/merged-within.ts';
 
 export class InMemoryPullRequestSource implements PullRequestSource {
   private readonly byRepository = new Map<string, FetchedPullRequest[]>();

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { queryString, selectionKey, type Query } from '../src/query.js';
+import { queryString, selectionKey, type Query } from '../src/query.ts';
 
 const query: Omit<Query, 'onlyAuthor'> = {
   repos: ['app'],

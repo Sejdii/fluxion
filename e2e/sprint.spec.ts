@@ -1,5 +1,5 @@
-import { expect, test } from './fixtures.js';
-import { openDashboard, recentPullRequests } from './pull-requests.js';
+import { expect, test } from './fixtures.ts';
+import { openDashboard, recentPullRequests } from './pull-requests.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

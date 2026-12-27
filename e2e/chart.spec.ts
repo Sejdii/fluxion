@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures.js';
-import { metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
+import { expect, test } from './fixtures.ts';
+import { metricRow, openDashboard, recentPullRequests } from './pull-requests.ts';
 
 function layer(page: Page, name: string) {
   return page.getByRole('group', { name: 'Chart layers' }).getByRole('button', { name });

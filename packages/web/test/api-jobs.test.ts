@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import { fetchGroupResult, saveRange } from '../src/api.js';
-import type { Query } from '../src/query.js';
+import { fetchGroupResult, saveRange } from '../src/api.ts';
+import type { Query } from '../src/query.ts';
 
 const query: Omit<Query, 'onlyAuthor'> = {
   repos: ['app'],

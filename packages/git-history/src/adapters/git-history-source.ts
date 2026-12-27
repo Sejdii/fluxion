@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
-import type { CommitActivity, GitHistorySource, GitProblem } from '../domain/git-history-source.js';
-import { isRevertSubject } from '../domain/metrics/revert-rate.js';
+import type { CommitActivity, GitHistorySource, GitProblem } from '../domain/git-history-source.ts';
+import { isRevertSubject } from '../domain/metrics/revert-rate.ts';
 
 const FIELD_MARK = '\u0000';
 const FIELDS_PER_COMMIT = 5;

@@ -1,10 +1,10 @@
 import type { LocalCacheSummary } from '@fluxion/pull-requests';
 import type { Panel } from '@fluxion/insight';
 import { Fragment, type ReactNode } from 'react';
-import { DamagedEntriesNotice } from './DamagedEntries.js';
-import { LocalCacheStrip } from './LocalCacheStrip.js';
-import { MigrationNotice, migrationStatus } from './Migration.js';
-import type { PanelOf, ResultKind } from './panel-of-kind.js';
+import { DamagedEntriesNotice } from './DamagedEntries.tsx';
+import { LocalCacheStrip } from './LocalCacheStrip.tsx';
+import { MigrationNotice, migrationStatus } from './Migration.tsx';
+import type { PanelOf, ResultKind } from './panel-of-kind.ts';
 
 export interface LocalCacheControls {
   summary: LocalCacheSummary | null;

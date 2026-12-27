@@ -1,7 +1,7 @@
 import type { ReviewTimeBySize, SizeBin } from '@fluxion/pull-requests';
 import type { ChartGroup, ChartGroupBar } from '@fluxion/chart';
-import { formatValue } from './format.js';
-import type { WorkingDay } from './working-day.js';
+import { formatValue } from './format.ts';
+import type { WorkingDay } from './working-day.ts';
 
 export const SIZE_STATISTICS = ['median', 'p90'] as const;
 export const SIZE_SERIES = ['waiting', 'total'] as const;

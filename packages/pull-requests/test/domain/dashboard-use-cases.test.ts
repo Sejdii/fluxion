@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { UsageError } from '@fluxion/insight';
-import type { Dashboard, GithubAccess } from '../../src/domain/index.js';
-import { mergedOn, web, world, dashboardOver, type WorldPorts } from './dashboard-world.js';
+import type { Dashboard, GithubAccess } from '../../src/domain/index.ts';
+import { mergedOn, web, world, dashboardOver, type WorldPorts } from './dashboard-world.ts';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };
 const monthly = { period: 'monthly', ...april };

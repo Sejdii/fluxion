@@ -1,9 +1,9 @@
-import type { PullRequestMetricResult, PullRequestMetricRow } from '../../metrics/pull-request-result.js';
-import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.js';
-import { DamagedEntryLog } from '../../local-cache/damaged-entries.js';
-import type { MetricPorts } from '../../metric-ports.js';
-import { agentRuleOf } from '../../agent-rule.js';
-import { pullRequestSummaryOf } from '../../metrics/pull-request-summary.js';
+import type { PullRequestMetricResult, PullRequestMetricRow } from '../../metrics/pull-request-result.ts';
+import { selectedHistoryOf, type SelectedHistory } from '../../repositories/selected-history.ts';
+import { DamagedEntryLog } from '../../local-cache/damaged-entries.ts';
+import type { MetricPorts } from '../../metric-ports.ts';
+import { agentRuleOf } from '../../agent-rule.ts';
+import { pullRequestSummaryOf } from '../../metrics/pull-request-summary.ts';
 import {
   UsageError,
   OVERALL_LABEL,
@@ -13,13 +13,13 @@ import {
   type Sprint,
   type WorkSchedule,
 } from '@fluxion/insight';
-import type { PullRequestActivity } from '../../source/pull-request-source.js';
+import type { PullRequestActivity } from '../../source/pull-request-source.ts';
 import { checkOptions } from '@fluxion/insight';
-import { type MetricOptions } from '../../metrics/metric-option.js';
-import { findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.js';
-import type { Measurement } from '../../metrics/measurement.js';
-import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.js';
-import { wholeRangeReadingOf, type WholeRangeReading } from './whole-range-reading.js';
+import { type MetricOptions } from '../../metrics/metric-option.ts';
+import { findMetric, infosOf, listMetricsOf, statisticsOf } from '../../metrics/registry.ts';
+import type { Measurement } from '../../metrics/measurement.ts';
+import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.ts';
+import { wholeRangeReadingOf, type WholeRangeReading } from './whole-range-reading.ts';
 import type { Statistic } from '@fluxion/insight';
 
 export interface MetricRequest {

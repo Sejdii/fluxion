@@ -5,7 +5,7 @@ import {
   createSprintUseCases,
   sprintOfPeriod,
   type SprintSetting,
-} from '../../src/domain/index.js';
+} from '../../src/domain/index.ts';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
 const SUNDAY_NIGHT = new Date('2026-05-17T23:30:00Z');

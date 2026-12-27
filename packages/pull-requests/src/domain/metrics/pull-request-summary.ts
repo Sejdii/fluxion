@@ -1,10 +1,10 @@
 import type { Coverage } from '@fluxion/insight';
 import { summaryOf, type SampleSummary } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
-import type { PullRequestActivity } from '../source/pull-request-source.js';
-import type { AgentTally } from './agent-tally.js';
-import type { PullRequestMetricDefinition } from './definitions/types.js';
-import type { Measurement } from './measurement.js';
+import type { PullRequestActivity } from '../source/pull-request-source.ts';
+import type { AgentTally } from './agent-tally.ts';
+import type { PullRequestMetricDefinition } from './definitions/types.ts';
+import type { Measurement } from './measurement.ts';
 
 export interface Sample {
   pullRequests: PullRequestActivity[];

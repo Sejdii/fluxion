@@ -1,4 +1,4 @@
-import { MixedHostsError, StaleExportError } from '../domain/index.js';
+import { MixedHostsError, StaleExportError } from '../domain/index.ts';
 
 export function errorText(error: Error): string | null {
   if (error instanceof MixedHostsError) return error.messageWith('Choose one host with --repos');

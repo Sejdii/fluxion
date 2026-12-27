@@ -1,8 +1,8 @@
 import { type DateRange, overlapOf } from '@fluxion/insight';
-import { monthChunks, monthHasEnded } from '../calendar/month-chunks.js';
-import { locationName } from '../repositories/location.js';
-import type { LocationRead } from '../repositories/migration.js';
-import type { RepositoryRef } from '../source/pull-request-source.js';
+import { monthChunks, monthHasEnded } from '../calendar/month-chunks.ts';
+import { locationName } from '../repositories/location.ts';
+import type { LocationRead } from '../repositories/migration.ts';
+import type { RepositoryRef } from '../source/pull-request-source.ts';
 
 const MONTH_LENGTH = 7;
 

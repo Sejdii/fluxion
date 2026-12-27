@@ -1,6 +1,6 @@
 import type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from '@fluxion/pull-requests';
-import { formatValue } from './format.js';
-import type { WorkingDay } from './working-day.js';
+import { formatValue } from './format.ts';
+import type { WorkingDay } from './working-day.ts';
 
 export const FRAME = { width: 760, left: 64, right: 24, top: 28, plotBottom: 316, laneTop: 336, laneBottom: 384 };
 export const FRAME_HEIGHT = 440;

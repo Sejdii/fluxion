@@ -1,13 +1,13 @@
 import { readFile, realpath } from 'node:fs/promises';
 import { DataError } from '@fluxion/insight';
-import { displayName } from '../../domain/source/pull-request-source.js';
-import { locationName, sameText } from '../../domain/repositories/location.js';
-import type { ExportSlot } from '../../domain/repositories/export-store.js';
-import type { Migration } from '../../domain/repositories/migration.js';
+import { displayName } from '../../domain/source/pull-request-source.ts';
+import { locationName, sameText } from '../../domain/repositories/location.ts';
+import type { ExportSlot } from '../../domain/repositories/export-store.ts';
+import type { Migration } from '../../domain/repositories/migration.ts';
 import { isMap, isScalar, parse, parseDocument, type Node, type YAMLMap, type YAMLSeq } from 'yaml';
-import { parseMigrations } from './parse-migrations.js';
+import { parseMigrations } from './parse-migrations.ts';
 import { writeAtomically } from '@fluxion/workspace/adapters';
-import { addPair, appendItem, pairOf, removeItem, scalar, setEntry } from './yaml-edits.js';
+import { addPair, appendItem, pairOf, removeItem, scalar, setEntry } from './yaml-edits.ts';
 
 interface Place {
   text: string;

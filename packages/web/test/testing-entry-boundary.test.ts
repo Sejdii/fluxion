@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { violations } from './dependency-violations.js';
+import { violations } from './dependency-violations.ts';
 
 function importedBy(source: string, target: string, specifier: string): Record<string, string> {
   return {
@@ -13,7 +13,7 @@ const CLI_TEST = 'packages/cli/test/cache.test.ts';
 
 test('aTestImportingAnotherPackagesTestingEntryIsAllowed', async () => {
   const found = await violations(
-    importedBy(SERVER_TEST, 'packages/pull-requests/test/testing.ts', '../../pull-requests/test/testing.js'),
+    importedBy(SERVER_TEST, 'packages/pull-requests/test/testing.ts', '../../pull-requests/test/testing.ts'),
   );
 
   expect(found).toEqual([]);
@@ -21,7 +21,7 @@ test('aTestImportingAnotherPackagesTestingEntryIsAllowed', async () => {
 
 test('aTestImportingAnotherPackagesTestInternalsFailsTheDependencyRules', async () => {
   const found = await violations(
-    importedBy(CLI_TEST, 'packages/pull-requests/test/domain/fakes.ts', '../../pull-requests/test/domain/fakes.js'),
+    importedBy(CLI_TEST, 'packages/pull-requests/test/domain/fakes.ts', '../../pull-requests/test/domain/fakes.ts'),
   );
 
   expect(found).toEqual(['tests-only-via-testing-entry']);
@@ -32,7 +32,7 @@ test('sourceImportingATestingEntryFailsTheDependencyRules', async () => {
     importedBy(
       'packages/cli/src/index.ts',
       'packages/pull-requests/test/testing.ts',
-      '../../pull-requests/test/testing.js',
+      '../../pull-requests/test/testing.ts',
     ),
   );
 

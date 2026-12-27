@@ -1,9 +1,9 @@
 import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
-import type { GroupLoader } from './group-loader.js';
-import type { HookContext } from './loader.js';
-import { panelOfKind } from './panel-of-kind.js';
-import type { GroupQuery, Query } from './query.js';
-import { refreshStorage, type StorageRefreshContext } from './storage-session.js';
+import type { GroupLoader } from './group-loader.ts';
+import type { HookContext } from './loader.ts';
+import { panelOfKind } from './panel-of-kind.ts';
+import type { GroupQuery, Query } from './query.ts';
+import { refreshStorage, type StorageRefreshContext } from './storage-session.ts';
 
 interface LocalCacheState {
   query: Query | null;

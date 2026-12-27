@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from './fixtures.js';
-import { metricRow, openDashboard, waitingPullRequests } from './pull-requests.js';
+import { expect, test } from './fixtures.ts';
+import { metricRow, openDashboard, waitingPullRequests } from './pull-requests.ts';
 
 const SPREAD_ACROSS_ALL_BINS = [0.5, 2, 2, 6, 12, 30, 72, 72, 200];
 

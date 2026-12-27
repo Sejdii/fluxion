@@ -1,5 +1,5 @@
 import type { MetricResult, MetricRow } from '@fluxion/insight';
-import type { ShallowNote } from './shallow-note.js';
+import type { ShallowNote } from './shallow-note.ts';
 
 export interface GitMetricRow extends MetricRow {
   added?: number;

@@ -7,9 +7,9 @@ import {
   withoutSaving,
   InMemoryRepositoryFinder,
   type Migration,
-} from '../../../src/domain/index.js';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
-import { mergedOn, now, oldWeb, sourceWith, web } from './merged-per-period.js';
+} from '../../../src/domain/index.ts';
+import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
+import { mergedOn, now, oldWeb, sourceWith, web } from './merged-per-period.ts';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
 const march = { since: '2026-03-01', until: '2026-03-07' };

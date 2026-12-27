@@ -1,4 +1,4 @@
-import type { WorkingDay } from './working-day.js';
+import type { WorkingDay } from './working-day.ts';
 
 const MINUTES_PER_HOUR = 60;
 const DURATIONS_IN_DAYS_FROM = 2;

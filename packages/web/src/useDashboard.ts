@@ -17,9 +17,9 @@ import {
   saveRange,
   saveSprint,
   turnAutoSave,
-} from './api.js';
-import type { DashboardActions, DashboardState } from './dashboard-state.js';
-import { createLoadSession } from './load-session.js';
+} from './api.ts';
+import type { DashboardActions, DashboardState } from './dashboard-state.ts';
+import { createLoadSession } from './load-session.ts';
 
 const SOURCE = {
   repositories: fetchRepositories,

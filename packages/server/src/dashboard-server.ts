@@ -1,6 +1,6 @@
-import { createDashboardApp, type DashboardAppOptions } from './dashboard-app.js';
-import { startServer, type RunningServer } from './serve.js';
-import type { ServerDependencies } from './server-dependencies.js';
+import { createDashboardApp, type DashboardAppOptions } from './dashboard-app.ts';
+import { startServer, type RunningServer } from './serve.ts';
+import type { ServerDependencies } from './server-dependencies.ts';
 
 export type DashboardServerOptions = DashboardAppOptions;
 

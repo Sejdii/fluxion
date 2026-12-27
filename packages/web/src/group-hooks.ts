@@ -1,5 +1,5 @@
-import type { GroupHooks } from './loader.js';
-import { showLocalCacheSummary } from './local-cache-session.js';
+import type { GroupHooks } from './loader.ts';
+import { showLocalCacheSummary } from './local-cache-session.ts';
 
 export const GROUP_HOOKS: GroupHooks = {
   pr: {

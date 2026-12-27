@@ -4,9 +4,9 @@ import {
   InMemoryRepositoryFinder,
   type MetricRequest,
   type RepositoryRef,
-} from '../../../src/domain/index.js';
+} from '../../../src/domain/index.ts';
 import type { DateRange } from '@fluxion/insight';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.js';
+import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');

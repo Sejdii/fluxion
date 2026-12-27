@@ -1,8 +1,8 @@
 import { DataError, type DashboardQuery } from '@fluxion/insight';
 import type { Dashboard, MigrationPanel } from '@fluxion/pull-requests';
-import { fakeDependencies } from './fake-dependencies.js';
+import { fakeDependencies } from './fake-dependencies.ts';
 import { expect, test } from 'vitest';
-import { createDashboardServer } from '../src/index.js';
+import { createDashboardServer } from '../src/index.ts';
 
 const facts = { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] };
 

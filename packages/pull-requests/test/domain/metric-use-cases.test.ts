@@ -3,10 +3,10 @@ import {
   createPullRequestMetricUseCases,
   InMemoryExportStore,
   InMemoryPullRequestSource,
-} from '../../src/domain/index.js';
+} from '../../src/domain/index.ts';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { InMemorySprintSetting } from '@fluxion/insight';
-import { checkoutsAt } from './in-memory-folder.js';
+import { checkoutsAt } from './in-memory-folder.ts';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };
 

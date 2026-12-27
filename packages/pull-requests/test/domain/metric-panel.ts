@@ -1,5 +1,5 @@
-import type { DashboardMetric } from '../../src/domain/features/dashboard/dashboard-query.js';
-import type { PullRequestMetricPanel } from '../../src/domain/metrics/metric-panels.js';
+import type { DashboardMetric } from '../../src/domain/features/dashboard/dashboard-query.ts';
+import type { PullRequestMetricPanel } from '../../src/domain/metrics/metric-panels.ts';
 
 type Kind = PullRequestMetricPanel['kind'];
 

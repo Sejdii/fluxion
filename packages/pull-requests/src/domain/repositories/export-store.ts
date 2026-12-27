@@ -1,5 +1,5 @@
 import { DataError } from '@fluxion/insight';
-import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.js';
+import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.ts';
 
 export interface RepositoryExport {
   repository: RepositoryRef;

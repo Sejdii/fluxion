@@ -1,5 +1,5 @@
 import { UsageError, type RepositoryChoices } from '@fluxion/insight';
-import type { RepositoryLocator } from './repository-locator.js';
+import type { RepositoryLocator } from './repository-locator.ts';
 
 export interface RepositorySelection extends RepositoryChoices {
   chosen(paths: string[] | undefined): string[] | undefined;

@@ -1,8 +1,8 @@
-import type { AgentRule } from './agent-prs.js';
-import { DELETED_ACCOUNT, isHumanReviewer } from './human-reviewer.js';
-import type { Measurement } from './measurement.js';
+import type { AgentRule } from './agent-prs.ts';
+import { DELETED_ACCOUNT, isHumanReviewer } from './human-reviewer.ts';
+import type { Measurement } from './measurement.ts';
 import { workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
-import type { FetchedPullRequest, PullRequestActivity, ReviewActivity } from '../source/pull-request-source.js';
+import type { FetchedPullRequest, PullRequestActivity, ReviewActivity } from '../source/pull-request-source.ts';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 

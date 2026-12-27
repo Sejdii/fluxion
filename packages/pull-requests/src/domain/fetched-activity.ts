@@ -1,8 +1,8 @@
-import { autoSaving, type AutoSaveSetting } from './local-cache/auto-save.js';
-import { InMemoryCache } from './local-cache/cache.js';
-import { CachingPullRequestSource } from './local-cache/caching-pull-request-source.js';
-import type { LocalCache } from './local-cache/local-cache.js';
-import type { PullRequestSource } from './source/pull-request-source.js';
+import { autoSaving, type AutoSaveSetting } from './local-cache/auto-save.ts';
+import { InMemoryCache } from './local-cache/cache.ts';
+import { CachingPullRequestSource } from './local-cache/caching-pull-request-source.ts';
+import type { LocalCache } from './local-cache/local-cache.ts';
+import type { PullRequestSource } from './source/pull-request-source.ts';
 
 export interface FetchedActivityPorts {
   pullRequests: PullRequestSource;

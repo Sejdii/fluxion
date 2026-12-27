@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
-import { parseGitHubRemote, resolveCurrentRepository } from '../../../src/adapters/github/identify-repositories.js';
+import { parseGitHubRemote, resolveCurrentRepository } from '../../../src/adapters/github/identify-repositories.ts';
 
 const HOSTS = ['github.com', 'github.corp.example'];
 

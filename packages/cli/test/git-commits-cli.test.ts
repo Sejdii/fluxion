@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/insight';
-import { runWithMetricResult } from './cli-metric.js';
-import { fakeDependencies } from './fake-dependencies.js';
-import { outcomeOf } from './run-cli.js';
+import { runWithMetricResult } from './cli-metric.ts';
+import { fakeDependencies } from './fake-dependencies.ts';
+import { outcomeOf } from './run-cli.ts';
 
 const range = { since: '2026-03-01', until: '2026-03-31' };
 const totals: MetricResult = { range, rows: [{ period: '2026-03', n: 2, value: 2 }] };

@@ -1,7 +1,7 @@
 import type { LocalCacheCoverage, LocalCacheStorage, RepositoryUsage } from '@fluxion/pull-requests';
 import { useState } from 'react';
-import { Drawer } from './Drawer.js';
-import { formatBytes } from './format.js';
+import { Drawer } from './Drawer.tsx';
+import { formatBytes } from './format.ts';
 
 const COLOURS = ['#8fc4ff', '#3fe0a4', '#c9a2ff', '#ffd36e', '#ff8d5c'];
 const AUTO_SAVE_HINT =

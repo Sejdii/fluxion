@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache, InMemoryRepositoryFinder, queryLocalCacheCoverage } from '../../../src/domain/index.js';
-import { api, mergedOn, sourceWith, web } from '../repositories/migration-fixtures.js';
+import { InMemoryLocalCache, InMemoryRepositoryFinder, queryLocalCacheCoverage } from '../../../src/domain/index.ts';
+import { api, mergedOn, sourceWith, web } from '../repositories/migration-fixtures.ts';
 
 const now = new Date('2026-05-20T10:00:00Z');
 const march = { since: '2026-03-01', until: '2026-03-31' };

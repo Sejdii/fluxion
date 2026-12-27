@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import type { Dashboard } from '../../src/domain/index.js';
+import type { Dashboard } from '../../src/domain/index.ts';
 import type { WorkSchedule } from '@fluxion/insight';
-import { dashboardOver, world } from './dashboard-world.js';
+import { dashboardOver, world } from './dashboard-world.ts';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };
 const atStart: WorkSchedule = { days: ['mon'], start: '09:00', end: '17:00', timeZone: 'Europe/Warsaw' };

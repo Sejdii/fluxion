@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type MetricResult } from '@fluxion/insight';
 import type { MetricQuery, PullRequestMetricUseCases } from '@fluxion/pull-requests';
-import { fakeDependencies, fakeMetrics } from './fake-dependencies.js';
-import { outcomeOf } from './run-cli.js';
+import { fakeDependencies, fakeMetrics } from './fake-dependencies.ts';
+import { outcomeOf } from './run-cli.ts';
 
 interface Outcome {
   code: number;

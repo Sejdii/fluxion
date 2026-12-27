@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Chooser, GroupTabs, NoGroupAvailable } from '../src/GroupPicker.js';
-import { aGroup } from './builders/group.js';
+import { Chooser, GroupTabs, NoGroupAvailable } from '../src/GroupPicker.tsx';
+import { aGroup } from './builders/group.ts';
 
 const pullRequests = aGroup({ description: 'Merged pull requests from GitHub' });
 const git = aGroup({

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkDepcruiseOutput, type Rule, type Violation } from '../depcruise-report.js';
+import { checkDepcruiseOutput, type Rule, type Violation } from '../depcruise-report.ts';
 
 function report(totalCruised: number, ...violations: Violation[]): string {
   return reportWithRules([], totalCruised, ...violations);

@@ -1,14 +1,14 @@
-import { displayName, type PullRequestActivity, type RepositoryRef } from '../source/pull-request-source.js';
+import { displayName, type PullRequestActivity, type RepositoryRef } from '../source/pull-request-source.ts';
 import type { PeriodBucket } from '@fluxion/insight';
-import { humanComments } from './discussion.js';
-import type { Measurement } from './measurement.js';
+import { humanComments } from './discussion.ts';
+import type { Measurement } from './measurement.ts';
 import {
   hoursSinceReady,
   readyForReviewAt,
   reviewCompletionHours,
   reviewWaitingHours,
   totalReviewHours,
-} from './review-time.js';
+} from './review-time.ts';
 import { summarize } from '@fluxion/insight';
 
 export interface ReviewTimeMapPoint {

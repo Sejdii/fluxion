@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { MetricResult } from '@fluxion/insight';
-import { runWithMetricResult } from './cli-metric.js';
+import { runWithMetricResult } from './cli-metric.ts';
 
 const result: MetricResult = {
   range: { since: '2026-01-01', until: '2026-04-20' },

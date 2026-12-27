@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { RepositoryRef } from '@fluxion/pull-requests';
-import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.js';
-import { metricRow, openDashboard, recentPullRequests } from './pull-requests.js';
+import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.ts';
+import { metricRow, openDashboard, recentPullRequests } from './pull-requests.ts';
 
 const web: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'web' };
 const brandNew: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'api' };

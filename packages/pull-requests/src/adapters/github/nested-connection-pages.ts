@@ -16,7 +16,7 @@ import {
   type ThreadNode,
   type CommitNode,
   type RateLimit,
-} from './merged-pull-requests-search.js';
+} from './merged-pull-requests-search.ts';
 
 interface FollowUp {
   field: string;
