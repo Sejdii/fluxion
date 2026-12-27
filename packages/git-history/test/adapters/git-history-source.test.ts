@@ -1,50 +1,37 @@
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { gitSandbox, type GitSandbox, type TestRepo } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { gitHistorySource } from '../../src/adapters/git-history-source.js';
 
-let workDir: string;
-
-function git(date: string, ...args: string[]): void {
-  const env = { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date };
-  execFileSync('git', ['-c', 'user.name=Ann', '-c', 'user.email=ann@example.com', ...args], { cwd: workDir, env });
-}
-
-function emptyCommit(date: string): void {
-  git(date, 'commit', '-q', '--allow-empty', '-m', date);
-}
+let sandbox: GitSandbox;
+let repo: TestRepo;
 
 beforeEach(() => {
-  workDir = mkdtempSync(join(tmpdir(), 'fluxion-history-'));
-  execFileSync('git', ['init', '-q', workDir]);
-  git('2026-03-01T10:00:00Z', 'symbolic-ref', 'HEAD', 'refs/heads/main');
+  sandbox = gitSandbox();
+  repo = sandbox.repository();
 });
 
-afterEach(() => {
-  rmSync(workDir, { recursive: true, force: true });
-});
+afterEach(() => sandbox.remove());
 
 test('mergeCommitsAreNotReturned', async () => {
-  emptyCommit('2026-03-02T10:00:00Z');
-  git('2026-03-03T10:00:00Z', 'checkout', '-q', '-b', 'feature');
-  emptyCommit('2026-03-03T10:00:00Z');
-  git('2026-03-04T10:00:00Z', 'checkout', '-q', 'main');
-  git('2026-03-04T10:00:00Z', 'merge', '-q', '--no-ff', '-m', 'merge feature', 'feature');
+  repo
+    .commit({ on: '2026-03-02T10:00:00Z' })
+    .branch('feature')
+    .commit({ on: '2026-03-03T10:00:00Z' })
+    .switchTo('main')
+    .merge('feature', { on: '2026-03-04T10:00:00Z' });
 
-  const commits = await gitHistorySource.defaultBranchCommits(workDir);
+  const commits = await gitHistorySource.defaultBranchCommits(sandbox.root);
 
   expect(commits.map(({ committedAt }) => committedAt.slice(0, 10))).toEqual(['2026-03-03', '2026-03-02']);
 });
 
 async function revertFlags(): Promise<boolean[]> {
-  const commits = await gitHistorySource.defaultBranchCommits(workDir);
+  const commits = await gitHistorySource.defaultBranchCommits(sandbox.root);
   return commits.map(({ isRevert }) => isRevert);
 }
 
-function commitWithSubject(date: string, subject: string): void {
-  git(date, 'commit', '-q', '--allow-empty', '-m', subject);
+function commitWithSubject(on: string, message: string): void {
+  repo.commit({ on, message });
 }
 
 test('aCommitWhoseSubjectStartsWithRevertIsFlagged', async () => {
@@ -72,11 +59,12 @@ test('aRevertOfAMergeCommitIsFlagged', async () => {
 });
 
 test('aMergeCommitIsNeverCounted', async () => {
-  emptyCommit('2026-03-02T10:00:00Z');
-  git('2026-03-03T10:00:00Z', 'checkout', '-q', '-b', 'feature');
-  emptyCommit('2026-03-03T10:00:00Z');
-  git('2026-03-04T10:00:00Z', 'checkout', '-q', 'main');
-  git('2026-03-04T10:00:00Z', 'merge', '-q', '--no-ff', '-m', 'Revert "Merge pull request #7"', 'feature');
+  repo
+    .commit({ on: '2026-03-02T10:00:00Z' })
+    .branch('feature')
+    .commit({ on: '2026-03-03T10:00:00Z' })
+    .switchTo('main')
+    .merge('feature', { message: 'Revert "Merge pull request #7"', on: '2026-03-04T10:00:00Z' });
 
   expect(await revertFlags()).toEqual([false, false]);
 });
@@ -90,9 +78,9 @@ test('aSubjectThatOnlyMentionsRevertIsNotFlagged', async () => {
 
 test('unusualSubjectsStillReadTheCommitDate', async () => {
   commitWithSubject('2026-03-02T10:00:00Z', 'Revert "a\tb"\n\nbody line');
-  git('2026-03-03T10:00:00Z', 'commit', '-q', '--allow-empty', '--allow-empty-message', '-m', '');
+  repo.commit({ on: '2026-03-03T10:00:00Z', message: '' });
 
-  const commits = await gitHistorySource.defaultBranchCommits(workDir);
+  const commits = await gitHistorySource.defaultBranchCommits(sandbox.root);
 
   expect(commits.map(({ committedAt, isRevert }) => [committedAt.slice(0, 10), isRevert])).toEqual([
     ['2026-03-03', false],
@@ -101,7 +89,7 @@ test('unusualSubjectsStillReadTheCommitDate', async () => {
 });
 
 async function identities() {
-  const commits = await gitHistorySource.defaultBranchCommits(workDir);
+  const commits = await gitHistorySource.defaultBranchCommits(sandbox.root);
   return commits.map(({ authorEmail, coAuthorEmails }) => ({ authorEmail, coAuthorEmails }));
 }
 
@@ -135,11 +123,9 @@ test('aCoAuthorMentionedInsideALineIsNotRead', async () => {
 });
 
 test('linesAreStillCountedForACommitWithABodyThatLooksLikeNumstat', async () => {
-  writeFileSync(join(workDir, 'a.txt'), 'one\ntwo\n');
-  git('2026-03-02T10:00:00Z', 'add', 'a.txt');
-  commitWithSubject('2026-03-02T10:00:00Z', 'Add a\n\n7\t7\tnot-a-file');
+  repo.commit({ on: '2026-03-02T10:00:00Z', message: 'Add a\n\n7\t7\tnot-a-file', files: { 'a.txt': 2 } });
 
-  const [commit] = await gitHistorySource.defaultBranchCommits(workDir);
+  const [commit] = await gitHistorySource.defaultBranchCommits(sandbox.root);
 
   expect(commit).toMatchObject({ additions: 2, deletions: 0 });
 });

@@ -178,6 +178,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(supports-color@7.2.0))
+      '@fluxion/test-git':
+        specifier: workspace:*
+        version: link:packages/test-git
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
@@ -287,6 +290,10 @@ importers:
       commander:
         specifier: ^15.1.0
         version: 15.1.0
+    devDependencies:
+      '@fluxion/test-git':
+        specifier: workspace:*
+        version: link:../test-git
 
   packages/core:
     dependencies:
@@ -314,6 +321,10 @@ importers:
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace
+    devDependencies:
+      '@fluxion/test-git':
+        specifier: workspace:*
+        version: link:../test-git
 
   packages/github:
     dependencies:
@@ -349,6 +360,10 @@ importers:
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
+    devDependencies:
+      '@fluxion/test-git':
+        specifier: workspace:*
+        version: link:../test-git
 
   packages/server:
     dependencies:
@@ -364,6 +379,8 @@ importers:
       hono:
         specifier: ^5.0.4
         version: 5.0.4
+
+  packages/test-git: {}
 
   packages/web:
     dependencies:
@@ -398,6 +415,10 @@ importers:
       '@fluxion/insight':
         specifier: workspace:*
         version: link:../insight
+    devDependencies:
+      '@fluxion/test-git':
+        specifier: workspace:*
+        version: link:../test-git
 
 packages:
 

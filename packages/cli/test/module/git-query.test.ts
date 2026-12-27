@@ -1,28 +1,30 @@
 import { gitHistorySource } from '@fluxion/git-history/adapters';
+import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { composeCli } from '../../src/composition.js';
 import { adaptersOver } from '../adapters-over.js';
 import { locatorOf } from '../fake-locator.js';
 import { outcomeOf } from '../run-cli.js';
-import { gitCheckout } from './git-checkout.js';
 
 const app = { path: 'app', repository: { host: 'gitlab.com', owner: 'acme', name: 'app' } };
-let checkout: ReturnType<typeof gitCheckout>;
+let sandbox: GitSandbox;
 
 beforeEach(() => {
-  checkout = gitCheckout();
+  sandbox = gitSandbox();
 });
 
-afterEach(() => checkout.remove());
+afterEach(() => sandbox.remove());
 
 test('aGitQueryCountsBotCommitsOfTheDefaultBranchAndLeavesMergeCommitsOut', async () => {
-  checkout.commitFile('2026-03-02T10:00:00Z', 'a.txt', 3);
-  checkout.git('2026-03-03T10:00:00Z', 'checkout', '-q', '-b', 'feature');
-  checkout.commitFile('2026-03-03T10:00:00Z', 'b.txt', 2, '--author', 'renovate[bot] <bot@example.com>');
-  checkout.git('2026-03-04T10:00:00Z', 'checkout', '-q', 'main');
-  checkout.git('2026-03-04T10:00:00Z', 'merge', '-q', '--no-ff', '-m', 'merge feature', 'feature');
+  sandbox
+    .repository('app')
+    .commit({ on: '2026-03-02T10:00:00Z', files: { 'a.txt': 3 } })
+    .branch('feature')
+    .commit({ on: '2026-03-03T10:00:00Z', files: { 'b.txt': 2 }, author: 'renovate[bot] <bot@example.com>' })
+    .switchTo('main')
+    .merge('feature', { on: '2026-03-04T10:00:00Z' });
   const dependencies = composeCli(
-    adaptersOver({ gitHistory: gitHistorySource, repositories: locatorOf(checkout.workDir, () => [app]) }),
+    adaptersOver({ gitHistory: gitHistorySource, repositories: locatorOf(sandbox.root, () => [app]) }),
   );
   const range = ['--since', '2026-03-01', '--until', '2026-03-31'];
 
