@@ -1,5 +1,6 @@
 import { exportFormerHistory, type ExportOutcome } from '../features/export-history/export-history.js';
-import type { RepositoryLocator } from '../repositories/repository-locator.js';
+import type { RepositoryLocator } from '@fluxion/workspace';
+import type { RepositoryIdentifier } from '../source/repository-identifier.js';
 import type { PullRequestSource } from '../source/pull-request-source.js';
 import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.js';
 
@@ -15,7 +16,7 @@ export interface HistoryExportUseCases {
 
 export interface HistoryExportUseCasePorts extends MigrationSources {
   pullRequests: PullRequestSource;
-  repositories: RepositoryLocator;
+  repositories: RepositoryLocator & RepositoryIdentifier;
   now(): Date;
 }
 

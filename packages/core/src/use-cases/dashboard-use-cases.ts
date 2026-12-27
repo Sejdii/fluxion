@@ -2,9 +2,8 @@ import type { ProgressListener } from '../features/dashboard/dashboard-progress.
 import { UsageError } from '@fluxion/insight';
 import type { GroupResult } from '../group-result.js';
 import { groupAvailability, type GroupAvailability, type MetricGroup } from '../metric-groups.js';
-import type { RepositoryLocator, RepositoryOption } from '../repositories/repository-locator.js';
+import { selectRepositories, type RepositoryLocator, type RepositoryOption } from '@fluxion/workspace';
 import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from './query-resolver.js';
-import { selectRepositories } from './repository-selection.js';
 import type { StartingChoices } from './starting-values.js';
 
 export interface GroupsQuery {

@@ -89,10 +89,20 @@ export {
   InMemoryDefaultPortSetting,
   MAX_PORT,
   MIN_DEFAULT_PORT,
+  IN_MEMORY_WORK_FOLDER,
   isValidDefaultPort,
-} from './default-port.js';
-export type { DefaultPort, DefaultPortSetting } from './default-port.js';
-export type { ShownDefaultPort } from './features/dashboard-port/dashboard-port-use-cases.js';
+  createDashboardPortUseCases,
+} from '@fluxion/workspace';
+export type {
+  CheckoutFolder,
+  DashboardPortUseCasePorts,
+  DashboardPortUseCases,
+  DefaultPort,
+  DefaultPortSetting,
+  RepositoryLocator,
+  RepositoryOption,
+  ShownDefaultPort,
+} from '@fluxion/workspace';
 export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './caching/auto-save.js';
 export type { AutoSaveSetting, LocalMonths } from './caching/auto-save.js';
 export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './caching/caching-pull-request-source.js';
@@ -169,11 +179,9 @@ export type { MetricPresentation, Preference } from './insight/presentation.js';
 export type { ViewKind } from './metrics/view-kind.js';
 export { createAgentListUseCases } from './use-cases/agent-list-use-cases.js';
 export type { AgentListUseCasePorts, AgentListUseCases } from './use-cases/agent-list-use-cases.js';
-export { createDashboardPortUseCases } from './use-cases/dashboard-port-use-cases.js';
-export type { DashboardPortUseCasePorts, DashboardPortUseCases } from './use-cases/dashboard-port-use-cases.js';
-export type { RepositoryLocator, RepositoryOption } from './repositories/repository-locator.js';
-export { InMemoryRepositoryLocator } from './repositories/in-memory-repository-locator.js';
-export type { Checkout, CheckoutFolder } from './repositories/in-memory-repository-locator.js';
+export type { RepositoryIdentifier } from './source/repository-identifier.js';
+export { InMemoryCheckouts } from './repositories/in-memory-checkouts.js';
+export type { Checkout } from './repositories/in-memory-checkouts.js';
 export type { MigrationSources } from './use-cases/repository-selection.js';
 export { createHistoryExportUseCases } from './use-cases/history-export-use-cases.js';
 export type {

@@ -3,9 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { findRepositories, locateRepositories } from '../../src/git/find-repositories.js';
-
-const HOSTS = () => Promise.resolve(['github.com']);
+import { locateRepositories } from '../../../src/adapters/index.js';
 
 let root: string;
 
@@ -25,14 +23,14 @@ function repository(path: string, remote = `git@github.com:acme/${path.replaceAl
 }
 
 function names(refs: { name: string }[]): string[] {
-  return refs.map((ref) => ref.name).sort();
+  return refs.map((ref) => ref.name.replace('acme/', '')).sort();
 }
 
 test('insideARepositoryUsesThatRepositoryFromASubfolder', async () => {
   repository('app');
   mkdirSync(join(root, 'app', 'src'));
 
-  const result = await findRepositories(join(root, 'app', 'src'), HOSTS);
+  const result = await locateRepositories(join(root, 'app', 'src'));
 
   expect(names(result)).toEqual(['app']);
 });
@@ -41,7 +39,7 @@ test('inAFolderScansDownwardForRepositories', async () => {
   repository('one');
   repository('group/two');
 
-  const result = await findRepositories(root, HOSTS);
+  const result = await locateRepositories(root);
 
   expect(names(result)).toEqual(['group-two', 'one']);
 });
@@ -50,7 +48,7 @@ test('scanStopsAtTheFirstGitFolder', async () => {
   repository('outer');
   repository('outer/inner');
 
-  const result = await findRepositories(root, HOSTS);
+  const result = await locateRepositories(root);
 
   expect(names(result)).toEqual(['outer']);
 });
@@ -60,13 +58,13 @@ test('scanSkipsHiddenFoldersAndNodeModules', async () => {
   repository('.hidden/repo');
   repository('node_modules/pkg');
 
-  const result = await findRepositories(root, HOSTS);
+  const result = await locateRepositories(root);
 
   expect(names(result)).toEqual(['visible']);
 });
 
 test('folderWithoutRepositoriesIsADataError', async () => {
-  const result = findRepositories(root, HOSTS);
+  const result = locateRepositories(root);
 
   await expect(result).rejects.toThrow(`No git repositories found in ${root}`);
 });
@@ -76,7 +74,7 @@ test('reposAreResolvedRelativeToTheFolder', async () => {
   repository('two');
   repository('three');
 
-  const result = await findRepositories(root, HOSTS, ['one', 'three']);
+  const result = await locateRepositories(root, ['one', 'three']);
 
   expect(names(result)).toEqual(['one', 'three']);
 });
@@ -85,42 +83,15 @@ test('reposOverrideTheRepositoryTheFolderIsIn', async () => {
   repository('app');
   repository('app/nested');
 
-  const result = await findRepositories(join(root, 'app'), HOSTS, ['nested']);
+  const result = await locateRepositories(join(root, 'app'), ['nested']);
 
   expect(names(result)).toEqual(['app-nested']);
 });
 
-test('failingRepositoryInReposIsNamed', async () => {
-  repository('good');
-  repository('bad', '');
-
-  const result = findRepositories(root, HOSTS, ['good', 'bad']);
-
-  await expect(result).rejects.toThrow(`${join(root, 'bad')} has no GitHub remote`);
-});
-
-test('failingRepositoryFoundByScanIsNamed', async () => {
-  repository('good');
-  repository('bad', 'https://gitlab.com/acme/bad.git');
-
-  const result = findRepositories(root, HOSTS);
-
-  await expect(result).rejects.toThrow(`${join(root, 'bad')} has no GitHub remote`);
-});
-
 test('missingReposPathIsADataErrorNamingIt', async () => {
-  const result = findRepositories(root, HOSTS, ['nope']);
+  const result = locateRepositories(root, ['nope']);
 
   await expect(result).rejects.toThrow(`${join(root, 'nope')} is not inside a git repository`);
-});
-
-test('twoClonesOfTheSameRepositoryArePooledOnce', async () => {
-  repository('a', 'git@github.com:acme/app.git');
-  repository('b', 'https://github.com/acme/app');
-
-  const result = await findRepositories(root, HOSTS);
-
-  expect(result).toEqual([{ host: 'github.com', owner: 'acme', name: 'app' }]);
 });
 
 test('locatingRepositoriesPairsEachWithItsPathRelativeToTheFolder', async () => {

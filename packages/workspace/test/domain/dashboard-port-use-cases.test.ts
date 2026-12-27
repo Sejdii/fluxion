@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BUILT_IN_PORT, createDashboardPortUseCases, InMemoryDefaultPortSetting } from '../../src/index.js';
+import { BUILT_IN_PORT, createDashboardPortUseCases, InMemoryDefaultPortSetting } from '../../src/domain/index.js';
 
 function ports() {
   return createDashboardPortUseCases({ defaultPort: new InMemoryDefaultPortSetting() });

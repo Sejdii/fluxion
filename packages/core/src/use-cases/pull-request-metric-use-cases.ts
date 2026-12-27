@@ -3,7 +3,8 @@ import type { WorkSchedule, SprintSetting } from '@fluxion/insight';
 import { explainPullRequest, type Explanation } from '../features/explain/explain-pull-request.js';
 import { queryMetric } from '../features/query-metric/query-metric.js';
 import type { MetricPorts } from '../metric-ports.js';
-import type { RepositoryLocator } from '../repositories/repository-locator.js';
+import type { RepositoryLocator } from '@fluxion/workspace';
+import type { RepositoryIdentifier } from '../source/repository-identifier.js';
 import type { PullRequestSource } from '../source/pull-request-source.js';
 import { withSprint, type MetricQueries } from './metric-query.js';
 import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.js';
@@ -20,7 +21,7 @@ export interface PullRequestMetricUseCases extends MetricQueries {
 
 export interface PullRequestMetricUseCasePorts extends MigrationSources {
   pullRequests: PullRequestSource;
-  repositories: RepositoryLocator;
+  repositories: RepositoryLocator & RepositoryIdentifier;
   agentList: AgentListSetting;
   sprint: SprintSetting;
   now(): Date;

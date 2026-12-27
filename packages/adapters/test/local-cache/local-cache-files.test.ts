@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { LocalEntry, PullRequestActivity, RepositoryRef } from '@fluxion/core';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { fileLocalCache, fluxionHome } from '../../src/index.js';
+import { fileLocalCache } from '../../src/index.js';
 
 const repository: RepositoryRef = { host: 'GHE.example.com', owner: 'Team', name: 'web' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
@@ -89,14 +89,6 @@ test('aFileWithoutAFormatVersionIsDamaged', async () => {
 
 test('aFileInAnOlderFormatVersionIsOutdated', async () => {
   expect(await readingOf(JSON.stringify({ version: 0, pullRequests }))).toEqual({ state: 'outdated' });
-});
-
-test('theLocalCacheIsKeptInFluxionHomeWhenItIsSet', () => {
-  expect(fluxionHome({ FLUXION_HOME: home }, '/home/ann')).toBe(home);
-});
-
-test('theLocalCacheIsKeptInDotFluxionInTheHomeFolderByDefault', () => {
-  expect(fluxionHome({}, '/home/ann')).toBe(join('/home/ann', '.fluxion'));
 });
 
 test('concurrentWritesOfOneMonthLeaveOneWholeEntry', async () => {

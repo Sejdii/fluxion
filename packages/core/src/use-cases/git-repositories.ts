@@ -1,4 +1,4 @@
-import type { RepositoryLocator } from '../repositories/repository-locator.js';
+import type { RepositoryLocator } from '@fluxion/workspace';
 import type { GitRepositoryFinder } from '../source/git-history-source.js';
 
 export function gitRepositoriesOf(

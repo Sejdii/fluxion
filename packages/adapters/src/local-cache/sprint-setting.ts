@@ -1,6 +1,6 @@
 import type { SprintSetting } from '@fluxion/core';
 import { sprintSettingIn } from '@fluxion/insight/adapters';
-import { settingsFile } from './settings-file.js';
+import { settingsFile } from '@fluxion/workspace/adapters';
 
 export function fileSprintSetting(home: string): SprintSetting {
   return sprintSettingIn(settingsFile(home));
