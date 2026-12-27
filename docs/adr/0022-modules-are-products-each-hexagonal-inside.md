@@ -23,7 +23,7 @@ This is the target. #306 moves the code there in steps and removes `core` and `a
 - `chart`: the chart, with a single public entry.
 - `cli`, `server` and `web`: the shells. `cli` is the composition root.
 
-A product is one package with `domain` (use cases and ports), `adapters`, `cli`, `http` and `web` parts, each a separate entry point. `insight`, `workspace` and `people` follow the same layout where they have outgoing adapters. Each product declares only its own ports, contributes its own commands, HTTP routes and dashboard drawers, and owns everything only it needs. All the dashboard knows about a product is the metric group interface in `insight`, which replaces the group definition in the core registry of ADR-0014; `cli` passes the list of them to the dashboard. The web still picks a drawer by panel or view kind, never by group or metric (ADR-0017, ADR-0019). A field that only one product fills is not part of the shared result: it is a panel or metric panel typed by that product (ADR-0017).
+A product is one package with `domain` (use cases and ports), `adapters`, `cli`, `http` and `web` parts, each a separate entry point. `insight`, `workspace` and `people` follow the same layout where they have outgoing adapters. Each product declares only its own ports, contributes its own commands, HTTP routes and dashboard drawers, and owns everything only it needs. All the dashboard knows about a product is the metric group interface in `insight`, as ADR-0014 describes; `cli` passes the list of them to the dashboard. The web still picks a drawer by panel or view kind, never by group or metric (ADR-0017, ADR-0019). A field that only one product fills is not part of the shared result: it is a panel or metric panel typed by that product (ADR-0017).
 
 ## Dependencies
 
@@ -38,7 +38,7 @@ The dependency rules in the gate are to fail on a crossed boundary, and they are
 
 ## Earlier decisions
 
-This supersedes the part of ADR-0021 that puts all use cases in one core: each module declares and implements the use cases of its own domain. The rest stays. Incoming adapters, now including the `cli`, `http` and `web` parts of a product, only call use cases and never declare or implement them; there is one interface and one factory per domain, a consumer takes a `Pick` of what it needs, and only the composition root calls the factories.
+Each module declares and implements the use cases of its own domain, under the rule of ADR-0021. Incoming adapters include the `cli`, `http` and `web` parts of a product.
 
 The single folder of metric definitions in ADR-0019 becomes one folder per product, in its `domain` part. The lint rule applies to each: a metric id is not used by name outside the folder that defines it, whether by the same product, another module or a shell. Where this or another earlier decision says core, read the `domain` part of the module concerned.
 
