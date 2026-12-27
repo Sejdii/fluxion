@@ -50,21 +50,21 @@ function commitIn(directory: string, { message = 'change', on, author, files = {
 export function createRepo(directory: string): TestRepo {
   mkdirSync(directory, { recursive: true });
   run(directory, ['init', '-q', '--initial-branch=main']);
-  const then = (args: string[], date?: string): TestRepo => {
+  const chain = (args: string[], date?: string): TestRepo => {
     run(directory, args, date);
     return repo;
   };
   const repo: TestRepo = {
     directory,
-    remote: (name, url) => then(['remote', 'add', name, url]),
+    remote: (name, url) => chain(['remote', 'add', name, url]),
     commit: (commit = {}) => {
       commitIn(directory, commit);
       return repo;
     },
-    branch: (name) => then(['switch', '-q', '--create', name]),
-    switchTo: (name) => then(['switch', '-q', name]),
+    branch: (name) => chain(['switch', '-q', '--create', name]),
+    switchTo: (name) => chain(['switch', '-q', name]),
     merge: (branch, { message = `merge ${branch}`, on } = {}) =>
-      then(['merge', '-q', '--no-ff', '-m', message, branch], on),
+      chain(['merge', '-q', '--no-ff', '-m', message, branch], on),
     git: (...args) => run(directory, args),
     attempt: (...args) => attempt(directory, args),
   };
