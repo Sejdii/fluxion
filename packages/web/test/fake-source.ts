@@ -1,6 +1,6 @@
-import type { DashboardSource } from '../src/dashboard-state.ts';
-import { aGroup } from './builders/group.ts';
-import { aRepositoryOption } from './builders/repository-option.ts';
+import type { DashboardSource } from '#src/dashboard-state.ts';
+import { aGroup } from '#test/builders/group.ts';
+import { aRepositoryOption } from '#test/builders/repository-option.ts';
 
 const unused = () => Promise.reject(new Error('not used'));
 

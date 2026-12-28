@@ -1,6 +1,6 @@
 import type { WorkSchedule } from '@fluxion/insight';
 import type { WorkingDay } from '@fluxion/insight/web';
-import { formatValue, type Scale } from './format.ts';
+import { formatValue, type Scale } from '#src/format.ts';
 
 export type { WorkingDay };
 

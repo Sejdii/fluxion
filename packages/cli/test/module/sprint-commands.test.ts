@@ -1,8 +1,8 @@
 import { InMemorySprintSetting } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.ts';
-import { adaptersOver } from '../adapters-over.ts';
-import { outcomeOf, printed } from '../run-cli.ts';
+import { composeCli } from '#src/composition.ts';
+import { adaptersOver } from '#test/adapters-over.ts';
+import { outcomeOf, printed } from '#test/run-cli.ts';
 
 const SPRINT = { start: '2026-05-04', end: '2026-05-15' };
 const SHOWN = 'Sprint: 2026-05-04 to 2026-05-15, repeating every 14 days\nCurrent sprint: 2026-05-18 to 2026-05-31\n';

@@ -3,8 +3,8 @@ import type { GroupResult } from '@fluxion/insight';
 export type TopBarFacts = Pick<GroupResult, 'fetchedAt' | 'repositories' | 'range' | 'n' | 'workSchedule' | 'panels'>;
 import type { ProductWeb } from '@fluxion/insight/web';
 import type { ReactNode } from 'react';
-import { PanelChips } from './panels.tsx';
-import { describeSchedule } from './Settings.tsx';
+import { PanelChips } from '#src/panels.tsx';
+import { describeSchedule } from '#src/Settings.tsx';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
 

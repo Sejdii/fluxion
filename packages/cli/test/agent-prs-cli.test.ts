@@ -1,12 +1,12 @@
 import type { AgentEntry } from '@fluxion/people';
 import type { PullRequestMetricResult } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { runWithMetricResult } from './cli-metric.ts';
+import { runWithMetricResult } from '#test/cli-metric.ts';
 import { fakeAgents } from '@fluxion/pull-requests/testing';
-import { fakeDependencies } from './fake-dependencies.ts';
-import { outcomeOf } from './run-cli.ts';
-import type { CliDependencies } from '../src/program.ts';
-import { recordingChange } from './recording-change.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
+import { outcomeOf } from '#test/run-cli.ts';
+import type { CliDependencies } from '#src/program.ts';
+import { recordingChange } from '#test/recording-change.ts';
 
 const QUERY = ['pr', 'agentPrs', 'share', 'monthly', '--since', '2026-02-01'];
 

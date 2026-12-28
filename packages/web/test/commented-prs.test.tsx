@@ -2,10 +2,10 @@ import type { SharePanel, SharePanelRow } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { SharePanelFigure } from '@fluxion/pull-requests/web';
-import { CLOCK_DAY } from '../src/working-day.ts';
-import { aPresentation } from './builders/presentation.ts';
-import { aTrend } from './builders/trend.ts';
-import { KIT } from '../src/kit.tsx';
+import { CLOCK_DAY } from '#src/working-day.ts';
+import { aPresentation } from '#test/builders/presentation.ts';
+import { aTrend } from '#test/builders/trend.ts';
+import { KIT } from '#src/kit.tsx';
 
 function row(period: string, commented: number, n: number, extra: Partial<SharePanelRow> = {}): SharePanelRow {
   return {

@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '@fluxion/pull-requests';
-import { band, centreOf, drag, moveTo, pressOn, shownRange } from './chart-drag.ts';
-import { expect, test } from './fixtures.ts';
-import { HOUR_MS, metricRow, openDashboard } from './pull-requests.ts';
+import { band, centreOf, drag, moveTo, pressOn, shownRange } from '#e2e/chart-drag.ts';
+import { expect, test } from '#e2e/fixtures.ts';
+import { HOUR_MS, metricRow, openDashboard } from '#e2e/pull-requests.ts';
 
 const MONTHS = 12;
 const PER_MONTH = 5;

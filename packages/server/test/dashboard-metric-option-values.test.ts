@@ -1,7 +1,7 @@
 import type { DashboardQuery } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { createDashboardServer } from '../src/index.ts';
-import { fakeDependencies } from './fake-dependencies.ts';
+import { createDashboardServer } from '#src/index.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
 
 test('anOptionWithAllowedValuesIsReadAsItsValue', async () => {
   const queries: DashboardQuery[] = [];

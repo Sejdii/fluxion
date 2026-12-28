@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type { FetchedPullRequest } from '@fluxion/pull-requests';
-import { expect, test, type DashboardData } from './fixtures.ts';
+import { expect, test, type DashboardData } from '#e2e/fixtures.ts';
 import {
   HOUR_MS,
   metricRow,
@@ -8,7 +8,7 @@ import {
   openSettings,
   recentPullRequests,
   waitingPullRequests,
-} from './pull-requests.ts';
+} from '#e2e/pull-requests.ts';
 
 function workedOnBy(login: string, pullRequest: FetchedPullRequest): FetchedPullRequest {
   return { ...pullRequest, commitAuthors: [{ login, email: `${login}@acme.dev` }] };

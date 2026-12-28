@@ -1,13 +1,13 @@
 import type { GroupResult, NoticePanel } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { AppView } from '../src/AppView.tsx';
-import { createLoadSession } from '../src/load-session.ts';
-import type { GroupQuery } from '../src/query.ts';
-import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.ts';
-import { aGroup } from './builders/group.ts';
-import { byGroup, fakeSource } from './fake-source.ts';
-import { memoryStorage } from './memory-storage.ts';
+import { AppView } from '#src/AppView.tsx';
+import { createLoadSession } from '#src/load-session.ts';
+import type { GroupQuery } from '#src/query.ts';
+import { aDashboard, aDashboardMetric, aDashboardRow } from '#test/builders/dashboard.ts';
+import { aGroup } from '#test/builders/group.ts';
+import { byGroup, fakeSource } from '#test/fake-source.ts';
+import { memoryStorage } from '#test/memory-storage.ts';
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 

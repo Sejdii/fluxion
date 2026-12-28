@@ -1,8 +1,8 @@
 import type { ExportOutcome, HistoryExportRequest } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { fakeHistoryExport } from '@fluxion/pull-requests/testing';
-import { fakeDependencies } from './fake-dependencies.ts';
-import { outcomeOf } from './run-cli.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 const names = { repository: 'team/web', former: 'old.example.com/team/web' };
 const file = 'exports/old.example.com/team/web.json';

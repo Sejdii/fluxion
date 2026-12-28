@@ -1,9 +1,9 @@
 import type { Dashboard } from '@fluxion/pull-requests';
 import type { GroupMetric as DashboardMetric, GroupRow as DashboardRow } from '@fluxion/insight';
-import { monthOf } from './month.ts';
-import { presented } from './presentation.ts';
-import { aSummary } from './summary.ts';
-import { aTrend } from './trend.ts';
+import { monthOf } from '#test/builders/month.ts';
+import { presented } from '#test/builders/presentation.ts';
+import { aSummary } from '#test/builders/summary.ts';
+import { aTrend } from '#test/builders/trend.ts';
 
 export function aDashboardRow(overrides: Partial<DashboardRow> = {}): DashboardRow {
   const period = overrides.period ?? '2026-01';

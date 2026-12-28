@@ -1,11 +1,11 @@
 import type { ShownSprint } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { createLoadSession } from '../src/load-session.ts';
-import { byGroup, fakeSource } from './fake-source.ts';
-import type { Query } from '../src/query.ts';
-import { memoryStorage } from './memory-storage.ts';
-import { aDashboard } from './builders/dashboard.ts';
-import { aShownSprint } from './builders/sprint.ts';
+import { createLoadSession } from '#src/load-session.ts';
+import { byGroup, fakeSource } from '#test/fake-source.ts';
+import type { Query } from '#src/query.ts';
+import { memoryStorage } from '#test/memory-storage.ts';
+import { aDashboard } from '#test/builders/dashboard.ts';
+import { aShownSprint } from '#test/builders/sprint.ts';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const shown = aShownSprint();

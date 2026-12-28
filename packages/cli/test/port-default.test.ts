@@ -2,9 +2,9 @@ import { DataError, UsageError } from '@fluxion/insight';
 import type { DashboardPortUseCases, DefaultPort, ShownDefaultPort } from '@fluxion/workspace';
 import { expect, test } from 'vitest';
 import { fakeDashboardPort } from '@fluxion/pull-requests/testing';
-import type { CliDependencies } from '../src/program.ts';
-import { fakeDependencies } from './fake-dependencies.ts';
-import { outcomeOf } from './run-cli.ts';
+import type { CliDependencies } from '#src/program.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 function world(port: Partial<DashboardPortUseCases> = {}, others: Partial<CliDependencies> = {}) {
   const stored: (DefaultPort | 'reset')[] = [];

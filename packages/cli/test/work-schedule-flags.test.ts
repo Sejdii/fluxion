@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import type { Explanation, MetricQuery, PullRequestMetricUseCases, ExplainQuery } from '@fluxion/pull-requests';
 import type { MetricResult } from '@fluxion/insight';
-import { fakeDependencies, fakeMetrics } from './fake-dependencies.ts';
-import { outcomeOf } from './run-cli.ts';
+import { fakeDependencies, fakeMetrics } from '#test/fake-dependencies.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 const explanation: Explanation = {
   number: 7,

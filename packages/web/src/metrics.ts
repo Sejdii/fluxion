@@ -6,7 +6,7 @@ import type {
 } from '@fluxion/insight';
 import type { PeriodFacts, ViewDrawer } from '@fluxion/insight/web';
 import type { ChartPeriod } from '@fluxion/chart';
-import { oneVariantPerChart, type ChosenVariants } from './chart-variants.ts';
+import { oneVariantPerChart, type ChosenVariants } from '#src/chart-variants.ts';
 
 export function helpOf(metric: DashboardMetric): string {
   return metric.presentation.help;

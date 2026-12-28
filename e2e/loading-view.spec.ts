@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DataError } from '@fluxion/insight';
-import { expect, test } from './fixtures.ts';
-import { holdRequests, metricRow, openDashboard, openSettings, recentPullRequests } from './pull-requests.ts';
+import { expect, test } from '#e2e/fixtures.ts';
+import { holdRequests, metricRow, openDashboard, openSettings, recentPullRequests } from '#e2e/pull-requests.ts';
 
 const API = '**/api/pr/jobs?*';
 const PROGRESS = /\d+ of \d+ months fetched/;

@@ -1,10 +1,10 @@
 import type { Dashboard } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { createLoadSession } from '../src/load-session.ts';
-import type { GroupQuery } from '../src/query.ts';
-import { byGroup, fakeSource } from './fake-source.ts';
-import { memoryStorage } from './memory-storage.ts';
-import { aDashboard, aDashboardMetric } from './builders/dashboard.ts';
+import { createLoadSession } from '#src/load-session.ts';
+import type { GroupQuery } from '#src/query.ts';
+import { byGroup, fakeSource } from '#test/fake-source.ts';
+import { memoryStorage } from '#test/memory-storage.ts';
+import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
 
 const today = new Date('2026-05-20T15:00:00Z');
 const settle = () => new Promise((resolve) => setImmediate(resolve));

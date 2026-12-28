@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { runStages, type Stage, type Step } from './gate-stages.ts';
+import { runStages, type Stage, type Step } from '#scripts/gate-stages.ts';
 
 const LOG_DIR = '.gate-logs';
 

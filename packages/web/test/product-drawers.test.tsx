@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { DataTable } from '../src/DataTable.tsx';
-import { productOf } from '../src/no-product.ts';
-import { CLOCK_DAY } from '../src/working-day.ts';
-import { aDashboardMetric, aDashboardRow } from './builders/dashboard.ts';
-import { GIT, PR } from './builders/products.ts';
+import { DataTable } from '#src/DataTable.tsx';
+import { productOf } from '#src/no-product.ts';
+import { CLOCK_DAY } from '#src/working-day.ts';
+import { aDashboardMetric, aDashboardRow } from '#test/builders/dashboard.ts';
+import { GIT, PR } from '#test/builders/products.ts';
 
 test('aDrawerOfOneProductIsChosenByKindWhenAnotherGroupIsOpen', () => {
   const product = productOf([PR, GIT], 'git');

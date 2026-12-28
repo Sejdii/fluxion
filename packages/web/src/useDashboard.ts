@@ -11,9 +11,9 @@ import {
   fetchServerTimeZone,
   fetchSprint,
   saveSprint,
-} from './api.ts';
-import type { DashboardActions, DashboardState } from './dashboard-state.ts';
-import { createLoadSession } from './load-session.ts';
+} from '#src/api.ts';
+import type { DashboardActions, DashboardState } from '#src/dashboard-state.ts';
+import { createLoadSession } from '#src/load-session.ts';
 
 const SOURCE = {
   repositories: fetchRepositories,
