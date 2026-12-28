@@ -3,6 +3,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
+const loadConfigOutsideTestTimeouts = () => new ESLint({ cwd: ROOT }).calculateConfigForFile('eslint.config.js');
+await loadConfigOutsideTestTimeouts();
+
 export function lintingWith(...rules: string[]) {
   const eslint = new ESLint({
     cwd: ROOT,
