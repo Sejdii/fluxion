@@ -1,11 +1,22 @@
-import { panelOf } from '../../metric-panel.ts';
+import { panelOf } from '#test/domain/metric-panel.ts';
 import { expect, test } from 'vitest';
 import type { AgentListChanges } from '@fluxion/people';
-import type { PullRequestActivity } from '../../../../src/domain/index.ts';
-import { explainPullRequest } from '../../../../src/domain/features/explain/explain-pull-request.ts';
-import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.ts';
-import { agentBot, agentUser, ann, at, bob, commentBy, now, otherBot, portsOf, pullRequest } from './agent-fixtures.ts';
-import { readPullRequests } from '../../read-pull-requests.ts';
+import type { PullRequestActivity } from '#src/domain/index.ts';
+import { explainPullRequest } from '#src/domain/features/explain/explain-pull-request.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import {
+  agentBot,
+  agentUser,
+  ann,
+  at,
+  bob,
+  commentBy,
+  now,
+  otherBot,
+  portsOf,
+  pullRequest,
+} from '#test/domain/features/query-metric/agent-fixtures.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 
 const agentThenPerson = pullRequest({
   comments: [commentBy(agentUser, '09'), commentBy(agentBot, '10'), commentBy(bob, '12')],

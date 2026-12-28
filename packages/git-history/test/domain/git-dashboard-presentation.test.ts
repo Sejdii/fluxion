@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { commit, NOW, ports, queryGitDashboard, repository } from './git-read.ts';
+import { commit, NOW, ports, queryGitDashboard, repository } from '#test/domain/git-read.ts';
 
 async function metricOf(id: string) {
   const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };

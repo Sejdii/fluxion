@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { queryGitMetric } from '../../src/domain/git-metric-query.ts';
-import { commit, NOW, ports, repository, WEEKDAYS } from './git-read.ts';
+import { queryGitMetric } from '#src/domain/git-metric-query.ts';
+import { commit, NOW, ports, repository, WEEKDAYS } from '#test/domain/git-read.ts';
 
 test('theSizeOfADayIncludesTheNonWorkingDaysAfterIt', async () => {
   const friday = commit('2026-03-13T10:00:00Z', 4, 0);

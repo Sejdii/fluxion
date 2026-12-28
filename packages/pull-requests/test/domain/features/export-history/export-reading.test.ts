@@ -1,4 +1,4 @@
-import { readPullRequests } from '../../read-pull-requests.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
   CachingPullRequestSource,
@@ -7,11 +7,11 @@ import {
   InMemoryRepositoryFinder,
   StaleExportError,
   type Migration,
-} from '../../../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 import { DataError, type DashboardProgress } from '@fluxion/insight';
-import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.ts';
-import { queryPullRequestCount } from '../../../../src/domain/features/count/count-query.ts';
-import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '../../repositories/merged-per-period.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
+import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '#test/domain/repositories/merged-per-period.ts';
 
 const file = 'web.json';
 const named: Migration = {

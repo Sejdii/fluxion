@@ -1,14 +1,18 @@
-import type { AutoSaveSetting } from './local-cache/auto-save.ts';
-import type { CachingPullRequestSource } from './local-cache/caching-pull-request-source.ts';
-import type { LocalCache } from './local-cache/local-cache.ts';
-import { queryLocalCacheCoverage, type LocalCacheCoverage } from './local-cache/local-cache-coverage.ts';
-import { clearLocalCache, type ClearedLocalCache } from './local-cache/clear-local-cache.ts';
-import { localCacheStatus, type LocalCacheStorage, type LocalCacheSummary } from './local-cache/local-cache-status.ts';
-import { saveRangeToLocalCache, type SaveOutcome } from './local-cache/save-range.ts';
-import type { PullRequestSource, RepositoryRef } from './source/pull-request-source.ts';
+import type { AutoSaveSetting } from '#src/domain/local-cache/auto-save.ts';
+import type { CachingPullRequestSource } from '#src/domain/local-cache/caching-pull-request-source.ts';
+import type { LocalCache } from '#src/domain/local-cache/local-cache.ts';
+import { queryLocalCacheCoverage, type LocalCacheCoverage } from '#src/domain/local-cache/local-cache-coverage.ts';
+import { clearLocalCache, type ClearedLocalCache } from '#src/domain/local-cache/clear-local-cache.ts';
+import {
+  localCacheStatus,
+  type LocalCacheStorage,
+  type LocalCacheSummary,
+} from '#src/domain/local-cache/local-cache-status.ts';
+import { saveRangeToLocalCache, type SaveOutcome } from '#src/domain/local-cache/save-range.ts';
+import type { PullRequestSource, RepositoryRef } from '#src/domain/source/pull-request-source.ts';
 import { queryResolverOf, type DashboardQuery, type QueryResolverPorts } from '@fluxion/insight';
-import { pullRequestViewOf, type PullRequestView, type PullRequestViewPorts } from './pull-request-view.ts';
-import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.ts';
+import { pullRequestViewOf, type PullRequestView, type PullRequestViewPorts } from '#src/domain/pull-request-view.ts';
+import { locatedRepositories, migrationPorts, type MigrationSources } from '#src/domain/repository-selection.ts';
 
 export interface RangeToSave {
   since?: string;

@@ -1,5 +1,5 @@
-import { panelOf } from '../../metric-panel.ts';
-import { readPullRequests } from '../../read-pull-requests.ts';
+import { panelOf } from '#test/domain/metric-panel.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import { InMemoryAgentListSetting, type AgentListChanges } from '@fluxion/people';
 import {
@@ -8,8 +8,8 @@ import {
   type CommitAuthor,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../../src/domain/index.ts';
-import type { DashboardRequest } from '../../../../src/domain/features/dashboard/dashboard-query.ts';
+} from '#src/domain/index.ts';
+import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');

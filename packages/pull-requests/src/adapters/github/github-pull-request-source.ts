@@ -4,7 +4,7 @@ import type {
   PullRequestActivity,
   PullRequestSource,
   RepositoryRef,
-} from '../../domain/source/pull-request-source.ts';
+} from '#src/domain/source/pull-request-source.ts';
 import type { GithubApi } from '@fluxion/github';
 import {
   GITHUB_SEARCH_RESULT_LIMIT,
@@ -23,8 +23,8 @@ import {
   toCount,
   toPage,
   type MergedPullRequestsPage,
-} from './merged-pull-requests-search.ts';
-import { NestedConnectionPages, RateLimitGuard } from './nested-connection-pages.ts';
+} from '#src/adapters/github/merged-pull-requests-search.ts';
+import { NestedConnectionPages, RateLimitGuard } from '#src/adapters/github/nested-connection-pages.ts';
 
 function tooManyResults(repository: RepositoryRef, range: DateRange, count: number): DataError {
   return new DataError(

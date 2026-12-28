@@ -1,6 +1,6 @@
 import { gitSandbox, type GitSandbox, type TestRepo } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { gitHistorySource } from '../../src/adapters/git-history-source.ts';
+import { gitHistorySource } from '#src/adapters/git-history-source.ts';
 
 let sandbox: GitSandbox;
 let repo: TestRepo;

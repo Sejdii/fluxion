@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import * as index from '../../src/domain/index.ts';
+import * as index from '#src/domain/index.ts';
 
 const behaviour = import.meta.glob(['../../src/domain/features/**/*.ts'], { eager: true });
 

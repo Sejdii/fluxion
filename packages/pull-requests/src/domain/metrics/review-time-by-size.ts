@@ -1,8 +1,8 @@
 import type { Coverage } from '@fluxion/insight';
-import type { PullRequestActivity } from '../source/pull-request-source.ts';
+import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import { isLowSample } from '@fluxion/insight';
-import type { Measurement } from './measurement.ts';
-import { reviewWaitingHours, totalReviewHours } from './review-time.ts';
+import type { Measurement } from '#src/domain/metrics/measurement.ts';
+import { reviewWaitingHours, totalReviewHours } from '#src/domain/metrics/review-time.ts';
 import { summarize } from '@fluxion/insight';
 
 const LOWER_EDGES = [0, 50, 200, 500, 1000] as const;

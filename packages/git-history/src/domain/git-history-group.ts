@@ -1,11 +1,11 @@
 import type { AgentListSetting } from '@fluxion/people';
 import type { GroupListing, MetricGroup } from '@fluxion/insight';
-import { queryGitDashboard } from './git-dashboard-query.ts';
-import { commitMetrics } from './metrics/definitions/git.ts';
-import { gitProblemText } from './metrics/lines-changed.ts';
+import { queryGitDashboard } from '#src/domain/git-dashboard-query.ts';
+import { commitMetrics } from '#src/domain/metrics/definitions/git.ts';
+import { gitProblemText } from '#src/domain/metrics/lines-changed.ts';
 import { selectRepositories, type RepositoryLocator } from '@fluxion/workspace';
-import type { GitHistorySource } from './git-history-source.ts';
-import { gitRepositoriesOf } from './git-repositories.ts';
+import type { GitHistorySource } from '#src/domain/git-history-source.ts';
+import { gitRepositoriesOf } from '#src/domain/git-repositories.ts';
 
 export interface GitHistoryGroupPorts {
   gitHistory: GitHistorySource;

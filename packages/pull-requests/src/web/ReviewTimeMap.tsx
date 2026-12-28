@@ -1,4 +1,4 @@
-import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/pull-requests';
+import type { ReviewTimeMap, ReviewTimeMapPoint } from '#src/domain/index.ts';
 import { useState } from 'react';
 import {
   axesOf,
@@ -16,7 +16,7 @@ import {
   type MapAxes,
   type MapDot,
   type MapView,
-} from './review-time-map.ts';
+} from '#src/web/review-time-map.ts';
 import type { WorkingDay } from '@fluxion/insight/web';
 
 const TICK_GAP = 10;

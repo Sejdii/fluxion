@@ -6,7 +6,7 @@ import {
   type FetchedPullRequest,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 
 export const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 export const now = new Date('2026-03-20T10:00:00Z');

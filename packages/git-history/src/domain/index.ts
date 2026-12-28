@@ -1,4 +1,4 @@
-export { InMemoryGitHistorySource } from './in-memory-git-history-source.ts';
+export { InMemoryGitHistorySource } from '#src/domain/in-memory-git-history-source.ts';
 export type {
   CommitActivity,
   GitHistorySource,
@@ -6,18 +6,18 @@ export type {
   GitRepository,
   GitRepositoryFinder,
   LineDelta,
-} from './git-history-source.ts';
-export { createGitHistoryGroup } from './git-history-group.ts';
-export type { GitHistoryGroupPorts } from './git-history-group.ts';
-export { createGitHistoryMetricUseCases } from './git-history-metric-use-cases.ts';
+} from '#src/domain/git-history-source.ts';
+export { createGitHistoryGroup } from '#src/domain/git-history-group.ts';
+export type { GitHistoryGroupPorts } from '#src/domain/git-history-group.ts';
+export { createGitHistoryMetricUseCases } from '#src/domain/git-history-metric-use-cases.ts';
 export type {
   GitHistoryMetricQuery,
   GitHistoryMetricUseCasePorts,
   GitHistoryMetricUseCases,
-} from './git-history-metric-use-cases.ts';
-export { listGitHistoryMetricOptions, listGitHistoryMetrics } from './git-catalogue.ts';
-export { isRevertSubject } from './metrics/revert-rate.ts';
-export type { GitDashboard, GitDashboardMetric, GitDashboardRow } from './git-dashboard-query.ts';
-export type { GitMetricResult, GitMetricRow } from './metrics/git-result.ts';
-export type { ShallowNote } from './metrics/shallow-note.ts';
-export type { CommitShareView } from './metrics/view-kind.ts';
+} from '#src/domain/git-history-metric-use-cases.ts';
+export { listGitHistoryMetricOptions, listGitHistoryMetrics } from '#src/domain/git-catalogue.ts';
+export { isRevertSubject } from '#src/domain/metrics/revert-rate.ts';
+export type { GitDashboard, GitDashboardMetric, GitDashboardRow } from '#src/domain/git-dashboard-query.ts';
+export type { GitMetricResult, GitMetricRow } from '#src/domain/metrics/git-result.ts';
+export type { ShallowNote } from '#src/domain/metrics/shallow-note.ts';
+export type { CommitShareView } from '#src/domain/metrics/view-kind.ts';

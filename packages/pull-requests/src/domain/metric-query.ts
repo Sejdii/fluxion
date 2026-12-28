@@ -1,5 +1,5 @@
-import type { MetricRequest } from './features/query-metric/query-metric.ts';
-import type { PullRequestMetricResult } from './metrics/pull-request-result.ts';
+import type { MetricRequest } from '#src/domain/features/query-metric/query-metric.ts';
+import type { PullRequestMetricResult } from '#src/domain/metrics/pull-request-result.ts';
 
 export interface MetricQuery extends MetricRequest {
   repos?: string[];

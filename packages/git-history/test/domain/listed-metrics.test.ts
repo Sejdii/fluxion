@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { listGitHistoryMetrics } from '../../src/domain/index.ts';
+import { listGitHistoryMetrics } from '#src/domain/index.ts';
 
 test('theListedMetricsDescribeGitHistoryWithTheirStatistics', () => {
   expect(listGitHistoryMetrics()).toEqual([

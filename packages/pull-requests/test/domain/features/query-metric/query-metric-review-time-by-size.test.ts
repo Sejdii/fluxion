@@ -5,10 +5,10 @@ import {
   type FetchedPullRequest,
   type MetricRequest,
   type RepositoryRef,
-} from '../../../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 import { UsageError, parseWorkSchedule } from '@fluxion/insight';
-import { queryMetric } from '../../../../src/domain/features/query-metric/query-metric.ts';
-import { now, portsOf, pullRequest, repository } from './agent-fixtures.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import { now, portsOf, pullRequest, repository } from '#test/domain/features/query-metric/agent-fixtures.ts';
 
 const other: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
 const MONDAY = Date.parse('2026-03-02T09:00:00Z');

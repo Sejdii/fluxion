@@ -1,6 +1,6 @@
 import { UsageError } from '@fluxion/insight';
-import { locationName } from './location.ts';
-import type { Migration, ReadDates } from './migration.ts';
+import { locationName } from '#src/domain/repositories/location.ts';
+import type { Migration, ReadDates } from '#src/domain/repositories/migration.ts';
 
 export type MigrationBreach =
   | { rule: 'fromAfterUntil'; former: number; from: string; until: string }

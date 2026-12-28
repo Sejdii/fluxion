@@ -1,14 +1,14 @@
-import { readPullRequests } from '../read-pull-requests.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   MixedHostsError,
   type RepositoryRef,
-} from '../../../src/domain/index.ts';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
-import { queryPullRequestCount } from '../../../src/domain/features/count/count-query.ts';
-import type { MetricPorts } from '../../../src/domain/metric-ports.ts';
+} from '#src/domain/index.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
+import type { MetricPorts } from '#src/domain/metric-ports.ts';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

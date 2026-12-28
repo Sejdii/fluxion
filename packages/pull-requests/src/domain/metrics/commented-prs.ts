@@ -1,6 +1,6 @@
-import type { FetchedPullRequest } from '../source/pull-request-source.ts';
-import type { AgentRule } from './agent-prs.ts';
-import { firstResponseOf } from './review-time.ts';
+import type { FetchedPullRequest } from '#src/domain/source/pull-request-source.ts';
+import type { AgentRule } from '#src/domain/metrics/agent-prs.ts';
+import { firstResponseOf } from '#src/domain/metrics/review-time.ts';
 
 export function isCommented(pullRequest: FetchedPullRequest, rule: AgentRule): boolean {
   return firstResponseOf(pullRequest, rule)?.kind === 'human';

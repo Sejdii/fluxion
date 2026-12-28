@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache, InMemoryRepositoryFinder } from '../../../src/domain/index.ts';
-import { saveRangeToLocalCache } from '../../../src/domain/local-cache/save-range.ts';
-import { mergedOn, sourceWith, web } from '../repositories/migration-fixtures.ts';
+import { InMemoryLocalCache, InMemoryRepositoryFinder } from '#src/domain/index.ts';
+import { saveRangeToLocalCache } from '#src/domain/local-cache/save-range.ts';
+import { mergedOn, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
 
 const now = new Date('2026-05-20T12:00:00Z');
 const april = { since: '2026-04-01', until: '2026-04-30' };

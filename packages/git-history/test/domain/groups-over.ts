@@ -1,7 +1,7 @@
 import { createDashboardUseCases, InMemorySprintSetting, type Repository } from '@fluxion/insight';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { IN_MEMORY_WORK_FOLDER, InMemoryRepositoryLocator } from '@fluxion/workspace';
-import { createGitHistoryGroup, type InMemoryGitHistorySource } from '../../src/domain/index.ts';
+import { createGitHistoryGroup, type InMemoryGitHistorySource } from '#src/domain/index.ts';
 
 export function gitGroup(gitHistory: InMemoryGitHistorySource) {
   const locator = new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => []);

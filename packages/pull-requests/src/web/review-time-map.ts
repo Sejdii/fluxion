@@ -1,4 +1,4 @@
-import type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from '@fluxion/pull-requests';
+import type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from '#src/domain/index.ts';
 import type { WorkingDay } from '@fluxion/insight/web';
 
 export const FRAME = { width: 760, left: 64, right: 24, top: 28, plotBottom: 316, laneTop: 336, laneBottom: 384 };

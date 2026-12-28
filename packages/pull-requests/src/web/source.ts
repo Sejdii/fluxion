@@ -1,5 +1,5 @@
 import type { WebKit } from '@fluxion/insight/web';
-import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
+import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '#src/domain/index.ts';
 
 export interface PullRequestsSource {
   count(countQuery: string): Promise<number>;

@@ -1,6 +1,15 @@
 import { expect, test } from 'vitest';
-import type { CommitActivity } from '../../src/domain/index.ts';
-import { commit, EARLIER, metricById, NOW, other, ports, queryGitDashboard, repository } from './git-read.ts';
+import type { CommitActivity } from '#src/domain/index.ts';
+import {
+  commit,
+  EARLIER,
+  metricById,
+  NOW,
+  other,
+  ports,
+  queryGitDashboard,
+  repository,
+} from '#test/domain/git-read.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
 

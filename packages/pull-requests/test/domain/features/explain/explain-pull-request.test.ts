@@ -6,11 +6,8 @@ import {
   type Actor,
   type FetchedPullRequest,
   type RepositoryRef,
-} from '../../../../src/domain/index.ts';
-import {
-  explainPullRequest,
-  type ExplainRequest,
-} from '../../../../src/domain/features/explain/explain-pull-request.ts';
+} from '#src/domain/index.ts';
+import { explainPullRequest, type ExplainRequest } from '#src/domain/features/explain/explain-pull-request.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const author: Actor = { login: 'ann', isBot: false };

@@ -1,4 +1,4 @@
-import type { CalendarHeatmap } from '@fluxion/pull-requests';
+import type { CalendarHeatmap } from '#src/domain/index.ts';
 import type { Weekday } from '@fluxion/insight';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

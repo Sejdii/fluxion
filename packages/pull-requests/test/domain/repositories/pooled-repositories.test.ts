@@ -7,9 +7,9 @@ import {
   type PullRequestActivity,
   type PullRequestSource,
   type RepositoryRef,
-} from '../../../src/domain/index.ts';
-import { explainPullRequest } from '../../../src/domain/features/explain/explain-pull-request.ts';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
+} from '#src/domain/index.ts';
+import { explainPullRequest } from '#src/domain/features/explain/explain-pull-request.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

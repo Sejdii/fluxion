@@ -4,11 +4,11 @@ import {
   InMemoryRepositoryFinder,
   type ExportOutcome,
   type Migration,
-} from '../../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 import { UsageError } from '@fluxion/insight';
-import { exportFormerHistory } from '../../../src/domain/export-history/export-history.ts';
-import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '../repositories/migration-fixtures.ts';
-import { exported } from './export-fixtures.ts';
+import { exportFormerHistory } from '#src/domain/export-history/export-history.ts';
+import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
+import { exported } from '#test/domain/export-history/export-fixtures.ts';
 
 test('theWholeHistoryUpToUntilIsSaved', async () => {
   const source = sourceWith([oldWeb, mergedOn('2008-01-01', '2024-06-30', '2026-03-07', '2026-03-08')]);

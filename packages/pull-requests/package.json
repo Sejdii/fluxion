@@ -11,6 +11,10 @@
     "./testing": "./test/testing.ts",
     "./web": "./src/web/index.tsx"
   },
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
     "@fluxion/chart": "workspace:*",

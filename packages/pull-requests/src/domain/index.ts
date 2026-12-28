@@ -1,4 +1,4 @@
-export { displayName, repositoryKey } from './source/pull-request-source.ts';
+export { displayName, repositoryKey } from '#src/domain/source/pull-request-source.ts';
 export type {
   Actor,
   CommitAuthor,
@@ -13,10 +13,13 @@ export type {
   RepositoryRef,
   ReviewActivity,
   ReviewSubmission,
-} from './source/pull-request-source.ts';
-export { InMemoryPullRequestSource, InMemoryRepositoryFinder } from './source/in-memory-pull-request-source.ts';
-export type { RepositoryIdentifier } from './source/repository-identifier.ts';
-export type { ReadWindow } from './calendar/date-range.ts';
+} from '#src/domain/source/pull-request-source.ts';
+export {
+  InMemoryPullRequestSource,
+  InMemoryRepositoryFinder,
+} from '#src/domain/source/in-memory-pull-request-source.ts';
+export type { RepositoryIdentifier } from '#src/domain/source/repository-identifier.ts';
+export type { ReadWindow } from '#src/domain/calendar/date-range.ts';
 export type {
   FormerHost,
   FormerRepository,
@@ -25,34 +28,34 @@ export type {
   MigrationFacts,
   MigrationPanel,
   ReadDates,
-} from './repositories/migration.ts';
-export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from './repositories/export-store.ts';
-export { InMemoryExportStore } from './repositories/in-memory-export-store.ts';
-export { locationName, parseLocationName, sameText } from './repositories/location.ts';
-export { checkMigrations, InvalidMigrationError } from './repositories/check-migrations.ts';
-export type { MigrationBreach } from './repositories/check-migrations.ts';
-export { MixedHostsError } from './repositories/hosts.ts';
-export { StaleExportError } from './repositories/exported-history.ts';
-export type { StaleExport } from './repositories/exported-history.ts';
-export { InMemoryCheckouts } from './repositories/in-memory-checkouts.ts';
-export type { Checkout } from './repositories/in-memory-checkouts.ts';
-export type { ExportOutcome } from './export-history/export-history.ts';
-export type { MigrationSources } from './repository-selection.ts';
-export { createHistoryExportUseCases } from './history-export-use-cases.ts';
+} from '#src/domain/repositories/migration.ts';
+export type { ExportReader, ExportSlot, ExportStore, RepositoryExport } from '#src/domain/repositories/export-store.ts';
+export { InMemoryExportStore } from '#src/domain/repositories/in-memory-export-store.ts';
+export { locationName, parseLocationName, sameText } from '#src/domain/repositories/location.ts';
+export { checkMigrations, InvalidMigrationError } from '#src/domain/repositories/check-migrations.ts';
+export type { MigrationBreach } from '#src/domain/repositories/check-migrations.ts';
+export { MixedHostsError } from '#src/domain/repositories/hosts.ts';
+export { StaleExportError } from '#src/domain/repositories/exported-history.ts';
+export type { StaleExport } from '#src/domain/repositories/exported-history.ts';
+export { InMemoryCheckouts } from '#src/domain/repositories/in-memory-checkouts.ts';
+export type { Checkout } from '#src/domain/repositories/in-memory-checkouts.ts';
+export type { ExportOutcome } from '#src/domain/export-history/export-history.ts';
+export type { MigrationSources } from '#src/domain/repository-selection.ts';
+export { createHistoryExportUseCases } from '#src/domain/history-export-use-cases.ts';
 export type {
   HistoryExportRequest,
   HistoryExportUseCasePorts,
   HistoryExportUseCases,
-} from './history-export-use-cases.ts';
-export { InMemoryCache } from './local-cache/cache.ts';
-export type { Cache } from './local-cache/cache.ts';
+} from '#src/domain/history-export-use-cases.ts';
+export { InMemoryCache } from '#src/domain/local-cache/cache.ts';
+export type { Cache } from '#src/domain/local-cache/cache.ts';
 export {
   DAMAGED_ENTRY,
   InMemoryLocalCache,
   MISSING_ENTRY,
   OUTDATED_ENTRY,
   usageByRepository,
-} from './local-cache/local-cache.ts';
+} from '#src/domain/local-cache/local-cache.ts';
 export type {
   CachedMonth,
   LocalCache,
@@ -61,47 +64,74 @@ export type {
   MonthUsage,
   RepositoryUsage,
   WriteOptions,
-} from './local-cache/local-cache.ts';
-export { damagedEntriesWarning, DamagedEntryLog } from './local-cache/damaged-entries.ts';
-export type { DamagedEntries, DamagedEntriesPanel } from './local-cache/damaged-entries.ts';
-export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from './local-cache/auto-save.ts';
-export type { AutoSaveSetting, LocalMonths } from './local-cache/auto-save.ts';
-export { CachingPullRequestSource, IN_PROGRESS_TTL_MINUTES } from './local-cache/caching-pull-request-source.ts';
-export { queryLocalCacheCoverage } from './local-cache/local-cache-coverage.ts';
-export type { LocalCacheCoverage, LocalCachePanel, RepositoryCoverage } from './local-cache/local-cache-coverage.ts';
-export type { LocalCacheStatus, LocalCacheStorage, LocalCacheSummary } from './local-cache/local-cache-status.ts';
-export type { ClearedLocalCache } from './local-cache/clear-local-cache.ts';
-export type { SaveOutcome } from './local-cache/save-range.ts';
-export { createFetchedActivity } from './fetched-activity.ts';
-export type { FetchedActivityPorts } from './fetched-activity.ts';
-export { createLocalCacheUseCases } from './local-cache-use-cases.ts';
-export type { LocalCacheUseCasePorts, LocalCacheUseCases, RangeToSave } from './local-cache-use-cases.ts';
-export { readStartingValues } from './starting-values.ts';
-export type { StartingChoices, StartingValues } from './starting-values.ts';
-export type { MetricRequest } from './features/query-metric/query-metric.ts';
-export type { PullRequestMetricResult, PullRequestMetricRow } from './metrics/pull-request-result.ts';
-export type { PullRequestMetricPanel } from './metrics/metric-panels.ts';
-export type { DeclaredMetricOption, MetricOption, MetricOptionName, MetricOptions } from './metrics/metric-option.ts';
-export { isInWorkingTime, listFamilies, listMetricOptions, listMetrics, listMetricsOf } from './metrics/registry.ts';
-export type { MetricValue } from './metrics/registry.ts';
-export type { Explanation, PullRequestFacts } from './features/explain/explain-pull-request.ts';
-export type { FirstResponse } from './metrics/review-time.ts';
-export type { PullRequestCount } from './features/count/count-query.ts';
-export type { Dashboard } from './features/dashboard/dashboard-query.ts';
-export type { Distribution, DistributionBin } from './metrics/distribution.ts';
-export type { DurationSummary, ReviewTimeBySize, SizeBin } from './metrics/review-time-by-size.ts';
-export type { CalendarHeatmap, CalendarHeatmapCell } from './metrics/calendar-heatmap.ts';
-export type { WeeklyHeatmap, WeeklyHeatmapView } from './metrics/weekly-heatmap.ts';
-export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from './metrics/review-time-map.ts';
-export type { PullRequestPanel } from './features/dashboard/dashboard-query.ts';
-export type { AgentTally } from './metrics/agent-tally.ts';
-export type { AgentShareView } from './metrics/view-kind.ts';
-export { createPullRequestMetricUseCases } from './pull-request-metric-use-cases.ts';
+} from '#src/domain/local-cache/local-cache.ts';
+export { damagedEntriesWarning, DamagedEntryLog } from '#src/domain/local-cache/damaged-entries.ts';
+export type { DamagedEntries, DamagedEntriesPanel } from '#src/domain/local-cache/damaged-entries.ts';
+export { autoSaving, InMemoryAutoSaveSetting, withoutSaving } from '#src/domain/local-cache/auto-save.ts';
+export type { AutoSaveSetting, LocalMonths } from '#src/domain/local-cache/auto-save.ts';
+export {
+  CachingPullRequestSource,
+  IN_PROGRESS_TTL_MINUTES,
+} from '#src/domain/local-cache/caching-pull-request-source.ts';
+export { queryLocalCacheCoverage } from '#src/domain/local-cache/local-cache-coverage.ts';
+export type {
+  LocalCacheCoverage,
+  LocalCachePanel,
+  RepositoryCoverage,
+} from '#src/domain/local-cache/local-cache-coverage.ts';
+export type {
+  LocalCacheStatus,
+  LocalCacheStorage,
+  LocalCacheSummary,
+} from '#src/domain/local-cache/local-cache-status.ts';
+export type { ClearedLocalCache } from '#src/domain/local-cache/clear-local-cache.ts';
+export type { SaveOutcome } from '#src/domain/local-cache/save-range.ts';
+export { createFetchedActivity } from '#src/domain/fetched-activity.ts';
+export type { FetchedActivityPorts } from '#src/domain/fetched-activity.ts';
+export { createLocalCacheUseCases } from '#src/domain/local-cache-use-cases.ts';
+export type { LocalCacheUseCasePorts, LocalCacheUseCases, RangeToSave } from '#src/domain/local-cache-use-cases.ts';
+export { readStartingValues } from '#src/domain/starting-values.ts';
+export type { StartingChoices, StartingValues } from '#src/domain/starting-values.ts';
+export type { MetricRequest } from '#src/domain/features/query-metric/query-metric.ts';
+export type { PullRequestMetricResult, PullRequestMetricRow } from '#src/domain/metrics/pull-request-result.ts';
+export type { PullRequestMetricPanel } from '#src/domain/metrics/metric-panels.ts';
+export type {
+  DeclaredMetricOption,
+  MetricOption,
+  MetricOptionName,
+  MetricOptions,
+} from '#src/domain/metrics/metric-option.ts';
+export {
+  isInWorkingTime,
+  listFamilies,
+  listMetricOptions,
+  listMetrics,
+  listMetricsOf,
+} from '#src/domain/metrics/registry.ts';
+export type { MetricValue } from '#src/domain/metrics/registry.ts';
+export type { Explanation, PullRequestFacts } from '#src/domain/features/explain/explain-pull-request.ts';
+export type { FirstResponse } from '#src/domain/metrics/review-time.ts';
+export type { PullRequestCount } from '#src/domain/features/count/count-query.ts';
+export type { Dashboard } from '#src/domain/features/dashboard/dashboard-query.ts';
+export type { Distribution, DistributionBin } from '#src/domain/metrics/distribution.ts';
+export type { DurationSummary, ReviewTimeBySize, SizeBin } from '#src/domain/metrics/review-time-by-size.ts';
+export type { CalendarHeatmap, CalendarHeatmapCell } from '#src/domain/metrics/calendar-heatmap.ts';
+export type { WeeklyHeatmap, WeeklyHeatmapView } from '#src/domain/metrics/weekly-heatmap.ts';
+export type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from '#src/domain/metrics/review-time-map.ts';
+export type { PullRequestPanel } from '#src/domain/features/dashboard/dashboard-query.ts';
+export type { AgentTally } from '#src/domain/metrics/agent-tally.ts';
+export type { AgentShareView } from '#src/domain/metrics/view-kind.ts';
+export { createPullRequestMetricUseCases } from '#src/domain/pull-request-metric-use-cases.ts';
 export type {
   ExplainQuery,
   PullRequestMetricUseCasePorts,
   PullRequestMetricUseCases,
-} from './pull-request-metric-use-cases.ts';
-export type { MetricQueries, MetricQuery } from './metric-query.ts';
-export { createPullRequestGroup } from './pull-request-group.ts';
-export type { CountQuery, GithubAccess, PullRequestGroup, PullRequestGroupPorts } from './pull-request-group.ts';
+} from '#src/domain/pull-request-metric-use-cases.ts';
+export type { MetricQueries, MetricQuery } from '#src/domain/metric-query.ts';
+export { createPullRequestGroup } from '#src/domain/pull-request-group.ts';
+export type {
+  CountQuery,
+  GithubAccess,
+  PullRequestGroup,
+  PullRequestGroupPorts,
+} from '#src/domain/pull-request-group.ts';

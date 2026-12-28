@@ -1,7 +1,7 @@
 import { DataError } from '@fluxion/insight';
-import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.ts';
-import type { ExportReader } from './export-store.ts';
-import { locationName, sameText } from './location.ts';
+import type { PullRequestActivity, RepositoryRef } from '#src/domain/source/pull-request-source.ts';
+import type { ExportReader } from '#src/domain/repositories/export-store.ts';
+import { locationName, sameText } from '#src/domain/repositories/location.ts';
 
 export interface StaleExport {
   file: string;

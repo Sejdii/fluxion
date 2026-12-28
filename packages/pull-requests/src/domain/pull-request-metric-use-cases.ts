@@ -1,13 +1,13 @@
 import type { AgentListSetting } from '@fluxion/people';
 import { withSprint, type WorkSchedule, type SprintSetting } from '@fluxion/insight';
-import { explainPullRequest, type Explanation } from './features/explain/explain-pull-request.ts';
-import { queryMetric } from './features/query-metric/query-metric.ts';
-import type { MetricPorts } from './metric-ports.ts';
+import { explainPullRequest, type Explanation } from '#src/domain/features/explain/explain-pull-request.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import type { MetricPorts } from '#src/domain/metric-ports.ts';
 import type { RepositoryLocator } from '@fluxion/workspace';
-import type { RepositoryIdentifier } from './source/repository-identifier.ts';
-import type { PullRequestSource } from './source/pull-request-source.ts';
-import type { MetricQueries } from './metric-query.ts';
-import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.ts';
+import type { RepositoryIdentifier } from '#src/domain/source/repository-identifier.ts';
+import type { PullRequestSource } from '#src/domain/source/pull-request-source.ts';
+import type { MetricQueries } from '#src/domain/metric-query.ts';
+import { locatedRepositories, migrationPorts, type MigrationSources } from '#src/domain/repository-selection.ts';
 
 export interface ExplainQuery {
   number: number;

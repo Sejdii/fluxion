@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { NoSprintError, type WorkSchedule } from '@fluxion/insight';
-import { queryGitMetric } from '../../src/domain/git-metric-query.ts';
-import { commit, metricById, NOW, ports, queryGitDashboard, repository } from './git-read.ts';
+import { queryGitMetric } from '#src/domain/git-metric-query.ts';
+import { commit, metricById, NOW, ports, queryGitDashboard, repository } from '#test/domain/git-read.ts';
 
 const sprint = { start: '2026-05-04', end: '2026-05-15' };
 const RANGE = { since: '2026-05-04', until: '2026-05-31' };

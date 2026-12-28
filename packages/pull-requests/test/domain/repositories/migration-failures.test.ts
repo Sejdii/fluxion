@@ -1,8 +1,16 @@
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
-import { InMemoryRepositoryFinder, type Migration } from '../../../src/domain/index.ts';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
-import { api, hostWide, mergedOn, mergedPerPeriod, oldWeb, sourceWith, web } from './merged-per-period.ts';
+import { InMemoryRepositoryFinder, type Migration } from '#src/domain/index.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import {
+  api,
+  hostWide,
+  mergedOn,
+  mergedPerPeriod,
+  oldWeb,
+  sourceWith,
+  web,
+} from '#test/domain/repositories/merged-per-period.ts';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
 

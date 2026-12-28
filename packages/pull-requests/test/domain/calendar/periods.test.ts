@@ -5,9 +5,9 @@ import {
   type MetricRequest,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../src/domain/index.ts';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
-import type { MetricPorts } from '../../../src/domain/metric-ports.ts';
+} from '#src/domain/index.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import type { MetricPorts } from '#src/domain/metric-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');

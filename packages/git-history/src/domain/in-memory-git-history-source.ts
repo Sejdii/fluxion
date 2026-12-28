@@ -1,4 +1,4 @@
-import type { CommitActivity, GitHistorySource, GitProblem, LineDelta } from './git-history-source.ts';
+import type { CommitActivity, GitHistorySource, GitProblem, LineDelta } from '#src/domain/git-history-source.ts';
 
 export class InMemoryGitHistorySource implements GitHistorySource {
   private readonly commits = new Map<string, CommitActivity[]>();

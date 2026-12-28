@@ -1,8 +1,8 @@
-import { exportFormerHistory, type ExportOutcome } from './export-history/export-history.ts';
+import { exportFormerHistory, type ExportOutcome } from '#src/domain/export-history/export-history.ts';
 import type { RepositoryLocator } from '@fluxion/workspace';
-import type { RepositoryIdentifier } from './source/repository-identifier.ts';
-import type { PullRequestSource } from './source/pull-request-source.ts';
-import { locatedRepositories, migrationPorts, type MigrationSources } from './repository-selection.ts';
+import type { RepositoryIdentifier } from '#src/domain/source/repository-identifier.ts';
+import type { PullRequestSource } from '#src/domain/source/pull-request-source.ts';
+import { locatedRepositories, migrationPorts, type MigrationSources } from '#src/domain/repository-selection.ts';
 
 export interface HistoryExportRequest {
   repos: string[];

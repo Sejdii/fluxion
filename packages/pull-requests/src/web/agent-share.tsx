@@ -1,8 +1,8 @@
 import type { GroupMetric, GroupRow } from '@fluxion/insight';
 import type { ViewContext, ViewDrawer, WebKit } from '@fluxion/insight/web';
-import type { AgentTally } from '@fluxion/pull-requests';
-import { NO_VALUE, PARTIAL_LABEL } from './format.ts';
-import { panelOfKind } from './panel-of-kind.ts';
+import type { AgentTally } from '#src/domain/index.ts';
+import { NO_VALUE, PARTIAL_LABEL } from '#src/web/format.ts';
+import { panelOfKind } from '#src/web/panel-of-kind.ts';
 
 function tallyOf(metric: GroupMetric) {
   return panelOfKind(metric.panels, 'agent-tally');

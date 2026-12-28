@@ -5,8 +5,8 @@ import {
   InMemoryRepositoryFinder,
   type FetchedPullRequest,
   type RepositoryRef,
-} from '../../../../src/domain/index.ts';
-import { queryPullRequestCount } from '../../../../src/domain/features/count/count-query.ts';
+} from '#src/domain/index.ts';
+import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };

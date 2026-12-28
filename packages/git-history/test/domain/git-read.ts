@@ -7,7 +7,7 @@ import {
   type GitHistorySource,
   type GitRepositoryFinder,
   type GitDashboard,
-} from '../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 import { IN_MEMORY_WORK_FOLDER, InMemoryRepositoryLocator } from '@fluxion/workspace';
 
 export const NOW = new Date('2026-05-20T10:00:00Z');

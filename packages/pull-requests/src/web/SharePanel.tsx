@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { QueryPeriod, SharePanel } from '@fluxion/insight';
 import type { WebKit, WorkingDay } from '@fluxion/insight/web';
-import { barsOf, shareText, trendSubjectOf, type ShareBar } from './share-panel.ts';
+import { barsOf, shareText, trendSubjectOf, type ShareBar } from '#src/web/share-panel.ts';
 
 function Bar({ bar, onHover }: { bar: ShareBar; onHover(bar: ShareBar | null): void }) {
   const classes = ['share-bar', bar.lowSample ? 'low' : '', bar.inProgress ? 'in-progress' : ''];
