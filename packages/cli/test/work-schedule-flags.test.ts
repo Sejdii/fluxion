@@ -12,7 +12,7 @@ const explanation: Explanation = {
     mergedAt: '2026-01-05T18:00:00Z',
     comments: 1,
     reviewers: ['bob'],
-    agentPr: false,
+    agentPr: 'not-agent',
     openedByAgent: false,
     agents: [],
   },

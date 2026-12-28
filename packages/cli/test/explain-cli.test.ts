@@ -12,7 +12,7 @@ const mergedExplanation: Explanation = {
     mergedAt: '2026-01-05T18:00:00Z',
     comments: 3,
     reviewers: ['bob', 'cy'],
-    agentPr: true,
+    agentPr: 'agent',
     openedByAgent: false,
     agents: ['claude'],
   },
@@ -30,7 +30,7 @@ const unmergedExplanation: Explanation = {
     mergedAt: null,
     comments: 0,
     reviewers: [],
-    agentPr: null,
+    agentPr: 'unknown',
     openedByAgent: false,
     agents: [],
   },
@@ -180,4 +180,15 @@ test('explainNamesTheMergeAsTheFirstResponseWhenNobodyResponded', async () => {
   const outcome = await run(['pr', 'explain', '7'], () => Promise.resolve(merge));
 
   expect(outcome.stdout).toContain('first response     2026-01-05T18:00:00Z (the merge)');
+});
+
+test('explainSaysNoForAPullRequestThatIsNotAnAgentPr', async () => {
+  const notAgent: Explanation = {
+    ...mergedExplanation,
+    facts: { ...mergedExplanation.facts, agentPr: 'not-agent', agents: [] },
+  };
+
+  const outcome = await run(['pr', 'explain', '7'], () => Promise.resolve(notAgent));
+
+  expect(outcome.stdout).toContain('agent PR           no\n');
 });

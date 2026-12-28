@@ -1,7 +1,13 @@
 import { DataError, UsageError, workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
 import { agentRuleOf } from '#src/domain/agent-rule.ts';
 import type { AgentListSetting } from '@fluxion/people';
-import { isAgentPr, isAgentAuthor, isOpenedByAgent, type AgentRule } from '#src/domain/metrics/agent-prs.ts';
+import {
+  agentPrAnswer,
+  isAgentAuthor,
+  isOpenedByAgent,
+  type AgentPrAnswer,
+  type AgentRule,
+} from '#src/domain/metrics/agent-prs.ts';
 import { commentCount, reviewerLogins } from '#src/domain/metrics/discussion.ts';
 import {
   displayName,
@@ -33,7 +39,7 @@ export interface PullRequestFacts {
   mergedAt: string | null;
   comments: number;
   reviewers: string[];
-  agentPr: boolean | null;
+  agentPr: AgentPrAnswer;
   openedByAgent: boolean;
   agents: string[];
 }
@@ -85,7 +91,7 @@ function factsOf(pullRequest: FetchedPullRequest, schedule: WorkSchedule | undef
     mergedAt: pullRequest.mergedAt,
     comments: commentCount(pullRequest, rule),
     reviewers: reviewerLogins(pullRequest, rule),
-    agentPr: isAgentPr(pullRequest, rule),
+    agentPr: agentPrAnswer(pullRequest, rule),
     openedByAgent: isOpenedByAgent(pullRequest, rule),
     agents: agentsOn(pullRequest, rule),
   };
