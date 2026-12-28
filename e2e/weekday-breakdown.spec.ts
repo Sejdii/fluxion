@@ -49,7 +49,7 @@ test('thePanelAppearsUnderReviewWaitingTimeAndNoOtherMetric', async ({ page }) =
   await expect(chart(page)).toBeVisible();
 });
 
-test('everyWeekdayShowsItsPullRequestCountAndFlagsALowSample', async ({ page }) => {
+test('everyWeekdayShowsItsPullRequestCount', async ({ page }) => {
   await openWaitingTime(page);
 
   await expect(chart(page).locator('.axis.x')).toHaveText(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
@@ -58,6 +58,11 @@ test('everyWeekdayShowsItsPullRequestCountAndFlagsALowSample', async ({ page }) 
       .locator('.bin-count')
       .filter({ hasNotText: /^0 PRs$/ }),
   ).toHaveCount(2);
+});
+
+test('aWeekdayWithFewPullRequestsIsFlaggedAsALowSample', async ({ page }) => {
+  await openWaitingTime(page);
+
   await expect(chart(page).locator('.bin-count').filter({ hasText: 'low n' })).toHaveText(['2 PRs · low n']);
 });
 

@@ -1,9 +1,12 @@
 export const PARTIAL_LABEL = 'partial (migration)';
 export const NO_VALUE = '—';
 
+export function prCount(n: number): string {
+  return `${n} ${n === 1 ? 'PR' : 'PRs'}`;
+}
+
 export function countNote(n: number, lowSample: boolean | undefined): string {
-  const count = `${n} ${n === 1 ? 'PR' : 'PRs'}`;
-  return lowSample && n > 0 ? `${count} · low n` : count;
+  return lowSample && n > 0 ? `${prCount(n)} · low n` : prCount(n);
 }
 
 const KB = 1024;

@@ -7,7 +7,7 @@ const LIGHTEST_SHARE = 0.25;
 const MONTH_LENGTH = 3;
 
 const WEEKDAY_ORDER: readonly Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const SHORT_NAMES: Record<Weekday, string> = {
+export const SHORT_NAMES: Record<Weekday, string> = {
   mon: 'Mon',
   tue: 'Tue',
   wed: 'Wed',
