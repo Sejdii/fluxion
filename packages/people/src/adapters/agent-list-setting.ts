@@ -15,7 +15,7 @@ function isChanges(value: unknown): value is AgentListChanges {
   return isObject(value) && isEntries(value['added']) && isEntries(value['disabled']);
 }
 
-export function fileAgentListSetting(file: SettingsFile): AgentListSetting {
+export function agentListSettingIn(file: SettingsFile): AgentListSetting {
   return {
     get: async () => {
       const settings = await file.read();
