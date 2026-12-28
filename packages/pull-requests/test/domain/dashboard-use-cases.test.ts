@@ -57,6 +57,17 @@ test('theFetchedPullRequestsAreKeptUntilARefresh', async () => {
   expect([kept, await merged(useCases)]).toEqual([1, 2]);
 });
 
+test('readingAnotherPeriodDoesNotFetchFromTheSourceAgain', async () => {
+  const { ports, pullRequests } = world();
+  const useCases = dashboardOver(ports);
+  await merged(useCases);
+  const fetched = pullRequests.fetches;
+
+  await useCases.read('pr', { ...monthly, period: 'weekly' });
+
+  expect(pullRequests.fetches).toBe(fetched);
+});
+
 test('refreshingTheGroupsKeepsTheFetchedPullRequests', async () => {
   const { ports, pullRequests } = world();
   const useCases = dashboardOver(ports);

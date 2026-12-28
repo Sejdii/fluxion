@@ -17,9 +17,14 @@ interface Fakes {
   pullRequests?: Partial<PullRequestsSource>;
 }
 
-export async function mountApp({ dashboard, pullRequests }: Fakes = {}) {
+export function renderApp({ dashboard, pullRequests }: Fakes = {}) {
   const user = userEvent.setup();
   render(<App products={pullRequestsOver(pullRequests).products} source={fakeSource(dashboard)} />);
+  return user;
+}
+
+export async function mountApp(fakes: Fakes = {}) {
+  const user = renderApp(fakes);
   await screen.findAllByRole('option');
   return user;
 }
