@@ -2,7 +2,7 @@ import type { AgentEntry } from '@fluxion/people';
 import type { PullRequestMetricResult } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from '#test/cli-metric.ts';
-import { fakeAgents } from '@fluxion/pull-requests/testing';
+import { fakeAgents } from '@fluxion/people/testing';
 import { fakeDependencies } from '#test/fake-dependencies.ts';
 import { outcomeOf } from '#test/run-cli.ts';
 import type { CliDependencies } from '#src/program.ts';

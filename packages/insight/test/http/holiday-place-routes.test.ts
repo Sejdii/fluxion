@@ -1,18 +1,16 @@
-import { createHolidayPlaceUseCases, InMemoryHolidayPlaces } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { createDashboardServer } from '#src/index.ts';
-import { fakeDependencies } from '#test/fake-dependencies.ts';
+import { createHolidayPlaceUseCases, InMemoryHolidayPlaces } from '#src/domain/index.ts';
+import { holidayPlaceRoutes } from '#src/http/index.ts';
+import { hosted } from '#test/http/hosted.ts';
 
 const holidayPlaces = new InMemoryHolidayPlaces([{ code: 'DE', name: 'Germany' }], {
   DE: [{ code: 'DE-BY', name: 'Bayern' }],
 });
 
-const api = createDashboardServer(fakeDependencies({ holidayPlaces: createHolidayPlaceUseCases({ holidayPlaces }) }), {
-  staticRoot: '/srv/web',
-});
+const api = hosted(holidayPlaceRoutes(createHolidayPlaceUseCases({ holidayPlaces })));
 
 async function answerOf(path: string) {
-  const response = await api.request(path);
+  const response = await api(path);
   return { status: response.status, body: (await response.json()) as unknown };
 }
 

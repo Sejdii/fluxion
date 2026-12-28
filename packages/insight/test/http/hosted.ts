@@ -1,4 +1,4 @@
-import { answerError, type HttpRoutes, type RouteSettings } from '@fluxion/insight/http';
+import { answerError, type HttpRoutes, type RouteSettings } from '#src/http/index.ts';
 import { Hono } from 'hono';
 
 export function hosted(routes: HttpRoutes, settings: RouteSettings = { quickAnswerMs: 1000 }) {

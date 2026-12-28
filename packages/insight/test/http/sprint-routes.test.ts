@@ -1,20 +1,18 @@
-import type { DashboardUseCases, ShownSprint, SprintUseCases } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { createDashboardServer } from '#src/index.ts';
-import { fakeSprint } from '@fluxion/pull-requests/testing';
-import { fakeDependencies } from '#test/fake-dependencies.ts';
+import type { ShownSprint, SprintUseCases } from '#src/domain/index.ts';
+import { sprintRoutes } from '#src/http/index.ts';
+import { hosted } from '#test/http/hosted.ts';
+import { fakeSprint } from '#test/sprint-fake.ts';
 
 const SET = { start: '2026-05-04', end: '2026-05-15' };
 const SHOWN: ShownSprint = { sprint: SET, current: { since: '2026-05-18', until: '2026-05-31' }, days: 14 };
 
-function apiOver(sprint: Partial<SprintUseCases>, dashboard: Partial<DashboardUseCases> = {}) {
-  return createDashboardServer(fakeDependencies({ sprint: fakeSprint(sprint), dashboard }), {
-    staticRoot: '/srv/web',
-  });
+function apiOver(sprint: Partial<SprintUseCases>, timeZone?: string) {
+  return hosted(sprintRoutes(fakeSprint(sprint), timeZone));
 }
 
 function put(api: ReturnType<typeof apiOver>, body: unknown, query = '') {
-  return api.request(`/api/sprint${query}`, {
+  return api(`/api/sprint${query}`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -28,7 +26,7 @@ async function answerOf(response: Response) {
 test('withNoSprintSetTheApiAnswersNoSprint', async () => {
   const api = apiOver({ show: () => Promise.resolve(undefined) });
 
-  const answer = await answerOf(await api.request('/api/sprint'));
+  const answer = await answerOf(await api('/api/sprint'));
 
   expect(answer).toEqual({ status: 200, body: { sprint: null } });
 });
@@ -36,7 +34,7 @@ test('withNoSprintSetTheApiAnswersNoSprint', async () => {
 test('aSprintIsReadBackWithTheCurrentSprintInFull', async () => {
   const api = apiOver({ show: () => Promise.resolve(SHOWN) });
 
-  const answer = await answerOf(await api.request('/api/sprint'));
+  const answer = await answerOf(await api('/api/sprint'));
 
   expect(answer).toEqual({ status: 200, body: { sprint: SHOWN } });
 });
@@ -64,10 +62,10 @@ test('theTimeZoneIsTheRequestedOneElseThatOfTheDashboard', async () => {
     zones.push(timeZone);
     return Promise.resolve(SHOWN);
   };
-  const api = apiOver({ show }, { timeZone: 'Europe/Warsaw' });
+  const api = apiOver({ show }, 'Europe/Warsaw');
 
-  await api.request('/api/sprint');
-  await api.request('/api/sprint?timezone=Pacific/Auckland');
+  await api('/api/sprint');
+  await api('/api/sprint?timezone=Pacific/Auckland');
 
   expect(zones).toEqual(['Europe/Warsaw', 'Pacific/Auckland']);
 });
