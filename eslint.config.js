@@ -148,7 +148,8 @@ export default defineConfig(
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: { 'fluxion/no-comments': 'error', 'fluxion/no-js-for-typescript': 'error' },
   },
-  { files: ['**/*.{ts,tsx}'], rules: { ...limits, 'fluxion/no-relative-import': 'error' } },
+  { files: ['**/*.{ts,tsx}'], rules: limits },
+  { files: ['**/*.{ts,tsx,mts,cts}'], rules: { 'fluxion/no-relative-import': 'error' } },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },

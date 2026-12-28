@@ -40,6 +40,8 @@ test.each([
   'scripts/sample.ts',
   'e2e/sample.ts',
   'vitest.config.ts',
+  'scripts/sample.mts',
+  'scripts/sample.cts',
 ])('aRelativeSpecifierFailsLintInTheFile %s', async (filePath) => {
   const found = await rejections("export * from './sample-neighbour.ts';\n", filePath);
 
