@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
 import { band, centreOf, drag, moveTo, pressOn, shownRange } from '#e2e/chart-drag.ts';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, metricRow, openDashboard } from '#e2e/pull-requests.ts';
@@ -24,7 +24,7 @@ function mergedIn(month: number, index: number): FetchedPullRequest {
   const merged = Math.min(planned, Date.now() - HOUR_MS);
   return {
     number: month * 10 + index + 1,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: new Date(merged - HOUR_MS).toISOString(),
     mergedAt: new Date(merged).toISOString(),
     additions: 10,

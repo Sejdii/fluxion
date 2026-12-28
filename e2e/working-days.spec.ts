@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, openDashboard, waitingPullRequests } from '#e2e/pull-requests.ts';
 
@@ -27,7 +27,7 @@ function pullRequestWaiting(number: number, monthsAgo: number, workingHours: num
   const readyAt = readyAtNineOnTheFirstOf(monthsAgo);
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: new Date(readyAt).toISOString(),
     mergedAt: new Date(mergedAfterWorkingHours(readyAt, workingHours)).toISOString(),
     additions: 10,

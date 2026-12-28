@@ -2,6 +2,7 @@ import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import { DataError, LOW_SAMPLE_THRESHOLD, UsageError } from '@fluxion/insight';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type PullRequestActivity,
@@ -16,7 +17,7 @@ const now = new Date('2026-03-20T10:00:00Z');
 function mergedAt(timestamp: string, number: number, additions = 1): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt: timestamp,
     additions,
@@ -99,9 +100,9 @@ test('perPullRequestRowsCarryMedianAndP90', async () => {
 });
 
 function withComments(pullRequest: PullRequestActivity, humans: number, replies = 0): PullRequestActivity {
-  const human = { actor: { login: 'bob', isBot: false }, at: '2026-02-05T11:00:00Z' };
-  const bot = { actor: { login: 'ci', isBot: true }, at: '2026-02-05T11:00:00Z' };
-  const author = { actor: { login: 'ann', isBot: false }, at: '2026-02-05T12:00:00Z' };
+  const human = { actor: new Account('bob', false), at: '2026-02-05T11:00:00Z' };
+  const bot = { actor: new Account('ci', true), at: '2026-02-05T11:00:00Z' };
+  const author = { actor: new Account('ann', false), at: '2026-02-05T12:00:00Z' };
   return {
     ...pullRequest,
     comments: [...Array<typeof human>(humans).fill(human), bot, ...Array<typeof author>(replies).fill(author)],
@@ -252,7 +253,7 @@ function reviewedOn(readyAt: string, commentedAt: string, mergedOn: string, numb
   return {
     ...mergedAt(mergedOn, number),
     createdAt: readyAt,
-    comments: [{ actor: { login: 'bob', isBot: false }, at: commentedAt }],
+    comments: [{ actor: new Account('bob', false), at: commentedAt }],
   };
 }
 

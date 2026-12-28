@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, metricRow, openDashboard } from '#e2e/pull-requests.ts';
 
@@ -9,15 +9,13 @@ function merged(number: number, mergedDaysAgo: number, commented: boolean): Fetc
   const mergedAt = Date.now() - mergedDaysAgo * DAY_MS;
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: new Date(mergedAt - 4 * HOUR_MS).toISOString(),
     mergedAt: new Date(mergedAt).toISOString(),
     additions: 10,
     deletions: 0,
     draftEvents: [],
-    comments: commented
-      ? [{ actor: { login: 'bob', isBot: false }, at: new Date(mergedAt - HOUR_MS).toISOString() }]
-      : [],
+    comments: commented ? [{ actor: new Account('bob', false), at: new Date(mergedAt - HOUR_MS).toISOString() }] : [],
     reviewComments: [],
     reviews: [],
   };

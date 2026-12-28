@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { DataError, type DateRange, type InstantRange } from '@fluxion/insight';
 import {
+  deletedAccount,
   CachingPullRequestSource,
   InMemoryCache,
   InMemoryPullRequestSource,
@@ -17,7 +18,7 @@ const wholeRange: InstantRange = { first: `${range.since}T00:00:00Z`, last: `${r
 function pullRequest(number: number): PullRequestActivity {
   return {
     number,
-    author: 'deleted',
+    author: deletedAccount,
     createdAt: '2026-01-01T00:00:00Z',
     mergedAt: '2026-01-10T00:00:00Z',
     additions: 1,

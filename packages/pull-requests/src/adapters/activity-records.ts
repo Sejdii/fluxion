@@ -1,13 +1,12 @@
+import { Account, deletedAccount, type Actor } from '#src/domain/source/actor.ts';
 import type {
-  Account,
-  Actor,
   CommitAuthor,
   PullRequestActivity,
   ReviewActivity,
   ReviewSubmission,
 } from '#src/domain/source/pull-request-source.ts';
 
-type StoredActor = Account | null;
+type StoredActor = { login: string; isBot: boolean } | null;
 
 type Stored<Activity extends ReviewActivity> = Omit<Activity, 'actor'> & { actor: StoredActor };
 
@@ -69,7 +68,7 @@ export const isStoredPullRequest = (value: unknown): value is StoredPullRequest 
   isObject(value) && Object.entries(FIELDS).every(([key, check]) => check(value[key]));
 
 function actorOf(stored: StoredActor): Actor {
-  return stored ?? 'deleted';
+  return stored ? new Account(stored.login, stored.isBot) : deletedAccount;
 }
 
 function commitAuthorOf({ login, email }: StoredCommitAuthor): CommitAuthor {
@@ -93,7 +92,7 @@ export function pullRequestOf(stored: StoredPullRequest): PullRequestActivity {
 }
 
 function storedActorOf(actor: Actor): StoredActor {
-  return actor === 'deleted' ? null : { login: actor.login, isBot: actor.isBot };
+  return actor instanceof Account ? { login: actor.login, isBot: actor.isBot } : null;
 }
 
 function storedActivityOf({ actor, at }: ReviewActivity): Stored<ReviewActivity> {

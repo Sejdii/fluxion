@@ -1,6 +1,7 @@
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
+  deletedAccount,
   InMemoryExportStore,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
@@ -23,7 +24,7 @@ function scheduleIn(timeZone: string) {
 function mergedAt(timestamp: string, number: number): PullRequestActivity {
   return {
     number,
-    author: 'deleted',
+    author: deletedAccount,
     createdAt: '2020-01-01T00:00:00Z',
     mergedAt: timestamp,
     additions: 1,

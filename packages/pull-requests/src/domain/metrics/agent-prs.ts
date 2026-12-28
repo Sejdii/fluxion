@@ -9,8 +9,8 @@ export interface AgentRule {
   includeAgents: boolean;
 }
 
-export function isOpenedByAgent({ author }: FetchedPullRequest, { isAgent }: AgentRule): boolean {
-  return author !== 'deleted' && isAgent({ login: author.login });
+export function isOpenedByAgent({ author }: FetchedPullRequest, rule: AgentRule): boolean {
+  return author.isAgent(rule);
 }
 
 export function isAgentAuthor({ login, email }: CommitAuthor, { isAgent }: AgentRule): boolean {

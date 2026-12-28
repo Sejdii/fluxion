@@ -2,6 +2,7 @@ import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type PullRequestActivity,
@@ -17,7 +18,7 @@ const now = new Date('2026-03-20T10:00:00Z');
 function mergedAt(number: number, timestamp: string): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2026-02-01T00:00:00Z',
     mergedAt: timestamp,
     additions: 1,

@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import {
+  Account,
+  deletedAccount,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type Actor,
@@ -10,8 +12,8 @@ import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
-const author: Actor = { login: 'ann', isBot: false };
-const reviewer: Actor = { login: 'bob', isBot: false };
+const author: Actor = new Account('ann', false);
+const reviewer: Actor = new Account('bob', false);
 
 function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullRequestActivity {
   return {
@@ -83,7 +85,7 @@ test('pullRequestWithoutHumanResponseUsesTheMergeAsFirstResponse', async () => {
 });
 
 test('botActivityNeverCountsAsAResponse', async () => {
-  const bot: Actor = { login: 'dependabot', isBot: true };
+  const bot: Actor = new Account('dependabot', true);
   const pr = pullRequest({ comments: [{ actor: bot, at: '2026-01-05T09:00:00Z' }] });
 
   const row = await waiting('median', pr);
@@ -103,7 +105,7 @@ test('authorActivityNeverCountsAsAResponse', async () => {
 });
 
 test('deletedAccountCountsAsAHumanReviewer', async () => {
-  const pr = pullRequest({ comments: [{ actor: 'deleted', at: '2026-01-05T09:00:00Z' }] });
+  const pr = pullRequest({ comments: [{ actor: deletedAccount, at: '2026-01-05T09:00:00Z' }] });
 
   const row = await waiting('median', pr);
 
@@ -111,7 +113,7 @@ test('deletedAccountCountsAsAHumanReviewer', async () => {
 });
 
 test('pullRequestWithDeletedAuthorStillCountsOtherHumans', async () => {
-  const pr = pullRequest({ author: 'deleted', comments: [{ actor: reviewer, at: '2026-01-05T09:00:00Z' }] });
+  const pr = pullRequest({ author: deletedAccount, comments: [{ actor: reviewer, at: '2026-01-05T09:00:00Z' }] });
 
   const row = await waiting('median', pr);
 

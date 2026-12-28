@@ -1,5 +1,5 @@
 import type { DateRange } from '@fluxion/insight';
-import type { RepositoryRef } from '#src/domain/index.ts';
+import { deletedAccount, type RepositoryRef } from '#src/domain/index.ts';
 import { expect, test } from 'vitest';
 import { GitHubPullRequestSource } from '#src/adapters/index.ts';
 import { githubAnswering } from '#test/adapters/github/fake-github-api.ts';
@@ -229,7 +229,7 @@ test('aDeletedAccountIsReadAsAuthorAndAsReviewer', async () => {
 
   const [pullRequest] = await source.mergedPullRequests(repository, range);
 
-  expect([pullRequest?.author, pullRequest?.comments[0]?.actor]).toEqual(['deleted', 'deleted']);
+  expect([pullRequest?.author, pullRequest?.comments[0]?.actor]).toEqual([deletedAccount, deletedAccount]);
 });
 
 test('aPullRequestWithMoreCommitsThanOnePageKeepsEveryAuthorOnce', async () => {

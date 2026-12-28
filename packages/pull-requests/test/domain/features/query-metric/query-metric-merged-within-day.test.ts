@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type MetricRequest,
@@ -16,7 +17,7 @@ const EIGHT_TO_FOUR = parseWorkSchedule({ days: 'mon-fri', hours: '08:00-16:00',
 function pullRequest(createdAt: string, mergedAt: string, number = 1): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt,
     mergedAt,
     additions: 1,
@@ -77,7 +78,7 @@ test('aPullRequestWithAHumanResponseCountsLikeOneWithout', async () => {
   const quick = pullRequest('2026-02-10T08:00:00Z', '2026-02-10T13:00:00Z', 1);
   const responded = {
     ...pullRequest('2026-02-10T08:00:00Z', '2026-02-10T13:00:00Z', 2),
-    comments: [{ actor: { login: 'bob', isBot: false }, at: '2026-02-10T09:00:00Z' }],
+    comments: [{ actor: new Account('bob', false), at: '2026-02-10T09:00:00Z' }],
   };
 
   expect(await shareOf([quick, responded])).toBe(100);

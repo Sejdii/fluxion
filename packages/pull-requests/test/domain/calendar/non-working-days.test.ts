@@ -1,6 +1,7 @@
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type MetricRequest,
@@ -18,7 +19,7 @@ const mondayToFriday = parseWorkSchedule({ days: 'mon-fri', timeZone: 'UTC' });
 function mergedAt(timestamp: string, number = 1, additions = 1): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt: timestamp,
     additions,

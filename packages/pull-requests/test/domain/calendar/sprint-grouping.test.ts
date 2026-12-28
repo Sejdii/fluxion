@@ -1,6 +1,7 @@
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type MetricRequest,
@@ -19,13 +20,13 @@ const RANGE = { since: '2026-05-04', until: '2026-05-31' };
 function merged(number: number, mergedAt: string, commented = false): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt,
     additions: 1,
     deletions: 0,
     draftEvents: [],
-    comments: commented ? [{ actor: { login: 'bob', isBot: false }, at: '2025-01-02T00:00:00Z' }] : [],
+    comments: commented ? [{ actor: new Account('bob', false), at: '2025-01-02T00:00:00Z' }] : [],
     reviewComments: [],
     reviews: [],
   };

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, metricRow, openDashboard } from '#e2e/pull-requests.ts';
 
@@ -20,7 +20,7 @@ function reviewed({ number, mergedDaysAgo, waitingHours, completionHours, commen
   const respondedAt = readyAt + waitingHours * HOUR_MS;
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: new Date(readyAt).toISOString(),
     mergedAt: new Date(merged).toISOString(),
     additions: 10,
@@ -30,7 +30,7 @@ function reviewed({ number, mergedDaysAgo, waitingHours, completionHours, commen
       completionHours === undefined
         ? []
         : Array.from({ length: Math.max(1, comments) }, () => ({
-            actor: { login: 'bob', isBot: false },
+            actor: new Account('bob', false),
             at: new Date(respondedAt).toISOString(),
           })),
     reviewComments: [],

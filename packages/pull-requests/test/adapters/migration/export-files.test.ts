@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import type { RepositoryExport } from '#src/domain/index.ts';
+import { Account, deletedAccount, type RepositoryExport } from '#src/domain/index.ts';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { exportStore } from '#src/adapters/index.ts';
 import { currentFormatCases } from '#test/adapters/current-format-cases.ts';
@@ -13,15 +13,15 @@ const exported: RepositoryExport = {
   pullRequests: [
     {
       number: 7,
-      author: { login: 'ann', isBot: false },
+      author: new Account('ann', false),
       createdAt: '2026-02-01T00:00:00Z',
       mergedAt: '2026-02-03T00:00:00Z',
       additions: 4,
       deletions: 2,
       draftEvents: [{ kind: 'ready_for_review', at: '2026-02-01T01:00:00Z' }],
-      comments: [{ actor: 'deleted', at: '2026-02-02T00:00:00Z' }],
-      reviewComments: [{ actor: { login: 'ci', isBot: true }, at: '2026-02-02T01:00:00Z' }],
-      reviews: [{ actor: { login: 'bob', isBot: false }, at: '2026-02-02T02:00:00Z', hasBody: true }],
+      comments: [{ actor: deletedAccount, at: '2026-02-02T00:00:00Z' }],
+      reviewComments: [{ actor: new Account('ci', true), at: '2026-02-02T01:00:00Z' }],
+      reviews: [{ actor: new Account('bob', false), at: '2026-02-02T02:00:00Z', hasBody: true }],
       commitAuthors: [{ login: 'claude', email: 'noreply@anthropic.com' }],
     },
   ],

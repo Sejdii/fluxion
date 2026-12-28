@@ -1,5 +1,5 @@
+import { Account, deletedAccount, type Actor } from '#src/domain/source/actor.ts';
 import type {
-  Actor,
   CommitAuthor,
   DraftEvent,
   FetchedPullRequest,
@@ -193,7 +193,7 @@ export function searchVariables(repository: RepositoryRef, range: DateRange, cur
 }
 
 function toActor(author: ActorNode | null): Actor {
-  return author ? { login: author.login, isBot: author.__typename === 'Bot' } : 'deleted';
+  return author ? new Account(author.login, author.__typename === 'Bot') : deletedAccount;
 }
 
 function toDraftEvent(node: DraftEventNode): DraftEvent {

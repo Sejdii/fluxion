@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import {
+  Account,
+  deletedAccount,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type Actor,
@@ -10,9 +12,9 @@ import {
 import { explainPullRequest, type ExplainRequest } from '#src/domain/features/explain/explain-pull-request.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
-const author: Actor = { login: 'ann', isBot: false };
-const bob: Actor = { login: 'bob', isBot: false };
-const buildBot: Actor = { login: 'ci', isBot: true };
+const author: Actor = new Account('ann', false);
+const bob: Actor = new Account('bob', false);
+const buildBot: Actor = new Account('ci', true);
 
 function pullRequest(overrides: Partial<FetchedPullRequest> = {}): FetchedPullRequest {
   return {
@@ -158,7 +160,7 @@ test('repositoryWithoutDataIsADataError', async () => {
 });
 
 test('showsADeletedAccountAsTheFirstResponder', async () => {
-  const pr = pullRequest({ comments: [{ actor: 'deleted', at: '2026-01-05T10:00:00Z' }] });
+  const pr = pullRequest({ comments: [{ actor: deletedAccount, at: '2026-01-05T10:00:00Z' }] });
 
   const explanation = await explain(7, pr);
 
@@ -222,13 +224,13 @@ test('aResponseOutsideWorkingTimeIsZeroWorkingHours', async () => {
 test('anAgentIsNamedByItsLoginWhenItHasOne', async () => {
   const commitAuthors = [{ login: 'claude', email: 'noreply@anthropic.com' }];
 
-  const explanation = await explain(7, pullRequest({ author: { login: 'claude', isBot: true }, commitAuthors }));
+  const explanation = await explain(7, pullRequest({ author: new Account('claude', true), commitAuthors }));
 
   expect(explanation.facts).toMatchObject({ openedByAgent: true, agents: ['claude'] });
 });
 
 test('aPullRequestOfADeletedAccountWasNotOpenedByAnAgent', async () => {
-  const explanation = await explain(7, pullRequest({ author: 'deleted' }));
+  const explanation = await explain(7, pullRequest({ author: deletedAccount }));
 
   expect(explanation.facts.openedByAgent).toBe(false);
 });

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  deletedAccount,
   createPullRequestMetricUseCases,
   InMemoryExportStore,
   InMemoryPullRequestSource,
@@ -13,7 +14,7 @@ const web = { host: 'github.com', owner: 'acme', name: 'web' };
 
 const merged: PullRequestActivity = {
   number: 1,
-  author: 'deleted',
+  author: deletedAccount,
   createdAt: '2026-05-01T00:00:00Z',
   mergedAt: '2026-05-05T00:00:00Z',
   additions: 1,

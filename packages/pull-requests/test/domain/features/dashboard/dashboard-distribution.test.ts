@@ -2,6 +2,7 @@ import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type PullRequestActivity,
@@ -18,7 +19,7 @@ const MS_PER_HOUR = 60 * 60 * 1000;
 function pullRequestWaiting(hours: number, number: number): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: new Date(readyAt).toISOString(),
     mergedAt: new Date(readyAt + hours * MS_PER_HOUR).toISOString(),
     additions: 1,

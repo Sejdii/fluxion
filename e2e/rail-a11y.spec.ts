@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -8,7 +8,7 @@ function pullRequest(number: number, mergedAgoMs: number, lines: number): Fetche
   const mergedAt = new Date(Date.now() - mergedAgoMs);
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: new Date(mergedAt.getTime() - HOUR_MS).toISOString(),
     mergedAt: mergedAt.toISOString(),
     additions: lines,

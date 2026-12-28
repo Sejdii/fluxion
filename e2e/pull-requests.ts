@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
 import { expect } from '#e2e/fixtures.ts';
 
 export const HOUR_MS = 60 * 60 * 1000;
@@ -10,14 +10,14 @@ function pullRequest(number: number, mergedAgoMs: number, lines: number, comment
   const mergedAt = new Date(Date.now() - mergedAgoMs);
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: new Date(mergedAt.getTime() - HOUR_MS).toISOString(),
     mergedAt: mergedAt.toISOString(),
     additions: lines,
     deletions: 0,
     draftEvents: [],
     comments: Array.from({ length: commentCount }, () => ({
-      actor: { login: 'bob', isBot: false },
+      actor: new Account('bob', false),
       at: mergedAt.toISOString(),
     })),
     reviewComments: [],
@@ -50,7 +50,7 @@ export function reviewedPullRequests(reviewed: ReviewedPullRequest[]): FetchedPu
     return {
       ...merged,
       createdAt: new Date(readyAt).toISOString(),
-      comments: [{ actor: { login: 'bob', isBot: false }, at: respondedAt }],
+      comments: [{ actor: new Account('bob', false), at: respondedAt }],
     };
   });
 }

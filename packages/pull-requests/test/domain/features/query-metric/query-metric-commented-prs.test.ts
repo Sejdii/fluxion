@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import {
+  Account,
+  deletedAccount,
   type Actor,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
@@ -16,7 +18,7 @@ const now = new Date('2026-03-20T10:00:00Z');
 function mergedAt(timestamp: string, number = 1): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt: timestamp,
     additions: 1,
@@ -46,9 +48,9 @@ function portsWith(...pullRequests: PullRequestActivity[]) {
   return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
 }
 
-const ann = { login: 'ann', isBot: false };
-const bob = { login: 'bob', isBot: false };
-const robot = { login: 'robot', isBot: true };
+const ann = new Account('ann', false);
+const bob = new Account('bob', false);
+const robot = new Account('robot', true);
 
 function commentedBy(actor: Actor, number: number, merged: string) {
   return {
@@ -88,7 +90,7 @@ test('authorOnlyAndBotOnlyPrsAreNotCommented', async () => {
 });
 
 test('aDeletedAccountReviewerCountsAsHuman', async () => {
-  const result = await commentedShare(commentedBy('deleted', 1, '2026-02-10T10:00:00Z'));
+  const result = await commentedShare(commentedBy(deletedAccount, 1, '2026-02-10T10:00:00Z'));
 
   expect(result.rows[0]?.value).toBe(100);
 });

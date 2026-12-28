@@ -3,6 +3,7 @@ import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import { InMemoryAgentListSetting, type AgentListChanges } from '@fluxion/people';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type CommitAuthor,
@@ -28,7 +29,7 @@ function pullRequest({ author = 'ann', commits = [ann], month = '2026-02' }: Fac
   next += 1;
   return {
     number: next,
-    author: { login: author, isBot: false },
+    author: new Account(author, false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt: `${month}-10T12:00:00Z`,
     additions: 1,

@@ -1,6 +1,7 @@
 import { panelOf as metricPanelOf } from '#test/domain/metric-panel.ts';
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type PullRequestActivity,
@@ -19,7 +20,7 @@ const SLOW = 26;
 function pullRequest(number: number, mergedAt: string, hours: number): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: new Date(Date.parse(mergedAt) - hours * HOUR_MS).toISOString(),
     mergedAt,
     additions: 1,
