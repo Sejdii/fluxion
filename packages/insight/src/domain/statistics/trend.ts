@@ -49,7 +49,7 @@ export interface TrendFit {
 
 export interface TrendFigure {
   verdict: TrendVerdict;
-  percent: number | null;
+  percent?: number;
   first: TrendEnd;
   last: TrendEnd;
   fit?: TrendFit;
@@ -62,7 +62,7 @@ export interface NotEnoughPeriods {
 }
 
 export interface TrendLayers {
-  smoothed: (number | null)[];
+  smoothed: TrendPoint[];
   steps: TrendEnd[];
 }
 
@@ -72,15 +72,15 @@ interface UsablePeriod extends TrendPoint {
   index: number;
 }
 
-function valueOf(row: TrendRow, statistic: Statistic): number | null {
-  if (row.inProgress || row.lowSample || (row.partial && statistic === 'total')) return null;
-  return row.values[statistic] ?? null;
+function valueOf(row: TrendRow, statistic: Statistic): number | undefined {
+  if (row.inProgress || row.lowSample || (row.partial && statistic === 'total')) return undefined;
+  return row.values[statistic];
 }
 
 function usablePeriodsOf(rows: TrendRow[], statistic: Statistic): UsablePeriod[] {
   return rows.flatMap((row, index) => {
     const value = valueOf(row, statistic);
-    return value === null ? [] : [{ period: row.period, value, index }];
+    return value === undefined ? [] : [{ period: row.period, value, index }];
   });
 }
 
@@ -94,8 +94,8 @@ function endOf(periods: UsablePeriod[]): TrendEnd {
   };
 }
 
-function percentOf(first: TrendEnd, last: TrendEnd): number | null {
-  return first.value === 0 ? null : Math.round(((last.value - first.value) / first.value) * PERCENT);
+function percentOf(first: TrendEnd, last: TrendEnd): number | undefined {
+  return first.value === 0 ? undefined : Math.round(((last.value - first.value) / first.value) * PERCENT);
 }
 
 function isSteady(first: TrendEnd, last: TrendEnd): boolean {
@@ -128,24 +128,24 @@ function figureOf(usable: UsablePeriod[], size: number): TrendFigure {
     last,
     usable.map(({ value }) => value),
   );
-  const figure = { verdict, percent: percentOf(first, last), first, last };
+  const percent = percentOf(first, last);
+  const figure = { verdict, ...(percent === undefined ? {} : { percent }), first, last };
   return verdict === 'rising' || verdict === 'falling' ? { ...figure, fit: fitOf(usable) } : figure;
 }
 
-function smoothedOf(rows: TrendRow[], statistic: Statistic, period: QueryPeriod): (number | null)[] {
+function smoothedOf(rows: TrendRow[], statistic: Statistic, period: QueryPeriod): TrendPoint[] {
   const reach = Math.floor(TREND_WINDOWS[period].smoothingPeriods / 2);
   const values = rows.map((row) => valueOf(row, statistic));
-  return rows.map((row, index) => {
-    const near = values
-      .slice(Math.max(0, index - reach), index + reach + 1)
-      .filter((value): value is number => value !== null);
-    return row.inProgress ? null : (summarize(near, 'median') ?? null);
+  return rows.flatMap((row, index) => {
+    const near = values.slice(Math.max(0, index - reach), index + reach + 1).filter((value) => value !== undefined);
+    const value = row.inProgress ? undefined : summarize(near, 'median');
+    return value === undefined ? [] : [{ period: row.period, value }];
   });
 }
 
-function quarterOf(period: string): string | null {
+function quarterOf(period: string): string | undefined {
   const month = /^(\d{4})-(\d{2})/.exec(period);
-  return month ? `${month[1]}-Q${Math.ceil(Number(month[2]) / MONTHS_PER_QUARTER)}` : null;
+  return month ? `${month[1]}-Q${Math.ceil(Number(month[2]) / MONTHS_PER_QUARTER)}` : undefined;
 }
 
 function stepsOf(rows: TrendRow[], statistic: Statistic): TrendEnd[] {

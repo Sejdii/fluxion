@@ -47,7 +47,7 @@ function movingText(figure: TrendFigure, metric: TrendSubject): string {
   const [rise, fall] = wordsOf(metric);
   const rising = figure.verdict === 'rising';
   const word = rising ? rise : fall;
-  return `${rising ? '↗' : '↘'} ${figure.percent === null ? `${word}, up from 0` : `${Math.abs(figure.percent)}% ${word}`}`;
+  return `${rising ? '↗' : '↘'} ${figure.percent === undefined ? `${word}, up from 0` : `${Math.abs(figure.percent)}% ${word}`}`;
 }
 
 function textOf(figure: TrendFigure, metric: TrendSubject): string {
@@ -108,9 +108,14 @@ function chartEndsOf(metric: TrendSubject, period: QueryPeriod): Pick<ChartTrend
   };
 }
 
+function smoothedByRow(metric: TrendSubject): ChartTrend['smoothed'] {
+  const values = new Map(metric.trend.smoothed.map(({ period, value }) => [period, value]));
+  return metric.rows.map((row) => values.get(row.period) ?? null);
+}
+
 export function chartTrendOf(metric: TrendSubject, period: QueryPeriod): ChartTrend {
   const steps = metric.trend.steps.map((step) => spanOf(metric, step));
-  return { smoothed: metric.trend.smoothed, steps, ...chartEndsOf(metric, period) };
+  return { smoothed: smoothedByRow(metric), steps, ...chartEndsOf(metric, period) };
 }
 
 export function trendLabelOf(metric: TrendSubject): Pick<TrendView, 'tone' | 'text'> {
