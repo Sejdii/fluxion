@@ -1,6 +1,19 @@
 import { onSpecifiers } from './specifiers.js';
 
-const text = (node) => (node?.type === 'TemplateLiteral' ? node.quasis[0].value.cooked : node?.value);
+function leadingText(node) {
+  switch (node?.type) {
+    case 'TemplateLiteral':
+      return node.quasis[0].value.cooked;
+    case 'BinaryExpression':
+      return leadingText(node.left);
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'TSNonNullExpression':
+      return leadingText(node.expression);
+    default:
+      return node?.value;
+  }
+}
 
 export default {
   meta: {
@@ -12,7 +25,7 @@ export default {
   },
   create(context) {
     return onSpecifiers((node) => {
-      const specifier = text(node);
+      const specifier = leadingText(node);
       if (typeof specifier !== 'string' || !specifier.startsWith('.')) return;
       context.report({ node, messageId: 'relative', data: { specifier } });
     });

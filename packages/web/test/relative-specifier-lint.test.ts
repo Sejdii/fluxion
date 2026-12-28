@@ -1,18 +1,8 @@
-import { ESLint } from 'eslint';
-import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import { lintingWith } from '#test/linting.ts';
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const eslint = new ESLint({
-  cwd: ROOT,
-  ruleFilter: ({ ruleId }) => ruleId === 'fluxion/no-relative-import' || ruleId === 'no-restricted-imports',
-  overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
-});
-
-async function rejections(source: string, filePath = 'packages/web/test/sample.ts'): Promise<string[]> {
-  const [result] = await eslint.lintText(source, { filePath });
-  return result?.messages.map((message) => message.ruleId ?? message.message) ?? [];
-}
+const rejections = lintingWith('fluxion/no-relative-import');
+const factoryBanRejections = lintingWith('no-restricted-imports');
 
 test.each([
   ['an import', "import { violations } from './dependency-violations.ts';\nexport const x = violations;\n"],
@@ -25,6 +15,10 @@ test.each([
   ['a dynamic import of a template', 'export const x = (name: string) => import(`./${name}.ts`);\n'],
   ['an import type', "export type X = import('./dependency-violations.ts').Violation;\n"],
   ['a module mock', "vi.mock('./dependency-violations.ts');\n"],
+  ['a concatenated dynamic import', "export const x = (name: string) => import('./' + name + '.ts');\n"],
+  ['an asserted dynamic import', "export const x = import('./dependency-violations.ts' as string);\n"],
+  ['a module mock through vitest', "vitest.mock('./dependency-violations.ts');\n"],
+  ['a resolved specifier', "export const x = import.meta.resolve('./dependency-violations.ts');\n"],
   ['a require import', "import x = require('./dependency-violations.ts');\nexport const y = x;\n"],
   ['a module declaration', "declare module './dependency-violations.ts' {}\n"],
 ])('aRelativeSpecifierFailsLintIn %s', async (_, source) => {
@@ -59,14 +53,18 @@ test.each([
   expect(found).toEqual([]);
 });
 
-test.each(['packages/cli/src/sample.ts', 'packages/server/src/sample.ts'])(
-  'aRelativeImportOfAFactoryFailsBothBansIn %s',
-  async (filePath) => {
-    const found = await rejections(
-      "import { createSprintGroup } from '../domain/index.ts';\nexport const x = createSprintGroup;\n",
-      filePath,
-    );
+const relativeFactory =
+  "import { createSprintGroup } from '../domain/index.ts';\nexport const x = createSprintGroup;\n";
+const guarded = ['packages/cli/src/sample.ts', 'packages/server/src/sample.ts'];
 
-    expect(found.sort()).toEqual(['fluxion/no-relative-import', 'no-restricted-imports']);
-  },
-);
+test.each(guarded)('aRelativeImportOfAFactoryFailsTheRelativeBanIn %s', async (filePath) => {
+  const found = await rejections(relativeFactory, filePath);
+
+  expect(found).toEqual(['fluxion/no-relative-import']);
+});
+
+test.each(guarded)('aRelativeImportOfAFactoryFailsTheFactoryBanIn %s', async (filePath) => {
+  const found = await factoryBanRejections(relativeFactory, filePath);
+
+  expect(found).toEqual(['no-restricted-imports']);
+});

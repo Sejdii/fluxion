@@ -10,7 +10,9 @@ export function onSpecifiers(check) {
     TSImportType: checkSource,
     'TSModuleDeclaration > Literal': check,
     'TSExternalModuleReference > Literal': check,
-    [`CallExpression[callee.object.name='vi'][callee.property.name=/^(${MOCKS})$/]`]: (node) =>
+    [`CallExpression[callee.object.name=/^(vi|vitest)$/][callee.property.name=/^(${MOCKS})$/]`]: (node) =>
+      check(node.arguments[0]),
+    "CallExpression[callee.object.type='MetaProperty'][callee.property.name='resolve']": (node) =>
       check(node.arguments[0]),
   };
 }
