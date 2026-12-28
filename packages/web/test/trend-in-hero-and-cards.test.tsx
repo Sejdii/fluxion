@@ -93,7 +93,8 @@ test('aTrendOfAMetricWithoutAPreferenceIsNeutral', () => {
 });
 
 test('aRiseFromZeroIsWordedWithoutAPercent', () => {
-  const fromZero = aTrend({ ...faster, verdict: 'rising', percent: null, first: { ...firstMonths, value: 0 } });
+  const fromZero = aTrend({ ...faster, verdict: 'rising', first: { ...firstMonths, value: 0 } });
+  delete fromZero.percent;
 
   expect(detail(metric('comments', fromZero))).toContain('↗ more, up from 0');
 });

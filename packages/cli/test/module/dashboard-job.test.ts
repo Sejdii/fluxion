@@ -75,3 +75,23 @@ test('aDashboardJobLeavesOutTheValuesThatCannotBeCalculated', async () => {
   const rowOfMarch = (id: string) => body.metrics.find((metric) => metric.id === id)?.rows[0]?.values;
   expect([rowOfMarch('revertRate'), rowOfMarch('totalLines')]).toStrictEqual([{}, {}]);
 });
+
+test('aDashboardJobLeavesOutThePercentAndTheSmoothedPeriodsThatHaveNoValue', async () => {
+  const history = new InMemoryGitHistorySource();
+  history.set(
+    '/work/app',
+    [5, 6, 7, 8, 9, 10, 11, 12].map((month) => commit(`2025-${String(month).padStart(2, '0')}-10T10:00:00Z`, month, 0)),
+  );
+  const api = await dashboardOver(history);
+
+  const response = await api.request('/api/git/jobs?period=monthly&since=2025-01-01&until=2025-12-31', {
+    method: 'POST',
+  });
+  const body = (await response.json()) as GitDashboard;
+
+  const trendOf = (id: string) => body.metrics.find((metric) => metric.id === id)?.trend;
+  expect(trendOf('linesChanged')).toMatchObject({ verdict: 'rising' });
+  expect(trendOf('linesChanged')).not.toHaveProperty('percent');
+  expect(trendOf('revertRate')?.smoothed.map(({ period }) => period)[0]).toBe('2025-04');
+  expect(JSON.stringify(body.metrics.map(({ trend }) => trend))).not.toContain('null');
+});

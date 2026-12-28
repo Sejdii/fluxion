@@ -35,3 +35,14 @@ test('theFitRunsFromTheFirstToTheLastIndexOfTheChart', () => {
     to: { index: 11, value: 7.9 },
   });
 });
+
+test('theSmoothedLineLeavesAGapAtEveryPeriodWithoutAPoint', () => {
+  const smoothed = [
+    { period: '2026-02', value: 13 },
+    { period: '2026-03', value: 12.5 },
+    { period: '2026-05', value: 11 },
+  ];
+  const gappy = { ...metric, rows: rows.slice(0, 6), trend: { ...fitted, smoothed } };
+
+  expect(chartTrendOf(gappy, 'monthly').smoothed).toEqual([null, 13, 12.5, null, 11, null]);
+});

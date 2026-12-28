@@ -168,7 +168,8 @@ test('anOverallPeriodHasNotEnoughPeriodsForATrend', async () => {
 test('aStartAtZeroGivesNoPercent', async () => {
   const trend = await trendOf('comments', monthly([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]));
 
-  expect(trend).toMatchObject({ verdict: 'steady', percent: null, first: { value: 0 }, last: { value: 0 } });
+  expect(trend).toMatchObject({ verdict: 'steady', first: { value: 0 }, last: { value: 0 } });
+  expect(trend).not.toHaveProperty('percent');
 });
 
 function mergedPerMonth(counts: number[]): PullRequestActivity[] {
@@ -178,7 +179,8 @@ function mergedPerMonth(counts: number[]): PullRequestActivity[] {
 test('aRiseFromZeroIsDecidedByTheTestAlone', async () => {
   const trend = await trendOf('prsMerged', mergedPerMonth([0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8]));
 
-  expect(trend).toMatchObject({ verdict: 'rising', percent: null, first: { value: 0 }, last: { value: 7 } });
+  expect(trend).toMatchObject({ verdict: 'rising', first: { value: 0 }, last: { value: 7 } });
+  expect(trend).not.toHaveProperty('percent');
 });
 
 test('aClearTrendCarriesALineFittedFromTheFirstToTheLastUsablePeriod', async () => {
@@ -204,7 +206,7 @@ test('theFittedLineNeverGoesBelowZero', async () => {
 test('theSmoothedLineIsAMedianOverThreeMonthsAroundEachPeriod', async () => {
   const trend = await trendOf('prSize', monthly([10, 30, 12, 14, 16, 40, 18, 20, 22, 24, 26, 28]));
 
-  expect(trend?.smoothed).toEqual([20, 12, 14, 14, 16, 18, 20, 20, 22, 24, 26, 27]);
+  expect(trend?.smoothed.map(({ value }) => value)).toEqual([20, 12, 14, 14, 16, 18, 20, 20, 22, 24, 26, 27]);
 });
 
 test('theSmoothedLineSkipsThePeriodInProgress', async () => {
@@ -215,7 +217,10 @@ test('theSmoothedLineSkipsThePeriodInProgress', async () => {
     { at: new Date('2025-03-20T10:00:00Z') },
   );
 
-  expect(trend?.smoothed).toEqual([10.5, 10.5, null]);
+  expect(trend?.smoothed).toEqual([
+    { period: '2025-01', value: 10.5 },
+    { period: '2025-02', value: 10.5 },
+  ]);
 });
 
 test('eachCalendarQuarterIsAStepAtTheMedianOfItsPeriods', async () => {
@@ -290,5 +295,5 @@ test('theSmoothedLineIsAMedianOverThreeSprintsAroundEachPeriod', async () => {
     until: '2025-03-02',
   });
 
-  expect(trend?.smoothed).toEqual([20, 12, 14, 13]);
+  expect(trend?.smoothed.map(({ value }) => value)).toEqual([20, 12, 14, 13]);
 });
