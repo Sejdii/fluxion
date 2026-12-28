@@ -38,11 +38,9 @@ export function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullR
 }
 
 export function portsOf(pullRequests: FetchedPullRequest[], changes: AgentListChanges = NO_AGENT_CHANGES) {
-  return portsOver(
-    portsOver({
-      pullRequests: sourceOf([repository, pullRequests]),
-      repositories: finding(repository),
-      agentList: agentListOf(changes),
-    }),
-  );
+  return portsOver({
+    pullRequests: sourceOf([repository, pullRequests]),
+    repositories: finding(repository),
+    agentList: agentListOf(changes),
+  });
 }

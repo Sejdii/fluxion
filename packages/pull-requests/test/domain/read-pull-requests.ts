@@ -18,6 +18,7 @@ function groupPortsOf(ports: ReadPorts, now: Date): PullRequestGroupPorts {
   const defaults = portsOver();
   return {
     ...defaults,
+    ...ports,
     fetchedActivity: Object.assign(pullRequests, { clear: () => Promise.resolve() }),
     repositories: Object.assign(checkoutsAt({}), { identify: () => repositories.find() }),
     start: { migrations },

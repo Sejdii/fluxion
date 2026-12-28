@@ -11,9 +11,9 @@ export function groupAvailability(repositories: Repository[], githubAccess: () =
   const { ports } = world();
   const located = () => Promise.resolve(repositories);
   const dashboard = createDashboardUseCases({
+    ...ports,
     groups: groupsOver(githubAccess),
     repositories: { options: located, optionsOf: located },
-    sprint: ports.sprint,
   });
   return dashboard.groups({ refresh: false });
 }

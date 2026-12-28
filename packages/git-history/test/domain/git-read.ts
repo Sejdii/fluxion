@@ -64,6 +64,7 @@ export async function queryGitDashboard(
   const defaults = ports();
   const group = createGitHistoryGroup({
     ...defaults,
+    ...gitPorts,
     gitHistory: gitPorts.history,
     repositories: Object.assign(defaults.repositories, {
       resolve: (path: string) => path,

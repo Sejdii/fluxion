@@ -14,9 +14,9 @@ export function gitGroup(gitHistory: InMemoryGitHistorySource) {
 export function groupAvailability(repositories: Repository[], gitHistory: InMemoryGitHistorySource) {
   const located = () => Promise.resolve(repositories);
   const dashboard = createDashboardUseCases({
+    ...ports(),
     groups: [gitGroup(gitHistory)],
     repositories: { options: located, optionsOf: located },
-    sprint: ports().sprint,
   });
   return dashboard.groups({ refresh: false });
 }

@@ -34,7 +34,7 @@ async function trendOf(
   { at = now, migrations = [] }: { at?: Date; migrations?: Migration[] } = {},
 ) {
   const source = sourceOf([repository, pullRequests]);
-  const ports = portsOver(portsOver({ pullRequests: source, repositories: finding(repository), migrations }));
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository), migrations });
   const request = { family: 'pr', period: 'monthly', since: '2025-01-01', until: '2025-12-31', ...overrides };
   const dashboard = await readPullRequests(ports, request, at);
   return dashboard.metrics.find((metric) => metric.id === metricId)?.trend;
@@ -257,7 +257,7 @@ test('yearsHaveNoQuarterSteps', async () => {
 
 test('theDashboardNamesThePeriodItsTrendsAreCountedIn', async () => {
   const source = sourceOf();
-  const ports = portsOver(portsOver({ pullRequests: source, repositories: finding(repository) }));
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository) });
 
   const dashboard = await readPullRequests(
     ports,

@@ -51,5 +51,6 @@ export function world(start?: Partial<StartingValues>) {
   ports.pullRequests.set(web, [mergedOn('2026-04-10')]);
   ports.pullRequests.set(outside, [mergedOn('2026-04-11', 2), mergedOn('2026-04-12', 3)]);
   const { pullRequests, localCache, autoSave, sprint, agentList } = ports;
-  return { pullRequests, localCache, autoSave, sprint, agentList, ports: ports as WorldPorts };
+  const worldPorts: WorldPorts = ports;
+  return { pullRequests, localCache, autoSave, sprint, agentList, ports: worldPorts };
 }
