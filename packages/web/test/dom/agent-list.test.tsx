@@ -59,12 +59,14 @@ async function manageAgentsFromSettings(user: Awaited<ReturnType<typeof mounted>
 test('theAgentPrShareSwitchesBetweenItsModes', async () => {
   const user = await mounted();
   await user.click(metricRow('Agent PR share'));
+  const byDefault = metricRow('Agent PR share').getAttribute('aria-label');
 
   await user.click(screen.getByRole('button', { name: 'Only author' }));
   await screen.findByRole('option', { name: /^Agent PR share, 0%/ });
   await user.click(screen.getByRole('button', { name: 'Include co-authored' }));
 
   expect(await screen.findByRole('option', { name: /^Agent PR share, 20%/ })).toBeDefined();
+  expect(byDefault).toMatch(/^Agent PR share, 20%/);
 });
 
 test('theSettingsButtonOpensTheAgentListOnAMetricThatDoesNotReadAgents', async () => {
@@ -114,7 +116,7 @@ async function countedAgentsWithUnappliedSettings() {
   const user = await mounted();
   await openSettings(user);
   await user.click(screen.getByLabelText('Measure in working time'));
-  await user.click(within(settingsPanel()!).getByRole('button', { name: 'Manage agents' }));
+  await manageAgentsFromSettings(user);
   await user.click(within(drawer()).getByLabelText('Count agents as human reviewers'));
   await screen.findByRole('option', { name: /^Comments, 1,/ });
   await user.keyboard('{Escape}');

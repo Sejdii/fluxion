@@ -34,11 +34,15 @@ async function openedSettings() {
   return { user, asked };
 }
 
+async function switchPeriod(user: Awaited<ReturnType<typeof mountApp>>, name: string) {
+  await user.click(periodButton(name));
+  await screen.findAllByRole('option', { name: /^reviewWaitingTime/ });
+  await openSettings(user);
+}
+
 async function reopenedOnYear() {
   const context = await openedSettings();
-  await context.user.click(periodButton('Year'));
-  await screen.findAllByRole('option', { name: /^reviewWaitingTime/ });
-  await openSettings(context.user);
+  await switchPeriod(context.user, 'Year');
   return context;
 }
 
@@ -54,6 +58,17 @@ test('dayPeriodIsDisabledWithAHintOverTwelveMonths', async () => {
 
   expect(periodButton('Day').disabled).toBe(true);
   expect(screen.getByText('Day needs a range of 12 months or less')).toBeDefined();
+});
+
+test('applyingALongRangeFallsBackFromDayToWeek', async () => {
+  const { user } = await openedSettings();
+  await switchPeriod(user, 'Day');
+  changeFrom(LONG_RANGE_START);
+
+  await user.click(applyButton());
+
+  await screen.findAllByRole('option', { name: /^reviewWaitingTime/ });
+  expect(periodButton('Week').getAttribute('aria-pressed')).toBe('true');
 });
 
 test('rangeChangesNeedApplyBeforeFetching', async () => {
@@ -108,9 +123,7 @@ test('enteringYearDiscardsUnappliedDateEditsAndShowsTheSnappedYears', async () =
   const { user } = await openedSettings();
   changeFrom('2020-05-05');
 
-  await user.click(periodButton('Year'));
-  await screen.findAllByRole('option', { name: /^reviewWaitingTime/ });
-  await openSettings(user);
+  await switchPeriod(user, 'Year');
 
   expect(yearSelect('From').value).toBe('2025');
   expect(applyButton().disabled).toBe(true);
@@ -119,9 +132,7 @@ test('enteringYearDiscardsUnappliedDateEditsAndShowsTheSnappedYears', async () =
 test('leavingYearKeepsTheRangeAndBringsBackTheDateInputs', async () => {
   const { user } = await reopenedOnYear();
 
-  await user.click(periodButton('Month'));
-  await screen.findAllByRole('option', { name: /^reviewWaitingTime/ });
-  await openSettings(user);
+  await switchPeriod(user, 'Month');
 
   expect([dateInput('From').value, dateInput('To').value]).toEqual(['2025-01-01', '2026-05-20']);
 });
