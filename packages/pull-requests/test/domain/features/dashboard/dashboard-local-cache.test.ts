@@ -43,6 +43,7 @@ test('aRangeThatEndedReportsNoMonthInProgress', async () => {
 
   const dashboard = await readPullRequests(ports, { ...request, until: '2026-04-30' }, now);
 
+  expect(dashboard.panels).toHaveLength(1);
   const [panel] = dashboard.panels ?? [];
   expect(panel).toMatchObject({ kind: 'local-cache', coverage: { months: ['2026-03', '2026-04'] } });
   expect(panel).not.toHaveProperty('coverage.inProgress');
