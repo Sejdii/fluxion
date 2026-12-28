@@ -15,6 +15,7 @@ const exported: RepositoryExport = {
       number: 7,
       author: new Account('ann', false),
       createdAt: '2026-02-01T00:00:00Z',
+      state: 'merged',
       mergedAt: '2026-02-03T00:00:00Z',
       additions: 4,
       deletions: 2,

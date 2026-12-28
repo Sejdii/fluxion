@@ -23,6 +23,7 @@ function pullRequest(number: number, createdAt: string, mergedAt: string, rest =
     number,
     author: ann,
     createdAt,
+    state: 'merged',
     mergedAt,
     additions: 1,
     deletions: 0,

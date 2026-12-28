@@ -20,6 +20,7 @@ function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullRequestA
     number: 1,
     author,
     createdAt: '2026-01-05T08:00:00Z',
+    state: 'merged',
     mergedAt: '2026-01-05T18:00:00Z',
     additions: 1,
     deletions: 1,

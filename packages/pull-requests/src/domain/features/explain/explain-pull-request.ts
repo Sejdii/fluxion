@@ -12,7 +12,6 @@ import { commentCount, reviewerLogins } from '#src/domain/metrics/discussion.ts'
 import {
   displayName,
   type FetchedPullRequest,
-  type PullRequestActivity,
   type PullRequestSource,
   type RepositoryFinder,
   type RepositoryRef,
@@ -32,27 +31,30 @@ export interface ExplainRequest {
   workSchedule?: WorkSchedule | undefined;
 }
 
-export interface PullRequestFacts {
+type MergeFacts = { state: 'merged'; mergedAt: string } | { state: 'notMerged' };
+
+export type PullRequestFacts = MergeFacts & {
   readyForReviewAt: string;
   firstResponse: FirstResponse | null;
   firstResponseWorkingHours?: number;
-  mergedAt: string | null;
   comments: number;
   reviewers: string[];
   agentPr: AgentPrAnswer;
   openedByAgent: boolean;
   agents: string[];
-}
+};
 
 export interface Explanation {
   number: number;
   facts: PullRequestFacts;
-  values: MetricValue[] | null;
+  values?: MetricValue[];
   workSchedule?: WorkSchedule;
 }
 
-function isMerged(pullRequest: FetchedPullRequest): pullRequest is PullRequestActivity {
-  return pullRequest.mergedAt !== null;
+function mergeFactsOf(pullRequest: FetchedPullRequest): MergeFacts {
+  return pullRequest.state === 'merged'
+    ? { state: pullRequest.state, mergedAt: pullRequest.mergedAt }
+    : { state: pullRequest.state };
 }
 
 async function onlyRepository(finder: RepositoryFinder): Promise<RepositoryRef> {
@@ -81,14 +83,18 @@ function agentsOn(pullRequest: FetchedPullRequest, rule: AgentRule): string[] {
   return [...new Set([...opener, ...committers])];
 }
 
-function factsOf(pullRequest: FetchedPullRequest, schedule: WorkSchedule | undefined, rule: AgentRule) {
+function factsOf(
+  pullRequest: FetchedPullRequest,
+  schedule: WorkSchedule | undefined,
+  rule: AgentRule,
+): PullRequestFacts {
   const firstResponse = firstResponseOf(pullRequest, rule);
   const responseHours = schedule ? workingHoursToFirstResponse(pullRequest, firstResponse, schedule) : undefined;
   return {
     readyForReviewAt: readyForReviewAt(pullRequest),
     firstResponse,
     ...(responseHours === undefined ? {} : { firstResponseWorkingHours: responseHours }),
-    mergedAt: pullRequest.mergedAt,
+    ...mergeFactsOf(pullRequest),
     comments: commentCount(pullRequest, rule),
     reviewers: reviewerLogins(pullRequest, rule),
     agentPr: agentPrAnswer(pullRequest, rule),
@@ -106,7 +112,7 @@ export async function explainPullRequest(ports: ExplainPorts, request: ExplainRe
   return {
     number: pullRequest.number,
     facts: factsOf(pullRequest, schedule, agents),
-    values: isMerged(pullRequest) ? valuesOfPullRequest('pr', pullRequest, { schedule, agents }) : null,
+    ...(pullRequest.state === 'merged' ? { values: valuesOfPullRequest('pr', pullRequest, { schedule, agents }) } : {}),
     ...(schedule ? { workSchedule: schedule } : {}),
   };
 }

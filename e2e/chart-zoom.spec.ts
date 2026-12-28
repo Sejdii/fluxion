@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
 import { band, centreOf, drag, moveTo, pressOn, shownRange } from '#e2e/chart-drag.ts';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, metricRow, openDashboard } from '#e2e/pull-requests.ts';
@@ -19,13 +19,14 @@ function lastDayOf(month: number): string {
   return new Date(Date.parse(firstDayOf(month + 1)) - 24 * HOUR_MS).toISOString().slice(0, 10);
 }
 
-function mergedIn(month: number, index: number): FetchedPullRequest {
+function mergedIn(month: number, index: number): PullRequestActivity {
   const planned = Date.parse(firstDayOf(month)) + 12 * HOUR_MS;
   const merged = Math.min(planned, Date.now() - HOUR_MS);
   return {
     number: month * 10 + index + 1,
     author: new Account('ann', false),
     createdAt: new Date(merged - HOUR_MS).toISOString(),
+    state: 'merged',
     mergedAt: new Date(merged).toISOString(),
     additions: 10,
     deletions: 0,
@@ -36,7 +37,7 @@ function mergedIn(month: number, index: number): FetchedPullRequest {
   };
 }
 
-function mergedEveryMonth(months: number[]): FetchedPullRequest[] {
+function mergedEveryMonth(months: number[]): PullRequestActivity[] {
   return months.flatMap((month) => Array.from({ length: PER_MONTH }, (_, index) => mergedIn(month, index)));
 }
 

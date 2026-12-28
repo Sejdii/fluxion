@@ -7,7 +7,7 @@ import {
   InMemoryExportStore,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
-  type FetchedPullRequest,
+  type PullRequestActivity,
   type LocalCacheUseCasePorts,
   type PullRequestGroupPorts,
   type RepositoryRef,
@@ -20,11 +20,12 @@ import { checkoutsAt } from '#test/domain/in-memory-folder.ts';
 export const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 export const outside: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'outside' };
 
-export function mergedOn(day: string, number = 1): FetchedPullRequest & { mergedAt: string } {
+export function mergedOn(day: string, number = 1): PullRequestActivity {
   return {
     number,
     author: deletedAccount,
     createdAt: `${day}T00:00:00Z`,
+    state: 'merged',
     mergedAt: `${day}T12:00:00Z`,
     additions: 1,
     deletions: 0,

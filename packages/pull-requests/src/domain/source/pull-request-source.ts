@@ -27,11 +27,10 @@ export interface CommitAuthor {
   email: string;
 }
 
-export interface PullRequestActivity {
+interface PullRequestRecord {
   number: number;
   author: Actor;
   createdAt: string;
-  mergedAt: string;
   additions: number;
   deletions: number;
   draftEvents: DraftEvent[];
@@ -41,9 +40,16 @@ export interface PullRequestActivity {
   commitAuthors?: CommitAuthor[];
 }
 
-export interface FetchedPullRequest extends Omit<PullRequestActivity, 'mergedAt'> {
-  mergedAt: string | null;
+export interface PullRequestActivity extends PullRequestRecord {
+  state: 'merged';
+  mergedAt: string;
 }
+
+export interface UnmergedPullRequest extends PullRequestRecord {
+  state: 'notMerged';
+}
+
+export type FetchedPullRequest = PullRequestActivity | UnmergedPullRequest;
 
 export interface DamagedEntryReport {
   record(location: RepositoryRef, days: DateRange): void;

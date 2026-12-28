@@ -44,7 +44,7 @@ function scheduleText(schedule: WorkSchedule): string {
 }
 
 function valueLines(explanation: Explanation): string[] {
-  if (explanation.values === null) return [NOT_MERGED_NO_VALUES];
+  if (!explanation.values) return [NOT_MERGED_NO_VALUES];
   const rows = explanation.values.map((entry): [string, string] => [
     entry.metric,
     valueText(entry, explanation.workSchedule),
@@ -60,12 +60,12 @@ export function formatExplanation(explanation: Explanation): string {
     ...(facts.firstResponseWorkingHours === undefined
       ? []
       : [['first response after', `${facts.firstResponseWorkingHours} h ${WORKING_TIME_LABEL}`] as [string, string]]),
-    ['merged', facts.mergedAt ?? 'not merged'],
+    ['merged', facts.state === 'merged' ? facts.mergedAt : 'not merged'],
     ['comments counted', String(facts.comments)],
     ['reviewers counted', reviewersText(facts.reviewers)],
     ['agent PR', agentPrText(facts)],
   ];
-  const heading = `pull request #${explanation.number} (${facts.mergedAt === null ? 'not merged' : 'merged'})`;
+  const heading = `pull request #${explanation.number} (${facts.state === 'merged' ? 'merged' : 'not merged'})`;
   const schedule = explanation.workSchedule ? [`working time: ${scheduleText(explanation.workSchedule)}`, ''] : [];
   return [heading, '', ...schedule, 'facts', ...aligned(factRows), '', ...valueLines(explanation), ''].join('\n');
 }

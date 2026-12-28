@@ -17,7 +17,7 @@ interface StoredCommitAuthor {
 
 export interface StoredPullRequest extends Omit<
   PullRequestActivity,
-  'author' | 'comments' | 'reviewComments' | 'reviews' | 'commitAuthors'
+  'state' | 'author' | 'comments' | 'reviewComments' | 'reviews' | 'commitAuthors'
 > {
   author: StoredActor;
   comments: Stored<ReviewActivity>[];
@@ -83,6 +83,7 @@ export function pullRequestOf(stored: StoredPullRequest): PullRequestActivity {
   });
   return {
     ...rest,
+    state: 'merged',
     author: actorOf(author),
     comments: comments.map(activityOf),
     reviewComments: reviewComments.map(activityOf),

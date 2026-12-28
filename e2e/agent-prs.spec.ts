@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
 import { expect, test, type DashboardData } from '#e2e/fixtures.ts';
 import {
   HOUR_MS,
@@ -10,11 +10,11 @@ import {
   waitingPullRequests,
 } from '#e2e/pull-requests.ts';
 
-function workedOnBy(login: string, pullRequest: FetchedPullRequest): FetchedPullRequest {
+function workedOnBy(login: string, pullRequest: PullRequestActivity): PullRequestActivity {
   return { ...pullRequest, commitAuthors: [{ login, email: `${login}@acme.dev` }] };
 }
 
-function mixedPullRequests(): FetchedPullRequest[] {
+function mixedPullRequests(): PullRequestActivity[] {
   const authors = ['claude', 'our-agent', 'ann', 'ann', 'ann'];
   return recentPullRequests([10, 20, 30, 40, 50]).map((pullRequest, index) =>
     workedOnBy(authors[index] as string, pullRequest),
@@ -50,7 +50,7 @@ test('theAgentPrShareFollowsTheEditedAgentList', async ({ page, data }) => {
   await expect(metricRow(page, 'Agent PR share')).toContainText('20%');
 });
 
-function answeredByAnAgentFirst(): FetchedPullRequest[] {
+function answeredByAnAgentFirst(): PullRequestActivity[] {
   return waitingPullRequests([10, 10, 10, 10, 10]).map((pullRequest) => ({
     ...pullRequest,
     comments: [

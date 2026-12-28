@@ -19,6 +19,7 @@ function pullRequest(createdAt: string, mergedAt: string, number = 1): PullReque
     number,
     author: new Account('ann', false),
     createdAt,
+    state: 'merged',
     mergedAt,
     additions: 1,
     deletions: 1,

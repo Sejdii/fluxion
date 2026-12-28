@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { DataError, UsageError } from '@fluxion/insight';
 import {
+  deletedAccount,
   Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
@@ -21,6 +22,7 @@ function mergedAt(timestamp: string, number = 1): PullRequestActivity {
     number,
     author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
+    state: 'merged',
     mergedAt: timestamp,
     additions: 1,
     deletions: 1,
@@ -207,7 +209,20 @@ test('usageMistakeIsReportedBeforeTheRepositoryIsLookedUp', async () => {
 
 test('unmergedPullRequestsAreNotCountedInRangeQueries', async () => {
   const source = new InMemoryPullRequestSource();
-  source.set(repository, [{ ...mergedAt('2026-01-10T00:00:00Z'), mergedAt: null }]);
+  source.set(repository, [
+    {
+      state: 'notMerged',
+      number: 1,
+      author: deletedAccount,
+      createdAt: '2026-01-09T00:00:00Z',
+      additions: 1,
+      deletions: 1,
+      draftEvents: [],
+      comments: [],
+      reviewComments: [],
+      reviews: [],
+    },
+  ]);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
 
   const result = await queryMetric(

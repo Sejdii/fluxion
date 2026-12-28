@@ -14,6 +14,7 @@ export type {
   RepositoryRef,
   ReviewActivity,
   ReviewSubmission,
+  UnmergedPullRequest,
 } from '#src/domain/source/pull-request-source.ts';
 export {
   InMemoryPullRequestSource,

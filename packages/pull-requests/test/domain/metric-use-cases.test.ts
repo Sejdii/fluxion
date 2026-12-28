@@ -16,6 +16,7 @@ const merged: PullRequestActivity = {
   number: 1,
   author: deletedAccount,
   createdAt: '2026-05-01T00:00:00Z',
+  state: 'merged',
   mergedAt: '2026-05-05T00:00:00Z',
   additions: 1,
   deletions: 0,

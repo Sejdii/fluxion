@@ -7,6 +7,7 @@ import type {
   RepositoryRef,
   ReviewActivity,
   ReviewSubmission,
+  UnmergedPullRequest,
 } from '#src/domain/source/pull-request-source.ts';
 import type { DateRange, InstantRange } from '@fluxion/insight';
 import type { GraphqlVariables } from '@fluxion/github';
@@ -222,12 +223,11 @@ function toCommitAuthors(commits: CommitNode[]): CommitAuthor[] {
   return [...new Map(authors.map((author) => [`${author.login} ${author.email}`, author])).values()];
 }
 
-export function toFetched(node: PullRequestNode): FetchedPullRequest {
+function toRecord(node: PullRequestNode): Omit<UnmergedPullRequest, 'state'> {
   return {
     number: node.number,
     author: toActor(node.author),
     createdAt: node.createdAt,
-    mergedAt: node.mergedAt,
     additions: node.additions,
     deletions: node.deletions,
     draftEvents: node.timelineItems.nodes.map(toDraftEvent),
@@ -239,7 +239,12 @@ export function toFetched(node: PullRequestNode): FetchedPullRequest {
 }
 
 export function toActivity(node: SearchNode): PullRequestActivity {
-  return { ...toFetched(node), mergedAt: node.mergedAt };
+  return { ...toRecord(node), state: 'merged', mergedAt: node.mergedAt };
+}
+
+export function toFetched(node: PullRequestNode): FetchedPullRequest {
+  const { mergedAt } = node;
+  return mergedAt ? toActivity({ ...node, mergedAt }) : { ...toRecord(node), state: 'notMerged' };
 }
 
 export function toPullRequestResponse(raw: unknown): PullRequestResponse {

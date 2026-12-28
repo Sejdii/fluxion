@@ -1,16 +1,17 @@
 import type { Page } from '@playwright/test';
-import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, metricRow, openDashboard } from '#e2e/pull-requests.ts';
 
 const DAY_MS = 24 * HOUR_MS;
 
-function merged(number: number, mergedDaysAgo: number, commented: boolean): FetchedPullRequest {
+function merged(number: number, mergedDaysAgo: number, commented: boolean): PullRequestActivity {
   const mergedAt = Date.now() - mergedDaysAgo * DAY_MS;
   return {
     number,
     author: new Account('ann', false),
     createdAt: new Date(mergedAt - 4 * HOUR_MS).toISOString(),
+    state: 'merged',
     mergedAt: new Date(mergedAt).toISOString(),
     additions: 10,
     deletions: 0,

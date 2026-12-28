@@ -7,6 +7,7 @@ export function mergedOn(date: string, number = 1): PullRequestActivity {
     number,
     author: deletedAccount,
     createdAt: `${date}T09:00:00Z`,
+    state: 'merged',
     mergedAt: `${date}T10:00:00Z`,
     additions: 1,
     deletions: 0,
