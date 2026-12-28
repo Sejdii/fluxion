@@ -12,28 +12,36 @@ async function metricsFor(overrides: Partial<Parameters<typeof readPullRequests>
   return (await readPullRequests(portsOf([reviewedByAgent]), { ...request, ...overrides }, now)).metrics;
 }
 
-async function breakdownFor(overrides: Partial<Parameters<typeof readPullRequests>[1]> = {}) {
-  const metric = (await metricsFor(overrides)).find(({ id }) => id === 'reviewWaitingTime');
+async function breakdownFor(
+  overrides: Partial<Parameters<typeof readPullRequests>[1]> = {},
+  metricId = 'reviewWaitingTime',
+) {
+  const metric = (await metricsFor(overrides)).find(({ id }) => id === metricId);
   return panelOf(metric, 'weekday-breakdown')?.breakdown;
 }
 
-test('onlyReviewWaitingTimeCarriesAWeekdayBreakdown', async () => {
+test('theReviewTimesAndCommentsCarryAWeekdayBreakdown', async () => {
   const metrics = await metricsFor();
 
   expect(metrics.filter((metric) => panelOf(metric, 'weekday-breakdown')).map((metric) => metric.id)).toEqual([
     'reviewWaitingTime',
+    'totalReviewTime',
+    'comments',
   ]);
 });
 
-test('theBreakdownHasTheSameNumbersAsTheCommandLine', async () => {
-  const options = { includeAgents: true };
-  const commandLine = await queryMetric(
-    portsOf([reviewedByAgent]),
-    { family: 'pr', metric: 'reviewWaitingTime', statistic: 'weekdays', period: 'overall', ...range, options },
-    now,
-  );
+test.each(['reviewWaitingTime', 'totalReviewTime', 'comments'])(
+  'theBreakdownOf_%s_HasTheSameNumbersAsTheCommandLine',
+  async (metric) => {
+    const options = { includeAgents: true };
+    const commandLine = await queryMetric(
+      portsOf([reviewedByAgent]),
+      { family: 'pr', metric, statistic: 'weekdays', period: 'overall', ...range, options },
+      now,
+    );
 
-  const breakdown = await breakdownFor({ options });
+    const breakdown = await breakdownFor({ options }, metric);
 
-  expect(breakdown).toEqual(commandLine.weekdayBreakdown);
-});
+    expect(breakdown).toEqual(commandLine.weekdayBreakdown);
+  },
+);

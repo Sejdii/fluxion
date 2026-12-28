@@ -90,7 +90,7 @@ period   reviewWaitingTime (hours)  n
 2026-07  3.39 (low n)               4
 ```
 
-- **Statistics:** `total`, `median`, `p90`, `distribution`, `weekdays`. `weekdays` splits review waiting time over the whole range by the weekday each PR became ready for review.
+- **Statistics:** `total`, `median`, `p90`, `distribution`, `weekdays`. `weekdays` splits review waiting time, total review time or comments over the whole range by the weekday each PR became ready for review, as median and p90.
 - **Periods:** `daily`, `weekly`, `monthly`, `yearly`, `sprint`, `overall`. Set the sprint once with `fluxion sprint set <start> <end>`, the first and last day of any one sprint. Sprints repeat back to back from it, each labelled by its start date. Without `--since` a sprint query covers the last 12 sprints. `fluxion sprint` shows the current sprint and `fluxion sprint reset` removes it.
 - **Useful options:** `--since`, `--until`, `--repos`, `--json`.
 

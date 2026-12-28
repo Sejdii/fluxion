@@ -39,7 +39,7 @@ test.beforeEach(async ({ data }) => {
   await data.setPullRequests(pullRequests);
 });
 
-test('thePanelAppearsUnderReviewWaitingTimeAndNoOtherMetric', async ({ page }) => {
+test('thePanelAppearsUnderReviewWaitingTimeButNotUnderPrSize', async ({ page }) => {
   await openDashboard(page);
   await metricRow(page, 'PR size').click();
   await expect(chart(page)).toHaveCount(0);
@@ -48,6 +48,16 @@ test('thePanelAppearsUnderReviewWaitingTimeAndNoOtherMetric', async ({ page }) =
 
   await expect(chart(page)).toBeVisible();
 });
+
+for (const metric of ['Total review time', 'Comments']) {
+  test(`thePanelAppearsUnder ${metric}`, async ({ page }) => {
+    await openDashboard(page);
+
+    await metricRow(page, metric).click();
+
+    await expect(page.getByRole('figure', { name: `${metric} by weekday` })).toBeVisible();
+  });
+}
 
 test('everyWeekdayShowsItsPullRequestCount', async ({ page }) => {
   await openWaitingTime(page);

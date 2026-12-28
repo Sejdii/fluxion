@@ -16,6 +16,14 @@ function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement):
   return agentTally(pullRequests, measurement.agents);
 }
 
+function totalHours(pullRequest: PullRequestActivity, { calendar }: Measurement): number {
+  return totalReviewHours(pullRequest, calendar);
+}
+
+function humanCommentCount(pullRequest: PullRequestActivity, { agents }: Measurement): number {
+  return commentCount(pullRequest, agents);
+}
+
 const commentedPrs = sharePanelMetric({
   id: 'commentedPrs',
   description: 'Share of merged pull requests with at least one human comment or review, in percent',
@@ -103,11 +111,12 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     inWorkingTime: true,
     perPullRequest: true,
     reviewTimeMap: true,
+    weekdayBreakdown: totalHours,
     accompanyingPanel: mergedWithinDay,
     options: [metricOption('includeAgents')],
     calculate: (pullRequests, statistic, measurement) =>
       summarize(
-        pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.calendar)),
+        pullRequests.map((pullRequest) => totalHours(pullRequest, measurement)),
         statistic,
       ),
   },
@@ -131,10 +140,11 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     statistics: ['median', 'p90', 'total'],
     perPullRequest: true,
     accompanyingPanel: commentedPrs,
+    weekdayBreakdown: humanCommentCount,
     readsAgents: true,
     options: [metricOption('includeAgents')],
-    calculate: (pullRequests, statistic, { agents }) => {
-      const counts = pullRequests.map((pullRequest) => commentCount(pullRequest, agents));
+    calculate: (pullRequests, statistic, measurement) => {
+      const counts = pullRequests.map((pullRequest) => humanCommentCount(pullRequest, measurement));
       return statistic === 'total' ? counts.reduce((sum, count) => sum + count, 0) : summarize(counts, statistic);
     },
   },
