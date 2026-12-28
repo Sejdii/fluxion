@@ -5,7 +5,6 @@ import {
   isLowSample,
   MONDAY_FIRST,
   weekdayOf,
-  workingCalendarOf,
   type Coverage,
   type Weekday,
 } from '@fluxion/insight';
@@ -40,8 +39,8 @@ export function weekdayBreakdownOf(
   { pullRequests, coverage }: Sample,
   measurement: Measurement,
 ): WeekdayBreakdown {
-  const { schedule } = measurement;
-  const calendar = workingCalendarOf(schedule);
+  const { calendar } = measurement;
+  const { schedule } = calendar;
   const timeZone = calendarZoneOf(schedule);
   const dated = pullRequests.map((pullRequest) => ({
     pullRequest,

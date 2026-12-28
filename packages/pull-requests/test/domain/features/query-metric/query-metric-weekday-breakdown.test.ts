@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { Account, InMemoryRepositoryFinder, type FetchedPullRequest, type MetricRequest } from '#src/domain/index.ts';
-import { UsageError } from '@fluxion/insight';
+import { InMemoryPublicHolidays, UsageError } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { now, portsOf, pullRequest } from '#test/domain/features/query-metric/agent-fixtures.ts';
 import { hostWide, oldWeb, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
@@ -150,6 +150,7 @@ test('aRangeWithMissingMigratedHistoryIsFlaggedAsPartial', async () => {
   const ports = {
     pullRequests: sourceWith([oldWeb, []], [web, []]),
     repositories: new InMemoryRepositoryFinder(web),
+    publicHolidays: new InMemoryPublicHolidays(),
     migrations: [hostWide],
   };
 
