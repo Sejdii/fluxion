@@ -1,9 +1,6 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
   listMetrics,
   type MetricRequest,
   type PullRequestActivity,
@@ -11,6 +8,7 @@ import {
 } from '#src/domain/index.ts';
 import { UsageError, parseWorkSchedule } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
@@ -38,13 +36,8 @@ function prsWaiting(...hours: number[]): PullRequestActivity[] {
 }
 
 function query(pullRequests: PullRequestActivity[], overrides: Partial<MetricRequest> = {}) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  const source = sourceOf([repository, pullRequests]);
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository) });
   const request: MetricRequest = {
     family: 'pr',
     metric: 'reviewWaitingTime',

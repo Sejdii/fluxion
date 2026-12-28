@@ -1,10 +1,6 @@
-import {
-  Account,
-  InMemoryPullRequestSource,
-  type Migration,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, type Migration, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
+
+export { sourceOf as sourceWith } from '#test/domain/repository-ports.ts';
 
 export const web: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'web' };
 export const api: RepositoryRef = { host: 'new.ghe.com', owner: 'team', name: 'api' };
@@ -31,10 +27,4 @@ export function mergedOn(...dates: string[]): PullRequestActivity[] {
     reviewComments: [],
     reviews: [],
   }));
-}
-
-export function sourceWith(...repositories: [RepositoryRef, PullRequestActivity[]][]): InMemoryPullRequestSource {
-  const source = new InMemoryPullRequestSource();
-  repositories.forEach(([repository, pullRequests]) => source.set(repository, pullRequests));
-  return source;
 }

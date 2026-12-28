@@ -1,17 +1,11 @@
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type MetricRequest,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
-import { InMemoryPublicHolidays, parseWorkSchedule, UsageError } from '@fluxion/insight';
+import { Account, type MetricRequest, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
+import { parseWorkSchedule, UsageError } from '@fluxion/insight';
 import { explainPullRequest } from '#src/domain/features/explain/explain-pull-request.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import { finding, holidaysOf, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
@@ -51,10 +45,9 @@ async function valueOf(metric: string, pr: PullRequestActivity, overrides: Parti
 }
 
 function portsWith(...pullRequests: PullRequestActivity[]) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  const publicHolidays = new InMemoryPublicHolidays({ PL: [MONDAY_HOLIDAY] });
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository), publicHolidays };
+  const source = sourceOf([repository, pullRequests]);
+  const publicHolidays = holidaysOf({ PL: [MONDAY_HOLIDAY] });
+  return portsOver({ pullRequests: source, repositories: finding(repository), publicHolidays });
 }
 
 const fridayToTuesday = pullRequest('2026-03-06T16:00:00Z', '2026-03-10T10:00:00Z');

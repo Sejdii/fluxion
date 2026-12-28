@@ -1,9 +1,8 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '#src/domain/index.ts';
 import type { WorkSchedule } from '@fluxion/insight';
 import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const now = new Date('2026-03-20T10:00:00Z');
 const weekdays: WorkSchedule = {
@@ -14,11 +13,7 @@ const weekdays: WorkSchedule = {
 };
 
 async function rowDates(request: Omit<DashboardRequest, 'family'>): Promise<string[]> {
-  const ports = {
-    pullRequests: new InMemoryPullRequestSource(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(),
-  };
+  const ports = portsOver({ pullRequests: sourceOf(), repositories: finding() });
   const dashboard = await readPullRequests(ports, request, now);
   return (dashboard.metrics[0]?.rows ?? []).map((row) => `${row.since}..${row.until}`);
 }

@@ -1,21 +1,13 @@
-import {
-  createDashboardUseCases,
-  InMemoryPublicHolidays,
-  InMemorySprintSetting,
-  type Repository,
-} from '@fluxion/insight';
-import { InMemoryAgentListSetting } from '@fluxion/people';
-import { IN_MEMORY_WORK_FOLDER, InMemoryRepositoryLocator } from '@fluxion/workspace';
+import { createDashboardUseCases, type Repository } from '@fluxion/insight';
 import { createGitHistoryGroup, type InMemoryGitHistorySource } from '#src/domain/index.ts';
+import { ports } from '#test/domain/git-read.ts';
 
 export function gitGroup(gitHistory: InMemoryGitHistorySource) {
-  const locator = new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => []);
+  const defaults = ports();
   return createGitHistoryGroup({
+    ...defaults,
     gitHistory,
-    repositories: Object.assign(locator, { resolve: (path: string) => path }),
-    agentList: new InMemoryAgentListSetting(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
+    repositories: Object.assign(defaults.repositories, { resolve: (path: string) => path }),
   });
 }
 
@@ -24,7 +16,7 @@ export function groupAvailability(repositories: Repository[], gitHistory: InMemo
   const dashboard = createDashboardUseCases({
     groups: [gitGroup(gitHistory)],
     repositories: { options: located, optionsOf: located },
-    sprint: new InMemorySprintSetting(),
+    sprint: ports().sprint,
   });
   return dashboard.groups({ refresh: false });
 }

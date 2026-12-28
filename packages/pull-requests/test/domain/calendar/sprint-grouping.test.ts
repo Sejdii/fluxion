@@ -1,17 +1,10 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { expect, test } from 'vitest';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type MetricRequest,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, type MetricRequest, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
 import { NoSprintError } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const NOW = new Date('2026-05-20T10:00:00Z');
@@ -35,13 +28,8 @@ function merged(number: number, mergedAt: string, commented = false): PullReques
 }
 
 function prPorts(...pullRequests: PullRequestActivity[]) {
-  const source = new InMemoryPullRequestSource();
-  source.set(app, pullRequests);
-  return {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(app),
-  };
+  const source = sourceOf([app, pullRequests]);
+  return portsOver({ pullRequests: source, repositories: finding(app) });
 }
 
 function mergedOn(...days: string[]) {

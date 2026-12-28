@@ -1,17 +1,10 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import { InMemoryAgentListSetting, type AgentListChanges } from '@fluxion/people';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type CommitAuthor,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { type AgentListChanges } from '@fluxion/people';
+import { Account, type CommitAuthor, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
 import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
+import { agentListOf, finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
@@ -60,14 +53,8 @@ interface Setup {
 }
 
 async function agentMetricOf(pullRequests: PullRequestActivity[], { changes, request = {} }: Setup = {}) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-    agentList: new InMemoryAgentListSetting(changes),
-  };
+  const source = sourceOf([repository, pullRequests]);
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository), agentList: agentListOf(changes) });
   const query = { period: 'monthly', since: '2026-01-01', until: '2026-03-20', ...request };
   const dashboard = await readPullRequests(ports, query, now);
   return dashboard.metrics.find((metric) => metric.id === 'agentPrs');

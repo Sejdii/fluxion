@@ -1,14 +1,13 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import {
   deletedAccount,
   InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
   type FetchedPullRequest,
   type RepositoryRef,
 } from '#src/domain/index.ts';
 import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
@@ -30,15 +29,11 @@ function mergedOn(number: number, mergedAt: string | null): FetchedPullRequest {
 }
 
 function ports(source: InMemoryPullRequestSource) {
-  return {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(app, api),
-  };
+  return portsOver({ pullRequests: source, repositories: finding(app, api) });
 }
 
 function populatedSource(): InMemoryPullRequestSource {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.set(app, [
     mergedOn(1, '2026-03-01T00:00:00Z'),
     mergedOn(2, '2026-03-02T00:00:00Z'),
@@ -68,20 +63,20 @@ test('countingFetchesNoPullRequests', async () => {
 });
 
 test('theRangeDefaultsLikeTheDashboard', async () => {
-  const result = await queryPullRequestCount(ports(new InMemoryPullRequestSource()), {}, now);
+  const result = await queryPullRequestCount(ports(sourceOf()), {}, now);
 
   expect(result.range).toEqual({ since: '2025-04-01', until: '2026-03-20' });
 });
 
 test('aFailureNamesTheRepository', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.failWith(new DataError('rate limit'));
 
   await expect(queryPullRequestCount(ports(source), {}, now)).rejects.toThrow('acme/app: rate limit');
 });
 
 test('anUnexpectedFailureIsNotWrappedAsADataError', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.failWith(new TypeError('boom'));
 
   await expect(queryPullRequestCount(ports(source), {}, now)).rejects.toThrow(TypeError);

@@ -1,16 +1,9 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type FetchedPullRequest,
-  type MetricRequest,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, type FetchedPullRequest, type MetricRequest, type RepositoryRef } from '#src/domain/index.ts';
 import { UsageError, parseWorkSchedule } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { now, portsOf, pullRequest, repository } from '#test/domain/features/query-metric/agent-fixtures.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const other: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
 const MONDAY = Date.parse('2026-03-02T09:00:00Z');
@@ -93,14 +86,9 @@ test('aSmallBinIsFlaggedWithItsMediansAndNoP90', async () => {
 });
 
 test('binsPoolEverySelectedRepository', async () => {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, [merged()]);
+  const source = sourceOf([repository, [merged()]]);
   source.set(other, [merged(), merged()]);
-  const ports = {
-    publicHolidays: new InMemoryPublicHolidays(),
-    pullRequests: source,
-    repositories: new InMemoryRepositoryFinder(repository, other),
-  };
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository, other) });
 
   const result = await queryMetric(ports, request, now);
 

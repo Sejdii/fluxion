@@ -8,6 +8,7 @@ import {
   type PullRequestActivity,
   type RepositoryRef,
 } from '#src/domain/index.ts';
+import { sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const firstQuarter: DateRange = { since: '2026-01-01', until: '2026-03-31' };
@@ -37,7 +38,7 @@ function decorate(source: InMemoryPullRequestSource): CachingPullRequestSource {
 }
 
 test('shouldFetchEachWholeCalendarMonthTheRangeTouches', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
 
   await decorate(source).mergedPullRequests(repository, { since: '2026-01-15', until: '2026-03-10' });
 
@@ -45,7 +46,7 @@ test('shouldFetchEachWholeCalendarMonthTheRangeTouches', async () => {
 });
 
 test('shouldFetchTheWholeMonthForARangeInsideOneMonth', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
 
   await decorate(source).mergedPullRequests(repository, { since: '2026-03-05', until: '2026-03-20' });
 
@@ -53,7 +54,7 @@ test('shouldFetchTheWholeMonthForARangeInsideOneMonth', async () => {
 });
 
 test('shouldFetchFebruaryUpToTheTwentyNinthInALeapYear', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
 
   await decorate(source).mergedPullRequests(repository, { since: '2028-02-10', until: '2028-02-10' });
 
@@ -61,7 +62,7 @@ test('shouldFetchFebruaryUpToTheTwentyNinthInALeapYear', async () => {
 });
 
 test('shouldSplitTheFetchAtTheYearBoundary', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
 
   await decorate(source).mergedPullRequests(repository, { since: '2025-12-31', until: '2026-01-01' });
 
@@ -69,7 +70,7 @@ test('shouldSplitTheFetchAtTheYearBoundary', async () => {
 });
 
 test('shouldReturnOnlyPullRequestsMergedInsideTheRange', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.set(repository, [
     pullRequest(1, '2026-01-14T23:59:59Z'),
     pullRequest(2, '2026-01-15T00:00:00Z'),
@@ -83,7 +84,7 @@ test('shouldReturnOnlyPullRequestsMergedInsideTheRange', async () => {
 });
 
 test('shouldReturnEveryPullRequestOnceAcrossMonthEdges', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.set(repository, [
     pullRequest(1, '2026-01-31T23:59:59Z'),
     pullRequest(2, '2026-02-01T00:00:00Z'),
@@ -97,7 +98,7 @@ test('shouldReturnEveryPullRequestOnceAcrossMonthEdges', async () => {
 });
 
 test('shouldReuseEdgeMonthsWhenTheRangeShiftsByADay', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   const caching = decorate(source);
   await caching.mergedPullRequests(repository, { since: '2026-01-15', until: '2026-02-10' });
   const fetched = source.requested.length;
@@ -108,7 +109,7 @@ test('shouldReuseEdgeMonthsWhenTheRangeShiftsByADay', async () => {
 });
 
 test('shouldFetchOnlyTheMissingMonthsWhenRangesOverlap', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   const caching = decorate(source);
   await caching.mergedPullRequests(repository, { since: '2026-01-01', until: '2026-02-28' });
   const fetched = source.requested.length;
@@ -119,7 +120,7 @@ test('shouldFetchOnlyTheMissingMonthsWhenRangesOverlap', async () => {
 });
 
 test('shouldShareOneFetchPerMonthBetweenConcurrentCallers', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   const caching = decorate(source);
 
   await Promise.all([
@@ -131,7 +132,7 @@ test('shouldShareOneFetchPerMonthBetweenConcurrentCallers', async () => {
 });
 
 test('shouldRefetchEveryMonthAfterClear', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   const caching = decorate(source);
   await caching.mergedPullRequests(repository, firstQuarter);
 
@@ -142,7 +143,7 @@ test('shouldRefetchEveryMonthAfterClear', async () => {
 });
 
 test('shouldRefetchOnlyTheMonthThatFailedOnRetry', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   const caching = decorate(source);
   source.failMonth('2026-02', new DataError('HTTP 502'));
   await expect(caching.mergedPullRequests(repository, firstQuarter)).rejects.toBeInstanceOf(DataError);
@@ -155,7 +156,7 @@ test('shouldRefetchOnlyTheMonthThatFailedOnRetry', async () => {
 });
 
 test('shouldSucceedWhenTheRangeExceedsTheSearchLimitButNoMonthDoes', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.limitSearchTo(1000);
   const perMonth = 600;
   source.set(
@@ -171,7 +172,7 @@ test('shouldSucceedWhenTheRangeExceedsTheSearchLimitButNoMonthDoes', async () =>
 });
 
 test('shouldStillFailWhenASingleMonthExceedsTheSearchLimit', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.limitSearchTo(1000);
   source.set(
     repository,

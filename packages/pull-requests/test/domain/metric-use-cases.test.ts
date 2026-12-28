@@ -1,15 +1,7 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import {
-  deletedAccount,
-  createPullRequestMetricUseCases,
-  InMemoryExportStore,
-  InMemoryPullRequestSource,
-  type PullRequestActivity,
-} from '#src/domain/index.ts';
-import { InMemoryAgentListSetting } from '@fluxion/people';
-import { InMemorySprintSetting } from '@fluxion/insight';
+import { deletedAccount, createPullRequestMetricUseCases, type PullRequestActivity } from '#src/domain/index.ts';
 import { checkoutsAt } from '#test/domain/in-memory-folder.ts';
+import { portsOver, sourceOf, sprintOf } from '#test/domain/repository-ports.ts';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };
 
@@ -28,19 +20,13 @@ const merged: PullRequestActivity = {
 };
 
 function metrics() {
-  const pullRequests = new InMemoryPullRequestSource();
-  pullRequests.set(web, [merged]);
-  const ports = {
-    pullRequests,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: checkoutsAt({ web }),
-    agentList: new InMemoryAgentListSetting(),
-    sprint: new InMemorySprintSetting({ start: '2026-05-04', end: '2026-05-15' }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
-  };
-  return createPullRequestMetricUseCases(ports);
+  return createPullRequestMetricUseCases(
+    portsOver({
+      pullRequests: sourceOf([web, [merged]]),
+      repositories: checkoutsAt({ web }),
+      sprint: sprintOf({ start: '2026-05-04', end: '2026-05-15' }),
+    }),
+  );
 }
 
 const may = { statistic: 'total', period: 'sprint', since: '2026-05-04', until: '2026-05-17' };

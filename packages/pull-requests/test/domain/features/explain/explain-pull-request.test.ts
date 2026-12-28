@@ -1,11 +1,8 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import {
   Account,
   deletedAccount,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
   type Actor,
   type FetchedPullRequest,
   type PullRequestActivity,
@@ -14,6 +11,7 @@ import {
   type RepositoryRef,
 } from '#src/domain/index.ts';
 import { explainPullRequest, type ExplainRequest } from '#src/domain/features/explain/explain-pull-request.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const author: Actor = new Account('ann', false);
@@ -48,16 +46,8 @@ function explain(number: number, ...pullRequests: FetchedPullRequest[]) {
 }
 
 function explainWith(request: ExplainRequest, ...pullRequests: FetchedPullRequest[]) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  return explainPullRequest(
-    {
-      pullRequests: source,
-      publicHolidays: new InMemoryPublicHolidays(),
-      repositories: new InMemoryRepositoryFinder(repository),
-    },
-    request,
-  );
+  const source = sourceOf([repository, pullRequests]);
+  return explainPullRequest(portsOver({ pullRequests: source, repositories: finding(repository) }), request);
 }
 
 test('explainsEveryMetricValueOfAMergedPullRequest', async () => {
@@ -173,11 +163,7 @@ test('unknownPullRequestNumberIsADataError', async () => {
 });
 
 test('repositoryWithoutDataIsADataError', async () => {
-  const ports = {
-    pullRequests: new InMemoryPullRequestSource(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  const ports = portsOver({ pullRequests: sourceOf(), repositories: finding(repository) });
 
   await expect(explainPullRequest(ports, { number: 7 })).rejects.toThrow(DataError);
 });

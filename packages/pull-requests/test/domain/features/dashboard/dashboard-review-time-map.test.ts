@@ -1,16 +1,10 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
 import { parseWorkSchedule } from '@fluxion/insight';
 import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const otherRepository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
@@ -44,13 +38,9 @@ async function mapFor(
   pullRequests: Map<RepositoryRef, PullRequestActivity[]>,
   overrides: Partial<DashboardRequest> = {},
 ) {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   pullRequests.forEach((activity, ref) => source.set(ref, activity));
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(...pullRequests.keys()),
-  };
+  const ports = portsOver({ pullRequests: source, repositories: finding(...pullRequests.keys()) });
   const request = { period: 'monthly', since: '2026-02-01', until: '2026-03-20', ...overrides };
   const dashboard = await readPullRequests(ports, request, now);
   return panelOf(
@@ -64,13 +54,8 @@ function mapOf(pullRequests: PullRequestActivity[], overrides: Partial<Dashboard
 }
 
 test('onlyTotalReviewTimeCarriesAReviewTimeMap', async () => {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, [pullRequest(1, '2026-02-02T08:00:00Z', '2026-02-02T12:00:00Z')]);
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  const source = sourceOf([repository, [pullRequest(1, '2026-02-02T08:00:00Z', '2026-02-02T12:00:00Z')]]);
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository) });
 
   const { metrics } = await readPullRequests(ports, { period: 'monthly' }, now);
 

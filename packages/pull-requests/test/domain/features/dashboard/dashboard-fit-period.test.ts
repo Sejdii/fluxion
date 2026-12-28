@@ -1,18 +1,14 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { InMemoryPullRequestSource, InMemoryRepositoryFinder, type Dashboard } from '#src/domain/index.ts';
+import { type Dashboard } from '#src/domain/index.ts';
 import { UsageError } from '@fluxion/insight';
 import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const now = new Date('2026-03-20T10:00:00Z');
 
 function fitted(request: Omit<DashboardRequest, 'family' | 'fitPeriod'>): Promise<Dashboard> {
-  const ports = {
-    pullRequests: new InMemoryPullRequestSource(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(),
-  };
+  const ports = portsOver({ pullRequests: sourceOf(), repositories: finding() });
   return readPullRequests(ports, { ...request, fitPeriod: true }, now);
 }
 

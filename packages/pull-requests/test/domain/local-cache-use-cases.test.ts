@@ -1,41 +1,19 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { InMemorySprintSetting } from '@fluxion/insight';
-import { InMemoryAgentListSetting } from '@fluxion/people';
-import {
-  createFetchedActivity,
-  createLocalCacheUseCases,
-  InMemoryAutoSaveSetting,
-  InMemoryExportStore,
-  InMemoryLocalCache,
-  type SaveOutcome,
-} from '#src/domain/index.ts';
+import { createLocalCacheUseCases, type SaveOutcome } from '#src/domain/index.ts';
 import { checkoutsAt } from '#test/domain/in-memory-folder.ts';
 import { mergedOn, sourceWith } from '#test/domain/repositories/migration-fixtures.ts';
+import { portsOver } from '#test/domain/repository-ports.ts';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };
 const outside = { host: 'github.com', owner: 'acme', name: 'outside' };
 
 function world() {
-  const stores = {
+  const ports = portsOver({
     pullRequests: sourceWith([web, mergedOn('2026-04-10')], [outside, mergedOn('2026-04-11', '2026-04-12')]),
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-  };
-  const now = () => new Date('2026-05-20T10:00:00Z');
-  const ports = {
-    ...stores,
-    fetchedActivity: createFetchedActivity({ ...stores, now }),
-    publicHolidays: new InMemoryPublicHolidays(),
     repositories: checkoutsAt({ web, '../outside': outside }),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    now,
     start: { repos: ['web'], migrations: [] },
-  };
-  return { ...stores, ports };
+  });
+  return { localCache: ports.localCache, ports };
 }
 
 const april = { since: '2026-04-01', until: '2026-04-30' };

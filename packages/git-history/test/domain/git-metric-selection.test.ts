@@ -1,6 +1,4 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource } from '#src/domain/index.ts';
 import { queryGitMetric, type GitMetricRequest } from '#src/domain/git-metric-query.ts';
 import { commit, NOW, other, ports, repository, WEEKDAYS } from '#test/domain/git-read.ts';
 
@@ -84,18 +82,10 @@ test('aRepositoryWithoutCommitsFailsTheQueryNamingIt', async () => {
 });
 
 test('aRepositoryWithoutADefaultBranchFailsTheQueryNamingIt', async () => {
-  const history = new InMemoryGitHistorySource();
-  history.failWith(repository.path, 'noDefaultBranch');
+  const gitPorts = ports();
+  gitPorts.history.failWith(repository.path, 'noDefaultBranch');
 
-  const query = queryGitMetric(
-    {
-      history,
-      repositories: { find: () => Promise.resolve([repository]) },
-      publicHolidays: new InMemoryPublicHolidays(),
-    },
-    march,
-    NOW,
-  );
+  const query = queryGitMetric(gitPorts, march, NOW);
 
   await expect(query).rejects.toThrow('acme/app has no default branch');
 });

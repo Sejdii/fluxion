@@ -7,6 +7,7 @@ import {
   InMemoryPullRequestSource,
   type RepositoryRef,
 } from '#src/domain/index.ts';
+import { sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const mayToDate: DateRange = { since: '2026-05-01', until: '2026-05-20' };
@@ -19,7 +20,7 @@ function startedAtNoonOn20May(): {
   advance(minutes: number): void;
 } {
   let now = new Date('2026-05-20T12:00:00Z');
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now);
   return { source, caching, advance: (minutes) => void (now = new Date(now.getTime() + minutes * MINUTE_MS)) };
 }

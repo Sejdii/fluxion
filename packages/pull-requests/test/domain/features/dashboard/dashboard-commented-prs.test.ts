@@ -1,16 +1,10 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf as metricPanelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
 import { parseWorkSchedule } from '@fluxion/insight';
 import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
@@ -41,13 +35,8 @@ function month(prefix: string, commented: number, uncommented: number, first = 1
 }
 
 async function dashboardOf(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  const source = sourceOf([repository, pullRequests]);
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository) });
   return readPullRequests(ports, { period: 'monthly', since: '2026-01-01', until: '2026-03-20', ...overrides }, now);
 }
 

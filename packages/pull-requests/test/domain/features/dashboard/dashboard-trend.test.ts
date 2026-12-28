@@ -1,14 +1,9 @@
-import { portsOver } from '#test/domain/repository-ports.ts';
+import { finding, portsOver } from '#test/domain/repository-ports.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  type Migration,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, type Migration, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
 import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
+import { sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
@@ -38,9 +33,8 @@ async function trendOf(
   overrides: Partial<DashboardRequest> = {},
   { at = now, migrations = [] }: { at?: Date; migrations?: Migration[] } = {},
 ) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  const ports = { ...portsOver(source, repository), migrations };
+  const source = sourceOf([repository, pullRequests]);
+  const ports = portsOver(portsOver({ pullRequests: source, repositories: finding(repository), migrations }));
   const request = { family: 'pr', period: 'monthly', since: '2025-01-01', until: '2025-12-31', ...overrides };
   const dashboard = await readPullRequests(ports, request, at);
   return dashboard.metrics.find((metric) => metric.id === metricId)?.trend;
@@ -262,8 +256,8 @@ test('yearsHaveNoQuarterSteps', async () => {
 });
 
 test('theDashboardNamesThePeriodItsTrendsAreCountedIn', async () => {
-  const source = new InMemoryPullRequestSource();
-  const ports = portsOver(source, repository);
+  const source = sourceOf();
+  const ports = portsOver(portsOver({ pullRequests: source, repositories: finding(repository) }));
 
   const dashboard = await readPullRequests(
     ports,

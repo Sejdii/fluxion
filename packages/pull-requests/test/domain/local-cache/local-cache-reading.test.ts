@@ -4,11 +4,11 @@ import {
   CachingPullRequestSource,
   DamagedEntryLog,
   InMemoryCache,
-  InMemoryLocalCache,
   withoutSaving,
   type RepositoryRef,
 } from '#src/domain/index.ts';
 import { mergedOn, sourceWith } from '#test/domain/repositories/migration-fixtures.ts';
+import { portsOver } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'ghe.example.com', owner: 'acme', name: 'app' };
 const april: DateRange = { since: '2026-04-01', until: '2026-04-30' };
@@ -17,7 +17,7 @@ const now = new Date('2026-05-20T12:00:00Z');
 
 function world() {
   const source = sourceWith([repository, mergedOn('2026-04-10', '2026-05-10')]);
-  const localCache = new InMemoryLocalCache();
+  const localCache = portsOver().localCache;
   const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now, withoutSaving(localCache));
   return { source, localCache, caching };
 }

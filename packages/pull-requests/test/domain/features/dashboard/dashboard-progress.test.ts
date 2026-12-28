@@ -1,14 +1,8 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test, vi } from 'vitest';
-import {
-  CachingPullRequestSource,
-  InMemoryCache,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { CachingPullRequestSource, InMemoryCache, type RepositoryRef } from '#src/domain/index.ts';
 import type { DashboardProgress } from '@fluxion/insight';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
@@ -16,12 +10,11 @@ const now = new Date('2026-03-20T10:00:00Z');
 const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-03-20' };
 
 function setup(...repositories: RepositoryRef[]) {
-  const source = new InMemoryPullRequestSource();
-  const ports = {
+  const source = sourceOf();
+  const ports = portsOver({
     pullRequests: new CachingPullRequestSource(source, new InMemoryCache(), () => now),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(...repositories),
-  };
+    repositories: finding(...repositories),
+  });
   const reported: DashboardProgress[] = [];
   const run = (since = request.since) =>
     readPullRequests(ports, { ...request, since }, now, (progress) => reported.push(progress));

@@ -1,5 +1,11 @@
-import { InMemoryAgentListSetting, type AgentListSetting } from '@fluxion/people';
-import { InMemoryPublicHolidays, type PublicHolidays, type GroupQuery, type WorkSchedule } from '@fluxion/insight';
+import { InMemoryAgentListSetting, type AgentListChanges, type AgentListSetting } from '@fluxion/people';
+import {
+  InMemoryPublicHolidays,
+  InMemorySprintSetting,
+  type PublicHolidays,
+  type GroupQuery,
+  type WorkSchedule,
+} from '@fluxion/insight';
 import {
   createGitHistoryGroup,
   InMemoryGitHistorySource,
@@ -18,11 +24,31 @@ export function commit(committedAt: string, additions: number, deletions: number
   return { committedAt, additions, deletions, isRevert, authorEmail: 'ann@acme.dev', coAuthorEmails: [] };
 }
 
-export function ports(commitsByPath: Record<string, CommitActivity[]>, repositories = [repository]) {
+export function ports(commitsByPath: Record<string, CommitActivity[]> = {}, repositories = [repository]) {
   const history = new InMemoryGitHistorySource();
   Object.entries(commitsByPath).forEach(([path, commits]) => history.set(path, commits));
-  const publicHolidays = new InMemoryPublicHolidays();
-  return { history, repositories: { find: () => Promise.resolve(repositories) }, publicHolidays };
+  const find = () => Promise.resolve(repositories);
+  return {
+    history,
+    gitHistory: history,
+    repositories: Object.assign(new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => repositories), { find }),
+    agentList: new InMemoryAgentListSetting(),
+    publicHolidays: new InMemoryPublicHolidays(),
+    sprint: new InMemorySprintSetting(),
+    now: () => NOW,
+  };
+}
+
+export function holidaysOf(holidays: ConstructorParameters<typeof InMemoryPublicHolidays>[0]) {
+  return new InMemoryPublicHolidays(holidays);
+}
+
+export function agentListOf(changes?: AgentListChanges) {
+  return new InMemoryAgentListSetting(changes);
+}
+
+export function sprintOf(sprint: ConstructorParameters<typeof InMemorySprintSetting>[0]) {
+  return new InMemorySprintSetting(sprint);
 }
 
 export async function queryGitDashboard(
@@ -35,14 +61,16 @@ export async function queryGitDashboard(
   request: GroupQuery,
   now: Date,
 ): Promise<GitDashboard> {
+  const defaults = ports();
   const group = createGitHistoryGroup({
+    ...defaults,
     gitHistory: gitPorts.history,
-    repositories: Object.assign(new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => []), {
+    repositories: Object.assign(defaults.repositories, {
       resolve: (path: string) => path,
       locate: () => gitPorts.repositories.find(),
     }),
-    agentList: gitPorts.agentList ?? new InMemoryAgentListSetting(),
-    publicHolidays: gitPorts.publicHolidays ?? new InMemoryPublicHolidays(),
+    agentList: gitPorts.agentList ?? defaults.agentList,
+    publicHolidays: gitPorts.publicHolidays ?? defaults.publicHolidays,
     now: () => now,
   });
   return (await group.read(request)) as GitDashboard;

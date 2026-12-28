@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource } from '#src/domain/index.ts';
+import type { InMemoryGitHistorySource } from '#src/domain/index.ts';
 import { gitGroup, groupAvailability } from '#test/domain/groups-over.ts';
+import { ports } from '#test/domain/git-read.ts';
 
 const notes = { path: 'notes', name: 'notes' };
 const app: { path: string; name: string; host?: string } = { path: 'app', name: 'acme/app', host: 'gitlab.com' };
@@ -13,7 +14,7 @@ function check(
 }
 
 test('listingTheGroupsReadsNoCommits', async () => {
-  const history = new InMemoryGitHistorySource();
+  const history = ports().history;
   history.defaultBranchCommits = () => Promise.reject(new Error('commits were read'));
 
   const groups = await groupAvailability([app], history);
@@ -22,7 +23,7 @@ test('listingTheGroupsReadsNoCommits', async () => {
 });
 
 test('gitHistoryNeedsNeitherGhNorARemote', async () => {
-  const history = new InMemoryGitHistorySource();
+  const history = ports().history;
   history.set('notes', [
     {
       committedAt: '2026-03-10T10:00:00Z',
@@ -47,7 +48,7 @@ test('gitHistoryNeedsNeitherGhNorARemote', async () => {
 });
 
 test('gitHistoryIsUnavailableWhenGitIsMissing', async () => {
-  const history = new InMemoryGitHistorySource();
+  const history = ports().history;
   history.failWith('app', 'noGit');
 
   expect(await check(history)).toMatchObject({
@@ -57,7 +58,7 @@ test('gitHistoryIsUnavailableWhenGitIsMissing', async () => {
 });
 
 test('gitHistoryIsUnavailableForARepositoryWithoutCommits', async () => {
-  const history = new InMemoryGitHistorySource();
+  const history = ports().history;
   history.set('app', []);
 
   expect(await check(history)).toMatchObject({
@@ -67,7 +68,7 @@ test('gitHistoryIsUnavailableForARepositoryWithoutCommits', async () => {
 });
 
 test('gitHistoryIsUnavailableWithoutADefaultBranch', async () => {
-  const history = new InMemoryGitHistorySource();
+  const history = ports().history;
   history.failWith('app', 'noDefaultBranch');
 
   expect(await check(history)).toMatchObject({
@@ -77,7 +78,7 @@ test('gitHistoryIsUnavailableWithoutADefaultBranch', async () => {
 });
 
 test('oneUnavailableRepositoryMakesTheWholeGroupUnavailable', async () => {
-  const history = new InMemoryGitHistorySource();
+  const history = ports().history;
   history.set('notes', [
     {
       committedAt: '2026-03-10T10:00:00Z',
@@ -97,7 +98,7 @@ test('oneUnavailableRepositoryMakesTheWholeGroupUnavailable', async () => {
 });
 
 test('gitHistoryOwnsLinesChangedAndCommits', () => {
-  const { listing } = gitGroup(new InMemoryGitHistorySource());
+  const { listing } = gitGroup(ports().history);
 
   expect(listing.metrics().map(({ id }) => id)).toEqual([
     'linesChanged',
@@ -109,13 +110,13 @@ test('gitHistoryOwnsLinesChangedAndCommits', () => {
 });
 
 test('gitHistoryDrawsAChartForEachOfItsMetrics', async () => {
-  const groups = await groupAvailability([app], new InMemoryGitHistorySource());
+  const groups = await groupAvailability([app], ports().history);
 
   expect(groups.map(({ id, chartCount }) => ({ id, chartCount }))).toEqual([{ id: 'git', chartCount: 5 }]);
 });
 
 test('aRefreshKeepsNoProblemOfARepository', async () => {
-  const history = new InMemoryGitHistorySource();
+  const history = ports().history;
   history.failWith('app', 'noGit');
   const group = gitGroup(history);
   await group.unavailableReason(app);

@@ -1,8 +1,7 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache, InMemoryRepositoryFinder } from '#src/domain/index.ts';
 import { api, mergedOn, sourceWith, web } from '#test/domain/repositories/merged-per-period.ts';
+import { finding, portsOver } from '#test/domain/repository-ports.ts';
 
 const now = new Date('2026-05-20T10:00:00Z');
 const march = { since: '2026-03-01', until: '2026-03-31' };
@@ -11,13 +10,8 @@ const request = { family: 'pr', period: 'monthly', since: '2026-03-01', until: '
 
 function world() {
   const source = sourceWith([web, mergedOn('2026-03-10')], [api, mergedOn('2026-04-10')]);
-  const localCache = new InMemoryLocalCache();
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(web, api),
-    localCache,
-  };
+  const localCache = portsOver().localCache;
+  const ports = portsOver({ pullRequests: source, repositories: finding(web, api), localCache });
   return { localCache, ports };
 }
 
