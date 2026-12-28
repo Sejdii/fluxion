@@ -1,8 +1,7 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import { InMemoryRepositoryFinder, type Migration } from '#src/domain/index.ts';
+import { type Migration } from '#src/domain/index.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import {
   api,
@@ -14,6 +13,7 @@ import {
   sourceWith,
   web,
 } from '#test/domain/repositories/merged-per-period.ts';
+import { finding, portsOver } from '#test/domain/repository-ports.ts';
 
 const onlyFrom: Migration = { repository: web, from: '2026-03-10' };
 const marchGap: Migration = {
@@ -27,12 +27,7 @@ function history() {
 }
 
 function dashboard(migrations: Migration[], since: string, until: string, source = history()) {
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(web),
-    migrations,
-  };
+  const ports = portsOver({ pullRequests: source, repositories: finding(web), migrations });
   return readPullRequests(ports, { family: 'pr', period: 'monthly', since, until }, now);
 }
 
@@ -137,12 +132,7 @@ test('aMigratedDashboardNamesOnlyTheSelectedRepositories', async () => {
 });
 
 test('anOverallValueOverAGapIsPartial', async () => {
-  const ports = {
-    pullRequests: history(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(web),
-    migrations: [hostWide],
-  };
+  const ports = portsOver({ pullRequests: history(), repositories: finding(web), migrations: [hostWide] });
 
   const result = await queryMetric(
     ports,

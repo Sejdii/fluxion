@@ -4,12 +4,12 @@ import {
   deletedAccount,
   CachingPullRequestSource,
   InMemoryCache,
-  InMemoryPullRequestSource,
   type FetchedPullRequest,
   type PullRequestActivity,
   type PullRequestSource,
   type RepositoryRef,
 } from '#src/domain/index.ts';
+import { sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const range: DateRange = { since: '2026-01-01', until: '2026-01-31' };
@@ -35,7 +35,7 @@ class CountingSource implements PullRequestSource {
   calls = 0;
   failNext = false;
   private release: (() => void) | undefined;
-  private readonly inner = new InMemoryPullRequestSource();
+  private readonly inner = sourceOf();
 
   constructor(private readonly gated = false) {
     this.inner.set(repository, [pullRequest(1)]);
@@ -150,14 +150,14 @@ test('shouldFetchASinglePullRequestFromTheSource', async () => {
 });
 
 test('inMemorySourceCanBeToldToFailWithADataError', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.failWith(new DataError('rate limit'));
 
   await expect(source.mergedPullRequests(repository, range)).rejects.toBeInstanceOf(DataError);
 });
 
 test('inMemorySourceRecoversWhenTheFailureIsCleared', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.failWith(new DataError('rate limit'));
   source.failWith();
 
@@ -165,7 +165,7 @@ test('inMemorySourceRecoversWhenTheFailureIsCleared', async () => {
 });
 
 test('inMemorySourceCountsTheFetchesItServes', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
 
   await source.mergedPullRequests(repository, range);
   await source.mergedPullRequests(repository, range);

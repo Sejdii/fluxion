@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { queryGitMetric } from '#src/domain/git-metric-query.ts';
-import { commit, NOW, ports, repository, WEEKDAYS } from '#test/domain/git-read.ts';
+import { commit, NOW, ports, repository, WEEKDAYS, historyOf } from '#test/domain/git-read.ts';
 
 test('theSizeOfADayIncludesTheNonWorkingDaysAfterIt', async () => {
   const friday = commit('2026-03-13T10:00:00Z', 4, 0);
@@ -14,7 +14,11 @@ test('theSizeOfADayIncludesTheNonWorkingDaysAfterIt', async () => {
     workSchedule: WEEKDAYS,
   };
 
-  const result = await queryGitMetric(ports({ [repository.path]: [friday, saturday] }), request, NOW);
+  const result = await queryGitMetric(
+    ports({ history: historyOf({ [repository.path]: [friday, saturday] }) }),
+    request,
+    NOW,
+  );
 
   expect(result.rows.map(({ period, value, change }) => [period, value, change])).toEqual([
     ['2026-03-13', 6, 6],

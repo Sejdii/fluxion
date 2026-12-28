@@ -1,8 +1,8 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { type WorkSchedule } from '@fluxion/insight';
-import { InMemoryGitHistorySource, type CommitActivity } from '#src/domain/index.ts';
+import type { CommitActivity } from '#src/domain/index.ts';
 import { queryGitMetric } from '#src/domain/git-metric-query.ts';
+import { ports, historyOf } from '#test/domain/git-read.ts';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
 const repository = { path: '/work/app', name: 'acme/app' };
@@ -14,15 +14,8 @@ function commit(committedAt: string, additions: number, deletions: number): Comm
 const EARLIER_YEAR = commit('2025-01-01T10:00:00Z', 1, 1);
 
 async function query(commits: CommitActivity[] = [EARLIER_YEAR], request: Record<string, unknown> = {}) {
-  const history = new InMemoryGitHistorySource();
-  history.set(repository.path, commits);
-  const ports = {
-    history,
-    repositories: { find: () => Promise.resolve([repository]) },
-    publicHolidays: new InMemoryPublicHolidays(),
-  };
   return queryGitMetric(
-    ports,
+    ports({ history: historyOf({ [repository.path]: commits }) }),
     {
       metric: 'linesChanged',
       statistic: 'total',
@@ -71,13 +64,7 @@ test('theCurrentPeriodIsMarkedInProgress', async () => {
 });
 
 test('aRepositoryTheHistoryKnowsNothingAboutHasNoCommits', async () => {
-  const ports = {
-    history: new InMemoryGitHistorySource(),
-    repositories: { find: () => Promise.resolve([repository]) },
-    publicHolidays: new InMemoryPublicHolidays(),
-  };
-
-  const result = await queryGitMetric(ports, { metric: 'linesChanged', statistic: 'total', period: 'overall' }, NOW);
+  const result = await queryGitMetric(ports(), { metric: 'linesChanged', statistic: 'total', period: 'overall' }, NOW);
 
   expect(result.rows[0]).toMatchObject({ n: 0, value: 0 });
 });

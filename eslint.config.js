@@ -84,6 +84,23 @@ const nullInDomain = [
 
 const bannedInDomain = [...cliSyntaxInDomain, ...nullInDomain];
 
+const NO_PORT_DOUBLE =
+  'Take this double from the port builder of the module (portsOver in pull-requests, ports in git-history), so that a new port changes the builder only.';
+const builtPortDoubles = `/^InMemory(${[
+  'AgentListSetting',
+  'AutoSaveSetting',
+  'Checkouts',
+  'ExportStore',
+  'GitHistorySource',
+  'LocalCache',
+  'PublicHolidays',
+  'PullRequestSource',
+  'RepositoryFinder',
+  'RepositoryLocator',
+  'SprintSetting',
+].join('|')})$/`;
+const portDoublesInTests = [{ selector: `NewExpression[callee.name=${builtPortDoubles}]`, message: NO_PORT_DOUBLE }];
+
 const NO_BEHAVIOUR = 'The index offers behaviour only through use cases. Export only types from a feature.';
 const fromBehaviour = '[source.value=/features\\u002F/]';
 const behaviourInIndex = [
@@ -217,6 +234,10 @@ export default defineConfig(
       'no-restricted-syntax': ['error', ...bannedInTests],
       'no-restricted-properties': ['error', ...bannedTestProperties],
     },
+  },
+  {
+    files: ['packages/{pull-requests,git-history}/test/**/*.test.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...bannedInTests, ...portDoublesInTests] },
   },
   {
     files: misplacedTests,

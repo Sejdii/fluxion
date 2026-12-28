@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache } from '#src/domain/index.ts';
 import { localCacheStatus } from '#src/domain/local-cache/local-cache-status.ts';
 import { api, oldWeb, web } from '#test/domain/repositories/migration-fixtures.ts';
+import { localCacheOf } from '#test/domain/repository-ports.ts';
 
 const march = { since: '2026-03-01', until: '2026-03-31' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
 
 test('theStatusOfAnEmptyLocalCacheHasNoRepositories', async () => {
-  expect(await localCacheStatus(new InMemoryLocalCache())).toEqual({ bytes: 0, months: 0, repositories: [] });
+  expect(await localCacheStatus(localCacheOf())).toEqual({ bytes: 0, months: 0, repositories: [] });
 });
 
 test('theStatusSumsTheMonthsAndSizeOfEveryRepository', async () => {
-  const localCache = new InMemoryLocalCache();
+  const localCache = localCacheOf();
   await localCache.write(web, march, []);
   await localCache.write(web, april, []);
   await localCache.write(api, april, []);
@@ -22,7 +22,7 @@ test('theStatusSumsTheMonthsAndSizeOfEveryRepository', async () => {
 });
 
 test('theStatusListsEachRepositoryByNameWithItsMonthsAndSize', async () => {
-  const localCache = new InMemoryLocalCache();
+  const localCache = localCacheOf();
   await localCache.write(web, march, []);
   await localCache.write(web, april, []);
   await localCache.write(api, april, []);
@@ -53,7 +53,7 @@ test('theStatusListsEachRepositoryByNameWithItsMonthsAndSize', async () => {
 });
 
 test('theStatusCountsTheMonthsSavedByAnOlderVersion', async () => {
-  const localCache = new InMemoryLocalCache();
+  const localCache = localCacheOf();
   await localCache.write(web, march, []);
   localCache.writeOutdated(web, april);
 
@@ -63,7 +63,7 @@ test('theStatusCountsTheMonthsSavedByAnOlderVersion', async () => {
 });
 
 test('theStatusMarksAFormerRepository', async () => {
-  const localCache = new InMemoryLocalCache();
+  const localCache = localCacheOf();
   await localCache.write(oldWeb, march, [], { former: true });
 
   const status = await localCacheStatus(localCache);

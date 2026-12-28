@@ -1,7 +1,6 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
-import { InMemoryRepositoryFinder, type Migration } from '#src/domain/index.ts';
+import { type Migration } from '#src/domain/index.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import {
   api,
@@ -12,6 +11,7 @@ import {
   sourceWith,
   web,
 } from '#test/domain/repositories/merged-per-period.ts';
+import { finding, portsOver } from '#test/domain/repository-ports.ts';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
 
@@ -77,12 +77,7 @@ test('anUnexpectedFailureOfAFormerRepositoryIsNotWrapped', async () => {
 });
 
 test('currentRepositoriesStillNeedOneHostAndAFormerOneIsPointedOut', async () => {
-  const ports = {
-    pullRequests: sourceWith(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(api, oldWeb),
-    migrations: [hostWide],
-  };
+  const ports = portsOver({ pullRequests: sourceWith(), repositories: finding(api, oldWeb), migrations: [hostWide] });
 
   const result = queryMetric(
     ports,
@@ -104,12 +99,7 @@ test('currentRepositoriesStillNeedOneHostAndAFormerOneIsPointedOut', async () =>
 });
 
 test('aClonePointingAtANamedFormerRepositoryIsPointedOut', async () => {
-  const ports = {
-    pullRequests: sourceWith(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(api, oldWeb),
-    migrations: [named],
-  };
+  const ports = portsOver({ pullRequests: sourceWith(), repositories: finding(api, oldWeb), migrations: [named] });
 
   const result = queryMetric(
     ports,
@@ -122,12 +112,7 @@ test('aClonePointingAtANamedFormerRepositoryIsPointedOut', async () => {
 
 test('anEntryWithoutFormerRepositoriesAddsNoHintToTheMixedHostsError', async () => {
   const onlyFrom: Migration = { repository: api, from: '2026-03-10' };
-  const ports = {
-    pullRequests: sourceWith(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(api, oldWeb),
-    migrations: [onlyFrom],
-  };
+  const ports = portsOver({ pullRequests: sourceWith(), repositories: finding(api, oldWeb), migrations: [onlyFrom] });
 
   const result = queryMetric(
     ports,

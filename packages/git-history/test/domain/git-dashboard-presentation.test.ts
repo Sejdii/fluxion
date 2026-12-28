@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import { commit, NOW, ports, queryGitDashboard, repository } from '#test/domain/git-read.ts';
+import { commit, NOW, ports, queryGitDashboard, repository, historyOf } from '#test/domain/git-read.ts';
 
 async function metricOf(id: string) {
   const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-01-10T10:00:00Z', 1, 0)] }),
+    ports({ history: historyOf({ [repository.path]: [commit('2026-01-10T10:00:00Z', 1, 0)] }) }),
     request,
     NOW,
   );

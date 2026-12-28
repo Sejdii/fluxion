@@ -1,12 +1,20 @@
 import { expect, test } from 'vitest';
-import { InMemoryGitHistorySource } from '#src/domain/index.ts';
-import { commit, EARLIER, NOW, ports, queryGitDashboard, repository, WEEKDAYS } from '#test/domain/git-read.ts';
+import {
+  commit,
+  EARLIER,
+  NOW,
+  ports,
+  queryGitDashboard,
+  repository,
+  WEEKDAYS,
+  historyOf,
+} from '#test/domain/git-read.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
 
 test('theResultHasElevenMetricsTotalsFirstThenDailyRatesSharesAndSizes', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 5, 2)] }),
+    ports({ history: historyOf({ [repository.path]: [commit('2026-02-10T10:00:00Z', 5, 2)] }) }),
     request,
     NOW,
   );
@@ -27,14 +35,18 @@ test('theResultHasElevenMetricsTotalsFirstThenDailyRatesSharesAndSizes', async (
 });
 
 test('anEmptyRangeCarriesItsOwnMessage', async () => {
-  const dashboard = await queryGitDashboard(ports({ [repository.path]: [EARLIER] }), request, NOW);
+  const dashboard = await queryGitDashboard(
+    ports({ history: historyOf({ [repository.path]: [EARLIER] }) }),
+    request,
+    NOW,
+  );
 
   expect(dashboard.n).toBe(0);
   expect(dashboard.emptyMessage).toBe('No commits in this range');
 });
 
 test('aShallowCloneBecomesAWarningNotice', async () => {
-  const history = new InMemoryGitHistorySource();
+  const history = historyOf();
   history.set(repository.path, [commit('2026-02-10T10:00:00Z', 1, 1)]);
   history.markShallow(repository.path);
   const dashboard = await queryGitDashboard(
@@ -54,7 +66,7 @@ test('aShallowCloneBecomesAWarningNotice', async () => {
 
 test('aRangeWithoutWorkingDaysGetsOneNoticeAboutTheMissingDailyRate', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [EARLIER] }),
+    ports({ history: historyOf({ [repository.path]: [EARLIER] }) }),
     { period: 'overall', since: '2026-03-07', until: '2026-03-08', workSchedule: WEEKDAYS },
     NOW,
   );
@@ -66,7 +78,7 @@ test('aRangeWithoutWorkingDaysGetsOneNoticeAboutTheMissingDailyRate', async () =
 
 test('aPeriodWithoutWorkingDaysGetsANoticeAboutTheGap', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-01-03T10:00:00Z', 4, 0)] }),
+    ports({ history: historyOf({ [repository.path]: [commit('2026-01-03T10:00:00Z', 4, 0)] }) }),
     { period: 'weekly', since: '2026-01-03', until: '2026-02-28', workSchedule: WEEKDAYS },
     NOW,
   );
@@ -77,7 +89,11 @@ test('aPeriodWithoutWorkingDaysGetsANoticeAboutTheGap', async () => {
 });
 
 test('withoutAShallowCloneOrAGapThereAreNoPanels', async () => {
-  const dashboard = await queryGitDashboard(ports({ [repository.path]: [EARLIER] }), request, NOW);
+  const dashboard = await queryGitDashboard(
+    ports({ history: historyOf({ [repository.path]: [EARLIER] }) }),
+    request,
+    NOW,
+  );
 
   expect(dashboard.panels).toEqual([]);
 });

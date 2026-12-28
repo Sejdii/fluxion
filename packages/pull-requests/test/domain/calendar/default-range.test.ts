@@ -1,23 +1,14 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import {
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type MetricRequest,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { type MetricRequest, type RepositoryRef } from '#src/domain/index.ts';
 import type { DateRange } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
 
 async function rangeOf(overrides: Partial<MetricRequest>): Promise<DateRange> {
-  const ports = {
-    pullRequests: new InMemoryPullRequestSource(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  const ports = portsOver({ pullRequests: sourceOf(), repositories: finding(repository) });
   const request = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', ...overrides };
 
   const result = await queryMetric(ports, request, now);

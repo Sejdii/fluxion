@@ -1,11 +1,15 @@
 import { expect, test } from 'vitest';
 import type { CommitActivity } from '#src/domain/index.ts';
-import { commit, metricById, NOW, ports, queryGitDashboard, repository } from '#test/domain/git-read.ts';
+import { commit, metricById, NOW, ports, queryGitDashboard, repository, historyOf } from '#test/domain/git-read.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-05-20' };
 
 async function totalLines(commits: CommitActivity[], overrides: Partial<typeof request> = {}) {
-  const dashboard = await queryGitDashboard(ports({ [repository.path]: commits }), { ...request, ...overrides }, NOW);
+  const dashboard = await queryGitDashboard(
+    ports({ history: historyOf({ [repository.path]: commits }) }),
+    { ...request, ...overrides },
+    NOW,
+  );
   return metricById(dashboard, 'totalLines');
 }
 
@@ -63,7 +67,11 @@ test('aRiseInTotalLinesIsNeitherGoodNorBad', async () => {
 });
 
 async function dashboardOfOneCommit() {
-  return queryGitDashboard(ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 1, 0)] }), request, NOW);
+  return queryGitDashboard(
+    ports({ history: historyOf({ [repository.path]: [commit('2026-02-10T10:00:00Z', 1, 0)] }) }),
+    request,
+    NOW,
+  );
 }
 
 test('totalLinesSitsRightAfterLinesChanged', async () => {

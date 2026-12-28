@@ -12,13 +12,16 @@ import {
   WEEKDAYS,
   other,
   type Part,
+  historyOf,
+  finding,
 } from '#test/domain/git-read.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
+const TWO_MONTHS = [commit('2026-01-10T10:00:00Z', 5, 2), commit('2026-02-10T10:00:00Z', 1, 4)];
 
 test('everyPartCarriesTheTotalsOfEveryPeriod', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-01-10T10:00:00Z', 5, 2), commit('2026-02-10T10:00:00Z', 1, 4)] }),
+    ports({ history: historyOf({ [repository.path]: TWO_MONTHS }) }),
     request,
     NOW,
   );
@@ -46,7 +49,7 @@ test('everyPartCarriesTheTotalsOfEveryPeriod', async () => {
 
 test('theSingleValueOfEachPartIsItsTotalOverTheRange', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-01-10T10:00:00Z', 5, 2), commit('2026-02-10T10:00:00Z', 1, 4)] }),
+    ports({ history: historyOf({ [repository.path]: TWO_MONTHS }) }),
     request,
     NOW,
   );
@@ -59,13 +62,13 @@ test('theSingleValueOfEachPartIsItsTotalOverTheRange', async () => {
 
 test('repositoriesArePooled', async () => {
   const dashboard = await queryGitDashboard(
-    ports(
-      {
+    ports({
+      history: historyOf({
         [repository.path]: [commit('2026-01-10T10:00:00Z', 1, 0)],
         [other.path]: [commit('2026-01-11T10:00:00Z', 2, 0)],
-      },
-      [repository, other],
-    ),
+      }),
+      repositories: finding(repository, other),
+    }),
     request,
     NOW,
   );
@@ -79,7 +82,7 @@ test('theTrendOfEachPartFollowsTheTotalRulesOfPullRequestsMerged', async () => {
     commit(`2025-${String(index + 1).padStart(2, '0')}-10T10:00:00Z`, lines * 10, 0),
   );
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: growing }),
+    ports({ history: historyOf({ [repository.path]: growing }) }),
     { period: 'monthly', since: '2025-01-01', until: '2025-06-30' },
     NOW,
   );
@@ -100,7 +103,7 @@ function endsOf(dashboard: Awaited<ReturnType<typeof queryGitDashboard>>): strin
 test('aPeriodInProgressIsMarkedAndLeftOutOfTheTrend', async () => {
   const commits = [...monthly([10, 10, 10, 10, 10, 10, 10, 10, 10, 10]), commit('2026-01-10T10:00:00Z', 999, 0)];
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: commits }),
+    ports({ history: historyOf({ [repository.path]: commits }) }),
     { period: 'monthly', since: '2025-01-01', until: '2026-05-20' },
     NOW,
   );
@@ -112,7 +115,7 @@ test('aPeriodInProgressIsMarkedAndLeftOutOfTheTrend', async () => {
 
 test('aPeriodOnlyPartlyInsideTheRangeIsMarkedPartialAndLeftOutOfTheTrend', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: monthly([900, 10, 10, 10, 10, 10, 10, 10, 10, 10]) }),
+    ports({ history: historyOf({ [repository.path]: monthly([900, 10, 10, 10, 10, 10, 10, 10, 10, 10]) }) }),
     { period: 'monthly', since: '2025-01-15', until: '2025-12-31' },
     NOW,
   );
@@ -124,14 +127,14 @@ test('aPeriodOnlyPartlyInsideTheRangeIsMarkedPartialAndLeftOutOfTheTrend', async
 });
 
 test('aUnavailableRepositoryFailsTheQueryWithItsReason', async () => {
-  const unavailable = ports({ [repository.path]: [EARLIER] });
+  const unavailable = ports({ history: historyOf({ [repository.path]: [EARLIER] }) });
   unavailable.history.failWith(repository.path, 'noGit');
 
   await expect(queryGitDashboard(unavailable, request, NOW)).rejects.toThrow('acme/app needs git');
 });
 
 test('theDayPeriodNeedsARangeOfAtMostTheDayPeriodLimit', async () => {
-  const history = ports({ [repository.path]: [commit('2026-01-10T10:00:00Z', 1, 1)] });
+  const history = ports({ history: historyOf({ [repository.path]: [commit('2026-01-10T10:00:00Z', 1, 1)] }) });
 
   await expect(
     queryGitDashboard(history, { period: 'daily', since: '2025-01-01', until: '2026-01-01' }, NOW),
@@ -140,7 +143,7 @@ test('theDayPeriodNeedsARangeOfAtMostTheDayPeriodLimit', async () => {
 
 test('everyPartCarriesTheDailyRateOfEveryPeriodBesideTheTotal', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 20, 8)] }),
+    ports({ history: historyOf({ [repository.path]: [commit('2026-02-10T10:00:00Z', 20, 8)] }) }),
     request,
     NOW,
   );
@@ -160,7 +163,7 @@ test('everyPartCarriesTheDailyRateOfEveryPeriodBesideTheTotal', async () => {
 
 test('theDailyRateOfTheRangeIsItsTotalOverAllItsDaysNotAnAverageOfRates', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 120, 0)] }),
+    ports({ history: historyOf({ [repository.path]: [commit('2026-02-10T10:00:00Z', 120, 0)] }) }),
     request,
     NOW,
   );
@@ -172,7 +175,11 @@ test('theDailyRateOfTheRangeIsItsTotalOverAllItsDaysNotAnAverageOfRates', async 
 
 test('aPartialPeriodTakesPartInTheDailyRateTrendButNotInTheTotalTrend', async () => {
   const weeks = { period: 'weekly', since: '2026-01-07', until: '2026-02-28' };
-  const dashboard = await queryGitDashboard(ports({ [repository.path]: [EARLIER] }), weeks, NOW);
+  const dashboard = await queryGitDashboard(
+    ports({ history: historyOf({ [repository.path]: [EARLIER] }) }),
+    weeks,
+    NOW,
+  );
 
   const changed = metricOf(dashboard, 'changed');
   const changedPerDay = metricOf(dashboard, 'changed', true);
@@ -183,7 +190,7 @@ test('aPartialPeriodTakesPartInTheDailyRateTrendButNotInTheTotalTrend', async ()
 
 test('thePeriodInProgressIsLeftOutOfTheDailyRateTrend', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [EARLIER] }),
+    ports({ history: historyOf({ [repository.path]: [EARLIER] }) }),
     { period: 'weekly', since: '2026-04-06', until: '2026-05-24' },
     NOW,
   );
@@ -196,7 +203,7 @@ test('thePeriodInProgressIsLeftOutOfTheDailyRateTrend', async () => {
 test('aPeriodWithoutWorkingDaysHasNoValueAndIsLeftOutOfTheTrend', async () => {
   const weekend = '2026-01-03T10:00:00Z';
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit(weekend, 4, 0)] }),
+    ports({ history: historyOf({ [repository.path]: [commit(weekend, 4, 0)] }) }),
     { period: 'weekly', since: '2026-01-03', until: '2026-02-28', workSchedule: WEEKDAYS },
     NOW,
   );
@@ -216,7 +223,7 @@ test('aPeriodWithoutWorkingDaysHasNoValueAndIsLeftOutOfTheTrend', async () => {
 
 test('aRangeWithoutWorkingDaysHasNoSingleDailyRate', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [EARLIER] }),
+    ports({ history: historyOf({ [repository.path]: [EARLIER] }) }),
     { period: 'overall', since: '2026-03-07', until: '2026-03-08', workSchedule: WEEKDAYS },
     NOW,
   );
@@ -233,7 +240,7 @@ test('commitsCarryATotalPerPeriodARangeValueAndATrend', async () => {
     Array.from({ length: count }, () => commit(`2025-${String(index + 1).padStart(2, '0')}-10T10:00:00Z`, 1, 0)),
   );
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: growing }),
+    ports({ history: historyOf({ [repository.path]: growing }) }),
     { period: 'monthly', since: '2025-01-01', until: '2025-06-30' },
     NOW,
   );
@@ -248,7 +255,7 @@ test('commitsCarryATotalPerPeriodARangeValueAndATrend', async () => {
 
 test('theDailyRateOfCommitsCountsWorkingDaysAndHasAGapWithoutThem', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-01-03T10:00:00Z', 4, 0)] }),
+    ports({ history: historyOf({ [repository.path]: [commit('2026-01-03T10:00:00Z', 4, 0)] }) }),
     { period: 'weekly', since: '2026-01-03', until: '2026-01-16', workSchedule: WEEKDAYS },
     NOW,
   );

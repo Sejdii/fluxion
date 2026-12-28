@@ -1,15 +1,10 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import {
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  MixedHostsError,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { MixedHostsError, type RepositoryRef } from '#src/domain/index.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const app: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const api: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
@@ -21,11 +16,7 @@ const BY_HOST = new Map([
 ]);
 
 function portsOf(...repositories: RepositoryRef[]): MetricPorts {
-  return {
-    pullRequests: new InMemoryPullRequestSource(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(...repositories),
-  };
+  return portsOver({ pullRequests: sourceOf(), repositories: finding(...repositories) });
 }
 
 test('metricOverSeveralHostsIsAUsageError', async () => {

@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
-import { Account, InMemoryRepositoryFinder, type FetchedPullRequest, type MetricRequest } from '#src/domain/index.ts';
-import { InMemoryPublicHolidays, UsageError } from '@fluxion/insight';
+import { Account, type FetchedPullRequest, type MetricRequest } from '#src/domain/index.ts';
+import { UsageError } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { now, portsOf, pullRequest } from '#test/domain/features/query-metric/agent-fixtures.ts';
 import { hostWide, oldWeb, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
+import { finding, portsOver } from '#test/domain/repository-ports.ts';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 const A_MONDAY = '2026-03-02T09:00:00Z';
@@ -147,12 +148,11 @@ test('aMetricWithoutABreakdownRejectsWeekdays', async () => {
 });
 
 test('aRangeWithMissingMigratedHistoryIsFlaggedAsPartial', async () => {
-  const ports = {
+  const ports = portsOver({
     pullRequests: sourceWith([oldWeb, []], [web, []]),
-    repositories: new InMemoryRepositoryFinder(web),
-    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: finding(web),
     migrations: [hostWide],
-  };
+  });
 
   const result = await queryMetric(ports, request, now);
 

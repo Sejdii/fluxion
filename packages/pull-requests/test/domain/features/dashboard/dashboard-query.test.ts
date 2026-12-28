@@ -1,16 +1,10 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import { DataError, LOW_SAMPLE_THRESHOLD, UsageError } from '@fluxion/insight';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, InMemoryPullRequestSource, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
 import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
@@ -32,13 +26,8 @@ function mergedAt(timestamp: string, number: number, additions = 1): PullRequest
 }
 
 function portsWith(...pullRequests: PullRequestActivity[]): MetricPorts {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  return {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  const source = sourceOf([repository, pullRequests]);
+  return portsOver({ pullRequests: source, repositories: finding(repository) });
 }
 
 function request(overrides: Partial<DashboardRequest> = {}): DashboardRequest {
@@ -171,17 +160,8 @@ test('metricsCarryNoChangeAgainstAPreviousRange', async () => {
 });
 
 async function loadedSource(): Promise<InMemoryPullRequestSource> {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, [mergedAt('2026-03-01T10:00:00Z', 1)]);
-  await readPullRequests(
-    {
-      pullRequests: source,
-      publicHolidays: new InMemoryPublicHolidays(),
-      repositories: new InMemoryRepositoryFinder(repository),
-    },
-    request(),
-    now,
-  );
+  const source = sourceOf([repository, [mergedAt('2026-03-01T10:00:00Z', 1)]]);
+  await readPullRequests(portsOver({ pullRequests: source, repositories: finding(repository) }), request(), now);
   return source;
 }
 
@@ -222,11 +202,7 @@ test('failingRepositoryIsNamedInTheDataError', async () => {
     repositoryExists: () => Promise.resolve(true),
     pullRequest: () => Promise.resolve(undefined),
   };
-  const ports = {
-    pullRequests: failing,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  const ports = portsOver({ pullRequests: failing, repositories: finding(repository) });
 
   await expect(readPullRequests(ports, request(), now)).rejects.toThrow('acme/app: boom');
 });

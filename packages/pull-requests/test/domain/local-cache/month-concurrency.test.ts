@@ -3,12 +3,12 @@ import { DataError } from '@fluxion/insight';
 import {
   CachingPullRequestSource,
   InMemoryCache,
-  InMemoryPullRequestSource,
   type FetchedPullRequest,
   type PullRequestActivity,
   type PullRequestSource,
   type RepositoryRef,
 } from '#src/domain/index.ts';
+import { sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const wholeYear = { since: '2025-01-01', until: '2025-12-31' };
@@ -80,7 +80,7 @@ test('shouldNotStoreAFetchThatWasStartedBeforeClear', async () => {
 });
 
 test('shouldStartNoFurtherMonthsOnceOneHasFailed', async () => {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.failMonth('2025-01', new DataError('HTTP 502'));
 
   await expect(

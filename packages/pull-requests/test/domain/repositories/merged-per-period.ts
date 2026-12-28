@@ -1,6 +1,4 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import {
-  InMemoryRepositoryFinder,
   type InMemoryPullRequestSource,
   type MetricRequest,
   type Migration,
@@ -8,6 +6,7 @@ import {
 } from '#src/domain/index.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { now, web } from '#test/domain/repositories/migration-fixtures.ts';
+import { finding, portsOver } from '#test/domain/repository-ports.ts';
 
 export * from '#test/domain/repositories/migration-fixtures.ts';
 
@@ -17,12 +16,7 @@ export function mergedPerPeriod(
   overrides: Partial<MetricRequest> = {},
   repositories: RepositoryRef[] = [web],
 ) {
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(...repositories),
-    migrations,
-  };
+  const ports = portsOver({ pullRequests: source, repositories: finding(...repositories), migrations });
   const request = {
     family: 'pr',
     metric: 'prsMerged',

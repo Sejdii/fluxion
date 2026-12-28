@@ -1,16 +1,15 @@
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache, InMemoryRepositoryFinder } from '#src/domain/index.ts';
 import { saveRangeToLocalCache } from '#src/domain/local-cache/save-range.ts';
 import { mergedOn, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
+import { finding, portsOver } from '#test/domain/repository-ports.ts';
 
 const now = new Date('2026-05-20T12:00:00Z');
 const april = { since: '2026-04-01', until: '2026-04-30' };
 
 function world() {
   const source = sourceWith([web, mergedOn('2026-03-15', '2026-04-10', '2026-05-10')]);
-  const localCache = new InMemoryLocalCache();
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), localCache };
-  return { source, localCache, ports };
+  const ports = portsOver({ pullRequests: source, repositories: finding(web) });
+  return { source, localCache: ports.localCache, ports };
 }
 
 test('everyEndedMonthOfTheRangeIsSavedWhole', async () => {

@@ -1,16 +1,8 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { InMemoryAgentListSetting } from '@fluxion/people';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type MetricRequest,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, type MetricRequest, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
 import { UsageError } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
@@ -33,14 +25,8 @@ function mergedBy(number: number, login: string): PullRequestActivity {
 }
 
 function query(overrides: Partial<MetricRequest> = {}) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, [mergedBy(1, 'claude'), mergedBy(2, 'ann')]);
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-    agentList: new InMemoryAgentListSetting(),
-  };
+  const source = sourceOf([repository, [mergedBy(1, 'claude'), mergedBy(2, 'ann')]]);
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository) });
   const request = {
     family: 'pr',
     metric: 'agentPrs',
@@ -74,15 +60,9 @@ test('onlyAuthorIsAUsageErrorForOtherMetrics', async () => {
 });
 
 test('anUnreadableAgentListDoesNotBreakOtherMetrics', async () => {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, [mergedBy(1, 'ann')]);
+  const source = sourceOf([repository, [mergedBy(1, 'ann')]]);
   const agentList = { get: () => Promise.reject(new UsageError('Invalid agent list')) };
-  const ports = {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-    agentList,
-  };
+  const ports = portsOver({ pullRequests: source, repositories: finding(repository), agentList });
   const request = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', since: '2026-02-01' };
 
   const result = await queryMetric(ports, request, now);

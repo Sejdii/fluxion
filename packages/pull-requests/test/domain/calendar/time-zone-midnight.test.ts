@@ -1,11 +1,8 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
   deletedAccount,
-  InMemoryExportStore,
   InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
   type Migration,
   type PullRequestActivity,
   type RepositoryRef,
@@ -13,6 +10,7 @@ import {
 import { parseWorkSchedule, type DashboardProgress } from '@fluxion/insight';
 import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
+import { finding, portsOver, sourceOf, exportsOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const former: RepositoryRef = { ...repository, name: 'old-app' };
@@ -39,7 +37,7 @@ function mergedAt(timestamp: string, number: number): PullRequestActivity {
 }
 
 function sourceWith(...timestamps: string[]): InMemoryPullRequestSource {
-  const source = new InMemoryPullRequestSource();
+  const source = sourceOf();
   source.set(
     repository,
     timestamps.map((timestamp, index) => mergedAt(timestamp, index + 1)),
@@ -48,11 +46,7 @@ function sourceWith(...timestamps: string[]): InMemoryPullRequestSource {
 }
 
 function portsOf(source: InMemoryPullRequestSource): MetricPorts {
-  return {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  return portsOver({ pullRequests: source, repositories: finding(repository) });
 }
 
 async function countedSpanOf(date: string, timeZone: string) {
@@ -118,7 +112,7 @@ test('theDashboardOfAZoneBehindUtcLoadsTheMergesOfItsCalendarDates', async () =>
 });
 
 test('exportedHistoryFollowsTheZonedBoundaries', async () => {
-  const exports = new InMemoryExportStore();
+  const exports = exportsOf();
   exports.put('old.json', {
     repository: former,
     until: '2026-06-30',

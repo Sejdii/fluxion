@@ -4,13 +4,14 @@ import { UsageError } from '@fluxion/insight';
 import { clearLocalCache } from '#src/domain/local-cache/clear-local-cache.ts';
 import { localCacheStatus } from '#src/domain/local-cache/local-cache-status.ts';
 import { api, web } from '#test/domain/repositories/migration-fixtures.ts';
+import { localCacheOf } from '#test/domain/repository-ports.ts';
 
 const docs = { ...web, name: 'docs' };
 const march = { since: '2026-03-01', until: '2026-03-31' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
 
 async function filledLocalCache(): Promise<InMemoryLocalCache> {
-  const localCache = new InMemoryLocalCache();
+  const localCache = localCacheOf();
   await localCache.write(web, march, []);
   await localCache.write(web, april, []);
   await localCache.write(api, april, []);
@@ -67,7 +68,7 @@ test('clearingARepositoryThatIsNotInTheLocalCacheIsAUsageError', async () => {
 });
 
 test('clearingARepositoryFromAnEmptyLocalCacheIsAUsageError', async () => {
-  await expect(clearLocalCache(new InMemoryLocalCache(), docs)).rejects.toThrow(
+  await expect(clearLocalCache(localCacheOf(), docs)).rejects.toThrow(
     new UsageError('The local cache holds nothing for new.ghe.com/team/docs'),
   );
 });

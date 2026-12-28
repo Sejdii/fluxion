@@ -9,6 +9,8 @@ import {
   ports,
   queryGitDashboard,
   repository,
+  historyOf,
+  finding,
 } from '#test/domain/git-read.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
@@ -22,7 +24,9 @@ function revertsIn(month: string, reverts: number, others: number): CommitActivi
 
 test('theRevertRateIsTheShareOfRevertCommitsPerPeriodAndOverTheRange', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [...revertsIn('2026-01', 1, 3), ...revertsIn('2026-02', 0, 5)] }),
+    ports({
+      history: historyOf({ [repository.path]: [...revertsIn('2026-01', 1, 3), ...revertsIn('2026-02', 0, 5)] }),
+    }),
     request,
     NOW,
   );
@@ -39,7 +43,11 @@ test('theRevertRateIsTheShareOfRevertCommitsPerPeriodAndOverTheRange', async () 
 });
 
 test('aPeriodWithOnlyRevertsHasARateOf100Percent', async () => {
-  const dashboard = await queryGitDashboard(ports({ [repository.path]: revertsIn('2026-01', 2, 0) }), request, NOW);
+  const dashboard = await queryGitDashboard(
+    ports({ history: historyOf({ [repository.path]: revertsIn('2026-01', 2, 0) }) }),
+    request,
+    NOW,
+  );
 
   expect(metricById(dashboard, 'revertRate').rows[0]).toMatchObject({
     values: { share: 100 },
@@ -49,10 +57,10 @@ test('aPeriodWithOnlyRevertsHasARateOf100Percent', async () => {
 
 test('theRevertRateIsPooledOverRepositories', async () => {
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: revertsIn('2026-01', 1, 0), [other.path]: revertsIn('2026-01', 0, 3) }, [
-      repository,
-      other,
-    ]),
+    ports({
+      history: historyOf({ [repository.path]: revertsIn('2026-01', 1, 0), [other.path]: revertsIn('2026-01', 0, 3) }),
+      repositories: finding(repository, other),
+    }),
     request,
     NOW,
   );
@@ -67,7 +75,7 @@ test('periodsWithoutCommitsAreLeftOutOfTheRevertRateTrend', async () => {
   const months = ['2025-01', '2025-02', '2025-03', '2025-04', '2025-06', '2025-07', '2025-08'];
   const commits = months.flatMap((month, index) => revertsIn(month, index, 10 - index));
   const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: commits }),
+    ports({ history: historyOf({ [repository.path]: commits }) }),
     { period: 'monthly', since: '2025-01-01', until: '2025-08-31' },
     NOW,
   );
@@ -78,7 +86,11 @@ test('periodsWithoutCommitsAreLeftOutOfTheRevertRateTrend', async () => {
 });
 
 test('theRevertRateIsPartOfTheListOfMetrics', async () => {
-  const dashboard = await queryGitDashboard(ports({ [repository.path]: [EARLIER] }), request, NOW);
+  const dashboard = await queryGitDashboard(
+    ports({ history: historyOf({ [repository.path]: [EARLIER] }) }),
+    request,
+    NOW,
+  );
 
   expect(dashboard.metrics.map(({ id }) => id)).toContain('revertRate');
 });

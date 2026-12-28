@@ -1,17 +1,10 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import {
-  Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
-  type MetricRequest,
-  type PullRequestActivity,
-  type RepositoryRef,
-} from '#src/domain/index.ts';
+import { Account, type MetricRequest, type PullRequestActivity, type RepositoryRef } from '#src/domain/index.ts';
 import { UsageError, parseWorkSchedule } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
+import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
@@ -34,13 +27,8 @@ function mergedAt(timestamp: string, number = 1, additions = 1): PullRequestActi
 }
 
 function portsWith(...pullRequests: PullRequestActivity[]): MetricPorts {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  return {
-    pullRequests: source,
-    publicHolidays: new InMemoryPublicHolidays(),
-    repositories: new InMemoryRepositoryFinder(repository),
-  };
+  const source = sourceOf([repository, pullRequests]);
+  return portsOver({ pullRequests: source, repositories: finding(repository) });
 }
 
 function request(overrides: Partial<MetricRequest> = {}): MetricRequest {

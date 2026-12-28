@@ -1,26 +1,16 @@
-import {
-  createDashboardUseCases,
-  InMemoryPublicHolidays,
-  InMemorySprintSetting,
-  type DashboardUseCasePorts,
-} from '@fluxion/insight';
+import { createDashboardUseCases, type DashboardUseCasePorts } from '@fluxion/insight';
 import {
   deletedAccount,
-  createFetchedActivity,
   createPullRequestGroup,
-  InMemoryAutoSaveSetting,
-  InMemoryExportStore,
-  InMemoryLocalCache,
-  InMemoryPullRequestSource,
   type PullRequestActivity,
   type LocalCacheUseCasePorts,
   type PullRequestGroupPorts,
   type RepositoryRef,
   type StartingValues,
 } from '#src/domain/index.ts';
-import { InMemoryAgentListSetting } from '@fluxion/people';
 import { selectRepositories } from '@fluxion/workspace';
 import { checkoutsAt } from '#test/domain/in-memory-folder.ts';
+import { portsOver } from '#test/domain/repository-ports.ts';
 
 export const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 export const outside: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'outside' };
@@ -54,27 +44,13 @@ export function dashboardOver(ports: WorldPorts) {
 }
 
 export function world(start?: Partial<StartingValues>) {
-  const pullRequests = new InMemoryPullRequestSource();
-  pullRequests.set(web, [mergedOn('2026-04-10')]);
-  pullRequests.set(outside, [mergedOn('2026-04-11', 2), mergedOn('2026-04-12', 3)]);
-  const stores = {
-    pullRequests,
-    localCache: new InMemoryLocalCache(),
-    autoSave: new InMemoryAutoSaveSetting(),
-    sprint: new InMemorySprintSetting(),
-    agentList: new InMemoryAgentListSetting(),
-  };
-  const now = () => new Date('2026-05-20T10:00:00Z');
-  const ports: WorldPorts = {
-    ...stores,
-    fetchedActivity: createFetchedActivity({ ...stores, now }),
+  const ports = portsOver({
     repositories: checkoutsAt({ web, '../outside': outside }),
-    githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
-    readMigrations: () => Promise.resolve([]),
-    exportStore: () => new InMemoryExportStore(),
-    publicHolidays: new InMemoryPublicHolidays(),
-    now,
     start: { repos: ['web'], migrations: [], ...start },
-  };
-  return { ...stores, ports };
+  });
+  ports.pullRequests.set(web, [mergedOn('2026-04-10')]);
+  ports.pullRequests.set(outside, [mergedOn('2026-04-11', 2), mergedOn('2026-04-12', 3)]);
+  const { pullRequests, localCache, autoSave, sprint, agentList } = ports;
+  const worldPorts: WorldPorts = ports;
+  return { pullRequests, localCache, autoSave, sprint, agentList, ports: worldPorts };
 }

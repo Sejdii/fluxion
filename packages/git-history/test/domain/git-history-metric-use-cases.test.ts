@@ -1,22 +1,13 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { InMemorySprintSetting } from '@fluxion/insight';
-import { InMemoryAgentListSetting } from '@fluxion/people';
-import { IN_MEMORY_WORK_FOLDER, InMemoryRepositoryLocator } from '@fluxion/workspace';
-import { createGitHistoryMetricUseCases, InMemoryGitHistorySource } from '#src/domain/index.ts';
-import { commit } from '#test/domain/git-read.ts';
+import { createGitHistoryMetricUseCases } from '#src/domain/index.ts';
+import { commit, ports, sprintOf, historyOf, finding } from '#test/domain/git-read.ts';
 
 function metrics() {
-  const gitHistory = new InMemoryGitHistorySource();
-  gitHistory.set('/work/web', [commit('2026-05-06T10:00:00Z', 3, 0)]);
-  return createGitHistoryMetricUseCases({
-    gitHistory,
-    repositories: new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => [{ path: 'web', name: 'acme/web' }]),
-    agentList: new InMemoryAgentListSetting(),
-    sprint: new InMemorySprintSetting({ start: '2026-05-04', end: '2026-05-15' }),
-    publicHolidays: new InMemoryPublicHolidays(),
-    now: () => new Date('2026-05-20T10:00:00Z'),
+  const gitPorts = ports({
+    history: historyOf({ '/work/web': [commit('2026-05-06T10:00:00Z', 3, 0)] }),
+    repositories: finding({ path: 'web', name: 'acme/web' }),
   });
+  return createGitHistoryMetricUseCases({ ...gitPorts, sprint: sprintOf({ start: '2026-05-04', end: '2026-05-15' }) });
 }
 
 test('aGitMetricReadsTheCommitsOfTheLocatedRepository', async () => {

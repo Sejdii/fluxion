@@ -1,14 +1,12 @@
-import { InMemoryPublicHolidays } from '@fluxion/insight';
-import { InMemoryAgentListSetting, NO_AGENT_CHANGES, type AgentListChanges } from '@fluxion/people';
+import { NO_AGENT_CHANGES, type AgentListChanges } from '@fluxion/people';
 import {
   Account,
-  InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
   type Actor,
   type FetchedPullRequest,
   type PullRequestActivity,
   type RepositoryRef,
 } from '#src/domain/index.ts';
+import { agentListOf, finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 export const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 export const now = new Date('2026-03-20T10:00:00Z');
@@ -40,12 +38,9 @@ export function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullR
 }
 
 export function portsOf(pullRequests: FetchedPullRequest[], changes: AgentListChanges = NO_AGENT_CHANGES) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, pullRequests);
-  return {
-    pullRequests: source,
-    repositories: new InMemoryRepositoryFinder(repository),
-    publicHolidays: new InMemoryPublicHolidays(),
-    agentList: new InMemoryAgentListSetting(changes),
-  };
+  return portsOver({
+    pullRequests: sourceOf([repository, pullRequests]),
+    repositories: finding(repository),
+    agentList: agentListOf(changes),
+  });
 }
