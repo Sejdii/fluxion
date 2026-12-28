@@ -18,6 +18,7 @@ export interface CalendarHeatmapCell {
 export interface CalendarHeatmap {
   weekdays: Weekday[];
   cells: CalendarHeatmapCell[];
+  holidays: string[];
   first: string;
   last: string;
   thresholds: number[];
@@ -61,12 +62,14 @@ export function calendarHeatmapOf({ pullRequests, range, now, schedule }: Calend
     if (!calendar.isWorkingDate(date)) outside += 1;
     else merges.set(date, (merges.get(date) ?? 0) + 1);
   }
-  const cells = datesBetween(range.since, last)
+  const dates = datesBetween(range.since, last);
+  const cells = dates
     .filter((date) => calendar.isWorkingDate(date))
     .map((date) => ({ date, count: merges.get(date) ?? 0 }));
   return {
     weekdays,
     cells,
+    holidays: dates.filter((date) => calendar.isHoliday(date)),
     first: range.since,
     last,
     thresholds: thresholdsOf(cells.map((cell) => cell.count)),

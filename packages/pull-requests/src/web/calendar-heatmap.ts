@@ -21,6 +21,7 @@ export interface CalendarCell {
   date: string;
   row: number;
   count: number | null;
+  holiday: boolean;
   level: number;
   label: string;
   fill: string | null;
@@ -42,6 +43,7 @@ export interface CalendarModel {
   days: string[];
   weeks: CalendarWeek[];
   shades: CalendarShade[];
+  hasHolidays: boolean;
   outsideLine: string;
   timeZone: string;
 }
@@ -109,36 +111,49 @@ function outsideLineOf({ outside, total }: CalendarHeatmap): string {
   return `${number(outside)} of ${number(total)} merged PRs were merged outside working days and are not shown.`;
 }
 
-function weekOf(monday: string, heatmap: CalendarHeatmap, counts: Map<string, number>): CalendarWeek {
+function labelOf(date: string, count: number | null, holiday: boolean): string {
+  if (holiday) return `${longDate(date)} · Holiday`;
+  return count === null ? '' : `${longDate(date)} · ${prs(count)}`;
+}
+
+function weekOf(
+  monday: string,
+  heatmap: CalendarHeatmap,
+  counts: Map<string, number>,
+  holidays: Set<string>,
+): CalendarWeek {
   const cells = heatmap.weekdays.map((weekday) => {
     const row = heatmap.weekdays.indexOf(weekday);
     const date = new Date(dateOf(monday).getTime() + WEEKDAY_ORDER.indexOf(weekday) * DAY_MS)
       .toISOString()
       .slice(0, 10);
     const count = counts.get(date) ?? null;
+    const holiday = holidays.has(date);
     const level = count === null ? 0 : levelOf(count, heatmap.thresholds);
     return {
       date,
       row,
       count,
+      holiday,
       level,
-      label: count === null ? '' : `${longDate(date)} · ${prs(count)}`,
+      label: labelOf(date, count, holiday),
       fill: fillOf(level, heatmap.thresholds.length),
     };
   });
-  const first = cells.find((cell) => cell.count !== null);
+  const first = cells.find((cell) => cell.count !== null || cell.holiday);
   return { month: first ? monthName(first.date) : null, monthKey: first ? first.date.slice(0, 7) : null, cells };
 }
 
 export function calendarModelOf(heatmap: CalendarHeatmap): CalendarModel {
   const counts = new Map(heatmap.cells.map((cell) => [cell.date, cell.count]));
+  const holidays = new Set(heatmap.holidays);
   const weeks: CalendarWeek[] = [];
   for (
     let monday = mondayOf(heatmap.first);
     monday <= heatmap.last;
     monday = new Date(dateOf(monday).getTime() + WEEKDAY_ORDER.length * DAY_MS).toISOString().slice(0, 10)
   ) {
-    weeks.push(weekOf(monday, heatmap, counts));
+    weeks.push(weekOf(monday, heatmap, counts, holidays));
   }
   let previous: string | null = null;
   const labelled = weeks.map((week) => {
@@ -150,6 +165,7 @@ export function calendarModelOf(heatmap: CalendarHeatmap): CalendarModel {
     days: heatmap.weekdays.map((weekday) => SHORT_NAMES[weekday]),
     weeks: labelled,
     shades: shadesOf(heatmap.thresholds),
+    hasHolidays: labelled.some((week) => week.cells.some((cell) => cell.holiday)),
     outsideLine: outsideLineOf(heatmap),
     timeZone: heatmap.timeZone,
   };

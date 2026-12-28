@@ -20,11 +20,12 @@ interface Hovered {
 type OnHover = (hovered: Hovered | null) => void;
 
 function Cell({ cell, column, onHover }: { cell: CalendarCell; column: number; onHover: OnHover }) {
-  if (cell.count === null) return <div className="calendar-cell empty" style={placement(column, cell.row)} />;
+  if (cell.count === null && !cell.holiday)
+    return <div className="calendar-cell empty" style={placement(column, cell.row)} />;
   return (
     <div
-      className="calendar-cell"
-      data-level={cell.level}
+      className={cell.holiday ? 'calendar-cell holiday' : 'calendar-cell'}
+      data-level={cell.holiday ? undefined : cell.level}
       style={{ ...placement(column, cell.row), ...(cell.fill ? { background: cell.fill } : {}) }}
       role="img"
       aria-label={cell.label}
@@ -104,6 +105,12 @@ function Legend({ model }: { model: CalendarModel }) {
         </span>
       ))}
       <span>PRs per date</span>
+      {model.hasHolidays ? (
+        <span className="calendar-legend-item">
+          <span className="calendar-swatch holiday" />
+          <span className="calendar-legend-label">Holiday</span>
+        </span>
+      ) : null}
     </div>
   );
 }
