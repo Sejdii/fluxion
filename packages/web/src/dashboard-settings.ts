@@ -29,10 +29,21 @@ function areHours(start: unknown, end: unknown): boolean {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-function isDate(value: unknown): boolean {
+export function isDate(value: unknown): boolean {
   if (typeof value !== 'string' || !DATE.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+}
+
+export function withHoliday(schedule: WorkSchedule, date: string): WorkSchedule {
+  if (!isDate(date)) return schedule;
+  return { ...schedule, holidays: [...new Set([...(schedule.holidays ?? []), date])].sort() };
+}
+
+export function withoutHoliday(schedule: WorkSchedule, date: string): WorkSchedule {
+  const { holidays = [], ...rest } = schedule;
+  const kept = holidays.filter((each) => each !== date);
+  return kept.length === 0 ? rest : { ...rest, holidays: kept };
 }
 
 function areHolidays(value: unknown): value is string[] | undefined {

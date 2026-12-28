@@ -3,6 +3,8 @@ import {
   areSettingsValid,
   loadSettings,
   rememberSettings,
+  withHoliday,
+  withoutHoliday,
   withServerSettings,
   type DashboardSettings,
 } from '#src/dashboard-settings.ts';
@@ -127,4 +129,30 @@ test('theHolidaysTheDashboardStartedWithStayInTheAppliedQuery', () => {
   const params = new URLSearchParams(queryString({ ...query, ...settings }, false));
 
   expect(params.get('holidays')).toBe('2026-12-24,2027-05-02');
+});
+
+test('addedHolidaysAreKeptInDateOrder', () => {
+  expect(withHoliday(withHolidays, '2027-01-01').holidays).toEqual(['2026-12-24', '2027-01-01', '2027-05-02']);
+});
+
+test('aHolidayIsListedOnce', () => {
+  expect(withHoliday(withHolidays, '2026-12-24')).toEqual(withHolidays);
+});
+
+test.each(['', '2026-02-30', '202600-01-01'])('theHoliday"%s"IsNotAdded', (date) => {
+  expect(withHoliday(schedule, date)).toBe(schedule);
+});
+
+test('aHolidayIsRemoved', () => {
+  expect(withoutHoliday(withHolidays, '2026-12-24').holidays).toEqual(['2027-05-02']);
+});
+
+test('removingTheLastHolidayLeavesAScheduleWithoutHolidays', () => {
+  expect(withoutHoliday({ ...schedule, holidays: ['2026-12-24'] }, '2026-12-24')).toStrictEqual(schedule);
+});
+
+test('aScheduleRememberedWithoutHolidaysStillLoads', () => {
+  const stored = JSON.stringify(schedule);
+
+  expect(loadSettings(memoryStorage({ 'fluxion.workSchedule': stored }))).toEqual({ workSchedule: schedule });
 });
