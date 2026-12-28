@@ -47,7 +47,7 @@ const listing: GroupListing = {
 async function unavailableReasonOf(
   { name, host }: Repository,
   github: () => Promise<GithubAccess>,
-): Promise<string | null> {
+): Promise<string | undefined> {
   if (!host) return `${name} has no remote, so its pull requests cannot be read`;
   const access = await github();
   if (access.state === 'missing')
@@ -55,7 +55,7 @@ async function unavailableReasonOf(
   if (access.state === 'loggedOut') return `${name} needs gh to be logged in. Run \`gh auth login\``;
   if (!access.hosts.some((known) => known.toLowerCase() === host.toLowerCase()))
     return `${name} has its remote on ${host}, which gh is not logged in to or which is not GitHub`;
-  return null;
+  return undefined;
 }
 
 export function createPullRequestGroup(ports: PullRequestGroupPorts): PullRequestGroup {

@@ -32,7 +32,7 @@ export function createGitHistoryGroup(ports: GitHistoryGroupPorts): MetricGroup 
     listing,
     unavailableReason: async ({ path, name }) => {
       const problem = await gitHistory.problemWith(locator.resolve(path));
-      return problem ? gitProblemText(name, problem) : null;
+      return problem ? gitProblemText(name, problem) : undefined;
     },
     read: async ({ repos, ...request }) => {
       selection.check(repos);

@@ -36,7 +36,7 @@ test('theCommandWithoutASubcommandServesTheDashboardAndPrintsItsUrl', async () =
   const outcome = await served('--port', '0');
 
   expect(outcome).toEqual(printed(`Fluxion dashboard: ${servers[0]?.url}\n`));
-  expect(await answerOfTheStartedServer('/api/calendar')).toEqual({ timeZone: null });
+  expect(await answerOfTheStartedServer('/api/calendar')).toEqual({});
 });
 
 test('theReposFlagChoosesTheRepositoriesOfTheDashboard', async () => {

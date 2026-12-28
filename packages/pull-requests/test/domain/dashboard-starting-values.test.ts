@@ -33,5 +33,5 @@ test('withNoStartingValuesThereIsNoStartingTimeZone', () => {
   const { ports } = world();
   delete ports.start;
 
-  expect(dashboardOver(ports).timeZone).toBeNull();
+  expect(dashboardOver(ports).timeZone).toBeUndefined();
 });

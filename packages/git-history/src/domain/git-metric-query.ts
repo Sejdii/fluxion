@@ -104,10 +104,10 @@ export async function checkAvailable(history: GitHistorySource, repositories: Gi
   const problems = await Promise.all(
     repositories.map(async ({ path, name }) => {
       const problem = await history.problemWith(path);
-      return problem ? gitProblemText(name, problem) : null;
+      return problem ? gitProblemText(name, problem) : undefined;
     }),
   );
-  const reasons = problems.filter((reason): reason is string => reason !== null);
+  const reasons = problems.filter((reason): reason is string => reason !== undefined);
   if (reasons.length > 0) throw new DataError(`Git history is unavailable: ${reasons.join('; ')}`);
 }
 
@@ -178,7 +178,7 @@ function rowOf(
   bucket: PeriodBucket<CommitActivity>,
   measure: Measure,
   measurement: CommitMeasurement,
-  rate: RateBasis | null,
+  rate: RateBasis | undefined,
 ): GitMetricRow {
   const total = measure.totalOf(bucket.items, measurement);
   const perDay =
@@ -252,7 +252,7 @@ async function queryCommitMetric(
   const perDay = request.statistic === 'perDay';
   const agents = await agentRuleOf(measure.readsAgents ? ports.agentList : undefined, request.options);
   const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) =>
-    rowOf(bucket, measure, { agents }, perDay ? { today, workSchedule: request.workSchedule } : null),
+    rowOf(bucket, measure, { agents }, perDay ? { today, workSchedule: request.workSchedule } : undefined),
   );
   const unit = perDay ? measure.rateUnit : measure.unit;
   return resultOf(periods, request, { unit, shallowNotes, rows });

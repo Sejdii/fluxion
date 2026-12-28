@@ -36,7 +36,7 @@ export function requireSprint(sprint: Sprint | undefined): Sprint {
 }
 
 export function isValidSprint(value: unknown): value is Sprint {
-  if (typeof value !== 'object' || value === null) return false;
+  if (!value || typeof value !== 'object') return false;
   const { start, end } = value as Record<string, unknown>;
   return isValidDate(start) && isValidDate(end) && start <= end;
 }

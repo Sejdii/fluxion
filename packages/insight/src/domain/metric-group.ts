@@ -36,7 +36,7 @@ export interface GroupListing {
 
 export interface MetricGroup {
   listing: GroupListing;
-  unavailableReason(repository: Repository): Promise<string | null>;
+  unavailableReason(repository: Repository): Promise<string | undefined>;
   read(query: GroupQuery, onProgress?: ProgressListener): Promise<GroupResult>;
   recheckAvailability(): void;
   refresh(): Promise<void>;
@@ -54,10 +54,10 @@ export interface GroupAvailability {
   reason?: string;
 }
 
-async function reasonsOf(group: MetricGroup, repositories: readonly Repository[]): Promise<string | null> {
+async function reasonsOf(group: MetricGroup, repositories: readonly Repository[]): Promise<string | undefined> {
   const reasons = await Promise.all(repositories.map((repository) => group.unavailableReason(repository)));
-  const named = reasons.filter((reason): reason is string => reason !== null);
-  return named.length > 0 ? named.join('; ') : null;
+  const named = reasons.filter((reason): reason is string => reason !== undefined);
+  return named.length > 0 ? named.join('; ') : undefined;
 }
 
 function factsOf({ listing }: MetricGroup): Omit<GroupAvailability, 'available' | 'reason'> {

@@ -21,7 +21,7 @@ export interface RepositoryChoices {
 }
 
 export interface DashboardUseCases {
-  timeZone: string | null;
+  timeZone: string | undefined;
   groupIds: readonly string[];
   options: readonly MetricOption[];
   read(groupId: string, query: DashboardQuery, onProgress?: ProgressListener): Promise<GroupResult>;
@@ -42,7 +42,7 @@ export function createDashboardUseCases(ports: DashboardUseCasePorts): Dashboard
     await Promise.all(groups.map((group) => group.refresh()));
   };
   return {
-    timeZone: ports.start?.workSchedule?.timeZone ?? null,
+    timeZone: ports.start?.workSchedule?.timeZone,
     groupIds: groups.map(({ listing }) => listing.id),
     options: declaredBy(groups.flatMap(({ listing }) => listing.metrics())),
     read: async (groupId, query, onProgress) => {
