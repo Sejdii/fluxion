@@ -14,7 +14,7 @@ export default {
       from: { path: '^packages/([^/]+)/' },
       to: {
         path: '^packages/[^/]+/test/',
-        pathNot: ['^packages/$1/', '^packages/(cli|pull-requests)/test/testing\\.ts$'],
+        pathNot: ['^packages/$1/', '^packages/(cli|insight|people|pull-requests)/test/testing\\.ts$'],
       },
     },
     {
@@ -129,7 +129,7 @@ export default {
       name: 'people-only-via-entries',
       severity: 'error',
       from: { pathNot: '^packages/people/' },
-      to: { path: '^packages/people/src/', pathNot: '^packages/people/src/(domain|adapters)/index\\.ts$' },
+      to: { path: '^packages/people/src/', pathNot: '^packages/people/src/(domain|adapters|http)/index\\.ts$' },
     },
     {
       name: 'git-history-domain-imports-nothing-outward',
@@ -238,7 +238,7 @@ export default {
       from: { path: '^packages/server/src/' },
       to: {
         path: '^packages/',
-        pathNot: '^packages/(server|insight/src/(domain|http)|(workspace|people|pull-requests)/src/domain)/',
+        pathNot: '^packages/(server|insight/src/(domain|http)|(workspace|pull-requests)/src/domain)/',
       },
     },
     {
@@ -248,7 +248,7 @@ export default {
       to: {
         path: '^packages/',
         pathNot: [
-          '^packages/(server|insight/src/(domain|http)|(workspace|people|pull-requests)/src/domain)/',
+          '^packages/(server|insight/src/(domain|http)|(workspace|pull-requests)/src/domain)/',
           '^packages/pull-requests/test/testing\\.ts$',
         ],
       },

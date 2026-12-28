@@ -8,7 +8,8 @@
     "./adapters": "./src/adapters/index.ts",
     "./http": "./src/http/index.ts",
     "./cli": "./src/cli/index.ts",
-    "./web": "./src/web/index.ts"
+    "./web": "./src/web/index.ts",
+    "./testing": "./test/testing.ts"
   },
   "imports": {
     "#src/*": "./src/*",

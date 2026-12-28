@@ -1,17 +1,8 @@
-import type { AgentListUseCases } from '@fluxion/people';
 import type { DashboardPortUseCases } from '@fluxion/workspace';
-import type { DashboardUseCases, SprintUseCases } from '@fluxion/insight';
+import type { DashboardUseCases } from '@fluxion/insight';
 import type { HistoryExportUseCases, LocalCacheUseCases, PullRequestGroup } from '#src/domain/index.ts';
 
 const unused = () => Promise.reject(new Error('not used'));
-
-export function fakeSprint(overrides: Partial<SprintUseCases> = {}): SprintUseCases {
-  return { show: unused, set: unused, reset: unused, ...overrides };
-}
-
-export function fakeAgents(overrides: Partial<AgentListUseCases> = {}): AgentListUseCases {
-  return { list: unused, add: unused, remove: unused, reset: unused, ...overrides };
-}
 
 export function fakeDashboardPort(overrides: Partial<DashboardPortUseCases> = {}): DashboardPortUseCases {
   return { show: unused, set: unused, reset: unused, choose: unused, ...overrides };

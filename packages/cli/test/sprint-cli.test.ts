@@ -1,6 +1,6 @@
 import { UsageError, type ShownSprint, type SprintUseCases } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { fakeSprint } from '@fluxion/pull-requests/testing';
+import { fakeSprint } from '@fluxion/insight/testing';
 import { fakeDependencies } from '#test/fake-dependencies.ts';
 import { outcomeOf } from '#test/run-cli.ts';
 

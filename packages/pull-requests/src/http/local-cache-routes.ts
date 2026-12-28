@@ -1,5 +1,12 @@
 import { UsageError, type DashboardUseCases } from '@fluxion/insight';
-import { addJobPolling, answerStartedJob, dashboardRequestOf, Jobs, type RouteSettings } from '@fluxion/insight/http';
+import {
+  addJobPolling,
+  answerStartedJob,
+  bodyOf,
+  dashboardRequestOf,
+  Jobs,
+  type RouteSettings,
+} from '@fluxion/insight/http';
 import type { Hono } from 'hono';
 import { parseLocationName, type LocalCacheCoverage, type LocalCacheUseCases } from '#src/domain/index.ts';
 
@@ -8,8 +15,7 @@ export interface LocalCacheRouteUseCases {
   localCache: Pick<LocalCacheUseCases, 'status' | 'storage' | 'clear' | 'turnAutoSave' | 'saveViewedRange'>;
 }
 
-function autoSaveOf(body: unknown): boolean {
-  const on = typeof body === 'object' && body !== null && 'on' in body ? body.on : undefined;
+function autoSaveOf({ on }: Record<string, unknown>): boolean {
   if (typeof on !== 'boolean') throw new UsageError('The body must be {"on": true} or {"on": false}');
   return on;
 }
@@ -47,7 +53,7 @@ export function addLocalCacheRoutes(app: Hono, useCases: LocalCacheRouteUseCases
   app.get('/api/local-cache/storage', async (context) => context.json(await localCache.storage()));
   addDeletionRoutes(app, localCache);
   app.put('/api/local-cache/auto-save', async (context) => {
-    const on = autoSaveOf(await context.req.json().catch(() => undefined));
+    const on = autoSaveOf(await bodyOf(context));
     await localCache.turnAutoSave(on);
     return context.json(await localCache.status());
   });

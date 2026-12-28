@@ -356,6 +356,9 @@ importers:
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace
+      hono:
+        specifier: ^5.0.4
+        version: 5.0.4
 
   packages/pull-requests:
     dependencies:
@@ -402,9 +405,6 @@ importers:
       '@fluxion/insight':
         specifier: workspace:*
         version: link:../insight
-      '@fluxion/people':
-        specifier: workspace:*
-        version: link:../people
       '@fluxion/workspace':
         specifier: workspace:*
         version: link:../workspace

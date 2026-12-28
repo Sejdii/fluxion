@@ -40,6 +40,8 @@ import {
   type RunningServer,
   type ServerDependencies,
 } from '@fluxion/server';
+import { holidayPlaceRoutes, sprintRoutes } from '@fluxion/insight/http';
+import { agentListRoutes } from '@fluxion/people/http';
 import { pullRequestRoutes } from '@fluxion/pull-requests/http';
 import { openBrowser } from '#src/open-browser.ts';
 import type { CliDependencies, RunServe } from '#src/program.ts';
@@ -76,10 +78,12 @@ export async function composeDashboard(
   const localCache = createLocalCacheUseCases(ports);
   return {
     dashboard,
-    routes: [pullRequestRoutes({ dashboard, pullRequests, localCache })],
-    sprint: createSprintUseCases(adapters),
-    agents: createAgentListUseCases(adapters),
-    holidayPlaces: createHolidayPlaceUseCases(adapters),
+    routes: [
+      pullRequestRoutes({ dashboard, pullRequests, localCache }),
+      agentListRoutes(createAgentListUseCases(adapters)),
+      sprintRoutes(createSprintUseCases(adapters), dashboard.timeZone),
+      holidayPlaceRoutes(createHolidayPlaceUseCases(adapters)),
+    ],
   };
 }
 

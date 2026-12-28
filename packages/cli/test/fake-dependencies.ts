@@ -1,10 +1,6 @@
-import {
-  fakeAgents,
-  fakeDashboardPort,
-  fakeHistoryExport,
-  fakeLocalCache,
-  fakeSprint,
-} from '@fluxion/pull-requests/testing';
+import { fakeDashboardPort, fakeHistoryExport, fakeLocalCache } from '@fluxion/pull-requests/testing';
+import { fakeSprint } from '@fluxion/insight/testing';
+import { fakeAgents } from '@fluxion/people/testing';
 import type { PullRequestMetricUseCases } from '@fluxion/pull-requests';
 import type { CliDependencies } from '#src/program.ts';
 

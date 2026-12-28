@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/domain/index.ts",
-    "./adapters": "./src/adapters/index.ts"
+    "./adapters": "./src/adapters/index.ts",
+    "./http": "./src/http/index.ts",
+    "./testing": "./test/testing.ts"
   },
   "imports": {
     "#src/*": "./src/*",
@@ -13,6 +15,7 @@
   },
   "dependencies": {
     "@fluxion/insight": "workspace:*",
-    "@fluxion/workspace": "workspace:*"
+    "@fluxion/workspace": "workspace:*",
+    "hono": "^5.0.4"
   }
 }
