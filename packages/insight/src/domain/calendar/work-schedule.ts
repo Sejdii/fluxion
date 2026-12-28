@@ -1,3 +1,4 @@
+import { validDate } from '#src/domain/calendar/range.ts';
 import type { DateParts } from '#src/domain/calendar/time-zone.ts';
 import { UsageError } from '#src/domain/errors.ts';
 
@@ -18,12 +19,14 @@ export interface WorkSchedule {
   start: string;
   end: string;
   timeZone: string;
+  holidays?: string[];
 }
 
 export interface WorkScheduleInput {
   days?: string | undefined;
   hours?: string | undefined;
   timeZone?: string | undefined;
+  holidays?: string | undefined;
 }
 
 function weekdayIndex(text: string): number {
@@ -62,6 +65,10 @@ function parseHours(text: string): { start: string; end: string } {
   return { start, end };
 }
 
+function parseHolidays(text: string): string[] {
+  return text.split(',').map((date) => validDate(date.trim()));
+}
+
 function machineTimeZone(): string {
   return new Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
@@ -80,6 +87,7 @@ export function parseWorkSchedule(input: WorkScheduleInput): WorkSchedule {
     days: parseDays(input.days ?? DEFAULT_DAYS),
     ...parseHours(input.hours ?? DEFAULT_HOURS),
     timeZone: checkedTimeZone(input.timeZone ?? machineTimeZone()),
+    ...(input.holidays === undefined ? {} : { holidays: parseHolidays(input.holidays) }),
   };
 }
 

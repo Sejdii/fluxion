@@ -181,3 +181,53 @@ test('explainJsonEchoesTheScheduleOnlyWhenSet', async () => {
   expect('workSchedule' in JSON.parse(unset.stdout)).toBe(false);
   expect(JSON.parse(set.stdout)).toMatchObject({ workSchedule: { timeZone: 'UTC' } });
 });
+
+test('theHolidaysFlagAloneEnablesTheScheduleWithDefaults', async () => {
+  const outcome = await run(['pr', 'totalReviewTime', 'median', 'monthly', '--holidays', '2026-12-24,2027-05-02']);
+
+  expect(outcome.requests[0]?.workSchedule).toMatchObject({
+    days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    start: '09:00',
+    end: '17:00',
+    holidays: ['2026-12-24', '2027-05-02'],
+  });
+});
+
+test('explainTakesTheHolidaysFlag', async () => {
+  const outcome = await explain(['--holidays', '2026-12-24']);
+
+  expect(outcome.requests[0]?.workSchedule?.holidays).toEqual(['2026-12-24']);
+});
+
+test('aMalformedHolidayIsAUsageError', async () => {
+  const outcome = await run(['pr', 'totalReviewTime', 'median', 'monthly', '--holidays', '24.12.2026']);
+
+  expect(outcome).toMatchObject({
+    code: 1,
+    requests: [],
+    stderr: 'error: Invalid date "24.12.2026". Use YYYY-MM-DD\n',
+  });
+});
+
+const holidaySchedule = {
+  days: ['mon' as const],
+  start: '09:00',
+  end: '17:00',
+  timeZone: 'UTC',
+  holidays: ['2026-12-24', '2027-05-02'],
+};
+const holidayLine = 'working time: mon 09:00-17:00 UTC holidays 2026-12-24,2027-05-02';
+
+test('theScheduleLineListsTheHolidays', async () => {
+  const outcome = await run(['pr', 'totalReviewTime', 'median', 'monthly'], () =>
+    Promise.resolve({ ...result, workSchedule: holidaySchedule }),
+  );
+
+  expect(outcome.stdout.split('\n')[0]).toBe(holidayLine);
+});
+
+test('explainListsTheHolidays', async () => {
+  const outcome = await explain([], () => Promise.resolve({ ...explanation, workSchedule: holidaySchedule }));
+
+  expect(outcome.stdout).toContain(holidayLine);
+});

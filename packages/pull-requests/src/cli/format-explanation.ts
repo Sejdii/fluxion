@@ -5,6 +5,7 @@ import {
   type MetricValue,
   type PullRequestFacts,
 } from '#src/domain/index.ts';
+import { scheduleLine } from '@fluxion/insight/cli';
 import type { WorkSchedule } from '@fluxion/insight';
 
 const NOT_MERGED = 'not merged';
@@ -40,10 +41,6 @@ function valueText(entry: MetricValue, schedule: WorkSchedule | undefined): stri
   return `${value} ${entry.unit}${label}`;
 }
 
-function scheduleText(schedule: WorkSchedule): string {
-  return `${schedule.days.join(',')} ${schedule.start}-${schedule.end} ${schedule.timeZone}`;
-}
-
 function valueLines(explanation: Explanation): string[] {
   if (!explanation.values) return [NOT_MERGED_NO_VALUES];
   const rows = explanation.values.map((entry): [string, string] => [
@@ -69,7 +66,7 @@ export function formatExplanation(explanation: Explanation): string {
     ['agent PR', agentPrText(facts)],
   ];
   const heading = `pull request #${explanation.number} (${merge.status})`;
-  const schedule = explanation.workSchedule ? [`working time: ${scheduleText(explanation.workSchedule)}`, ''] : [];
+  const schedule = explanation.workSchedule ? [scheduleLine(explanation.workSchedule)] : [];
   return [heading, '', ...schedule, 'facts', ...aligned(factRows), '', ...valueLines(explanation), ''].join('\n');
 }
 

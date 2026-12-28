@@ -1,6 +1,12 @@
 import { expect, test } from 'vitest';
-import { areSettingsValid, loadSettings, rememberSettings, type DashboardSettings } from '#src/dashboard-settings.ts';
-import { queryString, type GroupQuery } from '#src/query.ts';
+import {
+  areSettingsValid,
+  loadSettings,
+  rememberSettings,
+  withServerSettings,
+  type DashboardSettings,
+} from '#src/dashboard-settings.ts';
+import { queryKey, queryString, type GroupQuery } from '#src/query.ts';
 import { memoryStorage } from '#test/memory-storage.ts';
 
 const schedule = { days: ['mon' as const, 'fri' as const], start: '08:00', end: '16:30', timeZone: 'UTC' };
@@ -87,4 +93,38 @@ test('queryStringAsksForNoScheduleWhenDisabled', () => {
 
 test('queryStringLeavesAnUnchosenScheduleToTheServer', () => {
   expect(queryString(query, false)).not.toContain('work');
+});
+
+const withHolidays = { ...schedule, holidays: ['2026-12-24', '2027-05-02'] };
+
+test('aRememberedScheduleKeepsItsHolidays', () => {
+  const storage = memoryStorage();
+
+  rememberSettings(storage, { workSchedule: withHolidays });
+
+  expect(loadSettings(storage)).toEqual({ workSchedule: withHolidays });
+});
+
+test('aStoredScheduleWithUnusableHolidaysMeansNoChoice', () => {
+  const stored = JSON.stringify({ ...schedule, holidays: ['soon'] });
+
+  expect(loadSettings(memoryStorage({ 'fluxion.workSchedule': stored }))).toEqual({});
+});
+
+test('queryStringCarriesTheHolidays', () => {
+  const params = new URLSearchParams(queryString({ ...query, workSchedule: withHolidays }, false));
+
+  expect(params.get('holidays')).toBe('2026-12-24,2027-05-02');
+});
+
+test('holidaysChangeTheQuery', () => {
+  expect(queryKey({ ...query, workSchedule: withHolidays })).not.toBe(queryKey({ ...query, workSchedule: schedule }));
+});
+
+test('theHolidaysTheDashboardStartedWithStayInTheAppliedQuery', () => {
+  const settings = withServerSettings({}, { workSchedule: withHolidays });
+
+  const params = new URLSearchParams(queryString({ ...query, ...settings }, false));
+
+  expect(params.get('holidays')).toBe('2026-12-24,2027-05-02');
 });

@@ -44,6 +44,7 @@ period   prsMerged  n
 | `--work-days <days>`   | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`). See [working-time.md](working-time.md) |
 | `--work-hours <hours>` | Working hours as `HH:MM-HH:MM`                                                                                                            |
 | `--timezone <zone>`    | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw`                                                 |
+| `--holidays <dates>`   | Your own days off as comma-separated `YYYY-MM-DD` dates, counted as non-working days. See [working-time.md](working-time.md)              |
 | `--migration <path>`   | File that declares [migrated repositories](migration.md) (default: `migration.yaml` in the current folder, if present)                    |
 
 ## Range and dates

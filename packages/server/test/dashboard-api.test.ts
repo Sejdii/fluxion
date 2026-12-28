@@ -223,3 +223,21 @@ test('apiCalendarReturnsTheTimeZoneOfTheServerSchedule', async () => {
 
   expect([response.status, await response.json()]).toEqual([200, { timeZone: 'Europe/Warsaw' }]);
 });
+
+test('apiPrParsesTheHolidaysParameter', async () => {
+  const api = harness();
+
+  await api.start('/api/pr/jobs?period=monthly&holidays=2026-12-24,2027-05-02&timezone=UTC');
+  await api.start('/api/pr/jobs?period=monthly&holidays=2026-12-24&workSchedule=off');
+
+  expect(api.queries[0]?.workSchedule).toMatchObject({ holidays: ['2026-12-24', '2027-05-02'] });
+  expect(api.queries[1]?.workSchedule).toBe('off');
+});
+
+test('apiPrAMalformedHolidayIsABadRequest', async () => {
+  const api = harness();
+
+  const response = await api.start('/api/pr/jobs?period=monthly&holidays=soon');
+
+  expect([response.status, await response.json()]).toEqual([400, { error: 'Invalid date "soon". Use YYYY-MM-DD' }]);
+});

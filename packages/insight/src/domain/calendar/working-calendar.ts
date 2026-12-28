@@ -6,5 +6,8 @@ export interface WorkingCalendar {
 }
 
 export function workingCalendarOf(schedule?: WorkSchedule): WorkingCalendar {
-  return { isWorkingDate: (date) => !schedule || schedule.days.includes(utcWeekdayOf(utcDay(date))) };
+  const holidays = new Set(schedule?.holidays);
+  return {
+    isWorkingDate: (date) => !schedule || (schedule.days.includes(utcWeekdayOf(utcDay(date))) && !holidays.has(date)),
+  };
 }
