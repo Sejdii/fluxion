@@ -13,6 +13,7 @@ function heatmap(overrides: Partial<CalendarHeatmap> = {}): CalendarHeatmap {
     cells: dates.map((date, index) => ({ date, count: counts[index] ?? 0 })),
     first: '2026-02-04',
     last: '2026-02-10',
+    holidays: [],
     thresholds: [1, 2, 3, 5],
     outside: 0,
     total: 11,
@@ -122,4 +123,32 @@ test('aJanuaryOfALaterYearIsLabelledAgain', () => {
   });
 
   expect(texts(markup, 'calendar-month')).toEqual(['Jan', 'Jan']);
+});
+
+const WITH_HOLIDAY: Partial<CalendarHeatmap> = {
+  cells: [{ date: '2026-02-05', count: 0 }],
+  holidays: ['2026-02-06'],
+  first: '2026-02-05',
+  last: '2026-02-06',
+};
+
+test('aHolidayIsACellLabelledHoliday', () => {
+  expect(attributes(figure(WITH_HOLIDAY), 'calendar-cell', 'aria-label')).toEqual([
+    'Thu, Feb 5, 2026 · 0 PRs',
+    'Fri, Feb 6, 2026 · Holiday',
+  ]);
+});
+
+test('aHolidayLooksDifferentFromADayWithoutMerges', () => {
+  expect(figure(WITH_HOLIDAY).match(/class="calendar-cell holiday"/g)).toHaveLength(1);
+});
+
+test('theLegendNamesTheHolidayShadeWhenAHolidayIsDrawn', () => {
+  expect(texts(figure(WITH_HOLIDAY), 'calendar-legend-label')).toContain('Holiday');
+});
+
+test('aMonthStartingWithAHolidayIsLabelledAboveItsFirstWeek', () => {
+  const markup = figure({ cells: [], holidays: ['2026-05-01'], first: '2026-05-01', last: '2026-05-01' });
+
+  expect(texts(markup, 'calendar-month')).toEqual(['May']);
 });

@@ -103,14 +103,14 @@ test('aHolidayHasNoDayPeriodAndItsMergesBelongToTheWorkingDayBefore', async () =
   ]);
 });
 
-async function panelsOfMerge(timestamp: string) {
+async function panelsOfMerge(timestamp: string, holidays = MONDAY_HOLIDAY) {
   const ports = portsWith(pullRequest(timestamp, timestamp));
   const request = {
     family: 'pr',
     period: 'monthly',
     since: '2026-03-01',
     until: '2026-03-20',
-    workSchedule: withHoliday,
+    workSchedule: parseWorkSchedule({ holidays, timeZone: 'UTC' }),
   };
   const prsMerged = (await readPullRequests(ports, request, now)).metrics.find((metric) => metric.id === 'prsMerged');
   return {
@@ -124,6 +124,12 @@ test('theCalendarHeatmapCountsAMergeOnAHolidayAsOutside', async () => {
 
   expect(calendar).toMatchObject({ outside: 1, total: 1 });
   expect(calendar?.cells.map((cell) => cell.date)).not.toContain('2026-03-09');
+});
+
+test('theCalendarHeatmapNamesTheHolidaysThatFallOnAWorkingWeekday', async () => {
+  const { calendar } = await panelsOfMerge('2026-03-10T10:00:00Z', '2026-03-08,2026-03-09,2026-04-06');
+
+  expect(calendar?.holidays).toEqual(['2026-03-09']);
 });
 
 test('theWeeklyHeatmapCountsAMergeAndReadyForReviewOnAHolidayAsOutside', async () => {

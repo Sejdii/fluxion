@@ -17,19 +17,31 @@ const SHORT_NAMES: Record<Weekday, string> = {
   sun: 'Sun',
 };
 
-export interface CalendarCell {
+interface Placed {
   date: string;
   row: number;
-  count: number | null;
-  level: number;
-  label: string;
-  fill: string | null;
+}
+
+export type CalendarCell = Placed &
+  (
+    | { kind: 'outside' }
+    | { kind: 'holiday'; label: string }
+    | { kind: 'day'; label: string; level: number; fill: string | null }
+  );
+
+export function isDrawn(cell: CalendarCell): cell is Exclude<CalendarCell, { kind: 'outside' }> {
+  return cell.kind !== 'outside';
 }
 
 export interface CalendarWeek {
   month: string | null;
   monthKey: string | null;
   cells: CalendarCell[];
+}
+
+interface CalendarDays {
+  counts: Map<string, number>;
+  holidays: Set<string>;
 }
 
 export interface CalendarShade {
@@ -42,6 +54,7 @@ export interface CalendarModel {
   days: string[];
   weeks: CalendarWeek[];
   shades: CalendarShade[];
+  hasHolidays: boolean;
   outsideLine: string;
   timeZone: string;
 }
@@ -109,36 +122,44 @@ function outsideLineOf({ outside, total }: CalendarHeatmap): string {
   return `${number(outside)} of ${number(total)} merged PRs were merged outside working days and are not shown.`;
 }
 
-function weekOf(monday: string, heatmap: CalendarHeatmap, counts: Map<string, number>): CalendarWeek {
-  const cells = heatmap.weekdays.map((weekday) => {
-    const row = heatmap.weekdays.indexOf(weekday);
+function cellOf(placed: Placed, heatmap: CalendarHeatmap, days: CalendarDays): CalendarCell {
+  const { date } = placed;
+  if (days.holidays.has(date)) return { ...placed, kind: 'holiday', label: `${longDate(date)} · Holiday` };
+  const count = days.counts.get(date);
+  if (count === undefined) return { ...placed, kind: 'outside' };
+  const level = levelOf(count, heatmap.thresholds);
+  return {
+    ...placed,
+    kind: 'day',
+    label: `${longDate(date)} · ${prs(count)}`,
+    level,
+    fill: fillOf(level, heatmap.thresholds.length),
+  };
+}
+
+function weekOf(monday: string, heatmap: CalendarHeatmap, days: CalendarDays): CalendarWeek {
+  const cells = heatmap.weekdays.map((weekday, row) => {
     const date = new Date(dateOf(monday).getTime() + WEEKDAY_ORDER.indexOf(weekday) * DAY_MS)
       .toISOString()
       .slice(0, 10);
-    const count = counts.get(date) ?? null;
-    const level = count === null ? 0 : levelOf(count, heatmap.thresholds);
-    return {
-      date,
-      row,
-      count,
-      level,
-      label: count === null ? '' : `${longDate(date)} · ${prs(count)}`,
-      fill: fillOf(level, heatmap.thresholds.length),
-    };
+    return cellOf({ date, row }, heatmap, days);
   });
-  const first = cells.find((cell) => cell.count !== null);
+  const first = cells.find(isDrawn);
   return { month: first ? monthName(first.date) : null, monthKey: first ? first.date.slice(0, 7) : null, cells };
 }
 
 export function calendarModelOf(heatmap: CalendarHeatmap): CalendarModel {
-  const counts = new Map(heatmap.cells.map((cell) => [cell.date, cell.count]));
+  const days = {
+    counts: new Map(heatmap.cells.map((cell) => [cell.date, cell.count])),
+    holidays: new Set(heatmap.holidays),
+  };
   const weeks: CalendarWeek[] = [];
   for (
     let monday = mondayOf(heatmap.first);
     monday <= heatmap.last;
     monday = new Date(dateOf(monday).getTime() + WEEKDAY_ORDER.length * DAY_MS).toISOString().slice(0, 10)
   ) {
-    weeks.push(weekOf(monday, heatmap, counts));
+    weeks.push(weekOf(monday, heatmap, days));
   }
   let previous: string | null = null;
   const labelled = weeks.map((week) => {
@@ -150,6 +171,7 @@ export function calendarModelOf(heatmap: CalendarHeatmap): CalendarModel {
     days: heatmap.weekdays.map((weekday) => SHORT_NAMES[weekday]),
     weeks: labelled,
     shades: shadesOf(heatmap.thresholds),
+    hasHolidays: labelled.some((week) => week.cells.some((cell) => cell.kind === 'holiday')),
     outsideLine: outsideLineOf(heatmap),
     timeZone: heatmap.timeZone,
   };

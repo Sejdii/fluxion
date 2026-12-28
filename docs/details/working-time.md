@@ -22,7 +22,7 @@ fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:
 
 `--holidays 2026-12-24,2027-05-02` lists your own days off. They are whole calendar dates in the schedule's time zone, written `YYYY-MM-DD`, and do not repeat yearly.
 
-A holiday counts as non-working everywhere a weekend day does: review durations (including merged within a day), the `daily` period, the daily rate and both heatmaps.
+A holiday counts as non-working everywhere a weekend day does: review durations (including merged within a day), the `daily` period, the daily rate and both heatmaps. The calendar heatmap draws a holiday on a working weekday as a marked cell labelled "Holiday".
 
 The dashboard HTTP API takes the same list as the `holidays` parameter. `workSchedule=off` switches holidays off too.
 
