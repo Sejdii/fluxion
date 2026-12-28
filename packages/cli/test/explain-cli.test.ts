@@ -9,6 +9,7 @@ const mergedExplanation: Explanation = {
   facts: {
     readyForReviewAt: '2026-01-05T08:00:00Z',
     firstResponse: { kind: 'human', by: 'bob', at: '2026-01-05T10:00:00Z' },
+    state: 'merged',
     mergedAt: '2026-01-05T18:00:00Z',
     comments: 3,
     reviewers: ['bob', 'cy'],
@@ -27,14 +28,13 @@ const unmergedExplanation: Explanation = {
   facts: {
     readyForReviewAt: '2026-01-05T08:00:00Z',
     firstResponse: null,
-    mergedAt: null,
+    state: 'notMerged',
     comments: 0,
     reviewers: [],
     agentPr: 'unknown',
     openedByAgent: false,
     agents: [],
   },
-  values: null,
 };
 
 async function run(

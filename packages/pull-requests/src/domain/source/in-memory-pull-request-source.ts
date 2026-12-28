@@ -62,7 +62,7 @@ export class InMemoryPullRequestSource implements PullRequestSource {
 
   private mergedOf(repository: RepositoryRef): PullRequestActivity[] {
     const all = this.byRepository.get(repositoryKey(repository)) ?? [];
-    return all.filter((pr): pr is PullRequestActivity => pr.mergedAt !== null);
+    return all.filter((pr): pr is PullRequestActivity => pr.state === 'merged');
   }
 
   async mergedPullRequests(repository: RepositoryRef, range: DateRange): Promise<PullRequestActivity[]> {

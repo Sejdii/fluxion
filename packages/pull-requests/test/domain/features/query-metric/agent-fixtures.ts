@@ -26,6 +26,7 @@ export function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullR
     number: 1,
     author: ann,
     createdAt: at('08'),
+    state: 'merged',
     mergedAt: at('18'),
     additions: 1,
     deletions: 0,

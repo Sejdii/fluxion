@@ -21,6 +21,7 @@ function withSize(size: number, number: number): PullRequestActivity {
     number,
     author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
+    state: 'merged',
     mergedAt: '2026-03-05T10:00:00Z',
     additions: size,
     deletions: 0,

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 import { metricRow, openDashboard, reviewedPullRequests } from '#e2e/pull-requests.ts';
 
@@ -8,7 +8,7 @@ const SLOW_SMALL = { lines: 10, waitingHours: 6, totalHours: 30 };
 const FEW_MEDIUM = { lines: 100, waitingHours: 3, totalHours: 4 };
 const LARGE = { lines: 600, waitingHours: 12, totalHours: 20 };
 
-const pullRequests: FetchedPullRequest[] = reviewedPullRequests([
+const pullRequests: PullRequestActivity[] = reviewedPullRequests([
   ...Array.from({ length: 4 }, () => SMALL),
   SLOW_SMALL,
   FEW_MEDIUM,

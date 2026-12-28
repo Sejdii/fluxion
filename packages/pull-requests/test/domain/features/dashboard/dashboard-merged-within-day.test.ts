@@ -22,6 +22,7 @@ function pullRequest(number: number, mergedAt: string, hours: number): PullReque
     number,
     author: new Account('ann', false),
     createdAt: new Date(Date.parse(mergedAt) - hours * HOUR_MS).toISOString(),
+    state: 'merged',
     mergedAt,
     additions: 1,
     deletions: 0,

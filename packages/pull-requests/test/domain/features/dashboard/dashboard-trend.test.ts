@@ -13,19 +13,18 @@ import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
 const fromMidFebruary: Migration = { repository, from: '2025-02-15' };
+const NO_ACTIVITY = { draftEvents: [], comments: [], reviewComments: [], reviews: [] };
 
 function merged(day: string, count: number, additions: number): PullRequestActivity[] {
   return Array.from({ length: count }, (_, number) => ({
     number,
     author: new Account('ann', false),
     createdAt: '2024-01-01T00:00:00Z',
+    state: 'merged',
     mergedAt: `${day}T10:00:00Z`,
     additions,
     deletions: 0,
-    draftEvents: [],
-    comments: [],
-    reviewComments: [],
-    reviews: [],
+    ...NO_ACTIVITY,
   }));
 }
 

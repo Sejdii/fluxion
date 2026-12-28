@@ -18,7 +18,7 @@ function mergedOn(number: number, mergedAt: string | null): FetchedPullRequest {
     number,
     author: deletedAccount,
     createdAt: '2026-01-01T00:00:00Z',
-    mergedAt,
+    ...(mergedAt ? { state: 'merged', mergedAt } : { state: 'notMerged' }),
     additions: 1,
     deletions: 0,
     draftEvents: [],

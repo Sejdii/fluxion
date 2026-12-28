@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, metricRow, openDashboard, recentPullRequests } from '#e2e/pull-requests.ts';
 
@@ -15,10 +15,10 @@ function heatmap(page: Page) {
   return page.getByRole('figure', { name: 'Weekly heatmap' });
 }
 
-function readyEarlier(pullRequests: FetchedPullRequest[]): FetchedPullRequest[] {
+function readyEarlier(pullRequests: PullRequestActivity[]): PullRequestActivity[] {
   return pullRequests.map((pullRequest) => ({
     ...pullRequest,
-    createdAt: new Date(Date.parse(pullRequest.mergedAt ?? '') - READY_BEFORE_MERGE_HOURS * HOUR_MS).toISOString(),
+    createdAt: new Date(Date.parse(pullRequest.mergedAt) - READY_BEFORE_MERGE_HOURS * HOUR_MS).toISOString(),
   }));
 }
 

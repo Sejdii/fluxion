@@ -18,6 +18,7 @@ function mergedAt(timestamp: string, number = 1, additions = 1): PullRequestActi
     number,
     author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
+    state: 'merged',
     mergedAt: timestamp,
     additions,
     deletions: 0,

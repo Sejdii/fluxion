@@ -259,3 +259,14 @@ test('aCommitWithMoreAuthorsThanOnePageKeepsAllOfThem', async () => {
 
   expect(pullRequest?.commitAuthors?.map(({ login }) => login)).toEqual(['cy', 'claude']);
 });
+
+test('aSinglePullRequestThatIsNotMergedHasNoMergeDate', async () => {
+  const source = sourceAnswering({ pullRequest: pullRequestNode({ mergedAt: null }) });
+
+  const pullRequest = await source.pullRequest(repository, 7);
+
+  expect({ state: pullRequest?.state, hasMergeDate: 'mergedAt' in (pullRequest ?? {}) }).toEqual({
+    state: 'notMerged',
+    hasMergeDate: false,
+  });
+});

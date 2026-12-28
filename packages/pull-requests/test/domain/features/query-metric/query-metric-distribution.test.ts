@@ -21,6 +21,7 @@ function pullRequestWaiting(hours: number, number: number): PullRequestActivity 
     number,
     author: new Account('ann', false),
     createdAt: new Date(readyAt).toISOString(),
+    state: 'merged',
     mergedAt: new Date(readyAt + hours * MS_PER_HOUR).toISOString(),
     additions: 1,
     deletions: 0,

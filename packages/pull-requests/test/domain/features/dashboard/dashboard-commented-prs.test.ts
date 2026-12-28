@@ -22,6 +22,7 @@ function pullRequest(number: number, mergedAt: string, commented: boolean): Pull
     number,
     author: ann,
     createdAt: '2025-01-01T00:00:00Z',
+    state: 'merged',
     mergedAt,
     additions: 1,
     deletions: 0,

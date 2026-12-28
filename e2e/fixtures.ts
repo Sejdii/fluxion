@@ -1,11 +1,11 @@
 import { test as base } from '@playwright/test';
-import type { FetchedPullRequest, RepositoryRef } from '@fluxion/pull-requests';
+import type { PullRequestActivity, RepositoryRef } from '@fluxion/pull-requests';
 import { startInMemoryDashboard, type InMemoryDashboard } from '#e2e/in-memory-dashboard.ts';
 
 export const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 
 export interface DashboardData {
-  setPullRequests(pullRequests: FetchedPullRequest[]): Promise<void>;
+  setPullRequests(pullRequests: PullRequestActivity[]): Promise<void>;
   failWith(error?: Error): void;
   holdCurrentMonth(): () => void;
   fetches(): number;
@@ -33,7 +33,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     await use(dashboard.url);
   },
   data: async ({ dashboard }, use) => {
-    const setPullRequests = async (pullRequests: FetchedPullRequest[]): Promise<void> => {
+    const setPullRequests = async (pullRequests: PullRequestActivity[]): Promise<void> => {
       dashboard.source.set(repository, pullRequests);
       await dashboard.refresh();
     };

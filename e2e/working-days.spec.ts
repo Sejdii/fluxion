@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, openDashboard, waitingPullRequests } from '#e2e/pull-requests.ts';
 
@@ -23,12 +23,13 @@ function mergedAfterWorkingHours(readyAt: number, hours: number): number {
   return readyAt + days * DAY_MS + (hours - days * WORKING_DAY_HOURS) * HOUR_MS;
 }
 
-function pullRequestWaiting(number: number, monthsAgo: number, workingHours: number): FetchedPullRequest {
+function pullRequestWaiting(number: number, monthsAgo: number, workingHours: number): PullRequestActivity {
   const readyAt = readyAtNineOnTheFirstOf(monthsAgo);
   return {
     number,
     author: new Account('ann', false),
     createdAt: new Date(readyAt).toISOString(),
+    state: 'merged',
     mergedAt: new Date(mergedAfterWorkingHours(readyAt, workingHours)).toISOString(),
     additions: 10,
     deletions: 0,
@@ -39,11 +40,11 @@ function pullRequestWaiting(number: number, monthsAgo: number, workingHours: num
   };
 }
 
-function lastMonthWaiting(workingHours: number[]): FetchedPullRequest[] {
+function lastMonthWaiting(workingHours: number[]): PullRequestActivity[] {
   return workingHours.map((hours, index) => pullRequestWaiting(index + 1, 1, hours));
 }
 
-function monthlyWaiting(workingHoursOldestFirst: number[]): FetchedPullRequest[] {
+function monthlyWaiting(workingHoursOldestFirst: number[]): PullRequestActivity[] {
   return workingHoursOldestFirst.flatMap((hours, month) =>
     Array.from({ length: 5 }, (_, index) =>
       pullRequestWaiting(month * 10 + index + 1, workingHoursOldestFirst.length - month, hours),

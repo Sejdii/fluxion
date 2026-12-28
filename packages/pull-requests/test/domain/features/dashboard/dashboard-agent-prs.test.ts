@@ -31,6 +31,7 @@ function pullRequest({ author = 'ann', commits = [ann], month = '2026-02' }: Fac
     number: next,
     author: new Account(author, false),
     createdAt: '2025-01-01T00:00:00Z',
+    state: 'merged',
     mergedAt: `${month}-10T12:00:00Z`,
     additions: 1,
     deletions: 0,

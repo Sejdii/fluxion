@@ -31,6 +31,7 @@ export const currentFormatCases: FormatCase[] = [
     },
     loaded: {
       ...stored,
+      state: 'merged',
       author: deletedAccount,
       comments: [{ actor: deletedAccount, at: '2026-04-02T00:00:00Z' }],
       reviewComments: [{ actor: deletedAccount, at: '2026-04-02T01:00:00Z' }],
@@ -40,6 +41,11 @@ export const currentFormatCases: FormatCase[] = [
   {
     name: 'aMissingCommitAuthorLogin',
     stored: { ...stored, commitAuthors: [{ login: null, email: 'noreply@anthropic.com' }] },
-    loaded: { ...stored, author: new Account('ann', false), commitAuthors: [{ email: 'noreply@anthropic.com' }] },
+    loaded: {
+      ...stored,
+      state: 'merged',
+      author: new Account('ann', false),
+      commitAuthors: [{ email: 'noreply@anthropic.com' }],
+    },
   },
 ];

@@ -22,6 +22,7 @@ function merged(number: number, mergedAt: string, commented = false): PullReques
     number,
     author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
+    state: 'merged',
     mergedAt,
     additions: 1,
     deletions: 0,

@@ -20,6 +20,7 @@ function pullRequest(readyAt: string, firstCommentAt: string | null, mergedAt: s
     number: 1,
     author: new Account('ann', false),
     createdAt: readyAt,
+    state: 'merged',
     mergedAt,
     additions: 1,
     deletions: 1,

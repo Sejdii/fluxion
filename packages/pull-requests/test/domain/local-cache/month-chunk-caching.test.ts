@@ -17,6 +17,7 @@ function pullRequest(number: number, mergedAt: string): PullRequestActivity {
     number,
     author: deletedAccount,
     createdAt: '2026-01-01T00:00:00Z',
+    state: 'merged',
     mergedAt,
     additions: 1,
     deletions: 1,

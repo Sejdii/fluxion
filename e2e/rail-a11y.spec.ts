@@ -1,15 +1,16 @@
 import type { Page } from '@playwright/test';
-import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 
-function pullRequest(number: number, mergedAgoMs: number, lines: number): FetchedPullRequest {
+function pullRequest(number: number, mergedAgoMs: number, lines: number): PullRequestActivity {
   const mergedAt = new Date(Date.now() - mergedAgoMs);
   return {
     number,
     author: new Account('ann', false),
     createdAt: new Date(mergedAt.getTime() - HOUR_MS).toISOString(),
+    state: 'merged',
     mergedAt: mergedAt.toISOString(),
     additions: lines,
     deletions: 0,
@@ -20,7 +21,7 @@ function pullRequest(number: number, mergedAgoMs: number, lines: number): Fetche
   };
 }
 
-function recentPullRequests(sizes: number[]): FetchedPullRequest[] {
+function recentPullRequests(sizes: number[]): PullRequestActivity[] {
   return sizes.map((lines, index) => pullRequest(index + 1, HOUR_MS, lines));
 }
 

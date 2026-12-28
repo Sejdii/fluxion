@@ -20,6 +20,7 @@ const pullRequests: PullRequestActivity[] = [
     number: 7,
     author: new Account('ann', false),
     createdAt: '2026-04-01T00:00:00Z',
+    state: 'merged',
     mergedAt: '2026-04-03T00:00:00Z',
     additions: 4,
     deletions: 2,

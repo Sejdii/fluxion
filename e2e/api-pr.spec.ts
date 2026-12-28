@@ -6,6 +6,7 @@ function mergedPullRequest(number: number, mergedAt: string) {
     number,
     author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
+    state: 'merged' as const,
     mergedAt,
     additions: 4,
     deletions: 6,

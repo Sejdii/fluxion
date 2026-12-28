@@ -20,6 +20,7 @@ function mergedAt(number: number, timestamp: string): PullRequestActivity {
     number,
     author: new Account('ann', false),
     createdAt: '2026-02-01T00:00:00Z',
+    state: 'merged',
     mergedAt: timestamp,
     additions: 1,
     deletions: 0,

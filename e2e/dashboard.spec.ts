@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import type { PullRequestActivity } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 import {
   commentedPullRequests,
@@ -68,7 +68,7 @@ test('selectingAMetricShowsItsDetailPane', async ({ page, data }) => {
 
 async function selectPrSizeOfFivePullRequests(
   page: Page,
-  data: { setPullRequests(pullRequests: FetchedPullRequest[]): Promise<void> },
+  data: { setPullRequests(pullRequests: PullRequestActivity[]): Promise<void> },
 ): Promise<void> {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);

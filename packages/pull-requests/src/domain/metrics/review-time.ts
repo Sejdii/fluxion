@@ -19,7 +19,7 @@ export function readyForReviewAt(pullRequest: FetchedPullRequest): string {
 
 function firstHumanResponse(pullRequest: FetchedPullRequest, rule: AgentRule): ReviewActivity | undefined {
   const ready = Date.parse(readyForReviewAt(pullRequest));
-  const merged = pullRequest.mergedAt === null ? Infinity : Date.parse(pullRequest.mergedAt);
+  const merged = pullRequest.state === 'merged' ? Date.parse(pullRequest.mergedAt) : Infinity;
   const [first] = [...pullRequest.comments, ...pullRequest.reviews]
     .filter((activity) => isHumanReviewer(pullRequest, activity.actor, rule))
     .filter((activity) => Date.parse(activity.at) >= ready && Date.parse(activity.at) < merged)
@@ -30,7 +30,7 @@ function firstHumanResponse(pullRequest: FetchedPullRequest, rule: AgentRule): R
 export function firstResponseOf(pullRequest: FetchedPullRequest, rule: AgentRule): FirstResponse | null {
   const first = firstHumanResponse(pullRequest, rule);
   if (first) return { kind: 'human', by: first.actor.name, at: first.at };
-  return pullRequest.mergedAt === null ? null : { kind: 'merge', at: pullRequest.mergedAt };
+  return pullRequest.state === 'merged' ? { kind: 'merge', at: pullRequest.mergedAt } : null;
 }
 
 function hoursBetween(start: string, end: string, schedule: WorkSchedule | undefined): number {
