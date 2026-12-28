@@ -46,6 +46,16 @@ export function withoutHoliday(schedule: WorkSchedule, date: string): WorkSchedu
   return kept.length === 0 ? rest : { ...rest, holidays: kept };
 }
 
+export function countryOf(holidayCountry: string): string {
+  return holidayCountry.split('-')[0] as string;
+}
+
+export function withHolidayCountry(schedule: WorkSchedule, code: string): WorkSchedule {
+  const changed: WorkSchedule = { ...schedule, holidayCountry: code };
+  if (code === '') delete changed.holidayCountry;
+  return changed;
+}
+
 function areHolidays(value: unknown): value is string[] | undefined {
   return value === undefined || (Array.isArray(value) && value.every(isDate));
 }

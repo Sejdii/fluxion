@@ -8,7 +8,7 @@ import {
   type Migration,
   type RepositoryRef,
 } from '@fluxion/pull-requests';
-import { InMemorySprintSetting } from '@fluxion/insight';
+import { InMemoryHolidayPlaces, InMemoryPublicHolidays, InMemorySprintSetting } from '@fluxion/insight';
 import { InMemoryGitHistorySource } from '@fluxion/git-history';
 import { adaptersOver, locatorOf } from '@fluxion/cli/testing';
 
@@ -36,6 +36,15 @@ function locatedIn(repositories: RepositoryRef[]) {
       .map((repository) => ({ path: repository.name, repository }))
       .filter(({ path }) => !paths || paths.includes(path)),
   );
+}
+
+function germanHolidays() {
+  return {
+    publicHolidays: new InMemoryPublicHolidays({ DE: [], 'DE-BY': [] }),
+    holidayPlaces: new InMemoryHolidayPlaces([{ code: 'DE', name: 'Germany' }], {
+      DE: [{ code: 'DE-BY', name: 'Bayern' }],
+    }),
+  };
 }
 
 function inMemoryStores() {
@@ -66,6 +75,7 @@ export async function startInMemoryDashboard(
       autoSave,
       sprint,
       agentList,
+      ...germanHolidays(),
       now: () => new Date(),
     }),
     {},

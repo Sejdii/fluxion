@@ -1,4 +1,4 @@
-import type { DashboardUseCases } from '@fluxion/insight';
+import { createHolidayPlaceUseCases, InMemoryHolidayPlaces, type DashboardUseCases } from '@fluxion/insight';
 import { fakeAgents, fakeDashboard, fakeSprint } from '@fluxion/pull-requests/testing';
 import type { ServerDependencies } from '#src/index.ts';
 
@@ -9,6 +9,7 @@ export function fakeDependencies({ dashboard = {}, ...others }: Overrides = {}):
     dashboard: fakeDashboard(dashboard),
     sprint: fakeSprint(),
     agents: fakeAgents(),
+    holidayPlaces: createHolidayPlaceUseCases({ holidayPlaces: new InMemoryHolidayPlaces() }),
     routes: [],
     ...others,
   };

@@ -19,6 +19,8 @@ export function fakeSource(overrides: Partial<DashboardSource> = {}): DashboardS
     timeZone: async () => null,
     sprint: async () => null,
     saveSprint: unused,
+    holidayCountries: unused,
+    holidayRegions: unused,
     agents: unused,
     addAgent: unused,
     removeAgent: unused,

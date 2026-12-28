@@ -144,6 +144,7 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
       onApply={state.apply}
       disabled={state.loading}
       onManageAgents={state.openAgents}
+      holidays={{ places: state.holidayPlaces, onLoadPlaces: state.loadHolidayPlaces }}
     />
   );
 }

@@ -2,6 +2,12 @@ import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } f
 import type { ProductSession, ProductWeb } from '@fluxion/insight/web';
 import type { RepositoryOption } from '@fluxion/workspace';
 import { NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from '#src/agent-session.ts';
+import {
+  NO_HOLIDAY_PLACES,
+  type HolidayPlacesActions,
+  type HolidayPlacesShown,
+  type HolidayPlacesSource,
+} from '#src/holiday-places-session.ts';
 import type { LoadOptions } from '#src/api.ts';
 import type { GroupResults } from '#src/loader.ts';
 import type { GroupQuery, Query } from '#src/query.ts';
@@ -22,9 +28,10 @@ export interface DashboardState
   progress: DashboardProgress | null;
   sprint: ShownSprint | null;
   sprintError: string | null;
+  holidayPlaces: HolidayPlacesShown;
 }
 
-export interface DashboardActions extends AgentActions, ZoomActions {
+export interface DashboardActions extends AgentActions, ZoomActions, HolidayPlacesActions {
   products: readonly ProductWeb[];
   productSessions: ReadonlyMap<string, ProductSession>;
   openGroup(id: string): void;
@@ -34,7 +41,7 @@ export interface DashboardActions extends AgentActions, ZoomActions {
   saveSprint(start: string, end: string): void;
 }
 
-export interface DashboardSource extends AgentSource {
+export interface DashboardSource extends AgentSource, HolidayPlacesSource {
   repositories(): Promise<RepositoryOption[]>;
   timeZone(): Promise<string | null>;
   sprint(timeZone?: string): Promise<ShownSprint | null>;
@@ -63,6 +70,7 @@ export const INITIAL: DashboardState = {
   progress: null,
   sprint: null,
   sprintError: null,
+  holidayPlaces: NO_HOLIDAY_PLACES,
   zoomHistory: [],
   ...NO_AGENTS,
 };
