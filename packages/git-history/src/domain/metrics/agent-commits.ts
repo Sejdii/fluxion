@@ -20,7 +20,7 @@ export async function agentRuleOf(
 const GITHUB_NOREPLY = /^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i;
 
 function isAgentEmail(email: string, { isAgent }: AgentRule): boolean {
-  return isAgent({ email, login: GITHUB_NOREPLY.exec(email)?.[1] ?? null });
+  return isAgent({ email, login: GITHUB_NOREPLY.exec(email)?.[1] });
 }
 
 export function agentCommitCount(commits: readonly CommitActivity[], rule: AgentRule): number {

@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { fetchGroupResult } from '../src/api.ts';
+import { fetchGroupResult, fetchServerTimeZone } from '../src/api.ts';
 import type { Query } from '../src/query.ts';
 
 const query: Omit<Query, 'onlyAuthor'> = {
@@ -35,4 +35,10 @@ test('jsonFailuresWithoutAnErrorFieldStillFail', async () => {
   respond(504, JSON.stringify({ message: 'timeout' }));
 
   await expect(fetchGroupResult('pr', query, false)).rejects.toThrow(/shorter time range/);
+});
+
+test('aServerStartedWithoutATimeZoneHasNone', async () => {
+  respond(200, JSON.stringify({}));
+
+  await expect(fetchServerTimeZone()).resolves.toBeNull();
 });

@@ -1,7 +1,7 @@
 import { DataError, UsageError, workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
 import { agentRuleOf } from '#src/domain/agent-rule.ts';
 import type { AgentListSetting } from '@fluxion/people';
-import { isAgentPr, isOpenedByAgent, type AgentRule } from '#src/domain/metrics/agent-prs.ts';
+import { isAgentPr, isAgentAuthor, isOpenedByAgent, type AgentRule } from '#src/domain/metrics/agent-prs.ts';
 import { commentCount, reviewerLogins } from '#src/domain/metrics/discussion.ts';
 import {
   displayName,
@@ -69,7 +69,9 @@ function workingHoursToFirstResponse(
 function agentsOn(pullRequest: FetchedPullRequest, rule: AgentRule): string[] {
   const { author } = pullRequest;
   const opener = author && isOpenedByAgent(pullRequest, rule) ? [author.login] : [];
-  const committers = (pullRequest.commitAuthors ?? []).filter(rule.isAgent).map(({ login, email }) => login ?? email);
+  const committers = (pullRequest.commitAuthors ?? [])
+    .filter((commit) => isAgentAuthor(commit, rule))
+    .map(({ login, email }) => login ?? email);
   return [...new Set([...opener, ...committers])];
 }
 

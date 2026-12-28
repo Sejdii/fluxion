@@ -28,9 +28,9 @@ async function hasCommits(cwd: string): Promise<boolean> {
   return (await git(cwd, ['rev-list', '-n', '1', '--all'])).trim() !== '';
 }
 
-async function problemOf(cwd: string): Promise<GitProblem | null> {
+async function problemOf(cwd: string): Promise<GitProblem | undefined> {
   if (!(await hasCommits(cwd))) return 'noCommits';
-  return (await defaultBranch(cwd)) ? null : 'noDefaultBranch';
+  return (await defaultBranch(cwd)) ? undefined : 'noDefaultBranch';
 }
 
 function linesOf(field: string | undefined): number {

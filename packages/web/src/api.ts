@@ -95,7 +95,7 @@ export function fetchGroupResult(
 }
 
 export async function fetchServerTimeZone(): Promise<string | null> {
-  return (await bodyOf<{ timeZone: string | null }>(await fetch('/api/calendar'))).timeZone;
+  return (await bodyOf<{ timeZone?: string }>(await fetch('/api/calendar'))).timeZone ?? null;
 }
 
 export async function fetchRepositories(): Promise<RepositoryOption[]> {

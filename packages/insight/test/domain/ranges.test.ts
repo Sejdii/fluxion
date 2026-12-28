@@ -76,7 +76,7 @@ test.each([
   [{}, { since: '2026-05-01', until: '2026-05-31' }],
   [{ since: '2026-05-10' }, { since: '2026-05-10', until: '2026-05-31' }],
   [{ until: '2026-05-10' }, { since: '2026-05-01', until: '2026-05-10' }],
-  [{ since: '2026-06-01' }, null],
+  [{ since: '2026-06-01' }, undefined],
 ])('theOverlapWithTheWindow%o', (window, overlap) => {
   expect(overlapOf({ since: '2026-05-01', until: '2026-05-31' }, window)).toEqual(overlap);
 });

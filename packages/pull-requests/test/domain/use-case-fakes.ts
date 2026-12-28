@@ -39,7 +39,7 @@ export function fakeLocalCache(overrides: Partial<LocalCacheUseCases> = {}): Loc
 
 export function fakeDashboard(overrides: Partial<DashboardUseCases> = {}): DashboardUseCases {
   return {
-    timeZone: null,
+    timeZone: undefined,
     groupIds: ['pr', 'git'],
     options: [
       { name: 'onlyAuthor', help: 'only the author' },

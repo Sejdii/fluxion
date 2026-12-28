@@ -22,7 +22,7 @@ export interface GitRepositoryFinder {
 }
 
 export interface GitHistorySource {
-  problemWith(path: string): Promise<GitProblem | null>;
+  problemWith(path: string): Promise<GitProblem | undefined>;
   isShallow(path: string): Promise<boolean>;
   defaultBranchCommits(path: string): Promise<CommitActivity[]>;
   defaultBranchLineDeltas(path: string): Promise<LineDelta[]>;

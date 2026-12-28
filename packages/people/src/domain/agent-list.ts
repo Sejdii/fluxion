@@ -36,7 +36,7 @@ export interface AgentEntry {
 }
 
 export interface AgentIdentity {
-  login?: string | null;
+  login?: string | undefined;
   email?: string;
 }
 

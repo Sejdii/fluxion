@@ -22,8 +22,8 @@ export class InMemoryGitHistorySource implements GitHistorySource {
     this.problems.set(path, problem);
   }
 
-  problemWith(path: string): Promise<GitProblem | null> {
-    const problem = this.problems.get(path) ?? (this.commits.get(path)?.length === 0 ? 'noCommits' : null);
+  problemWith(path: string): Promise<GitProblem | undefined> {
+    const problem = this.problems.get(path) ?? (this.commits.get(path)?.length === 0 ? 'noCommits' : undefined);
     return Promise.resolve(problem);
   }
 
