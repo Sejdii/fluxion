@@ -1,5 +1,3 @@
-import { calendarOf } from '#test/domain/calendar-of.ts';
-import type { PeriodRequest, WorkSchedule } from '#src/domain/index.ts';
 import { expect, test } from 'vitest';
 import {
   DataError,
@@ -9,19 +7,13 @@ import {
   isValidSprint,
   overlapOf,
   resolvePeriods,
+  InMemoryPublicHolidays,
   resolveRange,
 } from '#src/domain/index.ts';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
+const NO_HOLIDAYS = new InMemoryPublicHolidays();
 const SPRINT = { start: '2026-05-04', end: '2026-05-15' };
-
-function periodsOf(
-  request: Omit<PeriodRequest, 'calendar'> & { workSchedule?: WorkSchedule },
-  now: Date,
-  capDayPeriod: boolean,
-) {
-  return resolvePeriods({ ...request, calendar: calendarOf(request.workSchedule) }, now, capDayPeriod);
-}
 
 test.each([
   ['daily', '2026-04-21'],
@@ -30,21 +22,21 @@ test.each([
   ['yearly', '2023-01-01'],
   ['overall', '2008-01-01'],
 ])('the%sPeriodHasItsOwnDefaultRange', (period, since) => {
-  expect(periodsOf({ period }, NOW, false).range).toEqual({ since, until: '2026-05-20' });
+  expect(resolvePeriods({ period }, NO_HOLIDAYS, NOW, false).range).toEqual({ since, until: '2026-05-20' });
 });
 
 test('theSprintPeriodStartsTwelveSprintsBack', () => {
-  const { range } = periodsOf({ period: 'sprint', sprint: SPRINT }, NOW, false);
+  const { range } = resolvePeriods({ period: 'sprint', sprint: SPRINT }, NO_HOLIDAYS, NOW, false);
 
   expect(range.since).toBe('2025-12-15');
 });
 
 test('theSprintPeriodWithoutASprintIsRefused', () => {
-  expect(() => periodsOf({ period: 'sprint' }, NOW, false)).toThrow(new NoSprintError());
+  expect(() => resolvePeriods({ period: 'sprint' }, NO_HOLIDAYS, NOW, false)).toThrow(new NoSprintError());
 });
 
 test('anUnknownPeriodIsAUsageError', () => {
-  expect(() => periodsOf({ period: 'hourly' }, NOW, false)).toThrow(UsageError);
+  expect(() => resolvePeriods({ period: 'hourly' }, NO_HOLIDAYS, NOW, false)).toThrow(UsageError);
 });
 
 test('anImpossibleDateIsAUsageError', () => {
@@ -62,14 +54,14 @@ test('aFirstDayAfterTheLastDayIsRefused', () => {
 test('theCappedDayPeriodRefusesMoreThanAYear', () => {
   const request = { period: 'daily', since: '2025-01-01', until: '2026-05-20' };
 
-  expect(() => periodsOf(request, NOW, true)).toThrow(UsageError);
+  expect(() => resolvePeriods(request, NO_HOLIDAYS, NOW, true)).toThrow(UsageError);
 });
 
 test('theDayPeriodNeedsAWorkingDay', () => {
   const workSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
   const request = { period: 'daily', since: '2026-05-16', until: '2026-05-17', workSchedule };
 
-  expect(() => periodsOf(request, NOW, false)).toThrow(UsageError);
+  expect(() => resolvePeriods(request, NO_HOLIDAYS, NOW, false)).toThrow(UsageError);
 });
 
 test.each([
@@ -77,7 +69,7 @@ test.each([
   ['monthly', '2026-03-01', 'weekly'],
   ['weekly', '2026-05-18', 'daily'],
 ])('aFitted%sPeriodStepsDownUntilATrendFits', (period, since, fitted) => {
-  const { bucketing } = periodsOf({ period, since, fitPeriod: true }, NOW, false);
+  const { bucketing } = resolvePeriods({ period, since, fitPeriod: true }, NO_HOLIDAYS, NOW, false);
 
   expect(bucketing.period).toBe(fitted);
 });
@@ -104,7 +96,7 @@ test('aFittedPeriodIsKeptWhenTheFinerOneHasNoWorkingDay', () => {
   const workSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
   const request = { period: 'weekly', since: '2026-05-16', until: '2026-05-17', workSchedule, fitPeriod: true };
 
-  expect(periodsOf(request, NOW, false).bucketing.period).toBe('weekly');
+  expect(resolvePeriods(request, NO_HOLIDAYS, NOW, false).bucketing.period).toBe('weekly');
 });
 
 test('aDataErrorIsNamed', () => {

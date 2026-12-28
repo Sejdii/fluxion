@@ -27,3 +27,7 @@ export function workingCalendarOf(schedule: WorkSchedule | undefined, publicHoli
     isHoliday: (date) => isDayOff(date) && isWorkingWeekday(date),
   };
 }
+
+export function checkHolidayCountry(schedule: WorkSchedule | undefined, publicHolidays: PublicHolidays): void {
+  publicHolidayCheckFor(schedule?.holidayCountry, publicHolidays);
+}

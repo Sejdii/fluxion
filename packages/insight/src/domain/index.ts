@@ -31,7 +31,7 @@ export {
   workingMinutesOf,
 } from '#src/domain/calendar/work-schedule.ts';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from '#src/domain/calendar/work-schedule.ts';
-export { workingCalendarOf } from '#src/domain/calendar/working-calendar.ts';
+export { checkHolidayCountry, workingCalendarOf } from '#src/domain/calendar/working-calendar.ts';
 export type { WorkingCalendar } from '#src/domain/calendar/working-calendar.ts';
 export { workingHoursBetween } from '#src/domain/calendar/working-time.ts';
 export { DataError, UsageError } from '#src/domain/errors.ts';

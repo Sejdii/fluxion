@@ -21,8 +21,8 @@ function datesFrom(first: string, count: number): string[] {
   return dates;
 }
 
-function publicDatesIn(calendar: Holidays, year: number): string[] {
-  return calendar
+function publicDatesIn(holidays: Holidays, year: number): string[] {
+  return holidays
     .getHolidays(year)
     .filter((holiday) => holiday.type === 'public' && holiday.date.startsWith(WHOLE_DAY_START, TIME_AT))
     .flatMap(({ date, start, end }) =>
@@ -37,8 +37,8 @@ export function bundledPublicHolidays(): PublicHolidays {
     const key = `${code} ${year}`;
     const cached = datesByCodeAndYear.get(key);
     if (cached) return cached;
-    const calendar = holidaysOf(code);
-    const dates = new Set([year - 1, year].flatMap((each) => publicDatesIn(calendar, each)));
+    const holidays = holidaysOf(code);
+    const dates = new Set([year - 1, year].flatMap((each) => publicDatesIn(holidays, each)));
     datesByCodeAndYear.set(key, dates);
     return dates;
   };

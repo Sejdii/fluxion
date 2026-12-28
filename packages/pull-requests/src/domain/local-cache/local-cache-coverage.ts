@@ -1,4 +1,4 @@
-import type { Panel, PeriodRequest, PublicHolidays, WorkSchedule } from '@fluxion/insight';
+import type { Panel, PeriodRequest, PublicHolidays } from '@fluxion/insight';
 import { mapWithConcurrency } from '#src/domain/concurrency.ts';
 import {
   localCacheSlotsOf,
@@ -7,7 +7,7 @@ import {
   type LocalCacheSlot,
 } from '#src/domain/local-cache/ended-months.ts';
 import type { LocalCacheReader } from '#src/domain/local-cache/local-cache.ts';
-import { type DateRange, isoDate, resolvePeriods, workingCalendarOf } from '@fluxion/insight';
+import { type DateRange, isoDate, resolvePeriods } from '@fluxion/insight';
 import { locationName } from '#src/domain/repositories/location.ts';
 import {
   selectedHistoryOf,
@@ -74,10 +74,9 @@ export async function localCacheCoverageOf(
 
 export async function queryLocalCacheCoverage(
   ports: HistoryPorts & { localCache: LocalCacheReader; publicHolidays: PublicHolidays },
-  request: Omit<PeriodRequest, 'calendar'> & { workSchedule?: WorkSchedule | undefined },
+  request: PeriodRequest,
   now: Date,
 ): Promise<LocalCacheCoverage> {
-  const calendar = workingCalendarOf(request.workSchedule, ports.publicHolidays);
-  const { range, timeZone } = resolvePeriods({ ...request, calendar }, now, true);
+  const { range, timeZone } = resolvePeriods(request, ports.publicHolidays, now, true);
   return localCacheCoverageOf(ports.localCache, await selectedHistoryOf(ports, timeZone), range, now);
 }

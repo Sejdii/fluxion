@@ -34,6 +34,11 @@ test('aHolidayReachingIntoTheNextYearCountsThere', () => {
   expect(holidays.isPublicHoliday('SZ', '2025-01-02')).toBe(true);
 });
 
+test('aHolidayStartingAtSunsetCountsOnItsNamedDateOnly', () => {
+  expect(holidays.isPublicHoliday('IL', '2024-10-03')).toBe(true);
+  expect(holidays.isPublicHoliday('IL', '2024-10-02')).toBe(false);
+});
+
 test('knowsCountriesAndTheirRegions', () => {
   const codes = ['PL', 'DE', 'DE-BY', 'XX', 'DE-XX', 'PL-XX', 'DE-BY-A', 'constructor', ''];
 

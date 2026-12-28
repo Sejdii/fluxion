@@ -28,3 +28,23 @@ test('aPeriodOfHolidaysOnlyHasNoDailyRate', async () => {
 test('theDailyRateDoesNotCountPublicHolidays', async () => {
   expect(await dailyRateOf('2026-03-09', '2026-03-11', '2026-03-09', 'PL')).toMatchObject({ value: 42 });
 });
+
+test('aPublicHolidayHasNoDayPeriodAndItsCommitsBelongToTheWorkingDayBefore', async () => {
+  const request = {
+    metric: 'linesChanged',
+    statistic: 'total',
+    period: 'daily',
+    since: '2026-03-09',
+    until: '2026-03-11',
+    workSchedule: parseWorkSchedule({ holidayCountry: 'PL', timeZone: 'UTC' }),
+  };
+  const gitPorts = ports({ [repository.path]: [commit('2026-03-10T10:00:00Z', 40, 2)] });
+  const publicHolidays = new InMemoryPublicHolidays({ PL: ['2026-03-10'] });
+
+  const { rows } = await queryGitMetric({ ...gitPorts, publicHolidays }, request, NOW);
+
+  expect(rows.map(({ period, n }) => [period, n])).toEqual([
+    ['2026-03-09', 1],
+    ['2026-03-11', 0],
+  ]);
+});

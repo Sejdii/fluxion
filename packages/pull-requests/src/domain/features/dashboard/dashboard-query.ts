@@ -23,7 +23,6 @@ import {
   resolvePeriods,
   type WorkSchedule,
   type Sprint,
-  workingCalendarOf,
   type WorkingCalendar,
 } from '@fluxion/insight';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '#src/domain/source/pull-request-source.ts';
@@ -275,12 +274,11 @@ export async function queryDashboard(
   onProgress: ProgressListener = () => undefined,
 ): Promise<Dashboard> {
   const definitions = definitionsOf(request.family).filter((definition) => !definition.panelOnly);
-  const calendar = workingCalendarOf(request.workSchedule, ports.publicHolidays);
-  const { range, bucketing, timeZone } = resolvePeriods({ ...request, calendar }, now, true);
+  const { range, bucketing, timeZone } = resolvePeriods(request, ports.publicHolidays, now, true);
   const { period } = bucketing;
   const history = await selectedHistoryOf(ports, timeZone);
   const agents = await agentRuleOf(ports.agentList, request.options);
-  const pools = await loadPools({ request, period, range, history, agents, calendar }, onProgress);
+  const pools = await loadPools({ request, period, range, history, agents, calendar: bucketing.calendar }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
   const localCache = await localCacheCoverageOf(ports.localCache, history, range, now);
   return {

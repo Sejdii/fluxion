@@ -12,7 +12,6 @@ import {
   resolvePeriods,
   type Sprint,
   type WorkSchedule,
-  workingCalendarOf,
 } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import { checkOptions } from '@fluxion/insight';
@@ -100,15 +99,14 @@ export async function queryMetric(
 ): Promise<PullRequestMetricResult> {
   const selection = selectionFor(request);
   const { definition } = selection;
-  const calendar = workingCalendarOf(request.workSchedule, ports.publicHolidays);
-  const { range, bucketing, timeZone } = resolvePeriods({ ...request, calendar }, now, false);
+  const { range, bucketing, timeZone } = resolvePeriods(request, ports.publicHolidays, now, false);
   const history = await selectedHistoryOf(ports, timeZone);
   const damagedLog = new DamagedEntryLog();
   const pullRequests = await history.pullRequestsIn(range, { damaged: damagedLog });
   const damaged = damagedLog.take();
   const readsAgents = definition.readsAgents || ('reading' in selection && selection.reading.readsAgents);
   const agents = await agentRuleOf(readsAgents ? ports.agentList : undefined, request.options);
-  const measurement = { calendar, agents };
+  const measurement = { calendar: bucketing.calendar, agents };
   const context = {
     range,
     ...(definition.unit ? { unit: definition.unit } : {}),

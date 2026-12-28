@@ -11,7 +11,6 @@ import {
   type Sprint,
   calendarDateOf,
   countedDays,
-  workingCalendarOf,
   type PublicHolidays,
   type WorkingCalendar,
   type WorkSchedule,
@@ -232,11 +231,7 @@ async function querySizeMetric(
   request: GitMetricRequest,
   now: Date,
 ): Promise<GitMetricResult> {
-  const periods = resolvePeriods(
-    { ...request, calendar: workingCalendarOf(request.workSchedule, ports.publicHolidays) },
-    now,
-    false,
-  );
+  const periods = resolvePeriods(request, ports.publicHolidays, now, false);
   const { range, bucketing, timeZone } = periods;
   const repositories = await availableRepositories(ports);
   const { deltas, shallowNotes } = await readLineDeltas(ports.history, repositories, timeZone);
@@ -253,11 +248,7 @@ async function queryCommitMetric(
   now: Date,
 ): Promise<GitMetricResult> {
   const measure = measureOf(definition, request.options);
-  const periods = resolvePeriods(
-    { ...request, calendar: workingCalendarOf(request.workSchedule, ports.publicHolidays) },
-    now,
-    false,
-  );
+  const periods = resolvePeriods(request, ports.publicHolidays, now, false);
   const { range, bucketing, today, timeZone } = periods;
   const repositories = await availableRepositories(ports);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);

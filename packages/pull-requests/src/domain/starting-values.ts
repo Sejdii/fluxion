@@ -1,6 +1,6 @@
 import type { Migration } from '#src/domain/repositories/migration.ts';
 import type { MigrationSources } from '#src/domain/repository-selection.ts';
-import { workingCalendarOf, type PublicHolidays, type WorkSchedule } from '@fluxion/insight';
+import { checkHolidayCountry, type PublicHolidays, type WorkSchedule } from '@fluxion/insight';
 
 export interface StartingChoices {
   repos?: string[];
@@ -20,6 +20,6 @@ export async function readStartingValues(
   { readMigrations, publicHolidays }: StartingPorts,
   choices: StartingChoices,
 ): Promise<StartingValues> {
-  workingCalendarOf(choices.workSchedule, publicHolidays);
+  checkHolidayCountry(choices.workSchedule, publicHolidays);
   return { ...choices, migrations: await readMigrations(choices.migration) };
 }
