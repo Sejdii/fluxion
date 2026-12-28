@@ -120,7 +120,7 @@ test('unmergedPullRequestStillShowsItsFacts', async () => {
     mergedAt: null,
     comments: 1,
     reviewers: ['bob'],
-    agentPr: null,
+    agentPr: 'unknown',
     openedByAgent: false,
     agents: [],
   });
@@ -131,13 +131,17 @@ test('showsWhichAgentsMakeAPullRequestAnAgentPr', async () => {
 
   const explanation = await explain(7, pullRequest({ commitAuthors }));
 
-  expect(explanation.facts).toMatchObject({ agentPr: true, openedByAgent: false, agents: ['noreply@anthropic.com'] });
+  expect(explanation.facts).toMatchObject({
+    agentPr: 'agent',
+    openedByAgent: false,
+    agents: ['noreply@anthropic.com'],
+  });
 });
 
 test('aPullRequestWithoutAgentsIsNotAnAgentPr', async () => {
   const explanation = await explain(7, pullRequest({ commitAuthors: [{ login: 'ann', email: 'ann@acme.dev' }] }));
 
-  expect(explanation.facts.agentPr).toBe(false);
+  expect(explanation.facts.agentPr).toBe('not-agent');
 });
 
 test('unmergedPullRequestWithoutResponseHasNoFirstResponse', async () => {

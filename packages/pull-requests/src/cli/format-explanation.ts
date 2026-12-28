@@ -19,8 +19,8 @@ function reviewersText(reviewers: string[]): string {
 }
 
 function agentPrText({ agentPr, openedByAgent, agents }: PullRequestFacts): string {
-  if (agentPr === null) return 'unknown, its commit authors are not known';
-  if (!agentPr) return 'no';
+  if (agentPr === 'unknown') return 'unknown, its commit authors are not known';
+  if (agentPr === 'not-agent') return 'no';
   return `yes${openedByAgent ? ', opened by an agent' : ''} (${agents.join(', ')})`;
 }
 

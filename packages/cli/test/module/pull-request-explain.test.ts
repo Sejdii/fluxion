@@ -51,3 +51,14 @@ test('explainJsonLeavesOutTheValueThatCannotBeCalculated', async () => {
   const { values } = JSON.parse(stdout) as { values: { metric: string }[] };
   expect(values.find(({ metric }) => metric === 'agentPrs')).toEqual({ metric: 'agentPrs', unit: 'share' });
 });
+
+test('explainJsonNamesAnAgentPrThatCannotBeJudged', async () => {
+  const source = new InMemoryPullRequestSource();
+  source.set(web, [mergedOn('2026-03-10', 7)]);
+  const repositories = locatorOf('/work', () => [{ path: 'web', repository: web }]);
+  const dependencies = composeCli(adaptersOver({ pullRequests: source, repositories }));
+
+  const { stdout } = await outcomeOf(dependencies, ['pr', 'explain', '7', '--json']);
+
+  expect(JSON.parse(stdout)).toMatchObject({ facts: { agentPr: 'unknown' } });
+});
