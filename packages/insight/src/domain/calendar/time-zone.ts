@@ -52,7 +52,8 @@ export function isoDateOf({ year, month, day }: DateParts): string {
 }
 
 export function datePartsOf(date: string): DateParts {
-  return datePartsAt(utcDay(date).getTime(), UTC);
+  const day = utcDay(date);
+  return { year: day.getUTCFullYear(), month: day.getUTCMonth() + 1, day: day.getUTCDate() };
 }
 
 export interface ClockReading {
