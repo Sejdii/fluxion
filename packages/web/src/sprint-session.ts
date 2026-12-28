@@ -26,7 +26,9 @@ export interface SprintContext extends SprintGateContext {
 }
 
 function zoneOf({ store }: SprintGateContext, query: Query): string | undefined {
-  return query.workSchedule?.timeZone ?? store.getState().serverTimeZone ?? undefined;
+  const { workSchedule } = query;
+  if (typeof workSchedule === 'object') return workSchedule.timeZone;
+  return store.getState().serverTimeZone ?? undefined;
 }
 
 export function afterSprint(

@@ -151,7 +151,7 @@ test('aFailedLoadRemembersNothing', async () => {
 
 async function superseded() {
   const context = await started();
-  context.session.apply(changedQuery(context.session, { workSchedule: null }));
+  context.session.apply(changedQuery(context.session, { workSchedule: 'off' }));
   context.session.apply(changedQuery(context.session, { workSchedule: tuesdays }));
   context.load(2).resolve({ repositories: ['newer'] });
   await settle();

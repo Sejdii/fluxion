@@ -49,7 +49,7 @@ const schedule: WorkSchedule = {
 };
 
 test('settingsWithoutAScheduleOnlyOfferTheToggle', () => {
-  const markup = controls({ workSchedule: null });
+  const markup = controls({ workSchedule: 'off' });
   expect(markup).toContain('Measure in working time');
   expect(markup).not.toContain('type="time"');
 });
@@ -62,7 +62,7 @@ test('settingsWithAScheduleShowDaysHoursAndTimeZone', () => {
 });
 
 test('settingsOfferNoComparisonWithThePreviousRangeAndNoLargeLoadThreshold', () => {
-  const markup = controls({ workSchedule: null });
+  const markup = controls({ workSchedule: 'off' });
   expect(markup).not.toContain('Compare with previous range');
   expect(markup).not.toContain('Large load threshold');
   expect(markup).not.toContain('type="radio"');
@@ -131,7 +131,7 @@ test('sprintIsOfferedNextToDayWeekMonthAndYear', () => {
 });
 
 test('settingsOfferToManageAgents', () => {
-  const markup = controls({ workSchedule: null });
+  const markup = controls({ workSchedule: 'off' });
 
   expect(markup).toContain('Manage agents');
 });

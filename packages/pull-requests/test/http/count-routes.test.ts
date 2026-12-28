@@ -43,5 +43,5 @@ test('apiPrCountPassesATurnedOffWorkScheduleToTheUseCase', async () => {
 
   await api.request('/api/pr/count?workSchedule=off');
 
-  expect(api.counts).toEqual([{ workSchedule: null }]);
+  expect(api.counts).toEqual([{ workSchedule: 'off' }]);
 });

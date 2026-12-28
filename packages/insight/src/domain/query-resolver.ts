@@ -1,7 +1,7 @@
 import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
 import type { GroupQuery } from '#src/domain/metric-group.ts';
 import type { MetricOptions } from '#src/domain/metric-option.ts';
-import { overrideWorkSchedule } from '#src/domain/override-work-schedule.ts';
+import { overrideWorkSchedule, type RequestedWorkSchedule } from '#src/domain/override-work-schedule.ts';
 import type { SprintSetting } from '#src/domain/sprint-setting.ts';
 import { sprintOfPeriod } from '#src/domain/sprint-use-cases.ts';
 
@@ -11,7 +11,7 @@ export interface DashboardQuery {
   since?: string;
   until?: string;
   repos?: string[];
-  workSchedule?: WorkSchedule | null;
+  workSchedule?: RequestedWorkSchedule;
   options?: MetricOptions;
 }
 
@@ -21,7 +21,7 @@ export interface QueryResolverPorts {
 }
 
 export function scheduleOverride(atStart: WorkSchedule | undefined) {
-  return (requested: WorkSchedule | null | undefined): { workSchedule?: WorkSchedule } => {
+  return (requested: RequestedWorkSchedule | undefined): { workSchedule?: WorkSchedule } => {
     const workSchedule = overrideWorkSchedule(atStart, requested);
     return workSchedule ? { workSchedule } : {};
   };

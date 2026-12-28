@@ -99,7 +99,7 @@ test('apiPrWorkScheduleOffAsksForNoSchedule', async () => {
 
   await api.start('/api/pr/jobs?period=monthly&workSchedule=off');
 
-  expect(api.queries[0]?.workSchedule).toBeNull();
+  expect(api.queries[0]?.workSchedule).toBe('off');
 });
 
 test('apiPrInvalidWorkScheduleIsABadRequestWithoutQuerying', async () => {

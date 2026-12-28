@@ -6,7 +6,7 @@ import { memoryStorage } from '#test/memory-storage.ts';
 const schedule = { days: ['mon' as const, 'fri' as const], start: '08:00', end: '16:30', timeZone: 'UTC' };
 const query: GroupQuery = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' };
 
-test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: null }])(
+test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: 'off' }])(
   'aRememberedSettingComesBack%#',
   (settings) => {
     const storage = memoryStorage();
@@ -17,6 +17,14 @@ test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: null }
   },
 );
 
+test('workingTimeSwitchedOffIsStoredInTheFormerFormat', () => {
+  const storage = memoryStorage();
+
+  rememberSettings(storage, { workSchedule: 'off' });
+
+  expect(storage.getItem('fluxion.workSchedule')).toBe('null');
+});
+
 test('theFormerComparisonSettingsAreIgnoredWhenRead', () => {
   const storage = memoryStorage({
     'fluxion.workSchedule': 'null',
@@ -24,7 +32,7 @@ test('theFormerComparisonSettingsAreIgnoredWhenRead', () => {
     'fluxion.largeLoadThreshold': '700',
   });
 
-  expect(loadSettings(storage)).toEqual({ workSchedule: null });
+  expect(loadSettings(storage)).toEqual({ workSchedule: 'off' });
 });
 
 test.each([
@@ -45,12 +53,12 @@ test('storageThatRefusesAccessMeansNoChoiceAndNoFailure', () => {
   };
   const storage = { getItem: refuse, setItem: refuse };
 
-  rememberSettings(storage, { workSchedule: null });
+  rememberSettings(storage, { workSchedule: 'off' });
 
   expect(loadSettings(storage)).toEqual({});
 });
 
-test.each<DashboardSettings>([{}, { workSchedule: null }, { workSchedule: schedule }])(
+test.each<DashboardSettings>([{}, { workSchedule: 'off' }, { workSchedule: schedule }])(
   'usableSettingsAreValid%#',
   (settings) => {
     expect(areSettingsValid(settings)).toBe(true);
@@ -74,7 +82,7 @@ test('queryStringCarriesTheSchedule', () => {
 });
 
 test('queryStringAsksForNoScheduleWhenDisabled', () => {
-  expect(new URLSearchParams(queryString({ ...query, workSchedule: null }, false)).get('workSchedule')).toBe('off');
+  expect(new URLSearchParams(queryString({ ...query, workSchedule: 'off' }, false)).get('workSchedule')).toBe('off');
 });
 
 test('queryStringLeavesAnUnchosenScheduleToTheServer', () => {

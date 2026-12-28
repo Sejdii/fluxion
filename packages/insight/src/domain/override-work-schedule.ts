@@ -1,8 +1,11 @@
 import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
 
+export type RequestedWorkSchedule = WorkSchedule | 'off';
+
 export function overrideWorkSchedule(
   atStart: WorkSchedule | undefined,
-  requested: WorkSchedule | null | undefined,
+  requested: RequestedWorkSchedule | undefined,
 ): WorkSchedule | undefined {
-  return requested === undefined ? atStart : (requested ?? undefined);
+  if (requested === 'off') return undefined;
+  return requested ?? atStart;
 }

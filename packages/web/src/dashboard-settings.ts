@@ -1,6 +1,6 @@
-import type { GroupResult, Weekday, WorkSchedule } from '@fluxion/insight';
+import type { GroupResult, RequestedWorkSchedule, Weekday, WorkSchedule } from '@fluxion/insight';
 
-export type ScheduleChoice = WorkSchedule | null | undefined;
+export type ScheduleChoice = RequestedWorkSchedule | undefined;
 
 export interface DashboardSettings {
   workSchedule?: ScheduleChoice;
@@ -32,12 +32,12 @@ function isSchedule(value: unknown): value is WorkSchedule {
 
 const STORAGE_KEY = 'fluxion.workSchedule';
 
-function isValidChoice(value: unknown): value is WorkSchedule | null {
-  return value === null || isSchedule(value);
+function isValidChoice(value: unknown): value is RequestedWorkSchedule {
+  return value === 'off' || isSchedule(value);
 }
 
-export function shownSettings(settings: DashboardSettings): { workSchedule: WorkSchedule | null } {
-  return { workSchedule: settings.workSchedule ?? null };
+export function shownSettings(settings: DashboardSettings): { workSchedule: RequestedWorkSchedule } {
+  return { workSchedule: settings.workSchedule ?? 'off' };
 }
 
 export function areSettingsValid(settings: DashboardSettings): boolean {
@@ -46,14 +46,14 @@ export function areSettingsValid(settings: DashboardSettings): boolean {
 
 export function settingsKey({ workSchedule }: DashboardSettings): string {
   if (workSchedule === undefined) return 'server';
-  return workSchedule === null
+  return workSchedule === 'off'
     ? 'off'
     : [workSchedule.days.join(','), workSchedule.start, workSchedule.end, workSchedule.timeZone].join(' ');
 }
 
 export function settingsParams({ workSchedule }: DashboardSettings): Record<string, string> {
   if (workSchedule === undefined) return {};
-  return workSchedule === null
+  return workSchedule === 'off'
     ? { workSchedule: 'off' }
     : {
         workDays: workSchedule.days.join(','),
@@ -66,17 +66,27 @@ export function withServerSettings<Settings extends DashboardSettings>(
   settings: Settings,
   dashboard: Pick<GroupResult, 'workSchedule'>,
 ): Settings {
-  return settings.workSchedule === undefined ? { ...settings, workSchedule: dashboard.workSchedule ?? null } : settings;
+  return settings.workSchedule === undefined
+    ? { ...settings, workSchedule: dashboard.workSchedule ?? 'off' }
+    : settings;
 }
 
 export type SettingsStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-function readStored(storage: SettingsStorage | undefined): WorkSchedule | null | undefined {
+function fromStored(value: unknown): ScheduleChoice {
+  if (value === null) return 'off';
+  return isSchedule(value) ? value : undefined;
+}
+
+function toStored(choice: RequestedWorkSchedule): WorkSchedule | null {
+  return choice === 'off' ? null : choice;
+}
+
+function readStored(storage: SettingsStorage | undefined): ScheduleChoice {
   try {
     const text = storage?.getItem(STORAGE_KEY);
     if (text === null || text === undefined) return undefined;
-    const value: unknown = JSON.parse(text);
-    return isValidChoice(value) ? value : undefined;
+    return fromStored(JSON.parse(text));
   } catch {
     return undefined;
   }
@@ -90,7 +100,7 @@ export function loadSettings(storage: SettingsStorage | undefined): DashboardSet
 export function rememberSettings(storage: SettingsStorage | undefined, { workSchedule }: DashboardSettings): void {
   if (workSchedule === undefined) return;
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(workSchedule));
+    storage?.setItem(STORAGE_KEY, JSON.stringify(toStored(workSchedule)));
   } catch {
     return;
   }

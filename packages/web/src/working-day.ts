@@ -19,7 +19,7 @@ function hoursOf(time: string): number {
 }
 
 export function workingDayOf(
-  schedule: WorkSchedule | null | undefined,
+  schedule: WorkSchedule | undefined,
   decimals?: Readonly<Record<string, number>>,
 ): WorkingDay {
   if (!schedule) return dayOf({ hours: HOURS_PER_CLOCK_DAY, decimals }, false);

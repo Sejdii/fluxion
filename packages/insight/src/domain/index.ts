@@ -33,6 +33,7 @@ export {
 export type { Weekday, WorkSchedule, WorkScheduleInput } from '#src/domain/calendar/work-schedule.ts';
 export { DataError, UsageError } from '#src/domain/errors.ts';
 export { overrideWorkSchedule } from '#src/domain/override-work-schedule.ts';
+export type { RequestedWorkSchedule } from '#src/domain/override-work-schedule.ts';
 export { InMemorySprintSetting } from '#src/domain/sprint-setting.ts';
 export type { SprintSetting } from '#src/domain/sprint-setting.ts';
 export { createSprintUseCases, sprintOfPeriod, withSprint } from '#src/domain/sprint-use-cases.ts';
