@@ -22,16 +22,30 @@ import {
 import { formatTable } from '#src/cli/format-table.ts';
 import { MIGRATION_FLAG } from '#src/cli/migration-flag.ts';
 
-function jsonOf(query: Query, result: PullRequestMetricResult): string {
-  if (hasDistribution(result)) return formatDistributionJson(query, result);
-  if (hasWeekdayBreakdown(result)) return formatWeekdayBreakdownJson(query, result);
-  return hasReviewTimeBySize(result) ? formatReviewTimeBySizeJson(query, result) : formatJson(query, result);
+interface Format {
+  json(query: Query): string;
+  table(query: Query): string;
 }
 
-function tableOf(query: Query, result: PullRequestMetricResult): string {
-  if (hasDistribution(result)) return formatDistributionTable(result);
-  if (hasWeekdayBreakdown(result)) return formatWeekdayBreakdownTable(result);
-  return hasReviewTimeBySize(result) ? formatReviewTimeBySizeTable(result) : formatTable(query, result);
+type FormatOf = (result: PullRequestMetricResult) => Format | undefined;
+
+function readingFormat<R extends PullRequestMetricResult>(
+  has: (result: PullRequestMetricResult) => result is R,
+  table: (result: R) => string,
+  json: (query: Query, result: R) => string,
+): FormatOf {
+  return (result) => (has(result) ? { table: () => table(result), json: (query) => json(query, result) } : undefined);
+}
+
+const READING_FORMATS: FormatOf[] = [
+  readingFormat(hasDistribution, formatDistributionTable, formatDistributionJson),
+  readingFormat(hasReviewTimeBySize, formatReviewTimeBySizeTable, formatReviewTimeBySizeJson),
+  readingFormat(hasWeekdayBreakdown, formatWeekdayBreakdownTable, formatWeekdayBreakdownJson),
+];
+
+function formatOf(result: PullRequestMetricResult): Format {
+  const reading = READING_FORMATS.map((formatFor) => formatFor(result)).find((format) => format !== undefined);
+  return reading ?? { table: (query) => formatTable(query, result), json: (query) => formatJson(query, result) };
 }
 
 function familyOf(name: string, metrics: PullRequestMetricUseCases): MetricFamily {
@@ -45,7 +59,7 @@ function familyOf(name: string, metrics: PullRequestMetricUseCases): MetricFamil
       const result = await metrics.query(request);
       return {
         notes: (result.damaged ?? []).map((damaged) => `warning: ${damagedEntriesWarning(damaged)}`),
-        output: json ? jsonOf(query, result) : tableOf(query, result),
+        output: json ? formatOf(result).json(query) : formatOf(result).table(query),
       };
     },
     addSubcommands: (family, io) => addExplain(family, metrics, io),

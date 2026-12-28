@@ -17,7 +17,7 @@ const table = [
   'weekday  n   median        p90',
   'Mon      12  1.6h          5.1h',
   'Tue      2   4.9h (low n)  -',
-  'Wed      0   -             -',
+  'Wed      0   - (low n)     -',
   '',
 ].join('\n');
 

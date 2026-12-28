@@ -9,10 +9,9 @@ import {
   type Coverage,
   type Weekday,
 } from '@fluxion/insight';
-import type { DistributionMeasure } from '#src/domain/metrics/distribution.ts';
 import { durationSummaryOf, type DurationSummary } from '#src/domain/metrics/duration-summary.ts';
 import type { Sample } from '#src/domain/metrics/pull-request-summary.ts';
-import type { Measurement } from '#src/domain/metrics/measurement.ts';
+import type { Measurement, PullRequestMeasure } from '#src/domain/metrics/measurement.ts';
 import { readyForReviewAt } from '#src/domain/metrics/review-time.ts';
 
 export interface WeekdayDurations extends DurationSummary {
@@ -37,7 +36,7 @@ function weekdayDurationsOf(weekday: Weekday, hours: number[]): WeekdayDurations
 }
 
 export function weekdayBreakdownOf(
-  measure: DistributionMeasure,
+  measure: PullRequestMeasure,
   { pullRequests, coverage }: Sample,
   measurement: Measurement,
 ): WeekdayBreakdown {

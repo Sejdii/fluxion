@@ -2,7 +2,7 @@ import type { Coverage } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import { isLowSample } from '@fluxion/insight';
 import { workingDayHours } from '@fluxion/insight';
-import type { Measurement } from '#src/domain/metrics/measurement.ts';
+import type { Measurement, PullRequestMeasure } from '#src/domain/metrics/measurement.ts';
 
 const HOUR_EDGES = [1, 4, 8] as const;
 const DAY_EDGES = [1, 2, 5] as const;
@@ -19,15 +19,13 @@ export interface Distribution extends Coverage {
   lowSample?: true;
 }
 
-export type DistributionMeasure = (pullRequest: PullRequestActivity, measurement: Measurement) => number;
-
 export interface DistributionSample {
   pullRequests: PullRequestActivity[];
   coverage: Coverage;
 }
 
 export function sampleDistributionOf(
-  measure: DistributionMeasure,
+  measure: PullRequestMeasure,
   { pullRequests, coverage }: DistributionSample,
   measurement: Measurement,
 ): Distribution {

@@ -6,6 +6,6 @@ function hoursCell(hours: number | undefined): string {
 }
 
 export function durationCells({ median, p90 }: DurationSummary, lowSample: true | undefined): string[] {
-  const flag = lowSample && median !== undefined ? ' (low n)' : '';
+  const flag = lowSample ? ' (low n)' : '';
   return [`${hoursCell(median)}${flag}`, hoursCell(p90)];
 }
