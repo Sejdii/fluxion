@@ -1,8 +1,9 @@
+import { WEEKDAYS_STATISTIC } from '@fluxion/insight';
 import type { PullRequestMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
 import { sampleDistributionOf } from '#src/domain/metrics/distribution.ts';
 import type { Measurement } from '#src/domain/metrics/measurement.ts';
 import type { PullRequestMetricResult } from '#src/domain/metrics/pull-request-result.ts';
-import { DISTRIBUTION, REVIEW_TIME, WEEKDAYS } from '#src/domain/metrics/registry.ts';
+import { DISTRIBUTION, REVIEW_TIME } from '#src/domain/metrics/registry.ts';
 import { reviewTimeBySizeOf } from '#src/domain/metrics/review-time-by-size.ts';
 import type { Sample } from '#src/domain/metrics/pull-request-summary.ts';
 import { weekdayBreakdownOf } from '#src/domain/metrics/weekday-breakdown.ts';
@@ -32,7 +33,7 @@ export function wholeRangeReadingOf(
       }),
     };
   }
-  if (statistic === WEEKDAYS && weekdayBreakdown) {
+  if (statistic === WEEKDAYS_STATISTIC && weekdayBreakdown) {
     return {
       readsAgents: true,
       read: (sample, measurement) => ({

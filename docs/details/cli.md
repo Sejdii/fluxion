@@ -92,6 +92,8 @@ Only your changes are kept, in `settings.json` in `~/.fluxion` (or `FLUXION_HOME
 
 `fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate|agentCommits share <period>` read local git history instead of pull requests. `revertRate` is the share of commits that are revert commits. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted, `--part` works only with `linesChanged` and `--only-author` only with `agentCommits`. See [Git history](metrics.md#git-history-git-family).
 
+`fluxion git commits weekdays overall` gives each weekday's daily rate, total and number of days over the whole range, and works only with `overall`. With a work schedule only working weekdays are listed, holidays are not counted as days, and the commits on non-working days are left out and counted. Without one, all seven days are read in UTC.
+
 ## Shallow clones
 
 Git history stays available for a shallow clone. History before the oldest commit present is incomplete, so Fluxion prints one note per shallow repository on stderr, and the dashboard's Git history view shows the same text. With `--json` the notes are in `shallowNotes`.

@@ -1,3 +1,4 @@
+import { WEEKDAYS_STATISTIC } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import { pullRequestMetrics } from '#src/domain/metrics/definitions/pull-request.ts';
 import type { PullRequestMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
@@ -8,7 +9,6 @@ import { type DeclaredMetricOption } from '#src/domain/metrics/metric-option.ts'
 
 export const DISTRIBUTION = 'distribution';
 export const REVIEW_TIME = 'reviewTime';
-export const WEEKDAYS = 'weekdays';
 
 type Declared = MetricInfo & { distribution?: unknown; reviewTimeBySize?: unknown; weekdayBreakdown?: unknown };
 
@@ -18,7 +18,7 @@ export function statisticsOf(declared: Declared): readonly string[] {
     ...statistics,
     ...(distribution ? [DISTRIBUTION] : []),
     ...(reviewTimeBySize ? [REVIEW_TIME] : []),
-    ...(weekdayBreakdown ? [WEEKDAYS] : []),
+    ...(weekdayBreakdown ? [WEEKDAYS_STATISTIC] : []),
   ];
 }
 

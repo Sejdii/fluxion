@@ -9,8 +9,12 @@ import {
 } from '#src/domain/index.ts';
 import { formatLinesTable, hasLines } from '#src/cli/lines-table.ts';
 import { formatSizeTable } from '#src/cli/size-table.ts';
+import { formatWeekdaysJson, formatWeekdaysTable, hasWeekdayRates } from '#src/cli/weekdays-output.ts';
 
 function outputOf(result: GitMetricResult, { query, json }: Asked, options: DeclaredMetricOption[]): string {
+  if (hasWeekdayRates(result)) {
+    return json ? formatWeekdaysJson(query, result) : formatWeekdaysTable(query, result);
+  }
   if (json) return formatJson(query, result);
   if (isSizeMetric(query.metric)) return formatSizeTable(query, result);
   const variant = chosenVariant(options, query);

@@ -1,4 +1,4 @@
-export { countedDays } from '#src/domain/calendar/counted-days.ts';
+export { countedDates, countedDays } from '#src/domain/calendar/counted-days.ts';
 export { overlapOf } from '#src/domain/calendar/date-range.ts';
 export type { DateRange, InstantRange } from '#src/domain/calendar/date-range.ts';
 export { InMemoryHolidayPlaces } from '#src/domain/calendar/holiday-places.ts';
@@ -31,6 +31,9 @@ export {
   MONDAY_FIRST,
   parseWorkSchedule,
   weekdayOf,
+  weekdayOfDate,
+  WEEKDAYS_STATISTIC,
+  weekdaysOf,
   workingDayHours,
   workingMinutesOf,
 } from '#src/domain/calendar/work-schedule.ts';

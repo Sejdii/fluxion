@@ -17,6 +17,6 @@ export interface MetricSummary {
   statistics: readonly string[];
 }
 
-export function summariesOf(metrics: readonly MetricInfo[]): MetricSummary[] {
+export function summariesOf(metrics: readonly MetricSummary[]): MetricSummary[] {
   return metrics.map(({ family, id, description, statistics }) => ({ family, id, description, statistics }));
 }
