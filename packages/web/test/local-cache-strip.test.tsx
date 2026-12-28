@@ -87,3 +87,9 @@ test('theStripShowsTheTotalSizeOnDisk', () => {
 
   expect(text(html)).toContain('5.3 MB on disk');
 });
+
+test('anEmptyLocalCacheIsZeroKilobytesOnDisk', () => {
+  const html = strip(coverage([], []), 0);
+
+  expect(text(html)).toContain('0 KB on disk');
+});

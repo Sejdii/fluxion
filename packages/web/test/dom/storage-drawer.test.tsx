@@ -1,34 +1,26 @@
-import type { LocalCacheStorage, RepositoryUsage } from '@fluxion/pull-requests';
+import type { LocalCacheStorage } from '@fluxion/pull-requests';
+import type { PullRequestsSource } from '@fluxion/pull-requests/web';
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
-import { aLocalCachePanel, aLocalCacheStorage } from '#test/builders/local-cache.ts';
+import { aLocalCachePanel, aLocalCacheStorage, aRepositoryUsage } from '#test/builders/local-cache.ts';
 import { mountApp } from '#test/dom/mount-app.tsx';
 import { byGroup } from '#test/fake-source.ts';
-
-function usage(name: string, months: number): RepositoryUsage {
-  return {
-    repository: { host: 'github.com', owner: 'acme', name },
-    months,
-    cachedMonths: [{ month: '2026-10', bytes: 4096, outdated: false }],
-    bytes: 4096,
-    outdatedMonths: 0,
-    former: false,
-  };
-}
 
 const cached: LocalCacheStorage = aLocalCacheStorage({
   bytes: 8192,
   months: 3,
-  repositories: [usage('api', 2), usage('app', 1)],
+  repositories: [aRepositoryUsage('api', 2), aRepositoryUsage('app')],
 });
 
 const shown = aDashboard({ metrics: [aDashboardMetric()], panels: [aLocalCachePanel()] });
 
-async function openedDrawer() {
+const deleteAll = async () => aLocalCacheStorage();
+
+async function openedDrawer(pullRequests: Partial<PullRequestsSource> = {}) {
   const user = await mountApp({
     dashboard: { result: byGroup({ pr: async () => shown }) },
-    pullRequests: { storage: async () => cached, deleteAll: async () => aLocalCacheStorage() },
+    pullRequests: { storage: async () => cached, ...pullRequests },
   });
   await user.click(screen.getByRole('button', { name: 'Storage' }));
   const drawer = screen.getByRole('dialog', { name: 'Local cache storage' });
@@ -36,7 +28,7 @@ async function openedDrawer() {
   return { user, drawer };
 }
 
-const openDrawer = () => screen.queryByRole('dialog', { name: 'Local cache storage' });
+const shownDrawer = () => screen.queryByRole('dialog', { name: 'Local cache storage' });
 
 test('theDrawerShowsTheTotalAndOneSectionPerRepository', async () => {
   const { drawer } = await openedDrawer();
@@ -57,7 +49,7 @@ test('theCloseButtonClosesTheDrawer', async () => {
 
   await user.click(within(drawer).getByRole('button', { name: 'Close' }));
 
-  expect(openDrawer()).toBeNull();
+  expect(shownDrawer()).toBeNull();
 });
 
 test('escapeClosesTheDrawer', async () => {
@@ -65,7 +57,7 @@ test('escapeClosesTheDrawer', async () => {
 
   await user.keyboard('{Escape}');
 
-  expect(openDrawer()).toBeNull();
+  expect(shownDrawer()).toBeNull();
 });
 
 test('aClickOnTheScrimClosesTheDrawer', async () => {
@@ -73,11 +65,19 @@ test('aClickOnTheScrimClosesTheDrawer', async () => {
 
   await user.click(screen.getByTestId('scrim'));
 
-  expect(openDrawer()).toBeNull();
+  expect(shownDrawer()).toBeNull();
+});
+
+test('deleteAllAsksFirstAndSaysMigrationExportsAreKept', async () => {
+  const { user, drawer } = await openedDrawer();
+
+  await user.click(within(drawer).getByRole('button', { name: 'Delete all…' }));
+
+  expect(drawer.textContent).toContain('Migration exports are kept.');
 });
 
 test('cancellingDeleteAllKeepsEverything', async () => {
-  const { user, drawer } = await openedDrawer();
+  const { user, drawer } = await openedDrawer({ deleteAll });
   await user.click(within(drawer).getByRole('button', { name: 'Delete all…' }));
 
   await user.click(within(drawer).getByRole('button', { name: 'Cancel' }));
@@ -87,9 +87,8 @@ test('cancellingDeleteAllKeepsEverything', async () => {
 });
 
 test('confirmingDeleteAllEmptiesTheDrawer', async () => {
-  const { user, drawer } = await openedDrawer();
+  const { user, drawer } = await openedDrawer({ deleteAll });
   await user.click(within(drawer).getByRole('button', { name: 'Delete all…' }));
-  expect(drawer.textContent).toContain('Migration exports are kept.');
 
   await user.click(within(drawer).getByRole('button', { name: 'Delete all' }));
 

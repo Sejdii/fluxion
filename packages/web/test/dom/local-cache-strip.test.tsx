@@ -41,7 +41,7 @@ test('theAutoSaveSwitchShowsTheSettingSharedWithTheCli', async () => {
   expect(autoSaveSwitch.checked).toBe(true);
 });
 
-test('turningAutoSaveOnShowsTheMonthsItWrote', async () => {
+test('turningAutoSaveOnShowsTheViewAsCached', async () => {
   const { user, strip, autoSaveSwitch } = await mountedStrip({ autoSave: false });
 
   await user.click(autoSaveSwitch);
