@@ -47,6 +47,14 @@ export function datePartsAt(instant: number, timeZone: string): DateParts {
   return { year, month, day };
 }
 
+export function isoDateOf({ year, month, day }: DateParts): string {
+  return isoDate(new Date(Date.UTC(year, month - 1, day)));
+}
+
+export function datePartsOf(date: string): DateParts {
+  return datePartsAt(utcDay(date).getTime(), UTC);
+}
+
 export interface ClockReading {
   date: DateParts;
   minuteOfDay: number;
@@ -101,8 +109,7 @@ export function instantOf(date: DateParts, minutes: number, timeZone: string): n
 }
 
 export function calendarDateOf(instant: string | Date, timeZone: string): string {
-  const { year, month, day } = datePartsAt(new Date(instant).getTime(), timeZone);
-  return isoDate(new Date(Date.UTC(year, month - 1, day)));
+  return isoDateOf(datePartsAt(new Date(instant).getTime(), timeZone));
 }
 
 const dateStarts = new Map<string, number>();

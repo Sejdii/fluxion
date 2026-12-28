@@ -105,8 +105,12 @@ The share of the merged PRs of a period whose **total review time** is at most o
 _Avoid_: Reviewed within a day, fast PRs, same-day merge (a PR can be merged on the next calendar date and still count)
 
 **Work schedule**:
-The working weekdays, the daily working hours and the time zone they are read in, which also sets the calendar dates. It is optional: without one, review durations count every hour of the clock. It applies to every pooled repository of a query. It is set by flags on the `metric`, `explain` and dashboard commands; the dashboard API can override the one the dashboard started with per request.
+The working weekdays, the daily working hours, the **holidays** and the time zone they are read in, which also sets the calendar dates. It is optional: without one, review durations count every hour of the clock. It applies to every pooled repository of a query. It is set by flags on the `metric`, `explain` and dashboard commands; the dashboard API can override the one the dashboard started with per request.
 _Avoid_: Business hours, office hours, calendar
+
+**Holiday**:
+A calendar date in the work schedule time zone on which nobody works although its weekday is a working one: a public holiday of the chosen country or region, or a day off the user listed. It is a whole day, and wherever Fluxion tells working days from non-working days it counts as non-working, as a weekend day does.
+_Avoid_: Day off (for a weekend day), vacation, leave (one person's absence is not a holiday)
 
 **Working time**:
 The part of a review duration that falls inside the work schedule. Time outside the working hours or on non-working days is skipped, and an activity outside working time counts as happening at the end of the last working hours before it. Review waiting time and total review time are measured in working time whenever a work schedule is set.
@@ -235,7 +239,7 @@ How the merged PRs of the whole range spread across fixed bins of a per-PR measu
 _Avoid_: Normal distribution, bell curve, histogram (for the concept)
 
 **Weekly heatmap**:
-The merged PRs of the whole range counted by the weekday and clock hour of one moment in their life, either their merge or their ready for review, read in the calendar's time zone. Each cell is a total over the range, never an average per week, and it is pooled over every selected repository. When a work schedule is set, only working days and the clock hours that overlap the working hours are shown. A PR whose moment falls outside the working hours is left out and counted as outside working hours, and it is never moved to the nearest working time. Without a work schedule, all seven days and 24 hours are shown in UTC. It belongs to PRs merged and to no other metric.
+The merged PRs of the whole range counted by the weekday and clock hour of one moment in their life, either their merge or their ready for review, read in the calendar's time zone. Each cell is a total over the range, never an average per week, and it is pooled over every selected repository. When a work schedule is set, only working days and the clock hours that overlap the working hours are shown. A PR whose moment falls outside the working hours or on a **holiday** is left out and counted as outside working hours, and it is never moved to the nearest working time. Without a work schedule, all seven days and 24 hours are shown in UTC. It belongs to PRs merged and to no other metric.
 _Avoid_: Punch card, activity heatmap
 
 **Review time map**:

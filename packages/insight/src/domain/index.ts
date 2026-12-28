@@ -19,18 +19,19 @@ export type { PeriodRequest, ResolvedPeriods } from '#src/domain/calendar/resolv
 export { NoSprintError, isValidSprint } from '#src/domain/calendar/sprint.ts';
 export type { ShownSprint, Sprint } from '#src/domain/calendar/sprint.ts';
 export { MINUTES_PER_HOUR, UTC, calendarDateOf, calendarZoneOf, clockAt } from '#src/domain/calendar/time-zone.ts';
-export { instantsCovering, utcDatesCovering } from '#src/domain/calendar/time-zone.ts';
+export { instantsCovering, isoDateOf, utcDatesCovering } from '#src/domain/calendar/time-zone.ts';
 export type { ClockReading } from '#src/domain/calendar/time-zone.ts';
 export {
   MONDAY_FIRST,
-  isWorkingWeekday,
   parseWorkSchedule,
   weekdayOf,
   workingDayHours,
-  workingHoursBetween,
   workingMinutesOf,
 } from '#src/domain/calendar/work-schedule.ts';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from '#src/domain/calendar/work-schedule.ts';
+export { workingCalendarOf } from '#src/domain/calendar/working-calendar.ts';
+export type { WorkingCalendar } from '#src/domain/calendar/working-calendar.ts';
+export { workingHoursBetween } from '#src/domain/calendar/working-time.ts';
 export { DataError, UsageError } from '#src/domain/errors.ts';
 export { overrideWorkSchedule } from '#src/domain/override-work-schedule.ts';
 export type { RequestedWorkSchedule } from '#src/domain/override-work-schedule.ts';

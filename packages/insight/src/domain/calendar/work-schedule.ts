@@ -1,9 +1,7 @@
-import { instantOf, datePartsAt, type DateParts } from '#src/domain/calendar/time-zone.ts';
+import type { DateParts } from '#src/domain/calendar/time-zone.ts';
 import { UsageError } from '#src/domain/errors.ts';
 
-const MS_PER_HOUR = 60 * 60 * 1000;
 const HOURS_PER_CLOCK_DAY = 24;
-const MS_PER_DAY = HOURS_PER_CLOCK_DAY * MS_PER_HOUR;
 const MINUTES_PER_HOUR = 60;
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 type Weekday = (typeof WEEKDAYS)[number];
@@ -94,40 +92,10 @@ export function workingDayHours(schedule?: WorkSchedule): number {
   return (minutesOf(schedule.end) - minutesOf(schedule.start)) / MINUTES_PER_HOUR;
 }
 
-function utcWeekdayOf(day: Date): Weekday {
+export function utcWeekdayOf(day: Date): Weekday {
   return WEEKDAYS[day.getUTCDay()] as Weekday;
 }
 
 export function weekdayOf(date: DateParts): Weekday {
   return utcWeekdayOf(new Date(Date.UTC(date.year, date.month - 1, date.day)));
-}
-
-export function isWorkingWeekday(schedule: WorkSchedule, day: Date): boolean {
-  return schedule.days.includes(utcWeekdayOf(day));
-}
-
-function nextDate(date: DateParts): DateParts {
-  const next = new Date(Date.UTC(date.year, date.month - 1, date.day) + MS_PER_DAY);
-  return { year: next.getUTCFullYear(), month: next.getUTCMonth() + 1, day: next.getUTCDate() };
-}
-
-function sameDate(a: DateParts, b: DateParts): boolean {
-  return a.year === b.year && a.month === b.month && a.day === b.day;
-}
-
-export function workingHoursBetween(schedule: WorkSchedule, start: string, end: string): number {
-  const from = Date.parse(start);
-  const to = Date.parse(end);
-  if (to <= from) return 0;
-  const { opens, closes } = workingMinutesOf(schedule);
-  const lastDate = datePartsAt(to, schedule.timeZone);
-  let total = 0;
-  for (let date = datePartsAt(from, schedule.timeZone); ; date = nextDate(date)) {
-    if (schedule.days.includes(weekdayOf(date))) {
-      const overlapStart = Math.max(from, instantOf(date, opens, schedule.timeZone));
-      const overlapEnd = Math.min(to, instantOf(date, closes, schedule.timeZone));
-      total += Math.max(0, overlapEnd - overlapStart);
-    }
-    if (sameDate(date, lastDate)) return total / MS_PER_HOUR;
-  }
 }

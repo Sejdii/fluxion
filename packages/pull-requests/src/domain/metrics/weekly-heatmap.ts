@@ -4,7 +4,10 @@ import {
   UTC,
   type ClockReading,
   MONDAY_FIRST,
+  isoDateOf,
   weekdayOf,
+  workingCalendarOf,
+  type WorkingCalendar,
   workingMinutesOf,
   type Weekday,
   type WorkSchedule,
@@ -33,14 +36,16 @@ type MomentOf = (pullRequest: PullRequestActivity) => string;
 
 interface WorkingWindow {
   weekdays: readonly Weekday[];
+  calendar: WorkingCalendar;
   opens: number;
   closes: number;
   timeZone: string;
 }
 
 function windowOf(schedule: WorkSchedule | undefined): WorkingWindow {
-  if (!schedule) return { weekdays: MONDAY_FIRST, opens: 0, closes: MINUTES_PER_DAY, timeZone: UTC };
-  return { weekdays: schedule.days, ...workingMinutesOf(schedule), timeZone: schedule.timeZone };
+  const calendar = workingCalendarOf(schedule);
+  if (!schedule) return { weekdays: MONDAY_FIRST, calendar, opens: 0, closes: MINUTES_PER_DAY, timeZone: UTC };
+  return { weekdays: schedule.days, calendar, ...workingMinutesOf(schedule), timeZone: schedule.timeZone };
 }
 
 function hoursOf({ opens, closes }: WorkingWindow): number[] {
@@ -54,7 +59,7 @@ function isPartial(hour: number, { opens, closes }: WorkingWindow): boolean {
 }
 
 function isInside({ date, minuteOfDay }: ClockReading, window: WorkingWindow): boolean {
-  return window.weekdays.includes(weekdayOf(date)) && minuteOfDay >= window.opens && minuteOfDay < window.closes;
+  return window.calendar.isWorkingDate(isoDateOf(date)) && minuteOfDay >= window.opens && minuteOfDay < window.closes;
 }
 
 function viewOf(pullRequests: PullRequestActivity[], moment: MomentOf, window: WorkingWindow): WeeklyHeatmapView {
