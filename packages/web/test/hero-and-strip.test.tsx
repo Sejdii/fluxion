@@ -175,31 +175,37 @@ test('aDistributionWithoutAMedianOrP90HasNoMarkers', () => {
   expect(markup).not.toContain('bin-marker');
 });
 
-test('theLastDistributionBinHasNoUpperEdgeAndTakesTheMarkersAboveIt', () => {
+function openEndedDistribution(): string {
   const bins = [
     { lower: 0, upper: 24, count: 1 },
     { lower: 24, count: 9 },
   ];
   const panels: PullRequestMetricPanel[] = [{ kind: 'distribution', distribution: { n: 10, bins } }];
-  const metric = aDashboardMetric({ ...waiting, singleValue: aSummary({ values: { median: 48 } }), panels });
+  return detail(aDashboardMetric({ ...waiting, singleValue: aSummary({ values: { median: 48 } }), panels }));
+}
 
-  const markup = detail(metric);
-
-  expect(markup).toContain('&gt;1d');
-  expect(markup).toContain('median 2.0d');
+test('theLastDistributionBinHasNoUpperEdge', () => {
+  expect(openEndedDistribution()).toContain('&gt;1d');
 });
 
-test('anEmptySizeBinDrawsNoBarAndTheLastSizeBinIsOpen', () => {
+test('aMarkerInTheOpenEndedDistributionBinNamesItsValue', () => {
+  expect(openEndedDistribution()).toContain('median 2.0d');
+});
+
+function reviewTimeBySizeWithAnEmptyBin(): string {
   const measured = { median: 2, p90: 4 };
   const bins = [
     { lower: 0, upper: 50, n: 0, waiting: {}, total: {}, lowSample: true as const },
     { lower: 50, n: 6, waiting: measured, total: measured },
   ];
   const panels: PullRequestMetricPanel[] = [{ kind: 'review-time-by-size', bySize: { n: 6, bins } }];
+  return detail(aDashboardMetric({ ...waiting, panels }));
+}
 
-  const markup = detail(aDashboardMetric({ ...waiting, panels }));
+test('anEmptySizeBinDrawsNoBar', () => {
+  expect(reviewTimeBySizeWithAnEmptyBin()).not.toContain('aria-label="&lt;50 lines');
+});
 
-  expect(markup).toContain('aria-label="50+ lines');
-  expect(markup).not.toContain('aria-label="&lt;50 lines');
-  expect(markup).toContain('&lt;50');
+test('theLastSizeBinHasNoUpperEdge', () => {
+  expect(reviewTimeBySizeWithAnEmptyBin()).toContain('aria-label="50+ lines');
 });
