@@ -7,7 +7,8 @@ import {
 } from '#src/domain/index.ts';
 import type { WorkSchedule } from '@fluxion/insight';
 
-const NOT_MERGED_NO_VALUES = 'not merged, no values';
+const NOT_MERGED = 'not merged';
+const NOT_MERGED_NO_VALUES = `${NOT_MERGED}, no values`;
 
 function firstResponseText(response: FirstResponse | null): string {
   if (response === null) return 'none yet';
@@ -54,18 +55,20 @@ function valueLines(explanation: Explanation): string[] {
 
 export function formatExplanation(explanation: Explanation): string {
   const { facts } = explanation;
+  const merge =
+    facts.state === 'merged' ? { status: 'merged', at: facts.mergedAt } : { status: NOT_MERGED, at: NOT_MERGED };
   const factRows: [string, string][] = [
     ['ready for review', facts.readyForReviewAt],
     ['first response', firstResponseText(facts.firstResponse)],
     ...(facts.firstResponseWorkingHours === undefined
       ? []
       : [['first response after', `${facts.firstResponseWorkingHours} h ${WORKING_TIME_LABEL}`] as [string, string]]),
-    ['merged', facts.state === 'merged' ? facts.mergedAt : 'not merged'],
+    ['merged', merge.at],
     ['comments counted', String(facts.comments)],
     ['reviewers counted', reviewersText(facts.reviewers)],
     ['agent PR', agentPrText(facts)],
   ];
-  const heading = `pull request #${explanation.number} (${facts.state === 'merged' ? 'merged' : 'not merged'})`;
+  const heading = `pull request #${explanation.number} (${merge.status})`;
   const schedule = explanation.workSchedule ? [`working time: ${scheduleText(explanation.workSchedule)}`, ''] : [];
   return [heading, '', ...schedule, 'facts', ...aligned(factRows), '', ...valueLines(explanation), ''].join('\n');
 }

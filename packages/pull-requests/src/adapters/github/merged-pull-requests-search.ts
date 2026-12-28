@@ -4,10 +4,10 @@ import type {
   DraftEvent,
   FetchedPullRequest,
   PullRequestActivity,
+  PullRequestRecord,
   RepositoryRef,
   ReviewActivity,
   ReviewSubmission,
-  UnmergedPullRequest,
 } from '#src/domain/source/pull-request-source.ts';
 import type { DateRange, InstantRange } from '@fluxion/insight';
 import type { GraphqlVariables } from '@fluxion/github';
@@ -223,7 +223,7 @@ function toCommitAuthors(commits: CommitNode[]): CommitAuthor[] {
   return [...new Map(authors.map((author) => [`${author.login} ${author.email}`, author])).values()];
 }
 
-function toRecord(node: PullRequestNode): Omit<UnmergedPullRequest, 'state'> {
+function toRecord(node: PullRequestNode): PullRequestRecord {
   return {
     number: node.number,
     author: toActor(node.author),

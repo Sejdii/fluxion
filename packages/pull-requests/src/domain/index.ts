@@ -8,13 +8,14 @@ export type {
   FetchedPullRequest,
   MonthListener,
   PullRequestActivity,
+  PullRequestRecord,
   PullRequestSource,
   ReadOptions,
   RepositoryFinder,
   RepositoryRef,
   ReviewActivity,
   ReviewSubmission,
-  UnmergedPullRequest,
+  NotMergedPullRequest,
 } from '#src/domain/source/pull-request-source.ts';
 export {
   InMemoryPullRequestSource,

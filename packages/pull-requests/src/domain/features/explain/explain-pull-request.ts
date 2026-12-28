@@ -12,6 +12,8 @@ import { commentCount, reviewerLogins } from '#src/domain/metrics/discussion.ts'
 import {
   displayName,
   type FetchedPullRequest,
+  type NotMergedPullRequest,
+  type PullRequestActivity,
   type PullRequestSource,
   type RepositoryFinder,
   type RepositoryRef,
@@ -31,7 +33,7 @@ export interface ExplainRequest {
   workSchedule?: WorkSchedule | undefined;
 }
 
-type MergeFacts = { state: 'merged'; mergedAt: string } | { state: 'notMerged' };
+type MergeFacts = Pick<PullRequestActivity, 'state' | 'mergedAt'> | Pick<NotMergedPullRequest, 'state'>;
 
 export type PullRequestFacts = MergeFacts & {
   readyForReviewAt: string;

@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
 import { DataError, UsageError } from '@fluxion/insight';
 import {
-  deletedAccount,
   Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   listMetrics,
   type MetricRequest,
   type PullRequestActivity,
+  type PullRequestRecord,
   type RepositoryRef,
 } from '#src/domain/index.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
@@ -17,13 +17,11 @@ import { REGISTERED_METRICS } from '#test/domain/features/query-metric/registere
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
 
-function mergedAt(timestamp: string, number = 1): PullRequestActivity {
+function record(number: number): PullRequestRecord {
   return {
     number,
     author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
-    state: 'merged',
-    mergedAt: timestamp,
     additions: 1,
     deletions: 1,
     draftEvents: [],
@@ -31,6 +29,10 @@ function mergedAt(timestamp: string, number = 1): PullRequestActivity {
     reviewComments: [],
     reviews: [],
   };
+}
+
+function mergedAt(timestamp: string, number = 1): PullRequestActivity {
+  return { ...record(number), state: 'merged', mergedAt: timestamp };
 }
 
 function request(overrides: Partial<MetricRequest> = {}): MetricRequest {
@@ -209,20 +211,7 @@ test('usageMistakeIsReportedBeforeTheRepositoryIsLookedUp', async () => {
 
 test('unmergedPullRequestsAreNotCountedInRangeQueries', async () => {
   const source = new InMemoryPullRequestSource();
-  source.set(repository, [
-    {
-      state: 'notMerged',
-      number: 1,
-      author: deletedAccount,
-      createdAt: '2026-01-09T00:00:00Z',
-      additions: 1,
-      deletions: 1,
-      draftEvents: [],
-      comments: [],
-      reviewComments: [],
-      reviews: [],
-    },
-  ]);
+  source.set(repository, [{ ...record(1), state: 'notMerged' }]);
   const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
 
   const result = await queryMetric(

@@ -8,7 +8,8 @@ import {
   type Actor,
   type FetchedPullRequest,
   type PullRequestActivity,
-  type UnmergedPullRequest,
+  type PullRequestRecord,
+  type NotMergedPullRequest,
   type RepositoryRef,
 } from '#src/domain/index.ts';
 import { explainPullRequest, type ExplainRequest } from '#src/domain/features/explain/explain-pull-request.ts';
@@ -18,9 +19,7 @@ const author: Actor = new Account('ann', false);
 const bob: Actor = new Account('bob', false);
 const buildBot: Actor = new Account('ci', true);
 
-type SharedFields = Omit<UnmergedPullRequest, 'state'>;
-
-function sharedFields(overrides: Partial<SharedFields>): SharedFields {
+function record(overrides: Partial<PullRequestRecord> = {}): PullRequestRecord {
   return {
     number: 7,
     author,
@@ -36,11 +35,11 @@ function sharedFields(overrides: Partial<SharedFields>): SharedFields {
 }
 
 function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullRequestActivity {
-  return { ...sharedFields({}), state: 'merged', mergedAt: '2026-01-05T18:00:00Z', ...overrides };
+  return { ...record(), state: 'merged', mergedAt: '2026-01-05T18:00:00Z', ...overrides };
 }
 
-function unmerged(overrides: Partial<SharedFields> = {}): UnmergedPullRequest {
-  return { ...sharedFields(overrides), state: 'notMerged' };
+function notMerged(overrides: Partial<PullRequestRecord> = {}): NotMergedPullRequest {
+  return { ...record(overrides), state: 'notMerged' };
 }
 
 function explain(number: number, ...pullRequests: FetchedPullRequest[]) {
@@ -114,16 +113,16 @@ test('listsHumanReviewersExcludingTheAuthorAndBots', async () => {
   expect(explanation.facts.reviewers).toEqual(['bob']);
 });
 
-const unmergedWithComment = unmerged({ comments: [{ actor: bob, at: '2026-01-05T10:00:00Z' }] });
+const notMergedWithComment = notMerged({ comments: [{ actor: bob, at: '2026-01-05T10:00:00Z' }] });
 
 test('unmergedPullRequestHasNoValues', async () => {
-  const explanation = await explain(7, unmergedWithComment);
+  const explanation = await explain(7, notMergedWithComment);
 
   expect('values' in explanation).toBe(false);
 });
 
 test('unmergedPullRequestStillShowsItsFacts', async () => {
-  const explanation = await explain(7, unmergedWithComment);
+  const explanation = await explain(7, notMergedWithComment);
 
   expect(explanation.facts).toEqual({
     readyForReviewAt: '2026-01-05T08:00:00Z',
@@ -156,7 +155,7 @@ test('aPullRequestWithoutAgentsIsNotAnAgentPr', async () => {
 });
 
 test('unmergedPullRequestWithoutResponseHasNoFirstResponse', async () => {
-  const explanation = await explain(7, unmerged());
+  const explanation = await explain(7, notMerged());
 
   expect(explanation.facts.firstResponse).toBeNull();
 });
@@ -207,8 +206,8 @@ test('withoutAScheduleTheExplanationCarriesNoWorkingTimeFields', async () => {
   expect('firstResponseWorkingHours' in explanation.facts).toBe(false);
 });
 
-test('withAScheduleAnUnmergedPullRequestWithoutAResponseHasNoWorkingHoursToIt', async () => {
-  const explanation = await explainWith({ number: 7, workSchedule: schedule }, unmerged());
+test('withAScheduleAnNotMergedPullRequestWithoutAResponseHasNoWorkingHoursToIt', async () => {
+  const explanation = await explainWith({ number: 7, workSchedule: schedule }, notMerged());
 
   expect(explanation.facts.firstResponse).toBeNull();
   expect('firstResponseWorkingHours' in explanation.facts).toBe(false);
