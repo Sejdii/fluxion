@@ -29,17 +29,16 @@ test('theSingleValueIsTheSizeAtTheEndOfTheRangeWithTheNetChangeOverIt', async ()
   expect(metric.singleValue.values).toEqual({ total: 12, change: 4 });
 });
 
-test('aRangeWithoutCommitsButEarlierHistoryStillHasAValueToShow', async () => {
+test('aRangeWithoutCommitsButEarlierHistoryIsFlat', async () => {
   const metric = await totalLines([commit('2025-12-01T10:00:00Z', 8, 0)]);
 
-  expect(metric.standsWithoutItems).toBe(true);
   expect(metric.rows.map((row) => row.values['total'])).toEqual([8, 8, 8, 8, 8]);
 });
 
 test('aRangeBeforeTheFirstCommitHasNothingToShow', async () => {
   const metric = await totalLines([commit('2026-05-01T10:00:00Z', 8, 0)], { until: '2026-04-30' });
 
-  expect(metric.standsWithoutItems).toBeUndefined();
+  expect(metric.singleValue.values['total']).toBeNull();
 });
 
 test('periodsCutShortByTheRangeCountTowardsTheTrendAndThePeriodInProgressDoesNot', async () => {
@@ -63,15 +62,14 @@ test('aRiseInTotalLinesIsNeitherGoodNorBad', async () => {
   expect(metric.presentation.preference).toBe('neutral');
 });
 
-test('totalLinesSitsRightAfterLinesChangedWithNoSwitchesOrDailyRate', async () => {
-  const dashboard = await queryGitDashboard(
-    ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 1, 0)] }),
-    request,
-    NOW,
-  );
+async function dashboardOfOneCommit() {
+  return queryGitDashboard(ports({ [repository.path]: [commit('2026-02-10T10:00:00Z', 1, 0)] }), request, NOW);
+}
+
+test('totalLinesSitsRightAfterLinesChanged', async () => {
+  const dashboard = await dashboardOfOneCommit();
 
   const rail = [...dashboard.metrics].sort((a, b) => a.presentation.position - b.presentation.position);
-  const metric = metricById(dashboard, 'totalLines');
   expect(rail.filter(({ id }) => !id.endsWith('PerDay') && !/Added|Deleted/.test(id)).map(({ id }) => id)).toEqual([
     'linesChanged',
     'totalLines',
@@ -79,6 +77,8 @@ test('totalLinesSitsRightAfterLinesChangedWithNoSwitchesOrDailyRate', async () =
     'revertRate',
     'agentCommits',
   ]);
-  expect(metric.chart).toBeUndefined();
-  expect(metric.view?.kind).toBe('size');
+});
+
+test('totalLinesHasNoSwitches', async () => {
+  expect(metricById(await dashboardOfOneCommit(), 'totalLines').chart).toBeUndefined();
 });

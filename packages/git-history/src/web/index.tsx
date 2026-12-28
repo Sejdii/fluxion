@@ -45,8 +45,8 @@ function commitShareView({ Stat }: WebKit): ViewDrawer {
   };
 }
 
-function signed(day: ViewContext['day'], unit: string | undefined, change: number | null | undefined): string {
-  return `${change && change > 0 ? '+' : ''}${day.format(unit, change)}`;
+function signed(change: number | null | undefined, text: string): string {
+  return change && change > 0 ? `+${text}` : text;
 }
 
 function changeLabelOf({ view }: GroupMetric): string {
@@ -70,7 +70,7 @@ function SizeTable({ metric, day, periodOf }: ViewContext) {
             <td>{periodOf(row)}</td>
             <td>{row.n}</td>
             <td>{day.format(metric.unit, row.values['total'])}</td>
-            <td>{signed(day, metric.unit, row.values['change'])}</td>
+            <td>{signed(row.values['change'], day.format(metric.unit, row.values['change']))}</td>
           </tr>
         ))}
       </tbody>
@@ -85,7 +85,10 @@ function sizeView({ Stat }: WebKit): ViewDrawer {
       <div className="strip">
         <Stat
           label={changeLabelOf(metric)}
-          value={signed(day, metric.unit, metric.singleValue.values['change'])}
+          value={signed(
+            metric.singleValue.values['change'],
+            day.format(metric.unit, metric.singleValue.values['change']),
+          )}
           notes=""
         />
       </div>
@@ -93,9 +96,11 @@ function sizeView({ Stat }: WebKit): ViewDrawer {
     periodFacts: (metric, row) => {
       const change = row.values['change'];
       if (change === null || change === undefined) return {};
-      const sign = change > 0 ? '+' : '';
-      return { detail: `${changeLabelOf(metric)} ${sign}${change.toLocaleString('en-US')}` };
+      const text = signed(change, change.toLocaleString('en-US'));
+      return { detail: `${changeLabelOf(metric)} ${text}`, standsWithoutItems: true };
     },
+    standsWithoutItems: (metric) => metric.singleValue.values['total'] !== null,
+    rangeLabel: 'at the end of the range',
   };
 }
 

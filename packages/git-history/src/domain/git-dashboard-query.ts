@@ -29,7 +29,7 @@ import { type MetricPresentation } from '@fluxion/insight';
 import type { CommitSummary } from '#src/domain/metrics/commit-summary.ts';
 import { trendOf, type Trend } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
-import { sizeMetricOf } from '#src/domain/metrics/size-metric.ts';
+import { sizeMetricOf, type Buckets } from '#src/domain/metrics/size-metric.ts';
 import type { DatedDelta } from '#src/domain/metrics/total-lines.ts';
 import { checkAvailable, readCommits, readLineDeltas, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
 
@@ -58,7 +58,6 @@ export interface GitDashboardMetric {
   singleValue: CommitSummary;
   trend: Trend;
   options?: MetricOptions;
-  standsWithoutItems?: true;
 }
 
 export interface GitDashboard extends GroupResult {
@@ -218,7 +217,7 @@ function metricsOf(
 }
 
 function allMetricsOf(
-  buckets: { periods: PeriodTotals[]; whole: PeriodTotals; period: QueryPeriod },
+  buckets: Buckets<PeriodTotals>,
   measurement: CommitMeasurement,
   deltas: DatedDelta[],
 ): GitDashboardMetric[] {

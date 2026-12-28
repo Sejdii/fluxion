@@ -50,7 +50,6 @@ test('aDashboardJobAnswersTheTotalLinesOfARangeWithoutCommits', async () => {
   expect(body.n).toBe(0);
   const total = body.metrics.find(({ id }) => id === 'totalLines');
   expect(total?.singleValue.values).toEqual({ total: 3, change: 0 });
-  expect(total?.standsWithoutItems).toBe(true);
 });
 
 test('listingTheRepositoriesReadsNoCommits', async () => {

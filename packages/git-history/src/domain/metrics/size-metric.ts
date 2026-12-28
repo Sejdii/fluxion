@@ -10,9 +10,9 @@ interface Bucket {
   partial: boolean;
 }
 
-interface Buckets {
-  periods: Bucket[];
-  whole: Bucket;
+export interface Buckets<Totals extends Bucket = Bucket> {
+  periods: Totals[];
+  whole: Totals;
   period: QueryPeriod;
 }
 
@@ -41,6 +41,5 @@ export function sizeMetricOf(
     rows: sizes.map((row, index) => (periods[index]?.partial ? { ...row, partial: true as const } : row)),
     singleValue: { n: whole.n, values },
     trend: trendOf(sizes, 'total', period),
-    ...(values.total === null ? {} : { standsWithoutItems: true as const }),
   };
 }

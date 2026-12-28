@@ -20,7 +20,6 @@ function totalLines(): GitDashboardMetric {
     view,
     rows,
     singleValue: aSummary({ n: 2, values: { total: 1200, change: -34 } }),
-    standsWithoutItems: true,
   });
 }
 
@@ -34,6 +33,7 @@ test('totalLinesShowsTheSizeAtTheEndOfTheRangeWithItsNetChange', () => {
   const markup = draw(2);
 
   expect(markup).toContain('<span class="range-value num">1,200</span>');
+  expect(markup).toContain('at the end of the range');
   expect(markup).toContain('aria-label="Net change"');
   expect(markup).toContain('<span class="stat-value num">-34</span>');
 });

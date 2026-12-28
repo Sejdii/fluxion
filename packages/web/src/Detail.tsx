@@ -60,9 +60,10 @@ function Switches({ metric, onChoose }: { metric: DashboardMetric; onChoose(id: 
 interface HeroProps extends MetricViewProps {
   onChoose(id: string): void;
   agents: AgentControls | undefined;
+  rangeLabel: string | undefined;
 }
 
-function Hero({ metric, dashboard, day, onChoose, agents }: HeroProps) {
+function Hero({ metric, dashboard, day, onChoose, agents, rangeLabel = 'over the range' }: HeroProps) {
   const workingHours = metric.unit === 'hours' && dashboard.workSchedule;
   return (
     <div className="hero">
@@ -81,7 +82,7 @@ function Hero({ metric, dashboard, day, onChoose, agents }: HeroProps) {
           <span className="range-value num">
             {formatValue(metric.unit, headlineOf(metric, metric.singleValue), day)}
           </span>
-          <span className="muted"> over the range</span>
+          <span className="muted"> {rangeLabel}</span>
         </div>
       </div>
     </div>
@@ -167,10 +168,18 @@ interface DetailProps {
 
 export function Detail({ dashboard, metric, noun, product, onChoose = () => undefined, agents, onZoom }: DetailProps) {
   const day = workingDayOf(dashboard.workSchedule, product.unitDecimals);
-  const empty = dashboard.n === 0 && !metric.standsWithoutItems;
+  const view = viewDrawerOf(product, metric);
+  const empty = dashboard.n === 0 && !view?.standsWithoutItems?.(metric);
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
-      <Hero metric={metric} dashboard={dashboard} day={day} onChoose={onChoose} agents={agents} />
+      <Hero
+        metric={metric}
+        dashboard={dashboard}
+        day={day}
+        onChoose={onChoose}
+        agents={agents}
+        rangeLabel={view?.rangeLabel}
+      />
       <PanelBodies panels={dashboard.panels} product={product} />
       {empty ? (
         <div className="empty">{emptyText(metric, dashboard, { noun, partialLabel: product.partialLabel })}</div>

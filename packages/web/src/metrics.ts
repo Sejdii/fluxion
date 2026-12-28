@@ -70,7 +70,6 @@ export function chartPeriodsOf(metric: DashboardMetric, view?: ViewDrawer): Char
     ...(commentTotals && !row.noCountedDays ? { commentTotal: row.values['total'] ?? 0 } : {}),
     ...(row.partial ? { partial: true } : {}),
     ...(row.noCountedDays ? { noCountedDays: true } : {}),
-    ...(metric.standsWithoutItems ? { standsWithoutItems: true } : {}),
     median: row.values[key] ?? null,
     p90: row.values['p90'] ?? null,
     lowSample: row.lowSample === true,
