@@ -1,4 +1,5 @@
 import {
+  Account,
   InMemoryPullRequestSource,
   type Migration,
   type PullRequestActivity,
@@ -19,7 +20,7 @@ export const hostWide: Migration = {
 export function mergedOn(...dates: string[]): PullRequestActivity[] {
   return dates.map((date, number) => ({
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt: `${date}T10:00:00Z`,
     additions: 1,

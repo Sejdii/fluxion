@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type Migration,
@@ -21,7 +22,7 @@ const newYork = parseWorkSchedule({ days: everyDay, timeZone: 'America/New_York'
 function mergedAt(timestamp: string, number: number): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt: timestamp,
     additions: 1,

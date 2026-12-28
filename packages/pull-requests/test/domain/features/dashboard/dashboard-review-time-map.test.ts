@@ -2,6 +2,7 @@ import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type PullRequestActivity,
@@ -13,9 +14,9 @@ import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const otherRepository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
 const now = new Date('2026-03-20T10:00:00Z');
-const ann = { login: 'ann', isBot: false };
-const bob = { login: 'bob', isBot: false };
-const robot = { login: 'robot', isBot: true };
+const ann = new Account('ann', false);
+const bob = new Account('bob', false);
+const robot = new Account('robot', true);
 
 function pullRequest(number: number, createdAt: string, mergedAt: string, rest = {}): PullRequestActivity {
   return {

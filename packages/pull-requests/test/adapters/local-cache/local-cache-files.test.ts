@@ -1,9 +1,16 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { LocalEntry, PullRequestActivity, RepositoryRef } from '#src/domain/index.ts';
+import {
+  Account,
+  deletedAccount,
+  type LocalEntry,
+  type PullRequestActivity,
+  type RepositoryRef,
+} from '#src/domain/index.ts';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { fileLocalCache } from '#src/adapters/index.ts';
+import { currentFormatCases } from '#test/adapters/current-format-cases.ts';
 
 const repository: RepositoryRef = { host: 'GHE.example.com', owner: 'Team', name: 'web' };
 const april = { since: '2026-04-01', until: '2026-04-30' };
@@ -11,16 +18,16 @@ const file = join('cache', 'ghe.example.com', 'team', 'web', '2026-04-01..2026-0
 const pullRequests: PullRequestActivity[] = [
   {
     number: 7,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2026-04-01T00:00:00Z',
     mergedAt: '2026-04-03T00:00:00Z',
     additions: 4,
     deletions: 2,
     draftEvents: [{ kind: 'ready_for_review', at: '2026-04-01T01:00:00Z' }],
-    comments: [{ actor: null, at: '2026-04-02T00:00:00Z' }],
-    reviewComments: [{ actor: { login: 'ci', isBot: true }, at: '2026-04-02T01:00:00Z' }],
-    reviews: [{ actor: { login: 'bob', isBot: false }, at: '2026-04-02T02:00:00Z', hasBody: true }],
-    commitAuthors: [{ login: null, email: 'noreply@anthropic.com' }],
+    comments: [{ actor: deletedAccount, at: '2026-04-02T00:00:00Z' }],
+    reviewComments: [{ actor: new Account('ci', true), at: '2026-04-02T01:00:00Z' }],
+    reviews: [{ actor: new Account('bob', false), at: '2026-04-02T02:00:00Z', hasBody: true }],
+    commitAuthors: [{ email: 'noreply@anthropic.com' }],
   },
 ];
 
@@ -107,4 +114,18 @@ test('concurrentWritesOfOneMonthLeaveOneWholeEntry', async () => {
 
 test('aMonthSavedBeforeCommitAuthorsWereKeptIsOutdated', async () => {
   expect(await readingOf(JSON.stringify({ version: 1, pullRequests: [] }))).toEqual({ state: 'outdated' });
+});
+
+test.each(currentFormatCases)('$name is read from the current format', async ({ stored, loaded }) => {
+  const text = JSON.stringify({ version: 2, pullRequests: [stored] });
+
+  expect(await readingOf(text)).toEqual({ state: 'saved', pullRequests: [loaded] });
+});
+
+test.each(currentFormatCases)('$name is written in the current format', async ({ stored, loaded }) => {
+  await fileLocalCache(home).write(repository, april, [loaded]);
+
+  const written = JSON.parse(await readFile(join(home, file), 'utf8')) as { pullRequests: unknown };
+
+  expect(written.pullRequests).toEqual([stored]);
 });

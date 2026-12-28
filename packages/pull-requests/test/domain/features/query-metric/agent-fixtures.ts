@@ -1,5 +1,6 @@
 import { InMemoryAgentListSetting, NO_AGENT_CHANGES, type AgentListChanges } from '@fluxion/people';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type Actor,
@@ -11,11 +12,11 @@ import {
 export const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 export const now = new Date('2026-03-20T10:00:00Z');
 
-export const ann: Actor = { login: 'ann', isBot: false };
-export const bob: Actor = { login: 'bob', isBot: false };
-export const agentUser: Actor = { login: 'Claude', isBot: false };
-export const agentBot: Actor = { login: 'copilot-pull-request-reviewer', isBot: true };
-export const otherBot: Actor = { login: 'dependabot', isBot: true };
+export const ann: Actor = new Account('ann', false);
+export const bob: Actor = new Account('bob', false);
+export const agentUser: Actor = new Account('Claude', false);
+export const agentBot: Actor = new Account('copilot-pull-request-reviewer', true);
+export const otherBot: Actor = new Account('dependabot', true);
 
 export const at = (hour: string) => `2026-02-10T${hour}:00:00Z`;
 export const commentBy = (actor: Actor, hour: string) => ({ actor, at: at(hour) });

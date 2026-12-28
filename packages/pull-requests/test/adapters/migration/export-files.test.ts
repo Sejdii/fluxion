@@ -2,9 +2,10 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import type { RepositoryExport } from '#src/domain/index.ts';
+import { Account, deletedAccount, type RepositoryExport } from '#src/domain/index.ts';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { exportStore } from '#src/adapters/index.ts';
+import { currentFormatCases } from '#test/adapters/current-format-cases.ts';
 
 const exported: RepositoryExport = {
   repository: { host: 'old.example.com', owner: 'team', name: 'web' },
@@ -12,15 +13,15 @@ const exported: RepositoryExport = {
   pullRequests: [
     {
       number: 7,
-      author: { login: 'ann', isBot: false },
+      author: new Account('ann', false),
       createdAt: '2026-02-01T00:00:00Z',
       mergedAt: '2026-02-03T00:00:00Z',
       additions: 4,
       deletions: 2,
       draftEvents: [{ kind: 'ready_for_review', at: '2026-02-01T01:00:00Z' }],
-      comments: [{ actor: null, at: '2026-02-02T00:00:00Z' }],
-      reviewComments: [{ actor: { login: 'ci', isBot: true }, at: '2026-02-02T01:00:00Z' }],
-      reviews: [{ actor: { login: 'bob', isBot: false }, at: '2026-02-02T02:00:00Z', hasBody: true }],
+      comments: [{ actor: deletedAccount, at: '2026-02-02T00:00:00Z' }],
+      reviewComments: [{ actor: new Account('ci', true), at: '2026-02-02T01:00:00Z' }],
+      reviews: [{ actor: new Account('bob', false), at: '2026-02-02T02:00:00Z', hasBody: true }],
       commitAuthors: [{ login: 'claude', email: 'noreply@anthropic.com' }],
     },
   ],
@@ -123,7 +124,11 @@ test.each([
 });
 
 test('aVersionOneExportIsStillReadWithItsCommitAuthorsUnknown', async () => {
-  const old = exported.pullRequests.map((pullRequest) => ({ ...pullRequest, commitAuthors: undefined }));
+  const old = exported.pullRequests.map((pullRequest) => ({
+    ...pullRequest,
+    comments: [{ actor: null, at: '2026-02-02T00:00:00Z' }],
+    commitAuthors: undefined,
+  }));
   await writeFile(
     join(directory, 'old.json'),
     JSON.stringify({ version: 1, repository: 'old.example.com/team/web', until: '2026-03-07', pullRequests: old }),
@@ -132,4 +137,23 @@ test('aVersionOneExportIsStillReadWithItsCommitAuthorsUnknown', async () => {
   const loaded = await exportStore(directory).load('old.json');
 
   expect(loaded.pullRequests.map((pullRequest) => 'commitAuthors' in pullRequest)).toEqual([false]);
+});
+
+test.each(currentFormatCases)('$name is loaded from the current format', async ({ stored, loaded }) => {
+  const text = JSON.stringify({
+    version: 2,
+    repository: 'old.example.com/team/web',
+    until: '2026-04-30',
+    pullRequests: [stored],
+  });
+
+  expect(await loadingOf(text)).toMatchObject({ pullRequests: [loaded] });
+});
+
+test.each(currentFormatCases)('$name is saved in the current format', async ({ stored, loaded }) => {
+  const saved = await exportStore(directory).save({ ...exported, pullRequests: [loaded] });
+
+  const written = JSON.parse(await readFile(join(directory, saved), 'utf8')) as { pullRequests: unknown };
+
+  expect(written.pullRequests).toEqual([stored]);
 });

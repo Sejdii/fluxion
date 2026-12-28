@@ -1,5 +1,5 @@
 import type { DateRange } from '@fluxion/insight';
-import type { RepositoryRef } from '#src/domain/index.ts';
+import { deletedAccount, type RepositoryRef } from '#src/domain/index.ts';
 import { expect, test } from 'vitest';
 import { GitHubPullRequestSource } from '#src/adapters/index.ts';
 import { githubAnswering } from '#test/adapters/github/fake-github-api.ts';
@@ -221,6 +221,17 @@ test('aPageThatPromisesMoreWithoutACursorIsReportedInsteadOfDropped', async () =
   );
 });
 
+test('aDeletedAccountIsReadAsAuthorAndAsReviewer', async () => {
+  const comment = { createdAt: '2026-03-03T09:00:00Z', author: null };
+  const source = sourceAnswering({
+    searchPages: [searchPage(pullRequestNode({ author: null, comments: lastPage([comment]) }))],
+  });
+
+  const [pullRequest] = await source.mergedPullRequests(repository, range);
+
+  expect([pullRequest?.author, pullRequest?.comments[0]?.actor]).toEqual([deletedAccount, deletedAccount]);
+});
+
 test('aPullRequestWithMoreCommitsThanOnePageKeepsEveryAuthorOnce', async () => {
   const first = commit('C_1', lastPage([author('cy', 'cy@team.dev')]));
   const second = commit('C_2', lastPage([author('cy', 'cy@team.dev'), author(null, 'noreply@anthropic.com')]));
@@ -233,7 +244,7 @@ test('aPullRequestWithMoreCommitsThanOnePageKeepsEveryAuthorOnce', async () => {
 
   expect(pullRequest?.commitAuthors).toEqual([
     { login: 'cy', email: 'cy@team.dev' },
-    { login: null, email: 'noreply@anthropic.com' },
+    { email: 'noreply@anthropic.com' },
   ]);
 });
 

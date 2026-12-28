@@ -1,9 +1,10 @@
+import { Account } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
 
 function mergedPullRequest(number: number, mergedAt: string) {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt,
     additions: 4,

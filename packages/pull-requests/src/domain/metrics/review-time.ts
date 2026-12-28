@@ -1,5 +1,5 @@
 import type { AgentRule } from '#src/domain/metrics/agent-prs.ts';
-import { DELETED_ACCOUNT, isHumanReviewer } from '#src/domain/metrics/human-reviewer.ts';
+import { isHumanReviewer } from '#src/domain/metrics/human-reviewer.ts';
 import type { Measurement } from '#src/domain/metrics/measurement.ts';
 import { workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
 import type {
@@ -29,7 +29,7 @@ function firstHumanResponse(pullRequest: FetchedPullRequest, rule: AgentRule): R
 
 export function firstResponseOf(pullRequest: FetchedPullRequest, rule: AgentRule): FirstResponse | null {
   const first = firstHumanResponse(pullRequest, rule);
-  if (first) return { kind: 'human', by: first.actor?.login ?? DELETED_ACCOUNT, at: first.at };
+  if (first) return { kind: 'human', by: first.actor.name, at: first.at };
   return pullRequest.mergedAt === null ? null : { kind: 'merge', at: pullRequest.mergedAt };
 }
 

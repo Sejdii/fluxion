@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { DataError, type DateRange } from '@fluxion/insight';
 import {
+  deletedAccount,
   CachingPullRequestSource,
   InMemoryCache,
   InMemoryPullRequestSource,
@@ -14,7 +15,7 @@ const firstQuarter: DateRange = { since: '2026-01-01', until: '2026-03-31' };
 function pullRequest(number: number, mergedAt: string): PullRequestActivity {
   return {
     number,
-    author: null,
+    author: deletedAccount,
     createdAt: '2026-01-01T00:00:00Z',
     mergedAt,
     additions: 1,

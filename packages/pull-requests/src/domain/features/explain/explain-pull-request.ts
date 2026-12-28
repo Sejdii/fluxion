@@ -68,7 +68,7 @@ function workingHoursToFirstResponse(
 
 function agentsOn(pullRequest: FetchedPullRequest, rule: AgentRule): string[] {
   const { author } = pullRequest;
-  const opener = author && isOpenedByAgent(pullRequest, rule) ? [author.login] : [];
+  const opener = isOpenedByAgent(pullRequest, rule) ? [author.name] : [];
   const committers = (pullRequest.commitAuthors ?? [])
     .filter((commit) => isAgentAuthor(commit, rule))
     .map(({ login, email }) => login ?? email);

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type Actor,
@@ -11,13 +12,13 @@ import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-11-20T10:00:00Z');
-const reviewer: Actor = { login: 'bob', isBot: false };
+const reviewer: Actor = new Account('bob', false);
 const warsawDays = parseWorkSchedule({ hours: '07:00-18:00', timeZone: 'Europe/Warsaw' });
 
 function pullRequest(readyAt: string, firstCommentAt: string | null, mergedAt: string): PullRequestActivity {
   return {
     number: 1,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: readyAt,
     mergedAt,
     additions: 1,

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type FetchedPullRequest,
@@ -25,7 +26,7 @@ interface Shape {
 }
 
 function merged({ lines = 10, waiting, total = 10, by = 'bob' }: Shape = {}): FetchedPullRequest {
-  const comments = waiting === undefined ? [] : [{ actor: { login: by, isBot: false }, at: after(waiting) }];
+  const comments = waiting === undefined ? [] : [{ actor: new Account(by, false), at: after(waiting) }];
   return pullRequest({ createdAt: after(0), mergedAt: after(total), additions: lines, comments });
 }
 

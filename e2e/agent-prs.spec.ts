@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import type { FetchedPullRequest } from '@fluxion/pull-requests';
+import { Account, type FetchedPullRequest } from '@fluxion/pull-requests';
 import { expect, test, type DashboardData } from '#e2e/fixtures.ts';
 import {
   HOUR_MS,
@@ -55,7 +55,7 @@ function answeredByAnAgentFirst(): FetchedPullRequest[] {
     ...pullRequest,
     comments: [
       {
-        actor: { login: 'claude', isBot: false },
+        actor: new Account('claude', false),
         at: new Date(Date.parse(pullRequest.createdAt) + HOUR_MS).toISOString(),
       },
     ],

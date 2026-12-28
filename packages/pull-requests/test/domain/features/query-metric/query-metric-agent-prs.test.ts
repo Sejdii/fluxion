@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type MetricRequest,
@@ -16,7 +17,7 @@ const now = new Date('2026-03-20T10:00:00Z');
 function mergedBy(number: number, login: string): PullRequestActivity {
   return {
     number,
-    author: { login, isBot: false },
+    author: new Account(login, false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt: '2026-02-10T12:00:00Z',
     additions: 1,

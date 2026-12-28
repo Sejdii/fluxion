@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { DataError, UsageError } from '@fluxion/insight';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type MetricRequest,
@@ -18,7 +19,7 @@ const now = new Date('2026-03-20T10:00:00Z');
 function withSize(size: number, number: number): PullRequestActivity {
   return {
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2025-01-01T00:00:00Z',
     mergedAt: '2026-03-05T10:00:00Z',
     additions: size,

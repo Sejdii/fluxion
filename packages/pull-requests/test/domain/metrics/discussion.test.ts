@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import {
+  Account,
+  deletedAccount,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type Actor,
@@ -10,10 +12,10 @@ import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');
-const author: Actor = { login: 'ann', isBot: false };
-const bob: Actor = { login: 'bob', isBot: false };
-const carol: Actor = { login: 'carol', isBot: false };
-const bot: Actor = { login: 'ci', isBot: true };
+const author: Actor = new Account('ann', false);
+const bob: Actor = new Account('bob', false);
+const carol: Actor = new Account('carol', false);
+const bot: Actor = new Account('ci', true);
 const at = '2026-01-05T10:00:00Z';
 
 function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullRequestActivity {
@@ -97,7 +99,7 @@ test('commentsExcludeBots', async () => {
 });
 
 test('commentsFromDeletedAccountsCountAsHuman', async () => {
-  expect((await comments(pullRequest({ comments: [{ actor: null, at }] })))?.value).toBe(1);
+  expect((await comments(pullRequest({ comments: [{ actor: deletedAccount, at }] })))?.value).toBe(1);
 });
 
 test('reviewersAreDistinctHumansWhoRespondedByAnyRoute', async () => {
@@ -145,7 +147,7 @@ test('reviewersHaveP90', async () => {
   const prs = Array.from({ length: 10 }, (_, i) =>
     pullRequest({
       number: i,
-      comments: Array.from({ length: i + 1 }, (_, j) => ({ actor: { login: `u${j}`, isBot: false }, at })),
+      comments: Array.from({ length: i + 1 }, (_, j) => ({ actor: new Account(`u${j}`, false), at })),
     }),
   );
 
@@ -155,8 +157,8 @@ test('reviewersHaveP90', async () => {
 test('deletedAccountsCountAsOneReviewer', async () => {
   const pr = pullRequest({
     comments: [
-      { actor: null, at },
-      { actor: null, at },
+      { actor: deletedAccount, at },
+      { actor: deletedAccount, at },
     ],
   });
 

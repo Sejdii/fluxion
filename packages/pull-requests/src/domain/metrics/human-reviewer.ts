@@ -1,18 +1,11 @@
 import type { AgentRule } from '#src/domain/metrics/agent-prs.ts';
-import type { Actor, FetchedPullRequest } from '#src/domain/source/pull-request-source.ts';
-
-export const DELETED_ACCOUNT = '(deleted account)';
-
-export function isHuman(actor: Actor, { isAgent, includeAgents }: AgentRule): boolean {
-  if (actor === null) return true;
-  return isAgent({ login: actor.login }) ? includeAgents : !actor.isBot;
-}
+import type { Actor } from '#src/domain/source/actor.ts';
+import type { FetchedPullRequest } from '#src/domain/source/pull-request-source.ts';
 
 export function isHumanReviewer(
   pullRequest: Pick<FetchedPullRequest, 'author'>,
   actor: Actor,
   rule: AgentRule,
 ): boolean {
-  if (!isHuman(actor, rule)) return false;
-  return actor === null || actor.login !== pullRequest.author?.login;
+  return actor.countsAsHuman(rule) && !actor.isSameAccountAs(pullRequest.author);
 }

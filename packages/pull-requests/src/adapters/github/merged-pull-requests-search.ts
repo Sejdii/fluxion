@@ -1,5 +1,5 @@
+import { Account, deletedAccount, type Actor } from '#src/domain/source/actor.ts';
 import type {
-  Actor,
   CommitAuthor,
   DraftEvent,
   FetchedPullRequest,
@@ -193,7 +193,7 @@ export function searchVariables(repository: RepositoryRef, range: DateRange, cur
 }
 
 function toActor(author: ActorNode | null): Actor {
-  return author && { login: author.login, isBot: author.__typename === 'Bot' };
+  return author ? new Account(author.login, author.__typename === 'Bot') : deletedAccount;
 }
 
 function toDraftEvent(node: DraftEventNode): DraftEvent {
@@ -217,7 +217,7 @@ function toReviewComments(threads: ThreadNode[]): ReviewActivity[] {
 
 function toCommitAuthors(commits: CommitNode[]): CommitAuthor[] {
   const authors = commits.flatMap(({ commit }) =>
-    commit.authors.nodes.map(({ email, user }) => ({ login: user?.login ?? null, email })),
+    commit.authors.nodes.map(({ email, user }) => (user ? { login: user.login, email } : { email })),
   );
   return [...new Map(authors.map((author) => [`${author.login} ${author.email}`, author])).values()];
 }

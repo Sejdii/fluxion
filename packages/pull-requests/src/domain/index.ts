@@ -1,6 +1,7 @@
 export { displayName, repositoryKey } from '#src/domain/source/pull-request-source.ts';
+export { Account, deletedAccount } from '#src/domain/source/actor.ts';
+export type { Actor } from '#src/domain/source/actor.ts';
 export type {
-  Actor,
   CommitAuthor,
   DamagedEntryReport,
   DraftEvent,

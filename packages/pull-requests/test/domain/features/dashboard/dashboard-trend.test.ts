@@ -1,6 +1,7 @@
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
+  Account,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type Migration,
@@ -16,7 +17,7 @@ const fromMidFebruary: Migration = { repository, from: '2025-02-15' };
 function merged(day: string, count: number, additions: number): PullRequestActivity[] {
   return Array.from({ length: count }, (_, number) => ({
     number,
-    author: { login: 'ann', isBot: false },
+    author: new Account('ann', false),
     createdAt: '2024-01-01T00:00:00Z',
     mergedAt: `${day}T10:00:00Z`,
     additions,

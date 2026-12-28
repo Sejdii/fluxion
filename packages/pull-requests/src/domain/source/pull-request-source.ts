@@ -1,4 +1,5 @@
 import type { DateRange, InstantRange } from '@fluxion/insight';
+import type { Actor } from '#src/domain/source/actor.ts';
 import type { ReadWindow } from '#src/domain/calendar/date-range.ts';
 
 export interface RepositoryRef {
@@ -6,8 +7,6 @@ export interface RepositoryRef {
   owner: string;
   name: string;
 }
-
-export type Actor = { login: string; isBot: boolean } | null;
 
 export interface DraftEvent {
   kind: 'ready_for_review' | 'converted_to_draft';
@@ -24,7 +23,7 @@ export interface ReviewSubmission extends ReviewActivity {
 }
 
 export interface CommitAuthor {
-  login: string | null;
+  login?: string;
   email: string;
 }
 
