@@ -18,6 +18,4 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Before committing
 
-Run `pnpm lint` after finishing each module, not only at the end.
-
 After finishing work and before every commit, run `pnpm gate` and make it pass. It runs in stages (declared in `gate.yml`) and reports every failure within a stage; a failed stage skips the later ones. When it fails, read the logs in `.gate-logs/` and fix the cause. Never commit or open a PR on a red gate.
