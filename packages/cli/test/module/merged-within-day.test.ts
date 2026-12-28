@@ -1,10 +1,10 @@
 import { InMemoryPullRequestSource } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.ts';
-import { adaptersOver } from '../adapters-over.ts';
-import { locatorOf } from '../fake-locator.ts';
-import { outcomeOf } from '../run-cli.ts';
-import { mergedOn, web } from './merged-pull-request.ts';
+import { composeCli } from '#src/composition.ts';
+import { adaptersOver } from '#test/adapters-over.ts';
+import { locatorOf } from '#test/fake-locator.ts';
+import { outcomeOf } from '#test/run-cli.ts';
+import { mergedOn, web } from '#test/module/merged-pull-request.ts';
 
 const QUERY = ['pr', 'mergedWithinDay', 'share', 'monthly', '--since', '2026-03-01', '--until', '2026-03-31'];
 

@@ -2,16 +2,16 @@ import type { Dashboard, MigrationFacts } from '@fluxion/pull-requests';
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { CLOCK_DAY } from '../src/working-day.ts';
-import { DataTable } from '../src/DataTable.tsx';
-import { Detail } from '../src/Detail.tsx';
-import { TopBar } from '../src/TopBar.tsx';
-import { Rail } from '../src/Rail.tsx';
-import { Strip } from '../src/Strip.tsx';
-import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.ts';
-import { presented } from './builders/presentation.ts';
-import { aSummary } from './builders/summary.ts';
-import { PR } from './builders/products.ts';
+import { CLOCK_DAY } from '#src/working-day.ts';
+import { DataTable } from '#src/DataTable.tsx';
+import { Detail } from '#src/Detail.tsx';
+import { TopBar } from '#src/TopBar.tsx';
+import { Rail } from '#src/Rail.tsx';
+import { Strip } from '#src/Strip.tsx';
+import { aDashboard, aDashboardMetric, aDashboardRow } from '#test/builders/dashboard.ts';
+import { presented } from '#test/builders/presentation.ts';
+import { aSummary } from '#test/builders/summary.ts';
+import { PR } from '#test/builders/products.ts';
 
 const comments = aDashboardMetric({
   ...presented('comments', { name: 'Comments' }),

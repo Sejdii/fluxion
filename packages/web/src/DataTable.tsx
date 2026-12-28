@@ -1,10 +1,10 @@
 import type { GroupMetric as DashboardMetric, GroupRow as DashboardRow } from '@fluxion/insight';
 import type { ProductWeb } from '@fluxion/insight/web';
-import { formatValue, NO_VALUE } from './format.ts';
-import { hasTotalAlongside, isTotal, nameOf } from './metrics.ts';
-import { wordingOf } from './no-product.ts';
-import { viewDrawerOf } from './view-drawer.ts';
-import type { WorkingDay } from './working-day.ts';
+import { formatValue, NO_VALUE } from '#src/format.ts';
+import { hasTotalAlongside, isTotal, nameOf } from '#src/metrics.ts';
+import { wordingOf } from '#src/no-product.ts';
+import { viewDrawerOf } from '#src/view-drawer.ts';
+import type { WorkingDay } from '#src/working-day.ts';
 
 function periodOf(row: DashboardRow, partialLabel: string): string {
   const inProgress = row.inProgress ? ' (in progress)' : '';

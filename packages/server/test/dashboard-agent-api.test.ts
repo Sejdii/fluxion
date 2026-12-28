@@ -1,10 +1,10 @@
 import type { AgentEntry, AgentListUseCases } from '@fluxion/people';
 import type { DashboardQuery } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import { createDashboardServer } from '../src/index.ts';
+import { createDashboardServer } from '#src/index.ts';
 import { fakeAgents } from '@fluxion/pull-requests/testing';
-import { fakeDependencies } from './fake-dependencies.ts';
-import { recordingChange } from './recording-change.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
+import { recordingChange } from '#test/recording-change.ts';
 
 function serverOver(overrides: Parameters<typeof fakeDependencies>[0]) {
   return createDashboardServer(fakeDependencies(overrides), { staticRoot: '/srv/web' });

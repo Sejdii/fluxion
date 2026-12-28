@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GitMetricResult, ShallowNote } from '@fluxion/git-history';
-import { runWithMetricResult } from './cli-metric.ts';
+import { runWithMetricResult } from '#test/cli-metric.ts';
 
 const result: GitMetricResult = {
   range: { since: '2026-03-01', until: '2026-03-31' },

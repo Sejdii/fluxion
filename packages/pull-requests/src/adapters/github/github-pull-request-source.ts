@@ -73,14 +73,14 @@ export class GitHubPullRequestSource implements PullRequestSource {
     );
   }
 
-  async pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {
+  async pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | undefined> {
     const data = await this.api.executeApi(
       repository.host,
       PULL_REQUEST_DOCUMENT,
       pullRequestVariables(repository, number),
     );
     const { rateLimit, pullRequest } = toPullRequestResponse(data);
-    if (!pullRequest) return null;
+    if (!pullRequest) return undefined;
     const guard = new RateLimitGuard();
     guard.observe(rateLimit);
     return toFetched(await new NestedConnectionPages(this.api, repository.host, guard).complete(pullRequest));

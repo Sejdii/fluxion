@@ -1,9 +1,9 @@
 import type { ShownSprint } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { SprintPanel } from '../src/SprintPanel.tsx';
-import { sprintDraftProblem } from '../src/sprint-draft.ts';
-import { aShownSprint } from './builders/sprint.ts';
+import { SprintPanel } from '#src/SprintPanel.tsx';
+import { sprintDraftProblem } from '#src/sprint-draft.ts';
+import { aShownSprint } from '#test/builders/sprint.ts';
 
 const shown = aShownSprint();
 

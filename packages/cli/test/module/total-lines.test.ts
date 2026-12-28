@@ -6,10 +6,10 @@ import { gitHistorySource } from '@fluxion/git-history/adapters';
 import { gitSandbox, type GitSandbox } from '@fluxion/test-git';
 import { InMemorySprintSetting } from '@fluxion/insight';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.ts';
-import { adaptersOver } from '../adapters-over.ts';
-import { locatorOf } from '../fake-locator.ts';
-import { outcomeOf } from '../run-cli.ts';
+import { composeCli } from '#src/composition.ts';
+import { adaptersOver } from '#test/adapters-over.ts';
+import { locatorOf } from '#test/fake-locator.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 const acme = (name: string) => ({ path: name, repository: { host: 'gitlab.com', owner: 'acme', name } });
 const MARCH_TO_MAY = ['--since', '2026-03-01', '--until', '2026-05-20'];

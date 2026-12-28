@@ -1,8 +1,8 @@
 import type { GitDashboard, GitDashboardMetric, GitDashboardRow } from '@fluxion/git-history';
-import { monthOf } from './month.ts';
-import { presented } from './presentation.ts';
-import { aSummary } from './summary.ts';
-import { aTrend } from './trend.ts';
+import { monthOf } from '#test/builders/month.ts';
+import { presented } from '#test/builders/presentation.ts';
+import { aSummary } from '#test/builders/summary.ts';
+import { aTrend } from '#test/builders/trend.ts';
 
 export function aGitDashboardRow(overrides: Partial<GitDashboardRow> = {}): GitDashboardRow {
   const period = overrides.period ?? '2026-01';

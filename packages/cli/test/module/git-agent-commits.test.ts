@@ -1,10 +1,10 @@
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { InMemoryGitHistorySource, type CommitActivity } from '@fluxion/git-history';
 import { expect, test } from 'vitest';
-import { composeCli } from '../../src/composition.ts';
-import { adaptersOver } from '../adapters-over.ts';
-import { locatorOf } from '../fake-locator.ts';
-import { outcomeOf } from '../run-cli.ts';
+import { composeCli } from '#src/composition.ts';
+import { adaptersOver } from '#test/adapters-over.ts';
+import { locatorOf } from '#test/fake-locator.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 const MARCH = ['--since', '2026-03-01', '--until', '2026-03-31'];
 const SHARE = ['git', 'agentCommits', 'share', 'monthly', ...MARCH];

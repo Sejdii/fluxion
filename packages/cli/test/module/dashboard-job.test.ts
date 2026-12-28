@@ -1,8 +1,8 @@
 import { InMemoryGitHistorySource, type CommitActivity, type GitDashboard } from '@fluxion/git-history';
 import { expect, test } from 'vitest';
-import { composeDashboard, dashboardServer } from '../../src/composition.ts';
-import { adaptersOver } from '../adapters-over.ts';
-import { locatorOf } from '../fake-locator.ts';
+import { composeDashboard, dashboardServer } from '#src/composition.ts';
+import { adaptersOver } from '#test/adapters-over.ts';
+import { locatorOf } from '#test/fake-locator.ts';
 
 const app = { path: 'app', repository: { host: 'gitlab.com', owner: 'acme', name: 'app' } };
 

@@ -145,7 +145,7 @@ test('shouldRefetchOnlyTheMonthThatFailedOnRetry', async () => {
   source.failMonth('2026-02', new DataError('HTTP 502'));
   await expect(caching.mergedPullRequests(repository, firstQuarter)).rejects.toBeInstanceOf(DataError);
   const fetched = source.requested.length;
-  source.failMonth('2026-02', null);
+  source.failMonth('2026-02');
 
   await caching.mergedPullRequests(repository, firstQuarter);
 

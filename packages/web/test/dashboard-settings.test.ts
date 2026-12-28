@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { areSettingsValid, loadSettings, rememberSettings, type DashboardSettings } from '../src/dashboard-settings.ts';
-import { queryString, type GroupQuery } from '../src/query.ts';
-import { memoryStorage } from './memory-storage.ts';
+import { areSettingsValid, loadSettings, rememberSettings, type DashboardSettings } from '#src/dashboard-settings.ts';
+import { queryString, type GroupQuery } from '#src/query.ts';
+import { memoryStorage } from '#test/memory-storage.ts';
 
 const schedule = { days: ['mon' as const, 'fri' as const], start: '08:00', end: '16:30', timeZone: 'UTC' };
 const query: GroupQuery = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' };

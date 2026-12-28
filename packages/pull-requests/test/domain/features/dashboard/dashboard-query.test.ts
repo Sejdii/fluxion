@@ -209,7 +209,7 @@ test('failingRepositoryIsNamedInTheDataError', async () => {
     mergedPullRequests: () => Promise.reject(new DataError('boom')),
     countMergedPullRequests: () => Promise.resolve(0),
     repositoryExists: () => Promise.resolve(true),
-    pullRequest: () => Promise.resolve(null),
+    pullRequest: () => Promise.resolve(undefined),
   };
   const ports = { pullRequests: failing, repositories: new InMemoryRepositoryFinder(repository) };
 

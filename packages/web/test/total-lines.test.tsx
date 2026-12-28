@@ -1,12 +1,12 @@
 import type { GitDashboardMetric } from '@fluxion/git-history';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Detail } from '../src/Detail.tsx';
-import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from './builders/git-dashboard.ts';
-import { dataTable } from './builders/git-table.tsx';
-import { presented } from './builders/presentation.ts';
-import { ON_GIT } from './builders/products.ts';
-import { aSummary } from './builders/summary.ts';
+import { Detail } from '#src/Detail.tsx';
+import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from '#test/builders/git-dashboard.ts';
+import { dataTable } from '#test/builders/git-table.tsx';
+import { presented } from '#test/builders/presentation.ts';
+import { ON_GIT } from '#test/builders/products.ts';
+import { aSummary } from '#test/builders/summary.ts';
 
 function totalLines(): GitDashboardMetric {
   const rows = [

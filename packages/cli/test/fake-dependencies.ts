@@ -6,7 +6,7 @@ import {
   fakeSprint,
 } from '@fluxion/pull-requests/testing';
 import type { PullRequestMetricUseCases } from '@fluxion/pull-requests';
-import type { CliDependencies } from '../src/program.ts';
+import type { CliDependencies } from '#src/program.ts';
 
 export function fakeMetrics(overrides: Partial<PullRequestMetricUseCases> = {}): CliDependencies['metrics'] {
   const unused = () => Promise.reject(new Error('not used'));

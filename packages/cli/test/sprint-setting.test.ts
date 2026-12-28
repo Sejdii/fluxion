@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { fileDefaultPortSetting, fileFlagSetting } from '@fluxion/workspace/adapters';
-import { fileSprintSetting } from '../src/sprint-setting.ts';
+import { fileSprintSetting } from '#src/sprint-setting.ts';
 
 let home: string;
 const sprint = { start: '2026-05-04', end: '2026-05-15' };

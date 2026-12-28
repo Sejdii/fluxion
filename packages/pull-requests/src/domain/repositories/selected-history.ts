@@ -30,7 +30,7 @@ export interface SelectedHistory {
   repositories: RepositoryRef[];
   reads: LocationRead[];
   utcDatesOf(range: DateRange): DateRange;
-  migration: MigrationFacts | null;
+  migration?: MigrationFacts;
   locatedPullRequestsIn(range: DateRange, listeners?: PooledReadListeners): Promise<LocatedPullRequest[]>;
   pullRequestsIn(range: DateRange, listeners?: PooledReadListeners): Promise<PullRequestActivity[]>;
   countIn(range: DateRange): Promise<number>;

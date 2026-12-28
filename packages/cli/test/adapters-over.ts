@@ -8,8 +8,8 @@ import {
 import { InMemoryDefaultPortSetting } from '@fluxion/workspace';
 import { InMemorySprintSetting } from '@fluxion/insight';
 import { InMemoryGitHistorySource } from '@fluxion/git-history';
-import type { Adapters } from '../src/composition.ts';
-import { locatorOf } from './fake-locator.ts';
+import type { Adapters } from '#src/composition.ts';
+import { locatorOf } from '#test/fake-locator.ts';
 
 export function adaptersOver<Overrides extends Partial<Adapters>>(overrides: Overrides): Adapters & Overrides {
   return {

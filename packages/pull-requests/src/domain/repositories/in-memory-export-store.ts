@@ -4,9 +4,11 @@ import type { ExportSlot, ExportStore, RepositoryExport } from '#src/domain/repo
 import type { FormerHost, FormerRepository, Migration } from '#src/domain/repositories/migration.ts';
 import { locationName, sameText } from '#src/domain/repositories/location.ts';
 
+type ExportRecord = { kind: 'file'; file: string } | { kind: 'not-found' };
+
 interface Recorded {
   slot: ExportSlot;
-  file: string | null;
+  record: ExportRecord;
 }
 
 interface Declared {
@@ -22,23 +24,23 @@ function isRecordOf({ slot }: Recorded, { scope, current, former, until }: Decla
   return sameText(current, nameOf(slot.current)) && sameText(former, nameOf(slot.former));
 }
 
-function withHostRecord(former: FormerHost, { slot, file }: Recorded): FormerHost {
+function withHostRecord(former: FormerHost, { slot, record }: Recorded): FormerHost {
   const name = displayName(slot.current);
   const notFound = (former.notFound ?? []).filter((one) => !sameText(one, name));
-  if (file === null) return { ...former, notFound: [...notFound, name] };
-  return { ...former, notFound, files: { ...former.files, [name]: file } };
+  if (record.kind === 'not-found') return { ...former, notFound: [...notFound, name] };
+  return { ...former, notFound, files: { ...former.files, [name]: record.file } };
 }
 
-function withRepositoryRecord(former: FormerRepository, { file }: Recorded): FormerRepository {
-  return file === null ? former : { ...former, file };
+function withRepositoryRecord(former: FormerRepository, { record }: Recorded): FormerRepository {
+  return record.kind === 'not-found' ? former : { ...former, file: record.file };
 }
 
 export class InMemoryExportStore implements ExportStore {
   private readonly files = new Map<string, RepositoryExport>();
   private readonly records: Recorded[] = [];
-  private saveFailure: Error | null = null;
+  private saveFailure: Error | undefined;
 
-  failSavesWith(error: Error | null): void {
+  failSavesWith(error?: Error): void {
     this.saveFailure = error;
   }
 
@@ -60,12 +62,12 @@ export class InMemoryExportStore implements ExportStore {
   }
 
   recordFile(slot: ExportSlot, file: string): Promise<void> {
-    this.records.push({ slot, file });
+    this.records.push({ slot, record: { kind: 'file', file } });
     return Promise.resolve();
   }
 
   recordNotFound(slot: ExportSlot): Promise<void> {
-    this.records.push({ slot, file: null });
+    this.records.push({ slot, record: { kind: 'not-found' } });
     return Promise.resolve();
   }
 

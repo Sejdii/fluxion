@@ -1,8 +1,8 @@
 import { InMemoryAgentListSetting, type AgentEntry } from '@fluxion/people';
 import { expect, test } from 'vitest';
-import { composeCli, composeDashboard, dashboardServer } from '../../src/composition.ts';
-import { adaptersOver } from '../adapters-over.ts';
-import { outcomeOf, printed } from '../run-cli.ts';
+import { composeCli, composeDashboard, dashboardServer } from '#src/composition.ts';
+import { adaptersOver } from '#test/adapters-over.ts';
+import { outcomeOf, printed } from '#test/run-cli.ts';
 
 const CHANGES = { added: ['our-agent'], disabled: ['claude'] };
 const NO_CHANGES = { added: [], disabled: [] };

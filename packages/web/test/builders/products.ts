@@ -6,8 +6,8 @@ import {
   type PullRequestsSession,
   type PullRequestsSource,
 } from '@fluxion/pull-requests/web';
-import { KIT } from '../../src/kit.tsx';
-import { aLocalCacheSummary } from './local-cache.ts';
+import { KIT } from '#src/kit.tsx';
+import { aLocalCacheSummary } from '#test/builders/local-cache.ts';
 
 const unused = () => Promise.reject(new Error('not used'));
 

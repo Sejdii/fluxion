@@ -1,12 +1,12 @@
 import { test as base } from '@playwright/test';
 import type { FetchedPullRequest, RepositoryRef } from '@fluxion/pull-requests';
-import { startInMemoryDashboard, type InMemoryDashboard } from './in-memory-dashboard.ts';
+import { startInMemoryDashboard, type InMemoryDashboard } from '#e2e/in-memory-dashboard.ts';
 
 export const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 
 export interface DashboardData {
   setPullRequests(pullRequests: FetchedPullRequest[]): Promise<void>;
-  failWith(error: Error | null): void;
+  failWith(error?: Error): void;
   holdCurrentMonth(): () => void;
   fetches(): number;
 }
@@ -38,7 +38,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       await dashboard.refresh();
     };
     await setPullRequests([]);
-    const failWith = (error: Error | null): void => dashboard.source.failWith(error);
+    const failWith = (error?: Error): void => dashboard.source.failWith(error);
     const releases: (() => void)[] = [];
     const holdCurrentMonth = (): (() => void) => {
       const release = dashboard.source.holdMonth(repository, new Date().toISOString().slice(0, 7));
@@ -47,7 +47,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     };
     await use({ setPullRequests, failWith, holdCurrentMonth, fetches: () => dashboard.source.fetches });
     releases.forEach((release) => release());
-    failWith(null);
+    failWith();
     await dashboard.sprint.reset();
     await dashboard.agentList.reset();
   },

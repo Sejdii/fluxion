@@ -1,11 +1,11 @@
 import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
 import type { ProductSession, ProductWeb } from '@fluxion/insight/web';
 import type { RepositoryOption } from '@fluxion/workspace';
-import { NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from './agent-session.ts';
-import type { LoadOptions } from './api.ts';
-import type { GroupResults } from './loader.ts';
-import type { GroupQuery, Query } from './query.ts';
-import type { ZoomActions, ZoomState } from './zoom-session.ts';
+import { NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from '#src/agent-session.ts';
+import type { LoadOptions } from '#src/api.ts';
+import type { GroupResults } from '#src/loader.ts';
+import type { GroupQuery, Query } from '#src/query.ts';
+import type { ZoomActions, ZoomState } from '#src/zoom-session.ts';
 
 export interface DashboardState
   extends Pick<AgentState, 'agents' | 'agentsError' | 'agentModeError' | 'agentsOpen'>, Pick<ZoomState, 'zoomHistory'> {

@@ -23,7 +23,7 @@ export interface RepositoryCoverage {
 
 export interface LocalCacheCoverage {
   months: string[];
-  inProgress: string | null;
+  inProgress?: string;
   repositories: RepositoryCoverage[];
 }
 
@@ -67,7 +67,7 @@ export async function localCacheCoverageOf(
   const checkedSlots = await mapWithConcurrency(slots, MAX_CONCURRENT_READS, (slot) => checked(localCache, slot));
   return {
     months: ended.map(monthOf),
-    inProgress: inProgress ? monthOf(inProgress) : null,
+    ...(inProgress ? { inProgress: monthOf(inProgress) } : {}),
     repositories: byRepository(checkedSlots),
   };
 }

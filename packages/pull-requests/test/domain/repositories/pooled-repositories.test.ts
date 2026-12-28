@@ -55,7 +55,7 @@ function sourceFailingFor(failed: RepositoryRef): PullRequestSource {
       repository === failed ? Promise.reject(new DataError('rate limit')) : Promise.resolve([]),
     countMergedPullRequests: () => Promise.resolve(0),
     repositoryExists: () => Promise.resolve(true),
-    pullRequest: () => Promise.resolve(null),
+    pullRequest: () => Promise.resolve(undefined),
   };
 }
 
@@ -81,7 +81,7 @@ test('unexpectedFailureOfARepositoryIsNotWrappedAsADataError', async () => {
     mergedPullRequests: () => Promise.reject(new TypeError('boom')),
     countMergedPullRequests: () => Promise.resolve(0),
     repositoryExists: () => Promise.resolve(true),
-    pullRequest: () => Promise.resolve(null),
+    pullRequest: () => Promise.resolve(undefined),
   };
   const ports = { pullRequests: crashing, repositories: new InMemoryRepositoryFinder(app) };
 

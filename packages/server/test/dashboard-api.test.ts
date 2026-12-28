@@ -1,12 +1,12 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fakeDependencies } from './fake-dependencies.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
 import { expect, test } from 'vitest';
 import { DataError, UsageError, type DashboardQuery } from '@fluxion/insight';
 import type { Dashboard } from '@fluxion/pull-requests';
 import type { RepositoryOption } from '@fluxion/workspace';
-import { createDashboardServer } from '../src/index.ts';
+import { createDashboardServer } from '#src/index.ts';
 
 const dashboard: Dashboard = {
   period: 'monthly',

@@ -1,17 +1,17 @@
 import type { ProductSession, ProductWeb, SessionHost } from '@fluxion/insight/web';
 import type { RepositoryOption } from '@fluxion/workspace';
-import { agentActions } from './agent-session.ts';
-import { calendarToday, calendarZone } from './calendar-today.ts';
-import { INITIAL, type DashboardSource, type DashboardState, type LoadSession } from './dashboard-state.ts';
-import { loadSettings, type SettingsStorage } from './dashboard-settings.ts';
-import { createGroupLoader, type GroupLoader } from './group-loader.ts';
-import { createGroupSession } from './group-session.ts';
-import type { ForgetsResults } from './loader.ts';
-import { defaultQuery, queryString, type Query } from './query.ts';
-import { preselectedRepositories } from './repositories.ts';
-import { createStore, createTickets, type Store } from './session-store.ts';
-import { saveSprint } from './sprint-session.ts';
-import { zoomActions } from './zoom-session.ts';
+import { agentActions } from '#src/agent-session.ts';
+import { calendarToday, calendarZone } from '#src/calendar-today.ts';
+import { INITIAL, type DashboardSource, type DashboardState, type LoadSession } from '#src/dashboard-state.ts';
+import { loadSettings, type SettingsStorage } from '#src/dashboard-settings.ts';
+import { createGroupLoader, type GroupLoader } from '#src/group-loader.ts';
+import { createGroupSession } from '#src/group-session.ts';
+import type { ForgetsResults } from '#src/loader.ts';
+import { defaultQuery, queryString, type Query } from '#src/query.ts';
+import { preselectedRepositories } from '#src/repositories.ts';
+import { createStore, createTickets, type Store } from '#src/session-store.ts';
+import { saveSprint } from '#src/sprint-session.ts';
+import { zoomActions } from '#src/zoom-session.ts';
 
 interface Environment {
   source: DashboardSource;

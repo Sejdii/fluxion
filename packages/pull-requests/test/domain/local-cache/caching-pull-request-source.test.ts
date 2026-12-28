@@ -57,7 +57,7 @@ class CountingSource implements PullRequestSource {
     return this.inner.countMergedPullRequests(repo, span);
   }
 
-  pullRequest(repo: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {
+  pullRequest(repo: RepositoryRef, number: number): Promise<FetchedPullRequest | undefined> {
     return this.inner.pullRequest(repo, number);
   }
 
@@ -157,7 +157,7 @@ test('inMemorySourceCanBeToldToFailWithADataError', async () => {
 test('inMemorySourceRecoversWhenTheFailureIsCleared', async () => {
   const source = new InMemoryPullRequestSource();
   source.failWith(new DataError('rate limit'));
-  source.failWith(null);
+  source.failWith();
 
   await expect(source.mergedPullRequests(repository, range)).resolves.toEqual([]);
 });

@@ -16,10 +16,10 @@ import { pullRequestsCli, type CacheUseCases } from '@fluxion/pull-requests/cli'
 import type { GitHistoryMetricUseCases } from '@fluxion/git-history';
 import { gitHistoryCli } from '@fluxion/git-history/cli';
 import type { AgentListUseCases } from '@fluxion/people';
-import { addPort, type DefaultPortUseCases } from './port-command.ts';
-import { addSprint } from './sprint-command.ts';
-import { addAgentList } from './agent-command.ts';
-import { errorText } from './error-text.ts';
+import { addPort, type DefaultPortUseCases } from '#src/port-command.ts';
+import { addSprint } from '#src/sprint-command.ts';
+import { addAgentList } from '#src/agent-command.ts';
+import { errorText } from '#src/error-text.ts';
 
 export type { CliIo } from '@fluxion/insight/cli';
 

@@ -66,7 +66,7 @@ export interface PullRequestSource {
   ): Promise<PullRequestActivity[]>;
   repositoryExists(repository: RepositoryRef): Promise<boolean>;
   countMergedPullRequests(repository: RepositoryRef, span: InstantRange): Promise<number>;
-  pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null>;
+  pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | undefined>;
 }
 
 export function repositoryKey(repository: RepositoryRef): string {

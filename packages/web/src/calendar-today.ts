@@ -1,4 +1,4 @@
-import type { ScheduleChoice } from './dashboard-settings.ts';
+import type { ScheduleChoice } from '#src/dashboard-settings.ts';
 
 export function calendarZone(choice: ScheduleChoice, serverTimeZone: string | null): string | null {
   return choice === undefined ? serverTimeZone : (choice?.timeZone ?? null);
