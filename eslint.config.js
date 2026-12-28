@@ -75,6 +75,15 @@ const cliSyntaxInDomain = [
   { selector: `TemplateElement[value.raw=${cliSyntax}]`, message: NO_CLI_SYNTAX },
 ];
 
+const NO_NULL =
+  'A domain has no null. Use undefined or an optional field where a value is just absent, a named type where the absence means something, and translate an outside null in the adapter.';
+const nullInDomain = [
+  { selector: 'TSNullKeyword', message: NO_NULL },
+  { selector: "Literal[raw='null']", message: NO_NULL },
+];
+
+const bannedInDomain = [...cliSyntaxInDomain, ...nullInDomain];
+
 const NO_BEHAVIOUR = 'The index offers behaviour only through use cases. Export only types from a feature.';
 const fromBehaviour = '[source.value=/features\\u002F/]';
 const behaviourInIndex = [
@@ -157,11 +166,11 @@ export default defineConfig(
   },
   {
     files: ['packages/{insight,workspace,people,pull-requests,git-history}/src/domain/**/*.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInDomain] },
+    rules: { 'no-restricted-syntax': ['error', ...bannedInDomain] },
   },
   {
     files: ['packages/pull-requests/src/domain/index.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...cliSyntaxInDomain, ...behaviourInIndex] },
+    rules: { 'no-restricted-syntax': ['error', ...bannedInDomain, ...behaviourInIndex] },
   },
   {
     files: [
