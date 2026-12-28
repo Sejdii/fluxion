@@ -96,6 +96,12 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - Test data (for example, the database state) should be prepared explicitly in each test or test class, not inherited from other tests.
 - Code that sends requests and checks results should be in small helper methods, so the test stays readable.
 
+## Browser Tests
+
+- A browser test should be either a module test (critical use case, main happy path, complex integration) or a check of what only a real browser can check: layout, focus order and focus movement, mouse geometry and gestures, CSS behaviour.
+- Browser tests shouldn't cover edge cases. `web` tests should cover them.
+- A click, a key press or a change of what the page shows doesn't need a browser. A `web` test in `packages/web/test/dom` should mount the whole app over the fake sources and act and read as a user does.
+
 ## Practices to Avoid
 
 ### Duplicated Test Doubles

@@ -13,7 +13,14 @@ export default defineConfig({
       { extends: true, test: { name: 'pull-requests', include: ['packages/pull-requests/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'git-history', include: ['packages/git-history/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'chart', include: ['packages/chart/test/**/*.test.{ts,tsx}'] } },
-      { extends: true, test: { name: 'web', include: ['packages/web/test/**/*.test.{ts,tsx}'] } },
+      {
+        extends: true,
+        test: { name: 'web', include: ['packages/web/test/**/*.test.{ts,tsx}'], exclude: ['packages/web/test/dom/**'] },
+      },
+      {
+        extends: true,
+        test: { name: 'web-dom', include: ['packages/web/test/dom/**/*.test.tsx'], environment: 'jsdom' },
+      },
       { extends: true, test: { name: 'cli', include: ['packages/cli/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'server', include: ['packages/server/test/**/*.test.{ts,tsx}'] } },
       { extends: true, test: { name: 'scripts', include: ['scripts/test/**/*.test.ts'] } },

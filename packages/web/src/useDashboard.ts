@@ -14,10 +14,10 @@ import {
   fetchSprint,
   saveSprint,
 } from '#src/api.ts';
-import type { DashboardActions, DashboardState } from '#src/dashboard-state.ts';
+import type { DashboardActions, DashboardSource, DashboardState } from '#src/dashboard-state.ts';
 import { createLoadSession } from '#src/load-session.ts';
 
-const SOURCE = {
+const HTTP_SOURCE: DashboardSource = {
   repositories: fetchRepositories,
   timeZone: fetchServerTimeZone,
   sprint: fetchSprint,
@@ -36,9 +36,9 @@ function browserStorage(): Storage | undefined {
   return typeof localStorage === 'undefined' ? undefined : localStorage;
 }
 
-export function useDashboard(products: readonly ProductWeb[]): DashboardState & DashboardActions {
+export function useDashboard(products: readonly ProductWeb[], source = HTTP_SOURCE): DashboardState & DashboardActions {
   const [session] = useState(() =>
-    createLoadSession({ source: SOURCE, products, storage: browserStorage(), today: () => new Date() }),
+    createLoadSession({ source, products, storage: browserStorage(), today: () => new Date() }),
   );
   const state = useSyncExternalStore(session.subscribe, session.getState);
   useEffect(() => session.start(), [session]);
