@@ -171,7 +171,7 @@ test('onlyAuthorJudgesEveryPrWithUnknownCommitAuthors', async () => {
 test('aPeriodWithNothingJudgedHasNoShare', async () => {
   const metric = await agentMetricOf([withoutCommitAuthors()]);
 
-  expect(metric?.rows[1]).toMatchObject({ period: '2026-02', values: { share: null }, n: 0 });
+  expect(metric?.rows[1]).toMatchObject({ period: '2026-02', values: {}, n: 0 });
 });
 
 test('aPeriodIsLowSampleByItsJudgedPrs', async () => {

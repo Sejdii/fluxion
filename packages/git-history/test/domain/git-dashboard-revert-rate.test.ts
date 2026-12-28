@@ -32,8 +32,8 @@ test('theRevertRateIsTheShareOfRevertCommitsPerPeriodAndOverTheRange', async () 
   expect(metric.rows.map((row) => [row.period, row.values['share'], row.detail])).toEqual([
     ['2026-01', 25, '1 of 4 commits'],
     ['2026-02', 0, '0 of 5 commits'],
-    ['2026-03', null, undefined],
-    ['2026-04', null, undefined],
+    ['2026-03', undefined, undefined],
+    ['2026-04', undefined, undefined],
   ]);
   expect(metric.singleValue).toMatchObject({ n: 9, values: { share: 11.1 }, detail: '1 of 9 commits' });
 });
@@ -73,7 +73,7 @@ test('periodsWithoutCommitsAreLeftOutOfTheRevertRateTrend', async () => {
   );
 
   const metric = metricById(dashboard, 'revertRate');
-  expect(metric.rows.find((row) => row.period === '2025-05')?.values['share']).toBeNull();
+  expect(metric.rows.find((row) => row.period === '2025-05')?.values['share']).toBeUndefined();
   expect(metric.trend).toMatchObject({ verdict: 'rising', first: { periods: ['2025-01', '2025-02'] } });
 });
 

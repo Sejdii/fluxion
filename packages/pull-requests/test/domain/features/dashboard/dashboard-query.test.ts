@@ -134,7 +134,7 @@ test('emptyPeriodIsARowWithoutValues', async () => {
     since: '2026-02-01',
     until: '2026-02-28',
     n: 0,
-    values: { median: null, p90: null },
+    values: {},
     lowSample: true,
   });
 });
@@ -154,7 +154,7 @@ test('theSingleValueCoversTheWholeRange', async () => {
 
   const overview = await readPullRequests(ports, request(), now);
 
-  expect(overview.metrics[3]?.singleValue).toEqual({ n: 2, values: { median: 15, p90: null }, lowSample: true });
+  expect(overview.metrics[3]?.singleValue).toEqual({ n: 2, values: { median: 15 }, lowSample: true });
 });
 
 test('metricsCarryNoChangeAgainstAPreviousRange', async () => {

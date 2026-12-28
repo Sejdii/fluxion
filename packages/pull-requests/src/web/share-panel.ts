@@ -8,15 +8,15 @@ export interface ShareBar {
   n: number;
   part: number;
   rest: number;
-  share: number | null;
+  share?: number | undefined;
   height: number;
   lowSample: boolean;
   inProgress: boolean;
   label: string;
 }
 
-export function shareText(share: number | null): string {
-  return share === null ? '—' : `${share}%`;
+export function shareText(share: number | undefined): string {
+  return share === undefined ? '—' : `${share}%`;
 }
 
 function plural(count: number): string {

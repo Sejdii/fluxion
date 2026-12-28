@@ -27,7 +27,7 @@ function rowOf({ period, covers, n, inProgress }: Bucket, deltas: DatedDelta[]) 
 }
 
 export function sizeMetricOf(
-  { id, unit, presentation, view }: SizeMetricDefinition,
+  { id, unit, statistics, presentation, view }: SizeMetricDefinition,
   { periods, whole, period }: Buckets,
   deltas: DatedDelta[],
 ) {
@@ -36,6 +36,7 @@ export function sizeMetricOf(
   return {
     id,
     unit,
+    statistics,
     presentation: presentationOf(presentation, false),
     view,
     rows: sizes.map((row, index) => (periods[index]?.partial ? { ...row, partial: true as const } : row)),

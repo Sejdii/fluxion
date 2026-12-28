@@ -149,7 +149,7 @@ test('aWorkingDayIsSummarisedOverEveryPrCountedOnIt', async () => {
       since: '2026-03-09',
       until: '2026-03-09',
       n: 0,
-      values: { median: null, p90: null },
+      values: {},
       lowSample: true,
     },
   ]);

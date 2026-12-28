@@ -70,7 +70,7 @@ test('eachPeriodAndTheWholeRangeHaveTheShareAndTheCounts', async () => {
   expect(panel?.rows.map(({ n, part, values }) => ({ n, part, share: values['share'] }))).toEqual([
     { n: 5, part: 4, share: 80 },
     { n: 6, part: 1, share: 16.7 },
-    { n: 0, part: 0, share: null },
+    { n: 0, part: 0, share: undefined },
   ]);
   expect(panel?.singleValue).toMatchObject({ n: 11, part: 5, values: { share: 45.5 } });
 });

@@ -43,7 +43,7 @@ test('aPeriodWithSomeGapDaysIsPartial', async () => {
 test('aPeriodWithNoCountedDaysHasNoValueAndIsNotALowSample', async () => {
   const result = await mergedPerPeriod(history(), [marchGap], { metric: 'prSize', statistic: 'median' });
 
-  expect(result.rows[1]).toEqual({ period: '2026-03', n: 0, value: null, partial: true, noCountedDays: true });
+  expect(result.rows[1]).toEqual({ period: '2026-03', n: 0, partial: true, noCountedDays: true });
 });
 
 test('aPartialPeriodKeepsItsValueAndItsLowSampleFlag', async () => {
@@ -74,7 +74,7 @@ test('aFromOnlyEntryLeavesOutEverythingBeforeItEvenWithoutAFormerRepository', as
 
   const result = await mergedPerPeriod(source, [onlyFrom]);
 
-  expect(result.rows.map((row) => row.value)).toEqual([null, 1, 0]);
+  expect(result.rows.map((row) => row.value)).toEqual([undefined, 1, 0]);
   expect(result.migration).toEqual({ repositories: ['team/web'], treatedAsNew: [], notFound: [] });
 });
 
@@ -89,7 +89,7 @@ test('theSingleValueOverARangeInsideAGapHasNoValue', async () => {
 
   expect(comments?.singleValue).toEqual({
     n: 0,
-    values: { median: null, p90: null, total: null },
+    values: {},
     partial: true,
     noCountedDays: true,
   });
@@ -109,7 +109,7 @@ test('dashboardPeriodsInAGapHaveNoValue', async () => {
     since: '2026-03-01',
     until: '2026-03-31',
     n: 0,
-    values: { total: null },
+    values: {},
     partial: true,
     noCountedDays: true,
   });
@@ -166,5 +166,5 @@ test('aHostWideFromOnlyEntryAppliesToEveryRepositoryItCovers', async () => {
 
   const result = await mergedPerPeriod(source, [{ host: 'new.ghe.com', from: '2026-04-01' }]);
 
-  expect(result.rows.map((row) => row.value)).toEqual([null, null, 1]);
+  expect(result.rows.map((row) => row.value)).toEqual([undefined, undefined, 1]);
 });

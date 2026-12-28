@@ -22,7 +22,7 @@ interface PullRequestMetricBase extends MetricInfo {
   accompanyingPanel?: PanelMetricDefinition;
   view?: AgentShareView;
   tally?(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally;
-  calculate(pullRequests: PullRequestActivity[], statistic: Statistic, measurement: Measurement): number | null;
+  calculate(pullRequests: PullRequestActivity[], statistic: Statistic, measurement: Measurement): number | undefined;
 }
 
 export type ShownPullRequestMetric = PullRequestMetricBase & { panelOnly?: never; presentation: Presentation };

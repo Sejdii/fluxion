@@ -6,15 +6,15 @@ export interface DatedDelta extends LineDelta {
   date: string;
 }
 
-function sizeAtEndOf(deltas: readonly DatedDelta[], day: string): number | null {
+function sizeAtEndOf(deltas: readonly DatedDelta[], day: string): number | undefined {
   const landed = deltas.filter(({ date }) => date <= day);
-  if (landed.length === 0) return null;
+  if (landed.length === 0) return undefined;
   return landed.reduce((size, { additions, deletions }) => size + additions - deletions, 0);
 }
 
 export function sizeOver(deltas: readonly DatedDelta[], { since, until }: DateRange) {
   const value = sizeAtEndOf(deltas, until);
-  const change = value === null ? null : value - (sizeAtEndOf(deltas, dayBefore(since)) ?? 0);
+  const change = value === undefined ? undefined : value - (sizeAtEndOf(deltas, dayBefore(since)) ?? 0);
   return { value, change };
 }
 

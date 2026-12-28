@@ -7,7 +7,7 @@ export const NO_VALUE = '-';
 const TWO_DECIMALS = 100;
 
 export function valueCell(row: MetricRow, format: (value: number) => string = String): string {
-  if (row.value === null) return NO_VALUE;
+  if (row.value === undefined) return NO_VALUE;
   return row.lowSample ? `${format(row.value)} (low n)` : format(row.value);
 }
 
@@ -16,7 +16,7 @@ function percentOf(value: number): string {
 }
 
 export function rateCell(row: MetricRow, scale: number): string {
-  return row.value === null ? NO_VALUE : String(Math.round(row.value * scale) / scale);
+  return row.value === undefined ? NO_VALUE : String(Math.round(row.value * scale) / scale);
 }
 
 export function periodCell(row: MetricRow): string {

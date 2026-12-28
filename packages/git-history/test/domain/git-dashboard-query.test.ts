@@ -207,7 +207,7 @@ test('aPeriodWithoutWorkingDaysHasNoValueAndIsLeftOutOfTheTrend', async () => {
     since: '2026-01-03',
     until: '2026-01-04',
     n: 1,
-    values: { total: null },
+    values: {},
     partial: true,
     noCountedDays: true,
   });
@@ -223,7 +223,7 @@ test('aRangeWithoutWorkingDaysHasNoSingleDailyRate', async () => {
 
   expect(metricOf(dashboard, 'changed', true).singleValue).toEqual({
     n: 0,
-    values: { total: null },
+    values: {},
     noCountedDays: true,
   });
 });
@@ -255,7 +255,7 @@ test('theDailyRateOfCommitsCountsWorkingDaysAndHasAGapWithoutThem', async () => 
 
   const { rows, unit, singleValue } = metricById(dashboard, 'commitsPerDay');
   expect(unit).toBe('commits/day');
-  expect(rows.map((row) => row.values['total'])).toEqual([null, 0, 0]);
+  expect(rows.map((row) => row.values['total'])).toEqual([undefined, 0, 0]);
   expect(rows[0]).toMatchObject({ noCountedDays: true });
   expect(singleValue.values['total']).toBe(1 / 10);
 });

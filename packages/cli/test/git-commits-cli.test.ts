@@ -23,7 +23,7 @@ test('perDayPrintsTheDailyRateWithTwoDecimalsAndTheCommitsPerDayUnit', async () 
 });
 
 test('aRangeWithoutWorkingDaysSaysWhyThereIsNoRate', async () => {
-  const noDays: MetricResult = { range, rows: [{ period: 'overall', n: 0, value: null, noCountedDays: true }] };
+  const noDays: MetricResult = { range, rows: [{ period: 'overall', n: 0, noCountedDays: true }] };
 
   const outcome = await runWithMetricResult(noDays, ['git', 'commits', 'perDay', 'overall']);
 

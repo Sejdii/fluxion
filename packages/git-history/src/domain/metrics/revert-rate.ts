@@ -11,7 +11,7 @@ export function revertCount(commits: readonly CommitActivity[]): number {
   return commits.filter(({ isRevert }) => isRevert).length;
 }
 
-export function revertShare(commits: readonly CommitActivity[]): number | null {
+export function revertShare(commits: readonly CommitActivity[]): number | undefined {
   return percentShare(revertCount(commits), commits.length);
 }
 

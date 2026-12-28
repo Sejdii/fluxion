@@ -29,6 +29,6 @@ export function agentTally(pullRequests: PullRequestActivity[], rule: AgentRule)
   return { agent: answers.filter(Boolean).length, judged: answers.length - unjudged, unjudged };
 }
 
-export function agentShare({ agent, judged }: AgentTally): number | null {
+export function agentShare({ agent, judged }: AgentTally): number | undefined {
   return percentShare(agent, judged);
 }

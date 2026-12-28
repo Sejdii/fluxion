@@ -12,7 +12,7 @@ function row(period: string, commented: number, n: number, extra: Partial<ShareP
     period,
     n,
     part: commented,
-    values: { share: n === 0 ? null : Math.round((commented / n) * 1000) / 10 },
+    values: n === 0 ? {} : { share: Math.round((commented / n) * 1000) / 10 },
     ...extra,
   };
 }

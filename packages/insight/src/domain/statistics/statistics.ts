@@ -26,9 +26,9 @@ function p90(sorted: number[]): number {
   return meanOf(sorted.slice(rank - 1, rank));
 }
 
-export function summarize(values: number[], statistic: Statistic): number | null {
-  if (values.length === 0) return null;
+export function summarize(values: number[], statistic: Statistic): number | undefined {
+  if (values.length === 0) return undefined;
   const sorted = [...values].sort((a, b) => a - b);
-  if (statistic === 'p90') return isLowSample(values.length) ? null : rounded(p90(sorted));
+  if (statistic === 'p90') return isLowSample(values.length) ? undefined : rounded(p90(sorted));
   return rounded(median(sorted));
 }

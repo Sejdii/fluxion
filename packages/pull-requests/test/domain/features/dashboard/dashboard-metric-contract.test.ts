@@ -3,7 +3,19 @@ import { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '#src/domain
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 
 const repository = { host: 'github.com', owner: 'acme', name: 'app' };
-const SHARED = ['chart', 'id', 'options', 'panels', 'presentation', 'rows', 'singleValue', 'trend', 'unit', 'view'];
+const SHARED = [
+  'chart',
+  'id',
+  'options',
+  'panels',
+  'presentation',
+  'rows',
+  'singleValue',
+  'statistics',
+  'trend',
+  'unit',
+  'view',
+];
 
 test('aMetricCarriesOnlySharedFieldsAndPanels', async () => {
   const source = new InMemoryPullRequestSource();

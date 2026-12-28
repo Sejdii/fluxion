@@ -13,6 +13,7 @@ export function aGitDashboardMetric(overrides: Partial<GitDashboardMetric> = {})
   return {
     ...presented(overrides.id ?? 'commits'),
     unit: 'commits',
+    statistics: ['total'],
     rows: [],
     singleValue: aSummary({ n: 3, values: { total: 1 } }),
     trend: aTrend(),

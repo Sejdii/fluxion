@@ -47,7 +47,7 @@ export interface SharePanelInput {
   period: QueryPeriod;
 }
 
-export function shareOf({ n, part }: Pick<ShareCount, 'n' | 'part'>): number | null {
+export function shareOf({ n, part }: Pick<ShareCount, 'n' | 'part'>): number | undefined {
   return percentShare(part, n);
 }
 

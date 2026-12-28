@@ -29,7 +29,7 @@ function totalLines(args: string[], repositories: string[] = ['app'], sprint = n
 
 async function rowsOf(args: string[], repositories?: string[], sprint?: InMemorySprintSetting) {
   const { stdout } = await totalLines([...args, '--json'], repositories, sprint);
-  const { rows } = JSON.parse(stdout) as { rows: { period: string; value: number | null; change: number | null }[] };
+  const { rows } = JSON.parse(stdout) as { rows: { period: string; value?: number; change?: number }[] };
   return rows.map(({ period, value, change }) => [period, value, change]);
 }
 
@@ -148,7 +148,7 @@ test('theWorkScheduleTimeZoneDecidesThePeriodOfACommit', async () => {
   const rows = await rowsOf(['monthly', ...range, '--timezone', 'Europe/Warsaw']);
 
   expect(rows).toEqual([
-    ['2026-03', null, null],
+    ['2026-03', undefined, undefined],
     ['2026-04', 3, 3],
   ]);
 });
@@ -176,4 +176,12 @@ test('totalLinesHasNoDailyRate', async () => {
   const outcome = await outcomeOf(dependencies, ['git', 'totalLines', 'perDay', 'monthly']);
 
   expect(outcome.stderr).toBe('error: Metric "totalLines" does not support statistic "perDay". Allowed: total\n');
+});
+
+test('aRangeBeforeTheFirstCommitStillHasTheChangeColumn', async () => {
+  sandbox.repository('app').commit({ on: '2026-04-02T10:00:00Z', files: { 'a.txt': 3 } });
+
+  const outcome = await totalLines(['monthly', '--since', '2026-03-01', '--until', '2026-03-31']);
+
+  expect(outcome.stdout).toBe('period   totalLines (lines)  change\n' + '2026-03  -                   -\n');
 });

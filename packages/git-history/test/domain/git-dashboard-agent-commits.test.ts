@@ -76,7 +76,7 @@ test('onlyAuthorIgnoresCoAuthors', async () => {
 test('aPeriodWithoutCommitsHasNoAgentCommitShare', async () => {
   const metric = await agentMetricOf([by(CLAUDE)]);
 
-  expect(metric.rows.map((row) => row.values['share'])).toEqual([100, null, null, null]);
+  expect(metric.rows.map((row) => row.values['share'])).toEqual([100, undefined, undefined, undefined]);
 });
 
 test('theAgentCommitShareIsPooledOverRepositories', async () => {

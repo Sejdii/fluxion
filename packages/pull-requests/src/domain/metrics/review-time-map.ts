@@ -76,14 +76,16 @@ function pointOf(
 
 function mediansOf(points: ReviewTimeMapPoint[]): ReviewTimeMedians {
   return {
-    waiting: summarize(
-      points.map((point) => point.waitingHours),
-      'median',
-    ),
-    completion: summarize(
-      points.flatMap((point) => (point.completionHours === null ? [] : [point.completionHours])),
-      'median',
-    ),
+    waiting:
+      summarize(
+        points.map((point) => point.waitingHours),
+        'median',
+      ) ?? null,
+    completion:
+      summarize(
+        points.flatMap((point) => (point.completionHours === null ? [] : [point.completionHours])),
+        'median',
+      ) ?? null,
   };
 }
 

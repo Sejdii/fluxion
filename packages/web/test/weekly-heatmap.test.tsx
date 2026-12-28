@@ -164,6 +164,7 @@ const weeklyPanel: PullRequestMetricPanel = { kind: 'weekly-heatmap', heatmap: {
 
 const merges = aDashboardMetric({
   ...presented('prsMerged', { name: 'PRs merged' }),
+  statistics: ['total'],
   rows: [aDashboardRow({ period: '2026-10', n: 6, values: { total: 6 } })],
   trend: aTrend(),
   singleValue: aSummary({ n: 6, values: { total: 6 } }),

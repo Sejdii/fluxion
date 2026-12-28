@@ -123,7 +123,7 @@ test('overallWithoutMergedPrsHasNZeroAndNoValue', async () => {
     now,
   );
 
-  expect(result.rows).toEqual([{ period: 'overall', n: 0, value: null, lowSample: true }]);
+  expect(result.rows).toEqual([{ period: 'overall', n: 0, lowSample: true }]);
 });
 
 test('overallP90IsHiddenForALowSample', async () => {
@@ -133,7 +133,7 @@ test('overallP90IsHiddenForALowSample', async () => {
     now,
   );
 
-  expect(result.rows).toEqual([{ period: 'overall', n: 2, value: null, lowSample: true }]);
+  expect(result.rows).toEqual([{ period: 'overall', n: 2, lowSample: true }]);
 });
 
 test('theUnfinishedPeriodIsFlaggedInProgress', async () => {

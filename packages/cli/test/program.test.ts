@@ -15,7 +15,7 @@ const result: MetricResult = {
   range: { since: '2026-01-01', until: '2026-02-28' },
   rows: [
     { period: '2026-01', n: 12, value: 12 },
-    { period: '2026-02', n: 0, value: null },
+    { period: '2026-02', n: 0 },
   ],
 };
 

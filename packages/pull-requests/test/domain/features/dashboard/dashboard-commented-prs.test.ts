@@ -68,7 +68,7 @@ test('eachPeriodHasTheShareAndTheStackedCounts', async () => {
   expect(panel?.rows.map(({ period, n, part, values }) => ({ period, n, part, share: values['share'] }))).toEqual([
     { period: '2026-01', n: 5, part: 4, share: 80 },
     { period: '2026-02', n: 6, part: 1, share: 16.7 },
-    { period: '2026-03', n: 0, part: 0, share: null },
+    { period: '2026-03', n: 0, part: 0, share: undefined },
   ]);
 });
 

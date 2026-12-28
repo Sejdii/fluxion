@@ -15,12 +15,13 @@ import { PR } from '#test/builders/products.ts';
 
 const comments = aDashboardMetric({
   ...presented('comments', { name: 'Comments' }),
+  statistics: ['median', 'p90', 'total'],
   rows: [
     aDashboardRow({ period: '2026-02', values: { median: 2, p90: 4, total: 20 } }),
     aDashboardRow({
       period: '2026-03',
       n: 0,
-      values: { median: null, p90: null, total: null },
+      values: {},
       partial: true,
       noCountedDays: true,
     }),

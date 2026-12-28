@@ -15,7 +15,7 @@ export type {
   GitHistoryMetricUseCasePorts,
   GitHistoryMetricUseCases,
 } from '#src/domain/git-history-metric-use-cases.ts';
-export { listGitHistoryMetricOptions, listGitHistoryMetrics } from '#src/domain/git-catalogue.ts';
+export { isSizeMetric, listGitHistoryMetricOptions, listGitHistoryMetrics } from '#src/domain/git-catalogue.ts';
 export { isRevertSubject } from '#src/domain/metrics/revert-rate.ts';
 export type { GitDashboard, GitDashboardMetric, GitDashboardRow } from '#src/domain/git-dashboard-query.ts';
 export type { GitMetricResult, GitMetricRow } from '#src/domain/metrics/git-result.ts';

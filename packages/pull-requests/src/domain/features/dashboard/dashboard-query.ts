@@ -133,6 +133,7 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
     id: definition.id,
     ...(definition.unit ? { unit: definition.unit } : {}),
     ...(definition.view ? { view: definition.view } : {}),
+    statistics: definition.statistics,
     presentation: presentationOf(definition.presentation, pools.agents.onlyAuthor),
     rows,
     singleValue: whole.summary,

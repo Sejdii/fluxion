@@ -4,6 +4,7 @@ import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
 import type { MetricOptions } from '#src/domain/metric-option.ts';
 import type { MetricPresentation } from '#src/domain/statistics/presentation.ts';
 import type { SampleSummary } from '#src/domain/statistics/sample-summary.ts';
+import type { Statistic } from '#src/domain/statistics/statistics.ts';
 import type { Trend } from '#src/domain/statistics/trend.ts';
 import type { MetricChart } from '#src/domain/result/metric-chart.ts';
 import type { Panel } from '#src/domain/result/panel.ts';
@@ -21,6 +22,7 @@ export interface GroupRow extends GroupSummary, DateRange {
 export interface GroupMetric {
   id: string;
   unit?: string;
+  statistics: readonly Statistic[];
   presentation: MetricPresentation;
   chart?: MetricChart;
   view?: ViewKind;

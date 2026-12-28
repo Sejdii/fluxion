@@ -19,7 +19,7 @@ import {
   web,
 } from '#test/domain/repositories/merged-per-period.ts';
 
-const totals = (rows: { period: string; value: number | null }[]) => rows.map((row) => [row.period, row.value]);
+const totals = (rows: { period: string; value?: number | undefined }[]) => rows.map((row) => [row.period, row.value]);
 
 test('historyIsReadFromTheFormerRepositoryBeforeTheMigrationAndFromTheCurrentOneAfter', async () => {
   const source = sourceWith([oldWeb, mergedOn('2026-02-10', '2026-02-11')], [web, mergedOn('2026-04-01')]);
@@ -47,8 +47,8 @@ test('untilAndFromAreInclusiveAndEverythingElseOfEachLocationIsIgnored', async (
 
   expect(totals(result.rows)).toEqual([
     ['2026-03-07', 1],
-    ['2026-03-08', null],
-    ['2026-03-09', null],
+    ['2026-03-08', undefined],
+    ['2026-03-09', undefined],
     ['2026-03-10', 1],
   ]);
 });
