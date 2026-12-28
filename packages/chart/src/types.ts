@@ -10,6 +10,7 @@ export interface ChartPeriod {
   inProgress: boolean;
   partial?: boolean;
   noCountedDays?: boolean;
+  standsWithoutItems?: boolean;
 }
 
 export type ChartKind = 'line' | 'bars';

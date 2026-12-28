@@ -28,7 +28,7 @@ export function runs(periods: ChartPeriod[], has: (period: ChartPeriod) => boole
 }
 
 export function hasMedian(period: ChartPeriod): boolean {
-  return period.n > 0 && period.median !== null;
+  return (period.n > 0 || period.standsWithoutItems === true) && period.median !== null;
 }
 
 export function hasP90(period: ChartPeriod): boolean {

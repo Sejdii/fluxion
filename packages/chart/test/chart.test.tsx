@@ -169,3 +169,9 @@ test('sparklineShowsAnIsolatedPeriodAsADot', () => {
 test('theCaptionExplainsAShadedPeriodInTheCallersWords', () => {
   expect(draw([period('2026-01', 1, { partial: true })])).toContain('>Shaded: partly counted<');
 });
+
+test('aPeriodWithoutItemsKeepsItsDotWhenItsValueStandsWithoutThem', () => {
+  const quiet = period('2026-01', 3, { n: 0, standsWithoutItems: true });
+
+  expect(count(draw([quiet]), /class="dot pop"/g)).toBe(1);
+});

@@ -3,3 +3,8 @@ export interface CommitShareView {
   countLabel: string;
   valueLabel: string;
 }
+
+export interface SizeView {
+  kind: 'size';
+  changeLabel: string;
+}

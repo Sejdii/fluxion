@@ -10,7 +10,7 @@ test('aDrawerOfOneProductIsChosenByKindWhenAnotherGroupIsOpen', () => {
   const product = productOf([PR, GIT], 'git');
 
   expect(Object.keys(product.metricPanels ?? {})).toContain('distribution');
-  expect(Object.keys(product.views ?? {}).sort()).toEqual(['agentShare', 'commitShare']);
+  expect(Object.keys(product.views ?? {}).sort()).toEqual(['agentShare', 'commitShare', 'size']);
 });
 
 test('theDataTableOfPrSizeKeepsTheWordingOfMetricsInLines', () => {

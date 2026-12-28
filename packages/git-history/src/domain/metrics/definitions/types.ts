@@ -2,7 +2,7 @@ import type { MetricInfo, Presentation, UnplacedPresentation } from '@fluxion/in
 import type { CommitActivity } from '#src/domain/git-history-source.ts';
 import type { AgentRule } from '#src/domain/metrics/agent-commits.ts';
 import type { LineTotals } from '#src/domain/metrics/lines-changed.ts';
-import type { CommitShareView } from '#src/domain/metrics/view-kind.ts';
+import type { CommitShareView, SizeView } from '#src/domain/metrics/view-kind.ts';
 
 export type CommitOptionName = 'part' | 'onlyAuthor';
 
@@ -60,6 +60,8 @@ export type CommitMetricDefinition = SummedCommitMetric | WholeRangeCommitMetric
 export interface SizeMetricDefinition extends MetricInfo<CommitOptionName> {
   reads: 'lineDeltas';
   unit: string;
+  presentation: Presentation;
+  view: SizeView;
 }
 
 export type GitMetricDefinition = CommitMetricDefinition | SizeMetricDefinition;

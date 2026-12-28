@@ -1,4 +1,4 @@
-import { dayBefore, type PeriodBucket } from '@fluxion/insight';
+import { dayBefore, type DateRange, type PeriodBucket } from '@fluxion/insight';
 import type { LineDelta } from '#src/domain/git-history-source.ts';
 import type { GitMetricRow } from '#src/domain/metrics/git-result.ts';
 
@@ -12,15 +12,17 @@ function sizeAtEndOf(deltas: readonly DatedDelta[], day: string): number | null 
   return landed.reduce((size, { additions, deletions }) => size + additions - deletions, 0);
 }
 
-export function sizeRowOf(deltas: readonly DatedDelta[], bucket: PeriodBucket<DatedDelta>): GitMetricRow {
-  const { since, until } = bucket.covers;
+export function sizeOver(deltas: readonly DatedDelta[], { since, until }: DateRange) {
   const value = sizeAtEndOf(deltas, until);
   const change = value === null ? null : value - (sizeAtEndOf(deltas, dayBefore(since)) ?? 0);
+  return { value, change };
+}
+
+export function sizeRowOf(deltas: readonly DatedDelta[], bucket: PeriodBucket<DatedDelta>): GitMetricRow {
   return {
     period: bucket.label,
     n: bucket.items.length,
-    value,
-    change,
+    ...sizeOver(deltas, bucket.covers),
     ...(bucket.inProgress ? { inProgress: true as const } : {}),
   };
 }

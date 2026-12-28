@@ -69,12 +69,15 @@ export interface ViewContext {
 export interface PeriodFacts {
   detail?: string;
   valueLabel?: string;
+  standsWithoutItems?: true;
 }
 
 export interface ViewDrawer {
   table(context: ViewContext): ReactNode;
   strip(context: Pick<ViewContext, 'metric' | 'day'>): ReactNode;
   periodFacts(metric: GroupMetric, row: GroupRow): PeriodFacts;
+  standsWithoutItems?(metric: GroupMetric): boolean;
+  rangeLabel?: string;
 }
 
 export interface AskedQuery {

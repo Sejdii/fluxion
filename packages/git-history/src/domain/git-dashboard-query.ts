@@ -12,7 +12,7 @@ import {
   type WorkSchedule,
   type Sprint,
 } from '@fluxion/insight';
-import { commitMetrics } from '#src/domain/metrics/definitions/git.ts';
+import { commitMetrics, sizeMetrics } from '#src/domain/metrics/definitions/git.ts';
 import type {
   CommitCount,
   CommitMeasurement,
@@ -29,7 +29,9 @@ import { type MetricPresentation } from '@fluxion/insight';
 import type { CommitSummary } from '#src/domain/metrics/commit-summary.ts';
 import { trendOf, type Trend } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
-import { checkAvailable, readCommits, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
+import { sizeMetricOf, type Buckets } from '#src/domain/metrics/size-metric.ts';
+import type { DatedDelta } from '#src/domain/metrics/total-lines.ts';
+import { checkAvailable, readCommits, readLineDeltas, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
 
 export interface GitDashboardRequest {
   period: string;
@@ -214,6 +216,18 @@ function metricsOf(
   }));
 }
 
+function allMetricsOf(
+  buckets: Buckets<PeriodTotals>,
+  measurement: CommitMeasurement,
+  deltas: DatedDelta[],
+): GitDashboardMetric[] {
+  const { periods, whole, period } = buckets;
+  return [
+    ...metricsOf(periods, whole, period, measurement),
+    ...sizeMetrics.map((definition) => sizeMetricOf(definition, buckets, deltas)),
+  ];
+}
+
 function noRateNoticeOf(periods: PeriodTotals[], whole: PeriodTotals): NoticePanel[] {
   if (whole.days === 0) return [{ kind: 'notice', tone: 'info', text: NO_RATE_IN_RANGE }];
   if (periods.some(({ days }) => days === 0)) return [{ kind: 'notice', tone: 'info', text: NO_RATE_IN_PERIODS }];
@@ -249,7 +263,10 @@ export async function queryGitDashboard(
   const { range, bucketing, today, timeZone } = resolvePeriods(request, now, true);
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
-  const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
+  const [{ commits, shallowNotes }, { deltas }] = await Promise.all([
+    readCommits(ports.history, repositories, range, timeZone),
+    readLineDeltas(ports.history, repositories, timeZone),
+  ]);
   const periods = periodsOf(bucketing, commits, now, today);
   const { period } = bucketing;
   const measurement = { agents: await agentRuleOf(ports.agentList, request.options) };
@@ -262,7 +279,7 @@ export async function queryGitDashboard(
     dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: repositories.map(({ name }) => name),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
-    metrics: metricsOf(periods, whole, period, measurement),
+    metrics: allMetricsOf({ periods, whole, period }, measurement, deltas),
     panels: panelsOf(shallowNotes, periods, whole),
     emptyMessage: EMPTY_MESSAGE,
   };

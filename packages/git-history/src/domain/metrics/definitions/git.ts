@@ -73,7 +73,7 @@ export const commitMetrics: readonly CommitMetricDefinition[] = [
       name: 'Commits',
       help: 'on the default branch, merge commits left out',
       preference: 'higher',
-      position: 1,
+      position: 2,
     },
     description:
       'Commits on the default branch, merge commits left out; total over the period or perDay, the daily rate over its working days, or every calendar day without a work schedule',
@@ -100,7 +100,7 @@ export const commitMetrics: readonly CommitMetricDefinition[] = [
       help: 'share of commits that are reverts, merge commits left out',
       preference: 'lower',
       words: ['higher', 'lower'],
-      position: 2,
+      position: 3,
     },
     description:
       'Share of the commits on the default branch that are revert commits, in percent; a period with no commits has no value',
@@ -118,7 +118,7 @@ export const commitMetrics: readonly CommitMetricDefinition[] = [
       help: 'share of commits an agent authored or co-authored, merge commits left out',
       onlyAuthorHelp: 'share of commits with an agent as author, merge commits left out',
       words: ['higher', 'lower'],
-      position: 3,
+      position: 4,
     },
     description:
       'Share of the commits on the default branch that an agent authored or co-authored, in percent; a period with no commits has no value',
@@ -132,11 +132,13 @@ export const commitMetrics: readonly CommitMetricDefinition[] = [
   },
 ];
 
-const sizeMetrics: readonly SizeMetricDefinition[] = [
+export const sizeMetrics: readonly SizeMetricDefinition[] = [
   {
     id: 'totalLines',
     family: 'git',
     reads: 'lineDeltas',
+    presentation: { name: 'Total lines', help: 'in the tracked text files, at the end of each period', position: 1 },
+    view: { kind: 'size', changeLabel: 'Net change' },
     description:
       'Lines in the tracked text files of the default branch at the end of each period, with the net change from the previous one',
     statistics: ['total'],
