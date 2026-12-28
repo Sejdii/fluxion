@@ -3,7 +3,7 @@ import type { PullRequestActivity } from '#src/domain/source/pull-request-source
 import { isLowSample } from '@fluxion/insight';
 import type { Measurement } from '#src/domain/metrics/measurement.ts';
 import { reviewWaitingHours, totalReviewHours } from '#src/domain/metrics/review-time.ts';
-import { durationSummaryOf, type DurationSummary } from '#src/domain/metrics/duration-summary.ts';
+import { medianP90Of, type MedianP90 } from '#src/domain/metrics/median-p90.ts';
 
 const LOWER_EDGES = [0, 50, 200, 500, 1000] as const;
 
@@ -13,8 +13,8 @@ export interface SizeBin {
   lower: number;
   upper?: number;
   n: number;
-  waiting: DurationSummary;
-  total: DurationSummary;
+  waiting: MedianP90;
+  total: MedianP90;
   lowSample?: true;
 }
 
@@ -33,8 +33,8 @@ function binOf(pullRequests: PullRequestActivity[], measurement: Measurement) {
   const total = pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.calendar));
   return {
     n: pullRequests.length,
-    waiting: durationSummaryOf(waiting),
-    total: durationSummaryOf(total),
+    waiting: medianP90Of(waiting),
+    total: medianP90Of(total),
     ...(isLowSample(pullRequests.length) ? { lowSample: true as const } : {}),
   };
 }

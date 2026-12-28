@@ -1,6 +1,6 @@
-import type { PullRequestMetricResult, WeekdayBreakdown, WeekdayDurations } from '#src/domain/index.ts';
+import type { PullRequestMetricResult, WeekdayBreakdown, WeekdayValues } from '#src/domain/index.ts';
 import { columns, weekdayLabel, type Query } from '@fluxion/insight/cli';
-import { durationCells } from '#src/cli/format-durations.ts';
+import { medianP90Cells } from '#src/cli/format-median-p90.ts';
 import { headerLines } from '#src/cli/format-header.ts';
 import { formatReadingJson } from '#src/cli/format-reading-json.ts';
 
@@ -8,8 +8,8 @@ const HEADING = ['weekday', 'n', 'median', 'p90'];
 
 type WeekdayBreakdownResult = PullRequestMetricResult & { weekdayBreakdown: WeekdayBreakdown };
 
-function cellsOf({ weekday, n, lowSample, ...durations }: WeekdayDurations): string[] {
-  return [weekdayLabel(weekday), String(n), ...durationCells(durations, lowSample)];
+function cellsOf({ weekday, n, lowSample, ...values }: WeekdayValues, unit: string | undefined): string[] {
+  return [weekdayLabel(weekday), String(n), ...medianP90Cells(values, lowSample, unit)];
 }
 
 function noteLines({ nonWorking, partial }: WeekdayBreakdown): string {
@@ -26,8 +26,8 @@ export function hasWeekdayBreakdown(result: PullRequestMetricResult): result is 
 }
 
 export function formatWeekdayBreakdownTable(result: WeekdayBreakdownResult): string {
-  const { weekdayBreakdown } = result;
-  const table = columns([HEADING, ...weekdayBreakdown.days.map(cellsOf)]);
+  const { weekdayBreakdown, unit } = result;
+  const table = columns([HEADING, ...weekdayBreakdown.days.map((day) => cellsOf(day, unit))]);
   return `${headerLines(result)}${noteLines(weekdayBreakdown)}${table}`;
 }
 

@@ -8,12 +8,12 @@ import {
   type Coverage,
   type Weekday,
 } from '@fluxion/insight';
-import { durationSummaryOf, type DurationSummary } from '#src/domain/metrics/duration-summary.ts';
+import { medianP90Of, type MedianP90 } from '#src/domain/metrics/median-p90.ts';
 import type { Sample } from '#src/domain/metrics/pull-request-summary.ts';
 import type { Measurement, PullRequestMeasure } from '#src/domain/metrics/measurement.ts';
 import { readyForReviewAt } from '#src/domain/metrics/review-time.ts';
 
-export interface WeekdayDurations extends DurationSummary {
+export interface WeekdayValues extends MedianP90 {
   weekday: Weekday;
   n: number;
   lowSample?: true;
@@ -21,16 +21,16 @@ export interface WeekdayDurations extends DurationSummary {
 
 export interface WeekdayBreakdown extends Coverage {
   n: number;
-  days: WeekdayDurations[];
+  days: WeekdayValues[];
   nonWorking?: number;
 }
 
-function weekdayDurationsOf(weekday: Weekday, hours: number[]): WeekdayDurations {
+function weekdayValuesOf(weekday: Weekday, values: number[]): WeekdayValues {
   return {
     weekday,
-    n: hours.length,
-    ...durationSummaryOf(hours),
-    ...(isLowSample(hours.length) ? { lowSample: true as const } : {}),
+    n: values.length,
+    ...medianP90Of(values),
+    ...(isLowSample(values.length) ? { lowSample: true as const } : {}),
   };
 }
 
@@ -49,7 +49,7 @@ export function weekdayBreakdownOf(
   const working = dated.filter(({ date }) => calendar.isWorkingDate(isoDateOf(date)));
   const days = weekdaysOf(schedule).map((weekday) => {
     const onDay = working.filter(({ date }) => weekdayOf(date) === weekday);
-    return weekdayDurationsOf(
+    return weekdayValuesOf(
       weekday,
       onDay.map(({ pullRequest }) => measure(pullRequest, measurement)),
     );

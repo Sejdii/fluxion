@@ -10,7 +10,7 @@ export const REGISTERED_METRICS = [
     family: 'pr',
     id: 'totalReviewTime',
     description: 'Hours from ready for review to merge',
-    statistics: ['median', 'p90'],
+    statistics: ['median', 'p90', 'weekdays'],
   },
   {
     family: 'pr',
@@ -22,7 +22,7 @@ export const REGISTERED_METRICS = [
     family: 'pr',
     id: 'comments',
     description: 'Human comments per pull request; total is the sum over the period',
-    statistics: ['median', 'p90', 'total'],
+    statistics: ['median', 'p90', 'total', 'weekdays'],
   },
   {
     family: 'pr',

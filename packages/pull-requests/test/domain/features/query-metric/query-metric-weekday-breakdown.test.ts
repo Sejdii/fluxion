@@ -131,6 +131,44 @@ test('anAgentResponseIsNotAHumanOneUnlessAgentsAreIncluded', async () => {
   expect([without?.days[0]?.median, included?.days[0]?.median]).toEqual([7, 1]);
 });
 
+test('totalReviewTimeIsBrokenDownFromReadyForReviewToMerge', async () => {
+  const pullRequests = [1, 2, 3, 4, 5].map((waiting) => merged({ waiting }));
+
+  const breakdown = await breakdownOf(pullRequests, { metric: 'totalReviewTime' });
+
+  expect(breakdown?.days[0]).toEqual({ weekday: 'mon', n: 5, median: 4, p90: 6 });
+});
+
+function commented(comments: number, by = 'bob'): FetchedPullRequest {
+  const comment = { actor: new Account(by, false), at: A_MONDAY };
+  return { ...merged(), comments: Array.from({ length: comments }, () => comment) };
+}
+
+test('eachWeekdayHasTheMedianAndP90OfCommentsAndNoTotal', async () => {
+  const result = await queryMetric(
+    portsOf([1, 2, 3, 4, 5].map((comments) => commented(comments))),
+    { ...request, metric: 'comments' },
+    now,
+  );
+
+  expect(result.weekdayBreakdown?.days[0]).toEqual({ weekday: 'mon', n: 5, median: 3, p90: 5 });
+});
+
+test('theCommentBreakdownHasNoUnit', async () => {
+  const result = await queryMetric(portsOf([]), { ...request, metric: 'comments' }, now);
+
+  expect(result.unit).toBeUndefined();
+});
+
+test('agentCommentsCountOnlyWhenAgentsAreIncluded', async () => {
+  const pullRequests = [commented(2, 'claude')];
+
+  const without = await breakdownOf(pullRequests, { metric: 'comments' });
+  const included = await breakdownOf(pullRequests, { metric: 'comments', options: { includeAgents: true } });
+
+  expect([without?.days[0]?.median, included?.days[0]?.median]).toEqual([0, 2]);
+});
+
 test('anyOtherPeriodIsAUsageErrorNamingOverall', async () => {
   const result = breakdownOf([], { period: 'monthly' });
 
