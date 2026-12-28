@@ -153,7 +153,8 @@ test('aPullRequestOnlyAgentsRespondedToHasNoCompletionTime', async () => {
     'review-time-map',
   )?.map;
 
-  expect(map?.points[0]).toMatchObject({ waitingHours: 10, completionHours: null, commentOffsets: [] });
+  expect(map?.points[0]).toMatchObject({ waitingHours: 10, commentOffsets: [] });
+  expect(map?.points[0]?.completionHours).toBeUndefined();
 });
 
 test('explainReadsResponsesByTheSameRule', async () => {

@@ -17,15 +17,15 @@ export interface ReviewTimeMapPoint {
   url: string;
   period: string;
   waitingHours: number;
-  completionHours: number | null;
+  completionHours?: number;
   totalHours: number;
   comments: number;
   commentOffsets: number[];
 }
 
 export interface ReviewTimeMedians {
-  waiting: number | null;
-  completion: number | null;
+  waiting?: number;
+  completion?: number;
 }
 
 export interface ReviewTimeMap {
@@ -61,13 +61,14 @@ function pointOf(
   measurement: Measurement,
 ): ReviewTimeMapPoint {
   const { agents, schedule } = measurement;
+  const completionHours = reviewCompletionHours(pullRequest, measurement);
   return {
     repository: displayName(location),
     number: pullRequest.number,
     url: urlOf(location, pullRequest.number),
     period,
     waitingHours: reviewWaitingHours(pullRequest, measurement),
-    completionHours: reviewCompletionHours(pullRequest, measurement),
+    ...(completionHours === undefined ? {} : { completionHours }),
     totalHours: totalReviewHours(pullRequest, schedule),
     comments: humanComments(pullRequest, agents).length,
     commentOffsets: commentOffsetsOf(pullRequest, measurement),
@@ -75,17 +76,17 @@ function pointOf(
 }
 
 function mediansOf(points: ReviewTimeMapPoint[]): ReviewTimeMedians {
+  const waiting = summarize(
+    points.map((point) => point.waitingHours),
+    'median',
+  );
+  const completion = summarize(
+    points.flatMap((point) => (point.completionHours === undefined ? [] : [point.completionHours])),
+    'median',
+  );
   return {
-    waiting:
-      summarize(
-        points.map((point) => point.waitingHours),
-        'median',
-      ) ?? null,
-    completion:
-      summarize(
-        points.flatMap((point) => (point.completionHours === null ? [] : [point.completionHours])),
-        'median',
-      ) ?? null,
+    ...(waiting === undefined ? {} : { waiting }),
+    ...(completion === undefined ? {} : { completion }),
   };
 }
 

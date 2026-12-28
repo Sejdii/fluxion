@@ -61,7 +61,7 @@ test('reviewWaitingTimeSpreadsTheMergedPullRequestsOfTheRangeAcrossSevenBins', a
       { lower: 8, upper: 24, count: 1 },
       { lower: 24, upper: 48, count: 1 },
       { lower: 48, upper: 120, count: 2 },
-      { lower: 120, upper: null, count: 1 },
+      { lower: 120, count: 1 },
     ],
   });
 });
@@ -85,7 +85,7 @@ test('withAWorkScheduleTheBinsCountWorkingTimeWaits', async () => {
   expect(distribution?.bins.map((bin) => bin.count)).toEqual([0, 1, 0, 0, 0, 0]);
 });
 
-function edgesOf(distribution: { bins: { lower: number; upper: number | null }[] } | undefined) {
+function edgesOf(distribution: { bins: { lower: number; upper?: number }[] } | undefined) {
   return distribution?.bins.map(({ lower, upper }) => [lower, upper]);
 }
 
@@ -100,7 +100,7 @@ test('withANineToFiveScheduleTheDayEdgesAreWorkingDaysOfEightHours', async () =>
     [4, 8],
     [8, 16],
     [16, 40],
-    [40, null],
+    [40, undefined],
   ]);
 });
 
@@ -115,7 +115,7 @@ test('withASevenHourScheduleTheHourEdgesAtOrAboveOneWorkingDayAreDropped', async
     [4, 7],
     [7, 14],
     [14, 35],
-    [35, null],
+    [35, undefined],
   ]);
 });
 
@@ -129,7 +129,7 @@ test('withAShortWorkingDayEveryHourEdgeNotBelowItIsDropped', async () => {
     [1, 3],
     [3, 6],
     [6, 15],
-    [15, null],
+    [15, undefined],
   ]);
 });
 
@@ -143,7 +143,7 @@ test('withoutAWorkScheduleTheDayEdgesStayTwentyFourHours', async () => {
     [8, 24],
     [24, 48],
     [48, 120],
-    [120, null],
+    [120, undefined],
   ]);
 });
 

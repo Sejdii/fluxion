@@ -9,7 +9,7 @@ export const SERIES_NAMES = { waiting: 'Review waiting time', total: 'Total revi
 export type SizeStatistic = (typeof SIZE_STATISTICS)[number];
 
 export function sizeLabelOf({ lower, upper }: SizeBin): string {
-  if (upper === null) return `${lower}+`;
+  if (upper === undefined) return `${lower}+`;
   return lower === 0 ? `<${upper}` : `${lower}–${upper - 1}`;
 }
 
@@ -21,7 +21,7 @@ function noteOf({ n, lowSample }: SizeBin): string {
 function barsOf(bin: SizeBin, statistic: SizeStatistic, day: WorkingDay): ChartGroupBar[] {
   const hidden = statistic === 'p90' && bin.lowSample;
   return SIZE_SERIES.map((series) => {
-    const value = hidden ? null : bin[series][statistic];
+    const value = hidden ? null : (bin[series][statistic] ?? null);
     const text = day.format('hours', value);
     return { series, value, text, title: `${sizeLabelOf(bin)} lines`, detail: `${series} ${statistic} ${text}` };
   });

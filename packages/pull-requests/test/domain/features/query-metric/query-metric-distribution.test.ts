@@ -65,7 +65,7 @@ test('reviewWaitingTimeDistributionOverallSpreadsTheRangeAcrossTheBins', async (
         { lower: 8, upper: 24, count: 1 },
         { lower: 24, upper: 48, count: 1 },
         { lower: 48, upper: 120, count: 2 },
-        { lower: 120, upper: null, count: 1 },
+        { lower: 120, count: 1 },
       ],
     },
   });

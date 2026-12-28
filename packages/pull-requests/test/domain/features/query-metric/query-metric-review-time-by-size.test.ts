@@ -13,7 +13,7 @@ import { now, portsOf, pullRequest, repository } from '#test/domain/features/que
 const other: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'api' };
 const MONDAY = Date.parse('2026-03-02T09:00:00Z');
 const MS_PER_HOUR = 60 * 60 * 1000;
-const EMPTY = { n: 0, waiting: { median: null, p90: null }, total: { median: null, p90: null }, lowSample: true };
+const EMPTY = { n: 0, waiting: {}, total: {}, lowSample: true };
 
 const after = (hours: number) => new Date(MONDAY + hours * MS_PER_HOUR).toISOString();
 
@@ -59,7 +59,7 @@ test('eachBinHasItsCountWithTheMedianAndP90OfBothDurations', async () => {
         { lower: 50, upper: 200, ...EMPTY },
         { lower: 200, upper: 500, ...EMPTY },
         { lower: 500, upper: 1000, ...EMPTY },
-        { lower: 1000, upper: null, ...EMPTY },
+        { lower: 1000, ...EMPTY },
       ],
     },
   });
@@ -84,8 +84,8 @@ test('aSmallBinIsFlaggedWithItsMediansAndNoP90', async () => {
 
   expect(bins?.[0]).toMatchObject({
     n: 2,
-    waiting: { median: 2, p90: null },
-    total: { median: 6, p90: null },
+    waiting: { median: 2 },
+    total: { median: 6 },
     lowSample: true,
   });
 });

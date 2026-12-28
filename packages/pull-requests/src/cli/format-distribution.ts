@@ -8,7 +8,7 @@ const PERCENT = 100;
 type DistributionResult = PullRequestMetricResult & { distribution: Distribution };
 
 function binLabel({ lower, upper }: DistributionBin): string {
-  return upper === null ? `${lower}h+` : `${lower}-${upper}h`;
+  return upper === undefined ? `${lower}h+` : `${lower}-${upper}h`;
 }
 
 function shareCell(count: number, n: number): string {

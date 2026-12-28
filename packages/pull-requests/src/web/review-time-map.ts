@@ -73,7 +73,7 @@ export function tickLabelOf(tick: number, day: WorkingDay): string {
   return `${Number((tick / day.hours).toFixed(1))}d`;
 }
 
-export function durationOf(value: number | null, day: WorkingDay): string {
+export function durationOf(value: number | undefined, day: WorkingDay): string {
   return day.format('hours', value);
 }
 
@@ -82,7 +82,7 @@ function plural(count: number, word: string): string {
 }
 
 export function dotLabelOf(point: ReviewTimeMapPoint, day: WorkingDay): string {
-  const completion = point.completionHours === null ? 'no response' : durationOf(point.completionHours, day);
+  const completion = point.completionHours === undefined ? 'no response' : durationOf(point.completionHours, day);
   return [
     `${point.repository} #${point.number}`,
     `waiting ${durationOf(point.waitingHours, day)}`,
@@ -120,14 +120,15 @@ export function axesOf(map: ReviewTimeMap, day: WorkingDay): MapAxes {
       day,
     ),
     completion: axisOf(
-      map.points.flatMap((point) => (point.completionHours === null ? [] : [point.completionHours])),
+      map.points.flatMap((point) => (point.completionHours === undefined ? [] : [point.completionHours])),
       day,
     ),
   };
 }
 
 function dotOf(point: ReviewTimeMapPoint, axes: MapAxes, day: WorkingDay): MapDot {
-  const y = point.completionHours === null ? laneY() : yOfShare(shareOnAxis(axes.completion, point.completionHours));
+  const y =
+    point.completionHours === undefined ? laneY() : yOfShare(shareOnAxis(axes.completion, point.completionHours));
   return {
     point,
     key: dotKeyOf(point),
@@ -141,13 +142,13 @@ function dotOf(point: ReviewTimeMapPoint, axes: MapAxes, day: WorkingDay): MapDo
 export function mapViewOf(map: ReviewTimeMap, period: string | null, day: WorkingDay): MapView {
   const axes = axesOf(map, day);
   const shown = period === null ? map.points : map.points.filter((point) => point.period === period);
-  const medians = period === null ? map.median : (map.periodMedians[period] ?? { waiting: null, completion: null });
+  const medians = period === null ? map.median : (map.periodMedians[period] ?? {});
   return {
     shown,
     dots: shown.map((point) => dotOf(point, axes, day)),
     lines: {
-      waitingX: medians.waiting === null ? null : xOfShare(shareOnAxis(axes.waiting, medians.waiting)),
-      completionY: medians.completion === null ? null : yOfShare(shareOnAxis(axes.completion, medians.completion)),
+      waitingX: medians.waiting === undefined ? null : xOfShare(shareOnAxis(axes.waiting, medians.waiting)),
+      completionY: medians.completion === undefined ? null : yOfShare(shareOnAxis(axes.completion, medians.completion)),
     },
     medians,
     scope: period === null ? 'the whole range' : period,

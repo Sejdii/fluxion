@@ -52,9 +52,9 @@ export function totalReviewHours(pullRequest: PullRequestActivity, schedule?: Wo
 export function reviewCompletionHours(
   pullRequest: PullRequestActivity,
   { agents, schedule }: Measurement,
-): number | null {
+): number | undefined {
   const first = firstHumanResponse(pullRequest, agents);
-  return first ? hoursBetween(first.at, pullRequest.mergedAt, schedule) : null;
+  return first ? hoursBetween(first.at, pullRequest.mergedAt, schedule) : undefined;
 }
 
 export function hoursSinceReady(pullRequest: PullRequestActivity, at: string, schedule?: WorkSchedule): number {
