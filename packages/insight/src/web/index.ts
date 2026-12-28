@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from 'react';
-import type { QueryPeriod } from '../domain/calendar/range.ts';
-import type { Judgement } from '../domain/statistics/presentation.ts';
-import type { GroupMetric, GroupResult, GroupRow } from '../domain/result/group-result.ts';
-import type { Panel } from '../domain/result/panel.ts';
+import type { QueryPeriod } from '#src/domain/calendar/range.ts';
+import type { Judgement } from '#src/domain/statistics/presentation.ts';
+import type { GroupMetric, GroupResult, GroupRow } from '#src/domain/result/group-result.ts';
+import type { Panel } from '#src/domain/result/panel.ts';
 
 export interface WorkingDay {
   hours: number;
