@@ -1,6 +1,6 @@
 import type { SharePanel } from '@fluxion/insight';
 import type { TrendSubject } from '@fluxion/insight/web';
-import { PARTIAL_LABEL } from '#src/web/format.ts';
+import { PARTIAL_LABEL, RANGE_CUT_LABEL } from '#src/web/format.ts';
 
 const PERCENT = 100;
 
@@ -26,7 +26,7 @@ function plural(count: number): string {
 
 function partialNote({ partial, migrationGap }: SharePanel['rows'][number]): string {
   if (!partial) return '';
-  return migrationGap ? `, ${PARTIAL_LABEL}` : ', partial period';
+  return `, ${migrationGap ? PARTIAL_LABEL : RANGE_CUT_LABEL}`;
 }
 
 function barLabelOf(row: SharePanel['rows'][number], partLabel: string): string {

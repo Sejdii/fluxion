@@ -15,26 +15,35 @@ async function dashboardMetric(id: string, since: string) {
   return result.metrics.find((metric) => metric.id === id);
 }
 
-const mergedTrend = (since: string) => dashboardMetric('prsMerged', since);
+const mergedMetric = (since: string) => dashboardMetric('prsMerged', since);
 
 test('aPrsMergedTrendLeavesOutAPeriodCutOffByTheRange', async () => {
-  const merged = await mergedTrend('2025-09-15');
+  const merged = await mergedMetric('2025-09-15');
 
   expect(merged?.rows[0]).toMatchObject({ period: '2025-09', partial: true });
   expect(merged?.trend).toMatchObject({ first: { periods: ['2025-10', '2025-11'] } });
 });
 
 test('theValueOfARangeThatCutsAPeriodIsNotPartial', async () => {
-  const merged = await mergedTrend('2025-09-15');
+  const merged = await mergedMetric('2025-09-15');
 
   expect(merged?.singleValue.partial).toBeUndefined();
 });
 
-test('aSharePanelRowCutOffByTheRangeIsPartial', async () => {
+async function commentedShare() {
   const comments = await dashboardMetric('comments', '2025-09-15');
-  const share = panelOf(comments, 'share')?.share;
+  return panelOf(comments, 'share')?.share;
+}
+
+test('aSharePanelRowCutOffByTheRangeIsPartial', async () => {
+  const share = await commentedShare();
 
   expect(share?.rows.map((row) => row.partial ?? false)).toEqual([true, ...Array<boolean>(6).fill(false)]);
+});
+
+test('theShareOfARangeThatCutsAPeriodIsNotPartial', async () => {
+  const share = await commentedShare();
+
   expect(share?.singleValue.partial).toBeUndefined();
 });
 
