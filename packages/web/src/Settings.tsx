@@ -94,7 +94,7 @@ function TimeZone({ schedule, onChange }: { schedule: WorkSchedule; onChange(sch
   );
 }
 
-export function Settings({ settings, onChange, places, onLoadPlaces }: SettingsProps) {
+export function Settings({ settings, onChange, ...placesProps }: SettingsProps) {
   const { workSchedule: schedule } = shownSettings(settings);
   const onScheduleChange = (workSchedule: RequestedWorkSchedule) => onChange({ workSchedule });
   return (
@@ -113,7 +113,7 @@ export function Settings({ settings, onChange, places, onLoadPlaces }: SettingsP
           <Days schedule={schedule} onChange={onScheduleChange} />
           <Hours schedule={schedule} onChange={onScheduleChange} />
           <TimeZone schedule={schedule} onChange={onScheduleChange} />
-          <Holidays schedule={schedule} onChange={onScheduleChange} places={places} onLoadPlaces={onLoadPlaces} />
+          <Holidays schedule={schedule} onChange={onScheduleChange} {...placesProps} />
         </>
       ) : null}
     </fieldset>

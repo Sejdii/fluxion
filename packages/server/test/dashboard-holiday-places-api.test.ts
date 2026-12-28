@@ -1,16 +1,15 @@
+import { createHolidayPlaceUseCases, InMemoryHolidayPlaces } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { createDashboardServer } from '#src/index.ts';
 import { fakeDependencies } from '#test/fake-dependencies.ts';
 
-const api = createDashboardServer(
-  fakeDependencies({
-    holidayPlaces: {
-      countries: () => [{ code: 'DE', name: 'Germany' }],
-      regionsOf: (country) => [{ code: `${country}-BY`, name: 'Bayern' }],
-    },
-  }),
-  { staticRoot: '/srv/web' },
-);
+const holidayPlaces = new InMemoryHolidayPlaces([{ code: 'DE', name: 'Germany' }], {
+  DE: [{ code: 'DE-BY', name: 'Bayern' }],
+});
+
+const api = createDashboardServer(fakeDependencies({ holidayPlaces: createHolidayPlaceUseCases({ holidayPlaces }) }), {
+  staticRoot: '/srv/web',
+});
 
 async function answerOf(path: string) {
   const response = await api.request(path);

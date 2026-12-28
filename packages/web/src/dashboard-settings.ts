@@ -51,8 +51,8 @@ export function countryOf(holidayCountry: string): string {
 }
 
 export function withHolidayCountry(schedule: WorkSchedule, code: string): WorkSchedule {
-  const changed = { ...schedule, holidayCountry: code };
-  if (code === '') delete (changed as Partial<WorkSchedule>).holidayCountry;
+  const changed: WorkSchedule = { ...schedule, holidayCountry: code };
+  if (code === '') delete changed.holidayCountry;
   return changed;
 }
 

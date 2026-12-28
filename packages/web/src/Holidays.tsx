@@ -41,7 +41,7 @@ interface PlaceProps {
   onPick(code: string): void;
 }
 
-function Place({ label, none, value, places, onPick }: PlaceProps) {
+function PlaceSelect({ label, none, value, places, onPick }: PlaceProps) {
   const listed = value === '' || places.some(({ code }) => code === value);
   const offered = listed ? places : [{ code: value, name: value }, ...places];
   return (
@@ -73,9 +73,9 @@ function CountryAndRegion({ schedule, onChange, places, onLoadPlaces }: Holidays
   const pick = (code: string) => onChange(withHolidayCountry(schedule, code));
   return (
     <>
-      <Place label="Country" none="No public holidays" value={country} places={places.countries} onPick={pick} />
+      <PlaceSelect label="Country" none="No public holidays" value={country} places={places.countries} onPick={pick} />
       {regions.length > 0 || region ? (
-        <Place
+        <PlaceSelect
           label="Region"
           none="Nationwide only"
           value={region}

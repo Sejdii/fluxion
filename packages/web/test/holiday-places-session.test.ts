@@ -29,15 +29,38 @@ test('askingForACountryAlsoLoadsItsRegions', async () => {
   await vi.waitFor(() => expect(session.getState().holidayPlaces.regions).toEqual({ DE: [BAVARIA] }));
 });
 
-test('aFailedListIsReportedAndAskedForAgain', async () => {
+const offline = () => Promise.reject(new Error('offline'));
+
+async function sessionThatFailedOnce() {
   const holidayCountries = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue([GERMANY]);
   const session = sessionOver({ holidayCountries });
   session.loadHolidayPlaces(undefined);
   await vi.waitFor(() => expect(session.getState().holidayPlaces.error).toBe('offline'));
+  return session;
+}
+
+test('aFailedListIsAskedForAgain', async () => {
+  const session = await sessionThatFailedOnce();
 
   session.loadHolidayPlaces(undefined);
 
+  await vi.waitFor(() => expect(session.getState().holidayPlaces.countries).toEqual([GERMANY]));
+});
+
+test('askingAgainClearsThePreviousFailure', async () => {
+  const session = await sessionThatFailedOnce();
+
+  session.loadHolidayPlaces(undefined);
+
+  expect(session.getState().holidayPlaces.error).toBeNull();
+});
+
+test('aListThatArrivesDoesNotHideTheFailureOfTheOther', async () => {
+  const session = sessionOver({ holidayCountries: async () => [GERMANY], holidayRegions: offline });
+
+  session.loadHolidayPlaces('DE');
+
   await vi.waitFor(() =>
-    expect(session.getState().holidayPlaces).toEqual({ countries: [GERMANY], regions: {}, error: null }),
+    expect(session.getState().holidayPlaces).toEqual({ countries: [GERMANY], regions: {}, error: 'offline' }),
   );
 });

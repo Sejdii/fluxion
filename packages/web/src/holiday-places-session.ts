@@ -31,12 +31,12 @@ export function holidayPlacesActions({ source, store }: HolidayPlacesContext): H
   const fail = (error: Error) => show({ error: error.message });
   return {
     loadHolidayPlaces(country) {
-      if (shown().countries.length === 0)
-        source.holidayCountries().then((countries) => show({ countries, error: null }), fail);
+      show({ error: null });
+      if (shown().countries.length === 0) source.holidayCountries().then((countries) => show({ countries }), fail);
       if (country === undefined || shown().regions[country]) return;
       source
         .holidayRegions(country)
-        .then((regions) => show({ regions: { ...shown().regions, [country]: regions }, error: null }), fail);
+        .then((regions) => show({ regions: { ...shown().regions, [country]: regions } }), fail);
     },
   };
 }
