@@ -11,9 +11,9 @@ import {
   yearRange,
   yearsOf,
   type Query,
-} from '../src/query.ts';
+} from '#src/query.ts';
 
-import { calendarToday } from '../src/calendar-today.ts';
+import { calendarToday } from '#src/calendar-today.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const MAX_MONTHS = 12;

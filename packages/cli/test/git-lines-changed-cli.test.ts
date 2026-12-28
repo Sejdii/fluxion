@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import type { GitMetricResult } from '@fluxion/git-history';
-import { runWithMetricResult } from './cli-metric.ts';
-import { fakeDependencies } from './fake-dependencies.ts';
-import { outcomeOf } from './run-cli.ts';
+import { runWithMetricResult } from '#test/cli-metric.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 const result: GitMetricResult = {
   range: { since: '2026-03-01', until: '2026-04-30' },

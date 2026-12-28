@@ -1,11 +1,11 @@
 import type { DashboardProgress, GroupResult } from '@fluxion/insight';
 import type { ProductSession } from '@fluxion/insight/web';
-import type { LoadOptions } from './api.ts';
-import { rememberSettings, withServerSettings, type SettingsStorage } from './dashboard-settings.ts';
-import type { ForgetsResults, OpeningState, OpensGroup, ReloadsInPlace } from './loader.ts';
-import { countQueryString, groupQueryOf, queryKey, type GroupQuery, type Query } from './query.ts';
-import type { Ticket } from './session-store.ts';
-import { settledView } from './zoom-session.ts';
+import type { LoadOptions } from '#src/api.ts';
+import { rememberSettings, withServerSettings, type SettingsStorage } from '#src/dashboard-settings.ts';
+import type { ForgetsResults, OpeningState, OpensGroup, ReloadsInPlace } from '#src/loader.ts';
+import { countQueryString, groupQueryOf, queryKey, type GroupQuery, type Query } from '#src/query.ts';
+import type { Ticket } from '#src/session-store.ts';
+import { settledView } from '#src/zoom-session.ts';
 
 export interface LoaderContext {
   source: {

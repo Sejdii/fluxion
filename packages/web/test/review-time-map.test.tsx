@@ -2,7 +2,7 @@ import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { ReviewTimeMapFigure, Timeline } from '@fluxion/pull-requests/web';
-import { CLOCK_DAY, workingDayOf } from '../src/working-day.ts';
+import { CLOCK_DAY, workingDayOf } from '#src/working-day.ts';
 
 const WORKING_DAY = workingDayOf({
   days: ['mon', 'tue', 'wed', 'thu', 'fri'],

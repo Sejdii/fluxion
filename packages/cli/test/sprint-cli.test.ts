@@ -1,8 +1,8 @@
 import { UsageError, type ShownSprint, type SprintUseCases } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { fakeSprint } from '@fluxion/pull-requests/testing';
-import { fakeDependencies } from './fake-dependencies.ts';
-import { outcomeOf } from './run-cli.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 const SHOWN: ShownSprint = {
   sprint: { start: '2026-05-04', end: '2026-05-15' },

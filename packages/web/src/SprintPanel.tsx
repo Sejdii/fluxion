@@ -1,6 +1,6 @@
 import type { ShownSprint } from '@fluxion/insight';
 import { useState, type SyntheticEvent } from 'react';
-import { canSaveSprint, sprintDraftProblem } from './sprint-draft.ts';
+import { canSaveSprint, sprintDraftProblem } from '#src/sprint-draft.ts';
 
 interface SprintPanelProps {
   sprint: ShownSprint | null;

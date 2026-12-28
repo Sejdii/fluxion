@@ -1,8 +1,8 @@
 import type { RangeToSave, SaveOutcome } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { fakeLocalCache } from '@fluxion/pull-requests/testing';
-import { fakeDependencies } from './fake-dependencies.ts';
-import { outcomeOf } from './run-cli.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 const april = { repository: 'ghe.example.com/team/web', days: { since: '2026-04-01', until: '2026-04-30' } };
 const saved: SaveOutcome = { status: 'saved', ...april, pullRequests: 1 };

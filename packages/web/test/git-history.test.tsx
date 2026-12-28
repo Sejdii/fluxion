@@ -2,16 +2,16 @@ import type { MetricChart, MetricPresentation, NoticePanel } from '@fluxion/insi
 import type { GitDashboard, GitDashboardMetric } from '@fluxion/git-history';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Detail } from '../src/Detail.tsx';
-import { Rail } from '../src/Rail.tsx';
-import { railMetricsOf } from '../src/metrics.ts';
-import { CLOCK_DAY } from '../src/working-day.ts';
-import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from './builders/git-dashboard.ts';
-import { presented } from './builders/presentation.ts';
-import { aSummary } from './builders/summary.ts';
-import { aTrend } from './builders/trend.ts';
-import { ON_GIT } from './builders/products.ts';
-import { dataTable } from './builders/git-table.tsx';
+import { Detail } from '#src/Detail.tsx';
+import { Rail } from '#src/Rail.tsx';
+import { railMetricsOf } from '#src/metrics.ts';
+import { CLOCK_DAY } from '#src/working-day.ts';
+import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from '#test/builders/git-dashboard.ts';
+import { presented } from '#test/builders/presentation.ts';
+import { aSummary } from '#test/builders/summary.ts';
+import { aTrend } from '#test/builders/trend.ts';
+import { ON_GIT } from '#test/builders/products.ts';
+import { dataTable } from '#test/builders/git-table.tsx';
 
 const LINES: MetricChart = {
   title: 'Lines changed',

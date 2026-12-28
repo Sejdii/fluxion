@@ -1,7 +1,7 @@
 import { DataError } from '@fluxion/insight';
 import { serve } from '@hono/node-server';
 import type { Hono } from 'hono';
-import { cannotStart, PortBusyError } from './errors.ts';
+import { cannotStart, PortBusyError } from '#src/errors.ts';
 
 const LOCAL_HOST = '127.0.0.1';
 

@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { OptionNotAcceptedError } from '@fluxion/insight';
 import { listMetricOptions, type MetricOption } from '@fluxion/pull-requests';
 import { listGitHistoryMetricOptions } from '@fluxion/git-history';
-import { fakeDependencies, fakeMetrics } from './fake-dependencies.ts';
-import { outcomeOf } from './run-cli.ts';
+import { fakeDependencies, fakeMetrics } from '#test/fake-dependencies.ts';
+import { outcomeOf } from '#test/run-cli.ts';
 
 const optionOf = (family: string, name: string) =>
   (family === 'git' ? listGitHistoryMetricOptions() : listMetricOptions(family)).find(

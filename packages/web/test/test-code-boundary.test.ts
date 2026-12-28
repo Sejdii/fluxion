@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { violations } from './dependency-violations.ts';
+import { violations } from '#test/dependency-violations.ts';
 
 test('productionCodeImportingTestCodeFailsTheDependencyRule', async () => {
   const found = await violations({

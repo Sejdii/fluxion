@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { createDashboardServer, PortBusyError } from '../src/index.ts';
-import { fakeDependencies } from './fake-dependencies.ts';
+import { createDashboardServer, PortBusyError } from '#src/index.ts';
+import { fakeDependencies } from '#test/fake-dependencies.ts';
 
 const server = createDashboardServer(fakeDependencies(), { staticRoot: '/srv/web' });
 

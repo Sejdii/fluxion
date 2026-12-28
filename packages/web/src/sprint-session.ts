@@ -1,7 +1,7 @@
 import type { ShownSprint } from '@fluxion/insight';
-import type { ForgetsResults, GroupResults } from './loader.ts';
-import type { Query } from './query.ts';
-import type { Ticket } from './session-store.ts';
+import type { ForgetsResults, GroupResults } from '#src/loader.ts';
+import type { Query } from '#src/query.ts';
+import type { Ticket } from '#src/session-store.ts';
 
 export interface SprintState {
   query: Query | null;

@@ -6,6 +6,10 @@
   "scripts": {
     "build": "vite build"
   },
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
   "dependencies": {
     "@fluxion/chart": "workspace:*",
     "@fluxion/git-history": "workspace:*",

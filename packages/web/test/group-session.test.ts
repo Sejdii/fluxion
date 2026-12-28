@@ -1,13 +1,13 @@
 import type { GroupAvailability } from '@fluxion/insight';
 import { expect, test } from 'vitest';
-import type { DashboardSource } from '../src/dashboard-state.ts';
-import { createLoadSession } from '../src/load-session.ts';
-import { byGroup, fakeSource } from './fake-source.ts';
-import { aDashboard } from './builders/dashboard.ts';
-import { aGroup } from './builders/group.ts';
-import { aLocalCacheSummary } from './builders/local-cache.ts';
-import { aRepositoryOption } from './builders/repository-option.ts';
-import { pullRequestsOver } from './builders/products.ts';
+import type { DashboardSource } from '#src/dashboard-state.ts';
+import { createLoadSession } from '#src/load-session.ts';
+import { byGroup, fakeSource } from '#test/fake-source.ts';
+import { aDashboard } from '#test/builders/dashboard.ts';
+import { aGroup } from '#test/builders/group.ts';
+import { aLocalCacheSummary } from '#test/builders/local-cache.ts';
+import { aRepositoryOption } from '#test/builders/repository-option.ts';
+import { pullRequestsOver } from '#test/builders/products.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const available = aGroup();

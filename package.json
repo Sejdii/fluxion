@@ -6,6 +6,10 @@
   "engines": {
     "node": "^26.0.0"
   },
+  "imports": {
+    "#e2e/*": "./e2e/*",
+    "#scripts/*": "./scripts/*"
+  },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
     "gate": "tsx scripts/gate.ts",

@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test';
 import type { FetchedPullRequest } from '@fluxion/pull-requests';
-import { expect, test } from './fixtures.ts';
+import { expect, test } from '#e2e/fixtures.ts';
 import {
   commentedPullRequests,
   earlierPullRequests,
   metricRow,
   openDashboard,
   recentPullRequests,
-} from './pull-requests.ts';
+} from '#e2e/pull-requests.ts';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
 const IN_PROGRESS_PERIOD = /^\d{4}-\d{2} \(in progress\)$/;
