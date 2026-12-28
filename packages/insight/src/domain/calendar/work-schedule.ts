@@ -116,6 +116,8 @@ export function weekdayOfDate(date: string): Weekday {
   return utcWeekdayOf(utcDay(date));
 }
 
+export const WEEKDAYS_STATISTIC = 'weekdays';
+
 export function weekdaysOf(schedule: WorkSchedule | undefined): Weekday[] {
   return MONDAY_FIRST.filter((weekday) => !schedule || schedule.days.includes(weekday));
 }

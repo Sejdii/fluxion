@@ -3,12 +3,12 @@ import { queryGitMetric } from '#src/domain/git-metric-query.ts';
 import { commit, EARLIER, finding, historyOf, NOW, other, ports, repository, WEEKDAYS } from '#test/domain/git-read.ts';
 
 const TWO_WEEKS = { since: '2026-03-02', until: '2026-03-15' };
+const QUERY = { metric: 'commits', statistic: 'weekdays', period: 'overall', ...TWO_WEEKS };
 const at = (date: string) => commit(`${date}T10:00:00Z`, 1, 0);
 
 async function ratesOf(dates: string[], request: Record<string, unknown> = {}) {
   const history = historyOf({ [repository.path]: [EARLIER, ...dates.map(at)] });
-  const query = { metric: 'commits', statistic: 'weekdays', period: 'overall', ...TWO_WEEKS, ...request };
-  const { weekdayRates } = await queryGitMetric(ports({ history }), query, NOW);
+  const { weekdayRates } = await queryGitMetric(ports({ history }), { ...QUERY, ...request }, NOW);
   return weekdayRates;
 }
 
@@ -38,9 +38,8 @@ test('daysAfterTodayAreNotCounted', async () => {
 
 test('withoutAWorkScheduleAllSevenDaysAreReadInUtc', async () => {
   const history = historyOf({ [repository.path]: [EARLIER, commit('2026-03-03T00:30:00+02:00', 1, 0)] });
-  const query = { metric: 'commits', statistic: 'weekdays', period: 'overall', ...TWO_WEEKS };
 
-  const { weekdayRates } = await queryGitMetric(ports({ history }), query, NOW);
+  const { weekdayRates } = await queryGitMetric(ports({ history }), QUERY, NOW);
 
   expect(weekdayRates?.days.map(({ weekday, total }) => [weekday, total])).toEqual([
     ['mon', 1],
@@ -57,7 +56,7 @@ test('withoutAWorkScheduleAllSevenDaysAreReadInUtc', async () => {
 test('theWeekdayFollowsTheWorkScheduleTimeZone', async () => {
   const history = historyOf({ [repository.path]: [EARLIER, commit('2026-03-02T23:30:00Z', 1, 0)] });
   const workSchedule = { ...WEEKDAYS, timeZone: 'Europe/Warsaw' };
-  const query = { metric: 'commits', statistic: 'weekdays', period: 'overall', ...TWO_WEEKS, workSchedule };
+  const query = { ...QUERY, workSchedule };
 
   const { weekdayRates } = await queryGitMetric(ports({ history }), query, NOW);
 
@@ -89,9 +88,8 @@ test('holidaysAreNotCountedAsDaysAndTheirCommitsAreNotMoved', async () => {
 test('severalRepositoriesArePooled', async () => {
   const history = historyOf({ [repository.path]: [at('2026-03-02')], [other.path]: [at('2026-03-09')] });
   const gitPorts = ports({ history, repositories: finding(repository, other) });
-  const query = { metric: 'commits', statistic: 'weekdays', period: 'overall', ...TWO_WEEKS };
 
-  const { weekdayRates } = await queryGitMetric(gitPorts, query, NOW);
+  const { weekdayRates } = await queryGitMetric(gitPorts, QUERY, NOW);
 
   expect(weekdayRates?.days[0]).toEqual({ weekday: 'mon', dayCount: 2, total: 2, dailyRate: 1 });
 });

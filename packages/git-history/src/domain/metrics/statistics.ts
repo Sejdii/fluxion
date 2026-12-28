@@ -1,5 +1,4 @@
-import { OVERALL_LABEL, UsageError } from '@fluxion/insight';
-import { WEEKDAYS_STATISTIC } from '#src/domain/metrics/weekday-rates.ts';
+import { OVERALL_LABEL, UsageError, WEEKDAYS_STATISTIC } from '@fluxion/insight';
 import type { GitMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
 
 export function statisticsOf(definition: GitMetricDefinition): readonly string[] {

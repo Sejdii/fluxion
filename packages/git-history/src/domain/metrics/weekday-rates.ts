@@ -12,8 +12,6 @@ import type { CommitActivity } from '#src/domain/git-history-source.ts';
 import { dailyRate } from '#src/domain/metrics/daily-rate.ts';
 import type { CommitCount } from '#src/domain/metrics/definitions/types.ts';
 
-export const WEEKDAYS_STATISTIC = 'weekdays';
-
 export interface WeekdayRate {
   weekday: Weekday;
   dayCount: number;

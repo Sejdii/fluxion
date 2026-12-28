@@ -32,6 +32,7 @@ export {
   parseWorkSchedule,
   weekdayOf,
   weekdayOfDate,
+  WEEKDAYS_STATISTIC,
   weekdaysOf,
   workingDayHours,
   workingMinutesOf,

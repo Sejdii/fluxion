@@ -3,6 +3,7 @@ import type { AgentListSetting } from '@fluxion/people';
 import {
   DataError,
   UsageError,
+  WEEKDAYS_STATISTIC,
   type DateRange,
   bucketsOf,
   type PeriodBucket,
@@ -28,7 +29,7 @@ import type {
 import { sizeRowOf, type DatedDelta } from '#src/domain/metrics/total-lines.ts';
 import { dailyRate } from '#src/domain/metrics/daily-rate.ts';
 import { checkStatistic } from '#src/domain/metrics/statistics.ts';
-import { WEEKDAYS_STATISTIC, weekdayRatesOf } from '#src/domain/metrics/weekday-rates.ts';
+import { weekdayRatesOf } from '#src/domain/metrics/weekday-rates.ts';
 import { checkOptions, type MetricOptions } from '@fluxion/insight';
 import { shallowNoteOf, type ShallowNote } from '#src/domain/metrics/shallow-note.ts';
 import type {
