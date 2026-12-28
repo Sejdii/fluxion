@@ -1,5 +1,5 @@
 import type { CachingPullRequestSource } from '#src/domain/local-cache/caching-pull-request-source.ts';
-import type { WorkSchedule } from '@fluxion/insight';
+import type { RequestedWorkSchedule } from '@fluxion/insight';
 import { queryPullRequestCount, type PullRequestCount } from '#src/domain/features/count/count-query.ts';
 import { queryDashboard } from '#src/domain/features/dashboard/dashboard-query.ts';
 import type { GroupListing, MetricGroup, Repository } from '@fluxion/insight';
@@ -16,7 +16,7 @@ export interface CountQuery {
   since?: string;
   until?: string;
   repos?: string[];
-  workSchedule?: WorkSchedule | null;
+  workSchedule?: RequestedWorkSchedule;
 }
 
 export interface PullRequestGroup extends MetricGroup {

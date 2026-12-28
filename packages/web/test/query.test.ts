@@ -135,7 +135,7 @@ test('countQueryStringSendsTheWorkSchedule', () => {
 });
 
 test('countQueryStringSendsATurnedOffWorkSchedule', () => {
-  expect(new URLSearchParams(countQueryString(query({ workSchedule: null }))).get('workSchedule')).toBe('off');
+  expect(new URLSearchParams(countQueryString(query({ workSchedule: 'off' }))).get('workSchedule')).toBe('off');
 });
 
 test('applyingAYearPeriodEndsTheCurrentYearOnToday', () => {

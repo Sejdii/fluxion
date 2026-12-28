@@ -1,4 +1,4 @@
-import type { Weekday, WorkSchedule } from '@fluxion/insight';
+import type { RequestedWorkSchedule, Weekday, WorkSchedule } from '@fluxion/insight';
 import { defaultSchedule, shownSettings, WEEKDAYS, type DashboardSettings } from '#src/dashboard-settings.ts';
 
 const DAY_LABELS: Record<Weekday, string> = {
@@ -93,19 +93,19 @@ function TimeZone({ schedule, onChange }: { schedule: WorkSchedule; onChange(sch
 
 export function Settings({ settings, onChange }: SettingsProps) {
   const { workSchedule: schedule } = shownSettings(settings);
-  const onScheduleChange = (workSchedule: WorkSchedule | null) => onChange({ workSchedule });
+  const onScheduleChange = (workSchedule: RequestedWorkSchedule) => onChange({ workSchedule });
   return (
     <fieldset className="field settings" aria-label="Settings">
       <legend className="label">Settings</legend>
       <label className="check">
         <input
           type="checkbox"
-          checked={schedule !== null}
-          onChange={(event) => onScheduleChange(event.target.checked ? defaultSchedule() : null)}
+          checked={schedule !== 'off'}
+          onChange={(event) => onScheduleChange(event.target.checked ? defaultSchedule() : 'off')}
         />
         Measure in working time
       </label>
-      {schedule ? (
+      {schedule !== 'off' ? (
         <>
           <Days schedule={schedule} onChange={onScheduleChange} />
           <Hours schedule={schedule} onChange={onScheduleChange} />

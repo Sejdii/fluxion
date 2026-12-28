@@ -87,6 +87,15 @@ test('theSprintIsReadInTheTimeZoneOfTheServer', async () => {
   expect(asked).toEqual(['Europe/Warsaw']);
 });
 
+test('withWorkingTimeOffTheSprintIsStillReadInTheTimeZoneOfTheServer', async () => {
+  const { session, asked } = await started(shown, 'Europe/Warsaw');
+
+  session.apply({ ...appliedQuery(session), period: 'sprint', workSchedule: 'off' });
+  await settle();
+
+  expect(asked).toEqual(['Europe/Warsaw']);
+});
+
 test('savingTheSprintLoadsTheChartsAgainWithoutARestart', async () => {
   const { session, loaded } = await started();
   await choose(session);

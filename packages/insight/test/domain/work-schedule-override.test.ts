@@ -13,7 +13,7 @@ test('theScheduleOfTheRequestWinsOverTheStartSchedule', () => {
 });
 
 test('aRequestCanTurnTheStartScheduleOff', () => {
-  expect(overrideWorkSchedule(atStart, null)).toBeUndefined();
+  expect(overrideWorkSchedule(atStart, 'off')).toBeUndefined();
 });
 
 test('withoutAStartScheduleARequestWithoutOneHasNone', () => {

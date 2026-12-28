@@ -1,7 +1,8 @@
 import type { ScheduleChoice } from '#src/dashboard-settings.ts';
 
 export function calendarZone(choice: ScheduleChoice, serverTimeZone: string | null): string | null {
-  return choice === undefined ? serverTimeZone : (choice?.timeZone ?? null);
+  if (choice === 'off') return null;
+  return choice === undefined ? serverTimeZone : choice.timeZone;
 }
 
 function dateParts(now: Date, timeZone: string): Intl.DateTimeFormatPart[] {

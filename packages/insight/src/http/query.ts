@@ -6,7 +6,7 @@ import {
   type DashboardQuery,
   type MetricOption,
   type MetricOptions,
-  type WorkSchedule,
+  type RequestedWorkSchedule,
 } from '#src/domain/index.ts';
 
 type RangeQuery = Pick<DashboardQuery, 'since' | 'until' | 'repos' | 'workSchedule'>;
@@ -19,8 +19,8 @@ function splitRepos(value: string | undefined): string[] | undefined {
   return paths.length === 0 ? undefined : paths;
 }
 
-function workScheduleOf(params: URLSearchParams): WorkSchedule | null | undefined {
-  if (params.get('workSchedule') === 'off') return null;
+function workScheduleOf(params: URLSearchParams): RequestedWorkSchedule | undefined {
+  if (params.get('workSchedule') === 'off') return 'off';
   const [days, hours, timeZone] = ['workDays', 'workHours', 'timezone'].map((name) => params.get(name) || undefined);
   if (days === undefined && hours === undefined && timeZone === undefined) return undefined;
   return parseWorkSchedule({ days, hours, timeZone });
