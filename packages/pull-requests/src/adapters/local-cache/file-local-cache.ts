@@ -14,7 +14,7 @@ import {
   type RepositoryUsage,
 } from '#src/domain/index.ts';
 import type { DateRange } from '@fluxion/insight';
-import { isObject, isStoredPullRequest, pullRequestOf, recordOf } from '#src/adapters/activity-records.ts';
+import { isObject, isStoredPullRequest, pullRequestOf, storedPullRequestOf } from '#src/adapters/activity-records.ts';
 import { writeAtomically } from '@fluxion/workspace/adapters';
 
 const FORMAT_VERSION = 2;
@@ -41,7 +41,7 @@ function entryText(
     repository: locationName(location),
     days,
     ...(former ? { former } : {}),
-    pullRequests: pullRequests.map(recordOf),
+    pullRequests: pullRequests.map(storedPullRequestOf),
   };
   return `${JSON.stringify(entry)}\n`;
 }

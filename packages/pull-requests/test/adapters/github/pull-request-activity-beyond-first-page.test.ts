@@ -221,6 +221,17 @@ test('aPageThatPromisesMoreWithoutACursorIsReportedInsteadOfDropped', async () =
   );
 });
 
+test('aDeletedAccountIsReadAsAuthorAndAsReviewer', async () => {
+  const comment = { createdAt: '2026-03-03T09:00:00Z', author: null };
+  const source = sourceAnswering({
+    searchPages: [searchPage(pullRequestNode({ author: null, comments: lastPage([comment]) }))],
+  });
+
+  const [pullRequest] = await source.mergedPullRequests(repository, range);
+
+  expect([pullRequest?.author, pullRequest?.comments[0]?.actor]).toEqual(['deleted', 'deleted']);
+});
+
 test('aPullRequestWithMoreCommitsThanOnePageKeepsEveryAuthorOnce', async () => {
   const first = commit('C_1', lastPage([author('cy', 'cy@team.dev')]));
   const second = commit('C_2', lastPage([author('cy', 'cy@team.dev'), author(null, 'noreply@anthropic.com')]));

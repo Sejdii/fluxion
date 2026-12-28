@@ -104,7 +104,7 @@ function storedCommitAuthorsOf(authors: CommitAuthor[] | undefined): { commitAut
   return authors ? { commitAuthors: authors.map(({ login, email }) => ({ login: login ?? null, email })) } : {};
 }
 
-export function recordOf(pullRequest: PullRequestActivity): StoredPullRequest {
+export function storedPullRequestOf(pullRequest: PullRequestActivity): StoredPullRequest {
   const { number, author, createdAt, mergedAt, additions, deletions, draftEvents, comments, reviewComments, reviews } =
     pullRequest;
   const commitAuthors = storedCommitAuthorsOf(pullRequest.commitAuthors);

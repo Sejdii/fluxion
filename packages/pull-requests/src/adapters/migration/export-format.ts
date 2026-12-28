@@ -1,7 +1,7 @@
 import { DataError } from '@fluxion/insight';
 import { locationName } from '#src/domain/repositories/location.ts';
 import type { RepositoryExport } from '#src/domain/repositories/export-store.ts';
-import { isObject, isStoredPullRequest, pullRequestOf, recordOf } from '#src/adapters/activity-records.ts';
+import { isObject, isStoredPullRequest, pullRequestOf, storedPullRequestOf } from '#src/adapters/activity-records.ts';
 import { repositoryOf } from '#src/adapters/migration/fields.ts';
 
 const FORMAT_VERSION = 2;
@@ -11,7 +11,7 @@ const isDay = (value: unknown): boolean =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 
 export function exportText({ repository, until, pullRequests }: RepositoryExport): string {
-  return `${JSON.stringify({ version: FORMAT_VERSION, repository: locationName(repository), until, pullRequests: pullRequests.map(recordOf) })}\n`;
+  return `${JSON.stringify({ version: FORMAT_VERSION, repository: locationName(repository), until, pullRequests: pullRequests.map(storedPullRequestOf) })}\n`;
 }
 
 function documentOf(text: string, file: string): Record<string, unknown> {
