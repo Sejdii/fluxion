@@ -61,6 +61,17 @@ test('settingsWithAScheduleShowDaysHoursAndTimeZone', () => {
   expect(markup.match(/type="checkbox" checked=""/g)).toHaveLength(1 + 1 + 5);
 });
 
+test('settingsListTheHolidaysWithARemoveButtonForEach', () => {
+  const markup = controls({ workSchedule: { ...schedule, holidays: ['2026-12-24', '2027-05-02'] } });
+
+  expect(markup).toContain('aria-label="Remove holiday 2026-12-24"');
+  expect(markup).toContain('aria-label="Remove holiday 2027-05-02"');
+});
+
+test('settingsOfferNoHolidaysWithoutAWorkingTimeSchedule', () => {
+  expect(controls({ workSchedule: 'off' })).not.toContain('Holiday');
+});
+
 test('settingsOfferNoComparisonWithThePreviousRangeAndNoLargeLoadThreshold', () => {
   const markup = controls({ workSchedule: 'off' });
   expect(markup).not.toContain('Compare with previous range');

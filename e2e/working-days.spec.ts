@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
 import { expect, test } from '#e2e/fixtures.ts';
-import { HOUR_MS, openDashboard, waitingPullRequests } from '#e2e/pull-requests.ts';
+import { HOUR_MS, openDashboard, openSettings, waitingPullRequests } from '#e2e/pull-requests.ts';
 
 const DAY_MS = 24 * HOUR_MS;
 const WORKING_DAY_HOURS = 8;
@@ -175,4 +175,20 @@ test('aHolidayIsSkipped', async ({ page, data }) => {
   await openDashboard(page);
 
   await expect(hero(page).locator('.range-value')).toHaveText('2.0d');
+});
+
+test('aHolidayAddedInSettingsIsSkippedAndShownInTheScheduleLine', async ({ page, data }) => {
+  const readyAt = readyAtNineOnTheFirstOf(1);
+  const holiday = new Date(readyAt + DAY_MS).toISOString().slice(0, 10);
+  await data.setPullRequests(lastMonthWaiting([3 * WORKING_DAY_HOURS]));
+  await openWithEveryDayNineToFive(page);
+  await expect(hero(page).locator('.range-value')).toHaveText('3.0d');
+  await openSettings(page);
+
+  await page.getByLabel('Holiday date').fill(holiday);
+  await page.getByRole('button', { name: 'Add holiday' }).click();
+  await page.getByRole('button', { name: 'Apply' }).click();
+
+  await expect(hero(page).locator('.range-value')).toHaveText('2.0d');
+  await expect(page.getByText(/working time:/)).toContainText(`holidays ${holiday}`);
 });

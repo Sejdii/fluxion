@@ -1,5 +1,6 @@
 import type { RequestedWorkSchedule, Weekday, WorkSchedule } from '@fluxion/insight';
 import { defaultSchedule, shownSettings, WEEKDAYS, type DashboardSettings } from '#src/dashboard-settings.ts';
+import { Holidays } from '#src/Holidays.tsx';
 
 const DAY_LABELS: Record<Weekday, string> = {
   mon: 'Mon',
@@ -111,6 +112,7 @@ export function Settings({ settings, onChange }: SettingsProps) {
           <Days schedule={schedule} onChange={onScheduleChange} />
           <Hours schedule={schedule} onChange={onScheduleChange} />
           <TimeZone schedule={schedule} onChange={onScheduleChange} />
+          <Holidays schedule={schedule} onChange={onScheduleChange} />
         </>
       ) : null}
     </fieldset>

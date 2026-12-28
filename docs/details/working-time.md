@@ -24,6 +24,8 @@ fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:
 
 A holiday counts as non-working everywhere a weekend day does: review durations (including merged within a day), the `daily` period, the daily rate and both heatmaps. The calendar heatmap draws a holiday on a working weekday as a marked cell labelled "Holiday".
 
+In the dashboard, add and remove them in the Settings panel under **Holidays** while **Measure in working time** is on, then press **Apply**. The browser remembers them with the rest of the schedule.
+
 The dashboard HTTP API takes the same list as the `holidays` parameter. `workSchedule=off` switches holidays off too.
 
 ## Time zone and calendar dates
