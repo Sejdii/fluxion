@@ -2,6 +2,7 @@ import type { PullRequestMetricResult, WeekdayBreakdown, WeekdayDurations } from
 import { columns, type Query } from '@fluxion/insight/cli';
 import { durationCells } from '#src/cli/format-durations.ts';
 import { headerLines } from '#src/cli/format-header.ts';
+import { formatReadingJson } from '#src/cli/format-reading-json.ts';
 
 const HEADING = ['weekday', 'n', 'median', 'p90'];
 
@@ -34,18 +35,6 @@ export function formatWeekdayBreakdownTable(result: WeekdayBreakdownResult): str
   return `${headerLines(result)}${noteLines(weekdayBreakdown)}${table}`;
 }
 
-export function formatWeekdayBreakdownJson(
-  query: Query,
-  { weekdayBreakdown, range, unit, workSchedule, migration, damaged }: WeekdayBreakdownResult,
-): string {
-  const json = {
-    ...query,
-    range,
-    ...(unit ? { unit } : {}),
-    ...(workSchedule ? { workSchedule } : {}),
-    ...(migration ? { migration } : {}),
-    ...(damaged ? { damaged } : {}),
-    ...weekdayBreakdown,
-  };
-  return `${JSON.stringify(json, null, 2)}\n`;
+export function formatWeekdayBreakdownJson(query: Query, result: WeekdayBreakdownResult): string {
+  return formatReadingJson(query, result, result.weekdayBreakdown);
 }

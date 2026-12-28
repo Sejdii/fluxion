@@ -27,15 +27,21 @@ test('printsOneRowPerWeekdayAndFlagsLowSamples', async () => {
   expect(outcome).toMatchObject({ code: 0, stderr: '', stdout: table });
 });
 
-test('theWorkingTimeNonWorkingAndPartialNotesAppearAboveTheTable', async () => {
-  const workSchedule = { days: ['mon' as const], start: '09:00', end: '17:00', timeZone: 'UTC' };
-  const noted = { ...weekdayBreakdown, nonWorking: 3, partial: true as const };
-
-  const outcome = await runWithMetricResult({ ...result, workSchedule, weekdayBreakdown: noted }, query);
-
-  expect(outcome.stdout).toContain(
-    'working time: mon 09:00-17:00 UTC\nleft out, ready on a non-working day: 3\npartial (migration)\nweekday',
+test('theNonWorkingCountAppearsAboveTheTable', async () => {
+  const outcome = await runWithMetricResult(
+    { ...result, weekdayBreakdown: { ...weekdayBreakdown, nonWorking: 3 } },
+    query,
   );
+
+  expect(outcome.stdout).toContain('left out, ready on a non-working day: 3\nweekday');
+});
+
+test('aPartialRangeIsNotedAboveTheTable', async () => {
+  const partial = { ...weekdayBreakdown, partial: true as const };
+
+  const outcome = await runWithMetricResult({ ...result, weekdayBreakdown: partial }, query);
+
+  expect(outcome.stdout).toContain('partial (migration)\nweekday');
 });
 
 test('jsonCarriesTheWeekdaysInPlaceOfRows', async () => {

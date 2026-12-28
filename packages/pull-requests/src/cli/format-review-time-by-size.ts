@@ -2,6 +2,7 @@ import type { PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '#src/do
 import { columns, type Query } from '@fluxion/insight/cli';
 import { durationCells } from '#src/cli/format-durations.ts';
 import { headerLines } from '#src/cli/format-header.ts';
+import { formatReadingJson } from '#src/cli/format-reading-json.ts';
 
 const HEADING = ['lines', 'n', 'waiting median', 'waiting p90', 'total median', 'total p90'];
 
@@ -27,18 +28,6 @@ export function formatReviewTimeBySizeTable(result: ReviewTimeBySizeResult): str
   return `${headerLines(result)}${note}${columns([HEADING, ...bins.map(cellsOf)])}`;
 }
 
-export function formatReviewTimeBySizeJson(
-  query: Query,
-  { reviewTimeBySize, range, unit, workSchedule, migration, damaged }: ReviewTimeBySizeResult,
-): string {
-  const json = {
-    ...query,
-    range,
-    ...(unit ? { unit } : {}),
-    ...(workSchedule ? { workSchedule } : {}),
-    ...(migration ? { migration } : {}),
-    ...(damaged ? { damaged } : {}),
-    ...reviewTimeBySize,
-  };
-  return `${JSON.stringify(json, null, 2)}\n`;
+export function formatReviewTimeBySizeJson(query: Query, result: ReviewTimeBySizeResult): string {
+  return formatReadingJson(query, result, result.reviewTimeBySize);
 }

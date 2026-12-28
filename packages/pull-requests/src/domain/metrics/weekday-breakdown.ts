@@ -4,22 +4,20 @@ import {
   isoDateOf,
   isLowSample,
   MONDAY_FIRST,
-  summarize,
   weekdayOf,
   workingCalendarOf,
   type Coverage,
   type Weekday,
 } from '@fluxion/insight';
 import type { DistributionMeasure } from '#src/domain/metrics/distribution.ts';
+import { durationSummaryOf, type DurationSummary } from '#src/domain/metrics/duration-summary.ts';
+import type { Sample } from '#src/domain/metrics/pull-request-summary.ts';
 import type { Measurement } from '#src/domain/metrics/measurement.ts';
 import { readyForReviewAt } from '#src/domain/metrics/review-time.ts';
-import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 
-export interface WeekdayDurations {
+export interface WeekdayDurations extends DurationSummary {
   weekday: Weekday;
   n: number;
-  median?: number;
-  p90?: number;
   lowSample?: true;
 }
 
@@ -29,26 +27,18 @@ export interface WeekdayBreakdown extends Coverage {
   nonWorking?: number;
 }
 
-export interface WeekdaySample {
-  pullRequests: PullRequestActivity[];
-  coverage: Coverage;
-}
-
-function durationsOf(weekday: Weekday, hours: number[]): WeekdayDurations {
-  const median = summarize(hours, 'median');
-  const p90 = summarize(hours, 'p90');
+function weekdayDurationsOf(weekday: Weekday, hours: number[]): WeekdayDurations {
   return {
     weekday,
     n: hours.length,
-    ...(median === undefined ? {} : { median }),
-    ...(p90 === undefined ? {} : { p90 }),
+    ...durationSummaryOf(hours),
     ...(isLowSample(hours.length) ? { lowSample: true as const } : {}),
   };
 }
 
 export function weekdayBreakdownOf(
   measure: DistributionMeasure,
-  { pullRequests, coverage }: WeekdaySample,
+  { pullRequests, coverage }: Sample,
   measurement: Measurement,
 ): WeekdayBreakdown {
   const { schedule } = measurement;
@@ -62,7 +52,7 @@ export function weekdayBreakdownOf(
   const weekdays = MONDAY_FIRST.filter((weekday) => !schedule || schedule.days.includes(weekday));
   const days = weekdays.map((weekday) => {
     const onDay = working.filter(({ date }) => weekdayOf(date) === weekday);
-    return durationsOf(
+    return weekdayDurationsOf(
       weekday,
       onDay.map(({ pullRequest }) => measure(pullRequest, measurement)),
     );
