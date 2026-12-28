@@ -1,22 +1,16 @@
+import type { ProductWeb } from '@fluxion/insight/web';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   addAgent,
   fetchAgents,
   removeAgent,
   resetAgents,
-  deleteLocalCache,
-  deleteLocalCacheRepository,
   fetchGroupResult,
   fetchGroups,
-  fetchLocalCacheStorage,
-  fetchLocalCacheSummary,
-  fetchPullRequestCount,
   fetchRepositories,
   fetchServerTimeZone,
   fetchSprint,
-  saveRange,
   saveSprint,
-  turnAutoSave,
 } from './api.ts';
 import type { DashboardActions, DashboardState } from './dashboard-state.ts';
 import { createLoadSession } from './load-session.ts';
@@ -27,14 +21,7 @@ const SOURCE = {
   sprint: fetchSprint,
   saveSprint,
   groups: fetchGroups,
-  count: fetchPullRequestCount,
   result: fetchGroupResult,
-  localCache: fetchLocalCacheSummary,
-  storage: fetchLocalCacheStorage,
-  deleteRepository: deleteLocalCacheRepository,
-  deleteAll: deleteLocalCache,
-  turnAutoSave,
-  saveRange,
   agents: fetchAgents,
   addAgent,
   removeAgent,
@@ -45,9 +32,9 @@ function browserStorage(): Storage | undefined {
   return typeof localStorage === 'undefined' ? undefined : localStorage;
 }
 
-export function useDashboard(): DashboardState & DashboardActions {
+export function useDashboard(products: readonly ProductWeb[]): DashboardState & DashboardActions {
   const [session] = useState(() =>
-    createLoadSession({ source: SOURCE, storage: browserStorage(), today: () => new Date() }),
+    createLoadSession({ source: SOURCE, products, storage: browserStorage(), today: () => new Date() }),
   );
   const state = useSyncExternalStore(session.subscribe, session.getState);
   useEffect(() => session.start(), [session]);

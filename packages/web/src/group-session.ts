@@ -26,7 +26,7 @@ interface Request {
 
 type Availability = Map<string, GroupAvailability[]>;
 
-const LOADING = { loading: true, error: null, cancelled: false, pullRequestCount: null, progress: null };
+const LOADING = { loading: true, error: null, cancelled: false, loadingCount: null, progress: null };
 
 function groupsKey({ repos }: Query): string {
   return [...repos].sort().join(',');

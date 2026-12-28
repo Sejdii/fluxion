@@ -11,6 +11,7 @@ import { Strip } from '../src/Strip.tsx';
 import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.ts';
 import { presented } from './builders/presentation.ts';
 import { aSummary } from './builders/summary.ts';
+import { PR } from './builders/products.ts';
 
 const comments = aDashboardMetric({
   ...presented('comments', { name: 'Comments' }),
@@ -28,7 +29,7 @@ const comments = aDashboardMetric({
 });
 
 function strip(metric: DashboardMetric): string {
-  return renderToStaticMarkup(<Strip metric={metric} day={CLOCK_DAY} />);
+  return renderToStaticMarkup(<Strip product={PR} metric={metric} day={CLOCK_DAY} />);
 }
 
 function dashboardWith(overrides: Partial<Dashboard>): Dashboard {
@@ -46,17 +47,19 @@ function migratedWith(migration: MigrationFacts): Partial<Dashboard> {
 }
 
 function detail(overrides: Partial<Dashboard>): string {
-  return renderToStaticMarkup(<Detail noun="merged PRs" dashboard={dashboardWith(overrides)} metric={comments} />);
+  return renderToStaticMarkup(
+    <Detail product={PR} noun="merged PRs" dashboard={dashboardWith(overrides)} metric={comments} />,
+  );
 }
 
 function topBar(overrides: Partial<Dashboard>): string {
   return renderToStaticMarkup(
     <TopBar
+      product={PR}
       dashboard={dashboardWith(overrides)}
       noun="merged PRs"
       controls={null}
       onRefresh={() => undefined}
-      onStorage={() => undefined}
     />,
   );
 }
@@ -68,6 +71,7 @@ test('everyStatisticOfAPartialRangeSaysSo', () => {
 test('theRailSaysThatAValueIsPartial', () => {
   const markup = renderToStaticMarkup(
     <Rail
+      product={PR}
       metrics={[comments]}
       selectedId="comments"
       onSelect={() => undefined}
@@ -81,7 +85,7 @@ test('theRailSaysThatAValueIsPartial', () => {
 });
 
 test('aPeriodWithNoCountedDaysShowsNoNumbersInTheDataTable', () => {
-  const markup = renderToStaticMarkup(<DataTable metric={comments} day={CLOCK_DAY} />);
+  const markup = renderToStaticMarkup(<DataTable product={PR} metric={comments} day={CLOCK_DAY} />);
 
   expect(markup).toContain('<tr><td>2026-03 partial (migration)</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>');
 });

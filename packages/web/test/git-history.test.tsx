@@ -4,13 +4,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Detail } from '../src/Detail.tsx';
 import { Rail } from '../src/Rail.tsx';
-import { DataTable } from '../src/DataTable.tsx';
 import { railMetricsOf } from '../src/metrics.ts';
 import { CLOCK_DAY } from '../src/working-day.ts';
 import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from './builders/git-dashboard.ts';
 import { presented } from './builders/presentation.ts';
 import { aSummary } from './builders/summary.ts';
 import { aTrend } from './builders/trend.ts';
+import { ON_GIT } from './builders/products.ts';
+import { dataTable } from './builders/git-table.tsx';
 
 const LINES: MetricChart = {
   title: 'Lines changed',
@@ -82,7 +83,7 @@ function draw(overrides: Partial<GitDashboard> = {}, shown = 'linesChanged'): st
   const dashboard = { ...git, ...overrides };
   const selected = dashboard.metrics.find(({ id }) => id === shown) ?? dashboard.metrics[0];
   if (!selected) throw new Error('No such metric');
-  return renderToStaticMarkup(<Detail noun="commits" dashboard={dashboard} metric={selected} />);
+  return renderToStaticMarkup(<Detail {...ON_GIT} noun="commits" dashboard={dashboard} metric={selected} />);
 }
 
 function notice(tone: NoticePanel['tone'], text: string): NoticePanel {
@@ -92,6 +93,7 @@ function notice(tone: NoticePanel['tone'], text: string): NoticePanel {
 function rail(chosen: Record<string, string> = {}): string {
   return renderToStaticMarkup(
     <Rail
+      {...ON_GIT}
       metrics={railMetricsOf([...metrics].reverse(), chosen)}
       selectedId="linesChanged"
       onSelect={() => undefined}
@@ -240,16 +242,14 @@ test('aPartialPeriodOfCommitsIsNotCalledAMigration', () => {
 
 test('theDataTableOfTheDailyRateOfCommitsCarriesTheRate', () => {
   const rows = [aGitDashboardRow({ period: '2026-03', n: 3, values: { total: 0.1 } })];
-  const table = renderToStaticMarkup(
-    <DataTable metric={metric('commitsPerDay', 'commits/day', 0.1, { rows })} day={CLOCK_DAY} />,
-  );
+  const table = dataTable(metric('commitsPerDay', 'commits/day', 0.1, { rows }));
 
   expect(table).toContain('<th>Commits</th><th>Daily rate of commits</th>');
   expect(table).toContain('<td>3</td><td>0.1</td>');
 });
 
 test('theDataTableOfCommitsShowsTheCountOnce', () => {
-  const table = renderToStaticMarkup(<DataTable metric={metric('commits', 'commits', 22)} day={CLOCK_DAY} />);
+  const table = dataTable(metric('commits', 'commits', 22));
 
   expect(table.match(/<th>/g)).toHaveLength(2);
 });
@@ -284,7 +284,7 @@ test('theRevertRateIsShownAsAPercentageWithItsCounts', () => {
 });
 
 test('theDataTableOfTheRevertRateShowsAGapForAPeriodWithoutCommits', () => {
-  const table = renderToStaticMarkup(<DataTable metric={revertRate()} day={CLOCK_DAY} />);
+  const table = dataTable(revertRate());
 
   expect(table).toContain('<td>2026-03</td><td>125</td><td>3.2%</td><td>4 of 125 commits</td>');
   expect(table).toContain('<td>2026-04</td><td>0</td><td>—</td><td>—</td>');
@@ -292,7 +292,7 @@ test('theDataTableOfTheRevertRateShowsAGapForAPeriodWithoutCommits', () => {
 
 test('aShareMetricOfPullRequestsIsNotDrawnAsTheRevertRate', () => {
   const commented = { ...metric('commentedPrs', 'share', 50), singleValue: aSummary({ n: 4, values: { share: 50 } }) };
-  const table = renderToStaticMarkup(<DataTable metric={commented} day={CLOCK_DAY} />);
+  const table = dataTable(commented);
 
   expect(table).not.toContain('Revert commits');
 });

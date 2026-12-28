@@ -1,5 +1,5 @@
 import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
-import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
+import type { ProductSession, ProductWeb } from '@fluxion/insight/web';
 import type { RepositoryOption } from '@fluxion/workspace';
 import { NO_AGENTS, type AgentActions, type AgentSource, type AgentState } from './agent-session.ts';
 import type { LoadOptions } from './api.ts';
@@ -18,28 +18,19 @@ export interface DashboardState
   results: GroupResults;
   error: string | null;
   loading: boolean;
-  pullRequestCount: number | null;
+  loadingCount: number | null;
   progress: DashboardProgress | null;
-  localCache: LocalCacheSummary | null;
-  saving: boolean;
-  localCacheError: string | null;
-  storageOpen: boolean;
-  storage: LocalCacheStorage | null;
   sprint: ShownSprint | null;
   sprintError: string | null;
 }
 
 export interface DashboardActions extends AgentActions, ZoomActions {
+  products: readonly ProductWeb[];
+  productSessions: ReadonlyMap<string, ProductSession>;
   openGroup(id: string): void;
   refresh(): void;
   retry(): void;
   cancel(): void;
-  saveRange(): void;
-  turnAutoSave(on: boolean): void;
-  openStorage(): void;
-  closeStorage(): void;
-  deleteRepository(name: string): void;
-  deleteAll(): void;
   saveSprint(start: string, end: string): void;
 }
 
@@ -49,14 +40,7 @@ export interface DashboardSource extends AgentSource {
   sprint(timeZone?: string): Promise<ShownSprint | null>;
   saveSprint(start: string, end: string, timeZone?: string): Promise<ShownSprint>;
   groups(repos: string[], refresh: boolean): Promise<GroupAvailability[]>;
-  count(query: GroupQuery): Promise<number>;
   result(group: string, query: GroupQuery, refresh: boolean, options?: LoadOptions): Promise<GroupResult>;
-  localCache(): Promise<LocalCacheSummary>;
-  turnAutoSave(on: boolean): Promise<LocalCacheSummary>;
-  saveRange(query: GroupQuery): Promise<LocalCacheCoverage>;
-  storage(): Promise<LocalCacheStorage>;
-  deleteRepository(name: string): Promise<LocalCacheStorage>;
-  deleteAll(): Promise<LocalCacheStorage>;
 }
 
 export interface LoadSession extends DashboardActions {
@@ -75,13 +59,8 @@ export const INITIAL: DashboardState = {
   results: {},
   error: null,
   loading: true,
-  pullRequestCount: null,
+  loadingCount: null,
   progress: null,
-  localCache: null,
-  saving: false,
-  localCacheError: null,
-  storageOpen: false,
-  storage: null,
   sprint: null,
   sprintError: null,
   zoomHistory: [],

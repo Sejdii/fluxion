@@ -1,17 +1,11 @@
-import type {
-  GroupMetric as DashboardMetric,
-  GroupRow as DashboardRow,
-  QueryPeriod,
-  TrendEnd,
-  TrendFigure,
-  TrendPoint,
-} from '@fluxion/insight';
+import type { QueryPeriod, TrendEnd, TrendFigure, TrendPoint } from '@fluxion/insight';
 import type { ChartTrend } from '@fluxion/chart';
+import type { Tone, TrendSubject } from '@fluxion/insight/web';
 import { formatValue } from './format.ts';
 import { preferenceOf, wordsOf } from './metrics.ts';
 import type { WorkingDay } from './working-day.ts';
 
-export type Tone = 'good' | 'bad' | 'neutral';
+export type { Tone, TrendSubject };
 
 interface TrendEnds {
   first: string;
@@ -26,11 +20,6 @@ export interface TrendView {
   ends: TrendEnds | null;
   note: string | null;
 }
-
-export type TrendSubject = Pick<DashboardMetric, 'unit' | 'trend'> & {
-  rows: Omit<DashboardRow, 'since' | 'until'>[];
-  presentation: Pick<DashboardMetric['presentation'], 'preference' | 'words'>;
-};
 
 const PERIOD_UNITS: Record<QueryPeriod, string> = {
   daily: 'day',

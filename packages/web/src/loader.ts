@@ -1,6 +1,5 @@
 import type { DashboardProgress, GroupAvailability, GroupResult } from '@fluxion/insight';
-import type { LocalCacheSummary } from '@fluxion/pull-requests';
-import type { GroupQuery, Query } from './query.ts';
+import type { Query } from './query.ts';
 import type { Ticket } from './session-store.ts';
 import type { ZoomStep } from './zoom-session.ts';
 
@@ -12,26 +11,10 @@ export interface OpeningState {
   loading: boolean;
   error: string | null;
   query: Query | null;
-  pullRequestCount: number | null;
+  loadingCount: number | null;
   progress: DashboardProgress | null;
   zoomHistory: ZoomStep[];
 }
-
-export interface HookContext {
-  source: {
-    count(query: GroupQuery): Promise<number>;
-    localCache(): Promise<LocalCacheSummary>;
-  };
-  store: { update(change: { localCache: LocalCacheSummary }): void };
-}
-
-export interface LoaderHooks {
-  fetching?(context: HookContext, query: GroupQuery, ticket: Ticket<OpeningState>): void;
-  loaded?(context: HookContext): void;
-  keepsLocalCache?: true;
-}
-
-export type GroupHooks = Readonly<Record<string, LoaderHooks>>;
 
 export interface OpensGroup {
   open(query: Query, refresh: boolean, ticket: Ticket<OpeningState>): void;

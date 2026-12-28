@@ -77,7 +77,7 @@ The one place that says what a metric is and how it differs from other metrics: 
 _Avoid_: Metric config, metric metadata
 
 **View kind**:
-The way the dashboard draws a metric that the usual chart, strip and table do not fit, declared by the metric definition. The dashboard draws kinds, never a particular metric.
+The way the dashboard draws a metric that the usual chart, strip and table do not fit, declared by the metric definition. The product that owns the metric provides the drawing for its kind, and the dashboard chooses it by kind, never by metric.
 _Avoid_: Metric type, special view
 
 **Metric option**:
@@ -89,7 +89,7 @@ Another reading of a metric that the dashboard offers as a switch on one chart, 
 _Avoid_: Sub-metric, derived metric
 
 **Panel**:
-An extra part of a group's result, next to its metrics, or of one metric (a **metric panel**), drawn by the dashboard according to its kind. The dashboard draws kinds of panel, never a particular group or metric.
+An extra part of a group's result, next to its metrics, or of one metric (a **metric panel**), drawn by the dashboard according to its kind, with a drawing that the product provides. The dashboard chooses by kind of panel, never by group or metric.
 _Avoid_: Widget, group view
 
 **Review waiting time**:

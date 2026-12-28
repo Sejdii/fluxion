@@ -1,7 +1,7 @@
 import type { LocalCacheCoverage } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { LocalCacheStrip } from '../src/LocalCacheStrip.tsx';
+import { LocalCacheStrip } from '@fluxion/pull-requests/web';
 import { aLocalCacheCoverage, aLocalCacheSummary } from './builders/local-cache.ts';
 
 const months = ['2026-09', '2026-10', '2026-11'];

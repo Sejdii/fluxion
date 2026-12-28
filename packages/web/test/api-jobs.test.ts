@@ -1,5 +1,8 @@
 import { expect, test, vi } from 'vitest';
-import { fetchGroupResult, saveRange } from '../src/api.ts';
+import { fetchGroupResult, runJob } from '../src/api.ts';
+import { queryString } from '../src/query.ts';
+import { httpSource } from '@fluxion/pull-requests/web';
+import { KIT } from '../src/kit.tsx';
 import type { Query } from '../src/query.ts';
 
 const query: Omit<Query, 'onlyAuthor'> = {
@@ -90,7 +93,10 @@ test('pollingGivesUpAfterThreeFailuresInARow', async () => {
 test('savingARangeIsAJobPolledUntilItAnswersTheCoverage', async () => {
   const requests = serve(answer(202, { jobId: 'save-1', progress: null }), answer(200, { months: [] }));
 
-  const coverage = await saveRange(query, { pollMs: 0 });
+  const coverage = await httpSource({
+    ...KIT,
+    job: <T>(path: string, asked: string) => runJob<T>(path, asked, { pollMs: 0 }),
+  }).saveRange(queryString(query, false));
 
   expect([coverage, requests]).toEqual([
     { months: [] },

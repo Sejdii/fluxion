@@ -1,6 +1,5 @@
 import type { ReviewTimeMap, ReviewTimeMapPoint, ReviewTimeMedians } from '@fluxion/pull-requests';
-import { formatValue } from './format.ts';
-import type { WorkingDay } from './working-day.ts';
+import type { WorkingDay } from '@fluxion/insight/web';
 
 export const FRAME = { width: 760, left: 64, right: 24, top: 28, plotBottom: 316, laneTop: 336, laneBottom: 384 };
 export const FRAME_HEIGHT = 440;
@@ -70,12 +69,12 @@ export function shareOnAxis(axis: LogAxis, value: number): number {
 }
 
 export function tickLabelOf(tick: number, day: WorkingDay): string {
-  if (tick < day.hours) return formatValue('hours', tick, day);
+  if (tick < day.hours) return day.format('hours', tick);
   return `${Number((tick / day.hours).toFixed(1))}d`;
 }
 
 export function durationOf(value: number | null, day: WorkingDay): string {
-  return formatValue('hours', value, day);
+  return day.format('hours', value);
 }
 
 function plural(count: number, word: string): string {

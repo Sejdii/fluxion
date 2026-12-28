@@ -8,6 +8,8 @@ import { aLocalCacheStorage } from './builders/local-cache.ts';
 import { aShownSprint } from './builders/sprint.ts';
 import { byGroup, fakeSource } from './fake-source.ts';
 import { memoryStorage } from './memory-storage.ts';
+import { pullRequestsOver } from './builders/products.ts';
+import type { PullRequestsSession } from '@fluxion/pull-requests/web';
 
 const today = new Date('2026-11-22T15:00:00Z');
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -32,16 +34,17 @@ function sourceWith(calls: string[], ids: string[]) {
 
     saveSprint: async () => aShownSprint(),
     addAgent: async () => [],
-    deleteAll: async () => aLocalCacheStorage(),
   });
 }
 
 async function started(ids = ['pr', 'git']) {
   const calls: string[] = [];
-  const session = createLoadSession({ source: sourceWith(calls, ids), storage: memoryStorage(), today: () => today });
+  const { products, cache } = pullRequestsOver({ deleteAll: async () => aLocalCacheStorage() });
+  const source = sourceWith(calls, ids);
+  const session = createLoadSession({ source, products, storage: memoryStorage(), today: () => today });
   session.start();
   await settle();
-  return { session, calls };
+  return { session, calls, cache };
 }
 
 async function after(session: LoadSession, action: (session: LoadSession) => void): Promise<void> {
@@ -49,25 +52,25 @@ async function after(session: LoadSession, action: (session: LoadSession) => voi
   await settle();
 }
 
-async function bothLoadedThen(open: string, action: (session: LoadSession) => void) {
+async function bothLoadedThen(open: string, action: (session: LoadSession, cache: PullRequestsSession) => void) {
   const context = await started();
   const other = open === 'pr' ? 'git' : 'pr';
   await after(context.session, (session) => session.openGroup(other));
   await after(context.session, (session) => session.openGroup(open));
-  await after(context.session, action);
+  await after(context.session, (session) => action(session, context.cache()));
   context.calls.length = 0;
   await after(context.session, (session) => session.openGroup(other));
   return context.calls;
 }
 
 test('deletingFromTheLocalCacheKeepsTheGitHistory', async () => {
-  const calls = await bothLoadedThen('pr', (session) => session.deleteAll());
+  const calls = await bothLoadedThen('pr', (_, cache) => cache.deleteAll());
 
   expect(calls).toEqual([]);
 });
 
 test('deletingFromTheLocalCacheForgetsThePullRequests', async () => {
-  const calls = await bothLoadedThen('git', (session) => session.deleteAll());
+  const calls = await bothLoadedThen('git', (_, cache) => cache.deleteAll());
 
   expect(calls).toContain('pr');
 });

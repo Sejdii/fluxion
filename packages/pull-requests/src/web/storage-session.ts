@@ -1,6 +1,6 @@
 import type { LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
 
-interface StorageState {
+export interface StorageState {
   storageOpen: boolean;
   storage: LocalCacheStorage | null;
   localCache: LocalCacheSummary | null;

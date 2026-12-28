@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { QueryPeriod, SharePanel } from '@fluxion/insight';
+import type { WebKit, WorkingDay } from '@fluxion/insight/web';
 import { barsOf, shareText, trendSubjectOf, type ShareBar } from './share-panel.ts';
-import { trendViewOf } from './trend.ts';
-import type { WorkingDay } from './working-day.ts';
 
 function Bar({ bar, onHover }: { bar: ShareBar; onHover(bar: ShareBar | null): void }) {
   const classes = ['share-bar', bar.lowSample ? 'low' : '', bar.inProgress ? 'in-progress' : ''];
@@ -32,10 +31,11 @@ interface FigureProps {
   panel: SharePanel;
   period: QueryPeriod;
   day: WorkingDay;
+  kit: Pick<WebKit, 'trendView'>;
 }
 
-function Head({ panel, period, day }: FigureProps) {
-  const view = trendViewOf(trendSubjectOf(panel), period, day);
+function Head({ panel, period, day, kit }: FigureProps) {
+  const view = kit.trendView(trendSubjectOf(panel), period, day);
   const { singleValue } = panel;
   return (
     <figcaption className="distribution-head">

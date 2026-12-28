@@ -1,8 +1,7 @@
 import type { AgentEntry } from '@fluxion/people';
 import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
-import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheSummary } from '@fluxion/pull-requests';
 import type { RepositoryOption } from '@fluxion/workspace';
-import { countQueryString, queryString, type GroupQuery } from './query.ts';
+import { queryString, type GroupQuery } from './query.ts';
 
 const GATEWAY_TIMEOUTS = [502, 504];
 const HTTP_ACCEPTED = 202;
@@ -24,6 +23,10 @@ async function bodyOf<T>(response: Response): Promise<T> {
   if (typeof body === 'object' && body !== null && 'error' in body) throw new Error(String(body.error));
   if (!response.ok) throw failure(response);
   return body as T;
+}
+
+export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+  return bodyOf<T>(await (init ? fetch(url, init) : fetch(url)));
 }
 
 export interface LoadOptions {
@@ -71,7 +74,7 @@ async function poll(jobUrl: string, signal: AbortSignal | undefined, pollMs: num
   }
 }
 
-async function runJob<T>(jobsPath: string, query: string, options: LoadOptions): Promise<T> {
+export async function runJob<T>(jobsPath: string, query: string, options: LoadOptions = {}): Promise<T> {
   const { signal, onProgress, pollMs = JOB_POLL_MS } = options;
   let response = await fetch(`${jobsPath}?${query}`, { method: 'POST', ...(signal ? { signal } : {}) });
   while (response.status === HTTP_ACCEPTED) {
@@ -89,40 +92,6 @@ export function fetchGroupResult(
   options: LoadOptions = {},
 ): Promise<GroupResult> {
   return runJob<GroupResult>(`/api/${group}/jobs`, queryString(query, refresh), options);
-}
-
-export function saveRange(query: GroupQuery, options: LoadOptions = {}): Promise<LocalCacheCoverage> {
-  return runJob<LocalCacheCoverage>('/api/local-cache/jobs', queryString(query, false), options);
-}
-
-export async function fetchLocalCacheSummary(): Promise<LocalCacheSummary> {
-  return bodyOf<LocalCacheSummary>(await fetch('/api/local-cache'));
-}
-
-export async function fetchLocalCacheStorage(): Promise<LocalCacheStorage> {
-  return bodyOf<LocalCacheStorage>(await fetch('/api/local-cache/storage'));
-}
-
-export async function deleteLocalCacheRepository(name: string): Promise<LocalCacheStorage> {
-  const response = await fetch(`/api/local-cache/repositories?name=${encodeURIComponent(name)}`, { method: 'DELETE' });
-  return bodyOf<LocalCacheStorage>(response);
-}
-
-export async function deleteLocalCache(): Promise<LocalCacheStorage> {
-  return bodyOf<LocalCacheStorage>(await fetch('/api/local-cache', { method: 'DELETE' }));
-}
-
-export async function turnAutoSave(on: boolean): Promise<LocalCacheSummary> {
-  const response = await fetch('/api/local-cache/auto-save', {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ on }),
-  });
-  return bodyOf<LocalCacheSummary>(response);
-}
-
-export async function fetchPullRequestCount(query: GroupQuery): Promise<number> {
-  return (await bodyOf<{ count: number }>(await fetch(`/api/pr/count?${countQueryString(query)}`))).count;
 }
 
 export async function fetchServerTimeZone(): Promise<string | null> {

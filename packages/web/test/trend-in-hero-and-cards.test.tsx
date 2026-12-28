@@ -8,6 +8,7 @@ import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboar
 import { presented } from './builders/presentation.ts';
 import { aSummary } from './builders/summary.ts';
 import { aTrend } from './builders/trend.ts';
+import { PR } from './builders/products.ts';
 
 const firstMonths = { periods: ['2026-01', '2026-02', '2026-03'], value: 14 };
 const lastMonths = { periods: ['2026-10', '2026-11', '2026-12'], value: 8.7 };
@@ -34,12 +35,13 @@ function metric(id: string, trend: Trend): DashboardMetric {
 
 function detail(shown: DashboardMetric, period: QueryPeriod = 'monthly'): string {
   const dashboard = aDashboard({ period, n: 40, metrics: [shown] });
-  return renderToStaticMarkup(<Detail noun="merged PRs" dashboard={dashboard} metric={shown} />);
+  return renderToStaticMarkup(<Detail product={PR} noun="merged PRs" dashboard={dashboard} metric={shown} />);
 }
 
 function card(shown: DashboardMetric): string {
   return renderToStaticMarkup(
     <Rail
+      product={PR}
       metrics={[shown]}
       selectedId={shown.id}
       onSelect={() => undefined}

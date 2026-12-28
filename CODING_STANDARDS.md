@@ -21,7 +21,7 @@ These rules apply to all automated tests.
 ### Preferred Style: Sociable
 
 - Unit tests should be sociable. A solitary unit test is acceptable only when a sociable test is not practical.
-- A sociable unit test should call the public API of the unit. It shouldn't call internal classes directly. In `web`, `cli` and the `adapters` part of a module, what counts as the public API is a matter of judgment.
+- A sociable unit test should call the public API of the unit. It shouldn't call internal classes directly. In `web`, `cli` and the `adapters` and `web` parts of a module, what counts as the public API is a matter of judgment.
 - The unit should be tested as a group of classes. There shouldn't be one test class for each production class.
 - Collaborators that are inside the unit should be real implementations.
 - An external system that the test needs as state (for example, a repository) should be replaced by a simple in-memory substitute. The substitute should be updated when the real adapter changes.
@@ -57,6 +57,7 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - In `web`, `cli` and `server`, tests import the production code of their own package from `src`.
 - In `server`, tests import only the public entry point, `src/index.ts`.
 - A module keeps the tests of its parts in `test/domain`, `test/adapters` and `test/http`. Inside them, a test sits in the folder that matches its source folder.
+- The `web` part of a module is tested together with the frame that mounts it, in the tests of `web`. Those tests import it from its entry point.
 
 ### What Not to Unit Test
 

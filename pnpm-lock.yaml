@@ -309,10 +309,16 @@ importers:
       commander:
         specifier: ^15.1.0
         version: 15.1.0
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
     devDependencies:
       '@fluxion/test-git':
         specifier: workspace:*
         version: link:../test-git
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
 
   packages/github:
     dependencies:
@@ -331,6 +337,10 @@ importers:
       hono:
         specifier: ^5.0.4
         version: 5.0.4
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
 
   packages/people:
     dependencies:
@@ -346,6 +356,9 @@ importers:
       '@commander-js/extra-typings':
         specifier: ^15.1.0
         version: 15.1.0(commander@15.1.0)
+      '@fluxion/chart':
+        specifier: workspace:*
+        version: link:../chart
       '@fluxion/github':
         specifier: workspace:*
         version: link:../github
@@ -364,6 +377,9 @@ importers:
       hono:
         specifier: ^5.0.4
         version: 5.0.4
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -371,6 +387,9 @@ importers:
       '@fluxion/test-git':
         specifier: workspace:*
         version: link:../test-git
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
 
   packages/server:
     dependencies:

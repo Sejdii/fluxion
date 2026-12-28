@@ -1,68 +1,48 @@
-import type { LocalCacheSummary } from '@fluxion/pull-requests';
-import type { Panel } from '@fluxion/insight';
+import type { NoticePanel, Panel } from '@fluxion/insight';
+import type { PanelDrawer, ProductSession, ProductWeb } from '@fluxion/insight/web';
 import { Fragment, type ReactNode } from 'react';
-import { DamagedEntriesNotice } from './DamagedEntries.tsx';
-import { LocalCacheStrip } from './LocalCacheStrip.tsx';
-import { MigrationNotice, migrationStatus } from './Migration.tsx';
-import type { PanelOf, ResultKind } from './panel-of-kind.ts';
 
-export interface LocalCacheControls {
-  summary: LocalCacheSummary | null;
-  saving: boolean;
-  error: string | null;
-  onSave(): void;
-  onAutoSave(on: boolean): void;
-}
-
-interface Drawer<P extends Panel> {
-  chip?(panel: P): ReactNode;
-  strip?(panel: P, controls: LocalCacheControls): ReactNode;
-  body?(panel: P): ReactNode;
-}
-
-const DRAWERS: { [K in ResultKind]: Drawer<PanelOf<K>> } = {
-  notice: {
-    body: ({ tone, text }) => (
-      <div className={`notice notice-${tone}`} role="note">
-        <p>{text}</p>
-      </div>
-    ),
-  },
-  'damaged-entries': { body: ({ damaged }) => <DamagedEntriesNotice damaged={damaged} /> },
-  migration: {
-    chip: ({ migration }) => {
-      const applied = migrationStatus(migration);
-      return applied ? <span className="chip">{applied}</span> : null;
-    },
-    body: ({ migration }) => <MigrationNotice migration={migration} />,
-  },
-  'local-cache': {
-    strip: ({ coverage }, controls) => <LocalCacheStrip coverage={coverage} {...controls} />,
-  },
+const NOTICE: PanelDrawer<NoticePanel> = {
+  body: ({ tone, text }) => (
+    <div className={`notice notice-${tone}`} role="note">
+      <p>{text}</p>
+    </div>
+  ),
 };
 
-function drawerOf(panel: Panel): Drawer<Panel> {
-  return Object.hasOwn(DRAWERS, panel.kind) ? (DRAWERS[panel.kind as ResultKind] as Drawer<Panel>) : {};
+function drawerOf({ panels }: ProductWeb, { kind }: Panel): PanelDrawer {
+  const drawers: Record<string, PanelDrawer> = { notice: NOTICE as PanelDrawer, ...panels };
+  return Object.hasOwn(drawers, kind) ? (drawers[kind] as PanelDrawer) : {};
 }
 
 interface PanelsProps {
   panels: readonly Panel[] | undefined;
+  product: ProductWeb;
 }
 
-function drawn(panels: readonly Panel[] | undefined, draw: (drawer: Drawer<Panel>, panel: Panel) => ReactNode) {
-  return panels?.map((panel, index) => (
-    <Fragment key={`${panel.kind}-${index}`}>{draw(drawerOf(panel), panel)}</Fragment>
-  ));
+function drawn(panels: readonly Panel[] | undefined, draw: (panel: Panel) => ReactNode) {
+  return panels?.map((panel, index) => <Fragment key={`${panel.kind}-${index}`}>{draw(panel)}</Fragment>);
 }
 
-export function PanelChips({ panels }: PanelsProps) {
-  return <>{drawn(panels, (drawer, panel) => drawer.chip?.(panel))}</>;
+export function PanelChips({ panels, product }: PanelsProps) {
+  return <>{drawn(panels, (panel) => drawerOf(product, panel).chip?.(panel))}</>;
 }
 
-export function PanelStrips({ panels, controls }: PanelsProps & { controls: LocalCacheControls }) {
-  return <>{drawn(panels, (drawer, panel) => drawer.strip?.(panel, controls))}</>;
+export function PanelBodies({ panels, product }: PanelsProps) {
+  return <>{drawn(panels, (panel) => drawerOf(product, panel).body?.(panel))}</>;
 }
 
-export function PanelBodies({ panels }: PanelsProps) {
-  return <>{drawn(panels, (drawer, panel) => drawer.body?.(panel))}</>;
+export function PanelStrips({
+  panels,
+  session,
+}: Pick<PanelsProps, 'panels'> & { session: ProductSession | undefined }) {
+  const strips = session?.strips ?? {};
+  return (
+    <>
+      {drawn(panels, (panel) => {
+        const Strip = Object.hasOwn(strips, panel.kind) ? strips[panel.kind] : undefined;
+        return Strip ? <Strip panel={panel} /> : null;
+      })}
+    </>
+  );
 }

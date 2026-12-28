@@ -9,6 +9,7 @@ import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboar
 import { presented } from './builders/presentation.ts';
 import { aSummary } from './builders/summary.ts';
 import { aTrend } from './builders/trend.ts';
+import { PR } from './builders/products.ts';
 
 const waiting = aDashboardMetric({
   ...presented('reviewWaitingTime', {
@@ -41,7 +42,7 @@ function detail(metric: DashboardMetric, overrides: Partial<Dashboard> = {}): st
     metrics: [metric],
     ...overrides,
   });
-  return renderToStaticMarkup(<Detail noun="merged PRs" dashboard={dashboard} metric={metric} />);
+  return renderToStaticMarkup(<Detail product={PR} noun="merged PRs" dashboard={dashboard} metric={metric} />);
 }
 
 function statText(markup: string, label: string): string {
@@ -57,6 +58,7 @@ function statText(markup: string, label: string): string {
 function rail(metric: DashboardMetric): string {
   return renderToStaticMarkup(
     <Rail
+      product={PR}
       metrics={[metric]}
       selectedId={metric.id}
       onSelect={() => undefined}

@@ -7,7 +7,8 @@
     ".": "./src/domain/index.ts",
     "./adapters": "./src/adapters/index.ts",
     "./http": "./src/http/index.ts",
-    "./cli": "./src/cli/index.ts"
+    "./cli": "./src/cli/index.ts",
+    "./web": "./src/web/index.ts"
   },
   "imports": {
     "#src/*": "./src/*",
@@ -17,5 +18,8 @@
     "@commander-js/extra-typings": "^15.1.0",
     "commander": "^15.1.0",
     "hono": "^5.0.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4"
   }
 }

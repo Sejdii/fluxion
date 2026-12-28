@@ -1,9 +1,10 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
+import type { ProductWeb } from '@fluxion/insight/web';
 import type { KeyboardEvent } from 'react';
 import { useRef } from 'react';
 import { RailSkeleton } from './Loading.tsx';
 import { Sparkline } from '@fluxion/chart';
-import { formatValue, PARTIAL_LABEL } from './format.ts';
+import { formatValue } from './format.ts';
 import { variantNoteOf } from './chart-variants.ts';
 import { chartPeriodsOf, headlineOf, isTotal, titleOf } from './metrics.ts';
 import { trendLabelOf } from './trend.ts';
@@ -16,9 +17,11 @@ interface RailProps {
   loading: boolean;
   placeholders: number;
   day: WorkingDay;
+  product: ProductWeb;
 }
 
 interface RowProps {
+  partialLabel: string;
   metric: DashboardMetric;
   selected: boolean;
   day: WorkingDay;
@@ -34,26 +37,28 @@ function lowSampleNote(metric: DashboardMetric): string | null {
   return metric.singleValue.lowSample ? 'low sample' : null;
 }
 
-function partialNote(metric: DashboardMetric): string | null {
-  return metric.singleValue.partial ? PARTIAL_LABEL : null;
+function partialNote(metric: DashboardMetric, partialLabel: string): string | null {
+  return metric.singleValue.partial ? partialLabel : null;
 }
 
-function accessibleName(metric: DashboardMetric, day: WorkingDay): string {
+function accessibleName(metric: DashboardMetric, day: WorkingDay, partialLabel: string): string {
   return [
     titleOf(metric),
     variantNoteOf(metric),
     headlineValue(metric, day),
     `trend ${trendLabelOf(metric).text}`,
     lowSampleNote(metric),
-    partialNote(metric),
+    partialNote(metric, partialLabel),
   ]
     .filter(Boolean)
     .join(', ');
 }
 
-function CardTrend({ metric }: { metric: DashboardMetric }) {
+function CardTrend({ metric, partialLabel }: { metric: DashboardMetric; partialLabel: string }) {
   const trend = trendLabelOf(metric);
-  const notes = [variantNoteOf(metric), lowSampleNote(metric), partialNote(metric)].filter(Boolean).join(', ');
+  const notes = [variantNoteOf(metric), lowSampleNote(metric), partialNote(metric, partialLabel)]
+    .filter(Boolean)
+    .join(', ');
   return (
     <span className="card-foot">
       <span className={`card-trend change-${trend.tone}`}>{trend.text}</span>
@@ -62,20 +67,20 @@ function CardTrend({ metric }: { metric: DashboardMetric }) {
   );
 }
 
-function RailRow({ metric, selected, day, onSelect, setRef }: RowProps) {
+function RailRow({ metric, selected, day, onSelect, setRef, partialLabel }: RowProps) {
   return (
     <div
       ref={setRef}
       role="option"
       aria-selected={selected}
-      aria-label={accessibleName(metric, day)}
+      aria-label={accessibleName(metric, day, partialLabel)}
       tabIndex={selected ? 0 : -1}
       className={`${selected ? 'card selected' : 'card'} tone-${trendLabelOf(metric).tone}`}
       onClick={onSelect}
     >
       <span className="card-name">{titleOf(metric)}</span>
       <span className="card-value num">{headlineValue(metric, day)}</span>
-      <CardTrend metric={metric} />
+      <CardTrend metric={metric} partialLabel={partialLabel} />
       <Sparkline kind={isTotal(metric) ? 'bars' : 'line'} periods={chartPeriodsOf(metric)} />
     </div>
   );
@@ -117,6 +122,7 @@ export function Rail(props: RailProps) {
               metric={metric}
               selected={metric.id === selectedId}
               day={day}
+              partialLabel={props.product.partialLabel}
               onSelect={() => onSelect(metric)}
               setRef={(element) => {
                 rows.current[index] = element;
