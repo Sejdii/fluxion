@@ -119,5 +119,5 @@ test('aMetricWithoutADistributionRejectsItAsAnUnsupportedStatistic', async () =>
 test('reviewWaitingTimeListsDistributionAmongItsStatistics', () => {
   const metric = listMetrics().find((summary) => summary.id === 'reviewWaitingTime');
 
-  expect(metric?.statistics).toEqual(['median', 'p90', 'distribution']);
+  expect(metric?.statistics).toEqual(['median', 'p90', 'distribution', 'weekdays']);
 });

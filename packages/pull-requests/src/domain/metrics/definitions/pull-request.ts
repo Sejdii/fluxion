@@ -78,6 +78,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     inWorkingTime: true,
     perPullRequest: true,
     distribution: reviewWaitingHours,
+    weekdayBreakdown: reviewWaitingHours,
     readsAgents: true,
     options: [metricOption('includeAgents')],
     calculate: (pullRequests, statistic, measurement) =>

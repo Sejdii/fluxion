@@ -14,16 +14,23 @@ import {
   formatReviewTimeBySizeTable,
   hasReviewTimeBySize,
 } from '#src/cli/format-review-time-by-size.ts';
+import {
+  formatWeekdayBreakdownJson,
+  formatWeekdayBreakdownTable,
+  hasWeekdayBreakdown,
+} from '#src/cli/format-weekday-breakdown.ts';
 import { formatTable } from '#src/cli/format-table.ts';
 import { MIGRATION_FLAG } from '#src/cli/migration-flag.ts';
 
 function jsonOf(query: Query, result: PullRequestMetricResult): string {
   if (hasDistribution(result)) return formatDistributionJson(query, result);
+  if (hasWeekdayBreakdown(result)) return formatWeekdayBreakdownJson(query, result);
   return hasReviewTimeBySize(result) ? formatReviewTimeBySizeJson(query, result) : formatJson(query, result);
 }
 
 function tableOf(query: Query, result: PullRequestMetricResult): string {
   if (hasDistribution(result)) return formatDistributionTable(result);
+  if (hasWeekdayBreakdown(result)) return formatWeekdayBreakdownTable(result);
   return hasReviewTimeBySize(result) ? formatReviewTimeBySizeTable(result) : formatTable(query, result);
 }
 

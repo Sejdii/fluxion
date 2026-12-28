@@ -1,5 +1,6 @@
-import type { DurationSummary, PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '#src/domain/index.ts';
-import { columns, NO_VALUE, type Query } from '@fluxion/insight/cli';
+import type { PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '#src/domain/index.ts';
+import { columns, type Query } from '@fluxion/insight/cli';
+import { durationCells } from '#src/cli/format-durations.ts';
 import { headerLines } from '#src/cli/format-header.ts';
 
 const HEADING = ['lines', 'n', 'waiting median', 'waiting p90', 'total median', 'total p90'];
@@ -9,15 +10,6 @@ type ReviewTimeBySizeResult = PullRequestMetricResult & { reviewTimeBySize: Revi
 function binLabel({ lower, upper }: SizeBin): string {
   if (upper === undefined) return `${lower}+`;
   return lower === 0 ? `<${upper}` : `${lower}-${upper - 1}`;
-}
-
-function hoursCell(hours: number | undefined): string {
-  return hours === undefined ? NO_VALUE : `${hours}h`;
-}
-
-function durationCells({ median, p90 }: DurationSummary, lowSample: true | undefined): string[] {
-  const flag = lowSample && median !== undefined ? ' (low n)' : '';
-  return [`${hoursCell(median)}${flag}`, hoursCell(p90)];
 }
 
 function cellsOf(bin: SizeBin): string[] {

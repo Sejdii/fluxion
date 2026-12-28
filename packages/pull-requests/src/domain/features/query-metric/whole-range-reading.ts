@@ -2,20 +2,20 @@ import type { PullRequestMetricDefinition } from '#src/domain/metrics/definition
 import { sampleDistributionOf } from '#src/domain/metrics/distribution.ts';
 import type { Measurement } from '#src/domain/metrics/measurement.ts';
 import type { PullRequestMetricResult } from '#src/domain/metrics/pull-request-result.ts';
-import { DISTRIBUTION, REVIEW_TIME } from '#src/domain/metrics/registry.ts';
+import { DISTRIBUTION, REVIEW_TIME, WEEKDAYS } from '#src/domain/metrics/registry.ts';
 import { reviewTimeBySizeOf } from '#src/domain/metrics/review-time-by-size.ts';
 import type { Sample } from '#src/domain/metrics/pull-request-summary.ts';
+import { weekdayBreakdownOf } from '#src/domain/metrics/weekday-breakdown.ts';
+
+type Reading = Pick<PullRequestMetricResult, 'unit' | 'distribution' | 'reviewTimeBySize' | 'weekdayBreakdown'>;
 
 export interface WholeRangeReading {
   readsAgents?: true;
-  read(
-    sample: Sample,
-    measurement: Measurement,
-  ): Pick<PullRequestMetricResult, 'unit' | 'distribution' | 'reviewTimeBySize'>;
+  read(sample: Sample, measurement: Measurement): Reading;
 }
 
 export function wholeRangeReadingOf(
-  { distribution, reviewTimeBySize }: PullRequestMetricDefinition,
+  { distribution, reviewTimeBySize, weekdayBreakdown }: PullRequestMetricDefinition,
   statistic: string,
 ): WholeRangeReading | undefined {
   if (statistic === DISTRIBUTION && distribution) {
@@ -29,6 +29,14 @@ export function wholeRangeReadingOf(
       read: (sample, measurement) => ({
         unit: 'hours',
         reviewTimeBySize: reviewTimeBySizeOf(reviewTimeBySize, sample, measurement),
+      }),
+    };
+  }
+  if (statistic === WEEKDAYS && weekdayBreakdown) {
+    return {
+      readsAgents: true,
+      read: (sample, measurement) => ({
+        weekdayBreakdown: weekdayBreakdownOf(weekdayBreakdown, sample, measurement),
       }),
     };
   }

@@ -18,6 +18,7 @@ interface PullRequestMetricBase extends MetricInfo {
   calendarHeatmap?: true;
   reviewTimeMap?: true;
   reviewTimeBySize?: SizeMeasure;
+  weekdayBreakdown?: DistributionMeasure;
   readsAgents?: true;
   accompanyingPanel?: PanelMetricDefinition;
   view?: AgentShareView;
