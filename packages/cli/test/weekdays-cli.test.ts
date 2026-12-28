@@ -59,8 +59,22 @@ test('jsonCarriesTheWeekdaysInPlaceOfRows', async () => {
   });
 });
 
-test('prHelpListsWeekdaysForReviewWaitingTime', async () => {
+test('commentCountsArePrintedWithoutAUnit', async () => {
+  const comments: PullRequestMetricResult = { range, rows: [], weekdayBreakdown };
+
+  const outcome = await runWithMetricResult(comments, ['pr', 'comments', 'weekdays', 'overall']);
+
+  expect(outcome.stdout).toContain('Mon      12  1.6          5.1\nTue      2   4.9 (low n)  -\n');
+});
+
+test.each([
+  'reviewWaitingTime median, p90, distribution',
+  'totalReviewTime median, p90',
+  'comments median, p90, total',
+])('prHelpListsWeekdaysFor %s', async (listed) => {
+  const [metric, statistics] = [listed.slice(0, listed.indexOf(' ')), listed.slice(listed.indexOf(' ') + 1)];
+
   const outcome = await runWithMetricResult(result, ['pr', '--help']);
 
-  expect(outcome.stdout).toContain('(statistics: median, p90, distribution, weekdays)');
+  expect(outcome.stdout).toMatch(new RegExp(`${metric} .*\\(statistics: ${statistics}, weekdays\\)`));
 });

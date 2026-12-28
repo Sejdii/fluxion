@@ -57,11 +57,11 @@ export function panelsOf(
       map: reviewTimeMapOf({ buckets, locations: pools.locations, measurement }),
     });
   }
-  return [...panels, ...heatmapPanelsOf(definition, pools, now)];
+  return [...panels, ...weekdayPanelsOf(definition, pools), ...heatmapPanelsOf(definition, pools, now)];
 }
 
 function wholeRangePanelsOf(
-  { distribution, weekdayBreakdown, reviewTimeBySize }: ShownPullRequestMetric,
+  { distribution, reviewTimeBySize }: ShownPullRequestMetric,
   pools: Pools,
 ): PullRequestMetricPanel[] {
   const measurement = measurementOf(pools);
@@ -70,15 +70,17 @@ function wholeRangePanelsOf(
     const sampled = sampleDistributionOf(distribution, pools.selected, measurement);
     panels.push({ kind: 'distribution', distribution: sampled });
   }
-  if (weekdayBreakdown) {
-    const breakdown = weekdayBreakdownOf(weekdayBreakdown, pools.selected, measurement);
-    panels.push({ kind: 'weekday-breakdown', breakdown });
-  }
   if (reviewTimeBySize) {
     const bySize = reviewTimeBySizeOf(reviewTimeBySize, pools.selected, measurement);
     panels.push({ kind: 'review-time-by-size', bySize });
   }
   return panels;
+}
+
+function weekdayPanelsOf({ weekdayBreakdown }: ShownPullRequestMetric, pools: Pools): PullRequestMetricPanel[] {
+  if (!weekdayBreakdown) return [];
+  const breakdown = weekdayBreakdownOf(weekdayBreakdown, pools.selected, measurementOf(pools));
+  return [{ kind: 'weekday-breakdown', breakdown }];
 }
 
 function heatmapPanelsOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): PullRequestMetricPanel[] {
