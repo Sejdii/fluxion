@@ -51,6 +51,7 @@ export interface GitDashboardRow extends CommitSummary, DateRange {
 export interface GitDashboardMetric {
   id: string;
   unit: string;
+  statistics: readonly Statistic[];
   presentation: MetricPresentation;
   chart?: MetricChart;
   view?: ViewKind;
@@ -109,7 +110,7 @@ function sumRowOf(totals: PeriodTotals, value: CommitCount): GitDashboardRow {
 
 function rateRowOf(totals: PeriodTotals, value: CommitCount): GitDashboardRow {
   const perDay = dailyRate(value(totals.commits), totals.days);
-  const noValue = perDay === null ? { noCountedDays: true as const } : {};
+  const noValue = perDay === undefined ? { noCountedDays: true as const } : {};
   return {
     period: totals.period,
     ...totals.covers,
@@ -142,7 +143,7 @@ function wholeRangeRowOf(
 }
 
 function asTotal<Summary extends CommitSummary>(summary: Summary): Summary {
-  return { ...summary, values: { total: summary.values['perDay'] ?? null } };
+  return { ...summary, values: { total: summary.values['perDay'] } };
 }
 
 function metricOf(
@@ -157,7 +158,8 @@ function metricOf(
   const trend = trendOf(rows, key, period);
   const shown = <Summary extends CommitSummary>(summary: Summary): Summary =>
     key === 'perDay' ? asTotal(summary) : summary;
-  return { id, unit, rows: rows.map(shown), singleValue: shown(singleValue), trend };
+  const statistics: Statistic[] = [key === 'perDay' ? 'total' : key];
+  return { id, unit, statistics, rows: rows.map(shown), singleValue: shown(singleValue), trend };
 }
 
 function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate: Reading }[] {

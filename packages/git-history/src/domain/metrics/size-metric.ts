@@ -36,6 +36,7 @@ export function sizeMetricOf(
   return {
     id,
     unit,
+    statistics: ['total' as const],
     presentation: presentationOf(presentation, false),
     view,
     rows: sizes.map((row, index) => (periods[index]?.partial ? { ...row, partial: true as const } : row)),

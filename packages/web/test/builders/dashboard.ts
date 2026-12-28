@@ -13,6 +13,7 @@ export function aDashboardRow(overrides: Partial<DashboardRow> = {}): DashboardR
 export function aDashboardMetric(overrides: Partial<DashboardMetric> = {}): DashboardMetric {
   return {
     ...presented(overrides.id ?? 'reviewWaitingTime'),
+    statistics: ['median', 'p90'],
     rows: [],
     singleValue: aSummary(),
     trend: aTrend(),

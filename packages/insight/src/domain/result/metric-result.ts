@@ -5,7 +5,7 @@ import type { Coverage } from '#src/domain/statistics/coverage.ts';
 export interface MetricRow extends Coverage {
   period: string;
   n: number;
-  value: number | null;
+  value?: number | undefined;
   lowSample?: true;
   detail?: string;
   inProgress?: true;

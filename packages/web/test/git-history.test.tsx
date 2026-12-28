@@ -226,7 +226,7 @@ test('noNoticeAppearsWithoutPanels', () => {
 test('aPeriodWithoutAValueIsAGapNotAZero', () => {
   const rows = [
     aGitDashboardRow({ period: '2026-03', values: { total: 2 } }),
-    aGitDashboardRow({ period: '2026-04', n: 0, values: { total: null }, noCountedDays: true }),
+    aGitDashboardRow({ period: '2026-04', n: 0, values: {}, noCountedDays: true }),
   ];
 
   expect(draw({ metrics: [metric('linesChangedPerDay', 'lines/day', 2, { rows })] })).toContain('Daily rate');
@@ -263,12 +263,13 @@ test('aSmallDailyRateOfCommitsIsNotShownAsZero', () => {
 function revertRate(): GitDashboardMetric {
   const rows = [
     aGitDashboardRow({ period: '2026-03', n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' }),
-    aGitDashboardRow({ period: '2026-04', n: 0, values: { share: null } }),
+    aGitDashboardRow({ period: '2026-04', n: 0, values: {} }),
   ];
   const view = { kind: 'commitShare' as const, countLabel: 'Revert commits', valueLabel: 'Rate' };
   return aGitDashboardMetric({
     ...charted('revertRate'),
     unit: 'share',
+    statistics: ['share'],
     view,
     rows,
     singleValue: aSummary({ n: 125, values: { share: 3.2 }, detail: '4 of 125 commits' }),

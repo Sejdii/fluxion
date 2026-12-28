@@ -2,16 +2,17 @@ import { chosenVariant, formatJson, formatRowsTable, type Asked, type ProductCli
 import type { DeclaredMetricOption } from '@fluxion/insight';
 import {
   listGitHistoryMetricOptions,
+  isSizeMetric,
   listGitHistoryMetrics,
   type GitHistoryMetricUseCases,
   type GitMetricResult,
 } from '#src/domain/index.ts';
 import { formatLinesTable, hasLines } from '#src/cli/lines-table.ts';
-import { formatSizeTable, hasChange } from '#src/cli/size-table.ts';
+import { formatSizeTable } from '#src/cli/size-table.ts';
 
 function outputOf(result: GitMetricResult, { query, json }: Asked, options: DeclaredMetricOption[]): string {
   if (json) return formatJson(query, result);
-  if (hasChange(result)) return formatSizeTable(query, result);
+  if (isSizeMetric(query.metric)) return formatSizeTable(query, result);
   const variant = chosenVariant(options, query);
   if (!variant && !hasLines(result)) return formatRowsTable(query, result);
   return formatLinesTable(query, result, variant && !variant.isDefault ? variant.value : undefined);

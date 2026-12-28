@@ -55,7 +55,7 @@ export function isInWorkingTime(family: string, id: string): boolean {
 export interface MetricValue {
   metric: string;
   unit?: string;
-  value: number | null;
+  value?: number | undefined;
 }
 
 export function valuesOfPullRequest(

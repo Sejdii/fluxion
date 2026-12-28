@@ -4,7 +4,7 @@ import { runWithMetricResult } from './cli-metric.ts';
 
 const range = { since: '2026-03-07', until: '2026-03-15' };
 const perDay = (rows: GitMetricResult['rows']): GitMetricResult => ({ range, unit: 'lines/day', rows });
-const noDays = { n: 0, value: null, noCountedDays: true as const, added: 0, deleted: 0, changed: 0 };
+const noDays = { n: 0, noCountedDays: true as const, added: 0, deleted: 0, changed: 0 };
 
 test('perDayPrintsTheDailyRateWithOneDecimalAndTheLinesPerDayUnit', async () => {
   const result = perDay([{ period: '2026-03', n: 1, value: 10 / 31, added: 10, deleted: 0, changed: 10 }]);

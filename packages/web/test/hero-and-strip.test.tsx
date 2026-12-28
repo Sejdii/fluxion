@@ -24,6 +24,7 @@ const waiting = aDashboardMetric({
 
 const comments = aDashboardMetric({
   ...presented('comments', { name: 'Comments' }),
+  statistics: ['median', 'p90', 'total'],
   rows: [aDashboardRow({ period: '2026-10', values: { median: 2, p90: 4, total: 20 } })],
   trend: aTrend(),
   singleValue: aSummary({ values: { median: 2, p90: 4, total: 20 } }),
@@ -125,6 +126,7 @@ const agentShare = aDashboardMetric({
   ...presented('anyShare', { name: 'Any share' }),
   view: { kind: 'agentShare' },
   unit: 'share',
+  statistics: ['share'],
   rows: [aDashboardRow({ period: '2026-10', n: 8, values: { share: 25 } })],
   trend: aTrend(),
   singleValue: aSummary({ n: 8, values: { share: 25 } }),
@@ -137,4 +139,14 @@ test('anAgentShareViewShowsItsAgentCounts', () => {
   expect(statText(markup, 'Agent PRs')).toBe('Agent PRs 2');
   expect(statText(markup, 'Merged PRs judged')).toBe('Merged PRs judged 8');
   expect(statText(markup, 'Not judged')).toBe('Not judged 1 commit authors unknown');
+});
+
+test('aTotalMetricWithNoValueIsStillDrawnAsATotal', () => {
+  const unmeasured = aDashboardMetric({
+    statistics: ['total'],
+    rows: [aDashboardRow({ period: '2026-10', n: 0, values: {}, noCountedDays: true })],
+    singleValue: aSummary({ n: 0, values: {}, noCountedDays: true }),
+  });
+
+  expect(detail(unmeasured)).not.toContain('aria-label="p90"');
 });

@@ -8,8 +8,8 @@ const result: MetricResult = {
   rows: [
     { period: '2026-01', n: 7, value: 14.3 },
     { period: '2026-02', n: 2, value: 50, lowSample: true },
-    { period: '2026-03', n: 0, value: null },
-    { period: '2026-04', n: 0, value: null, inProgress: true },
+    { period: '2026-03', n: 0 },
+    { period: '2026-04', n: 0, inProgress: true },
   ],
 };
 const query = ['pr', 'commentedPrs', 'share', 'monthly'];

@@ -55,3 +55,13 @@ test('theDataTableOfTotalLinesShowsTheSizeAndTheSignedNetChange', () => {
   expect(table).toContain('<td>2026-03</td><td>2</td><td>1,200</td><td>+1,200</td>');
   expect(table).toContain('<td>2026-04</td><td>0</td><td>1,200</td><td>0</td>');
 });
+
+test('totalLinesWithoutASizeIsNotDrawnInARangeWithoutCommits', () => {
+  const rows = [aGitDashboardRow({ period: '2026-03', n: 0, values: {} })];
+  const metric = { ...totalLines(), rows, singleValue: aSummary({ n: 0, values: {} }) };
+  const dashboard = aGitDashboard({ n: 0, metrics: [metric] });
+
+  const markup = renderToStaticMarkup(<Detail {...ON_GIT} noun="commits" dashboard={dashboard} metric={metric} />);
+
+  expect(markup).toContain('No commits in this range');
+});

@@ -31,7 +31,7 @@ export function titleOf(metric: DashboardMetric): string {
 }
 
 export function isTotal(metric: DashboardMetric): boolean {
-  return metric.singleValue.values['median'] === undefined && metric.singleValue.values['total'] !== undefined;
+  return !metric.statistics.includes('median') && metric.statistics.includes('total');
 }
 
 function valueKeyOf(metric: DashboardMetric): 'total' | 'share' | 'median' {
@@ -40,7 +40,7 @@ function valueKeyOf(metric: DashboardMetric): 'total' | 'share' | 'median' {
 }
 
 export function hasTotalAlongside(metric: DashboardMetric): boolean {
-  return metric.singleValue.values['median'] !== undefined && metric.singleValue.values['total'] !== undefined;
+  return metric.statistics.includes('median') && metric.statistics.includes('total');
 }
 
 export function headlineOf(metric: DashboardMetric, singleValue: DashboardSummary): number | null {

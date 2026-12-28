@@ -101,7 +101,7 @@ test('aPeriodWithoutMergedPrsHasNoShare', async () => {
 
   expect(result.rows.map(({ period, n, value }) => ({ period, n, value }))).toEqual([
     { period: '2026-01', n: 1, value: 100 },
-    { period: '2026-02', n: 0, value: null },
+    { period: '2026-02', n: 0 },
   ]);
 });
 

@@ -34,7 +34,7 @@ export interface ReviewTimeBySize extends Coverage {
 }
 
 function durationsOf(hours: number[]): DurationSummary {
-  return { median: summarize(hours, 'median'), p90: summarize(hours, 'p90') };
+  return { median: summarize(hours, 'median') ?? null, p90: summarize(hours, 'p90') ?? null };
 }
 
 function binOf(pullRequests: PullRequestActivity[], measurement: Measurement) {

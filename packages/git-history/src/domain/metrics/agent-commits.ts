@@ -30,7 +30,7 @@ export function agentCommitCount(commits: readonly CommitActivity[], rule: Agent
   }).length;
 }
 
-export function agentCommitShare(commits: readonly CommitActivity[], rule: AgentRule): number | null {
+export function agentCommitShare(commits: readonly CommitActivity[], rule: AgentRule): number | undefined {
   return percentShare(agentCommitCount(commits, rule), commits.length);
 }
 

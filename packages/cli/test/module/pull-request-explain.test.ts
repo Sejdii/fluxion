@@ -39,3 +39,15 @@ test('explainPrintsTheFactsAndValuesOfThePullRequest', async () => {
 
   expect(outcome).toEqual({ code: 0, stderr: '', stdout: EXPLAINED });
 });
+
+test('explainJsonLeavesOutTheValueThatCannotBeCalculated', async () => {
+  const source = new InMemoryPullRequestSource();
+  source.set(web, [mergedOn('2026-03-10', 7)]);
+  const repositories = locatorOf('/work', () => [{ path: 'web', repository: web }]);
+  const dependencies = composeCli(adaptersOver({ pullRequests: source, repositories }));
+
+  const { stdout } = await outcomeOf(dependencies, ['pr', 'explain', '7', '--json']);
+
+  const { values } = JSON.parse(stdout) as { values: { metric: string }[] };
+  expect(values.find(({ metric }) => metric === 'agentPrs')).toEqual({ metric: 'agentPrs', unit: 'share' });
+});

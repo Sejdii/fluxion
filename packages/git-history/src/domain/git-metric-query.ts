@@ -57,7 +57,7 @@ interface Measure {
   rateUnit: string | undefined;
   columnsOf(commits: CommitActivity[]): Partial<LineTotals>;
   readsAgents: boolean;
-  totalOf(commits: CommitActivity[], measurement: CommitMeasurement): number | null;
+  totalOf(commits: CommitActivity[], measurement: CommitMeasurement): number | undefined;
   detailOf(commits: CommitActivity[], measurement: CommitMeasurement): string | undefined;
 }
 
@@ -182,7 +182,7 @@ function rowOf(
 ): GitMetricRow {
   const total = measure.totalOf(bucket.items, measurement);
   const perDay =
-    rate && total !== null ? dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule)) : null;
+    rate && total !== undefined ? dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule)) : undefined;
   const value = rate ? perDay : total;
   const detail = measure.detailOf(bucket.items, measurement);
   const row = {
@@ -192,7 +192,7 @@ function rowOf(
     ...(detail ? { detail } : {}),
     ...measure.columnsOf(bucket.items),
   };
-  const noValue = rate && perDay === null ? { noCountedDays: true as const } : {};
+  const noValue = rate && perDay === undefined ? { noCountedDays: true as const } : {};
   return { ...row, ...noValue, ...(bucket.inProgress ? { inProgress: true as const } : {}) };
 }
 

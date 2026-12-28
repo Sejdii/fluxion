@@ -29,8 +29,8 @@ function binLabel({ lower, upper }: Bin, day: WorkingDay): string {
 
 const OPEN_BIN_CENTRE = 0.5;
 
-function markerOf(name: string, value: number | null | undefined, bins: Bin[], day: WorkingDay): ChartBinMarker[] {
-  if (value === null || value === undefined) return [];
+function markerOf(name: string, value: number | undefined, bins: Bin[], day: WorkingDay): ChartBinMarker[] {
+  if (value === undefined) return [];
   const index = bins.findIndex(({ lower, upper }) => value >= lower && (upper === null || value < upper));
   const bin = bins[index];
   if (!bin) return [];

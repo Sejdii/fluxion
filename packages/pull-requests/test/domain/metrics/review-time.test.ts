@@ -196,7 +196,7 @@ test('lowSamplePeriodHasNoP90', async () => {
 
   const row = await waiting('p90', ...prs);
 
-  expect(row?.value).toBeNull();
+  expect(row?.value).toBeUndefined();
 });
 
 test('periodWithFiveMergedPrsIsNotFlaggedAndHasP90', async () => {
@@ -210,5 +210,5 @@ test('periodWithFiveMergedPrsIsNotFlaggedAndHasP90', async () => {
 test('emptyPeriodHasNoValue', async () => {
   const row = await waiting('median');
 
-  expect(row?.value).toBeNull();
+  expect(row?.value).toBeUndefined();
 });

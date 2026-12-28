@@ -5,7 +5,7 @@ export interface GitMetricRow extends MetricRow {
   added?: number;
   deleted?: number;
   changed?: number;
-  change?: number | null;
+  change?: number | undefined;
 }
 
 export interface GitMetricResult extends MetricResult {

@@ -13,7 +13,7 @@ test('eachPeriodCarriesTheSizeAtItsEndAndTheNetChange', async () => {
   const metric = await totalLines([commit('2026-02-10T10:00:00Z', 10, 0), commit('2026-04-10T10:00:00Z', 1, 4)]);
 
   expect(metric.rows.map((row) => [row.period, row.values['total'], row.values['change']])).toEqual([
-    ['2026-01', null, null],
+    ['2026-01', undefined, undefined],
     ['2026-02', 10, 10],
     ['2026-03', 10, 0],
     ['2026-04', 7, -3],
@@ -38,7 +38,7 @@ test('aRangeWithoutCommitsButEarlierHistoryIsFlat', async () => {
 test('aRangeBeforeTheFirstCommitHasNothingToShow', async () => {
   const metric = await totalLines([commit('2026-05-01T10:00:00Z', 8, 0)], { until: '2026-04-30' });
 
-  expect(metric.singleValue.values['total']).toBeNull();
+  expect(metric.singleValue.values['total']).toBeUndefined();
 });
 
 test('periodsCutShortByTheRangeCountTowardsTheTrendAndThePeriodInProgressDoesNot', async () => {

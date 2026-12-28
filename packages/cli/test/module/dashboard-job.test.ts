@@ -61,3 +61,17 @@ test('listingTheRepositoriesReadsNoCommits', async () => {
 
   expect(response.status).toBe(200);
 });
+
+test('aDashboardJobLeavesOutTheValuesThatCannotBeCalculated', async () => {
+  const history = new InMemoryGitHistorySource();
+  history.set('/work/app', [commit('2026-04-14T10:00:00Z', 1, 4)]);
+  const api = await dashboardOver(history);
+
+  const response = await api.request('/api/git/jobs?period=monthly&since=2026-03-01&until=2026-04-30', {
+    method: 'POST',
+  });
+  const body = (await response.json()) as GitDashboard;
+
+  const rowOfMarch = (id: string) => body.metrics.find((metric) => metric.id === id)?.rows[0]?.values;
+  expect([rowOfMarch('revertRate'), rowOfMarch('totalLines')]).toStrictEqual([{}, {}]);
+});

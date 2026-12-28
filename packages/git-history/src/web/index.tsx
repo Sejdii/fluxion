@@ -45,7 +45,7 @@ function commitShareView({ Stat }: WebKit): ViewDrawer {
   };
 }
 
-function signed(change: number | null | undefined, text: string): string {
+function signed(change: number | undefined, text: string): string {
   return change && change > 0 ? `+${text}` : text;
 }
 
@@ -95,11 +95,11 @@ function sizeView({ Stat }: WebKit): ViewDrawer {
     ),
     periodFacts: (metric, row) => {
       const change = row.values['change'];
-      if (change === null || change === undefined) return {};
+      if (change === undefined) return {};
       const text = signed(change, change.toLocaleString('en-US'));
       return { detail: `${changeLabelOf(metric)} ${text}`, standsWithoutItems: true };
     },
-    standsWithoutItems: (metric) => metric.singleValue.values['total'] !== null,
+    standsWithoutItems: (metric) => metric.singleValue.values['total'] !== undefined,
     rangeLabel: 'at the end of the range',
   };
 }

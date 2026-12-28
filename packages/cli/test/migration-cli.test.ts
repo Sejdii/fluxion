@@ -10,7 +10,7 @@ const migrated: PullRequestMetricResult = {
   migration: { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] },
   rows: [
     { period: '2026-02', n: 2, value: 2 },
-    { period: '2026-03', n: 0, value: null, partial: true, noCountedDays: true },
+    { period: '2026-03', n: 0, partial: true, noCountedDays: true },
     { period: '2026-04', n: 1, value: 1, partial: true, inProgress: true },
   ],
 };

@@ -10,7 +10,7 @@ export interface CommitMeasurement {
   agents: AgentRule;
 }
 
-export type CommitValue = (commits: readonly CommitActivity[], measurement: CommitMeasurement) => number | null;
+export type CommitValue = (commits: readonly CommitActivity[], measurement: CommitMeasurement) => number | undefined;
 export type CommitCount = (commits: readonly CommitActivity[]) => number;
 
 export interface DailyRateVariant {

@@ -1,12 +1,8 @@
 import { columns, NO_VALUE, periodCell, scheduleLine, valueCell, type Query } from '@fluxion/insight/cli';
 import type { GitMetricResult } from '#src/domain/index.ts';
 
-export function hasChange({ rows }: GitMetricResult): boolean {
-  return rows.some((row) => row.change !== undefined);
-}
-
-function changeCell(change: number | null | undefined): string {
-  if (change === null || change === undefined) return NO_VALUE;
+function changeCell(change: number | undefined): string {
+  if (change === undefined) return NO_VALUE;
   return change > 0 ? `+${change}` : String(change);
 }
 

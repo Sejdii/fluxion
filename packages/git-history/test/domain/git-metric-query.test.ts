@@ -164,7 +164,7 @@ test('aPeriodWithoutDaysToDivideByHasNoValueInsteadOfZero', async () => {
   expect(result.rows[0]).toEqual({
     period: '2026-03-02',
     n: 1,
-    value: null,
+
     noCountedDays: true,
     added: 5,
     deleted: 5,
@@ -181,9 +181,7 @@ test('aRangeWithoutDaysToDivideByHasNoSingleValue', async () => {
     workSchedule: WEEKDAYS,
   });
 
-  expect(result.rows).toEqual([
-    { period: 'overall', n: 0, value: null, noCountedDays: true, added: 0, deleted: 0, changed: 0 },
-  ]);
+  expect(result.rows).toEqual([{ period: 'overall', n: 0, noCountedDays: true, added: 0, deleted: 0, changed: 0 }]);
 });
 
 test('theDailyRateOfARangeIsItsTotalOverAllItsDays', async () => {
@@ -273,7 +271,7 @@ test('theRevertRateOfEachPeriodComesWithItsRevertAndCommitCounts', async () => {
 
   expect(result.unit).toBe('share');
   expect(result.rows).toEqual([
-    { period: '2026-02', n: 0, value: null },
+    { period: '2026-02', n: 0 },
     { period: '2026-03', n: 4, value: 25, detail: '1 of 4 commits' },
   ]);
 });

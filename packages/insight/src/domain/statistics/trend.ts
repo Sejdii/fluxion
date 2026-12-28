@@ -139,7 +139,7 @@ function smoothedOf(rows: TrendRow[], statistic: Statistic, period: QueryPeriod)
     const near = values
       .slice(Math.max(0, index - reach), index + reach + 1)
       .filter((value): value is number => value !== null);
-    return row.inProgress ? null : summarize(near, 'median');
+    return row.inProgress ? null : (summarize(near, 'median') ?? null);
   });
 }
 
@@ -159,7 +159,7 @@ function stepsOf(rows: TrendRow[], statistic: Statistic): TrendEnd[] {
       quarter.flatMap((row) => valueOf(row, statistic) ?? []),
       'median',
     );
-    return value === null ? [] : [{ periods: quarter.map((row) => row.period), value }];
+    return value === undefined ? [] : [{ periods: quarter.map((row) => row.period), value }];
   });
 }
 
