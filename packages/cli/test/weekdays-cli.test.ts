@@ -68,12 +68,10 @@ test('commentCountsArePrintedWithoutAUnit', async () => {
 });
 
 test.each([
-  'reviewWaitingTime median, p90, distribution',
-  'totalReviewTime median, p90',
-  'comments median, p90, total',
-])('prHelpListsWeekdaysFor %s', async (listed) => {
-  const [metric, statistics] = [listed.slice(0, listed.indexOf(' ')), listed.slice(listed.indexOf(' ') + 1)];
-
+  ['reviewWaitingTime', 'median, p90, distribution'],
+  ['totalReviewTime', 'median, p90'],
+  ['comments', 'median, p90, total'],
+])('prHelpListsWeekdaysFor %s', async (metric, statistics) => {
   const outcome = await runWithMetricResult(result, ['pr', '--help']);
 
   expect(outcome.stdout).toMatch(new RegExp(`${metric} .*\\(statistics: ${statistics}, weekdays\\)`));

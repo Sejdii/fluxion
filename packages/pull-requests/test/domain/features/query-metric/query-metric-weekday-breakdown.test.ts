@@ -151,8 +151,13 @@ test('eachWeekdayHasTheMedianAndP90OfCommentsAndNoTotal', async () => {
     now,
   );
 
-  expect(result.unit).toBeUndefined();
   expect(result.weekdayBreakdown?.days[0]).toEqual({ weekday: 'mon', n: 5, median: 3, p90: 5 });
+});
+
+test('theCommentBreakdownHasNoUnit', async () => {
+  const result = await queryMetric(portsOf([]), { ...request, metric: 'comments' }, now);
+
+  expect(result.unit).toBeUndefined();
 });
 
 test('agentCommentsCountOnlyWhenAgentsAreIncluded', async () => {

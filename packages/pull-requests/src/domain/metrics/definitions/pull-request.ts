@@ -20,7 +20,7 @@ function totalHours(pullRequest: PullRequestActivity, { calendar }: Measurement)
   return totalReviewHours(pullRequest, calendar);
 }
 
-function comments(pullRequest: PullRequestActivity, { agents }: Measurement): number {
+function humanCommentCount(pullRequest: PullRequestActivity, { agents }: Measurement): number {
   return commentCount(pullRequest, agents);
 }
 
@@ -140,11 +140,11 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     statistics: ['median', 'p90', 'total'],
     perPullRequest: true,
     accompanyingPanel: commentedPrs,
-    weekdayBreakdown: comments,
+    weekdayBreakdown: humanCommentCount,
     readsAgents: true,
     options: [metricOption('includeAgents')],
     calculate: (pullRequests, statistic, measurement) => {
-      const counts = pullRequests.map((pullRequest) => comments(pullRequest, measurement));
+      const counts = pullRequests.map((pullRequest) => humanCommentCount(pullRequest, measurement));
       return statistic === 'total' ? counts.reduce((sum, count) => sum + count, 0) : summarize(counts, statistic);
     },
   },
