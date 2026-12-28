@@ -157,7 +157,7 @@ test('aPullRequestWithoutAgentsIsNotAnAgentPr', async () => {
 test('unmergedPullRequestWithoutResponseHasNoFirstResponse', async () => {
   const explanation = await explain(7, notMerged());
 
-  expect(explanation.facts.firstResponse).toBeNull();
+  expect(explanation.facts.firstResponse).toEqual({ kind: 'none' });
 });
 
 test('unknownPullRequestNumberIsADataError', async () => {
@@ -209,7 +209,7 @@ test('withoutAScheduleTheExplanationCarriesNoWorkingTimeFields', async () => {
 test('withAScheduleAnNotMergedPullRequestWithoutAResponseHasNoWorkingHoursToIt', async () => {
   const explanation = await explainWith({ number: 7, workSchedule: schedule }, notMerged());
 
-  expect(explanation.facts.firstResponse).toBeNull();
+  expect(explanation.facts.firstResponse).toEqual({ kind: 'none' });
   expect('firstResponseWorkingHours' in explanation.facts).toBe(false);
 });
 
