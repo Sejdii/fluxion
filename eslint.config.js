@@ -5,6 +5,7 @@ import globals from 'globals';
 import noComments from './eslint-rules/no-comments.js';
 import noJsForTypescript from './eslint-rules/no-js-for-typescript.js';
 import noMetricId, { metricIdsIn } from './eslint-rules/no-metric-id.js';
+import noRelativeImport from './eslint-rules/no-relative-import.js';
 import { defineConfig } from 'eslint/config';
 
 const limits = {
@@ -136,13 +137,18 @@ export default defineConfig(
   {
     plugins: {
       fluxion: {
-        rules: { 'no-comments': noComments, 'no-js-for-typescript': noJsForTypescript, 'no-metric-id': noMetricId },
+        rules: {
+          'no-comments': noComments,
+          'no-js-for-typescript': noJsForTypescript,
+          'no-metric-id': noMetricId,
+          'no-relative-import': noRelativeImport,
+        },
       },
     },
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: { 'fluxion/no-comments': 'error', 'fluxion/no-js-for-typescript': 'error' },
   },
-  { files: ['**/*.{ts,tsx}'], rules: limits },
+  { files: ['**/*.{ts,tsx}'], rules: { ...limits, 'fluxion/no-relative-import': 'error' } },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
