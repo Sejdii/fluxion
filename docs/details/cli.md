@@ -35,17 +35,18 @@ period   prsMerged  n
 
 ## Options
 
-| Option                 | Meaning                                                                                                                                   |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `--since <date>`       | First merge date, `YYYY-MM-DD` (default depends on the period, see below)                                                                 |
-| `--until <date>`       | Last merge date, `YYYY-MM-DD` (default: today)                                                                                            |
-| `--json`               | Print JSON with the same rows as the table (never selected automatically, even when piped)                                                |
-| `--repos <paths...>`   | Repositories to use, as relative paths (see [Repository selection](#repository-selection))                                                |
-| `--work-days <days>`   | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`). See [working-time.md](working-time.md) |
-| `--work-hours <hours>` | Working hours as `HH:MM-HH:MM`                                                                                                            |
-| `--timezone <zone>`    | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw`                                                 |
-| `--holidays <dates>`   | Your own days off as comma-separated `YYYY-MM-DD` dates, counted as non-working days. See [working-time.md](working-time.md)              |
-| `--migration <path>`   | File that declares [migrated repositories](migration.md) (default: `migration.yaml` in the current folder, if present)                    |
+| Option                     | Meaning                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `--since <date>`           | First merge date, `YYYY-MM-DD` (default depends on the period, see below)                                                                 |
+| `--until <date>`           | Last merge date, `YYYY-MM-DD` (default: today)                                                                                            |
+| `--json`                   | Print JSON with the same rows as the table (never selected automatically, even when piped)                                                |
+| `--repos <paths...>`       | Repositories to use, as relative paths (see [Repository selection](#repository-selection))                                                |
+| `--work-days <days>`       | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`). See [working-time.md](working-time.md) |
+| `--work-hours <hours>`     | Working hours as `HH:MM-HH:MM`                                                                                                            |
+| `--timezone <zone>`        | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw`                                                 |
+| `--holiday-country <code>` | Skips the public holidays of a country or region, e.g. `PL` or `DE-BY`. See [working-time.md](working-time.md#holidays)                   |
+| `--holidays <dates>`       | Your own days off as comma-separated `YYYY-MM-DD` dates, counted as non-working days. See [working-time.md](working-time.md)              |
+| `--migration <path>`       | File that declares [migrated repositories](migration.md) (default: `migration.yaml` in the current folder, if present)                    |
 
 ## Range and dates
 

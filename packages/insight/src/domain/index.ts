@@ -1,6 +1,8 @@
 export { countedDays } from '#src/domain/calendar/counted-days.ts';
 export { overlapOf } from '#src/domain/calendar/date-range.ts';
 export type { DateRange, InstantRange } from '#src/domain/calendar/date-range.ts';
+export { InMemoryPublicHolidays } from '#src/domain/calendar/public-holidays.ts';
+export type { PublicHolidays } from '#src/domain/calendar/public-holidays.ts';
 export { DAY_MS, dayAfter, dayBefore, dayCount, isoDate, utcDay } from '#src/domain/calendar/dates.ts';
 export { bucketsOf } from '#src/domain/calendar/periods.ts';
 export type { Bucketing, PeriodBucket } from '#src/domain/calendar/periods.ts';

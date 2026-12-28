@@ -1,14 +1,12 @@
 import type { AgentRule } from '#src/domain/metrics/agent-prs.ts';
 import { isHumanReviewer } from '#src/domain/metrics/human-reviewer.ts';
 import type { Measurement } from '#src/domain/metrics/measurement.ts';
-import { workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
+import { workingHoursBetween, type WorkingCalendar } from '@fluxion/insight';
 import type {
   FetchedPullRequest,
   PullRequestActivity,
   ReviewActivity,
 } from '#src/domain/source/pull-request-source.ts';
-
-const MS_PER_HOUR = 60 * 60 * 1000;
 
 export type FirstResponse =
   { kind: 'human'; by: string; at: string } | { kind: 'merge'; at: string } | { kind: 'none' };
@@ -34,30 +32,23 @@ export function firstResponseOf(pullRequest: FetchedPullRequest, rule: AgentRule
   return pullRequest.state === 'merged' ? { kind: 'merge', at: pullRequest.mergedAt } : { kind: 'none' };
 }
 
-function hoursBetween(start: string, end: string, schedule: WorkSchedule | undefined): number {
-  return schedule ? workingHoursBetween(schedule, start, end) : (Date.parse(end) - Date.parse(start)) / MS_PER_HOUR;
+export function reviewWaitingHours(pullRequest: PullRequestActivity, { agents, calendar }: Measurement): number {
+  const respondedAt = firstHumanResponse(pullRequest, agents)?.at ?? pullRequest.mergedAt;
+  return workingHoursBetween(calendar, readyForReviewAt(pullRequest), respondedAt);
 }
 
-export function reviewWaitingHours(pullRequest: PullRequestActivity, { agents, schedule }: Measurement): number {
-  return hoursBetween(
-    readyForReviewAt(pullRequest),
-    firstHumanResponse(pullRequest, agents)?.at ?? pullRequest.mergedAt,
-    schedule,
-  );
-}
-
-export function totalReviewHours(pullRequest: PullRequestActivity, schedule?: WorkSchedule): number {
-  return hoursBetween(readyForReviewAt(pullRequest), pullRequest.mergedAt, schedule);
+export function totalReviewHours(pullRequest: PullRequestActivity, calendar: WorkingCalendar): number {
+  return workingHoursBetween(calendar, readyForReviewAt(pullRequest), pullRequest.mergedAt);
 }
 
 export function reviewCompletionHours(
   pullRequest: PullRequestActivity,
-  { agents, schedule }: Measurement,
+  { agents, calendar }: Measurement,
 ): number | undefined {
   const first = firstHumanResponse(pullRequest, agents);
-  return first ? hoursBetween(first.at, pullRequest.mergedAt, schedule) : undefined;
+  return first ? workingHoursBetween(calendar, first.at, pullRequest.mergedAt) : undefined;
 }
 
-export function hoursSinceReady(pullRequest: PullRequestActivity, at: string, schedule?: WorkSchedule): number {
-  return hoursBetween(readyForReviewAt(pullRequest), at, schedule);
+export function hoursSinceReady(pullRequest: PullRequestActivity, at: string, calendar: WorkingCalendar): number {
+  return workingHoursBetween(calendar, readyForReviewAt(pullRequest), at);
 }

@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf as metricPanelOf } from '#test/domain/metric-panel.ts';
 import { expect, test } from 'vitest';
 import {
@@ -42,7 +43,11 @@ function month(prefix: string, quick: number, slow: number, first = 1): PullRequ
 async function dashboardOf(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
   return readPullRequests(ports, { period: 'monthly', since: '2026-01-01', until: '2026-03-20', ...overrides }, now);
 }
 

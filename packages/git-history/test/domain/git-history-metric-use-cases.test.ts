@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { InMemorySprintSetting } from '@fluxion/insight';
 import { InMemoryAgentListSetting } from '@fluxion/people';
@@ -13,6 +14,7 @@ function metrics() {
     repositories: new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => [{ path: 'web', name: 'acme/web' }]),
     agentList: new InMemoryAgentListSetting(),
     sprint: new InMemorySprintSetting({ start: '2026-05-04', end: '2026-05-15' }),
+    publicHolidays: new InMemoryPublicHolidays(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   });
 }

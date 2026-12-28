@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { InMemoryLocalCache, InMemoryRepositoryFinder, queryLocalCacheCoverage } from '#src/domain/index.ts';
 import { api, mergedOn, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
@@ -8,7 +9,12 @@ const march = { since: '2026-03-01', until: '2026-03-31' };
 test('theCoverageOfARangeCanBeAskedForWithoutTheDashboard', async () => {
   const source = sourceWith([web, mergedOn('2026-03-10')], [api, mergedOn('2026-04-10')]);
   const localCache = new InMemoryLocalCache();
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web, api), localCache };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web, api),
+    localCache,
+  };
   await localCache.write(api, march, []);
 
   const coverage = await queryLocalCacheCoverage(

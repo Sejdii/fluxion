@@ -1,6 +1,6 @@
 import type { Migration } from '#src/domain/repositories/migration.ts';
 import type { MigrationSources } from '#src/domain/repository-selection.ts';
-import type { WorkSchedule } from '@fluxion/insight';
+import { workingCalendarOf, type PublicHolidays, type WorkSchedule } from '@fluxion/insight';
 
 export interface StartingChoices {
   repos?: string[];
@@ -12,11 +12,14 @@ export interface StartingValues extends StartingChoices {
   migrations: Migration[];
 }
 
+type StartingPorts = Pick<MigrationSources, 'readMigrations'> & { publicHolidays: PublicHolidays };
+
 export const NO_STARTING_VALUES: StartingValues = { migrations: [] };
 
 export async function readStartingValues(
-  { readMigrations }: Pick<MigrationSources, 'readMigrations'>,
+  { readMigrations, publicHolidays }: StartingPorts,
   choices: StartingChoices,
 ): Promise<StartingValues> {
+  workingCalendarOf(choices.workSchedule, publicHolidays);
   return { ...choices, migrations: await readMigrations(choices.migration) };
 }

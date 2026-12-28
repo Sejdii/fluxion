@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import { InMemoryLocalCache, InMemoryRepositoryFinder } from '#src/domain/index.ts';
@@ -11,7 +12,12 @@ const request = { family: 'pr', period: 'monthly', since: '2026-03-01', until: '
 function world() {
   const source = sourceWith([web, mergedOn('2026-03-10')], [api, mergedOn('2026-04-10')]);
   const localCache = new InMemoryLocalCache();
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web, api), localCache };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web, api),
+    localCache,
+  };
   return { localCache, ports };
 }
 

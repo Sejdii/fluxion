@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
@@ -26,7 +27,12 @@ function history() {
 }
 
 function dashboard(migrations: Migration[], since: string, until: string, source = history()) {
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), migrations };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web),
+    migrations,
+  };
   return readPullRequests(ports, { family: 'pr', period: 'monthly', since, until }, now);
 }
 
@@ -131,7 +137,12 @@ test('aMigratedDashboardNamesOnlyTheSelectedRepositories', async () => {
 });
 
 test('anOverallValueOverAGapIsPartial', async () => {
-  const ports = { pullRequests: history(), repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
+  const ports = {
+    pullRequests: history(),
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web),
+    migrations: [hostWide],
+  };
 
   const result = await queryMetric(
     ports,

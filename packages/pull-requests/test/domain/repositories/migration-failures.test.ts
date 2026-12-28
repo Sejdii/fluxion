@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import { InMemoryRepositoryFinder, type Migration } from '#src/domain/index.ts';
@@ -78,6 +79,7 @@ test('anUnexpectedFailureOfAFormerRepositoryIsNotWrapped', async () => {
 test('currentRepositoriesStillNeedOneHostAndAFormerOneIsPointedOut', async () => {
   const ports = {
     pullRequests: sourceWith(),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(api, oldWeb),
     migrations: [hostWide],
   };
@@ -104,6 +106,7 @@ test('currentRepositoriesStillNeedOneHostAndAFormerOneIsPointedOut', async () =>
 test('aClonePointingAtANamedFormerRepositoryIsPointedOut', async () => {
   const ports = {
     pullRequests: sourceWith(),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(api, oldWeb),
     migrations: [named],
   };
@@ -121,6 +124,7 @@ test('anEntryWithoutFormerRepositoriesAddsNoHintToTheMixedHostsError', async () 
   const onlyFrom: Migration = { repository: api, from: '2026-03-10' };
   const ports = {
     pullRequests: sourceWith(),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(api, oldWeb),
     migrations: [onlyFrom],
   };

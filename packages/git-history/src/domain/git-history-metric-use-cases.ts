@@ -1,5 +1,5 @@
 import type { AgentListSetting } from '@fluxion/people';
-import { withSprint, type SprintSetting } from '@fluxion/insight';
+import { withSprint, type PublicHolidays, type SprintSetting } from '@fluxion/insight';
 import type { RepositoryLocator } from '@fluxion/workspace';
 import { queryGitMetric, type GitMetricRequest } from '#src/domain/git-metric-query.ts';
 import type { GitHistorySource } from '#src/domain/git-history-source.ts';
@@ -20,16 +20,17 @@ export interface GitHistoryMetricUseCasePorts {
   repositories: RepositoryLocator;
   agentList: AgentListSetting;
   sprint: SprintSetting;
+  publicHolidays: PublicHolidays;
   now(): Date;
 }
 
 export function createGitHistoryMetricUseCases(ports: GitHistoryMetricUseCasePorts): GitHistoryMetricUseCases {
-  const { repositories: locator, gitHistory, agentList } = ports;
+  const { repositories: locator, gitHistory, agentList, publicHolidays } = ports;
   return {
     query: async ({ repos, ...queried }) => {
       const request = await withSprint(ports.sprint, queried);
       const repositories = gitRepositoriesOf(locator, () => locator.locate(repos));
-      return queryGitMetric({ history: gitHistory, repositories, agentList }, request, ports.now());
+      return queryGitMetric({ history: gitHistory, repositories, agentList, publicHolidays }, request, ports.now());
     },
   };
 }

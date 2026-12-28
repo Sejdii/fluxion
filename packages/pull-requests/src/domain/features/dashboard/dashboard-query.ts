@@ -23,6 +23,8 @@ import {
   resolvePeriods,
   type WorkSchedule,
   type Sprint,
+  workingCalendarOf,
+  type WorkingCalendar,
 } from '@fluxion/insight';
 import { displayName, type PullRequestActivity, type RepositoryRef } from '#src/domain/source/pull-request-source.ts';
 import { agentRuleOf } from '#src/domain/agent-rule.ts';
@@ -87,7 +89,7 @@ interface Pools {
   history: SelectedHistory;
   selected: Sample;
   locations: ReadonlyMap<PullRequestActivity, RepositoryRef>;
-  workSchedule: WorkSchedule | undefined;
+  calendar: WorkingCalendar;
   sprint: Sprint | undefined;
   damaged: DamagedEntries[];
   agents: AgentRule;
@@ -97,8 +99,8 @@ function dashboardSummaryOf(definition: PullRequestMetricDefinition, sample: Sam
   return pullRequestSummaryOf(definition, sample, definition.statistics, measurementOf(pools));
 }
 
-function measurementOf({ workSchedule, agents }: Pools): Measurement {
-  return { schedule: workSchedule, agents };
+function measurementOf({ calendar, agents }: Pools): Measurement {
+  return { calendar, agents };
 }
 
 function withoutTally({ agents, ...summary }: PullRequestSummary) {
@@ -183,7 +185,7 @@ function panelsOf(
 function heatmapPanelsOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): PullRequestMetricPanel[] {
   const panels: PullRequestMetricPanel[] = [];
   if (definition.weeklyHeatmap) {
-    const heatmap = weeklyHeatmapOf(pools.selected.pullRequests, pools.workSchedule);
+    const heatmap = weeklyHeatmapOf(pools.selected.pullRequests, pools.calendar);
     panels.push({ kind: 'weekly-heatmap', heatmap });
   }
   if (definition.calendarHeatmap) {
@@ -197,7 +199,7 @@ function calendarHeatmapOf(pools: Pools, now: Date): CalendarHeatmap {
     pullRequests: pools.selected.pullRequests,
     range: pools.range,
     now,
-    schedule: pools.workSchedule,
+    calendar: pools.calendar,
   });
 }
 
@@ -231,10 +233,11 @@ interface LoadPlan {
   range: DateRange;
   history: SelectedHistory;
   agents: AgentRule;
+  calendar: WorkingCalendar;
 }
 
 async function loadPools(
-  { request, period, range, history, agents }: LoadPlan,
+  { request, period, range, history, agents, calendar }: LoadPlan,
   onProgress: ProgressListener,
 ): Promise<Pools> {
   const damagedLog = new DamagedEntryLog();
@@ -250,7 +253,7 @@ async function loadPools(
     history,
     selected,
     locations: new Map(located.map(({ pullRequest, location }) => [pullRequest, location])),
-    workSchedule: request.workSchedule,
+    calendar,
     sprint: request.sprint,
     damaged: damagedLog.take(),
     agents,
@@ -272,11 +275,12 @@ export async function queryDashboard(
   onProgress: ProgressListener = () => undefined,
 ): Promise<Dashboard> {
   const definitions = definitionsOf(request.family).filter((definition) => !definition.panelOnly);
-  const { range, bucketing, timeZone } = resolvePeriods(request, now, true);
+  const calendar = workingCalendarOf(request.workSchedule, ports.publicHolidays);
+  const { range, bucketing, timeZone } = resolvePeriods({ ...request, calendar }, now, true);
   const { period } = bucketing;
   const history = await selectedHistoryOf(ports, timeZone);
   const agents = await agentRuleOf(ports.agentList, request.options);
-  const pools = await loadPools({ request, period, range, history, agents }, onProgress);
+  const pools = await loadPools({ request, period, range, history, agents, calendar }, onProgress);
   const metrics = definitions.map((definition) => metricOf(definition, pools, now));
   const localCache = await localCacheCoverageOf(ports.localCache, history, range, now);
   return {

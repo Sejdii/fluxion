@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
@@ -31,6 +32,7 @@ const monthly = {
 function portsWith(store: InMemoryExportStore, migrations: Migration[] = [named], repositories = [web]) {
   return {
     pullRequests: sourceWith([web, mergedOn('2026-04-01')]),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(...repositories),
     migrations,
     exports: store,
@@ -78,7 +80,12 @@ test('anExportOfAnotherRepositoryFailsTheQuery', async () => {
 });
 
 test('aNamedExportCannotBeIgnoredWhenNothingCanReadIt', async () => {
-  const ports = { pullRequests: sourceWith(), repositories: new InMemoryRepositoryFinder(web), migrations: [named] };
+  const ports = {
+    pullRequests: sourceWith(),
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web),
+    migrations: [named],
+  };
 
   const result = queryMetric(ports, monthly, now);
 

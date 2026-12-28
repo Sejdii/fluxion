@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { expect, test } from 'vitest';
 import {
@@ -36,7 +37,11 @@ function merged(number: number, mergedAt: string, commented = false): PullReques
 function prPorts(...pullRequests: PullRequestActivity[]) {
   const source = new InMemoryPullRequestSource();
   source.set(app, pullRequests);
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(app) };
+  return {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(app),
+  };
 }
 
 function mergedOn(...days: string[]) {

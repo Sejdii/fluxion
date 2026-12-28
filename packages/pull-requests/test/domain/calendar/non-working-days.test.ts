@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
@@ -35,7 +36,11 @@ function mergedAt(timestamp: string, number = 1, additions = 1): PullRequestActi
 function portsWith(...pullRequests: PullRequestActivity[]): MetricPorts {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  return {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
 }
 
 function request(overrides: Partial<MetricRequest> = {}): MetricRequest {

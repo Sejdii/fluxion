@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   deletedAccount,
@@ -31,6 +32,7 @@ function metrics() {
   pullRequests.set(web, [merged]);
   const ports = {
     pullRequests,
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: checkoutsAt({ web }),
     agentList: new InMemoryAgentListSetting(),
     sprint: new InMemorySprintSetting({ start: '2026-05-04', end: '2026-05-15' }),

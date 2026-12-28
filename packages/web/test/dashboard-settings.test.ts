@@ -156,3 +156,31 @@ test('aScheduleRememberedWithoutHolidaysStillLoads', () => {
 
   expect(loadSettings(memoryStorage({ 'fluxion.workSchedule': stored }))).toEqual({ workSchedule: schedule });
 });
+
+const inBavaria = { ...schedule, holidayCountry: 'DE-BY' };
+
+test('theHolidayCountryTheDashboardStartedWithStaysInTheAppliedQuery', () => {
+  const settings = withServerSettings({}, { workSchedule: inBavaria });
+
+  const params = new URLSearchParams(queryString({ ...query, ...settings }, false));
+
+  expect(params.get('holidayCountry')).toBe('DE-BY');
+});
+
+test('aRememberedScheduleKeepsItsHolidayCountry', () => {
+  const storage = memoryStorage();
+
+  rememberSettings(storage, { workSchedule: inBavaria });
+
+  expect(loadSettings(storage)).toEqual({ workSchedule: inBavaria });
+});
+
+test('theHolidayCountryChangesTheQuery', () => {
+  expect(queryKey({ ...query, workSchedule: inBavaria })).not.toBe(queryKey({ ...query, workSchedule: schedule }));
+});
+
+test('aStoredScheduleWithAnUnreadableHolidayCountryMeansNoChoice', () => {
+  const stored = JSON.stringify({ ...schedule, holidayCountry: 7 });
+
+  expect(loadSettings(memoryStorage({ 'fluxion.workSchedule': stored }))).toEqual({});
+});

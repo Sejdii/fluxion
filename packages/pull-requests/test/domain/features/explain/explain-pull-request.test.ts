@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import {
@@ -49,7 +50,14 @@ function explain(number: number, ...pullRequests: FetchedPullRequest[]) {
 function explainWith(request: ExplainRequest, ...pullRequests: FetchedPullRequest[]) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  return explainPullRequest({ pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) }, request);
+  return explainPullRequest(
+    {
+      pullRequests: source,
+      publicHolidays: new InMemoryPublicHolidays(),
+      repositories: new InMemoryRepositoryFinder(repository),
+    },
+    request,
+  );
 }
 
 test('explainsEveryMetricValueOfAMergedPullRequest', async () => {
@@ -167,6 +175,7 @@ test('unknownPullRequestNumberIsADataError', async () => {
 test('repositoryWithoutDataIsADataError', async () => {
   const ports = {
     pullRequests: new InMemoryPullRequestSource(),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(repository),
   };
 

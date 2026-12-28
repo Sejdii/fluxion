@@ -1,14 +1,17 @@
+import { calendarOf } from '#test/domain/calendar-of.ts';
 import { expect, test } from 'vitest';
 import { bucketsOf, countedDays, parseWorkSchedule, type Bucketing } from '#src/domain/index.ts';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
-const WEEKDAYS_ONLY = parseWorkSchedule({ timeZone: 'UTC' });
+const WEEKDAYS_ONLY = calendarOf(parseWorkSchedule({ timeZone: 'UTC' }));
 
-function bucketed(bucketing: Bucketing, instants: string[] = []) {
-  return bucketsOf(bucketing, instants, NOW, (instant) => instant);
+type TestBucketing = Omit<Bucketing, 'calendar'> & { calendar?: Bucketing['calendar'] };
+
+function bucketed(bucketing: TestBucketing, instants: string[] = []) {
+  return bucketsOf({ calendar: calendarOf(), ...bucketing }, instants, NOW, (instant) => instant);
 }
 
-function labels(bucketing: Bucketing): string[] {
+function labels(bucketing: TestBucketing): string[] {
   return bucketed(bucketing).map((bucket) => bucket.label);
 }
 
@@ -41,7 +44,7 @@ test('aPeriodCutByTheRangeIsNotWholeAndTheCurrentOneIsInProgress', () => {
 test('anItemOfANonWorkingDayBelongsToTheWorkingDayBefore', () => {
   const range = { since: '2026-05-15', until: '2026-05-18' };
 
-  const buckets = bucketed({ period: 'daily', range, workSchedule: WEEKDAYS_ONLY }, ['2026-05-16T12:00:00Z']);
+  const buckets = bucketed({ period: 'daily', range, calendar: WEEKDAYS_ONLY }, ['2026-05-16T12:00:00Z']);
 
   expect(buckets.map(({ items, covers }) => ({ items, covers }))).toEqual([
     { items: ['2026-05-16T12:00:00Z'], covers: { since: '2026-05-15', until: '2026-05-17' } },
@@ -52,7 +55,7 @@ test('anItemOfANonWorkingDayBelongsToTheWorkingDayBefore', () => {
 test('anItemBeforeTheFirstWorkingDayBelongsToIt', () => {
   const range = { since: '2026-05-16', until: '2026-05-18' };
 
-  const [first] = bucketed({ period: 'daily', range, workSchedule: WEEKDAYS_ONLY }, ['2026-05-16T12:00:00Z']);
+  const [first] = bucketed({ period: 'daily', range, calendar: WEEKDAYS_ONLY }, ['2026-05-16T12:00:00Z']);
 
   expect(first?.items).toEqual(['2026-05-16T12:00:00Z']);
 });
@@ -68,7 +71,7 @@ test('theOverallPeriodIsOneBucketWithEveryItem', () => {
 });
 
 test('countedDaysStopAtToday', () => {
-  expect(countedDays({ since: '2026-05-15', until: '2026-05-31' }, '2026-05-20')).toBe(6);
+  expect(countedDays({ since: '2026-05-15', until: '2026-05-31' }, '2026-05-20', calendarOf())).toBe(6);
 });
 
 test('countedDaysAreTheWorkingDaysOfASchedule', () => {

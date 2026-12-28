@@ -6,7 +6,7 @@ import {
   InMemoryPullRequestSource,
 } from '@fluxion/pull-requests';
 import { InMemoryDefaultPortSetting } from '@fluxion/workspace';
-import { InMemorySprintSetting } from '@fluxion/insight';
+import { InMemoryPublicHolidays, InMemorySprintSetting } from '@fluxion/insight';
 import { InMemoryGitHistorySource } from '@fluxion/git-history';
 import type { Adapters } from '#src/composition.ts';
 import { locatorOf } from '#test/fake-locator.ts';
@@ -24,6 +24,7 @@ export function adaptersOver<Overrides extends Partial<Adapters>>(overrides: Ove
     defaultPort: new InMemoryDefaultPortSetting(),
     sprint: new InMemorySprintSetting(),
     agentList: new InMemoryAgentListSetting(),
+    publicHolidays: new InMemoryPublicHolidays(),
     now: () => new Date('2026-05-20T10:00:00Z'),
     ...overrides,
   };

@@ -6,11 +6,9 @@ import {
   MONDAY_FIRST,
   isoDateOf,
   weekdayOf,
-  workingCalendarOf,
   type WorkingCalendar,
   workingMinutesOf,
   type Weekday,
-  type WorkSchedule,
 } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import { readyForReviewAt } from '#src/domain/metrics/review-time.ts';
@@ -42,8 +40,8 @@ interface WorkingWindow {
   timeZone: string;
 }
 
-function windowOf(schedule: WorkSchedule | undefined): WorkingWindow {
-  const calendar = workingCalendarOf(schedule);
+function windowOf(calendar: WorkingCalendar): WorkingWindow {
+  const { schedule } = calendar;
   if (!schedule) return { weekdays: MONDAY_FIRST, calendar, opens: 0, closes: MINUTES_PER_DAY, timeZone: UTC };
   return { weekdays: schedule.days, calendar, ...workingMinutesOf(schedule), timeZone: schedule.timeZone };
 }
@@ -87,8 +85,8 @@ function viewOf(pullRequests: PullRequestActivity[], moment: MomentOf, window: W
   };
 }
 
-export function weeklyHeatmapOf(pullRequests: PullRequestActivity[], schedule?: WorkSchedule): WeeklyHeatmap {
-  const window = windowOf(schedule);
+export function weeklyHeatmapOf(pullRequests: PullRequestActivity[], calendar: WorkingCalendar): WeeklyHeatmap {
+  const window = windowOf(calendar);
   return {
     merged: viewOf(pullRequests, (pullRequest) => pullRequest.mergedAt, window),
     readyForReview: viewOf(pullRequests, readyForReviewAt, window),

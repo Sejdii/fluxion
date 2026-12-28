@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   Account,
@@ -38,7 +39,11 @@ function pullRequest(overrides: Partial<PullRequestActivity> = {}): PullRequestA
 async function january(metric: string, statistic: string, ...pullRequests: PullRequestActivity[]) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
   const request = { family: 'pr', metric, statistic, period: 'monthly', since: '2026-01-01', until: '2026-01-31' };
   return (await queryMetric(ports, request, now)).rows[0];
 }

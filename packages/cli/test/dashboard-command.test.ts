@@ -101,3 +101,9 @@ test('theHolidaysFlagSetsTheInitialDashboardSchedule', async () => {
 
   expect(outcome.served).toMatchObject([{ workSchedule: { holidays: ['2026-12-24'] } }]);
 });
+
+test('theHolidayCountryFlagSetsTheInitialDashboardSchedule', async () => {
+  const outcome = await run(['--holiday-country', 'PL']);
+
+  expect(outcome.served).toMatchObject([{ workSchedule: { holidayCountry: 'PL' } }]);
+});

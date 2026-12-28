@@ -2,7 +2,7 @@
 
 [← Back to README](../../README.md)
 
-By default, review times count every hour of the clock. Pass any of `--work-days`, `--work-hours`, `--timezone` or `--holidays` to measure `reviewWaitingTime` and `totalReviewTime` in working time instead.
+By default, review times count every hour of the clock. Pass any of `--work-days`, `--work-hours`, `--timezone`, `--holiday-country` or `--holidays` to measure `reviewWaitingTime` and `totalReviewTime` in working time instead.
 
 Missing flags default to Monday–Friday, `09:00-17:00` and this machine's time zone.
 
@@ -20,13 +20,15 @@ fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:
 
 ## Holidays
 
-`--holidays 2026-12-24,2027-05-02` lists your own days off. They are whole calendar dates in the schedule's time zone, written `YYYY-MM-DD`, and do not repeat yearly.
+`--holiday-country PL` skips a country's public holidays, and a region narrows it, as in `DE-BY`. Without a region only nationwide holidays count. Only public holidays count, including substitute days; bank, school, optional and observance days do not, and neither does a holiday that starts partway through a day. An unknown country or region is a usage error. The data is bundled with Fluxion, so nothing is fetched; see the [credit](../../README.md#holiday-data). Upgrading Fluxion can correct it, so past numbers can shift slightly.
+
+`--holidays 2026-12-24,2027-05-02` lists your own days off. Both settings can be used together. Your own dates are whole calendar dates in the schedule's time zone, written `YYYY-MM-DD`, and do not repeat yearly.
 
 A holiday counts as non-working everywhere a weekend day does: review durations (including merged within a day), the `daily` period, the daily rate and both heatmaps. The calendar heatmap draws a holiday on a working weekday as a marked cell labelled "Holiday".
 
 In the dashboard, add and remove them in the Settings panel under **Holidays** while **Measure in working time** is on, then press **Apply**. The browser remembers them with the rest of the schedule.
 
-The dashboard HTTP API takes the same list as the `holidays` parameter. `workSchedule=off` switches holidays off too.
+The dashboard HTTP API takes the same settings as the `holidayCountry` and `holidays` parameters. `workSchedule=off` switches holidays off too. The Settings panel cannot choose a country yet, but a dashboard started with `--holiday-country` keeps it when you press **Apply**, unless you switch working time off.
 
 ## Time zone and calendar dates
 
@@ -47,5 +49,5 @@ The dashboard HTTP API takes the same list as the `holidays` parameter. `workSch
 
 ## Other commands
 
-- `fluxion pr explain <number>` takes the same four flags (same defaults and validation). It then labels the first-response wait and the review-time values `(working time)`, adds a `working time:` line, and still shows the raw timestamps. `--json` includes `workSchedule` and `firstResponseWorkingHours` only when a schedule is set.
-- `fluxion` (the dashboard) takes the same four flags, checked at startup, as the schedule it starts with. See [dashboard.md](dashboard.md).
+- `fluxion pr explain <number>` takes the same five flags (same defaults and validation). It then labels the first-response wait and the review-time values `(working time)`, adds a `working time:` line, and still shows the raw timestamps. `--json` includes `workSchedule` and `firstResponseWorkingHours` only when a schedule is set.
+- `fluxion` (the dashboard) takes the same five flags, checked at startup, as the schedule it starts with. See [dashboard.md](dashboard.md).

@@ -231,3 +231,30 @@ test('explainListsTheHolidays', async () => {
 
   expect(outcome.stdout).toContain(holidayLine);
 });
+
+test('theHolidayCountryFlagAloneEnablesTheScheduleWithDefaults', async () => {
+  const outcome = await run(['pr', 'totalReviewTime', 'median', 'monthly', '--holiday-country', 'de-by']);
+
+  expect(outcome.requests[0]?.workSchedule).toMatchObject({
+    days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    holidayCountry: 'DE-BY',
+  });
+});
+
+test('explainTakesTheHolidayCountryFlag', async () => {
+  const outcome = await explain(['--holiday-country', 'PL']);
+
+  expect(outcome.requests[0]?.workSchedule?.holidayCountry).toBe('PL');
+});
+
+test('theScheduleLineShowsTheHolidayCountryCode', async () => {
+  const workSchedule = { ...holidaySchedule, holidayCountry: 'DE-BY' };
+
+  const outcome = await run(['pr', 'totalReviewTime', 'median', 'monthly'], () =>
+    Promise.resolve({ ...result, workSchedule }),
+  );
+
+  expect(outcome.stdout.split('\n')[0]).toBe(
+    'working time: mon 09:00-17:00 UTC public holidays DE-BY holidays 2026-12-24,2027-05-02',
+  );
+});

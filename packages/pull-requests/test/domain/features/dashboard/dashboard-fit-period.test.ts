@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { InMemoryPullRequestSource, InMemoryRepositoryFinder, type Dashboard } from '#src/domain/index.ts';
 import { UsageError } from '@fluxion/insight';
@@ -7,7 +8,11 @@ import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 const now = new Date('2026-03-20T10:00:00Z');
 
 function fitted(request: Omit<DashboardRequest, 'family' | 'fitPeriod'>): Promise<Dashboard> {
-  const ports = { pullRequests: new InMemoryPullRequestSource(), repositories: new InMemoryRepositoryFinder() };
+  const ports = {
+    pullRequests: new InMemoryPullRequestSource(),
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(),
+  };
   return readPullRequests(ports, { ...request, fitPeriod: true }, now);
 }
 

@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   Account,
@@ -95,7 +96,11 @@ test('binsPoolEverySelectedRepository', async () => {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [merged()]);
   source.set(other, [merged(), merged()]);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository, other) };
+  const ports = {
+    publicHolidays: new InMemoryPublicHolidays(),
+    pullRequests: source,
+    repositories: new InMemoryRepositoryFinder(repository, other),
+  };
 
   const result = await queryMetric(ports, request, now);
 

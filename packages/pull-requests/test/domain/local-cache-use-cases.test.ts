@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { InMemorySprintSetting } from '@fluxion/insight';
 import { InMemoryAgentListSetting } from '@fluxion/people';
@@ -25,6 +26,7 @@ function world() {
   const ports = {
     ...stores,
     fetchedActivity: createFetchedActivity({ ...stores, now }),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: checkoutsAt({ web, '../outside': outside }),
     sprint: new InMemorySprintSetting(),
     agentList: new InMemoryAgentListSetting(),

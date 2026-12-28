@@ -1,19 +1,20 @@
 import { expect, test } from 'vitest';
-import { parseWorkSchedule } from '@fluxion/insight';
+import { InMemoryPublicHolidays, parseWorkSchedule } from '@fluxion/insight';
 import { queryGitMetric } from '#src/domain/git-metric-query.ts';
 import { commit, NOW, ports, repository } from '#test/domain/git-read.ts';
 
-async function dailyRateOf(since: string, until: string, holidays: string) {
+async function dailyRateOf(since: string, until: string, holidays: string, holidayCountry?: string) {
   const request = {
     metric: 'linesChanged',
     statistic: 'perDay',
     period: 'monthly',
     since,
     until,
-    workSchedule: parseWorkSchedule({ holidays, timeZone: 'UTC' }),
+    workSchedule: parseWorkSchedule({ holidays, holidayCountry, timeZone: 'UTC' }),
   };
   const gitPorts = ports({ [repository.path]: [commit('2026-03-10T10:00:00Z', 40, 2)] });
-  return (await queryGitMetric(gitPorts, request, NOW)).rows[0];
+  const publicHolidays = new InMemoryPublicHolidays({ PL: ['2026-03-10'] });
+  return (await queryGitMetric({ ...gitPorts, publicHolidays }, request, NOW)).rows[0];
 }
 
 test('theDailyRateDoesNotCountHolidays', async () => {
@@ -22,4 +23,8 @@ test('theDailyRateDoesNotCountHolidays', async () => {
 
 test('aPeriodOfHolidaysOnlyHasNoDailyRate', async () => {
   expect((await dailyRateOf('2026-03-09', '2026-03-10', '2026-03-09,2026-03-10'))?.value).toBeUndefined();
+});
+
+test('theDailyRateDoesNotCountPublicHolidays', async () => {
+  expect(await dailyRateOf('2026-03-09', '2026-03-11', '2026-03-09', 'PL')).toMatchObject({ value: 42 });
 });

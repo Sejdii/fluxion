@@ -1,4 +1,12 @@
-import { DataError, UsageError, workingHoursBetween, type WorkSchedule } from '@fluxion/insight';
+import {
+  DataError,
+  UsageError,
+  workingCalendarOf,
+  workingHoursBetween,
+  type PublicHolidays,
+  type WorkingCalendar,
+  type WorkSchedule,
+} from '@fluxion/insight';
 import { agentRuleOf } from '#src/domain/agent-rule.ts';
 import type { AgentListSetting } from '@fluxion/people';
 import {
@@ -26,6 +34,7 @@ export interface ExplainPorts {
   pullRequests: PullRequestSource;
   repositories: RepositoryFinder;
   agentList?: Pick<AgentListSetting, 'get'>;
+  publicHolidays: PublicHolidays;
 }
 
 export interface ExplainRequest {
@@ -71,10 +80,10 @@ async function onlyRepository(finder: RepositoryFinder): Promise<RepositoryRef> 
 function workingHoursToFirstResponse(
   pullRequest: FetchedPullRequest,
   response: FirstResponse,
-  schedule: WorkSchedule,
+  calendar: WorkingCalendar,
 ): number | undefined {
   if (response.kind === 'none') return undefined;
-  return rounded(workingHoursBetween(schedule, readyForReviewAt(pullRequest), response.at));
+  return rounded(workingHoursBetween(calendar, readyForReviewAt(pullRequest), response.at));
 }
 
 function agentsOn(pullRequest: FetchedPullRequest, rule: AgentRule): string[] {
@@ -86,13 +95,11 @@ function agentsOn(pullRequest: FetchedPullRequest, rule: AgentRule): string[] {
   return [...new Set([...opener, ...committers])];
 }
 
-function factsOf(
-  pullRequest: FetchedPullRequest,
-  schedule: WorkSchedule | undefined,
-  rule: AgentRule,
-): PullRequestFacts {
+function factsOf(pullRequest: FetchedPullRequest, calendar: WorkingCalendar, rule: AgentRule): PullRequestFacts {
   const firstResponse = firstResponseOf(pullRequest, rule);
-  const responseHours = schedule ? workingHoursToFirstResponse(pullRequest, firstResponse, schedule) : undefined;
+  const responseHours = calendar.schedule
+    ? workingHoursToFirstResponse(pullRequest, firstResponse, calendar)
+    : undefined;
   return {
     readyForReviewAt: readyForReviewAt(pullRequest),
     firstResponse,
@@ -107,15 +114,16 @@ function factsOf(
 }
 
 export async function explainPullRequest(ports: ExplainPorts, request: ExplainRequest): Promise<Explanation> {
+  const schedule = request.workSchedule;
+  const calendar = workingCalendarOf(schedule, ports.publicHolidays);
   const repository = await onlyRepository(ports.repositories);
   const pullRequest = await ports.pullRequests.pullRequest(repository, request.number);
   if (!pullRequest) throw new DataError(`Pull request #${request.number} was not found in ${displayName(repository)}`);
-  const schedule = request.workSchedule;
   const agents = await agentRuleOf(ports.agentList);
   return {
     number: pullRequest.number,
-    facts: factsOf(pullRequest, schedule, agents),
-    ...(pullRequest.state === 'merged' ? { values: valuesOfPullRequest('pr', pullRequest, { schedule, agents }) } : {}),
+    facts: factsOf(pullRequest, calendar, agents),
+    ...(pullRequest.state === 'merged' ? { values: valuesOfPullRequest('pr', pullRequest, { calendar, agents }) } : {}),
     ...(schedule ? { workSchedule: schedule } : {}),
   };
 }

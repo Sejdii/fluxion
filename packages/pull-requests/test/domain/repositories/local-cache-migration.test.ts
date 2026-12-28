@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   CachingPullRequestSource,
@@ -19,6 +20,7 @@ function portsWith(localCache: InMemoryLocalCache, migration: Migration, exports
   const source = sourceWith([web, []], [oldWeb, mergedOn('2026-03-02')]);
   return {
     pullRequests: new CachingPullRequestSource(source, new InMemoryCache(), () => now, withoutSaving(localCache)),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(web),
     migrations: [migration],
     exports,

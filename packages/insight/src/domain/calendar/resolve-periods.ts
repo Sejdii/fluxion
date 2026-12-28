@@ -1,5 +1,5 @@
 import { UsageError } from '#src/domain/errors.ts';
-import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
+import type { WorkingCalendar } from '#src/domain/calendar/working-calendar.ts';
 import type { DateRange } from '#src/domain/calendar/date-range.ts';
 import { checkWorkingDays, fittedPeriod, type Bucketing } from '#src/domain/calendar/periods.ts';
 import {
@@ -16,7 +16,7 @@ export interface PeriodRequest {
   period: string;
   since?: string | undefined;
   until?: string | undefined;
-  workSchedule?: WorkSchedule | undefined;
+  calendar: WorkingCalendar;
   sprint?: Sprint | undefined;
   fitPeriod?: boolean | undefined;
 }
@@ -34,16 +34,16 @@ function sprintSince({ period, sprint, until }: PeriodRequest, today: string): s
 
 export function resolvePeriods(request: PeriodRequest, now: Date, capDayPeriod: boolean): ResolvedPeriods {
   const asked = parsePeriod(request.period);
-  const timeZone = calendarZoneOf(request.workSchedule);
+  const timeZone = calendarZoneOf(request.calendar.schedule);
   const today = calendarDateOf(now, timeZone);
   if (asked === 'sprint') requireSprint(request.sprint);
   const range = resolveRange(asked, request.since ?? sprintSince(request, today), request.until, today);
-  const calendar = { range, workSchedule: request.workSchedule, sprint: request.sprint };
-  const period = request.fitPeriod ? fittedPeriod({ ...calendar, period: asked }) : asked;
+  const dated = { range, calendar: request.calendar, sprint: request.sprint };
+  const period = request.fitPeriod ? fittedPeriod({ ...dated, period: asked }) : asked;
   if (capDayPeriod && period === 'daily' && exceedsDayPeriodLimit(range)) {
     throw new UsageError(`The day period needs a range of at most ${DAY_PERIOD_MAX_MONTHS} months`);
   }
-  const bucketing = { ...calendar, period };
+  const bucketing = { ...dated, period };
   checkWorkingDays(bucketing);
   return { range, bucketing, today, timeZone };
 }

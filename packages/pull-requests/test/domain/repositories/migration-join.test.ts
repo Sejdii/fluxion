@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
@@ -60,7 +61,12 @@ test('aBoundaryThatSplitsAMonthHoldsThroughTheMonthCache', async () => {
   );
   source.limitSearchTo(1);
   const cached = new CachingPullRequestSource(source, new InMemoryCache(), () => now);
-  const ports = { pullRequests: cached, repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
+  const ports = {
+    pullRequests: cached,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web),
+    migrations: [hostWide],
+  };
   const march = {
     family: 'pr',
     metric: 'prsMerged',
@@ -155,7 +161,12 @@ test('theDashboardReadsHistoryForTheSelectedRange', async () => {
     [oldWeb, mergedOn('2026-01-10', '2026-02-10')],
     [web, mergedOn('2026-01-11', '2026-04-01')],
   );
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web),
+    migrations: [hostWide],
+  };
 
   const result = await readPullRequests(
     ports,
@@ -172,7 +183,12 @@ test('theCountCoversTheLocationsAndDatesActuallyRead', async () => {
     [oldWeb, mergedOn('2026-02-10', '2026-03-08')],
     [web, mergedOn('2026-02-11', '2026-04-01')],
   );
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(web), migrations: [hostWide] };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web),
+    migrations: [hostWide],
+  };
 
   const result = await queryPullRequestCount(ports, { since: '2026-02-01', until: '2026-04-30' }, now);
 
@@ -186,7 +202,12 @@ test('theProgressCoversOnlyTheMonthsThatAreRead', async () => {
     former: [{ host: 'old.example.com', until: '2026-02-28' }],
   };
   const cached = new CachingPullRequestSource(sourceWith([oldWeb, []], [web, []]), new InMemoryCache(), () => now);
-  const ports = { pullRequests: cached, repositories: new InMemoryRepositoryFinder(web), migrations: [gapOverMarch] };
+  const ports = {
+    pullRequests: cached,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web),
+    migrations: [gapOverMarch],
+  };
   const reported: DashboardProgress[] = [];
   const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-04-30' };
 

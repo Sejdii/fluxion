@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError, UsageError } from '@fluxion/insight';
 import {
@@ -50,7 +51,11 @@ function request(overrides: Partial<MetricRequest> = {}): MetricRequest {
 function portsWith(...pullRequests: PullRequestActivity[]): MetricPorts {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  return {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
 }
 
 test('prsMergedTotalMonthlyCountsMergedPrsPerMonthWithN', async () => {
@@ -120,7 +125,11 @@ test('pullRequestsOfAnotherRepositoryAreNotCounted', async () => {
   const ports = portsWith(mergedAt('2026-01-05T10:00:00Z'));
   const other: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'other' };
 
-  const result = await queryMetric({ ...ports, repositories: new InMemoryRepositoryFinder(other) }, request(), now);
+  const result = await queryMetric(
+    { ...ports, publicHolidays: new InMemoryPublicHolidays(), repositories: new InMemoryRepositoryFinder(other) },
+    request(),
+    now,
+  );
 
   expect(result.rows[0]).toEqual({ period: '2026-01', n: 0, value: 0 });
 });
@@ -212,7 +221,11 @@ test('usageMistakeIsReportedBeforeTheRepositoryIsLookedUp', async () => {
 test('unmergedPullRequestsAreNotCountedInRangeQueries', async () => {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [{ ...record(1), state: 'notMerged' }]);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
 
   const result = await queryMetric(
     ports,

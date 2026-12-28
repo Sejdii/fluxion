@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
@@ -20,7 +21,11 @@ const BY_HOST = new Map([
 ]);
 
 function portsOf(...repositories: RepositoryRef[]): MetricPorts {
-  return { pullRequests: new InMemoryPullRequestSource(), repositories: new InMemoryRepositoryFinder(...repositories) };
+  return {
+    pullRequests: new InMemoryPullRequestSource(),
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(...repositories),
+  };
 }
 
 test('metricOverSeveralHostsIsAUsageError', async () => {

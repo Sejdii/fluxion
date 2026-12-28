@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError, UsageError } from '@fluxion/insight';
 import {
@@ -63,7 +64,11 @@ function sourceFailingFor(failed: RepositoryRef): PullRequestSource {
 
 test('pooledRepositoriesAreComputedOverTheCombinedPullRequests', async () => {
   const source = sourceWith([withSize(10, 1), withSize(20, 2), withSize(30, 3)], [withSize(1000, 1)]);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(app, api) };
+  const ports = {
+    publicHolidays: new InMemoryPublicHolidays(),
+    pullRequests: source,
+    repositories: new InMemoryRepositoryFinder(app, api),
+  };
 
   const result = await queryMetric(ports, request(), now);
 
@@ -71,7 +76,11 @@ test('pooledRepositoriesAreComputedOverTheCombinedPullRequests', async () => {
 });
 
 test('failingRepositoryFailsTheQueryAndIsNamed', async () => {
-  const ports = { pullRequests: sourceFailingFor(api), repositories: new InMemoryRepositoryFinder(app, api) };
+  const ports = {
+    publicHolidays: new InMemoryPublicHolidays(),
+    pullRequests: sourceFailingFor(api),
+    repositories: new InMemoryRepositoryFinder(app, api),
+  };
 
   const result = queryMetric(ports, request(), now);
 
@@ -85,7 +94,11 @@ test('unexpectedFailureOfARepositoryIsNotWrappedAsADataError', async () => {
     repositoryExists: () => Promise.resolve(true),
     pullRequest: () => Promise.resolve(undefined),
   };
-  const ports = { pullRequests: crashing, repositories: new InMemoryRepositoryFinder(app) };
+  const ports = {
+    publicHolidays: new InMemoryPublicHolidays(),
+    pullRequests: crashing,
+    repositories: new InMemoryRepositoryFinder(app),
+  };
 
   const result = queryMetric(ports, request(), now);
 
@@ -95,6 +108,7 @@ test('unexpectedFailureOfARepositoryIsNotWrappedAsADataError', async () => {
 test('failureToFindRepositoriesIsNotRenamed', async () => {
   const ports = {
     pullRequests: sourceWith([], []),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: { find: () => Promise.reject(new DataError('web: no GitHub remote')) },
   };
 
@@ -104,7 +118,11 @@ test('failureToFindRepositoriesIsNotRenamed', async () => {
 });
 
 test('explainWithSeveralRepositoriesIsAUsageError', async () => {
-  const ports = { pullRequests: sourceWith([], []), repositories: new InMemoryRepositoryFinder(app, api) };
+  const ports = {
+    publicHolidays: new InMemoryPublicHolidays(),
+    pullRequests: sourceWith([], []),
+    repositories: new InMemoryRepositoryFinder(app, api),
+  };
 
   const result = explainPullRequest(ports, { number: 1 });
 

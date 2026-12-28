@@ -11,6 +11,9 @@ import {
   type Sprint,
   calendarDateOf,
   countedDays,
+  workingCalendarOf,
+  type PublicHolidays,
+  type WorkingCalendar,
   type WorkSchedule,
 } from '@fluxion/insight';
 import { gitProblemText, type LineTotals } from '#src/domain/metrics/lines-changed.ts';
@@ -39,6 +42,7 @@ export interface GitHistoryPorts {
   history: GitHistorySource;
   repositories: GitRepositoryFinder;
   agentList?: Pick<AgentListSetting, 'get'> | undefined;
+  publicHolidays: PublicHolidays;
 }
 
 export interface GitMetricRequest {
@@ -171,7 +175,7 @@ export async function readLineDeltas(
 
 interface RateBasis {
   today: string;
-  workSchedule: WorkSchedule | undefined;
+  calendar: WorkingCalendar;
 }
 
 function rowOf(
@@ -182,7 +186,7 @@ function rowOf(
 ): GitMetricRow {
   const total = measure.totalOf(bucket.items, measurement);
   const perDay =
-    rate && total !== undefined ? dailyRate(total, countedDays(bucket.span, rate.today, rate.workSchedule)) : undefined;
+    rate && total !== undefined ? dailyRate(total, countedDays(bucket.span, rate.today, rate.calendar)) : undefined;
   const value = rate ? perDay : total;
   const detail = measure.detailOf(bucket.items, measurement);
   const row = {
@@ -228,7 +232,11 @@ async function querySizeMetric(
   request: GitMetricRequest,
   now: Date,
 ): Promise<GitMetricResult> {
-  const periods = resolvePeriods(request, now, false);
+  const periods = resolvePeriods(
+    { ...request, calendar: workingCalendarOf(request.workSchedule, ports.publicHolidays) },
+    now,
+    false,
+  );
   const { range, bucketing, timeZone } = periods;
   const repositories = await availableRepositories(ports);
   const { deltas, shallowNotes } = await readLineDeltas(ports.history, repositories, timeZone);
@@ -245,14 +253,18 @@ async function queryCommitMetric(
   now: Date,
 ): Promise<GitMetricResult> {
   const measure = measureOf(definition, request.options);
-  const periods = resolvePeriods(request, now, false);
+  const periods = resolvePeriods(
+    { ...request, calendar: workingCalendarOf(request.workSchedule, ports.publicHolidays) },
+    now,
+    false,
+  );
   const { range, bucketing, today, timeZone } = periods;
   const repositories = await availableRepositories(ports);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const perDay = request.statistic === 'perDay';
   const agents = await agentRuleOf(measure.readsAgents ? ports.agentList : undefined, request.options);
   const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) =>
-    rowOf(bucket, measure, { agents }, perDay ? { today, workSchedule: request.workSchedule } : undefined),
+    rowOf(bucket, measure, { agents }, perDay ? { today, calendar: bucketing.calendar } : undefined),
   );
   const unit = perDay ? measure.rateUnit : measure.unit;
   return resultOf(periods, request, { unit, shallowNotes, rows });

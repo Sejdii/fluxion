@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
@@ -63,6 +64,7 @@ async function agentMetricOf(pullRequests: PullRequestActivity[], { changes, req
   source.set(repository, pullRequests);
   const ports = {
     pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(repository),
     agentList: new InMemoryAgentListSetting(changes),
   };

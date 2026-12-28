@@ -44,14 +44,14 @@ function urlOf({ host, owner, name }: RepositoryRef, number: number): string {
   return `https://${host}/${owner}/${name}/pull/${number}`;
 }
 
-function commentOffsetsOf(pullRequest: PullRequestActivity, { agents, schedule }: Measurement): number[] {
+function commentOffsetsOf(pullRequest: PullRequestActivity, { agents, calendar }: Measurement): number[] {
   const ready = Date.parse(readyForReviewAt(pullRequest));
   const merged = Date.parse(pullRequest.mergedAt);
   return humanComments(pullRequest, agents)
     .map(({ at }) => at)
     .filter((at) => Date.parse(at) >= ready && Date.parse(at) <= merged)
     .sort((a, b) => Date.parse(a) - Date.parse(b))
-    .map((at) => hoursSinceReady(pullRequest, at, schedule));
+    .map((at) => hoursSinceReady(pullRequest, at, calendar));
 }
 
 function pointOf(
@@ -60,7 +60,7 @@ function pointOf(
   location: RepositoryRef,
   measurement: Measurement,
 ): ReviewTimeMapPoint {
-  const { agents, schedule } = measurement;
+  const { agents, calendar } = measurement;
   const completionHours = reviewCompletionHours(pullRequest, measurement);
   return {
     repository: displayName(location),
@@ -69,7 +69,7 @@ function pointOf(
     period,
     waitingHours: reviewWaitingHours(pullRequest, measurement),
     ...(completionHours === undefined ? {} : { completionHours }),
-    totalHours: totalReviewHours(pullRequest, schedule),
+    totalHours: totalReviewHours(pullRequest, calendar),
     comments: humanComments(pullRequest, agents).length,
     commentOffsets: commentOffsetsOf(pullRequest, measurement),
   };

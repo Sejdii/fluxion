@@ -11,7 +11,7 @@ It reads merged pull requests from GitHub and shows how they move through review
 - **Open a dashboard** in your browser with every metric and its trend.
 - **Print metrics in the terminal** as a table or as JSON, per day, week, month or year.
 - **Combine many repositories** into one view.
-- **Count only working hours**, so nights, weekends and your own days off do not make review times look slow.
+- **Count only working hours**, so nights, weekends, public holidays and your own days off do not make review times look slow.
 - **Keep history after a migration**, when a repository moved to another host or name.
 - **Check one pull request by hand**, to see the facts behind each number.
 - **Let an AI agent analyze trends.** The CLI prints plain tables or `--json`, so an agent (for example Claude Code) can run it, read the numbers and explain what changed.
@@ -121,6 +121,10 @@ Run Fluxion in a folder that holds several repositories. It finds them all and c
 | Working time                             | [docs/details/working-time.md](docs/details/working-time.md) |
 | Migrated repositories and history export | [docs/details/migration.md](docs/details/migration.md)       |
 | Architecture decisions                   | [docs/adr](docs/adr)                                         |
+
+## Holiday data
+
+Public holidays come from [date-holidays](https://github.com/commenthol/date-holidays), bundled with Fluxion and used unmodified. Its holiday data is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Development
 
