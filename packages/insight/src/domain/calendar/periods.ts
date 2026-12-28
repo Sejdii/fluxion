@@ -2,7 +2,8 @@ import { UsageError } from '#src/domain/errors.ts';
 import { MIN_TREND_PERIODS, OVERALL_LABEL, type Period, type QueryPeriod } from '#src/domain/calendar/range.ts';
 import { DAY_MS, dayBefore, isoDate, utcDay } from '#src/domain/calendar/dates.ts';
 import { overlapOf, type DateRange } from '#src/domain/calendar/date-range.ts';
-import { isWorkingWeekday, type WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
+import { workingCalendarOf } from '#src/domain/calendar/working-calendar.ts';
+import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
 import { nextSprintStart, requireSprint, sprintStartOn, type Sprint } from '#src/domain/calendar/sprint.ts';
 import { calendarDateOf, calendarZoneOf } from '#src/domain/calendar/time-zone.ts';
 
@@ -80,8 +81,9 @@ function startsOf(period: Period, range: DateRange, sprint: Sprint | undefined):
 
 function rowStartsOf({ period, range, workSchedule, sprint }: CalendarBucketing): Date[] {
   const starts = startsOf(period, range, sprint);
-  if (period !== 'daily' || !workSchedule) return starts;
-  return starts.filter((day) => isWorkingWeekday(workSchedule, day));
+  if (period !== 'daily') return starts;
+  const calendar = workingCalendarOf(workSchedule);
+  return starts.filter((day) => calendar.isWorkingDate(isoDate(day)));
 }
 
 const FINER_PERIODS: Partial<Record<QueryPeriod, Period>> = { yearly: 'monthly', monthly: 'weekly', weekly: 'daily' };
