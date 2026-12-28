@@ -12,7 +12,7 @@ export function createPullRequestsWeb(kit: WebKit, source: PullRequestsSource = 
     countHeader: 'n',
     countStat: 'Merged PRs (n)',
     partialLabel: PARTIAL_LABEL,
-    unitWording: { lines: { countHeader: 'Commits', partialLabel: 'partial period' } },
+    unitWording: { lines: { countHeader: 'Commits' } },
     includeAgentsLabel: 'Count agents as human reviewers',
     panels: PANELS,
     metricPanels: metricPanelsOf(kit),

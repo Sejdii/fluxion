@@ -1,4 +1,4 @@
-import { type DateRange, instantsCovering, utcDatesCovering } from '@fluxion/insight';
+import { type DateRange, instantsCovering, type PeriodBucket, utcDatesCovering } from '@fluxion/insight';
 import { mergedWithin } from '#src/domain/calendar/merged-within.ts';
 import type { Migration } from '#src/domain/repositories/migration.ts';
 import { NO_EXPORT_READER, type ExportReader } from '#src/domain/repositories/export-store.ts';
@@ -35,6 +35,7 @@ export interface SelectedHistory {
   pullRequestsIn(range: DateRange, listeners?: PooledReadListeners): Promise<PullRequestActivity[]>;
   countIn(range: DateRange): Promise<number>;
   coverageOf(span: DateRange): Coverage;
+  coverageOfPeriod(period: Pick<PeriodBucket<unknown>, 'span' | 'whole'>): Coverage;
 }
 
 export async function selectedHistoryOf(ports: HistoryPorts, timeZone: string): Promise<SelectedHistory> {
@@ -57,5 +58,6 @@ export async function selectedHistoryOf(ports: HistoryPorts, timeZone: string): 
       (await locatedPullRequestsIn(range, listeners)).map(({ pullRequest }) => pullRequest),
     countIn: (range) => countMergedAcross(source, histories, instantsCovering(range, timeZone)),
     coverageOf: (span) => coverageOf(histories, span),
+    coverageOfPeriod: ({ span, whole }) => ({ ...coverageOf(histories, span), ...(whole ? {} : { partial: true }) }),
   };
 }

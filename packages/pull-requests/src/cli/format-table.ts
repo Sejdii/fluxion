@@ -11,10 +11,15 @@ function agentColumns({ rows }: PullRequestMetricResult): TableAdditions<PullReq
   };
 }
 
+function periodNote({ partial, migrationGap }: PullRequestMetricRow): string {
+  if (!partial) return '';
+  return migrationGap ? ' partial (migration)' : ' partial period';
+}
+
 export function formatTable(query: Query, result: PullRequestMetricResult): string {
   return formatRowsTable(query, result, {
     header: migrationLines(result.migration),
-    periodNote: (row) => (row.partial ? ' partial (migration)' : ''),
+    periodNote,
     ...agentColumns(result),
   });
 }

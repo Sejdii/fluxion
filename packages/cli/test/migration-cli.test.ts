@@ -10,8 +10,9 @@ const migrated: PullRequestMetricResult = {
   migration: { repositories: ['team/web'], treatedAsNew: ['team/api'], notFound: ['github.com/team/web'] },
   rows: [
     { period: '2026-02', n: 2, value: 2 },
-    { period: '2026-03', n: 0, partial: true, noCountedDays: true },
-    { period: '2026-04', n: 1, value: 1, partial: true, inProgress: true },
+    { period: '2026-03', n: 0, partial: true, migrationGap: true, noCountedDays: true },
+    { period: '2026-04', n: 1, value: 1, partial: true, migrationGap: true, inProgress: true },
+    { period: '2026-05', n: 1, value: 1, partial: true },
   ],
 };
 
@@ -62,7 +63,8 @@ test('theTableStatesTheMigrationAndMarksPartialPeriods', async () => {
       'period                                     prsMerged  n\n' +
       '2026-02                                    2          2\n' +
       '2026-03 partial (migration)                -          -\n' +
-      '2026-04 (in progress) partial (migration)  1          1\n',
+      '2026-04 (in progress) partial (migration)  1          1\n' +
+      '2026-05 partial period                     1          1\n',
   );
 });
 

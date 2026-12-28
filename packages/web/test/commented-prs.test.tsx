@@ -56,3 +56,13 @@ test('aLowSamplePeriodIsFlaggedAndAPeriodWithoutPrsHasNoShare', () => {
 test('theTrendVerdictIsShown', () => {
   expect(figure([row('2026-01', 3, 4)])).toContain('not enough periods');
 });
+
+test('aPartialPeriodBarSaysWhy', () => {
+  const markup = figure([
+    row('2026-01', 3, 6, { partial: true }),
+    row('2026-02', 3, 6, { partial: true, migrationGap: true }),
+  ]);
+
+  expect(markup).toContain('aria-label="2026-01: 3 of 6 PRs commented (50%), partial period"');
+  expect(markup).toContain('aria-label="2026-02: 3 of 6 PRs commented (50%), partial (migration)"');
+});

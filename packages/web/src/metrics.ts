@@ -7,6 +7,7 @@ import type {
 import type { PeriodFacts, ViewDrawer } from '@fluxion/insight/web';
 import type { ChartPeriod } from '@fluxion/chart';
 import { oneVariantPerChart, type ChosenVariants } from '#src/chart-variants.ts';
+import { RANGE_CUT_LABEL } from '#src/partial-label.ts';
 
 export function helpOf(metric: DashboardMetric): string {
   return metric.presentation.help;
@@ -60,6 +61,11 @@ function factsOf(metric: DashboardMetric, row: DashboardRow, view: ViewDrawer | 
   return row.detail ? { detail: row.detail, valueLabel: 'Rate' } : {};
 }
 
+function partialOf(row: DashboardRow): Pick<ChartPeriod, 'partial' | 'partialLabel'> {
+  if (!row.partial) return {};
+  return row.migrationGap ? { partial: true } : { partial: true, partialLabel: RANGE_CUT_LABEL };
+}
+
 export function chartPeriodsOf(metric: DashboardMetric, view?: ViewDrawer): ChartPeriod[] {
   const key = valueKeyOf(metric);
   const commentTotals = hasTotalAlongside(metric);
@@ -68,7 +74,7 @@ export function chartPeriodsOf(metric: DashboardMetric, view?: ViewDrawer): Char
     period: row.period,
     n: row.n,
     ...(commentTotals && !row.noCountedDays ? { commentTotal: row.values['total'] ?? 0 } : {}),
-    ...(row.partial ? { partial: true } : {}),
+    ...partialOf(row),
     ...(row.noCountedDays ? { noCountedDays: true } : {}),
     median: row.values[key] ?? null,
     p90: row.values['p90'] ?? null,

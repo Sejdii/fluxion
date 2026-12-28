@@ -1,5 +1,6 @@
 import type { SharePanel } from '@fluxion/insight';
 import type { TrendSubject } from '@fluxion/insight/web';
+import { PARTIAL_LABEL } from '#src/web/format.ts';
 
 const PERCENT = 100;
 
@@ -23,9 +24,16 @@ function plural(count: number): string {
   return count === 1 ? 'PR' : 'PRs';
 }
 
-function barLabelOf({ period, part, n, values }: SharePanel['rows'][number], partLabel: string): string {
-  if (n === 0) return `${period}: no merged PRs`;
-  return `${period}: ${part} of ${n} ${plural(n)} ${partLabel} (${shareText(values.share)})`;
+function partialNote({ partial, migrationGap }: SharePanel['rows'][number]): string {
+  if (!partial) return '';
+  return migrationGap ? `, ${PARTIAL_LABEL}` : ', partial period';
+}
+
+function barLabelOf(row: SharePanel['rows'][number], partLabel: string): string {
+  const { period, part, n, values } = row;
+  const note = partialNote(row);
+  if (n === 0) return `${period}: no merged PRs${note}`;
+  return `${period}: ${part} of ${n} ${plural(n)} ${partLabel} (${shareText(values.share)})${note}`;
 }
 
 export function barsOf(panel: SharePanel): ShareBar[] {

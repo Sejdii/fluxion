@@ -14,7 +14,7 @@ const NO_VALUE = '—';
 function tag(period: ChartPeriod, unit: string | undefined, partialLabel: string): string {
   const state = period.inProgress ? ' · in progress' : period.lowSample ? ' · low n' : '';
   if (period.noCountedDays && unit?.endsWith('/day')) return `${state} · no working days`;
-  return period.partial ? `${state} · ${partialLabel}` : state;
+  return period.partial ? `${state} · ${period.partialLabel ?? partialLabel}` : state;
 }
 
 export function Tooltip({ period, format, showP90, leftPercent, unit, partialLabel }: TooltipProps) {

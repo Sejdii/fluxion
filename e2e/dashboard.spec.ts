@@ -10,7 +10,7 @@ import {
 } from '#e2e/pull-requests.ts';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
-const IN_PROGRESS_PERIOD = /^\d{4}-\d{2} \(in progress\)$/;
+const IN_PROGRESS_PERIOD = /^\d{4}-\d{2} \(in progress\)( partial period)?$/;
 
 function stat(page: Page, label: string) {
   return page.getByRole('group', { name: label });
