@@ -6,6 +6,7 @@ import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
 import { aSummary } from '#test/builders/summary.ts';
 import { fixToday } from '#test/dom/fixed-today.ts';
 import { mountApp } from '#test/dom/mount-app.tsx';
+import { metricRow } from '#test/dom/rail.ts';
 import { applyButton, openSettings, settingsPanel } from '#test/dom/settings-panel.ts';
 import { byGroup } from '#test/fake-source.ts';
 
@@ -45,8 +46,6 @@ async function mounted() {
     },
   });
 }
-
-const metricRow = (name: string) => screen.getByRole('option', { name: new RegExp(`^${name}`) });
 
 const drawer = () => screen.getByRole('dialog', { name: 'Agent list' });
 const shownDrawer = () => screen.queryByRole('dialog', { name: 'Agent list' });
