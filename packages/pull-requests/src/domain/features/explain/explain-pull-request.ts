@@ -37,7 +37,7 @@ type MergeFacts = Pick<PullRequestActivity, 'state' | 'mergedAt'> | Pick<NotMerg
 
 export type PullRequestFacts = MergeFacts & {
   readyForReviewAt: string;
-  firstResponse: FirstResponse | null;
+  firstResponse: FirstResponse;
   firstResponseWorkingHours?: number;
   comments: number;
   reviewers: string[];
@@ -70,10 +70,11 @@ async function onlyRepository(finder: RepositoryFinder): Promise<RepositoryRef> 
 
 function workingHoursToFirstResponse(
   pullRequest: FetchedPullRequest,
-  response: FirstResponse | null,
+  response: FirstResponse,
   schedule: WorkSchedule,
 ): number | undefined {
-  return response ? rounded(workingHoursBetween(schedule, readyForReviewAt(pullRequest), response.at)) : undefined;
+  if (response.kind === 'none') return undefined;
+  return rounded(workingHoursBetween(schedule, readyForReviewAt(pullRequest), response.at));
 }
 
 function agentsOn(pullRequest: FetchedPullRequest, rule: AgentRule): string[] {

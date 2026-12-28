@@ -11,9 +11,15 @@ import type { WorkSchedule } from '@fluxion/insight';
 const NOT_MERGED = 'not merged';
 const NOT_MERGED_NO_VALUES = `${NOT_MERGED}, no values`;
 
-function firstResponseText(response: FirstResponse | null): string {
-  if (response === null) return 'none yet';
-  return response.kind === 'human' ? `${response.at} by ${response.by}` : `${response.at} (the merge)`;
+function firstResponseText(response: FirstResponse): string {
+  switch (response.kind) {
+    case 'human':
+      return `${response.at} by ${response.by}`;
+    case 'merge':
+      return `${response.at} (the merge)`;
+    case 'none':
+      return 'none yet';
+  }
 }
 
 function reviewersText(reviewers: string[]): string {

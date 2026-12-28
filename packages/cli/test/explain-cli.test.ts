@@ -27,7 +27,7 @@ const unmergedExplanation: Explanation = {
   number: 8,
   facts: {
     readyForReviewAt: '2026-01-05T08:00:00Z',
-    firstResponse: null,
+    firstResponse: { kind: 'none' },
     state: 'notMerged',
     comments: 0,
     reviewers: [],
@@ -191,4 +191,10 @@ test('explainSaysNoForAPullRequestThatIsNotAnAgentPr', async () => {
   const outcome = await run(['pr', 'explain', '7'], () => Promise.resolve(notAgent));
 
   expect(outcome.stdout).toContain('agent PR           no\n');
+});
+
+test('explainWithJsonShowsThatNobodyHasRespondedYet', async () => {
+  const outcome = await run(['pr', 'explain', '8', '--json'], () => Promise.resolve(unmergedExplanation));
+
+  expect(JSON.parse(outcome.stdout)).toMatchObject({ facts: { firstResponse: { kind: 'none' } } });
 });

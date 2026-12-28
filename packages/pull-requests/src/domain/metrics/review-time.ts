@@ -10,7 +10,8 @@ import type {
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 
-export type FirstResponse = { kind: 'human'; by: string; at: string } | { kind: 'merge'; at: string };
+export type FirstResponse =
+  { kind: 'human'; by: string; at: string } | { kind: 'merge'; at: string } | { kind: 'none' };
 
 export function readyForReviewAt(pullRequest: FetchedPullRequest): string {
   const [firstDraftEvent] = pullRequest.draftEvents;
@@ -27,10 +28,10 @@ function firstHumanResponse(pullRequest: FetchedPullRequest, rule: AgentRule): R
   return first;
 }
 
-export function firstResponseOf(pullRequest: FetchedPullRequest, rule: AgentRule): FirstResponse | null {
+export function firstResponseOf(pullRequest: FetchedPullRequest, rule: AgentRule): FirstResponse {
   const first = firstHumanResponse(pullRequest, rule);
   if (first) return { kind: 'human', by: first.actor.name, at: first.at };
-  return pullRequest.state === 'merged' ? { kind: 'merge', at: pullRequest.mergedAt } : null;
+  return pullRequest.state === 'merged' ? { kind: 'merge', at: pullRequest.mergedAt } : { kind: 'none' };
 }
 
 function hoursBetween(start: string, end: string, schedule: WorkSchedule | undefined): number {
