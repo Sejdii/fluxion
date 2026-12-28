@@ -111,7 +111,7 @@ export default {
       name: 'people-domain-imports-nothing-outward',
       severity: 'error',
       from: { path: '^packages/people/src/domain/' },
-      to: { pathNot: '^packages/(people|insight|workspace)/src/domain/' },
+      to: { pathNot: '^packages/(people|insight)/src/domain/' },
     },
     {
       name: 'people-domain-no-node-builtins',
@@ -120,9 +120,15 @@ export default {
       to: { dependencyTypes: ['core'] },
     },
     {
-      name: 'people-imports-only-insight-and-workspace',
+      name: 'people-imports-only-insight',
       severity: 'error',
-      from: { path: '^packages/people/' },
+      from: { path: '^packages/people/src/' },
+      to: { path: '^packages/', pathNot: '^packages/(people|insight)/' },
+    },
+    {
+      name: 'people-tests-may-also-use-workspace',
+      severity: 'error',
+      from: { path: '^packages/people/test/' },
       to: { path: '^packages/', pathNot: '^packages/(people|insight|workspace)/' },
     },
     {

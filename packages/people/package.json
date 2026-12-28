@@ -15,7 +15,9 @@
   },
   "dependencies": {
     "@fluxion/insight": "workspace:*",
-    "@fluxion/workspace": "workspace:*",
     "hono": "^5.0.4"
+  },
+  "devDependencies": {
+    "@fluxion/workspace": "workspace:*"
   }
 }
