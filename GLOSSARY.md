@@ -63,7 +63,7 @@ The **metric option** that counts every account on the **agent list**, bot or no
 _Avoid_: Count AI, include bots
 
 **First response**:
-The first comment or review by a human reviewer after the pull request is ready for review. If there is none, the merge itself counts as the first response.
+The first comment or review by a human reviewer after the pull request is ready for review. If there is none, the merge itself counts as the first response. A pull request that is not merged and has no response has none yet.
 _Avoid_: First review, first comment
 
 ## Metrics
