@@ -1,9 +1,9 @@
 import type { LocalCacheCoverage } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { aDashboard } from './builders/dashboard.ts';
-import { aLocalCacheCoverage, aLocalCachePanel, aLocalCacheStorage } from './builders/local-cache.ts';
-import { pullRequestsOver } from './builders/products.ts';
+import { aDashboard } from '#test/builders/dashboard.ts';
+import { aLocalCacheCoverage, aLocalCachePanel, aLocalCacheStorage } from '#test/builders/local-cache.ts';
+import { pullRequestsOver } from '#test/builders/products.ts';
 
 const storage = aLocalCacheStorage({
   repositories: [
