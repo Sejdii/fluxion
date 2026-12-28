@@ -1,18 +1,7 @@
-import { ESLint } from 'eslint';
-import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import { lintingWith } from '#test/linting.ts';
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const eslint = new ESLint({
-  cwd: ROOT,
-  ruleFilter: ({ ruleId }) => ruleId === 'fluxion/no-js-for-typescript' || ruleId === 'no-restricted-imports',
-  overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
-});
-
-async function rejections(source: string, filePath = 'packages/web/test/sample.ts'): Promise<string[]> {
-  const [result] = await eslint.lintText(source, { filePath });
-  return result?.messages.map((message) => message.ruleId ?? message.message) ?? [];
-}
+const rejections = lintingWith('fluxion/no-js-for-typescript', 'no-restricted-imports');
 
 test.each([
   ['an import', "import { violations } from './dependency-violations.js';\nexport const x = violations;\n"],

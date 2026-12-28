@@ -1,19 +1,8 @@
-import { ESLint } from 'eslint';
-import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import { lintingWith } from '#test/linting.ts';
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const RULE = 'no-restricted-syntax';
-const eslint = new ESLint({
-  cwd: ROOT,
-  ruleFilter: ({ ruleId }) => ruleId === RULE,
-  overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
-});
-
-async function rejections(source: string): Promise<number> {
-  const [result] = await eslint.lintText(source, { filePath: 'packages/pull-requests/src/domain/index.ts' });
-  return result?.messages.filter((message) => message.ruleId === RULE).length ?? 0;
-}
+const lint = lintingWith('no-restricted-syntax');
+const rejections = async (source: string) => (await lint(source, 'packages/pull-requests/src/domain/index.ts')).length;
 
 test('aValueExportedFromAFeatureThroughTheIndexFailsLint', async () => {
   const found = await rejections("export { queryPullRequestCount } from './features/count/count-query.ts';\n");
