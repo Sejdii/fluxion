@@ -9,7 +9,7 @@ export interface WorkingCalendar {
   isHoliday(date: string): boolean;
 }
 
-function publicHolidayOf(code: string | undefined, publicHolidays: PublicHolidays): (date: string) => boolean {
+function publicHolidayCheckFor(code: string | undefined, publicHolidays: PublicHolidays): (date: string) => boolean {
   if (code === undefined) return () => false;
   if (!publicHolidays.knows(code))
     throw new UsageError(`Unknown holiday country or region "${code}". Use a code such as PL or DE-BY`);
@@ -18,7 +18,7 @@ function publicHolidayOf(code: string | undefined, publicHolidays: PublicHoliday
 
 export function workingCalendarOf(schedule: WorkSchedule | undefined, publicHolidays: PublicHolidays): WorkingCalendar {
   const ownDates = new Set(schedule?.holidays);
-  const isPublicHoliday = publicHolidayOf(schedule?.holidayCountry, publicHolidays);
+  const isPublicHoliday = publicHolidayCheckFor(schedule?.holidayCountry, publicHolidays);
   const isDayOff = (date: string) => ownDates.has(date) || isPublicHoliday(date);
   const isWorkingWeekday = (date: string) => !schedule || schedule.days.includes(utcWeekdayOf(utcDay(date)));
   return {

@@ -2,10 +2,16 @@ import Holidays from 'date-holidays';
 import { dayAfter, DAY_MS, type PublicHolidays } from '#src/domain/index.ts';
 
 const WHOLE_DAY_START = '00:00:00';
-const TIME_AT = 11;
+const DATE_LENGTH = 10;
+const TIME_AT = DATE_LENGTH + 1;
+
+function partsOf(code: string) {
+  const [country, region, ...rest] = code.split('-') as [string, string?, ...string[]];
+  return { country, region, rest };
+}
 
 function holidaysOf(code: string): Holidays {
-  const [country, region] = code.split('-') as [string, string?];
+  const { country, region } = partsOf(code);
   return region === undefined ? new Holidays(country) : new Holidays(country, region);
 }
 
@@ -20,7 +26,7 @@ function publicDatesIn(calendar: Holidays, year: number): string[] {
     .getHolidays(year)
     .filter((holiday) => holiday.type === 'public' && holiday.date.startsWith(WHOLE_DAY_START, TIME_AT))
     .flatMap(({ date, start, end }) =>
-      datesFrom(date.slice(0, TIME_AT - 1), Math.round((end.getTime() - start.getTime()) / DAY_MS)),
+      datesFrom(date.slice(0, DATE_LENGTH), Math.round((end.getTime() - start.getTime()) / DAY_MS)),
     );
 }
 
@@ -38,7 +44,7 @@ export function bundledPublicHolidays(): PublicHolidays {
   };
   return {
     knows: (code) => {
-      const [country, region, ...rest] = code.split('-') as [string, string?, ...string[]];
+      const { country, region, rest } = partsOf(code);
       if (rest.length > 0 || !Object.hasOwn(library.getCountries(), country)) return false;
       return region === undefined || Object.hasOwn(library.getStates(country) ?? {}, region);
     },
