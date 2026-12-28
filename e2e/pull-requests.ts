@@ -3,10 +3,8 @@ import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
 import { expect } from '#e2e/fixtures.ts';
 
 export const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
-const EARLIER_RANGE_AGO_MS = 400 * DAY_MS;
 
-function pullRequest(number: number, mergedAgoMs: number, lines: number, commentCount = 0): PullRequestActivity {
+function pullRequest(number: number, mergedAgoMs: number, lines: number): PullRequestActivity {
   const mergedAt = new Date(Date.now() - mergedAgoMs);
   return {
     number,
@@ -17,10 +15,7 @@ function pullRequest(number: number, mergedAgoMs: number, lines: number, comment
     additions: lines,
     deletions: 0,
     draftEvents: [],
-    comments: Array.from({ length: commentCount }, () => ({
-      actor: new Account('bob', false),
-      at: mergedAt.toISOString(),
-    })),
+    comments: [],
     reviewComments: [],
     reviews: [],
   };
@@ -56,17 +51,6 @@ export function reviewedPullRequests(reviewed: ReviewedPullRequest[]): PullReque
   });
 }
 
-export function monthlyPullRequests(sizesOldestFirst: number[]): PullRequestActivity[] {
-  const months = sizesOldestFirst.length;
-  return sizesOldestFirst.flatMap((lines, month) =>
-    Array.from({ length: 5 }, (_, index) => pullRequest(month * 10 + index + 1, (months - month) * 30 * DAY_MS, lines)),
-  );
-}
-
-export function earlierPullRequests(sizes: number[]): PullRequestActivity[] {
-  return sizes.map((lines, index) => pullRequest(100 + index, EARLIER_RANGE_AGO_MS, lines));
-}
-
 export function metricRow(page: Page, name: string) {
   return page.getByRole('option', { name: new RegExp(`^${name}`) });
 }
@@ -74,10 +58,6 @@ export function metricRow(page: Page, name: string) {
 export async function openDashboard(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.getByRole('option').first()).toBeVisible();
-}
-
-export function commentedPullRequests(commentCounts: number[]): PullRequestActivity[] {
-  return commentCounts.map((count, index) => pullRequest(index + 1, HOUR_MS, 10, count));
 }
 
 export async function openSettings(page: Page): Promise<void> {

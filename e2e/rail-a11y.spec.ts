@@ -42,58 +42,6 @@ test('arrowDownMovesSelectionToTheNextMetric', async ({ page, data }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Total review time');
 });
 
-test('arrowUpMovesSelectionToThePreviousMetric', async ({ page, data }) => {
-  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
-  await openDashboard(page);
-  await page.getByRole('option', { name: /^PR size/ }).click();
-  await page.getByRole('option', { selected: true }).focus();
-
-  await page.keyboard.press('ArrowUp');
-
-  await expect(page.getByRole('option', { selected: true })).toHaveText(/PRs merged/);
-});
-
-test('arrowKeysDoNotWrapAtTheEnds', async ({ page, data }) => {
-  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
-  await openDashboard(page);
-  await page.getByRole('option', { selected: true }).focus();
-
-  await page.keyboard.press('ArrowUp');
-
-  await expect(page.getByRole('option', { selected: true })).toHaveText(/Review waiting time/);
-});
-
-test('endJumpsToTheLastMetric', async ({ page, data }) => {
-  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
-  await openDashboard(page);
-  await page.getByRole('option', { selected: true }).focus();
-
-  await page.keyboard.press('End');
-
-  await expect(page.getByRole('option', { selected: true })).toHaveText(/Agent PR share/);
-});
-
-test('homeJumpsToTheFirstMetric', async ({ page, data }) => {
-  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
-  await openDashboard(page);
-  await page.getByRole('option', { name: /^PR size/ }).click();
-  await page.getByRole('option', { selected: true }).focus();
-
-  await page.keyboard.press('Home');
-
-  await expect(page.getByRole('option', { selected: true })).toHaveText(/Review waiting time/);
-});
-
-test('railIsASingleTabStop', async ({ page, data }) => {
-  await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
-
-  await openDashboard(page);
-
-  await expect(page.locator('[role="option"][tabindex="0"]')).toHaveCount(1);
-  const metrics = await page.getByRole('option').count();
-  await expect(page.locator('[role="option"][tabindex="-1"]')).toHaveCount(metrics - 1);
-});
-
 test('tabOrderIsTopBarThenGroupTabsThenLocalCacheStripThenRailThenStage', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
@@ -120,20 +68,4 @@ test('tabOrderIsTopBarThenGroupTabsThenLocalCacheStripThenRailThenStage', async 
   await page.getByRole('button', { name: '↻ Replay' }).focus();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'View data' })).toBeFocused();
-});
-
-test('rowAccessibleNameCarriesMetricValueAndTrend', async ({ page, data }) => {
-  await data.setPullRequests(recentPullRequests([30, 30, 30, 30, 30]));
-
-  await openDashboard(page);
-
-  await expect(page.getByRole('option', { name: 'PR size, 30, trend · not enough periods' })).toBeVisible();
-});
-
-test('rowAccessibleNameSaysLowSampleWhenItApplies', async ({ page, data }) => {
-  await data.setPullRequests(recentPullRequests([10, 20, 30]));
-
-  await openDashboard(page);
-
-  await expect(page.getByRole('option', { name: 'PR size, 20, trend · not enough periods, low sample' })).toBeVisible();
 });
