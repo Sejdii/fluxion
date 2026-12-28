@@ -1,4 +1,4 @@
-import { gitBytes } from './git.ts';
+import { gitBytes } from '#src/adapters/git.ts';
 
 const BLOBS_PER_READ = 100;
 const BINARY_CHECK_BYTES = 8000;

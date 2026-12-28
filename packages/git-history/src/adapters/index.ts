@@ -1,1 +1,1 @@
-export { gitHistorySource } from './git-history-source.ts';
+export { gitHistorySource } from '#src/adapters/git-history-source.ts';

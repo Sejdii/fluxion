@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { readStartingValues, type Migration } from '../../src/domain/index.ts';
+import { readStartingValues, type Migration } from '#src/domain/index.ts';
 
 const migrationsIn = (file: string, migration: Migration) => (path?: string) =>
   Promise.resolve(path === file ? [migration] : []);

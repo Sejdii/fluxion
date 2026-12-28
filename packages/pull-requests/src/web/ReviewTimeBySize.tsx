@@ -1,8 +1,14 @@
 import type { ReviewTimeBySize } from '@fluxion/pull-requests';
 import { useState } from 'react';
 import { GroupedBars } from '@fluxion/chart';
-import { PARTIAL_LABEL } from './format.ts';
-import { SERIES_NAMES, SIZE_SERIES, SIZE_STATISTICS, sizeGroupsOf, type SizeStatistic } from './review-time-by-size.ts';
+import { PARTIAL_LABEL } from '#src/web/format.ts';
+import {
+  SERIES_NAMES,
+  SIZE_SERIES,
+  SIZE_STATISTICS,
+  sizeGroupsOf,
+  type SizeStatistic,
+} from '#src/web/review-time-by-size.ts';
 import type { WorkingDay } from '@fluxion/insight/web';
 
 interface SwitchProps {

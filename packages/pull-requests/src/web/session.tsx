@@ -1,13 +1,13 @@
 import type { GroupResult, Panel } from '@fluxion/insight';
 import type { ProductSession, SessionHost, StateStore, WebKit } from '@fluxion/insight/web';
 import { useSyncExternalStore } from 'react';
-import { afterDelete, saveRange, showLocalCacheSummary, turnAutoSave } from './local-cache-session.ts';
-import type { LocalCacheContext, LocalCacheState } from './local-cache-session.ts';
-import { LocalCacheStrip } from './LocalCacheStrip.tsx';
-import { panelOfKind } from './panel-of-kind.ts';
-import type { PullRequestsSource } from './source.ts';
-import { storageActions } from './storage-session.ts';
-import { StorageDrawer } from './StorageDrawer.tsx';
+import { afterDelete, saveRange, showLocalCacheSummary, turnAutoSave } from '#src/web/local-cache-session.ts';
+import type { LocalCacheContext, LocalCacheState } from '#src/web/local-cache-session.ts';
+import { LocalCacheStrip } from '#src/web/LocalCacheStrip.tsx';
+import { panelOfKind } from '#src/web/panel-of-kind.ts';
+import type { PullRequestsSource } from '#src/web/source.ts';
+import { storageActions } from '#src/web/storage-session.ts';
+import { StorageDrawer } from '#src/web/StorageDrawer.tsx';
 
 const NOTHING_LOADED: LocalCacheState = {
   localCache: null,

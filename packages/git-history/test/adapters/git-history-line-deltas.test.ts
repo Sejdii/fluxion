@@ -2,7 +2,7 @@ import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gitSandbox, type GitSandbox, type TestRepo } from '@fluxion/test-git';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { gitHistorySource } from '../../src/adapters/git-history-source.ts';
+import { gitHistorySource } from '#src/adapters/git-history-source.ts';
 
 const GITLINK = `160000,${'1'.repeat(40)}`;
 let sandbox: GitSandbox;

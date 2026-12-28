@@ -1,7 +1,7 @@
 import type { Command } from '@commander-js/extra-typings';
 import { DataError, UsageError } from '@fluxion/insight';
-import type { ExportOutcome, HistoryExportUseCases } from '../domain/index.ts';
-import { formatExportOutcome, formatExportSummary } from './format-export.ts';
+import type { ExportOutcome, HistoryExportUseCases } from '#src/domain/index.ts';
+import { formatExportOutcome, formatExportSummary } from '#src/cli/format-export.ts';
 import { repositoryPaths, type CliIo } from '@fluxion/insight/cli';
 
 function checkAllExported(outcomes: ExportOutcome[]): void {

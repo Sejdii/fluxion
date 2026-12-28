@@ -1,7 +1,7 @@
-import type { RepositoryRef } from '../../../src/domain/index.ts';
+import type { RepositoryRef } from '#src/domain/index.ts';
 import { expect, test } from 'vitest';
-import { GitHubPullRequestSource } from '../../../src/adapters/index.ts';
-import { githubAnswering } from './fake-github-api.ts';
+import { GitHubPullRequestSource } from '#src/adapters/index.ts';
+import { githubAnswering } from '#test/adapters/github/fake-github-api.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'team', name: 'web' };
 

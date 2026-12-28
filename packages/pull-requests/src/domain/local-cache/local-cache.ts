@@ -1,7 +1,7 @@
 import type { DateRange } from '@fluxion/insight';
-import { monthOf } from './ended-months.ts';
-import { locationName } from '../repositories/location.ts';
-import type { PullRequestActivity, RepositoryRef } from '../source/pull-request-source.ts';
+import { monthOf } from '#src/domain/local-cache/ended-months.ts';
+import { locationName } from '#src/domain/repositories/location.ts';
+import type { PullRequestActivity, RepositoryRef } from '#src/domain/source/pull-request-source.ts';
 
 export type LocalEntry =
   | { state: 'saved'; pullRequests: PullRequestActivity[] }

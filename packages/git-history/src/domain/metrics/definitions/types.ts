@@ -1,8 +1,8 @@
 import type { MetricInfo, Presentation, UnplacedPresentation } from '@fluxion/insight';
-import type { CommitActivity } from '../../git-history-source.ts';
-import type { AgentRule } from '../agent-commits.ts';
-import type { LineTotals } from '../lines-changed.ts';
-import type { CommitShareView } from '../view-kind.ts';
+import type { CommitActivity } from '#src/domain/git-history-source.ts';
+import type { AgentRule } from '#src/domain/metrics/agent-commits.ts';
+import type { LineTotals } from '#src/domain/metrics/lines-changed.ts';
+import type { CommitShareView } from '#src/domain/metrics/view-kind.ts';
 
 export type CommitOptionName = 'part' | 'onlyAuthor';
 

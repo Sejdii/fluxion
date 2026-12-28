@@ -1,10 +1,10 @@
-import type { PullRequestMetricDefinition } from '../../metrics/definitions/types.ts';
-import { sampleDistributionOf } from '../../metrics/distribution.ts';
-import type { Measurement } from '../../metrics/measurement.ts';
-import type { PullRequestMetricResult } from '../../metrics/pull-request-result.ts';
-import { DISTRIBUTION, REVIEW_TIME } from '../../metrics/registry.ts';
-import { reviewTimeBySizeOf } from '../../metrics/review-time-by-size.ts';
-import type { Sample } from '../../metrics/pull-request-summary.ts';
+import type { PullRequestMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
+import { sampleDistributionOf } from '#src/domain/metrics/distribution.ts';
+import type { Measurement } from '#src/domain/metrics/measurement.ts';
+import type { PullRequestMetricResult } from '#src/domain/metrics/pull-request-result.ts';
+import { DISTRIBUTION, REVIEW_TIME } from '#src/domain/metrics/registry.ts';
+import { reviewTimeBySizeOf } from '#src/domain/metrics/review-time-by-size.ts';
+import type { Sample } from '#src/domain/metrics/pull-request-summary.ts';
 
 export interface WholeRangeReading {
   readsAgents?: true;

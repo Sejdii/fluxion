@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { InMemoryLocalCache } from '../../../src/domain/index.ts';
-import { localCacheStatus } from '../../../src/domain/local-cache/local-cache-status.ts';
-import { api, oldWeb, web } from '../repositories/migration-fixtures.ts';
+import { InMemoryLocalCache } from '#src/domain/index.ts';
+import { localCacheStatus } from '#src/domain/local-cache/local-cache-status.ts';
+import { api, oldWeb, web } from '#test/domain/repositories/migration-fixtures.ts';
 
 const march = { since: '2026-03-01', until: '2026-03-31' };
 const april = { since: '2026-04-01', until: '2026-04-30' };

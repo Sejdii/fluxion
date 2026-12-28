@@ -1,6 +1,10 @@
-import type { AgentRule } from './agent-prs.ts';
-import { DELETED_ACCOUNT, isHuman, isHumanReviewer } from './human-reviewer.ts';
-import type { FetchedPullRequest, PullRequestActivity, ReviewActivity } from '../source/pull-request-source.ts';
+import type { AgentRule } from '#src/domain/metrics/agent-prs.ts';
+import { DELETED_ACCOUNT, isHuman, isHumanReviewer } from '#src/domain/metrics/human-reviewer.ts';
+import type {
+  FetchedPullRequest,
+  PullRequestActivity,
+  ReviewActivity,
+} from '#src/domain/source/pull-request-source.ts';
 
 export function prSize(pullRequest: PullRequestActivity): number {
   return pullRequest.additions + pullRequest.deletions;

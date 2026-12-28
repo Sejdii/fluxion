@@ -1,8 +1,8 @@
 import { DataError } from '@fluxion/insight';
-import { displayName } from '../source/pull-request-source.ts';
-import type { ExportSlot, ExportStore, RepositoryExport } from './export-store.ts';
-import type { FormerHost, FormerRepository, Migration } from './migration.ts';
-import { locationName, sameText } from './location.ts';
+import { displayName } from '#src/domain/source/pull-request-source.ts';
+import type { ExportSlot, ExportStore, RepositoryExport } from '#src/domain/repositories/export-store.ts';
+import type { FormerHost, FormerRepository, Migration } from '#src/domain/repositories/migration.ts';
+import { locationName, sameText } from '#src/domain/repositories/location.ts';
 
 interface Recorded {
   slot: ExportSlot;

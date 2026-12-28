@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { InMemoryRepositoryFinder } from '../../../../src/domain/index.ts';
-import { hostWide, mergedOn, now, sourceWith, web } from '../../repositories/merged-per-period.ts';
-import { readPullRequests } from '../../read-pull-requests.ts';
+import { InMemoryRepositoryFinder } from '#src/domain/index.ts';
+import { hostWide, mergedOn, now, sourceWith, web } from '#test/domain/repositories/merged-per-period.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 
 test('theDashboardSaysWhichRepositoriesAreNewToAMigration', async () => {
   const ports = {

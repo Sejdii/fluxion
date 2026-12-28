@@ -1,6 +1,6 @@
-import type { DurationSummary, PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '../domain/index.ts';
+import type { DurationSummary, PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '#src/domain/index.ts';
 import { columns, NO_VALUE, type Query } from '@fluxion/insight/cli';
-import { headerLines } from './format-header.ts';
+import { headerLines } from '#src/cli/format-header.ts';
 
 const HEADING = ['lines', 'n', 'waiting median', 'waiting p90', 'total median', 'total p90'];
 

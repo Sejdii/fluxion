@@ -1,4 +1,4 @@
-import { readPullRequests } from '../read-pull-requests.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
   InMemoryExportStore,
@@ -7,10 +7,10 @@ import {
   type Migration,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 import { parseWorkSchedule, type DashboardProgress } from '@fluxion/insight';
-import { queryPullRequestCount } from '../../../src/domain/features/count/count-query.ts';
-import type { MetricPorts } from '../../../src/domain/metric-ports.ts';
+import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
+import type { MetricPorts } from '#src/domain/metric-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const former: RepositoryRef = { ...repository, name: 'old-app' };

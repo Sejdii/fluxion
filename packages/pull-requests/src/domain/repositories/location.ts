@@ -1,4 +1,4 @@
-import type { RepositoryRef } from '../source/pull-request-source.ts';
+import type { RepositoryRef } from '#src/domain/source/pull-request-source.ts';
 
 const LOCATION_NAME = /^([^/\s]+)\/([^/\s]+)\/([^/\s]+)$/;
 

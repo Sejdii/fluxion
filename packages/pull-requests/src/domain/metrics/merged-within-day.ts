@@ -1,6 +1,6 @@
 import { workingDayHours, type WorkSchedule } from '@fluxion/insight';
-import type { PullRequestActivity } from '../source/pull-request-source.ts';
-import { totalReviewHours } from './review-time.ts';
+import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
+import { totalReviewHours } from '#src/domain/metrics/review-time.ts';
 
 const HUNDREDTHS = 100;
 

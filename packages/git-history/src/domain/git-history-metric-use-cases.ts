@@ -1,10 +1,10 @@
 import type { AgentListSetting } from '@fluxion/people';
 import { withSprint, type SprintSetting } from '@fluxion/insight';
 import type { RepositoryLocator } from '@fluxion/workspace';
-import { queryGitMetric, type GitMetricRequest } from './git-metric-query.ts';
-import type { GitHistorySource } from './git-history-source.ts';
-import { gitRepositoriesOf } from './git-repositories.ts';
-import type { GitMetricResult } from './metrics/git-result.ts';
+import { queryGitMetric, type GitMetricRequest } from '#src/domain/git-metric-query.ts';
+import type { GitHistorySource } from '#src/domain/git-history-source.ts';
+import { gitRepositoriesOf } from '#src/domain/git-repositories.ts';
+import type { GitMetricResult } from '#src/domain/metrics/git-result.ts';
 
 export interface GitHistoryMetricQuery extends GitMetricRequest {
   family: string;

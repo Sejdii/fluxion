@@ -1,7 +1,7 @@
-import { mapWithConcurrency } from '../concurrency.ts';
+import { mapWithConcurrency } from '#src/domain/concurrency.ts';
 import { type DateRange, EARLIEST_DATE, instantsCovering, UTC } from '@fluxion/insight';
-import { monthChunks } from '../calendar/month-chunks.ts';
-import type { PullRequestActivity, PullRequestSource, RepositoryRef } from '../source/pull-request-source.ts';
+import { monthChunks } from '#src/domain/calendar/month-chunks.ts';
+import type { PullRequestActivity, PullRequestSource, RepositoryRef } from '#src/domain/source/pull-request-source.ts';
 
 const MAX_CONCURRENT_MONTHS = 3;
 const YEAR_LENGTH = 4;

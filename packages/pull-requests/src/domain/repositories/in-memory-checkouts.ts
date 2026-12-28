@@ -1,6 +1,6 @@
 import { InMemoryRepositoryLocator, type CheckoutFolder } from '@fluxion/workspace';
-import type { RepositoryIdentifier } from '../source/repository-identifier.ts';
-import { displayName, type RepositoryRef } from '../source/pull-request-source.ts';
+import type { RepositoryIdentifier } from '#src/domain/source/repository-identifier.ts';
+import { displayName, type RepositoryRef } from '#src/domain/source/pull-request-source.ts';
 
 export interface Checkout {
   path: string;

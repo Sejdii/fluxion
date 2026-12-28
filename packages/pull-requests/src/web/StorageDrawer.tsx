@@ -1,7 +1,7 @@
 import type { LocalCacheCoverage, LocalCacheStorage, RepositoryUsage } from '@fluxion/pull-requests';
 import { useState } from 'react';
 import type { WebKit } from '@fluxion/insight/web';
-import { formatBytes } from './format.ts';
+import { formatBytes } from '#src/web/format.ts';
 
 const COLOURS = ['#8fc4ff', '#3fe0a4', '#c9a2ff', '#ffd36e', '#ff8d5c'];
 const AUTO_SAVE_HINT =

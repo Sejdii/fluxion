@@ -11,10 +11,10 @@ import {
   type PullRequestGroupPorts,
   type RepositoryRef,
   type StartingValues,
-} from '../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { selectRepositories } from '@fluxion/workspace';
-import { checkoutsAt } from './in-memory-folder.ts';
+import { checkoutsAt } from '#test/domain/in-memory-folder.ts';
 
 export const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'web' };
 export const outside: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'outside' };

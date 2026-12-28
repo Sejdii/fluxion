@@ -1,6 +1,6 @@
 import { formatRowsTable, type Query, type TableAdditions } from '@fluxion/insight/cli';
-import type { PullRequestMetricResult, PullRequestMetricRow } from '../domain/index.ts';
-import { migrationLines } from './format-header.ts';
+import type { PullRequestMetricResult, PullRequestMetricRow } from '#src/domain/index.ts';
+import { migrationLines } from '#src/cli/format-header.ts';
 
 function agentColumns({ rows }: PullRequestMetricResult): TableAdditions<PullRequestMetricRow> {
   if (!rows.some((row) => row.agents)) return {};

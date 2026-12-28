@@ -8,9 +8,9 @@ import {
   InMemoryExportStore,
   InMemoryLocalCache,
   type SaveOutcome,
-} from '../../src/domain/index.ts';
-import { checkoutsAt } from './in-memory-folder.ts';
-import { mergedOn, sourceWith } from './repositories/migration-fixtures.ts';
+} from '#src/domain/index.ts';
+import { checkoutsAt } from '#test/domain/in-memory-folder.ts';
+import { mergedOn, sourceWith } from '#test/domain/repositories/migration-fixtures.ts';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };
 const outside = { host: 'github.com', owner: 'acme', name: 'outside' };

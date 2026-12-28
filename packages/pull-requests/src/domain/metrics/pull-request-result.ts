@@ -1,9 +1,9 @@
-import type { DamagedEntries } from '../local-cache/damaged-entries.ts';
-import type { MigrationFacts } from '../repositories/migration.ts';
-import type { AgentTally } from './agent-tally.ts';
-import type { Distribution } from './distribution.ts';
+import type { DamagedEntries } from '#src/domain/local-cache/damaged-entries.ts';
+import type { MigrationFacts } from '#src/domain/repositories/migration.ts';
+import type { AgentTally } from '#src/domain/metrics/agent-tally.ts';
+import type { Distribution } from '#src/domain/metrics/distribution.ts';
 import type { MetricResult, MetricRow } from '@fluxion/insight';
-import type { ReviewTimeBySize } from './review-time-by-size.ts';
+import type { ReviewTimeBySize } from '#src/domain/metrics/review-time-by-size.ts';
 
 export interface PullRequestMetricRow extends MetricRow {
   agents?: AgentTally;

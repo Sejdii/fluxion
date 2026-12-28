@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
-import { InMemoryExportStore, type Migration } from '../../../src/domain/index.ts';
-import { api, hostWide, mergedOn, oldWeb, sourceWith, web } from '../repositories/migration-fixtures.ts';
-import { exported } from './export-fixtures.ts';
+import { InMemoryExportStore, type Migration } from '#src/domain/index.ts';
+import { api, hostWide, mergedOn, oldWeb, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
+import { exported } from '#test/domain/export-history/export-fixtures.ts';
 
 const oldApi = { ...api, host: 'old.example.com' };
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };

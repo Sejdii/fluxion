@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { damagedEntriesWarning } from '../../../src/domain/index.ts';
+import { damagedEntriesWarning } from '#src/domain/index.ts';
 
 test('oneDamagedMonthIsNamedInTheSingular', () => {
   expect(damagedEntriesWarning({ repository: 'github.com/acme/api', months: ['2026-04'] })).toBe(

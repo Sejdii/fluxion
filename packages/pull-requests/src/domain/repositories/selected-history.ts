@@ -1,23 +1,23 @@
 import { type DateRange, instantsCovering, utcDatesCovering } from '@fluxion/insight';
-import { mergedWithin } from '../calendar/merged-within.ts';
-import type { Migration } from './migration.ts';
-import { NO_EXPORT_READER, type ExportReader } from './export-store.ts';
+import { mergedWithin } from '#src/domain/calendar/merged-within.ts';
+import type { Migration } from '#src/domain/repositories/migration.ts';
+import { NO_EXPORT_READER, type ExportReader } from '#src/domain/repositories/export-store.ts';
 import type {
   PullRequestActivity,
   PullRequestSource,
   RepositoryFinder,
   RepositoryRef,
-} from '../source/pull-request-source.ts';
-import { findOnOneHost } from './hosts.ts';
+} from '#src/domain/source/pull-request-source.ts';
+import { findOnOneHost } from '#src/domain/repositories/hosts.ts';
 import type { Coverage } from '@fluxion/insight';
-import { coverageOf } from './migration-coverage.ts';
-import { resolveHistories, type LocationRead, type MigrationFacts } from './migration.ts';
+import { coverageOf } from '#src/domain/repositories/migration-coverage.ts';
+import { resolveHistories, type LocationRead, type MigrationFacts } from '#src/domain/repositories/migration.ts';
 import {
   countMergedAcross,
   pooledPullRequests,
   type LocatedPullRequest,
   type PooledReadListeners,
-} from './pooled-reads.ts';
+} from '#src/domain/repositories/pooled-reads.ts';
 
 export interface HistoryPorts {
   pullRequests: PullRequestSource;

@@ -5,9 +5,9 @@ import {
   listGitHistoryMetrics,
   type GitHistoryMetricUseCases,
   type GitMetricResult,
-} from '../domain/index.ts';
-import { formatLinesTable, hasLines } from './lines-table.ts';
-import { formatSizeTable, hasChange } from './size-table.ts';
+} from '#src/domain/index.ts';
+import { formatLinesTable, hasLines } from '#src/cli/lines-table.ts';
+import { formatSizeTable, hasChange } from '#src/cli/size-table.ts';
 
 function outputOf(result: GitMetricResult, { query, json }: Asked, options: DeclaredMetricOption[]): string {
   if (json) return formatJson(query, result);

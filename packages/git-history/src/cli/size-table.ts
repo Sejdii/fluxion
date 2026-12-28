@@ -1,5 +1,5 @@
 import { columns, NO_VALUE, periodCell, scheduleLine, valueCell, type Query } from '@fluxion/insight/cli';
-import type { GitMetricResult } from '../domain/index.ts';
+import type { GitMetricResult } from '#src/domain/index.ts';
 
 export function hasChange({ rows }: GitMetricResult): boolean {
   return rows.some((row) => row.change !== undefined);

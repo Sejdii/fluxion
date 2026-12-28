@@ -4,9 +4,9 @@ import {
   InMemoryLocalCache,
   InMemoryRepositoryFinder,
   type Migration,
-} from '../../../src/domain/index.ts';
-import { saveRangeToLocalCache } from '../../../src/domain/local-cache/save-range.ts';
-import { mergedOn, now, oldWeb, sourceWith, web } from '../repositories/migration-fixtures.ts';
+} from '#src/domain/index.ts';
+import { saveRangeToLocalCache } from '#src/domain/local-cache/save-range.ts';
+import { mergedOn, now, oldWeb, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
 

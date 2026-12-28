@@ -1,4 +1,4 @@
-import { readPullRequests } from '../../read-pull-requests.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
@@ -6,8 +6,8 @@ import {
   type Migration,
   type PullRequestActivity,
   type RepositoryRef,
-} from '../../../../src/domain/index.ts';
-import type { DashboardRequest } from '../../../../src/domain/features/dashboard/dashboard-query.ts';
+} from '#src/domain/index.ts';
+import type { DashboardRequest } from '#src/domain/features/dashboard/dashboard-query.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const now = new Date('2026-03-20T10:00:00Z');

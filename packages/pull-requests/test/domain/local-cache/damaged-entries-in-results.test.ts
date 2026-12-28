@@ -5,10 +5,10 @@ import {
   InMemoryLocalCache,
   InMemoryRepositoryFinder,
   withoutSaving,
-} from '../../../src/domain/index.ts';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
-import { readPullRequests } from '../read-pull-requests.ts';
-import { mergedOn, sourceWith, web } from '../repositories/merged-per-period.ts';
+} from '#src/domain/index.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
+import { mergedOn, sourceWith, web } from '#test/domain/repositories/merged-per-period.ts';
 
 const now = new Date('2026-05-20T10:00:00Z');
 const april = { since: '2026-04-01', until: '2026-04-30' };

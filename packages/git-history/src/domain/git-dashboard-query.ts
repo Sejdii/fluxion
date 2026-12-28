@@ -1,6 +1,6 @@
 import { presentationOf, type GroupResult, type MetricOptions, type Presentation } from '@fluxion/insight';
-import { agentRuleOf } from './metrics/agent-commits.ts';
-import type { CommitActivity } from './git-history-source.ts';
+import { agentRuleOf } from '#src/domain/metrics/agent-commits.ts';
+import type { CommitActivity } from '#src/domain/git-history-source.ts';
 import {
   type DateRange,
   bucketsOf,
@@ -12,24 +12,24 @@ import {
   type WorkSchedule,
   type Sprint,
 } from '@fluxion/insight';
-import { commitMetrics } from './metrics/definitions/git.ts';
+import { commitMetrics } from '#src/domain/metrics/definitions/git.ts';
 import type {
   CommitCount,
   CommitMeasurement,
   CommitMetricDefinition,
   SummedCommitMetric,
-} from './metrics/definitions/types.ts';
-import { dailyRate } from './metrics/daily-rate.ts';
-import type { ShallowNote } from './metrics/shallow-note.ts';
+} from '#src/domain/metrics/definitions/types.ts';
+import { dailyRate } from '#src/domain/metrics/daily-rate.ts';
+import type { ShallowNote } from '#src/domain/metrics/shallow-note.ts';
 import type { NoticePanel } from '@fluxion/insight';
 import { type MetricChart } from '@fluxion/insight';
-import { chartOf, readingsOf } from './metrics/metric-chart.ts';
+import { chartOf, readingsOf } from '#src/domain/metrics/metric-chart.ts';
 import type { ViewKind } from '@fluxion/insight';
 import { type MetricPresentation } from '@fluxion/insight';
-import type { CommitSummary } from './metrics/commit-summary.ts';
+import type { CommitSummary } from '#src/domain/metrics/commit-summary.ts';
 import { trendOf, type Trend } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
-import { checkAvailable, readCommits, type GitHistoryPorts } from './git-metric-query.ts';
+import { checkAvailable, readCommits, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
 
 export interface GitDashboardRequest {
   period: string;

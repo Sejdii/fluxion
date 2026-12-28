@@ -7,8 +7,8 @@ import {
   InMemoryCache,
   InMemoryLocalCache,
   type RepositoryRef,
-} from '../../../src/domain/index.ts';
-import { mergedOn, sourceWith } from '../repositories/migration-fixtures.ts';
+} from '#src/domain/index.ts';
+import { mergedOn, sourceWith } from '#test/domain/repositories/migration-fixtures.ts';
 
 const repository: RepositoryRef = { host: 'ghe.example.com', owner: 'acme', name: 'app' };
 const april: DateRange = { since: '2026-04-01', until: '2026-04-30' };

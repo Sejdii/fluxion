@@ -1,9 +1,9 @@
 import type { GroupResult } from '@fluxion/insight';
 import type { SessionHost } from '@fluxion/insight/web';
 import type { LocalCacheCoverage, LocalCacheSummary } from '@fluxion/pull-requests';
-import { panelOfKind } from './panel-of-kind.ts';
-import type { PullRequestsSource } from './source.ts';
-import { refreshStorage, type StorageState } from './storage-session.ts';
+import { panelOfKind } from '#src/web/panel-of-kind.ts';
+import type { PullRequestsSource } from '#src/web/source.ts';
+import { refreshStorage, type StorageState } from '#src/web/storage-session.ts';
 
 export interface LocalCacheState extends StorageState {
   saving: boolean;

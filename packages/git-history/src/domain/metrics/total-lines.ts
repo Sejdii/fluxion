@@ -1,6 +1,6 @@
 import { dayBefore, type PeriodBucket } from '@fluxion/insight';
-import type { LineDelta } from '../git-history-source.ts';
-import type { GitMetricRow } from './git-result.ts';
+import type { LineDelta } from '#src/domain/git-history-source.ts';
+import type { GitMetricRow } from '#src/domain/metrics/git-result.ts';
 
 export interface DatedDelta extends LineDelta {
   date: string;

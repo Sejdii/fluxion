@@ -1,5 +1,5 @@
 import { columns, periodCell, rateCell, scheduleLine, valueCell, type Query } from '@fluxion/insight/cli';
-import type { GitMetricResult } from '../domain/index.ts';
+import type { GitMetricResult } from '#src/domain/index.ts';
 
 const ONE_DECIMAL = 10;
 

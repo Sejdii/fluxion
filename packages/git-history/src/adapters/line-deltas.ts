@@ -1,6 +1,6 @@
-import type { LineDelta } from '../domain/git-history-source.ts';
-import { blobLines } from './blob-lines.ts';
-import { git } from './git.ts';
+import type { LineDelta } from '#src/domain/git-history-source.ts';
+import { blobLines } from '#src/adapters/blob-lines.ts';
+import { git } from '#src/adapters/git.ts';
 
 const FIELD_MARK = '\u0000';
 const FIELDS_PER_COMMIT = 2;

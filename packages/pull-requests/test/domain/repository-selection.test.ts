@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { UsageError } from '@fluxion/insight';
-import { dashboardOver, world } from './dashboard-world.ts';
+import { dashboardOver, world } from '#test/domain/dashboard-world.ts';
 
 const april = { since: '2026-04-01', until: '2026-04-30' };
 

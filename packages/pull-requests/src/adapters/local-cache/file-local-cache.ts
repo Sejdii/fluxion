@@ -12,9 +12,9 @@ import {
   type PullRequestActivity,
   type RepositoryRef,
   type RepositoryUsage,
-} from '../../domain/index.ts';
+} from '#src/domain/index.ts';
 import type { DateRange } from '@fluxion/insight';
-import { isObject, isPullRequest, recordOf } from '../activity-records.ts';
+import { isObject, isPullRequest, recordOf } from '#src/adapters/activity-records.ts';
 import { writeAtomically } from '@fluxion/workspace/adapters';
 
 const FORMAT_VERSION = 2;

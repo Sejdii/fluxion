@@ -1,16 +1,16 @@
-import type { PullRequestActivity } from '../../source/pull-request-source.ts';
-import { agentShare, agentTally } from '../agent-prs.ts';
-import type { AgentTally } from '../agent-tally.ts';
-import { commentedCount } from '../commented-prs.ts';
-import { dayLimitText, mergedWithinDayCount } from '../merged-within-day.ts';
+import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
+import { agentShare, agentTally } from '#src/domain/metrics/agent-prs.ts';
+import type { AgentTally } from '#src/domain/metrics/agent-tally.ts';
+import { commentedCount } from '#src/domain/metrics/commented-prs.ts';
+import { dayLimitText, mergedWithinDayCount } from '#src/domain/metrics/merged-within-day.ts';
 import { NEUTRAL_JUDGEMENT } from '@fluxion/insight';
-import { sharePanelMetric } from './share-panel-metric.ts';
-import { commentCount, prSize, reviewerCount } from '../discussion.ts';
-import { metricOption } from '../metric-option.ts';
-import { reviewWaitingHours, totalReviewHours } from '../review-time.ts';
+import { sharePanelMetric } from '#src/domain/metrics/definitions/share-panel-metric.ts';
+import { commentCount, prSize, reviewerCount } from '#src/domain/metrics/discussion.ts';
+import { metricOption } from '#src/domain/metrics/metric-option.ts';
+import { reviewWaitingHours, totalReviewHours } from '#src/domain/metrics/review-time.ts';
 import { summarize } from '@fluxion/insight';
-import type { Measurement } from '../measurement.ts';
-import type { PullRequestMetricDefinition } from './types.ts';
+import type { Measurement } from '#src/domain/metrics/measurement.ts';
+import type { PullRequestMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
 
 function tallyOf(pullRequests: PullRequestActivity[], measurement: Measurement): AgentTally {
   return agentTally(pullRequests, measurement.agents);

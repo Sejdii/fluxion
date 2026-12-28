@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { fileDefaultPortSetting } from '@fluxion/workspace/adapters';
-import { fileAutoSaveSetting } from '../../../src/adapters/index.ts';
+import { fileAutoSaveSetting } from '#src/adapters/index.ts';
 
 let home: string;
 

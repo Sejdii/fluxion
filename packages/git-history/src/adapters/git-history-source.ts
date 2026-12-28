@@ -1,7 +1,7 @@
-import type { CommitActivity, GitHistorySource, GitProblem } from '../domain/git-history-source.ts';
-import { isRevertSubject } from '../domain/metrics/revert-rate.ts';
-import { git, GitMissing } from './git.ts';
-import { lineDeltas } from './line-deltas.ts';
+import type { CommitActivity, GitHistorySource, GitProblem } from '#src/domain/git-history-source.ts';
+import { isRevertSubject } from '#src/domain/metrics/revert-rate.ts';
+import { git, GitMissing } from '#src/adapters/git.ts';
+import { lineDeltas } from '#src/adapters/line-deltas.ts';
 
 const FIELD_MARK = '\u0000';
 const FIELDS_PER_COMMIT = 5;

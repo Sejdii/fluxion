@@ -1,10 +1,10 @@
-import type { PullRequestActivity } from '../source/pull-request-source.ts';
-import { pullRequestMetrics } from './definitions/pull-request.ts';
-import type { PullRequestMetricDefinition } from './definitions/types.ts';
-import type { Measurement } from './measurement.ts';
-import type { MetricInfo } from './metric-info.ts';
+import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
+import { pullRequestMetrics } from '#src/domain/metrics/definitions/pull-request.ts';
+import type { PullRequestMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
+import type { Measurement } from '#src/domain/metrics/measurement.ts';
+import type { MetricInfo } from '#src/domain/metrics/metric-info.ts';
 import { describedOptions, type MetricSummary } from '@fluxion/insight';
-import { type DeclaredMetricOption } from './metric-option.ts';
+import { type DeclaredMetricOption } from '#src/domain/metrics/metric-option.ts';
 
 export const DISTRIBUTION = 'distribution';
 export const REVIEW_TIME = 'reviewTime';

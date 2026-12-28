@@ -1,12 +1,8 @@
 import { expect, test } from 'vitest';
-import {
-  createPullRequestMetricUseCases,
-  InMemoryExportStore,
-  InMemoryPullRequestSource,
-} from '../../src/domain/index.ts';
+import { createPullRequestMetricUseCases, InMemoryExportStore, InMemoryPullRequestSource } from '#src/domain/index.ts';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { InMemorySprintSetting } from '@fluxion/insight';
-import { checkoutsAt } from './in-memory-folder.ts';
+import { checkoutsAt } from '#test/domain/in-memory-folder.ts';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };
 

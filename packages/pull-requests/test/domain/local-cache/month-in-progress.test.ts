@@ -6,7 +6,7 @@ import {
   InMemoryCache,
   InMemoryPullRequestSource,
   type RepositoryRef,
-} from '../../../src/domain/index.ts';
+} from '#src/domain/index.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const mayToDate: DateRange = { since: '2026-05-01', until: '2026-05-20' };

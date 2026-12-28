@@ -1,5 +1,5 @@
 import { scheduleLine } from '@fluxion/insight/cli';
-import type { MigrationFacts, PullRequestMetricResult } from '../domain/index.ts';
+import type { MigrationFacts, PullRequestMetricResult } from '#src/domain/index.ts';
 
 export function migrationLines(migration: MigrationFacts | undefined): string {
   if (!migration) return '';

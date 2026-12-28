@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import type { CountQuery } from '../../src/domain/index.ts';
-import { pullRequestRoutes } from '../../src/http/index.ts';
-import { fakeDashboard, fakeLocalCache, fakePullRequests } from '../domain/use-case-fakes.ts';
-import { hosted } from './hosted.ts';
+import type { CountQuery } from '#src/domain/index.ts';
+import { pullRequestRoutes } from '#src/http/index.ts';
+import { fakeDashboard, fakeLocalCache, fakePullRequests } from '#test/domain/use-case-fakes.ts';
+import { hosted } from '#test/http/hosted.ts';
 
 function harness() {
   const counts: CountQuery[] = [];

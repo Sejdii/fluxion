@@ -1,9 +1,18 @@
-import { panelOf } from '../metric-panel.ts';
-import { readPullRequests } from '../read-pull-requests.ts';
+import { panelOf } from '#test/domain/metric-panel.ts';
+import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
-import { InMemoryRepositoryFinder, type Migration } from '../../../src/domain/index.ts';
-import { queryMetric } from '../../../src/domain/features/query-metric/query-metric.ts';
-import { api, hostWide, mergedOn, mergedPerPeriod, now, oldWeb, sourceWith, web } from './merged-per-period.ts';
+import { InMemoryRepositoryFinder, type Migration } from '#src/domain/index.ts';
+import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
+import {
+  api,
+  hostWide,
+  mergedOn,
+  mergedPerPeriod,
+  now,
+  oldWeb,
+  sourceWith,
+  web,
+} from '#test/domain/repositories/merged-per-period.ts';
 
 const onlyFrom: Migration = { repository: web, from: '2026-03-10' };
 const marchGap: Migration = {
