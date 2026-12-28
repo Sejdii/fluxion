@@ -3,6 +3,7 @@ import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CLOCK_DAY } from '../src/working-day.ts';
+import { DataTable } from '../src/DataTable.tsx';
 import { Detail } from '../src/Detail.tsx';
 import { Rail } from '../src/Rail.tsx';
 import { aDashboard, aDashboardMetric, aDashboardRow } from './builders/dashboard.ts';
@@ -148,5 +149,28 @@ test('aTotalMetricWithNoValueIsStillDrawnAsATotal', () => {
     singleValue: aSummary({ n: 0, values: {}, noCountedDays: true }),
   });
 
+  const table = renderToStaticMarkup(<DataTable product={PR} metric={unmeasured} day={CLOCK_DAY} />);
+
+  expect(table).not.toContain('<th>Median</th>');
   expect(detail(unmeasured)).not.toContain('aria-label="p90"');
+});
+
+test('anAgentShareThatCannotBeCalculatedIsADashInTheTable', () => {
+  const unjudged = { ...agentShare, rows: [aDashboardRow({ period: '2026-10', n: 0, values: {} })] };
+
+  const table = renderToStaticMarkup(<DataTable product={PR} metric={unjudged} day={CLOCK_DAY} />);
+
+  expect(table).toContain('<td>2026-10</td><td>0</td><td>2</td><td>—</td>');
+});
+
+test('aDistributionWithoutAMedianOrP90HasNoMarkers', () => {
+  const panels: PullRequestMetricPanel[] = [
+    { kind: 'distribution', distribution: { n: 0, bins: [{ lower: 0, upper: null, count: 0 }] } },
+  ];
+  const empty = aDashboardMetric({ ...waiting, singleValue: aSummary({ n: 0, values: {} }), panels });
+
+  const markup = detail(empty);
+
+  expect(markup).toContain('Distribution over the range');
+  expect(markup).not.toContain('bin-marker');
 });

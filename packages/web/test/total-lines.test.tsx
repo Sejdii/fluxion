@@ -65,3 +65,11 @@ test('totalLinesWithoutASizeIsNotDrawnInARangeWithoutCommits', () => {
 
   expect(markup).toContain('No commits in this range');
 });
+
+test('aPeriodWithoutASizeIsADashInTheDataTable', () => {
+  const rows = [aGitDashboardRow({ period: '2026-02', n: 0, values: {} })];
+
+  const table = dataTable({ ...totalLines(), rows });
+
+  expect(table).toContain('<td>2026-02</td><td>0</td><td>—</td><td>—</td>');
+});

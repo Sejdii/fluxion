@@ -164,7 +164,6 @@ test('aPeriodWithoutDaysToDivideByHasNoValueInsteadOfZero', async () => {
   expect(result.rows[0]).toEqual({
     period: '2026-03-02',
     n: 1,
-
     noCountedDays: true,
     added: 5,
     deleted: 5,

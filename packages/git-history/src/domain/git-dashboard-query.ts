@@ -156,9 +156,9 @@ function metricOf(
   const { n, values, noCountedDays, detail } = rowOf(whole);
   const singleValue = { n, values, ...(noCountedDays ? { noCountedDays } : {}), ...(detail ? { detail } : {}) };
   const trend = trendOf(rows, key, period);
-  const shown = <Summary extends CommitSummary>(summary: Summary): Summary =>
-    key === 'perDay' ? asTotal(summary) : summary;
-  const statistics: Statistic[] = [key === 'perDay' ? 'total' : key];
+  const isRate = key === 'perDay';
+  const shown = <Summary extends CommitSummary>(summary: Summary): Summary => (isRate ? asTotal(summary) : summary);
+  const statistics: Statistic[] = [isRate ? 'total' : key];
   return { id, unit, statistics, rows: rows.map(shown), singleValue: shown(singleValue), trend };
 }
 

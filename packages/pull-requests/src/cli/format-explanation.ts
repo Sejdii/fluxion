@@ -30,9 +30,10 @@ function aligned(rows: [string, string][]): string[] {
 }
 
 const WORKING_TIME_LABEL = '(working time)';
+const UNCALCULATED_VALUE = 'null';
 
 function valueText(entry: MetricValue, schedule: WorkSchedule | undefined): string {
-  const value = entry.value ?? 'null';
+  const value = entry.value ?? UNCALCULATED_VALUE;
   if (!entry.unit) return String(value);
   const label = schedule && isInWorkingTime('pr', entry.metric) ? ` ${WORKING_TIME_LABEL}` : '';
   return `${value} ${entry.unit}${label}`;
