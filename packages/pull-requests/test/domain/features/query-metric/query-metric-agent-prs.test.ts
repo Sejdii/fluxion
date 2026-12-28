@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import {
@@ -36,6 +37,7 @@ function query(overrides: Partial<MetricRequest> = {}) {
   source.set(repository, [mergedBy(1, 'claude'), mergedBy(2, 'ann')]);
   const ports = {
     pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(repository),
     agentList: new InMemoryAgentListSetting(),
   };
@@ -75,7 +77,12 @@ test('anUnreadableAgentListDoesNotBreakOtherMetrics', async () => {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [mergedBy(1, 'ann')]);
   const agentList = { get: () => Promise.reject(new UsageError('Invalid agent list')) };
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository), agentList };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+    agentList,
+  };
   const request = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', since: '2026-02-01' };
 
   const result = await queryMetric(ports, request, now);

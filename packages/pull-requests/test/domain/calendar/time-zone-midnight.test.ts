@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
@@ -47,7 +48,11 @@ function sourceWith(...timestamps: string[]): InMemoryPullRequestSource {
 }
 
 function portsOf(source: InMemoryPullRequestSource): MetricPorts {
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  return {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
 }
 
 async function countedSpanOf(date: string, timeZone: string) {

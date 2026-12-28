@@ -1,9 +1,9 @@
+import { portsOver } from '#test/domain/repository-ports.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import {
   Account,
   InMemoryPullRequestSource,
-  InMemoryRepositoryFinder,
   type Migration,
   type PullRequestActivity,
   type RepositoryRef,
@@ -40,7 +40,7 @@ async function trendOf(
 ) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository), migrations };
+  const ports = { ...portsOver(source, repository), migrations };
   const request = { family: 'pr', period: 'monthly', since: '2025-01-01', until: '2025-12-31', ...overrides };
   const dashboard = await readPullRequests(ports, request, at);
   return dashboard.metrics.find((metric) => metric.id === metricId)?.trend;
@@ -263,7 +263,7 @@ test('yearsHaveNoQuarterSteps', async () => {
 
 test('theDashboardNamesThePeriodItsTrendsAreCountedIn', async () => {
   const source = new InMemoryPullRequestSource();
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = portsOver(source, repository);
 
   const dashboard = await readPullRequests(
     ports,

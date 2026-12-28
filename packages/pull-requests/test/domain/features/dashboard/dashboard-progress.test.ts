@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test, vi } from 'vitest';
 import {
@@ -18,6 +19,7 @@ function setup(...repositories: RepositoryRef[]) {
   const source = new InMemoryPullRequestSource();
   const ports = {
     pullRequests: new CachingPullRequestSource(source, new InMemoryCache(), () => now),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(...repositories),
   };
   const reported: DashboardProgress[] = [];

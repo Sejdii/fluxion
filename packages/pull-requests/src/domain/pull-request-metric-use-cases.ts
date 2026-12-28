@@ -1,5 +1,5 @@
 import type { AgentListSetting } from '@fluxion/people';
-import { withSprint, type WorkSchedule, type SprintSetting } from '@fluxion/insight';
+import { withSprint, type PublicHolidays, type WorkSchedule, type SprintSetting } from '@fluxion/insight';
 import { explainPullRequest, type Explanation } from '#src/domain/features/explain/explain-pull-request.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
@@ -24,6 +24,7 @@ export interface PullRequestMetricUseCasePorts extends MigrationSources {
   repositories: RepositoryLocator & RepositoryIdentifier;
   agentList: AgentListSetting;
   sprint: SprintSetting;
+  publicHolidays: PublicHolidays;
   now(): Date;
 }
 
@@ -32,6 +33,7 @@ function metricPortsOf(ports: PullRequestMetricUseCasePorts, repos: string[] | u
     pullRequests: ports.pullRequests,
     repositories: locatedRepositories(ports.repositories, repos),
     agentList: ports.agentList,
+    publicHolidays: ports.publicHolidays,
   };
 }
 

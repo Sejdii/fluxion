@@ -1,4 +1,9 @@
-import { createDashboardUseCases, InMemorySprintSetting, type Repository } from '@fluxion/insight';
+import {
+  createDashboardUseCases,
+  InMemoryPublicHolidays,
+  InMemorySprintSetting,
+  type Repository,
+} from '@fluxion/insight';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { IN_MEMORY_WORK_FOLDER, InMemoryRepositoryLocator } from '@fluxion/workspace';
 import { createGitHistoryGroup, type InMemoryGitHistorySource } from '#src/domain/index.ts';
@@ -9,6 +14,7 @@ export function gitGroup(gitHistory: InMemoryGitHistorySource) {
     gitHistory,
     repositories: Object.assign(locator, { resolve: (path: string) => path }),
     agentList: new InMemoryAgentListSetting(),
+    publicHolidays: new InMemoryPublicHolidays(),
     now: () => new Date('2026-05-20T10:00:00Z'),
   });
 }

@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { panelOf } from '#test/domain/metric-panel.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
@@ -39,7 +40,11 @@ function prsWaiting(...hours: number[]): PullRequestActivity[] {
 async function metricsFor(pullRequests: PullRequestActivity[], overrides: Partial<DashboardRequest> = {}) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
   const request = { family: 'pr', period: 'monthly', since: '2026-02-01', until: '2026-03-20', ...overrides };
   return (await readPullRequests(ports, request, now)).metrics;
 }

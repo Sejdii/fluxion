@@ -40,13 +40,13 @@ const mergedWithinDay = sharePanelMetric({
   leftOutOfExplain: true,
   sharePanel: {
     judgement: { preference: 'higher', words: ['faster', 'slower'] },
-    wording: ({ schedule }) => ({
+    wording: ({ calendar }) => ({
       title: 'Merged within a day',
-      description: `Share of merged PRs merged within ${dayLimitText(schedule)} of being ready for review`,
+      description: `Share of merged PRs merged within ${dayLimitText(calendar.schedule)} of being ready for review`,
       partLabel: 'within a day',
       restLabel: 'longer',
     }),
-    partCount: (pullRequests, { schedule }) => mergedWithinDayCount(pullRequests, schedule),
+    partCount: (pullRequests, { calendar }) => mergedWithinDayCount(pullRequests, calendar),
   },
 });
 
@@ -106,7 +106,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     options: [metricOption('includeAgents')],
     calculate: (pullRequests, statistic, measurement) =>
       summarize(
-        pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.schedule)),
+        pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.calendar)),
         statistic,
       ),
   },

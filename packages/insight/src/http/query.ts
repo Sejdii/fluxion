@@ -27,6 +27,7 @@ function workScheduleOf(params: URLSearchParams): RequestedWorkSchedule | undefi
     hours: given('workHours'),
     timeZone: given('timezone'),
     holidays: given('holidays'),
+    holidayCountry: given('holidayCountry'),
   };
   if (Object.values(input).every((value) => value === undefined)) return undefined;
   return parseWorkSchedule(input);

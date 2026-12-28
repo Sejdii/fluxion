@@ -41,7 +41,7 @@ function durationsOf(hours: number[]): DurationSummary {
 
 function binOf(pullRequests: PullRequestActivity[], measurement: Measurement) {
   const waiting = pullRequests.map((pullRequest) => reviewWaitingHours(pullRequest, measurement));
-  const total = pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.schedule));
+  const total = pullRequests.map((pullRequest) => totalReviewHours(pullRequest, measurement.calendar));
   return {
     n: pullRequests.length,
     waiting: durationsOf(waiting),

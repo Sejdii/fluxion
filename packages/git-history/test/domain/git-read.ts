@@ -1,5 +1,5 @@
 import { InMemoryAgentListSetting, type AgentListSetting } from '@fluxion/people';
-import { type GroupQuery, type WorkSchedule } from '@fluxion/insight';
+import { InMemoryPublicHolidays, type PublicHolidays, type GroupQuery, type WorkSchedule } from '@fluxion/insight';
 import {
   createGitHistoryGroup,
   InMemoryGitHistorySource,
@@ -21,11 +21,17 @@ export function commit(committedAt: string, additions: number, deletions: number
 export function ports(commitsByPath: Record<string, CommitActivity[]>, repositories = [repository]) {
   const history = new InMemoryGitHistorySource();
   Object.entries(commitsByPath).forEach(([path, commits]) => history.set(path, commits));
-  return { history, repositories: { find: () => Promise.resolve(repositories) } };
+  const publicHolidays = new InMemoryPublicHolidays();
+  return { history, repositories: { find: () => Promise.resolve(repositories) }, publicHolidays };
 }
 
 export async function queryGitDashboard(
-  gitPorts: { history: GitHistorySource; repositories: GitRepositoryFinder; agentList?: AgentListSetting },
+  gitPorts: {
+    history: GitHistorySource;
+    repositories: GitRepositoryFinder;
+    agentList?: AgentListSetting;
+    publicHolidays?: PublicHolidays;
+  },
   request: GroupQuery,
   now: Date,
 ): Promise<GitDashboard> {
@@ -36,6 +42,7 @@ export async function queryGitDashboard(
       locate: () => gitPorts.repositories.find(),
     }),
     agentList: gitPorts.agentList ?? new InMemoryAgentListSetting(),
+    publicHolidays: gitPorts.publicHolidays ?? new InMemoryPublicHolidays(),
     now: () => now,
   });
   return (await group.read(request)) as GitDashboard;

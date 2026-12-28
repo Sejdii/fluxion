@@ -2,15 +2,14 @@ import { UsageError } from '#src/domain/errors.ts';
 import { MIN_TREND_PERIODS, OVERALL_LABEL, type Period, type QueryPeriod } from '#src/domain/calendar/range.ts';
 import { DAY_MS, dayBefore, isoDate, utcDay } from '#src/domain/calendar/dates.ts';
 import { overlapOf, type DateRange } from '#src/domain/calendar/date-range.ts';
-import { workingCalendarOf } from '#src/domain/calendar/working-calendar.ts';
-import type { WorkSchedule } from '#src/domain/calendar/work-schedule.ts';
+import type { WorkingCalendar } from '#src/domain/calendar/working-calendar.ts';
 import { nextSprintStart, requireSprint, sprintStartOn, type Sprint } from '#src/domain/calendar/sprint.ts';
 import { calendarDateOf, calendarZoneOf } from '#src/domain/calendar/time-zone.ts';
 
 export interface Bucketing {
   period: QueryPeriod;
   range: DateRange;
-  workSchedule?: WorkSchedule | undefined;
+  calendar: WorkingCalendar;
   sprint?: Sprint | undefined;
 }
 
@@ -79,10 +78,9 @@ function startsOf(period: Period, range: DateRange, sprint: Sprint | undefined):
   return starts;
 }
 
-function rowStartsOf({ period, range, workSchedule, sprint }: CalendarBucketing): Date[] {
+function rowStartsOf({ period, range, calendar, sprint }: CalendarBucketing): Date[] {
   const starts = startsOf(period, range, sprint);
   if (period !== 'daily') return starts;
-  const calendar = workingCalendarOf(workSchedule);
   return starts.filter((day) => calendar.isWorkingDate(isoDate(day)));
 }
 
@@ -109,7 +107,7 @@ function calendarBuckets<T>(
   now: Date,
   instantOf: (item: T) => string,
 ): PeriodBucket<T>[] {
-  const timeZone = calendarZoneOf(bucketing.workSchedule);
+  const timeZone = calendarZoneOf(bucketing.calendar.schedule);
   const dayOf = (instant: string | Date): Date => utcDay(calendarDateOf(instant, timeZone));
   const today = dayOf(now);
   const { nextStart, labelOf } = CALENDARS[bucketing.period];

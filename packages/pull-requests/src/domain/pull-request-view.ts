@@ -1,4 +1,5 @@
 import type { AgentListSetting } from '@fluxion/people';
+import type { PublicHolidays } from '@fluxion/insight';
 import type { LocalCacheReader } from '#src/domain/local-cache/local-cache.ts';
 import type { HistoryPorts } from '#src/domain/repositories/selected-history.ts';
 import type { ExportReader } from '#src/domain/repositories/export-store.ts';
@@ -14,12 +15,14 @@ export interface PullRequestViewPorts extends Pick<MigrationSources, 'exportStor
   repositories: RepositoryLocator & RepositoryIdentifier;
   localCache: LocalCacheReader;
   agentList: AgentListSetting;
+  publicHolidays: PublicHolidays;
   start?: StartingValues;
 }
 
 export interface ViewedPorts extends HistoryPorts {
   localCache: LocalCacheReader;
   agentList: AgentListSetting;
+  publicHolidays: PublicHolidays;
   migrations: Migration[];
   exports: ExportReader;
 }
@@ -43,6 +46,7 @@ export function pullRequestViewOf(ports: PullRequestViewPorts): PullRequestView 
       },
       localCache: ports.localCache,
       agentList: ports.agentList,
+      publicHolidays: ports.publicHolidays,
     }),
   };
 }

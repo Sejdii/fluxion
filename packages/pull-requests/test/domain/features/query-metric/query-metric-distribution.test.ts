@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   Account,
@@ -39,7 +40,11 @@ function prsWaiting(...hours: number[]): PullRequestActivity[] {
 function query(pullRequests: PullRequestActivity[], overrides: Partial<MetricRequest> = {}) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
   const request: MetricRequest = {
     family: 'pr',
     metric: 'reviewWaitingTime',

@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   CachingPullRequestSource,
@@ -18,7 +19,12 @@ function damagedApril() {
   const localCache = new InMemoryLocalCache();
   localCache.writeDamaged(web, april);
   const pullRequests = new CachingPullRequestSource(source, new InMemoryCache(), () => now, withoutSaving(localCache));
-  return { pullRequests, repositories: new InMemoryRepositoryFinder(web), localCache };
+  return {
+    pullRequests,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(web),
+    localCache,
+  };
 }
 
 const damaged = [{ repository: 'new.ghe.com/team/web', months: ['2026-04'] }];

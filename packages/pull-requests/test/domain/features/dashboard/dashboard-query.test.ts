@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { expect, test } from 'vitest';
 import { DataError, LOW_SAMPLE_THRESHOLD, UsageError } from '@fluxion/insight';
@@ -33,7 +34,11 @@ function mergedAt(timestamp: string, number: number, additions = 1): PullRequest
 function portsWith(...pullRequests: PullRequestActivity[]): MetricPorts {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  return {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
 }
 
 function request(overrides: Partial<DashboardRequest> = {}): DashboardRequest {
@@ -169,7 +174,11 @@ async function loadedSource(): Promise<InMemoryPullRequestSource> {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [mergedAt('2026-03-01T10:00:00Z', 1)]);
   await readPullRequests(
-    { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) },
+    {
+      pullRequests: source,
+      publicHolidays: new InMemoryPublicHolidays(),
+      repositories: new InMemoryRepositoryFinder(repository),
+    },
     request(),
     now,
   );
@@ -213,7 +222,11 @@ test('failingRepositoryIsNamedInTheDataError', async () => {
     repositoryExists: () => Promise.resolve(true),
     pullRequest: () => Promise.resolve(undefined),
   };
-  const ports = { pullRequests: failing, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: failing,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
 
   await expect(readPullRequests(ports, request(), now)).rejects.toThrow('acme/app: boom');
 });

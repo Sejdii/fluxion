@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   Account,
@@ -34,7 +35,11 @@ function pullRequest(readyAt: string, firstCommentAt: string | null, mergedAt: s
 async function measure(metric: string, pr: PullRequestActivity, workSchedule?: WorkSchedule) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, [pr]);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
   const request = {
     family: 'pr',
     metric,

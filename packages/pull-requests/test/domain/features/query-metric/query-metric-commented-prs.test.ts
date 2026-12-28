@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   Account,
@@ -46,7 +47,11 @@ function request(overrides: Partial<MetricRequest> = {}): MetricRequest {
 function portsWith(...pullRequests: PullRequestActivity[]) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  return {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
 }
 
 const ann = new Account('ann', false);

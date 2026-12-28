@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import { InMemoryExportStore, InMemoryRepositoryFinder } from '#src/domain/index.ts';
@@ -34,6 +35,7 @@ test('queryingAnExportGivesTheSameResultAsQueryingTheServerWithoutAskingIt', asy
 
   const ports = {
     pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(web),
     migrations: store.declared([hostWide]),
     exports: store,

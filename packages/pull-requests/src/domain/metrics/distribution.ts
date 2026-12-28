@@ -34,7 +34,7 @@ export function sampleDistributionOf(
   return distributionOf(
     pullRequests.map((pullRequest) => measure(pullRequest, measurement)),
     coverage,
-    workingDayHours(measurement.schedule),
+    workingDayHours(measurement.calendar.schedule),
   );
 }
 

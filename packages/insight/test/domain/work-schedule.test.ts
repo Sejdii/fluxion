@@ -1,3 +1,4 @@
+import { calendarOf } from '#test/domain/calendar-of.ts';
 import { expect, test } from 'vitest';
 import {
   UsageError,
@@ -42,11 +43,11 @@ test('aWorkingDayLastsTheWorkingHours', () => {
 });
 
 test('onlyWorkingTimeIsCounted', () => {
-  expect(workingHoursBetween(WARSAW, '2026-05-15T13:00:00Z', '2026-05-18T08:00:00Z')).toBe(3);
+  expect(workingHoursBetween(calendarOf(WARSAW), '2026-05-15T13:00:00Z', '2026-05-18T08:00:00Z')).toBe(3);
 });
 
 test('noTimeIsCountedBackwards', () => {
-  expect(workingHoursBetween(WARSAW, '2026-05-18T08:00:00Z', '2026-05-15T13:00:00Z')).toBe(0);
+  expect(workingHoursBetween(calendarOf(WARSAW), '2026-05-18T08:00:00Z', '2026-05-15T13:00:00Z')).toBe(0);
 });
 
 test('theCalendarDateAndClockAreReadInTheTimeZone', () => {
@@ -72,11 +73,11 @@ test('theInstantsCoveringADateRangeFollowTheTimeZone', () => {
 test('aWorkingHourSkippedByAClockChangeIsNotCounted', () => {
   const nights = parseWorkSchedule({ days: 'sun', hours: '02:30-04:00', timeZone: 'Europe/Warsaw' });
 
-  expect(workingHoursBetween(nights, '2026-03-29T00:00:00Z', '2026-03-29T12:00:00Z')).toBe(1);
+  expect(workingHoursBetween(calendarOf(nights), '2026-03-29T00:00:00Z', '2026-03-29T12:00:00Z')).toBe(1);
 });
 
 test('theSameSpanIsCountedTheSameASecondTime', () => {
-  const hours = () => workingHoursBetween(WARSAW, '2026-06-01T07:00:00Z', '2026-06-01T09:00:00Z');
+  const hours = () => workingHoursBetween(calendarOf(WARSAW), '2026-06-01T07:00:00Z', '2026-06-01T09:00:00Z');
 
   expect([hours(), hours()]).toEqual([2, 2]);
 });

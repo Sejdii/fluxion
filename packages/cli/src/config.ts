@@ -10,6 +10,7 @@ import {
 } from '@fluxion/pull-requests/adapters';
 import { githubAccess, GithubCliExecutor, loggedInHosts } from '@fluxion/github';
 import { gitHistorySource } from '@fluxion/git-history/adapters';
+import { bundledPublicHolidays } from '@fluxion/insight/adapters';
 import { fileAgentListSetting } from '@fluxion/people/adapters';
 import { fileDefaultPortSetting, fluxionHome, repositoryLocator } from '@fluxion/workspace/adapters';
 import { composeCli } from '#src/composition.ts';
@@ -28,6 +29,7 @@ export function createCli(directory: string, now: () => Date): CliDependencies {
     autoSave: fileAutoSaveSetting(home),
     defaultPort: fileDefaultPortSetting(home),
     sprint: fileSprintSetting(home),
+    publicHolidays: bundledPublicHolidays(),
     agentList: fileAgentListSetting(home),
     now,
   });

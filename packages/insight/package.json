@@ -17,6 +17,7 @@
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
     "commander": "^15.1.0",
+    "date-holidays": "^4.0.1",
     "hono": "^5.0.4"
   },
   "devDependencies": {

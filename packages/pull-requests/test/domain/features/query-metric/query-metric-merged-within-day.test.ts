@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   Account,
@@ -33,7 +34,11 @@ function pullRequest(createdAt: string, mergedAt: string, number = 1): PullReque
 function queryShare(pullRequests: PullRequestActivity[], overrides: Partial<MetricRequest> = {}) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(repository),
+  };
   const request = {
     family: 'pr',
     metric: 'mergedWithinDay',

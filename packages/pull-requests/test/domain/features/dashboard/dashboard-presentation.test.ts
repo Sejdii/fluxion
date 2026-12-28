@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { InMemoryPullRequestSource, InMemoryRepositoryFinder } from '#src/domain/index.ts';
@@ -9,6 +10,7 @@ const now = new Date('2026-03-20T10:00:00Z');
 async function metricOf(id: string, onlyAuthor = false) {
   const ports = {
     pullRequests: new InMemoryPullRequestSource(),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(repository),
     agentList: new InMemoryAgentListSetting(),
   };

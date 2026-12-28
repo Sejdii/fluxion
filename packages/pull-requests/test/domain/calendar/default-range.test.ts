@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import {
   InMemoryPullRequestSource,
@@ -14,6 +15,7 @@ const now = new Date('2026-03-20T10:00:00Z');
 async function rangeOf(overrides: Partial<MetricRequest>): Promise<DateRange> {
   const ports = {
     pullRequests: new InMemoryPullRequestSource(),
+    publicHolidays: new InMemoryPublicHolidays(),
     repositories: new InMemoryRepositoryFinder(repository),
   };
   const request = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'monthly', ...overrides };

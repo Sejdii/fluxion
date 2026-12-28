@@ -249,7 +249,7 @@ function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date, t
     commits: bucket.items,
     inProgress: bucket.inProgress,
     partial: !bucket.whole,
-    days: countedDays(bucket.span, today, bucketing.workSchedule),
+    days: countedDays(bucket.span, today, bucketing.calendar),
   }));
 }
 
@@ -262,7 +262,7 @@ export async function queryGitDashboard(
   request: GitDashboardRequest,
   now: Date,
 ): Promise<GitDashboard> {
-  const { range, bucketing, today, timeZone } = resolvePeriods(request, now, true);
+  const { range, bucketing, today, timeZone } = resolvePeriods(request, ports.publicHolidays, now, true);
   const repositories = await ports.repositories.find();
   await checkAvailable(ports.history, repositories);
   const [{ commits, shallowNotes }, { deltas }] = await Promise.all([
@@ -272,7 +272,7 @@ export async function queryGitDashboard(
   const periods = periodsOf(bucketing, commits, now, today);
   const { period } = bucketing;
   const measurement = { agents: await agentRuleOf(ports.agentList, request.options) };
-  const whole = wholeOf(period, range, commits, countedDays(range, today, request.workSchedule));
+  const whole = wholeOf(period, range, commits, countedDays(range, today, bucketing.calendar));
   return {
     period,
     range,

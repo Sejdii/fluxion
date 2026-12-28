@@ -5,8 +5,7 @@ import {
   type DateRange,
   MONDAY_FIRST,
   type Weekday,
-  workingCalendarOf,
-  type WorkSchedule,
+  type WorkingCalendar,
 } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 
@@ -31,7 +30,7 @@ interface CalendarHeatmapInput {
   pullRequests: PullRequestActivity[];
   range: DateRange;
   now: Date;
-  schedule?: WorkSchedule | undefined;
+  calendar: WorkingCalendar;
 }
 
 const QUARTILES = [0.25, 0.5, 0.75, 1];
@@ -49,10 +48,10 @@ function thresholdsOf(counts: number[]): number[] {
   return [...new Set(bounds)];
 }
 
-export function calendarHeatmapOf({ pullRequests, range, now, schedule }: CalendarHeatmapInput): CalendarHeatmap {
+export function calendarHeatmapOf({ pullRequests, range, now, calendar }: CalendarHeatmapInput): CalendarHeatmap {
+  const { schedule } = calendar;
   const timeZone = calendarZoneOf(schedule);
   const weekdays = schedule ? [...schedule.days] : [...MONDAY_FIRST];
-  const calendar = workingCalendarOf(schedule);
   const today = calendarDateOf(now, timeZone);
   const last = range.until < today ? range.until : today;
   const merges = new Map<string, number>();

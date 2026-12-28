@@ -1,5 +1,5 @@
 import type { AgentListSetting } from '@fluxion/people';
-import type { GroupListing, MetricGroup } from '@fluxion/insight';
+import type { GroupListing, MetricGroup, PublicHolidays } from '@fluxion/insight';
 import { queryGitDashboard } from '#src/domain/git-dashboard-query.ts';
 import { gitMetrics } from '#src/domain/metrics/definitions/git.ts';
 import { gitProblemText } from '#src/domain/metrics/lines-changed.ts';
@@ -11,6 +11,7 @@ export interface GitHistoryGroupPorts {
   gitHistory: GitHistorySource;
   repositories: RepositoryLocator;
   agentList: Pick<AgentListSetting, 'get'>;
+  publicHolidays: PublicHolidays;
   now(): Date;
   start?: { repos?: string[] };
 }
@@ -26,7 +27,7 @@ const listing: GroupListing = {
 };
 
 export function createGitHistoryGroup(ports: GitHistoryGroupPorts): MetricGroup {
-  const { gitHistory, repositories: locator, agentList } = ports;
+  const { gitHistory, repositories: locator, agentList, publicHolidays } = ports;
   const selection = selectRepositories(locator, ports.start?.repos);
   return {
     listing,
@@ -37,7 +38,7 @@ export function createGitHistoryGroup(ports: GitHistoryGroupPorts): MetricGroup 
     read: async ({ repos, ...request }) => {
       selection.check(repos);
       const repositories = gitRepositoriesOf(locator, () => selection.optionsOf(repos));
-      return queryGitDashboard({ history: gitHistory, repositories, agentList }, request, ports.now());
+      return queryGitDashboard({ history: gitHistory, repositories, agentList, publicHolidays }, request, ports.now());
     },
     recheckAvailability: () => undefined,
     refresh: () => Promise.resolve(),

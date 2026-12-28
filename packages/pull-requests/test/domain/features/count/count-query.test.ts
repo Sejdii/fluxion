@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { DataError } from '@fluxion/insight';
 import {
@@ -29,7 +30,11 @@ function mergedOn(number: number, mergedAt: string | null): FetchedPullRequest {
 }
 
 function ports(source: InMemoryPullRequestSource) {
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(app, api) };
+  return {
+    pullRequests: source,
+    publicHolidays: new InMemoryPublicHolidays(),
+    repositories: new InMemoryRepositoryFinder(app, api),
+  };
 }
 
 function populatedSource(): InMemoryPullRequestSource {

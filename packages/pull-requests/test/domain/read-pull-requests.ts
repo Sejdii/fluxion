@@ -16,7 +16,7 @@ type ReadPorts = MetricPorts & { localCache?: LocalCacheReader };
 type PullRequestRequest = GroupQuery & { family?: string };
 
 function groupPortsOf(ports: ReadPorts, now: Date): PullRequestGroupPorts {
-  const { pullRequests, repositories, migrations = [], exports, agentList, localCache } = ports;
+  const { pullRequests, repositories, migrations = [], exports, agentList, localCache, publicHolidays } = ports;
   return {
     fetchedActivity: Object.assign(pullRequests, { clear: () => Promise.resolve() }),
     repositories: Object.assign(checkoutsAt({}), { identify: () => repositories.find() }),
@@ -25,6 +25,7 @@ function groupPortsOf(ports: ReadPorts, now: Date): PullRequestGroupPorts {
     agentList: Object.assign(new InMemoryAgentListSetting(), agentList),
     localCache: localCache ?? new InMemoryLocalCache(),
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
+    publicHolidays,
     now: () => now,
   };
 }

@@ -1,4 +1,9 @@
-import { createDashboardUseCases, InMemorySprintSetting, type DashboardUseCasePorts } from '@fluxion/insight';
+import {
+  createDashboardUseCases,
+  InMemoryPublicHolidays,
+  InMemorySprintSetting,
+  type DashboardUseCasePorts,
+} from '@fluxion/insight';
 import {
   deletedAccount,
   createFetchedActivity,
@@ -67,6 +72,7 @@ export function world(start?: Partial<StartingValues>) {
     githubAccess: () => Promise.resolve({ state: 'ready', hosts: ['github.com'] }),
     readMigrations: () => Promise.resolve([]),
     exportStore: () => new InMemoryExportStore(),
+    publicHolidays: new InMemoryPublicHolidays(),
     now,
     start: { repos: ['web'], migrations: [], ...start },
   };

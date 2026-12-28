@@ -9,7 +9,7 @@ import {
   type PullRequestActivity,
   type RepositoryRef,
 } from '#src/domain/index.ts';
-import { parseWorkSchedule } from '@fluxion/insight';
+import { InMemoryPublicHolidays, parseWorkSchedule, UsageError } from '@fluxion/insight';
 import { explainPullRequest } from '#src/domain/features/explain/explain-pull-request.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 
@@ -17,6 +17,7 @@ const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'ap
 const now = new Date('2026-03-20T10:00:00Z');
 const MONDAY_HOLIDAY = '2026-03-09';
 const withHoliday = parseWorkSchedule({ holidays: MONDAY_HOLIDAY, timeZone: 'UTC' });
+const inPoland = parseWorkSchedule({ holidayCountry: 'PL', timeZone: 'UTC' });
 
 function pullRequest(readyAt: string, mergedAt: string, commentedAt?: string): PullRequestActivity {
   return {
@@ -52,7 +53,8 @@ async function valueOf(metric: string, pr: PullRequestActivity, overrides: Parti
 function portsWith(...pullRequests: PullRequestActivity[]) {
   const source = new InMemoryPullRequestSource();
   source.set(repository, pullRequests);
-  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const publicHolidays = new InMemoryPublicHolidays({ PL: [MONDAY_HOLIDAY] });
+  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository), publicHolidays };
 }
 
 const fridayToTuesday = pullRequest('2026-03-06T16:00:00Z', '2026-03-10T10:00:00Z');
@@ -145,4 +147,29 @@ test('explainSkipsHolidays', async () => {
   });
 
   expect(explanation.values).toContainEqual({ metric: 'totalReviewTime', unit: 'hours', value: 2 });
+});
+
+test('aWaitSpanningAPublicHolidaySkipsIt', async () => {
+  expect(await valueOf('totalReviewTime', fridayToTuesday, { workSchedule: inPoland })).toBe(2);
+});
+
+test('publicHolidaysAndOwnDatesAreBothSkipped', async () => {
+  const workSchedule = parseWorkSchedule({ holidayCountry: 'PL', holidays: '2026-03-06', timeZone: 'UTC' });
+
+  expect(await valueOf('totalReviewTime', fridayToTuesday, { workSchedule })).toBe(1);
+});
+
+test('aPublicHolidayHasNoDayPeriod', async () => {
+  expect(await rowsOf({ workSchedule: inPoland }, '2026-03-09T10:00:00Z')).toEqual([
+    ['2026-03-06', 1],
+    ['2026-03-10', 0],
+  ]);
+});
+
+test('anUnknownHolidayCountryIsAUsageError', async () => {
+  const workSchedule = parseWorkSchedule({ holidayCountry: 'XX', timeZone: 'UTC' });
+
+  await expect(valueOf('totalReviewTime', fridayToTuesday, { workSchedule })).rejects.toThrow(
+    new UsageError('Unknown holiday country or region "XX". Use a code such as PL or DE-BY'),
+  );
 });

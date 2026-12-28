@@ -1,3 +1,4 @@
+import { InMemoryPublicHolidays } from '@fluxion/insight';
 import { InMemoryAgentListSetting, NO_AGENT_CHANGES, type AgentListChanges } from '@fluxion/people';
 import {
   Account,
@@ -44,6 +45,7 @@ export function portsOf(pullRequests: FetchedPullRequest[], changes: AgentListCh
   return {
     pullRequests: source,
     repositories: new InMemoryRepositoryFinder(repository),
+    publicHolidays: new InMemoryPublicHolidays(),
     agentList: new InMemoryAgentListSetting(changes),
   };
 }
