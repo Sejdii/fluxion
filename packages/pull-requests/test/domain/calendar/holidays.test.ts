@@ -23,6 +23,7 @@ function pullRequest(readyAt: string, mergedAt: string, commentedAt?: string): P
     number: 1,
     author: new Account('ann', false),
     createdAt: readyAt,
+    state: 'merged',
     mergedAt,
     additions: 1,
     deletions: 0,
