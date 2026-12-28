@@ -2,9 +2,10 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DataError } from '@fluxion/insight';
-import type { PullRequestActivity, RepositoryExport } from '#src/domain/index.ts';
+import type { RepositoryExport } from '#src/domain/index.ts';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { exportStore } from '#src/adapters/index.ts';
+import { currentFormatCases } from '#test/adapters/current-format-cases.ts';
 
 const exported: RepositoryExport = {
   repository: { host: 'old.example.com', owner: 'team', name: 'web' },
@@ -138,43 +139,21 @@ test('aVersionOneExportIsStillReadWithItsCommitAuthorsUnknown', async () => {
   expect(loaded.pullRequests.map((pullRequest) => 'commitAuthors' in pullRequest)).toEqual([false]);
 });
 
-const storedPullRequest = {
-  number: 7,
-  author: null,
-  createdAt: '2026-04-01T00:00:00Z',
-  mergedAt: '2026-04-03T00:00:00Z',
-  additions: 4,
-  deletions: 2,
-  draftEvents: [],
-  comments: [{ actor: null, at: '2026-04-02T00:00:00Z' }],
-  reviewComments: [{ actor: null, at: '2026-04-02T01:00:00Z' }],
-  reviews: [{ actor: null, at: '2026-04-02T02:00:00Z', hasBody: true }],
-  commitAuthors: [{ login: null, email: 'noreply@anthropic.com' }],
-};
-const loadedPullRequest: PullRequestActivity = {
-  ...storedPullRequest,
-  author: 'deleted',
-  comments: [{ actor: 'deleted', at: '2026-04-02T00:00:00Z' }],
-  reviewComments: [{ actor: 'deleted', at: '2026-04-02T01:00:00Z' }],
-  reviews: [{ actor: 'deleted', at: '2026-04-02T02:00:00Z', hasBody: true }],
-  commitAuthors: [{ email: 'noreply@anthropic.com' }],
-};
-
-test('aDeletedAccountAndAMissingCommitAuthorLoginAreLoadedFromTheCurrentFormat', async () => {
+test.each(currentFormatCases)('$name is loaded from the current format', async ({ stored, loaded }) => {
   const text = JSON.stringify({
     version: 2,
     repository: 'old.example.com/team/web',
     until: '2026-04-30',
-    pullRequests: [storedPullRequest],
+    pullRequests: [stored],
   });
 
-  expect(await loadingOf(text)).toMatchObject({ pullRequests: [loadedPullRequest] });
+  expect(await loadingOf(text)).toMatchObject({ pullRequests: [loaded] });
 });
 
-test('aDeletedAccountAndAMissingCommitAuthorLoginAreSavedInTheCurrentFormat', async () => {
-  const saved = await exportStore(directory).save({ ...exported, pullRequests: [loadedPullRequest] });
+test.each(currentFormatCases)('$name is saved in the current format', async ({ stored, loaded }) => {
+  const saved = await exportStore(directory).save({ ...exported, pullRequests: [loaded] });
 
   const written = JSON.parse(await readFile(join(directory, saved), 'utf8')) as { pullRequests: unknown };
 
-  expect(written.pullRequests).toEqual([storedPullRequest]);
+  expect(written.pullRequests).toEqual([stored]);
 });
