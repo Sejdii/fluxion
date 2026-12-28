@@ -23,10 +23,13 @@ import type {
   CommitValue,
   GitMetricDefinition,
   SizeMetricDefinition,
+  SummedCommitMetric,
 } from '#src/domain/metrics/definitions/types.ts';
 import { sizeRowOf, type DatedDelta } from '#src/domain/metrics/total-lines.ts';
 import { dailyRate } from '#src/domain/metrics/daily-rate.ts';
-import { checkOptions, type MetricInfo, type MetricOptions } from '@fluxion/insight';
+import { checkStatistic } from '#src/domain/metrics/statistics.ts';
+import { WEEKDAYS_STATISTIC, weekdayRatesOf } from '#src/domain/metrics/weekday-rates.ts';
+import { checkOptions, type MetricOptions } from '@fluxion/insight';
 import { shallowNoteOf, type ShallowNote } from '#src/domain/metrics/shallow-note.ts';
 import type {
   CommitActivity,
@@ -64,15 +67,6 @@ interface Measure {
   detailOf(commits: CommitActivity[], measurement: CommitMeasurement): string | undefined;
 }
 
-function checkStatistic(metric: MetricInfo, statistic: string): void {
-  const allowed: readonly string[] = metric.statistics;
-  if (!allowed.includes(statistic)) {
-    throw new UsageError(
-      `Metric "${metric.id}" does not support statistic "${statistic}". Allowed: ${allowed.join(', ')}`,
-    );
-  }
-}
-
 function definitionFor(metric: string): GitMetricDefinition {
   const definition = gitMetrics.find(({ id }) => id === metric);
   if (definition) return definition;
@@ -85,9 +79,10 @@ function chosenValue({ value, variants = [] }: CommitMetricDefinition, options: 
   return chosen?.value ?? value;
 }
 
-function askedDefinition({ metric, statistic, options }: GitMetricRequest): GitMetricDefinition {
+function askedDefinition(request: GitMetricRequest): GitMetricDefinition {
+  const { metric, options } = request;
   const definition = definitionFor(metric);
-  checkStatistic(definition, statistic);
+  checkStatistic(definition, request);
   checkOptions({ family: gitMetrics, metric: definition, options });
   return definition;
 }
@@ -261,13 +256,31 @@ async function queryCommitMetric(
   return resultOf(periods, request, { unit, shallowNotes, rows });
 }
 
+async function queryWeekdayRates(
+  ports: GitHistoryPorts,
+  definition: SummedCommitMetric,
+  request: GitMetricRequest,
+  now: Date,
+): Promise<GitMetricResult> {
+  const periods = resolvePeriods(request, ports.publicHolidays, now, false);
+  const { range, bucketing, today, timeZone } = periods;
+  const repositories = await availableRepositories(ports);
+  const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
+  const span = { range, today, calendar: bucketing.calendar };
+  const weekdayRates = weekdayRatesOf(definition.value, commits, span);
+  const result = resultOf(periods, request, { unit: definition.dailyRate.unit, shallowNotes, rows: [] });
+  return { ...result, weekdayRates };
+}
+
 export async function queryGitMetric(
   ports: GitHistoryPorts,
   request: GitMetricRequest,
   now: Date,
 ): Promise<GitMetricResult> {
   const definition = askedDefinition(request);
-  return definition.reads
-    ? querySizeMetric(ports, definition, request, now)
-    : queryCommitMetric(ports, definition, request, now);
+  if (definition.reads) return querySizeMetric(ports, definition, request, now);
+  if (request.statistic === WEEKDAYS_STATISTIC && definition.weekdayBreakdown) {
+    return queryWeekdayRates(ports, definition, request, now);
+  }
+  return queryCommitMetric(ports, definition, request, now);
 }

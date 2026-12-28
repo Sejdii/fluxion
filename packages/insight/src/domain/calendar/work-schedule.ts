@@ -1,3 +1,4 @@
+import { utcDay } from '#src/domain/calendar/dates.ts';
 import { validDate } from '#src/domain/calendar/range.ts';
 import type { DateParts } from '#src/domain/calendar/time-zone.ts';
 import { UsageError } from '#src/domain/errors.ts';
@@ -109,4 +110,12 @@ export function utcWeekdayOf(day: Date): Weekday {
 
 export function weekdayOf(date: DateParts): Weekday {
   return utcWeekdayOf(new Date(Date.UTC(date.year, date.month - 1, date.day)));
+}
+
+export function weekdayOfDate(date: string): Weekday {
+  return utcWeekdayOf(utcDay(date));
+}
+
+export function weekdaysOf(schedule: WorkSchedule | undefined): Weekday[] {
+  return MONDAY_FIRST.filter((weekday) => !schedule || schedule.days.includes(weekday));
 }

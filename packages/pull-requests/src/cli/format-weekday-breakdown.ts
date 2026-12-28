@@ -1,5 +1,5 @@
 import type { PullRequestMetricResult, WeekdayBreakdown, WeekdayDurations } from '#src/domain/index.ts';
-import { columns, type Query } from '@fluxion/insight/cli';
+import { columns, weekdayLabel, type Query } from '@fluxion/insight/cli';
 import { durationCells } from '#src/cli/format-durations.ts';
 import { headerLines } from '#src/cli/format-header.ts';
 import { formatReadingJson } from '#src/cli/format-reading-json.ts';
@@ -7,10 +7,6 @@ import { formatReadingJson } from '#src/cli/format-reading-json.ts';
 const HEADING = ['weekday', 'n', 'median', 'p90'];
 
 type WeekdayBreakdownResult = PullRequestMetricResult & { weekdayBreakdown: WeekdayBreakdown };
-
-function weekdayLabel(weekday: string): string {
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}`;
-}
 
 function cellsOf({ weekday, n, lowSample, ...durations }: WeekdayDurations): string[] {
   return [weekdayLabel(weekday), String(n), ...durationCells(durations, lowSample)];

@@ -13,7 +13,7 @@ test('theListedMetricsDescribeGitHistoryWithTheirStatistics', () => {
       family: 'git',
       id: 'commits',
       description: expect.stringContaining('merge commits left out'),
-      statistics: ['total', 'perDay'],
+      statistics: ['total', 'perDay', 'weekdays'],
     },
     {
       family: 'git',

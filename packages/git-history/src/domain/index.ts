@@ -19,5 +19,6 @@ export { isSizeMetric, listGitHistoryMetricOptions, listGitHistoryMetrics } from
 export { isRevertSubject } from '#src/domain/metrics/revert-rate.ts';
 export type { GitDashboard, GitDashboardMetric, GitDashboardRow } from '#src/domain/git-dashboard-query.ts';
 export type { GitMetricResult, GitMetricRow } from '#src/domain/metrics/git-result.ts';
+export type { WeekdayRates, WeekdayRate } from '#src/domain/metrics/weekday-rates.ts';
 export type { ShallowNote } from '#src/domain/metrics/shallow-note.ts';
 export type { CommitShareView, SizeView } from '#src/domain/metrics/view-kind.ts';

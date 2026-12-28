@@ -188,12 +188,12 @@ values
 
 `fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate|agentCommits share <period>` read **lines changed**, **commits**, the **revert rate** and the **agent commit share** from the local git history of each repository, so it works for repositories on GitLab, Bitbucket or with no remote and never calls `gh`.
 
-| Metric         | Unit    | Statistics        | What it measures                                                    |
-| -------------- | ------- | ----------------- | ------------------------------------------------------------------- |
-| `linesChanged` | lines   | `total`, `perDay` | Lines added plus lines deleted by the commits on the default branch |
-| `commits`      | commits | `total`, `perDay` | Commits that landed on the default branch, merge commits left out   |
-| `revertRate`   | share   | `share`           | Percentage of those commits that are revert commits                 |
-| `agentCommits` | share   | `share`           | Percentage of those commits that a coding agent worked on           |
+| Metric         | Unit    | Statistics                    | What it measures                                                    |
+| -------------- | ------- | ----------------------------- | ------------------------------------------------------------------- |
+| `linesChanged` | lines   | `total`, `perDay`             | Lines added plus lines deleted by the commits on the default branch |
+| `commits`      | commits | `total`, `perDay`, `weekdays` | Commits that landed on the default branch, merge commits left out   |
+| `revertRate`   | share   | `share`                       | Percentage of those commits that are revert commits                 |
+| `agentCommits` | share   | `share`                       | Percentage of those commits that a coding agent worked on           |
 
 ```bash
 fluxion git linesChanged total monthly --since 2026-01-01

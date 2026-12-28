@@ -3,8 +3,8 @@ import {
   clockAt,
   isoDateOf,
   isLowSample,
-  MONDAY_FIRST,
   weekdayOf,
+  weekdaysOf,
   type Coverage,
   type Weekday,
 } from '@fluxion/insight';
@@ -47,8 +47,7 @@ export function weekdayBreakdownOf(
     date: clockAt(Date.parse(readyForReviewAt(pullRequest)), timeZone).date,
   }));
   const working = dated.filter(({ date }) => calendar.isWorkingDate(isoDateOf(date)));
-  const weekdays = MONDAY_FIRST.filter((weekday) => !schedule || schedule.days.includes(weekday));
-  const days = weekdays.map((weekday) => {
+  const days = weekdaysOf(schedule).map((weekday) => {
     const onDay = working.filter(({ date }) => weekdayOf(date) === weekday);
     return weekdayDurationsOf(
       weekday,
