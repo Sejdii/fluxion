@@ -4,7 +4,7 @@ export const REGISTERED_METRICS = [
     family: 'pr',
     id: 'reviewWaitingTime',
     description: 'Hours from ready for review to first response',
-    statistics: ['median', 'p90', 'distribution'],
+    statistics: ['median', 'p90', 'distribution', 'weekdays'],
   },
   {
     family: 'pr',

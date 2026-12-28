@@ -149,6 +149,6 @@ test('prHelpListsDistributionForReviewWaitingTime', async () => {
   const outcome = await run(['pr', '--help']);
 
   expect(outcome.stdout).toContain(
-    'reviewWaitingTime Hours from ready for review to first response (statistics: median, p90, distribution)',
+    'reviewWaitingTime Hours from ready for review to first response (statistics: median, p90, distribution, weekdays)',
   );
 });

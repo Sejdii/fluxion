@@ -1,7 +1,6 @@
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import type { AgentTally } from '#src/domain/metrics/agent-tally.ts';
-import type { DistributionMeasure } from '#src/domain/metrics/distribution.ts';
-import type { Measurement } from '#src/domain/metrics/measurement.ts';
+import type { Measurement, PullRequestMeasure } from '#src/domain/metrics/measurement.ts';
 import type { MetricInfo } from '#src/domain/metrics/metric-info.ts';
 import type { Judgement } from '@fluxion/insight';
 import type { Presentation } from '@fluxion/insight';
@@ -13,11 +12,12 @@ import type { AgentShareView } from '#src/domain/metrics/view-kind.ts';
 interface PullRequestMetricBase extends MetricInfo {
   perPullRequest: boolean;
   inWorkingTime?: true;
-  distribution?: DistributionMeasure;
+  distribution?: PullRequestMeasure;
   weeklyHeatmap?: true;
   calendarHeatmap?: true;
   reviewTimeMap?: true;
   reviewTimeBySize?: SizeMeasure;
+  weekdayBreakdown?: PullRequestMeasure;
   readsAgents?: true;
   accompanyingPanel?: PanelMetricDefinition;
   view?: AgentShareView;

@@ -8,11 +8,18 @@ import { type DeclaredMetricOption } from '#src/domain/metrics/metric-option.ts'
 
 export const DISTRIBUTION = 'distribution';
 export const REVIEW_TIME = 'reviewTime';
+export const WEEKDAYS = 'weekdays';
 
-type Declared = MetricInfo & { distribution?: unknown; reviewTimeBySize?: unknown };
+type Declared = MetricInfo & { distribution?: unknown; reviewTimeBySize?: unknown; weekdayBreakdown?: unknown };
 
-export function statisticsOf({ statistics, distribution, reviewTimeBySize }: Declared): readonly string[] {
-  return [...statistics, ...(distribution ? [DISTRIBUTION] : []), ...(reviewTimeBySize ? [REVIEW_TIME] : [])];
+export function statisticsOf(declared: Declared): readonly string[] {
+  const { statistics, distribution, reviewTimeBySize, weekdayBreakdown } = declared;
+  return [
+    ...statistics,
+    ...(distribution ? [DISTRIBUTION] : []),
+    ...(reviewTimeBySize ? [REVIEW_TIME] : []),
+    ...(weekdayBreakdown ? [WEEKDAYS] : []),
+  ];
 }
 
 export function listMetrics(): MetricSummary[] {
