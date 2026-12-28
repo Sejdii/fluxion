@@ -2,6 +2,7 @@ import type { CalendarHeatmap } from '#src/domain/index.ts';
 import { useState, type CSSProperties, type MouseEvent } from 'react';
 import {
   calendarModelOf,
+  isDrawn,
   type CalendarCell,
   type CalendarModel,
   type CalendarWeek,
@@ -20,13 +21,16 @@ interface Hovered {
 type OnHover = (hovered: Hovered | null) => void;
 
 function Cell({ cell, column, onHover }: { cell: CalendarCell; column: number; onHover: OnHover }) {
-  if (cell.count === null && !cell.holiday)
-    return <div className="calendar-cell empty" style={placement(column, cell.row)} />;
+  if (!isDrawn(cell)) return <div className="calendar-cell empty" style={placement(column, cell.row)} />;
+  const shading =
+    cell.kind === 'day'
+      ? { className: 'calendar-cell', level: cell.level, fill: cell.fill }
+      : { className: 'calendar-cell holiday', level: undefined, fill: null };
   return (
     <div
-      className={cell.holiday ? 'calendar-cell holiday' : 'calendar-cell'}
-      data-level={cell.holiday ? undefined : cell.level}
-      style={{ ...placement(column, cell.row), ...(cell.fill ? { background: cell.fill } : {}) }}
+      className={shading.className}
+      data-level={shading.level}
+      style={{ ...placement(column, cell.row), ...(shading.fill ? { background: shading.fill } : {}) }}
       role="img"
       aria-label={cell.label}
       onMouseEnter={(event: MouseEvent<HTMLDivElement>) => {
