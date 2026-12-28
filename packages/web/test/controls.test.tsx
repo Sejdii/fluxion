@@ -2,12 +2,19 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Controls } from '#src/Controls.tsx';
 import type { WorkSchedule } from '@fluxion/insight';
+import type { HolidayPlacesShown } from '#src/holiday-places-session.ts';
 import type { Query } from '#src/query.ts';
 import { aRepositoryOption } from '#test/builders/repository-option.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 
-function controls(overrides: Partial<Query>): string {
+const holidayPlaces: HolidayPlacesShown = {
+  countries: [{ code: 'DE', name: 'Germany' }],
+  regions: { DE: [{ code: 'DE-BY', name: 'Bayern' }] },
+  error: null,
+};
+
+function controls(overrides: Partial<Query>, places = holidayPlaces): string {
   const applied: Query = { repos: ['app'], since: '2025-01-01', until: '2026-11-22', period: 'monthly', ...overrides };
   return renderToStaticMarkup(
     <Controls
@@ -18,6 +25,7 @@ function controls(overrides: Partial<Query>): string {
       onApply={() => undefined}
       disabled={false}
       onManageAgents={() => undefined}
+      holidays={{ places, onLoadPlaces: () => undefined }}
       initiallyOpen
     />,
   );
@@ -68,6 +76,28 @@ test('settingsListTheHolidaysWithARemoveButtonForEach', () => {
   expect(markup).toContain('aria-label="Remove holiday 2027-05-02"');
 });
 
+test('settingsSelectTheCountryAndRegionOfTheSchedule', () => {
+  const markup = controls({ workSchedule: { ...schedule, holidayCountry: 'DE-BY' } });
+  expect(markup).toContain('<option value="DE" selected="">Germany</option>');
+  expect(markup).toContain('<option value="DE-BY" selected="">Bayern</option>');
+});
+
+test('settingsOfferNoRegionWithoutACountry', () => {
+  expect(controls({ workSchedule: schedule })).not.toContain('Region');
+});
+
+test('settingsKeepACountryTheListDoesNotHaveSelected', () => {
+  const places = { countries: [], regions: {}, error: null };
+  const markup = controls({ workSchedule: { ...schedule, holidayCountry: 'DE-BY' } }, places);
+  expect(markup).toContain('<option value="DE" selected="">DE</option>');
+  expect(markup).toContain('<option value="DE-BY" selected="">DE-BY</option>');
+});
+
+test('settingsSayWhyTheCountryListIsMissing', () => {
+  const places = { countries: [], regions: {}, error: 'offline' };
+  expect(controls({ workSchedule: schedule }, places)).toContain('offline');
+});
+
 test('settingsOfferNoHolidaysWithoutAWorkingTimeSchedule', () => {
   expect(controls({ workSchedule: 'off' })).not.toContain('Holiday');
 });
@@ -98,6 +128,7 @@ function repositories(...hosts: string[]): string {
       onApply={() => undefined}
       disabled={false}
       onManageAgents={() => undefined}
+      holidays={{ places: holidayPlaces, onLoadPlaces: () => undefined }}
       initiallyOpen
     />,
   );
@@ -127,6 +158,7 @@ test('yearChoicesFollowTodayInTheServerTimeZone', () => {
       onApply={() => undefined}
       disabled={false}
       onManageAgents={() => undefined}
+      holidays={{ places: holidayPlaces, onLoadPlaces: () => undefined }}
       initiallyOpen
     />,
   );

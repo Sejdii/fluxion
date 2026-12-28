@@ -1,5 +1,5 @@
 import Holidays from 'date-holidays';
-import { dayAfter, DAY_MS, type PublicHolidays } from '#src/domain/index.ts';
+import { dayAfter, DAY_MS, type HolidayPlaces, type PublicHolidays } from '#src/domain/index.ts';
 
 const WHOLE_DAY_START = '00:00:00';
 const DATE_LENGTH = 10;
@@ -30,7 +30,7 @@ function publicDatesIn(holidays: Holidays, year: number): string[] {
     );
 }
 
-export function bundledPublicHolidays(): PublicHolidays {
+export function bundledPublicHolidays(): PublicHolidays & HolidayPlaces {
   const library = new Holidays();
   const datesByCodeAndYear = new Map<string, Set<string>>();
   const datesOf = (code: string, year: number): Set<string> => {
@@ -42,11 +42,15 @@ export function bundledPublicHolidays(): PublicHolidays {
     datesByCodeAndYear.set(key, dates);
     return dates;
   };
+  const regionNames = (country: string): Record<string, string> => library.getStates(country, 'en') ?? {};
   return {
+    countries: () => Object.entries(library.getCountries('en')).map(([code, name]) => ({ code, name })),
+    regionsOf: (country) =>
+      Object.entries(regionNames(country)).map(([region, name]) => ({ code: `${country}-${region}`, name })),
     knows: (code) => {
       const { country, region, rest } = partsOf(code);
       if (rest.length > 0 || !Object.hasOwn(library.getCountries(), country)) return false;
-      return region === undefined || Object.hasOwn(library.getStates(country) ?? {}, region);
+      return region === undefined || Object.hasOwn(regionNames(country), region);
     },
     isPublicHoliday: (code, date) => datesOf(code, Number(date.slice(0, 4))).has(date),
   };

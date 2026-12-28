@@ -7,6 +7,8 @@ import {
   resetAgents,
   fetchGroupResult,
   fetchGroups,
+  fetchHolidayCountries,
+  fetchHolidayRegions,
   fetchRepositories,
   fetchServerTimeZone,
   fetchSprint,
@@ -26,6 +28,8 @@ const SOURCE = {
   addAgent,
   removeAgent,
   resetAgents,
+  holidayCountries: fetchHolidayCountries,
+  holidayRegions: fetchHolidayRegions,
 };
 
 function browserStorage(): Storage | undefined {

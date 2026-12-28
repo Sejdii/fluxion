@@ -1,5 +1,5 @@
 import type { AgentEntry } from '@fluxion/people';
-import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint } from '@fluxion/insight';
+import type { DashboardProgress, GroupAvailability, GroupResult, ShownSprint, HolidayPlace } from '@fluxion/insight';
 import type { RepositoryOption } from '@fluxion/workspace';
 import { queryString, type GroupQuery } from '#src/query.ts';
 
@@ -96,6 +96,15 @@ export function fetchGroupResult(
 
 export async function fetchServerTimeZone(): Promise<string | null> {
   return (await bodyOf<{ timeZone?: string }>(await fetch('/api/calendar'))).timeZone ?? null;
+}
+
+export async function fetchHolidayCountries(): Promise<HolidayPlace[]> {
+  return (await bodyOf<{ countries: HolidayPlace[] }>(await fetch('/api/holiday-countries'))).countries;
+}
+
+export async function fetchHolidayRegions(country: string): Promise<HolidayPlace[]> {
+  const path = `/api/holiday-countries/${encodeURIComponent(country)}/regions`;
+  return (await bodyOf<{ regions: HolidayPlace[] }>(await fetch(path))).regions;
 }
 
 export async function fetchRepositories(): Promise<RepositoryOption[]> {

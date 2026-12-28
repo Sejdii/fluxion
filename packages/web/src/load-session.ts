@@ -6,6 +6,7 @@ import { INITIAL, type DashboardSource, type DashboardState, type LoadSession } 
 import { loadSettings, type SettingsStorage } from '#src/dashboard-settings.ts';
 import { createGroupLoader, type GroupLoader } from '#src/group-loader.ts';
 import { createGroupSession } from '#src/group-session.ts';
+import { holidayPlacesActions } from '#src/holiday-places-session.ts';
 import type { ForgetsResults } from '#src/loader.ts';
 import { defaultQuery, queryString, type Query } from '#src/query.ts';
 import { preselectedRepositories } from '#src/repositories.ts';
@@ -119,6 +120,7 @@ export function createLoadSession(environment: Environment): LoadSession {
     productSessions: sessions,
     ...loadActions(context, groups, results),
     ...zoomActions(context, reload),
+    ...holidayPlacesActions(context),
     saveSprint: (start, end) => saveSprint({ ...context, results }, start, end, reload),
     ...agentActions({ ...context, results, loaderFor, restart: reload }),
   };

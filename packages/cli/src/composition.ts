@@ -6,7 +6,13 @@ import {
   selectRepositories,
 } from '@fluxion/workspace';
 import { createAgentListUseCases } from '@fluxion/people';
-import { createDashboardUseCases, createSprintUseCases, type DashboardUseCasePorts } from '@fluxion/insight';
+import {
+  createDashboardUseCases,
+  createHolidayPlaceUseCases,
+  createSprintUseCases,
+  type DashboardUseCasePorts,
+  type HolidayPlaceUseCasePorts,
+} from '@fluxion/insight';
 import {
   createFetchedActivity,
   createHistoryExportUseCases,
@@ -41,6 +47,7 @@ import type { CliDependencies, RunServe } from '#src/program.ts';
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 type UseCasePorts = FetchedActivityPorts &
+  HolidayPlaceUseCasePorts &
   HistoryExportUseCasePorts &
   Omit<PullRequestMetricUseCasePorts, 'pullRequests'> &
   GitHistoryMetricUseCasePorts &
@@ -72,6 +79,7 @@ export async function composeDashboard(
     routes: [pullRequestRoutes({ dashboard, pullRequests, localCache })],
     sprint: createSprintUseCases(adapters),
     agents: createAgentListUseCases(adapters),
+    holidayPlaces: createHolidayPlaceUseCases(adapters),
   };
 }
 
