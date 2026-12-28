@@ -60,16 +60,24 @@ test('theWebImportingAValueFromPeopleFailsTheDependencyRules', async () => {
   expect(found).toEqual(['web-imports-only-types-from-domain']);
 });
 
-test.each([
-  ['domain', 'domain', ['people-domain-imports-nothing-outward', 'people-imports-only-insight']],
-  ['adapters', 'adapters', ['people-imports-only-insight']],
-])('thePeople%sPartImportingWorkspaceFailsTheDependencyRules', async (part, target, rules) => {
+test('thePeopleDomainImportingWorkspaceFailsTheDependencyRules', async () => {
   const found = await violations({
-    [`packages/workspace/src/${target}/index.ts`]: 'export const other = 1;',
-    [`packages/people/src/${part}/index.ts`]: `import { other } from '../../../workspace/src/${target}/index.ts';\nexport const x = other;`,
+    'packages/workspace/src/domain/index.ts': 'export const other = 1;',
+    'packages/people/src/domain/index.ts':
+      "import { other } from '../../../workspace/src/domain/index.ts';\nexport const x = other;",
   });
 
-  expect(found.sort()).toEqual(rules);
+  expect(found.sort()).toEqual(['people-domain-imports-nothing-outward', 'people-imports-only-insight']);
+});
+
+test('thePeopleAdaptersImportingWorkspaceFailsTheDependencyRules', async () => {
+  const found = await violations({
+    'packages/workspace/src/adapters/index.ts': 'export const other = 1;',
+    'packages/people/src/adapters/index.ts':
+      "import { other } from '../../../workspace/src/adapters/index.ts';\nexport const x = other;",
+  });
+
+  expect(found).toEqual(['people-imports-only-insight']);
 });
 
 test('thePeopleTestsMayImportWorkspace', async () => {
