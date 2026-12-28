@@ -1,6 +1,11 @@
 export const PARTIAL_LABEL = 'partial (migration)';
 export const NO_VALUE = '—';
 
+export function countNote(n: number, lowSample: boolean | undefined): string {
+  const count = `${n} ${n === 1 ? 'PR' : 'PRs'}`;
+  return lowSample && n > 0 ? `${count} · low n` : count;
+}
+
 const KB = 1024;
 const MB = KB * KB;
 const GB = KB * MB;
