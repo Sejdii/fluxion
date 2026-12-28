@@ -8,13 +8,13 @@ import {
 } from '#src/domain/index.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { mergedOn, now, oldWeb, sourceWith, web } from '#test/domain/repositories/merged-per-period.ts';
-import { finding, portsOver } from '#test/domain/repository-ports.ts';
+import { finding, portsOver, exportsOf, localCacheOf } from '#test/domain/repository-ports.ts';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
 const march = { since: '2026-03-01', until: '2026-03-07' };
 const overall = { family: 'pr', metric: 'prsMerged', statistic: 'total', period: 'overall', until: '2026-03-31' };
 
-function portsWith(localCache: InMemoryLocalCache, migration: Migration, exports = portsOver().exports) {
+function portsWith(localCache: InMemoryLocalCache, migration: Migration, exports = exportsOf()) {
   const source = sourceWith([web, []], [oldWeb, mergedOn('2026-03-02')]);
   return portsOver({
     pullRequests: new CachingPullRequestSource(source, new InMemoryCache(), () => now, withoutSaving(localCache)),
@@ -25,7 +25,7 @@ function portsWith(localCache: InMemoryLocalCache, migration: Migration, exports
 }
 
 test('aFormerRepositoryIsReadFromItsReadDaysInTheLocalCacheWhateverTheRange', async () => {
-  const localCache = portsOver().localCache;
+  const localCache = localCacheOf();
   await localCache.write(oldWeb, march, mergedOn('2026-03-04', '2026-03-06'));
 
   const result = await queryMetric(portsWith(localCache, named), { ...overall, since: '2026-03-05' }, now);
@@ -34,9 +34,9 @@ test('aFormerRepositoryIsReadFromItsReadDaysInTheLocalCacheWhateverTheRange', as
 });
 
 test('aFormerRepositoryWithAnExportIsReadFromTheExportNotTheLocalCache', async () => {
-  const localCache = portsOver().localCache;
+  const localCache = localCacheOf();
   await localCache.write(oldWeb, march, mergedOn('2026-03-04', '2026-03-06'));
-  const exports = portsOver().exports;
+  const exports = exportsOf();
   exports.put('web.json', {
     repository: oldWeb,
     until: '2026-03-07',

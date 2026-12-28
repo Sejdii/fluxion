@@ -2,6 +2,7 @@ import { InMemoryAgentListSetting, type AgentListChanges, type AgentListSetting 
 import {
   InMemoryPublicHolidays,
   InMemorySprintSetting,
+  type SprintSetting,
   type PublicHolidays,
   type GroupQuery,
   type WorkSchedule,
@@ -11,6 +12,7 @@ import {
   InMemoryGitHistorySource,
   type CommitActivity,
   type GitHistorySource,
+  type GitRepository,
   type GitRepositoryFinder,
   type GitDashboard,
 } from '#src/domain/index.ts';
@@ -24,19 +26,48 @@ export function commit(committedAt: string, additions: number, deletions: number
   return { committedAt, additions, deletions, isRevert, authorEmail: 'ann@acme.dev', coAuthorEmails: [] };
 }
 
-export function ports(commitsByPath: Record<string, CommitActivity[]> = {}, repositories = [repository]) {
+export interface PortOverrides {
+  history?: GitHistorySource;
+  repositories?: GitRepositoryFinder;
+  agentList?: Pick<AgentListSetting, 'get'>;
+  publicHolidays?: PublicHolidays;
+  sprint?: SprintSetting;
+  now?: () => Date;
+}
+
+export function historyOf(commitsByPath: Record<string, CommitActivity[]> = {}) {
   const history = new InMemoryGitHistorySource();
   Object.entries(commitsByPath).forEach(([path, commits]) => history.set(path, commits));
-  const find = () => Promise.resolve(repositories);
+  return history;
+}
+
+export function finding(...repositories: GitRepository[]) {
+  const locator = new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => repositories);
+  return Object.assign(locator, { find: () => Promise.resolve(repositories) });
+}
+
+function defaultPorts() {
   return {
-    history,
-    gitHistory: history,
-    repositories: Object.assign(new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => repositories), { find }),
+    history: historyOf(),
+    repositories: finding(repository),
     agentList: new InMemoryAgentListSetting(),
     publicHolidays: new InMemoryPublicHolidays(),
     sprint: new InMemorySprintSetting(),
     now: () => NOW,
   };
+}
+
+function portsFrom(overrides: PortOverrides) {
+  const merged = { ...defaultPorts(), ...overrides };
+  return { ...merged, gitHistory: merged.history };
+}
+
+type Defaults = ReturnType<typeof defaultPorts> & { gitHistory: GitHistorySource };
+
+export function ports<O extends PortOverrides = Record<never, never>>(
+  overrides?: O & Record<Exclude<keyof O, keyof PortOverrides>, never>,
+): Omit<Defaults, keyof O> & O {
+  return portsFrom(overrides ?? {}) as unknown as Omit<Defaults, keyof O> & O;
 }
 
 export function holidaysOf(holidays: ConstructorParameters<typeof InMemoryPublicHolidays>[0]) {
@@ -52,26 +83,18 @@ export function sprintOf(sprint: ConstructorParameters<typeof InMemorySprintSett
 }
 
 export async function queryGitDashboard(
-  gitPorts: {
-    history: GitHistorySource;
-    repositories: GitRepositoryFinder;
-    agentList?: AgentListSetting;
-    publicHolidays?: PublicHolidays;
-  },
+  gitPorts: PortOverrides,
   request: GroupQuery,
   now: Date,
 ): Promise<GitDashboard> {
-  const defaults = ports();
+  const passed = portsFrom(gitPorts);
+  const locator = new InMemoryRepositoryLocator(IN_MEMORY_WORK_FOLDER, () => []);
   const group = createGitHistoryGroup({
-    ...defaults,
-    ...gitPorts,
-    gitHistory: gitPorts.history,
-    repositories: Object.assign(defaults.repositories, {
+    ...passed,
+    repositories: Object.assign(locator, {
       resolve: (path: string) => path,
-      locate: () => gitPorts.repositories.find(),
+      locate: () => passed.repositories.find(),
     }),
-    agentList: gitPorts.agentList ?? defaults.agentList,
-    publicHolidays: gitPorts.publicHolidays ?? defaults.publicHolidays,
     now: () => now,
   });
   return (await group.read(request)) as GitDashboard;

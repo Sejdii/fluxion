@@ -11,7 +11,7 @@ import {
   web,
 } from '#test/domain/repositories/merged-per-period.ts';
 import { exported } from '#test/domain/export-history/export-fixtures.ts';
-import { finding, portsOver } from '#test/domain/repository-ports.ts';
+import { finding, portsOver, exportsOf } from '#test/domain/repository-ports.ts';
 
 const request = {
   family: 'pr',
@@ -27,7 +27,7 @@ test('queryingAnExportGivesTheSameResultAsQueryingTheServerWithoutAskingIt', asy
     [oldWeb, mergedOn('2025-12-01', '2026-02-10', '2026-02-11')],
     [web, mergedOn('2026-04-01')],
   );
-  const store = portsOver().exports;
+  const store = exportsOf();
   const fromServer = await mergedPerPeriod(source, [hostWide]);
   await exported({ source, store });
   source.failRepository(oldWeb, new DataError('the host is gone'));

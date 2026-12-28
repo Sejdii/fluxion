@@ -10,7 +10,7 @@ import {
 import { parseWorkSchedule, type DashboardProgress } from '@fluxion/insight';
 import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
-import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
+import { finding, portsOver, sourceOf, exportsOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
 const former: RepositoryRef = { ...repository, name: 'old-app' };
@@ -112,7 +112,7 @@ test('theDashboardOfAZoneBehindUtcLoadsTheMergesOfItsCalendarDates', async () =>
 });
 
 test('exportedHistoryFollowsTheZonedBoundaries', async () => {
-  const exports = portsOver().exports;
+  const exports = exportsOf();
   exports.put('old.json', {
     repository: former,
     until: '2026-06-30',

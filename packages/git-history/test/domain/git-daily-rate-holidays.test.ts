@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { parseWorkSchedule } from '@fluxion/insight';
 import { queryGitMetric } from '#src/domain/git-metric-query.ts';
-import { commit, NOW, ports, repository, holidaysOf } from '#test/domain/git-read.ts';
+import { commit, NOW, ports, repository, holidaysOf, historyOf } from '#test/domain/git-read.ts';
 
 async function dailyRateOf(since: string, until: string, holidays: string, holidayCountry?: string) {
   const request = {
@@ -12,7 +12,7 @@ async function dailyRateOf(since: string, until: string, holidays: string, holid
     until,
     workSchedule: parseWorkSchedule({ holidays, holidayCountry, timeZone: 'UTC' }),
   };
-  const gitPorts = ports({ [repository.path]: [commit('2026-03-10T10:00:00Z', 40, 2)] });
+  const gitPorts = ports({ history: historyOf({ [repository.path]: [commit('2026-03-10T10:00:00Z', 40, 2)] }) });
   const publicHolidays = holidaysOf({ PL: ['2026-03-10'] });
   return (await queryGitMetric({ ...gitPorts, publicHolidays }, request, NOW)).rows[0];
 }
@@ -38,7 +38,7 @@ test('aPublicHolidayHasNoDayPeriodAndItsCommitsBelongToTheWorkingDayBefore', asy
     until: '2026-03-11',
     workSchedule: parseWorkSchedule({ holidayCountry: 'PL', timeZone: 'UTC' }),
   };
-  const gitPorts = ports({ [repository.path]: [commit('2026-03-10T10:00:00Z', 40, 2)] });
+  const gitPorts = ports({ history: historyOf({ [repository.path]: [commit('2026-03-10T10:00:00Z', 40, 2)] }) });
   const publicHolidays = holidaysOf({ PL: ['2026-03-10'] });
 
   const { rows } = await queryGitMetric({ ...gitPorts, publicHolidays }, request, NOW);

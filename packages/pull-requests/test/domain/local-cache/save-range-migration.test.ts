@@ -2,17 +2,17 @@ import { expect, test } from 'vitest';
 import { type Migration } from '#src/domain/index.ts';
 import { saveRangeToLocalCache } from '#src/domain/local-cache/save-range.ts';
 import { mergedOn, now, oldWeb, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
-import { finding, portsOver } from '#test/domain/repository-ports.ts';
+import { finding, portsOver, exportsOf, localCacheOf } from '#test/domain/repository-ports.ts';
 
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
 
-function portsWith(migration: Migration, exports = portsOver().exports) {
+function portsWith(migration: Migration, exports = exportsOf()) {
   return portsOver({
     pullRequests: sourceWith([web, mergedOn('2026-03-12')], [oldWeb, mergedOn('2026-03-02')]),
     repositories: finding(web),
     migrations: [migration],
     exports,
-    localCache: portsOver().localCache,
+    localCache: localCacheOf(),
   });
 }
 
@@ -38,7 +38,7 @@ test('aMonthAMigrationReadsInPartIsSavedForTheDaysEachLocationIsReadFor', async 
 });
 
 test('aFormerRepositoryWithAnExportIsNotSaved', async () => {
-  const exports = portsOver().exports;
+  const exports = exportsOf();
   exports.put('web.json', { repository: oldWeb, until: '2026-03-07', pullRequests: [] });
   const exported: Migration = { ...named, former: [{ repository: oldWeb, until: '2026-03-07', file: 'web.json' }] };
 

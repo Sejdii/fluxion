@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { type DateRange } from '@fluxion/insight';
 import { autoSaving, CachingPullRequestSource, InMemoryCache, type RepositoryRef } from '#src/domain/index.ts';
 import { mergedOn, sourceWith } from '#test/domain/repositories/migration-fixtures.ts';
-import { autoSaveOf, portsOver } from '#test/domain/repository-ports.ts';
+import { autoSaveOf, localCacheOf } from '#test/domain/repository-ports.ts';
 
 const repository: RepositoryRef = { host: 'ghe.example.com', owner: 'acme', name: 'app' };
 const april: DateRange = { since: '2026-04-01', until: '2026-04-30' };
@@ -11,7 +11,7 @@ const now = new Date('2026-05-20T12:00:00Z');
 
 function world(on: boolean) {
   const source = sourceWith([repository, mergedOn('2026-04-10', '2026-05-10')]);
-  const localCache = portsOver().localCache;
+  const localCache = localCacheOf();
   const setting = autoSaveOf(on);
   const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now, autoSaving(localCache, setting));
   return { source, localCache, caching };
@@ -73,7 +73,7 @@ test('withAutoSaveOnAnOutdatedEntryIsReplaced', async () => {
 
 test('turningAutoSaveOnWritesTheEndedMonthsAlreadyFetchedFromTheHost', async () => {
   const setting = autoSaveOf(false);
-  const localCache = portsOver().localCache;
+  const localCache = localCacheOf();
   const source = sourceWith([repository, mergedOn('2026-04-10', '2026-05-10')]);
   const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now, autoSaving(localCache, setting));
   await caching.mergedPullRequests(repository, { since: '2026-04-01', until: '2026-05-20' });
@@ -86,7 +86,7 @@ test('turningAutoSaveOnWritesTheEndedMonthsAlreadyFetchedFromTheHost', async () 
 
 test('monthsFetchedBeforeARefreshAreNotWrittenWhenAutoSaveTurnsOn', async () => {
   const setting = autoSaveOf(false);
-  const localCache = portsOver().localCache;
+  const localCache = localCacheOf();
   const source = sourceWith([repository, mergedOn('2026-04-10')]);
   const caching = new CachingPullRequestSource(source, new InMemoryCache(), () => now, autoSaving(localCache, setting));
   await caching.mergedPullRequests(repository, april);

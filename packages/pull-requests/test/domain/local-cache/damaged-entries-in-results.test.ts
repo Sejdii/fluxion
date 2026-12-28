@@ -3,14 +3,14 @@ import { CachingPullRequestSource, InMemoryCache, withoutSaving } from '#src/dom
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { readPullRequests } from '#test/domain/read-pull-requests.ts';
 import { mergedOn, sourceWith, web } from '#test/domain/repositories/merged-per-period.ts';
-import { finding, portsOver } from '#test/domain/repository-ports.ts';
+import { finding, portsOver, localCacheOf } from '#test/domain/repository-ports.ts';
 
 const now = new Date('2026-05-20T10:00:00Z');
 const april = { since: '2026-04-01', until: '2026-04-30' };
 
 function damagedApril() {
   const source = sourceWith([web, mergedOn('2026-04-10')]);
-  const localCache = portsOver().localCache;
+  const localCache = localCacheOf();
   localCache.writeDamaged(web, april);
   const pullRequests = new CachingPullRequestSource(source, new InMemoryCache(), () => now, withoutSaving(localCache));
   return portsOver({ pullRequests, repositories: finding(web), localCache });

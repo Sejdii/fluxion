@@ -3,7 +3,7 @@ import { DataError } from '@fluxion/insight';
 import { type Migration } from '#src/domain/index.ts';
 import { api, hostWide, mergedOn, oldWeb, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
 import { exported } from '#test/domain/export-history/export-fixtures.ts';
-import { portsOver } from '#test/domain/repository-ports.ts';
+import { exportsOf } from '#test/domain/repository-ports.ts';
 
 const oldApi = { ...api, host: 'old.example.com' };
 const named: Migration = { repository: web, from: '2026-03-10', former: [{ repository: oldWeb, until: '2026-03-07' }] };
@@ -11,7 +11,7 @@ const file = 'exports/old.example.com/team/web.json';
 
 test('aRerunSkipsWhatIsAlreadyExportedOrKnownMissingWithoutAskingTheServer', async () => {
   const source = sourceWith([oldWeb, []]);
-  const store = portsOver().exports;
+  const store = exportsOf();
   await exported({ source, store, repositories: [web, api] });
   source.failWith(new DataError('the host is gone'));
 
@@ -22,7 +22,7 @@ test('aRerunSkipsWhatIsAlreadyExportedOrKnownMissingWithoutAskingTheServer', asy
 
 test('aRerunContinuesWithWhatFailedBefore', async () => {
   const source = sourceWith([oldWeb, []], [oldApi, []]);
-  const store = portsOver().exports;
+  const store = exportsOf();
   source.failRepository(oldApi, new DataError('rate limit'));
   await exported({ source, store, repositories: [api, web] });
 
@@ -35,7 +35,7 @@ test('aFailureIsReportedWithItsReason', async () => {
   const source = sourceWith([oldWeb, []]);
   source.failRepository(oldWeb, new DataError('rate limit'));
 
-  const outcomes = await exported({ source, store: portsOver().exports });
+  const outcomes = await exported({ source, store: exportsOf() });
 
   expect(outcomes).toEqual([
     { status: 'failed', repository: 'team/web', former: 'old.example.com/team/web', reason: 'rate limit' },
@@ -43,7 +43,7 @@ test('aFailureIsReportedWithItsReason', async () => {
 });
 
 test('forceExportsAgain', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
   await exported({ source: sourceWith([oldWeb, []]), store });
 
   await exported({ source: sourceWith([oldWeb, mergedOn('2026-02-10')]), store, force: true });
@@ -53,7 +53,7 @@ test('forceExportsAgain', async () => {
 
 test('aFailedRefetchKeepsTheExistingExportAndRecord', async () => {
   const source = sourceWith([oldWeb, mergedOn('2026-02-10')]);
-  const store = portsOver().exports;
+  const store = exportsOf();
   await exported({ source, store });
   source.failMonth('2026-02', new DataError('rate limit'));
 
@@ -71,7 +71,7 @@ test('aFailedRefetchKeepsTheExistingExportAndRecord', async () => {
 });
 
 test('aFormerRepositoryThatHasAnExportButIsNoLongerFoundKeepsIt', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
   await exported({ source: sourceWith([oldWeb, []]), store });
 
   const outcomes = await exported({ source: sourceWith(), store, force: true });
@@ -80,7 +80,7 @@ test('aFormerRepositoryThatHasAnExportButIsNoLongerFoundKeepsIt', async () => {
 });
 
 test('forceReplacesANotFoundRecordOnceTheRepositoryIsFound', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
   await exported({ source: sourceWith(), store });
 
   await exported({ source: sourceWith([oldWeb, []]), store, force: true });
@@ -94,13 +94,13 @@ test('forceReplacesANotFoundRecordOnceTheRepositoryIsFound', async () => {
 });
 
 test('aNamedFormerRepositoryThatDoesNotExistFails', async () => {
-  const outcomes = await exported({ source: sourceWith(), store: portsOver().exports, migrations: [named] });
+  const outcomes = await exported({ source: sourceWith(), store: exportsOf(), migrations: [named] });
 
   expect(outcomes).toMatchObject([{ status: 'failed', reason: 'was not found' }]);
 });
 
 test('aFailureToSaveIsReported', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
   store.failSavesWith(new DataError('disk full'));
 
   const outcomes = await exported({ source: sourceWith([oldWeb, []]), store });
@@ -109,7 +109,7 @@ test('aFailureToSaveIsReported', async () => {
 });
 
 test('anUnexpectedFailureIsNotReportedAsAnOutcome', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
   store.failSavesWith(new TypeError('boom'));
 
   await expect(exported({ source: sourceWith([oldWeb, []]), store })).rejects.toThrow(TypeError);
@@ -124,7 +124,7 @@ test('aLocationWhoseUntilHasNotPassedIsNotExported', async () => {
 
   const outcomes = await exported({
     source: sourceWith([oldWeb, []]),
-    store: portsOver().exports,
+    store: exportsOf(),
     migrations: [future],
   });
 
@@ -136,11 +136,11 @@ test('aLocationWhoseUntilHasNotPassedIsNotExported', async () => {
 test('anEntryWithoutFormerRepositoriesIsLeftAsItWas', async () => {
   const bare: Migration = { repository: api, from: '2026-03-10' };
 
-  expect(portsOver().exports.declared([bare])).toEqual([bare]);
+  expect(exportsOf().declared([bare])).toEqual([bare]);
 });
 
 test('aNamedFormerRepositoryIsNeverRecordedAsNotFound', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
 
   await exported({ source: sourceWith(), store, migrations: [named] });
 
@@ -148,7 +148,7 @@ test('aNamedFormerRepositoryIsNeverRecordedAsNotFound', async () => {
 });
 
 test('aRecordOfANamedFormerRepositoryIsWrittenToItsFile', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
 
   await exported({ source: sourceWith([oldWeb, []]), store, migrations: [named] });
 
@@ -164,14 +164,14 @@ test('aRecordBelongsOnlyToTheSpanWithItsUntil', async () => {
       { repository: oldWeb, from: '2026-04-01', until: '2026-04-30' },
     ],
   };
-  const store = portsOver().exports;
+  const store = exportsOf();
   await store.recordFile({ current: web, former: oldWeb, until: '2026-02-28', scope: 'repository' }, file);
 
   expect(store.declared([twice])).toMatchObject([{ former: [{ file }, { until: '2026-04-30' }] }]);
 });
 
 test('aNotFoundRecordDoesNotChangeANamedEntry', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
 
   await store.recordNotFound({ current: web, former: oldWeb, until: '2026-03-07', scope: 'repository' });
 

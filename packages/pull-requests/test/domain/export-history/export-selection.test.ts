@@ -4,12 +4,12 @@ import { UsageError } from '@fluxion/insight';
 import { exportFormerHistory } from '#src/domain/export-history/export-history.ts';
 import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '#test/domain/repositories/migration-fixtures.ts';
 import { exported } from '#test/domain/export-history/export-fixtures.ts';
-import { finding, portsOver } from '#test/domain/repository-ports.ts';
+import { finding, portsOver, exportsOf } from '#test/domain/repository-ports.ts';
 
 test('theWholeHistoryUpToUntilIsSaved', async () => {
   const source = sourceWith([oldWeb, mergedOn('2008-01-01', '2024-06-30', '2026-03-07', '2026-03-08')]);
   source.limitSearchTo(1);
-  const store = portsOver().exports;
+  const store = exportsOf();
 
   const outcomes = await exported({ source, store });
 
@@ -26,7 +26,7 @@ test('theWholeHistoryUpToUntilIsSaved', async () => {
 });
 
 test('theExportRecordsItsRepositoryAndTheLastDayItIsCompleteThrough', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
 
   await exported({ source: sourceWith([oldWeb, mergedOn('2026-02-10')]), store });
 
@@ -48,7 +48,7 @@ test('everyLocationOfAChainIsExportedEvenTheOneReadFromALaterDay', async () => {
     [{ ...web, host: 'github.com' }, mergedOn('2026-02-10')],
   );
 
-  const outcomes = await exported({ source, store: portsOver().exports, migrations: [chain] });
+  const outcomes = await exported({ source, store: exportsOf(), migrations: [chain] });
 
   expect(outcomes).toMatchObject([
     { former: 'github.com/team/web', pullRequests: 1, until: '2026-02-28' },
@@ -67,7 +67,7 @@ test('aLocationDeclaredForTwoSpansIsSavedOnceThroughTheLaterOne', async () => {
   };
   const source = sourceWith([oldWeb, mergedOn('2026-02-10', '2026-04-10')]);
 
-  const outcomes = await exported({ source, store: portsOver().exports, migrations: [there] });
+  const outcomes = await exported({ source, store: exportsOf(), migrations: [there] });
 
   expect(outcomes).toMatchObject([
     { pullRequests: 2, until: '2026-04-30' },
@@ -86,7 +86,7 @@ test('onlySelectedRepositoriesAreExported', async () => {
 
   const outcomes = await exported({
     source: sourceWith([oldWeb, []]),
-    store: portsOver().exports,
+    store: exportsOf(),
     migrations: [own, unselected],
   });
 
@@ -96,7 +96,7 @@ test('onlySelectedRepositoriesAreExported', async () => {
 test('aSelectedRepositoryWithoutAFormerRepositoryIsSaidSo', async () => {
   const outcomes = await exported({
     source: sourceWith(),
-    store: portsOver().exports,
+    store: exportsOf(),
     migrations: [own],
     repositories: [api],
   });
@@ -107,7 +107,7 @@ test('aSelectedRepositoryWithoutAFormerRepositoryIsSaidSo', async () => {
 test('anEntryWithoutFormerRepositoriesHasNothingToExport', async () => {
   const outcomes = await exported({
     source: sourceWith(),
-    store: portsOver().exports,
+    store: exportsOf(),
     migrations: [{ repository: web, from: '2026-03-10' }],
   });
 
@@ -115,7 +115,7 @@ test('anEntryWithoutFormerRepositoriesHasNothingToExport', async () => {
 });
 
 test('exportingWithoutAnyDeclaredMigrationIsAUsageError', async () => {
-  const result = exported({ source: sourceWith(), store: portsOver().exports, migrations: [] });
+  const result = exported({ source: sourceWith(), store: exportsOf(), migrations: [] });
 
   await expect(result).rejects.toThrow(UsageError);
 });
@@ -123,7 +123,7 @@ test('exportingWithoutAnyDeclaredMigrationIsAUsageError', async () => {
 test('aHostWideFormerRepositoryThatDoesNotExistIsReportedAsNotFound', async () => {
   const outcomes = await exported({
     source: sourceWith([web, []]),
-    store: portsOver().exports,
+    store: exportsOf(),
     migrations: [hostWide],
   });
 
@@ -140,7 +140,7 @@ test('aFormerRepositorySharedByTwoRepositoriesIsSavedThroughTheLaterUntil', asyn
 
   const outcomes = await exported({
     source,
-    store: portsOver().exports,
+    store: exportsOf(),
     migrations: [sharedBy(web, '2026-04-30'), sharedBy(api, '2026-02-28')],
     repositories: [web, api],
   });
@@ -149,7 +149,7 @@ test('aFormerRepositorySharedByTwoRepositoriesIsSavedThroughTheLaterUntil', asyn
 });
 
 test('eachOutcomeIsReportedAsItFinishes', async () => {
-  const store = portsOver().exports;
+  const store = exportsOf();
   const ports = portsOver({
     pullRequests: sourceWith([oldWeb, []]),
     repositories: finding(web),
@@ -169,7 +169,7 @@ test('exportingOneRepositoryKeepsTheDaysAnUnselectedOneNeedsFromTheSameFormerRep
     from: '2026-05-01',
     former: [{ repository: oldWeb, until }],
   });
-  const store = portsOver().exports;
+  const store = exportsOf();
 
   await exported({
     source: sourceWith([oldWeb, []]),
@@ -182,7 +182,7 @@ test('exportingOneRepositoryKeepsTheDaysAnUnselectedOneNeedsFromTheSameFormerRep
 });
 
 test('theInMemoryStoreNamesFilesAsTheFileStoreDoes', async () => {
-  const saved = await portsOver().exports.save({
+  const saved = await exportsOf().save({
     repository: { host: 'Old.example.com', owner: 'Team', name: 'Web' },
     until: '2026-03-07',
     pullRequests: [],
@@ -200,7 +200,7 @@ test('aHostWideUntilDoesNotApplyToARepositoryWithItsOwnEntry', async () => {
 
   const outcomes = await exported({
     source: sourceWith([oldWeb, []]),
-    store: portsOver().exports,
+    store: exportsOf(),
     migrations: [replaced, own],
   });
 

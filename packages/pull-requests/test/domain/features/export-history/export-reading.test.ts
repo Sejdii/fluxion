@@ -11,7 +11,7 @@ import { DataError, type DashboardProgress } from '@fluxion/insight';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 import { queryPullRequestCount } from '#src/domain/features/count/count-query.ts';
 import { api, hostWide, mergedOn, now, oldWeb, sourceWith, web } from '#test/domain/repositories/merged-per-period.ts';
-import { finding, portsOver } from '#test/domain/repository-ports.ts';
+import { finding, portsOver, exportsOf } from '#test/domain/repository-ports.ts';
 
 const file = 'web.json';
 const named: Migration = {
@@ -38,7 +38,7 @@ function portsWith(store: InMemoryExportStore, migrations: Migration[] = [named]
 }
 
 function storeWith(until: string, repository = oldWeb): InMemoryExportStore {
-  const store = portsOver().exports;
+  const store = exportsOf();
   store.put(file, { repository, until, pullRequests: mergedOn('2026-02-10', '2026-03-08') });
   return store;
 }
@@ -50,7 +50,7 @@ test('onlyTheDeclaredDaysOfAnExportAreRead', async () => {
 });
 
 test('aMissingExportFailsTheQueryEvenThoughTheServerCouldAnswer', async () => {
-  const result = queryMetric(portsWith(portsOver().exports), monthly, now);
+  const result = queryMetric(portsWith(exportsOf()), monthly, now);
 
   await expect(result).rejects.toThrow(
     new DataError('team/web: former repository old.example.com/team/web: Export web.json was not found'),
@@ -96,7 +96,7 @@ test('aRepositoryRecordedAsNotFoundIsNewWithoutAskingTheServer', async () => {
     from: '2026-03-10',
     former: [{ host: 'old.example.com', until: '2026-03-07', notFound: ['Team/Web'] }],
   };
-  const ports = portsWith(portsOver().exports, [recorded]);
+  const ports = portsWith(exportsOf(), [recorded]);
   ports.pullRequests.failRepository(oldWeb, new DataError('the host is gone'));
 
   const result = await queryMetric(ports, monthly, now);
@@ -110,7 +110,7 @@ test('aRepositoryNotRecordedUnderAHostWideEntryIsStillReadFromTheServer', async 
     from: hostWide.from,
     former: [{ host: 'old.example.com', until: '2026-03-07', files: { 'team/api': file }, notFound: ['team/other'] }],
   };
-  const ports = portsWith(portsOver().exports, [recorded]);
+  const ports = portsWith(exportsOf(), [recorded]);
   ports.pullRequests.set(oldWeb, mergedOn('2026-02-10'));
 
   const result = await queryMetric(ports, monthly, now);

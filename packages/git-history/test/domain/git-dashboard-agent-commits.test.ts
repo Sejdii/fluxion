@@ -11,6 +11,8 @@ import {
   queryGitDashboard,
   repository,
   agentListOf,
+  historyOf,
+  finding,
 } from '#test/domain/git-read.ts';
 
 const request = { period: 'monthly', since: '2026-01-01', until: '2026-04-30' };
@@ -28,7 +30,7 @@ interface Setup {
 
 async function agentMetricOf(commits: CommitActivity[], { changes, request: asked = {} }: Setup = {}) {
   const dashboard = await queryGitDashboard(
-    { ...ports({ [repository.path]: commits }), agentList: agentListOf(changes) },
+    ports({ history: historyOf({ [repository.path]: commits }), agentList: agentListOf(changes) }),
     { ...request, ...asked },
     NOW,
   );
@@ -89,10 +91,10 @@ test('aPeriodWithoutCommitsHasNoAgentCommitShare', async () => {
 });
 
 test('theAgentCommitShareIsPooledOverRepositories', async () => {
-  const gitPorts = ports({ [repository.path]: [by(CLAUDE)], [other.path]: [by(ANN), by(ANN), by(ANN)] }, [
-    repository,
-    other,
-  ]);
+  const gitPorts = ports({
+    history: historyOf({ [repository.path]: [by(CLAUDE)], [other.path]: [by(ANN), by(ANN), by(ANN)] }),
+    repositories: finding(repository, other),
+  });
 
   const dashboard = await queryGitDashboard(gitPorts, request, NOW);
 

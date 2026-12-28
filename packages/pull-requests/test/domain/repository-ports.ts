@@ -67,6 +67,14 @@ export function autoSaveOf(on: boolean) {
   return new InMemoryAutoSaveSetting(on);
 }
 
+export function exportsOf() {
+  return new InMemoryExportStore();
+}
+
+export function localCacheOf() {
+  return new InMemoryLocalCache();
+}
+
 function defaultStores() {
   return {
     pullRequests: new InMemoryPullRequestSource(),
@@ -95,7 +103,9 @@ function defaultsOver(stores: Stores) {
 
 type Defaults = ReturnType<typeof defaultStores> & ReturnType<typeof defaultsOver>;
 
-export function portsOver<O extends PortOverrides = Record<never, never>>(overrides?: O): Omit<Defaults, keyof O> & O {
+export function portsOver<O extends PortOverrides = Record<never, never>>(
+  overrides?: O & Record<Exclude<keyof O, keyof PortOverrides>, never>,
+): Omit<Defaults, keyof O> & O {
   const stores = { ...defaultStores(), ...overrides };
   return { ...defaultsOver(stores), ...stores } as unknown as Omit<Defaults, keyof O> & O;
 }

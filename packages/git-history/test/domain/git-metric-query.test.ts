@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { type WorkSchedule } from '@fluxion/insight';
 import type { CommitActivity } from '#src/domain/index.ts';
 import { queryGitMetric } from '#src/domain/git-metric-query.ts';
-import { ports } from '#test/domain/git-read.ts';
+import { ports, historyOf } from '#test/domain/git-read.ts';
 
 const NOW = new Date('2026-05-20T10:00:00Z');
 const repository = { path: '/work/app', name: 'acme/app' };
@@ -15,7 +15,7 @@ const EARLIER_YEAR = commit('2025-01-01T10:00:00Z', 1, 1);
 
 async function query(commits: CommitActivity[] = [EARLIER_YEAR], request: Record<string, unknown> = {}) {
   return queryGitMetric(
-    ports({ [repository.path]: commits }),
+    ports({ history: historyOf({ [repository.path]: commits }) }),
     {
       metric: 'linesChanged',
       statistic: 'total',
