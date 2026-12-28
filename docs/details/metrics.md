@@ -20,6 +20,10 @@ The metrics below belong to the `pr` family and count **merged** pull requests. 
 
 A period with fewer than 5 merged PRs is a low sample: the median is flagged `(low n)` and p90 shows `-`. `-` also means no merged PRs.
 
+## Partial periods
+
+A period is marked partial when the range cuts it off (`partial period`) or a [migration](migration.md) gap falls in it (`partial (migration)`; a period with both says this). The current period of a range that ends today is cut off too, so it is marked both `(in progress)` and `partial period`. In `--json`, rows carry `partial: true`, and also `migrationGap: true` for a gap. A trend of a total leaves partial periods out. The value of the whole range is partial only because of a gap.
+
 ## Review time
 
 `reviewWaitingTime` and `totalReviewTime` are measured in **hours** (shown in the column header, rounded to 2 decimals).

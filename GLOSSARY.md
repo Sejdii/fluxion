@@ -206,6 +206,10 @@ _Avoid_: Local date (without a work schedule it is not local)
 A calendar bucket (day, ISO week, month, year or **sprint**) that a merged PR belongs to by the calendar date of its merge. When a work schedule is set, there are no day periods for non-working days: a PR merged on one belongs to the closest working day before it, or to the first working day of the range when the range has none before it. Weeks, months and years are not affected.
 _Avoid_: Interval, window
 
+**Partial period**:
+A period whose numbers cover only some of its days, because the **range** cuts it off or because a **migration gap** falls in it. It keeps its values, unless a migration gap covers every day of it that is inside the range. The value of the whole range is partial only because of a migration gap.
+_Avoid_: Incomplete period, truncated period
+
 **Sprint**:
 A **period** of a fixed length that repeats back to back. The user gives the first and last day of any one sprint, past, current or future, and every other sprint follows from it. One sprint cadence applies to every pooled repository.
 _Avoid_: Iteration, cycle

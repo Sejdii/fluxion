@@ -15,7 +15,6 @@ import { Strip } from '#src/Strip.tsx';
 import { chartTrendOf, trendViewOf } from '#src/trend.ts';
 import { workingDayOf, type WorkingDay } from '#src/working-day.ts';
 import { AgentModeSwitch, ManageAgents, type AgentControls } from '#src/AgentPrs.tsx';
-import { wordingOf } from '#src/no-product.ts';
 import { viewDrawerOf } from '#src/view-drawer.ts';
 
 interface MetricViewProps {
@@ -125,7 +124,7 @@ function Body({ metric, dashboard, day, onZoom, product }: BodyProps) {
         periods={chartPeriodsOf(metric, viewDrawerOf(product, metric))}
         label={`${nameOf(metric)} per period`}
         commentTotals={hasTotalAlongside(metric)}
-        {...valuePropsOf(metric.unit, day, wordingOf(product, metric.unit).partialLabel)}
+        {...valuePropsOf(metric.unit, day, product.partialLabel)}
         trend={chartTrendOf(metric, dashboard.period)}
         selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
         {...(selectsPeriod(product, metric)

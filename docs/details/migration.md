@@ -38,8 +38,8 @@ migrations:
 
 ## Output
 
-- A period with some gap days is marked `partial (migration)`. One with no counted days has no value.
-- The table and `--json` (`migration`, and `partial` and `noCountedDays` on rows) say what was applied, and so does the dashboard. The dashboard reads the file at startup.
+- A period with some gap days is marked `partial (migration)`. One with no counted days has no value. A period that only the range cuts off is marked [`partial period`](metrics.md#partial-periods) instead.
+- The table and `--json` (`migration`, and `partial`, `migrationGap` and `noCountedDays` on rows) say what was applied, and so does the dashboard. The dashboard reads the file at startup.
 - A missing file given by `--migration`, or an invalid file, is a usage error (exit `1`).
 - `explain` looks only at the current repository.
 

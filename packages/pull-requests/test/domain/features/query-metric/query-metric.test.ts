@@ -103,7 +103,7 @@ test('pullRequestMergedOnTheUntilDateIsIncluded', async () => {
 
   const result = await queryMetric(ports, request(), now);
 
-  expect(result.rows[2]).toEqual({ period: '2026-03', n: 1, value: 1, inProgress: true });
+  expect(result.rows[2]).toEqual({ period: '2026-03', n: 1, value: 1, inProgress: true, partial: true });
 });
 
 test('pullRequestMergedAfterTheUntilDateIsExcluded', async () => {
@@ -111,7 +111,7 @@ test('pullRequestMergedAfterTheUntilDateIsExcluded', async () => {
 
   const result = await queryMetric(ports, request(), now);
 
-  expect(result.rows[2]).toEqual({ period: '2026-03', n: 0, value: 0, inProgress: true });
+  expect(result.rows[2]).toEqual({ period: '2026-03', n: 0, value: 0, inProgress: true, partial: true });
 });
 
 test('pullRequestsOfAnotherRepositoryAreNotCounted', async () => {

@@ -102,7 +102,6 @@ export interface ProductSession {
 
 export interface UnitWording {
   countHeader: string;
-  partialLabel: string;
 }
 
 export interface ProductWeb {

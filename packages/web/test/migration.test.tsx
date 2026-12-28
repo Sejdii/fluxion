@@ -23,6 +23,7 @@ const comments = aDashboardMetric({
       n: 0,
       values: {},
       partial: true,
+      migrationGap: true,
       noCountedDays: true,
     }),
   ],
@@ -119,4 +120,21 @@ test('noMigrationIsClaimedWhenEveryRepositoryIsNew', () => {
 
 test('withoutAMigrationNothingIsSaidAboutOne', () => {
   expect(topBar({})).not.toContain('migration applied');
+});
+
+test('aPeriodCutOffByTheRangeIsNotBlamedOnAMigration', () => {
+  const metric = aDashboardMetric({ ...comments, rows: [aDashboardRow({ period: '2026-02', partial: true })] });
+
+  const markup = renderToStaticMarkup(<DataTable product={PR} metric={metric} day={CLOCK_DAY} />);
+
+  expect(markup).toContain('<td>2026-02 partial period</td>');
+});
+
+test('aMigrationGapInPrSizeIsBlamedOnTheMigration', () => {
+  const rows = [aDashboardRow({ period: '2026-03', partial: true, migrationGap: true })];
+  const metric = aDashboardMetric({ id: 'prSize', unit: 'lines', rows });
+
+  const markup = renderToStaticMarkup(<DataTable product={PR} metric={metric} day={CLOCK_DAY} />);
+
+  expect(markup).toContain('<td>2026-03 partial (migration)</td>');
 });

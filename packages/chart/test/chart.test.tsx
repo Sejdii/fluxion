@@ -175,3 +175,12 @@ test('aPeriodWithoutItemsKeepsItsDotWhenItsValueStandsWithoutThem', () => {
 
   expect(count(draw([quiet]), /class="dot pop"/g)).toBe(1);
 });
+
+test('theCaptionNamesEveryReasonAPeriodIsShaded', () => {
+  const periods = [
+    period('2026-01', 1, { partial: true, partialLabel: 'cut short' }),
+    period('2026-02', 1, { partial: true }),
+  ];
+
+  expect(draw(periods)).toContain('>Shaded: cut short or partly counted<');
+});

@@ -47,7 +47,7 @@ test('withAutoSaveTurnedOnAQueryWritesTheEndedMonthsItFetches', async () => {
     code: 0,
     stderr: '',
     stdout:
-      'period                 prsMerged  n\n2026-04                1          1\n2026-05 (in progress)  1          1\n',
+      'period                                prsMerged  n\n2026-04                               1          1\n2026-05 (in progress) partial period  1          1\n',
   });
   expect(await adapters.autoSave.isOn()).toBe(true);
   expect((await adapters.localCache.usage()).map((usage) => [usage.repository, usage.months])).toEqual([[web, 1]]);

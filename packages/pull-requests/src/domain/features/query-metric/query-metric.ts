@@ -84,7 +84,7 @@ function rowOf(
   { definition, statistic, measurement, history }: Calculation,
   bucket: PeriodBucket<PullRequestActivity>,
 ): PullRequestMetricRow {
-  const sample = { pullRequests: bucket.items, coverage: history.coverageOf(bucket.span) };
+  const sample = { pullRequests: bucket.items, coverage: history.coverageOfPeriod(bucket) };
   const { n, values, ...flags } = pullRequestSummaryOf(definition, sample, [statistic], measurement);
   const row: PullRequestMetricRow = { period: bucket.label, n, value: values[statistic], ...flags };
   return bucket.inProgress ? { ...row, inProgress: true as const } : row;

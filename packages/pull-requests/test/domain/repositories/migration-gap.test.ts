@@ -44,7 +44,7 @@ test('aPeriodWithSomeGapDaysIsPartial', async () => {
 test('aPeriodWithNoCountedDaysHasNoValueAndIsNotALowSample', async () => {
   const result = await mergedPerPeriod(history(), [marchGap], { metric: 'prSize', statistic: 'median' });
 
-  expect(result.rows[1]).toEqual({ period: '2026-03', n: 0, partial: true, noCountedDays: true });
+  expect(result.rows[1]).toEqual({ period: '2026-03', n: 0, partial: true, migrationGap: true, noCountedDays: true });
 });
 
 test('aPartialPeriodKeepsItsValueAndItsLowSampleFlag', async () => {
@@ -52,13 +52,20 @@ test('aPartialPeriodKeepsItsValueAndItsLowSampleFlag', async () => {
 
   const result = await mergedPerPeriod(source, [hostWide], { metric: 'prSize', statistic: 'median' });
 
-  expect(result.rows[1]).toEqual({ period: '2026-03', n: 1, value: 1, partial: true, lowSample: true });
+  expect(result.rows[1]).toEqual({
+    period: '2026-03',
+    n: 1,
+    value: 1,
+    partial: true,
+    migrationGap: true,
+    lowSample: true,
+  });
 });
 
 test('onlyTheDaysOfAPeriodInsideTheRangeDecideWhetherItIsPartial', async () => {
   const result = await mergedPerPeriod(history(), [hostWide], { since: '2026-03-10' });
 
-  expect(result.rows[0]?.partial).toBeUndefined();
+  expect(result.rows[0]?.migrationGap).toBeUndefined();
 });
 
 test('aPeriodKeepsItsValueWhenOnePooledRepositoryHasCountedDays', async () => {
@@ -67,7 +74,7 @@ test('aPeriodKeepsItsValueWhenOnePooledRepositoryHasCountedDays', async () => {
 
   const result = await mergedPerPeriod(source, [own], {}, [web, api]);
 
-  expect(result.rows[1]).toEqual({ period: '2026-03', n: 1, value: 1, partial: true });
+  expect(result.rows[1]).toEqual({ period: '2026-03', n: 1, value: 1, partial: true, migrationGap: true });
 });
 
 test('aFromOnlyEntryLeavesOutEverythingBeforeItEvenWithoutAFormerRepository', async () => {
@@ -82,7 +89,7 @@ test('aFromOnlyEntryLeavesOutEverythingBeforeItEvenWithoutAFormerRepository', as
 test('theSingleValueOverARangeIsMarkedPartial', async () => {
   const merged = await metricOf(dashboard([marchGap], '2026-02-01', '2026-04-30'), 'prsMerged');
 
-  expect(merged?.singleValue).toEqual({ n: 2, values: { total: 2 }, partial: true });
+  expect(merged?.singleValue).toEqual({ n: 2, values: { total: 2 }, partial: true, migrationGap: true });
 });
 
 test('theSingleValueOverARangeInsideAGapHasNoValue', async () => {
@@ -92,6 +99,7 @@ test('theSingleValueOverARangeInsideAGapHasNoValue', async () => {
     n: 0,
     values: {},
     partial: true,
+    migrationGap: true,
     noCountedDays: true,
   });
 });
@@ -112,6 +120,7 @@ test('dashboardPeriodsInAGapHaveNoValue', async () => {
     n: 0,
     values: {},
     partial: true,
+    migrationGap: true,
     noCountedDays: true,
   });
 });
@@ -147,7 +156,7 @@ test('anOverallValueOverAGapIsPartial', async () => {
     now,
   );
 
-  expect(result.rows).toEqual([{ period: 'overall', n: 2, value: 2, partial: true }]);
+  expect(result.rows).toEqual([{ period: 'overall', n: 2, value: 2, partial: true, migrationGap: true }]);
 });
 
 test('datesThatFollowOnEachOtherLeaveNoGap', async () => {

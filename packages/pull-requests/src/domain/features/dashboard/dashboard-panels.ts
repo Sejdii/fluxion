@@ -1,5 +1,6 @@
 import {
   sharePanelOf,
+  type Coverage,
   type DateRange,
   type PeriodBucket,
   type QueryPeriod,
@@ -111,19 +112,19 @@ function accompanyingPanelOf(
 ): SharePanel {
   const { judgement, wording } = definition.sharePanel;
   const measurement = measurementOf(pools);
-  const countOf = (pullRequests: PullRequestActivity[], span: DateRange) => ({
+  const countOf = (pullRequests: PullRequestActivity[], coverage: Coverage) => ({
     ...shareCountOf(definition.sharePanel, pullRequests, measurement),
-    coverage: pools.history.coverageOf(span),
+    coverage,
   });
   return sharePanelOf({
     wording: wording(measurement),
     judgement,
-    periods: buckets.map(({ label, items, span, inProgress }) => ({
-      period: label,
-      inProgress,
-      ...countOf(items, span),
+    periods: buckets.map((bucket) => ({
+      period: bucket.label,
+      inProgress: bucket.inProgress,
+      ...countOf(bucket.items, pools.history.coverageOfPeriod(bucket)),
     })),
-    whole: countOf(pools.selected.pullRequests, pools.range),
+    whole: countOf(pools.selected.pullRequests, pools.selected.coverage),
     period: pools.period,
   });
 }

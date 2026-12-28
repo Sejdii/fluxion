@@ -1,4 +1,5 @@
 export const PARTIAL_LABEL = 'partial (migration)';
+export const RANGE_CUT_LABEL = 'partial period';
 export const NO_VALUE = '—';
 
 export function prCount(n: number): string {

@@ -94,7 +94,7 @@ function agentTallyPanelsOf(periods: CountedPeriod[], range: AgentTally | undefi
 function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): DashboardMetric {
   const buckets = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt);
   const periods = buckets.map((bucket) => {
-    const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOf(bucket.span) };
+    const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOfPeriod(bucket) };
     return { bucket, ...withoutTally(dashboardSummaryOf(definition, sample, pools)) };
   });
   const rows = periods.map(rowOf);

@@ -9,6 +9,7 @@ export interface ChartPeriod {
   lowSample: boolean;
   inProgress: boolean;
   partial?: boolean;
+  partialLabel?: string;
   noCountedDays?: boolean;
   standsWithoutItems?: boolean;
 }

@@ -132,6 +132,12 @@ function legendOf(kind: ChartProps['kind']): string {
     : 'Bars: each period, outlined when in progress.';
 }
 
+function shadedReasonsOf(periods: ChartPeriod[], fallback: string): string | null {
+  const shaded = periods.filter((period) => period.partial);
+  const reasons = new Set(shaded.map((period) => period.partialLabel ?? fallback));
+  return reasons.size > 0 ? [...reasons].join(' or ') : null;
+}
+
 function Captions({
   kind,
   layers,
@@ -150,7 +156,7 @@ function Captions({
       {[
         legendOf(kind),
         ...(trend ? trendCaptionsOf(layers) : []),
-        ...captionsOf(layers, periods.some((period) => period.partial) ? partialLabel : null),
+        ...captionsOf(layers, shadedReasonsOf(periods, partialLabel)),
       ].map((caption) => (
         <span key={caption}>{caption}</span>
       ))}

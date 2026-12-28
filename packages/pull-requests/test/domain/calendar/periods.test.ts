@@ -134,7 +134,7 @@ test('overallP90IsHiddenForALowSample', async () => {
 test('theUnfinishedPeriodIsFlaggedInProgress', async () => {
   const result = await queryMetric(portsWith(), request({ period: 'monthly' }), now);
 
-  expect(result.rows).toEqual([{ period: '2026-03', n: 0, value: 0, inProgress: true }]);
+  expect(result.rows).toEqual([{ period: '2026-03', n: 0, value: 0, inProgress: true, partial: true }]);
 });
 
 test('aPeriodThatEndedBeforeTodayIsNotInProgress', async () => {
