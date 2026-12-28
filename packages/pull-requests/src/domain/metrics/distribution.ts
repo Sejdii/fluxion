@@ -9,7 +9,7 @@ const DAY_EDGES = [1, 2, 5] as const;
 
 export interface DistributionBin {
   lower: number;
-  upper: number | null;
+  upper?: number;
   count: number;
 }
 
@@ -45,9 +45,9 @@ function binEdgesInHours(dayHours: number): number[] {
 function distributionOf(hours: number[], coverage: Coverage, dayHours: number): Distribution {
   const edges = binEdgesInHours(dayHours);
   const bins = edges.map((lower, index) => {
-    const upper = edges[index + 1] ?? null;
-    const count = hours.filter((value) => value >= lower && (upper === null || value < upper)).length;
-    return { lower, upper, count };
+    const upper = edges[index + 1];
+    const count = hours.filter((value) => value >= lower && (upper === undefined || value < upper)).length;
+    return { lower, ...(upper === undefined ? {} : { upper }), count };
   });
   const lowSample = isLowSample(hours.length) && !coverage.noCountedDays;
   return { n: hours.length, bins, ...coverage, ...(lowSample ? { lowSample: true as const } : {}) };

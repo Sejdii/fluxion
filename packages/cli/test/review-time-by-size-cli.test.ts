@@ -2,7 +2,7 @@ import type { PullRequestMetricResult, ReviewTimeBySize, SizeBin } from '@fluxio
 import { expect, test } from 'vitest';
 import { runWithMetricResult } from '#test/cli-metric.ts';
 
-const EMPTY = { n: 0, waiting: { median: null, p90: null }, total: { median: null, p90: null } };
+const EMPTY = { n: 0, waiting: {}, total: {} };
 
 const bins: SizeBin[] = [
   { lower: 0, upper: 50, n: 101, waiting: { median: 1.6, p90: 5.1 }, total: { median: 3.7, p90: 11.9 } },
@@ -11,12 +11,12 @@ const bins: SizeBin[] = [
     lower: 200,
     upper: 500,
     n: 2,
-    waiting: { median: 4.9, p90: null },
-    total: { median: 15.5, p90: null },
+    waiting: { median: 4.9 },
+    total: { median: 15.5 },
     lowSample: true,
   },
   { lower: 500, upper: 1000, ...EMPTY, lowSample: true },
-  { lower: 1000, upper: null, n: 22, waiting: { median: 12.5, p90: 115 }, total: { median: 50, p90: 420 } },
+  { lower: 1000, n: 22, waiting: { median: 12.5, p90: 115 }, total: { median: 50, p90: 420 } },
 ];
 
 const reviewTimeBySize: ReviewTimeBySize = { n: 229, bins };

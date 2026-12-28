@@ -10,13 +10,13 @@ const LOWER_EDGES = [0, 50, 200, 500, 1000] as const;
 export type SizeMeasure = (pullRequest: PullRequestActivity) => number;
 
 export interface DurationSummary {
-  median: number | null;
-  p90: number | null;
+  median?: number;
+  p90?: number;
 }
 
 export interface SizeBin {
   lower: number;
-  upper: number | null;
+  upper?: number;
   n: number;
   waiting: DurationSummary;
   total: DurationSummary;
@@ -34,7 +34,9 @@ export interface ReviewTimeBySize extends Coverage {
 }
 
 function durationsOf(hours: number[]): DurationSummary {
-  return { median: summarize(hours, 'median') ?? null, p90: summarize(hours, 'p90') ?? null };
+  const median = summarize(hours, 'median');
+  const p90 = summarize(hours, 'p90');
+  return { ...(median === undefined ? {} : { median }), ...(p90 === undefined ? {} : { p90 }) };
 }
 
 function binOf(pullRequests: PullRequestActivity[], measurement: Measurement) {
@@ -54,12 +56,12 @@ export function reviewTimeBySizeOf(
   measurement: Measurement,
 ): ReviewTimeBySize {
   const bins = LOWER_EDGES.map((lower, index) => {
-    const upper = LOWER_EDGES[index + 1] ?? null;
+    const upper = LOWER_EDGES[index + 1];
     const inBin = pullRequests.filter((pullRequest) => {
       const size = sizeOf(pullRequest);
-      return size >= lower && (upper === null || size < upper);
+      return size >= lower && (upper === undefined || size < upper);
     });
-    return { lower, upper, ...binOf(inBin, measurement) };
+    return { lower, ...(upper === undefined ? {} : { upper }), ...binOf(inBin, measurement) };
   });
   return { n: pullRequests.length, bins, ...coverage };
 }

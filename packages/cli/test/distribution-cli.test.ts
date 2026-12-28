@@ -16,7 +16,7 @@ const result: PullRequestMetricResult = {
       { lower: 8, upper: 24, count: 2 },
       { lower: 24, upper: 48, count: 1 },
       { lower: 48, upper: 120, count: 0 },
-      { lower: 120, upper: null, count: 1 },
+      { lower: 120, count: 1 },
     ],
   },
 };
@@ -73,7 +73,7 @@ test('anEmptyDistributionPrintsNoShare', async () => {
     n: 0,
     bins: [
       { lower: 0, upper: 1, count: 0 },
-      { lower: 1, upper: null, count: 0 },
+      { lower: 1, count: 0 },
     ],
   });
 
@@ -124,7 +124,7 @@ test('jsonGivesBinsInHoursWithTheTotalAndFlags', async () => {
       { lower: 8, upper: 24, n: 2 },
       { lower: 24, upper: 48, n: 1 },
       { lower: 48, upper: 120, n: 0 },
-      { lower: 120, upper: null, n: 1 },
+      { lower: 120, n: 1 },
     ],
     lowSample: true,
     partial: true,

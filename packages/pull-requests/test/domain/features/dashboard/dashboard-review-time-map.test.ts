@@ -89,7 +89,8 @@ test('waitingRunsToTheFirstHumanResponseAndCompletionFromThereToTheMerge', async
 test('aPullRequestWithNoHumanResponseHasNoCompletionTime', async () => {
   const map = await mapOf([pullRequest(1, '2026-02-02T08:00:00Z', '2026-02-02T14:00:00Z')]);
 
-  expect(map?.points[0]).toMatchObject({ waitingHours: 6, completionHours: null, totalHours: 6 });
+  expect(map?.points[0]).toMatchObject({ waitingHours: 6, totalHours: 6 });
+  expect(map?.points[0]?.completionHours).toBeUndefined();
 });
 
 test('aBotCommentIsNotAResponse', async () => {
@@ -97,7 +98,7 @@ test('aBotCommentIsNotAResponse', async () => {
     pullRequest(1, '2026-02-02T08:00:00Z', '2026-02-02T14:00:00Z', reviewedBy('2026-02-02T09:00:00Z', robot)),
   ]);
 
-  expect(map?.points[0]?.completionHours).toBeNull();
+  expect(map?.points[0]?.completionHours).toBeUndefined();
 });
 
 test('theAuthorsOwnCommentIsNotAResponse', async () => {
@@ -105,7 +106,7 @@ test('theAuthorsOwnCommentIsNotAResponse', async () => {
     pullRequest(1, '2026-02-02T08:00:00Z', '2026-02-02T14:00:00Z', reviewedBy('2026-02-02T09:00:00Z', ann)),
   ]);
 
-  expect(map?.points[0]?.completionHours).toBeNull();
+  expect(map?.points[0]?.completionHours).toBeUndefined();
 });
 
 test('theClockStartsWhenThePullRequestBecameReadyForReview', async () => {
@@ -259,12 +260,12 @@ test('thePeriodMediansFollowThePullRequestsOfThatPeriod', async () => {
 test('aPeriodWithNoResponseAtAllHasNoCompletionMedian', async () => {
   const map = await mapOf([pullRequest(1, '2026-02-02T08:00:00Z', '2026-02-02T14:00:00Z')]);
 
-  expect(map?.periodMedians['2026-02']).toEqual({ waiting: 6, completion: null });
+  expect(map?.periodMedians['2026-02']).toEqual({ waiting: 6 });
 });
 
 test('aRangeWithNoMergedPullRequestsHasNoPointsAndNoMedians', async () => {
   const map = await mapOf([]);
 
   expect(map?.points).toEqual([]);
-  expect(map?.median).toEqual({ waiting: null, completion: null });
+  expect(map?.median).toEqual({});
 });

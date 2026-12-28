@@ -26,6 +26,12 @@ function point(overrides: Partial<ReviewTimeMapPoint> = {}): ReviewTimeMapPoint 
   };
 }
 
+function unansweredPoint(): ReviewTimeMapPoint {
+  const unanswered = point({ totalHours: 2, commentOffsets: [] });
+  delete unanswered.completionHours;
+  return unanswered;
+}
+
 function mapOf(points: ReviewTimeMapPoint[]): ReviewTimeMap {
   return {
     points,
@@ -69,7 +75,7 @@ test('aPeriodWithNoPullRequestsSaysSoAndDrawsNoDots', () => {
 });
 
 test('aPullRequestWithNoResponseIsHollowAndInTheLane', () => {
-  const markup = figure([point({ completionHours: null, totalHours: 2, commentOffsets: [] })]);
+  const markup = figure([unansweredPoint()]);
 
   expect(markup).toMatch(/class="map-dot unanswered"/);
   expect(markup).toContain('completion no response');
@@ -89,6 +95,15 @@ test('theLegendNamesTheMediansOfThePullRequestsShown', () => {
   expect(markup).toContain('median completion <b>3.0h</b>');
 });
 
+test('mediansThatCannotBeCalculatedDrawNoLineAndShowADash', () => {
+  const map: ReviewTimeMap = { points: [unansweredPoint()], median: {}, periodMedians: {} };
+
+  const markup = renderToStaticMarkup(<ReviewTimeMapFigure map={map} period={null} day={CLOCK_DAY} />);
+
+  expect(markup).not.toContain('median-line');
+  expect(markup).toContain('median completion <b>—</b>');
+});
+
 test('theTimelineLinksToThePullRequestAndTicksEachComment', () => {
   const markup = renderToStaticMarkup(<Timeline point={point()} day={CLOCK_DAY} />);
 
@@ -97,9 +112,7 @@ test('theTimelineLinksToThePullRequestAndTicksEachComment', () => {
 });
 
 test('theTimelineOfAPullRequestWithNoResponseHasOnlyTheWaitingPart', () => {
-  const markup = renderToStaticMarkup(
-    <Timeline point={point({ completionHours: null, totalHours: 2, commentOffsets: [] })} day={CLOCK_DAY} />,
-  );
+  const markup = renderToStaticMarkup(<Timeline point={unansweredPoint()} day={CLOCK_DAY} />);
 
   expect(markup).toContain('timeline-part waiting');
   expect(markup).not.toContain('timeline-part completion');

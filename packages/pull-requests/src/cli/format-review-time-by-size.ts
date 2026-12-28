@@ -7,16 +7,16 @@ const HEADING = ['lines', 'n', 'waiting median', 'waiting p90', 'total median', 
 type ReviewTimeBySizeResult = PullRequestMetricResult & { reviewTimeBySize: ReviewTimeBySize };
 
 function binLabel({ lower, upper }: SizeBin): string {
-  if (upper === null) return `${lower}+`;
+  if (upper === undefined) return `${lower}+`;
   return lower === 0 ? `<${upper}` : `${lower}-${upper - 1}`;
 }
 
-function hoursCell(hours: number | null): string {
-  return hours === null ? NO_VALUE : `${hours}h`;
+function hoursCell(hours: number | undefined): string {
+  return hours === undefined ? NO_VALUE : `${hours}h`;
 }
 
 function durationCells({ median, p90 }: DurationSummary, lowSample: true | undefined): string[] {
-  const flag = lowSample && median !== null ? ' (low n)' : '';
+  const flag = lowSample && median !== undefined ? ' (low n)' : '';
   return [`${hoursCell(median)}${flag}`, hoursCell(p90)];
 }
 

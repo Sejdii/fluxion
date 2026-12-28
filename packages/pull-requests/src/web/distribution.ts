@@ -6,7 +6,7 @@ import type { PanelOf } from '#src/web/panel-of-kind.ts';
 
 interface Bin {
   lower: number;
-  upper: number | null;
+  upper?: number | undefined;
 }
 
 function edgeOf(hours: number, unit: 'h' | 'd', day: WorkingDay): string {
@@ -19,7 +19,7 @@ function upperUnitOf(upper: number, day: WorkingDay): 'h' | 'd' {
 }
 
 function binLabel({ lower, upper }: Bin, day: WorkingDay): string {
-  if (upper === null) return `>${edgeOf(lower, 'd', day)}d`;
+  if (upper === undefined) return `>${edgeOf(lower, 'd', day)}d`;
   const unit = upperUnitOf(upper, day);
   const last = `${edgeOf(upper, unit, day)}${unit}`;
   if (lower === 0) return `<${last}`;
@@ -31,10 +31,10 @@ const OPEN_BIN_CENTRE = 0.5;
 
 function markerOf(name: string, value: number | undefined, bins: Bin[], day: WorkingDay): ChartBinMarker[] {
   if (value === undefined) return [];
-  const index = bins.findIndex(({ lower, upper }) => value >= lower && (upper === null || value < upper));
+  const index = bins.findIndex(({ lower, upper }) => value >= lower && (upper === undefined || value < upper));
   const bin = bins[index];
   if (!bin) return [];
-  if (bin.upper === null)
+  if (bin.upper === undefined)
     return [{ label: `${name} ${day.format('hours', value)}`, binIndex: index, offsetInBin: OPEN_BIN_CENTRE }];
   return [{ label: name, binIndex: index, offsetInBin: (value - bin.lower) / (bin.upper - bin.lower) }];
 }

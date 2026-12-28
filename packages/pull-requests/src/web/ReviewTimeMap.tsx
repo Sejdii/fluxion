@@ -159,7 +159,7 @@ function Dots({ dots, chosen, onChoose, onHover }: DotsProps) {
 }
 
 function dotClassOf(dot: MapDot, chosen: string | null): string {
-  const unanswered = dot.point.completionHours === null ? ' unanswered' : '';
+  const unanswered = dot.point.completionHours === undefined ? ' unanswered' : '';
   return `map-dot${unanswered}${dot.key === chosen ? ' chosen' : ''}`;
 }
 
@@ -216,11 +216,12 @@ function Legend({ view, day }: { view: MapView; day: WorkingDay }) {
 }
 
 function TimelineBar({ point, day }: { point: ReviewTimeMapPoint; day: WorkingDay }) {
-  const waitingShare = point.completionHours === null ? PERCENT : shareOfTotal(point.waitingHours, point.totalHours);
+  const waitingShare =
+    point.completionHours === undefined ? PERCENT : shareOfTotal(point.waitingHours, point.totalHours);
   return (
     <div className="timeline-bar">
       <span className="timeline-part waiting" style={{ width: `${waitingShare}%` }} />
-      {point.completionHours === null ? null : (
+      {point.completionHours === undefined ? null : (
         <span className="timeline-part completion" style={{ width: `${PERCENT - waitingShare}%` }} />
       )}
       {point.commentOffsets.map((offset, index) => (
@@ -237,7 +238,7 @@ function TimelineBar({ point, day }: { point: ReviewTimeMapPoint; day: WorkingDa
 
 function TimelineCaption({ point, day }: { point: ReviewTimeMapPoint; day: WorkingDay }) {
   const completion =
-    point.completionHours === null
+    point.completionHours === undefined
       ? 'merged without a human response'
       : `completion ${durationOf(point.completionHours, day)}`;
   return (

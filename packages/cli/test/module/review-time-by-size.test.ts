@@ -6,15 +6,15 @@ import { locatorOf } from '#test/fake-locator.ts';
 import { outcomeOf } from '#test/run-cli.ts';
 import { mergedOn, web } from '#test/module/merged-pull-request.ts';
 
-const empty = { n: 0, waiting: { median: null, p90: null }, total: { median: null, p90: null }, lowSample: true };
-const hour = { median: 1, p90: null };
+const empty = { n: 0, waiting: {}, total: {}, lowSample: true };
+const hour = { median: 1 };
 
 const BINS = [
   { lower: 0, upper: 50, n: 1, waiting: hour, total: hour, lowSample: true },
   { lower: 50, upper: 200, ...empty },
   { lower: 200, upper: 500, ...empty },
   { lower: 500, upper: 1000, ...empty },
-  { lower: 1000, upper: null, ...empty },
+  { lower: 1000, ...empty },
 ];
 
 test('reviewTimeBySizeOfTheMergedPullRequestsIsPrinted', async () => {
