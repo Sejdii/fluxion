@@ -1,6 +1,6 @@
 import type { RequestedWorkSchedule, Weekday, WorkSchedule } from '@fluxion/insight';
 import { defaultSchedule, shownSettings, WEEKDAYS, type DashboardSettings } from '#src/dashboard-settings.ts';
-import { Holidays } from '#src/Holidays.tsx';
+import { Holidays, type HolidayPlacesProps } from '#src/Holidays.tsx';
 
 const DAY_LABELS: Record<Weekday, string> = {
   mon: 'Mon',
@@ -12,7 +12,7 @@ const DAY_LABELS: Record<Weekday, string> = {
   sun: 'Sun',
 };
 
-interface SettingsProps {
+interface SettingsProps extends HolidayPlacesProps {
   settings: DashboardSettings;
   onChange(change: DashboardSettings): void;
 }
@@ -94,7 +94,7 @@ function TimeZone({ schedule, onChange }: { schedule: WorkSchedule; onChange(sch
   );
 }
 
-export function Settings({ settings, onChange }: SettingsProps) {
+export function Settings({ settings, onChange, ...placesProps }: SettingsProps) {
   const { workSchedule: schedule } = shownSettings(settings);
   const onScheduleChange = (workSchedule: RequestedWorkSchedule) => onChange({ workSchedule });
   return (
@@ -113,7 +113,7 @@ export function Settings({ settings, onChange }: SettingsProps) {
           <Days schedule={schedule} onChange={onScheduleChange} />
           <Hours schedule={schedule} onChange={onScheduleChange} />
           <TimeZone schedule={schedule} onChange={onScheduleChange} />
-          <Holidays schedule={schedule} onChange={onScheduleChange} />
+          <Holidays schedule={schedule} onChange={onScheduleChange} {...placesProps} />
         </>
       ) : null}
     </fieldset>

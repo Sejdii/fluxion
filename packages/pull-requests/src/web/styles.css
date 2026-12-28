@@ -86,13 +86,25 @@
   --series-waiting: #3987e5;
   --series-total: #c98500;
 }
+.weekday-breakdown {
+  --series-median: #3987e5;
+  --series-p90: color-mix(in oklab, #3987e5 45%, var(--panel));
+}
+.distribution .plot .grouped-bar.median {
+  fill: var(--series-median);
+  filter: none;
+}
+.distribution .plot .grouped-bar.p90 {
+  fill: var(--series-p90);
+}
 .distribution .plot .grouped-bar.waiting {
   fill: var(--series-waiting);
 }
 .distribution .plot .grouped-bar.total {
   fill: var(--series-total);
 }
-.review-time-by-size .swatch {
+.review-time-by-size .swatch,
+.weekday-breakdown .swatch {
   width: 0.8em;
   height: 0.8em;
   border: 0;
@@ -103,6 +115,12 @@
 }
 .review-time-by-size .swatch.total {
   background: var(--series-total);
+}
+.weekday-breakdown .swatch.median {
+  background: var(--series-median);
+}
+.weekday-breakdown .swatch.p90 {
+  background: var(--series-p90);
 }
 .heatmap {
   margin: 1.2em 0 0;

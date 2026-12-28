@@ -8,6 +8,7 @@ import type { MetricKind, PanelOf, ResultKind } from '#src/web/panel-of-kind.ts'
 import { ReviewTimeBySizeFigure } from '#src/web/ReviewTimeBySize.tsx';
 import { ReviewTimeMapFigure } from '#src/web/ReviewTimeMap.tsx';
 import { SharePanelFigure } from '#src/web/SharePanel.tsx';
+import { WeekdayBreakdownFigure } from '#src/web/WeekdayBreakdown.tsx';
 import type { Moment } from '#src/web/weekly-heatmap.ts';
 import { WeeklyHeatmapFigure } from '#src/web/WeeklyHeatmap.tsx';
 
@@ -19,6 +20,19 @@ export const PANELS: { [K in Exclude<ResultKind, 'local-cache'>]: PanelDrawer<Pa
       return applied ? <span className="chip">{applied}</span> : null;
     },
     body: ({ migration }) => <MigrationNotice migration={migration} />,
+  },
+};
+
+type HeatmapKind = 'weekly-heatmap' | 'calendar-heatmap';
+
+const HEATMAP_DRAWERS: { [K in HeatmapKind]: MetricPanelDrawer<PanelOf<K>> } = {
+  'weekly-heatmap': {
+    footer: ({ heatmap }, { choice, onChoose }) => (
+      <WeeklyHeatmapFigure heatmap={heatmap} moment={(choice ?? 'merged') as Moment} onMoment={onChoose} />
+    ),
+  },
+  'calendar-heatmap': {
+    footer: ({ heatmap }) => <CalendarHeatmapFigure heatmap={heatmap} />,
   },
 };
 
@@ -39,14 +53,12 @@ export function metricPanelsOf(kit: WebKit): { [K in MetricKind]: MetricPanelDra
     'review-time-by-size': {
       body: ({ bySize }, { day }) => <ReviewTimeBySizeFigure bySize={bySize} day={day} />,
     },
-    'weekly-heatmap': {
-      footer: ({ heatmap }, { choice, onChoose }) => (
-        <WeeklyHeatmapFigure heatmap={heatmap} moment={(choice ?? 'merged') as Moment} onMoment={onChoose} />
+    'weekday-breakdown': {
+      body: ({ breakdown }, { metric, day }) => (
+        <WeekdayBreakdownFigure breakdown={breakdown} metric={metric} day={day} />
       ),
     },
-    'calendar-heatmap': {
-      footer: ({ heatmap }) => <CalendarHeatmapFigure heatmap={heatmap} />,
-    },
+    ...HEATMAP_DRAWERS,
     'agent-tally': {},
   };
 }

@@ -210,3 +210,15 @@ test('aHolidayRemovedInSettingsIsCountedAgain', async ({ page, data }) => {
 
   await expect(hero(page).locator('.range-value')).toHaveText('3.0d');
 });
+
+test('aCountryAndRegionChosenInSettingsAreShownInTheScheduleLine', async ({ page, data }) => {
+  await data.setPullRequests(lastMonthWaiting(SPREAD_WAITS));
+  await openWithEveryDayNineToFive(page);
+  await openSettings(page);
+
+  await page.getByLabel('Country').selectOption('DE');
+  await page.getByLabel('Region').selectOption('DE-BY');
+  await page.getByRole('button', { name: 'Apply' }).click();
+
+  await expect(page.getByText(/working time:/)).toContainText('public holidays DE-BY');
+});

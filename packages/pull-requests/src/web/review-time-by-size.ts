@@ -1,6 +1,7 @@
 import type { ReviewTimeBySize, SizeBin } from '#src/domain/index.ts';
 import type { ChartGroup, ChartGroupBar } from '@fluxion/chart';
 import type { WorkingDay } from '@fluxion/insight/web';
+import { countNote } from '#src/web/format.ts';
 
 export const SIZE_STATISTICS = ['median', 'p90'] as const;
 export const SIZE_SERIES = ['waiting', 'total'] as const;
@@ -11,11 +12,6 @@ export type SizeStatistic = (typeof SIZE_STATISTICS)[number];
 export function sizeLabelOf({ lower, upper }: SizeBin): string {
   if (upper === undefined) return `${lower}+`;
   return lower === 0 ? `<${upper}` : `${lower}–${upper - 1}`;
-}
-
-function noteOf({ n, lowSample }: SizeBin): string {
-  const count = `${n} ${n === 1 ? 'PR' : 'PRs'}`;
-  return lowSample && n > 0 ? `${count} · low n` : count;
 }
 
 function barsOf(bin: SizeBin, statistic: SizeStatistic, day: WorkingDay): ChartGroupBar[] {
@@ -30,7 +26,7 @@ function barsOf(bin: SizeBin, statistic: SizeStatistic, day: WorkingDay): ChartG
 export function sizeGroupsOf({ bins }: ReviewTimeBySize, statistic: SizeStatistic, day: WorkingDay): ChartGroup[] {
   return bins.map((bin) => ({
     label: sizeLabelOf(bin),
-    note: noteOf(bin),
+    note: countNote(bin.n, bin.lowSample),
     faded: bin.lowSample === true,
     bars: barsOf(bin, statistic, day),
   }));

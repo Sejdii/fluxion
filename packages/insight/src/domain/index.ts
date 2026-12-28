@@ -1,6 +1,10 @@
 export { countedDays } from '#src/domain/calendar/counted-days.ts';
 export { overlapOf } from '#src/domain/calendar/date-range.ts';
 export type { DateRange, InstantRange } from '#src/domain/calendar/date-range.ts';
+export { InMemoryHolidayPlaces } from '#src/domain/calendar/holiday-places.ts';
+export type { HolidayPlace, HolidayPlaces } from '#src/domain/calendar/holiday-places.ts';
+export { createHolidayPlaceUseCases } from '#src/domain/holiday-place-use-cases.ts';
+export type { HolidayPlaceUseCasePorts, HolidayPlaceUseCases } from '#src/domain/holiday-place-use-cases.ts';
 export { InMemoryPublicHolidays } from '#src/domain/calendar/public-holidays.ts';
 export type { PublicHolidays } from '#src/domain/calendar/public-holidays.ts';
 export { DAY_MS, dayAfter, dayBefore, dayCount, isoDate, utcDay } from '#src/domain/calendar/dates.ts';

@@ -3,7 +3,9 @@ import {
   areSettingsValid,
   loadSettings,
   rememberSettings,
+  defaultSchedule,
   withHoliday,
+  withHolidayCountry,
   withoutHoliday,
   withServerSettings,
   type DashboardSettings,
@@ -183,4 +185,14 @@ test('aStoredScheduleWithAnUnreadableHolidayCountryMeansNoChoice', () => {
   const stored = JSON.stringify({ ...schedule, holidayCountry: 7 });
 
   expect(loadSettings(memoryStorage({ 'fluxion.workSchedule': stored }))).toEqual({});
+});
+
+test('pickingACountryDropsTheRegionOfThePreviousOne', () => {
+  const schedule = { ...defaultSchedule(), holidayCountry: 'DE-BY' };
+  expect(withHolidayCountry(schedule, 'AT').holidayCountry).toBe('AT');
+});
+
+test('pickingNoCountryRemovesTheSetting', () => {
+  const schedule = { ...defaultSchedule(), holidayCountry: 'DE' };
+  expect(withHolidayCountry(schedule, '')).toEqual(defaultSchedule());
 });

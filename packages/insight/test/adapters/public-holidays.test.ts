@@ -44,3 +44,16 @@ test('knowsCountriesAndTheirRegions', () => {
 
   expect(codes.filter((code) => holidays.knows(code))).toEqual(['PL', 'DE', 'DE-BY']);
 });
+
+test('everyKnownCountryIsListedByName', () => {
+  expect(holidays.countries()).toContainEqual({ code: 'PL', name: 'Poland' });
+});
+
+test('theRegionsOfACountryCarryTheCodeThatSelectsThem', () => {
+  expect(holidays.regionsOf('DE')).toContainEqual({ code: 'DE-BY', name: 'Bayern' });
+});
+
+test('aCountryWithoutRegionsListsNone', () => {
+  expect(holidays.regionsOf('PL')).toEqual([]);
+  expect(holidays.regionsOf('XX')).toEqual([]);
+});

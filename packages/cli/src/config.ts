@@ -18,6 +18,7 @@ import type { CliDependencies } from '#src/program.ts';
 
 export function createCli(directory: string, now: () => Date): CliDependencies {
   const home = fluxionHome(process.env, homedir());
+  const holidays = bundledPublicHolidays();
   return composeCli({
     pullRequests: new GitHubPullRequestSource(new GithubCliExecutor()),
     gitHistory: gitHistorySource,
@@ -29,7 +30,8 @@ export function createCli(directory: string, now: () => Date): CliDependencies {
     autoSave: fileAutoSaveSetting(home),
     defaultPort: fileDefaultPortSetting(home),
     sprint: fileSprintSetting(home),
-    publicHolidays: bundledPublicHolidays(),
+    publicHolidays: holidays,
+    holidayPlaces: holidays,
     agentList: fileAgentListSetting(home),
     now,
   });

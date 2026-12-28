@@ -53,6 +53,13 @@ function addAgentRoutes(app: Hono, { agents }: ServerDependencies): void {
   app.delete('/api/agents/entries', (context) => answer(context, agents.remove(context.req.query('name') ?? '')));
 }
 
+function addHolidayPlaceRoutes(app: Hono, { holidayPlaces }: ServerDependencies): void {
+  app.get('/api/holiday-countries', (context) => context.json({ countries: holidayPlaces.countries() }));
+  app.get('/api/holiday-countries/:country/regions', (context) =>
+    context.json({ regions: holidayPlaces.regionsOf(context.req.param('country')) }),
+  );
+}
+
 function addGroupsRoute(app: Hono, { dashboard }: ServerDependencies): void {
   app.get('/api/groups', async (context) => context.json({ groups: await dashboard.groups(groupsRequestOf(context)) }));
 }
@@ -73,6 +80,7 @@ export function createDashboardApp(dependencies: ServerDependencies, options: Da
   addGroupsRoute(app, dependencies);
   addSprintRoutes(app, dependencies);
   addAgentRoutes(app, dependencies);
+  addHolidayPlaceRoutes(app, dependencies);
   app.get('/api/repositories', async (context) => context.json({ repositories: await dashboard.repositories() }));
   app.onError(answerError);
   app.use('*', serveStatic({ root: staticRoot }));

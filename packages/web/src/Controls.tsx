@@ -2,6 +2,7 @@ import type { RepositoryOption } from '@fluxion/workspace';
 import { useId, useState } from 'react';
 import { calendarToday, calendarZone } from '#src/calendar-today.ts';
 import { Settings } from '#src/Settings.tsx';
+import type { HolidayPlacesProps } from '#src/Holidays.tsx';
 import { groupByHost, toggledRepositories } from '#src/repositories.ts';
 import { areSettingsValid, settingsKey } from '#src/dashboard-settings.ts';
 import {
@@ -36,6 +37,7 @@ interface ControlsProps {
   disabled: boolean;
   initiallyOpen?: boolean;
   onManageAgents(): void;
+  holidays: HolidayPlacesProps;
 }
 
 interface RepositoriesProps {
@@ -170,6 +172,7 @@ interface PanelProps {
   onApply(): void;
   onClose(): void;
   onManageAgents(): void;
+  holidays: HolidayPlacesProps;
 }
 
 function SettingsPanel(props: PanelProps) {
@@ -190,7 +193,7 @@ function SettingsPanel(props: PanelProps) {
         ) : (
           <Dates draft={draft} onChange={onChange} />
         )}
-        <Settings settings={draft} onChange={onChange} />
+        <Settings settings={draft} onChange={onChange} {...props.holidays} />
         <button className="apply" disabled={!isApplicable(draft, applied)} onClick={onApply}>
           Apply
         </button>
@@ -251,6 +254,7 @@ function useControls(
 export function Controls(props: ControlsProps) {
   const panel = useSettingsPanel(props);
   const { draft, change, today, apply, pickPeriod, dayAllowed } = useControls(props, panel.close);
+  const { options, applied, disabled, holidays } = props;
   return (
     <>
       <Periods
@@ -263,12 +267,8 @@ export function Controls(props: ControlsProps) {
       <SettingsButton open={panel.open} panelId={panel.id} onToggle={panel.toggle} />
       {panel.open ? (
         <SettingsPanel
+          {...{ options, draft, applied, today, disabled, holidays }}
           id={panel.id}
-          options={props.options}
-          draft={draft}
-          applied={props.applied}
-          today={today}
-          disabled={props.disabled}
           onChange={change}
           onApply={apply}
           onClose={panel.close}
