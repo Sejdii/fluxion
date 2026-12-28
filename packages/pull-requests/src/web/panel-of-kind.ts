@@ -1,5 +1,5 @@
 import type { Panel } from '@fluxion/insight';
-import type { PullRequestMetricPanel, PullRequestPanel } from '@fluxion/pull-requests';
+import type { PullRequestMetricPanel, PullRequestPanel } from '#src/domain/index.ts';
 
 type DrawnPanel = PullRequestPanel | PullRequestMetricPanel;
 

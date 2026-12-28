@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheUseCases } from '@fluxion/pull-requests';
+import type { LocalCacheCoverage, LocalCacheStorage, LocalCacheUseCases } from '#src/domain/index.ts';
 import type { DashboardQuery } from '@fluxion/insight';
 import { pullRequestRoutes } from '#src/http/index.ts';
 import { fakeDashboard, fakeLocalCache, fakePullRequests } from '#test/domain/use-case-fakes.ts';

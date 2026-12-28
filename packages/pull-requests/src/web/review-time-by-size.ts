@@ -1,4 +1,4 @@
-import type { ReviewTimeBySize, SizeBin } from '@fluxion/pull-requests';
+import type { ReviewTimeBySize, SizeBin } from '#src/domain/index.ts';
 import type { ChartGroup, ChartGroupBar } from '@fluxion/chart';
 import type { WorkingDay } from '@fluxion/insight/web';
 

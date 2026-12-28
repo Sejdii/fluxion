@@ -1,4 +1,4 @@
-import type { LocalCacheCoverage, LocalCacheSummary } from '@fluxion/pull-requests';
+import type { LocalCacheCoverage, LocalCacheSummary } from '#src/domain/index.ts';
 import { formatBytes } from '#src/web/format.ts';
 
 interface CoverageView {

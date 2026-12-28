@@ -1,5 +1,5 @@
 import type { ProductWeb, ViewContext, ViewDrawer, WebKit } from '@fluxion/insight/web';
-import type { CommitShareView } from '@fluxion/git-history';
+import type { CommitShareView } from '#src/domain/index.ts';
 import type { GroupMetric } from '@fluxion/insight';
 
 const NO_VALUE = '—';

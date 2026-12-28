@@ -1,4 +1,4 @@
-import type { LocalCacheCoverage, LocalCacheStorage, RepositoryUsage } from '@fluxion/pull-requests';
+import type { LocalCacheCoverage, LocalCacheStorage, RepositoryUsage } from '#src/domain/index.ts';
 import { useState } from 'react';
 import type { WebKit } from '@fluxion/insight/web';
 import { formatBytes } from '#src/web/format.ts';

@@ -1,6 +1,6 @@
 import type { GroupResult } from '@fluxion/insight';
 import type { SessionHost } from '@fluxion/insight/web';
-import type { LocalCacheCoverage, LocalCacheSummary } from '@fluxion/pull-requests';
+import type { LocalCacheCoverage, LocalCacheSummary } from '#src/domain/index.ts';
 import { panelOfKind } from '#src/web/panel-of-kind.ts';
 import type { PullRequestsSource } from '#src/web/source.ts';
 import { refreshStorage, type StorageState } from '#src/web/storage-session.ts';

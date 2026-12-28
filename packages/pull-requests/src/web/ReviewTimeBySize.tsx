@@ -1,4 +1,4 @@
-import type { ReviewTimeBySize } from '@fluxion/pull-requests';
+import type { ReviewTimeBySize } from '#src/domain/index.ts';
 import { useState } from 'react';
 import { GroupedBars } from '@fluxion/chart';
 import { PARTIAL_LABEL } from '#src/web/format.ts';
