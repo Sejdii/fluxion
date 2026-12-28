@@ -6,42 +6,32 @@ import {
   bucketsOf,
   type Bucketing,
   DAY_PERIOD_MAX_MONTHS,
-  type QueryPeriod,
   resolvePeriods,
   countedDays,
-  type WorkSchedule,
-  type Sprint,
+  type GroupQuery,
+  seriesOf,
 } from '@fluxion/insight';
 import { commitMetrics, sizeMetrics } from '#src/domain/metrics/definitions/git.ts';
 import type {
-  CommitCount,
   CommitMeasurement,
   CommitMetricDefinition,
+  CommitValue,
   SummedCommitMetric,
 } from '#src/domain/metrics/definitions/types.ts';
-import { dailyRate } from '#src/domain/metrics/daily-rate.ts';
 import type { ShallowNote } from '#src/domain/metrics/shallow-note.ts';
 import type { NoticePanel } from '@fluxion/insight';
 import { type MetricChart } from '@fluxion/insight';
 import { chartOf, readingsOf } from '#src/domain/metrics/metric-chart.ts';
 import type { ViewKind } from '@fluxion/insight';
 import { type MetricPresentation } from '@fluxion/insight';
-import type { CommitSummary } from '#src/domain/metrics/commit-summary.ts';
-import { trendOf, type Trend } from '@fluxion/insight';
+import { summarizeCommits, type CommitSummary, type PeriodMeasure } from '#src/domain/metrics/commit-summary.ts';
+import type { Trend } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
 import { sizeMetricOf, type Buckets } from '#src/domain/metrics/size-metric.ts';
 import type { DatedDelta } from '#src/domain/metrics/total-lines.ts';
 import { checkAvailable, readCommits, readLineDeltas, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
 
-export interface GitDashboardRequest {
-  period: string;
-  fitPeriod?: boolean | undefined;
-  since?: string | undefined;
-  until?: string | undefined;
-  workSchedule?: WorkSchedule | undefined;
-  sprint?: Sprint | undefined;
-  options?: MetricOptions | undefined;
-}
+export type GitDashboardRequest = Omit<GroupQuery, 'repos'>;
 
 export interface GitDashboardRow extends CommitSummary, DateRange {
   period: string;
@@ -72,7 +62,7 @@ const NO_RATE_IN_RANGE = 'No working days in this range, so there is no daily ra
 const NO_RATE_IN_PERIODS = 'Periods shown as a gap have no working days, so they have no daily rate';
 
 interface PeriodTotals {
-  period: string;
+  label: string;
   covers: DateRange;
   n: number;
   commits: CommitActivity[];
@@ -89,56 +79,24 @@ interface Reading {
   view?: ViewKind | undefined;
   readsAgents: boolean;
   key: Statistic;
-  rowOf(totals: PeriodTotals): GitDashboardRow;
+  value: CommitValue;
+  detailOf?: PeriodMeasure['detailOf'];
+  marksPartial: boolean;
 }
 
-function inProgressOf({ inProgress }: PeriodTotals) {
-  return inProgress ? { inProgress: true as const } : {};
-}
-
-function sumRowOf(totals: PeriodTotals, value: CommitCount): GitDashboardRow {
-  const values = { total: value(totals.commits) };
-  return {
-    period: totals.period,
-    ...totals.covers,
-    n: totals.n,
-    values,
-    ...partialOf(totals),
-    ...inProgressOf(totals),
-  };
-}
-
-function rateRowOf(totals: PeriodTotals, value: CommitCount): GitDashboardRow {
-  const perDay = dailyRate(value(totals.commits), totals.days);
-  const noValue = perDay === undefined ? { noCountedDays: true as const } : {};
-  return {
-    period: totals.period,
-    ...totals.covers,
-    n: totals.n,
-    values: { perDay },
-    ...noValue,
-    ...partialOf(totals),
-    ...inProgressOf(totals),
-  };
-}
-
-function partialOf({ partial }: PeriodTotals) {
-  return partial ? { partial: true as const } : {};
-}
-
-function wholeRangeRowOf(
-  totals: PeriodTotals,
-  { value, detail, statistics }: CommitMetricDefinition,
+function summaryOfTotals(
+  { key, value, detailOf, marksPartial }: Reading,
+  { commits, days, partial }: PeriodTotals,
   measurement: CommitMeasurement,
-): GitDashboardRow {
-  const described = detail?.(totals.commits, measurement);
+): CommitSummary {
+  const measure = { valueOf: value, detailOf, days: key === 'perDay' ? days : undefined };
+  const { n, value: measured, noCountedDays, detail } = summarizeCommits(commits, measure, measurement);
   return {
-    period: totals.period,
-    ...totals.covers,
-    n: totals.n,
-    values: { [statistics[0]]: value(totals.commits, measurement) },
-    ...(described ? { detail: described } : {}),
-    ...inProgressOf(totals),
+    n,
+    values: { [key]: measured },
+    ...(noCountedDays ? { noCountedDays } : {}),
+    ...(detail ? { detail } : {}),
+    ...(marksPartial && partial ? { partial: true as const } : {}),
   };
 }
 
@@ -147,15 +105,18 @@ function asTotal<Summary extends CommitSummary>(summary: Summary): Summary {
 }
 
 function metricOf(
-  { id, unit, key, rowOf }: Reading,
-  periods: PeriodTotals[],
-  whole: PeriodTotals,
-  period: QueryPeriod,
+  reading: Reading,
+  { periods, whole, period }: Buckets<PeriodTotals>,
+  measurement: CommitMeasurement,
 ): Omit<GitDashboardMetric, 'presentation' | 'chart' | 'view'> {
-  const rows = periods.map(rowOf);
-  const { n, values, noCountedDays, detail } = rowOf(whole);
-  const singleValue = { n, values, ...(noCountedDays ? { noCountedDays } : {}), ...(detail ? { detail } : {}) };
-  const trend = trendOf(rows, key, period);
+  const { id, unit, key } = reading;
+  const { rows, singleValue, trend } = seriesOf({
+    buckets: periods,
+    whole,
+    summarize: (totals: PeriodTotals) => summaryOfTotals(reading, totals, measurement),
+    statistic: key,
+    period,
+  });
   const isRate = key === 'perDay';
   const shown = <Summary extends CommitSummary>(summary: Summary): Summary => (isRate ? asTotal(summary) : summary);
   const statistics: Statistic[] = [isRate ? 'total' : key];
@@ -164,7 +125,7 @@ function metricOf(
 
 function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate: Reading }[] {
   const { unit, dailyRate: rate, readsAgents = false } = definition;
-  const shared = { chart: chartOf(definition), readsAgents };
+  const shared = { chart: chartOf(definition), readsAgents, marksPartial: true };
   return readingsOf(definition).map((reading) => ({
     total: {
       ...shared,
@@ -172,7 +133,7 @@ function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate:
       unit,
       presentation: reading.presentation,
       key: 'total',
-      rowOf: (row: PeriodTotals) => sumRowOf(row, reading.value),
+      value: reading.value,
     },
     rate: {
       ...shared,
@@ -180,13 +141,13 @@ function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate:
       unit: rate.unit,
       presentation: reading.dailyRatePresentation,
       key: 'perDay',
-      rowOf: (row: PeriodTotals) => rateRowOf(row, reading.value),
+      value: reading.value,
     },
   }));
 }
 
-function wholeRangeReadingOf(definition: CommitMetricDefinition, measurement: CommitMeasurement): Reading {
-  const { id, unit, presentation, statistics, view, readsAgents = false } = definition;
+function wholeRangeReadingOf(definition: CommitMetricDefinition): Reading {
+  const { id, unit, presentation, statistics, view, value, detail, readsAgents = false } = definition;
   return {
     id,
     unit,
@@ -194,23 +155,18 @@ function wholeRangeReadingOf(definition: CommitMetricDefinition, measurement: Co
     view,
     readsAgents,
     key: statistics[0],
-    rowOf: (row) => wholeRangeRowOf(row, definition, measurement),
+    value,
+    detailOf: detail,
+    marksPartial: false,
   };
 }
 
-function metricsOf(
-  periods: PeriodTotals[],
-  whole: PeriodTotals,
-  period: QueryPeriod,
-  measurement: CommitMeasurement,
-): GitDashboardMetric[] {
+function metricsOf(buckets: Buckets<PeriodTotals>, measurement: CommitMeasurement): GitDashboardMetric[] {
   const summed = commitMetrics.flatMap((definition) => (definition.dailyRate ? totalAndRateOf(definition) : []));
-  const others = commitMetrics
-    .filter((definition) => !definition.dailyRate)
-    .map((definition) => wholeRangeReadingOf(definition, measurement));
+  const others = commitMetrics.filter((definition) => !definition.dailyRate).map(wholeRangeReadingOf);
   const readings = [...summed.map(({ total }) => total), ...summed.map(({ rate }) => rate), ...others];
   return readings.map((reading) => ({
-    ...metricOf(reading, periods, whole, period),
+    ...metricOf(reading, buckets, measurement),
     presentation: presentationOf(reading.presentation, measurement.agents.onlyAuthor),
     ...(reading.chart ? { chart: reading.chart } : {}),
     ...(reading.view ? { view: reading.view } : {}),
@@ -223,9 +179,8 @@ function allMetricsOf(
   measurement: CommitMeasurement,
   deltas: DatedDelta[],
 ): GitDashboardMetric[] {
-  const { periods, whole, period } = buckets;
   return [
-    ...metricsOf(periods, whole, period, measurement),
+    ...metricsOf(buckets, measurement),
     ...sizeMetrics.map((definition) => sizeMetricOf(definition, buckets, deltas)),
   ];
 }
@@ -243,7 +198,7 @@ function panelsOf(shallowNotes: ShallowNote[], periods: PeriodTotals[], whole: P
 
 function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date, today: string): PeriodTotals[] {
   return bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) => ({
-    period: bucket.label,
+    label: bucket.label,
     covers: bucket.covers,
     n: bucket.items.length,
     commits: bucket.items,
@@ -254,7 +209,7 @@ function periodsOf(bucketing: Bucketing, commits: CommitActivity[], now: Date, t
 }
 
 function wholeOf(period: string, covers: DateRange, commits: CommitActivity[], days: number): PeriodTotals {
-  return { period, covers, n: commits.length, commits, inProgress: false, partial: false, days };
+  return { label: period, covers, n: commits.length, commits, inProgress: false, partial: false, days };
 }
 
 export async function queryGitDashboard(

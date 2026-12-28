@@ -1,9 +1,9 @@
-import { presentationOf, trendOf, type DateRange, type QueryPeriod } from '@fluxion/insight';
+import { presentationOf, seriesOf, type DateRange, type QueryPeriod } from '@fluxion/insight';
 import type { SizeMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
 import { sizeOver, type DatedDelta } from '#src/domain/metrics/total-lines.ts';
 
 interface Bucket {
-  period: string;
+  label: string;
   covers: DateRange;
   n: number;
   inProgress: boolean;
@@ -21,26 +21,26 @@ function valuesOver(deltas: DatedDelta[], covers: DateRange) {
   return { total: value, change };
 }
 
-function rowOf({ period, covers, n, inProgress }: Bucket, deltas: DatedDelta[]) {
-  const values = valuesOver(deltas, covers);
-  return { period, ...covers, n, values, ...(inProgress ? { inProgress: true as const } : {}) };
-}
-
 export function sizeMetricOf(
   { id, unit, statistics, presentation, view }: SizeMetricDefinition,
   { periods, whole, period }: Buckets,
   deltas: DatedDelta[],
 ) {
-  const sizes = periods.map((bucket) => rowOf(bucket, deltas));
-  const values = valuesOver(deltas, whole.covers);
+  const { rows, singleValue, trend } = seriesOf({
+    buckets: periods,
+    whole,
+    summarize: ({ n, covers }: Bucket) => ({ n, values: valuesOver(deltas, covers) }),
+    statistic: 'total',
+    period,
+  });
   return {
     id,
     unit,
     statistics,
     presentation: presentationOf(presentation, false),
     view,
-    rows: sizes.map((row, index) => (periods[index]?.partial ? { ...row, partial: true as const } : row)),
-    singleValue: { n: whole.n, values },
-    trend: trendOf(sizes, 'total', period),
+    rows: rows.map((row, index) => (periods[index]?.partial ? { ...row, partial: true as const } : row)),
+    singleValue,
+    trend,
   };
 }

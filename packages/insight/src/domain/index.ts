@@ -95,6 +95,8 @@ export type {
 } from '#src/domain/statistics/presentation.ts';
 export { summaryOf } from '#src/domain/statistics/sample-summary.ts';
 export type { SampleSummary } from '#src/domain/statistics/sample-summary.ts';
+export { seriesOf } from '#src/domain/statistics/series.ts';
+export type { Series, SeriesBucket, SeriesInput, SeriesRow } from '#src/domain/statistics/series.ts';
 export { shareOf, sharePanelOf } from '#src/domain/statistics/share-panel.ts';
 export type {
   ShareCount,
