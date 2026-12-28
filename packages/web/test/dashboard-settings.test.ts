@@ -105,8 +105,8 @@ test('aRememberedScheduleKeepsItsHolidays', () => {
   expect(loadSettings(storage)).toEqual({ workSchedule: withHolidays });
 });
 
-test('aStoredScheduleWithUnusableHolidaysMeansNoChoice', () => {
-  const stored = JSON.stringify({ ...schedule, holidays: ['soon'] });
+test.each(['soon', '2026-02-30', '2026-13-01'])('aStoredScheduleWithTheHoliday%sMeansNoChoice', (holiday) => {
+  const stored = JSON.stringify({ ...schedule, holidays: [holiday] });
 
   expect(loadSettings(memoryStorage({ 'fluxion.workSchedule': stored }))).toEqual({});
 });

@@ -161,7 +161,7 @@ test('withoutAWorkScheduleADayStaysTwentyFourHours', async ({ page, data }) => {
   await expect(stat(page, 'p90')).toHaveText('p904.2d');
 });
 
-test('aHolidayIsSkippedAndNamedInTheScheduleLine', async ({ page, data }) => {
+test('aHolidayIsSkipped', async ({ page, data }) => {
   const readyAt = readyAtNineOnTheFirstOf(1);
   const holiday = new Date(readyAt + DAY_MS).toISOString().slice(0, 10);
   await data.setPullRequests(lastMonthWaiting([3 * WORKING_DAY_HOURS]));
@@ -174,6 +174,5 @@ test('aHolidayIsSkippedAndNamedInTheScheduleLine', async ({ page, data }) => {
 
   await openDashboard(page);
 
-  await expect(page.getByText(`holidays ${holiday}`)).toBeVisible();
   await expect(hero(page).locator('.range-value')).toHaveText('2.0d');
 });

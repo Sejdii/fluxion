@@ -10,6 +10,7 @@ import {
   type RepositoryRef,
 } from '#src/domain/index.ts';
 import { parseWorkSchedule } from '@fluxion/insight';
+import { explainPullRequest } from '#src/domain/features/explain/explain-pull-request.ts';
 import { queryMetric } from '#src/domain/features/query-metric/query-metric.ts';
 
 const repository: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'app' };
@@ -33,9 +34,7 @@ function pullRequest(readyAt: string, mergedAt: string, commentedAt?: string): P
 }
 
 async function valueOf(metric: string, pr: PullRequestActivity, overrides: Partial<MetricRequest> = {}) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, [pr]);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = portsWith(pr);
   const request = {
     family: 'pr',
     metric,
@@ -47,6 +46,12 @@ async function valueOf(metric: string, pr: PullRequestActivity, overrides: Parti
     ...overrides,
   };
   return (await queryMetric(ports, request, now)).rows[0]?.value;
+}
+
+function portsWith(...pullRequests: PullRequestActivity[]) {
+  const source = new InMemoryPullRequestSource();
+  source.set(repository, pullRequests);
+  return { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
 }
 
 const fridayToTuesday = pullRequest('2026-03-06T16:00:00Z', '2026-03-10T10:00:00Z');
@@ -72,12 +77,11 @@ test('mergedWithinADaySkipsHolidays', async () => {
 });
 
 async function rowsOf(overrides: Partial<MetricRequest>, ...mergedAts: string[]) {
-  const source = new InMemoryPullRequestSource();
-  source.set(
-    repository,
-    mergedAts.map((mergedAt, index) => ({ ...pullRequest('2026-03-01T00:00:00Z', mergedAt), number: index + 1 })),
-  );
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const merged = mergedAts.map((mergedAt, index) => ({
+    ...pullRequest('2026-03-01T00:00:00Z', mergedAt),
+    number: index + 1,
+  }));
+  const ports = portsWith(...merged);
   const request = {
     family: 'pr',
     metric: 'prsMerged',
@@ -99,9 +103,7 @@ test('aHolidayHasNoDayPeriodAndItsMergesBelongToTheWorkingDayBefore', async () =
 });
 
 async function panelsOfMerge(timestamp: string) {
-  const source = new InMemoryPullRequestSource();
-  source.set(repository, [pullRequest(timestamp, timestamp)]);
-  const ports = { pullRequests: source, repositories: new InMemoryRepositoryFinder(repository) };
+  const ports = portsWith(pullRequest(timestamp, timestamp));
   const request = {
     family: 'pr',
     period: 'monthly',
@@ -127,4 +129,13 @@ test('theWeeklyHeatmapCountsAMergeAndReadyForReviewOnAHolidayAsOutside', async (
   const { weekly } = await panelsOfMerge('2026-03-09T10:00:00Z');
 
   expect(weekly).toMatchObject({ merged: { outside: 1 }, readyForReview: { outside: 1 } });
+});
+
+test('explainSkipsHolidays', async () => {
+  const explanation = await explainPullRequest(portsWith(fridayToTuesday), {
+    number: 1,
+    workSchedule: withHoliday,
+  });
+
+  expect(explanation.values).toContainEqual({ metric: 'totalReviewTime', unit: 'hours', value: 2 });
 });

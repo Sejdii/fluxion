@@ -29,8 +29,14 @@ function areHours(start: unknown, end: unknown): boolean {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+function isDate(value: unknown): boolean {
+  if (typeof value !== 'string' || !DATE.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+}
+
 function areHolidays(value: unknown): value is string[] | undefined {
-  return value === undefined || (Array.isArray(value) && value.every((date) => DATE.test(String(date))));
+  return value === undefined || (Array.isArray(value) && value.every(isDate));
 }
 
 function isSchedule(value: unknown): value is WorkSchedule {
