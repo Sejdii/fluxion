@@ -2,8 +2,7 @@ import { hosted } from '@fluxion/insight/testing';
 import { expect, test } from 'vitest';
 import type { AgentEntry, AgentListUseCases } from '#src/domain/index.ts';
 import { agentListRoutes } from '#src/http/index.ts';
-import { recordingChange } from '#test/http/recording-change.ts';
-import { fakeAgents } from '#test/testing.ts';
+import { fakeAgents, recordingChange } from '#test/testing.ts';
 
 const ENTRIES: AgentEntry[] = [{ entry: 'claude', builtIn: true, disabled: false }];
 

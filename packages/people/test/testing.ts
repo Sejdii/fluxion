@@ -1,3 +1,4 @@
+export { recordingChange } from '#test/recording-change.ts';
 import type { AgentListUseCases } from '#src/domain/index.ts';
 
 const unused = () => Promise.reject(new Error('not used'));
