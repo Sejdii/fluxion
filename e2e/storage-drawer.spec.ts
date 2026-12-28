@@ -40,38 +40,6 @@ async function openDrawer(page: Page): Promise<void> {
   await expect(drawer(page)).toBeVisible();
 }
 
-test('theDrawerShowsTheTotalAndOneSectionPerRepository', async ({ page }) => {
-  await openDrawer(page);
-
-  await expect(drawer(page)).toContainText('3 months in 2 repositories');
-  await expect(drawer(page).getByRole('region', { name: 'github.com/acme/api' })).toContainText('2 mo');
-  await expect(drawer(page).getByRole('region', { name: 'github.com/acme/app' })).toContainText('1 mo');
-});
-
-test('theCloseButtonClosesTheDrawer', async ({ page }) => {
-  await openDrawer(page);
-
-  await drawer(page).getByRole('button', { name: 'Close' }).click();
-
-  await expect(drawer(page)).toBeHidden();
-});
-
-test('escapeClosesTheDrawer', async ({ page }) => {
-  await openDrawer(page);
-
-  await page.keyboard.press('Escape');
-
-  await expect(drawer(page)).toBeHidden();
-});
-
-test('aClickOnTheScrimClosesTheDrawer', async ({ page }) => {
-  await openDrawer(page);
-
-  await page.getByTestId('scrim').click({ position: { x: 5, y: 5 } });
-
-  await expect(drawer(page)).toBeHidden();
-});
-
 test('deletingOneRepositoryRemovesItFromTheDrawerTheStripAndTheLocalCache', async ({ page }) => {
   await openDrawer(page);
 
@@ -82,25 +50,4 @@ test('deletingOneRepositoryRemovesItFromTheDrawerTheStripAndTheLocalCache', asyn
   expect((await dashboard.localCache.usage()).map((usage) => usage.repository.name)).toEqual(['app']);
   await drawer(page).getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('status', { name: 'Local cache' })).toContainText('1 KB on disk');
-});
-
-test('cancellingDeleteAllKeepsEverything', async ({ page }) => {
-  await openDrawer(page);
-
-  await drawer(page).getByRole('button', { name: 'Delete all…' }).click();
-  await expect(drawer(page)).toContainText('Migration exports are kept.');
-  await drawer(page).getByRole('button', { name: 'Cancel' }).click();
-
-  await expect(drawer(page).getByRole('button', { name: 'Delete all…' })).toBeVisible();
-  expect(await dashboard.localCache.usage()).toHaveLength(2);
-});
-
-test('deleteAllEmptiesTheLocalCache', async ({ page }) => {
-  await openDrawer(page);
-
-  await drawer(page).getByRole('button', { name: 'Delete all…' }).click();
-  await drawer(page).getByRole('button', { name: 'Delete all', exact: true }).click();
-
-  await expect(drawer(page)).toContainText('Nothing cached yet. Turn on auto-save or save a range.');
-  expect(await dashboard.localCache.usage()).toEqual([]);
 });

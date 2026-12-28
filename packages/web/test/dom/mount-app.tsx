@@ -1,0 +1,25 @@
+import type { PullRequestsSource } from '@fluxion/pull-requests/web';
+import { cleanup, render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { afterEach } from 'vitest';
+import { App } from '#src/App.tsx';
+import type { DashboardSource } from '#src/dashboard-state.ts';
+import { pullRequestsOver } from '#test/builders/products.ts';
+import { fakeSource } from '#test/fake-source.ts';
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+interface Fakes {
+  dashboard?: Partial<DashboardSource>;
+  pullRequests?: Partial<PullRequestsSource>;
+}
+
+export async function mountApp({ dashboard, pullRequests }: Fakes = {}) {
+  const user = userEvent.setup();
+  render(<App products={pullRequestsOver(pullRequests).products} source={fakeSource(dashboard)} />);
+  await screen.findAllByRole('option');
+  return user;
+}
