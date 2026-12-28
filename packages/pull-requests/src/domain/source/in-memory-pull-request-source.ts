@@ -11,7 +11,7 @@ import { mergedBetween, mergedWithin } from '#src/domain/calendar/merged-within.
 
 export class InMemoryPullRequestSource implements PullRequestSource {
   private readonly byRepository = new Map<string, FetchedPullRequest[]>();
-  private failure: Error | null = null;
+  private failure: Error | undefined;
   private searchLimit = Infinity;
   private readonly repositoryFailures = new Map<string, Error>();
   private readonly monthFailures = new Map<string, Error>();
@@ -20,7 +20,7 @@ export class InMemoryPullRequestSource implements PullRequestSource {
   readonly requested: DateRange[] = [];
   readonly counted: InstantRange[] = [];
 
-  failWith(error: Error | null): void {
+  failWith(error?: Error): void {
     this.failure = error;
   }
 
@@ -28,7 +28,7 @@ export class InMemoryPullRequestSource implements PullRequestSource {
     this.repositoryFailures.set(repositoryKey(repository), error);
   }
 
-  failMonth(month: string, error: Error | null): void {
+  failMonth(month: string, error?: Error): void {
     if (error) this.monthFailures.set(month, error);
     else this.monthFailures.delete(month);
   }
@@ -51,7 +51,7 @@ export class InMemoryPullRequestSource implements PullRequestSource {
     };
   }
 
-  private failureOf(repository: RepositoryRef): Error | null {
+  private failureOf(repository: RepositoryRef): Error | undefined {
     return this.repositoryFailures.get(repositoryKey(repository)) ?? this.failure;
   }
 
@@ -86,9 +86,9 @@ export class InMemoryPullRequestSource implements PullRequestSource {
     return Promise.resolve(this.mergedOf(repository).filter(mergedBetween(span)).length);
   }
 
-  pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {
+  pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | undefined> {
     const all = this.byRepository.get(repositoryKey(repository)) ?? [];
-    return Promise.resolve(all.find((pr) => pr.number === number) ?? null);
+    return Promise.resolve(all.find((pr) => pr.number === number));
   }
 }
 

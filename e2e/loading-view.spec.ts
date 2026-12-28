@@ -89,7 +89,7 @@ test('aFailedReloadShowsTheErrorWithoutOldDataAndRetryLoadsTheData', async ({ pa
   await expect(page.getByRole('option')).toHaveCount(0);
   await expect(page.getByRole('img', { name: /per period/ })).toHaveCount(0);
   await expect(period(page, 'Month')).toBeEnabled();
-  data.failWith(null);
+  data.failWith();
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(metricRow(page, 'PR size')).toContainText('30');
   await expect(period(page, 'Month')).toHaveAttribute('aria-pressed', 'true');
@@ -142,7 +142,7 @@ test('aSlowLoadThatFailsShowsTheErrorAndRetryLoadsTheData', async ({ page, data 
   release();
 
   await expect(page.getByRole('alert')).toContainText('boom');
-  data.failWith(null);
+  data.failWith();
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(metricRow(page, 'PR size')).toContainText('30');
 });

@@ -17,7 +17,7 @@ function coverageViewOf({ months, repositories }: LocalCacheCoverage): CoverageV
   };
 }
 
-function messageOf(view: CoverageView, inProgress: string | null): { headline: string; detail: string } {
+function messageOf(view: CoverageView, inProgress: string | undefined): { headline: string; detail: string } {
   if (view.needed === 0)
     return { headline: 'Everything came from GitHub', detail: '· the month in progress is never saved' };
   if (view.cached === view.needed)
@@ -33,7 +33,7 @@ function messageOf(view: CoverageView, inProgress: string | null): { headline: s
   };
 }
 
-function Message({ view, inProgress }: { view: CoverageView; inProgress: string | null }) {
+function Message({ view, inProgress }: { view: CoverageView; inProgress: string | undefined }) {
   const { headline, detail } = messageOf(view, inProgress);
   return (
     <span>
@@ -43,7 +43,7 @@ function Message({ view, inProgress }: { view: CoverageView; inProgress: string 
   );
 }
 
-function Meter({ view, inProgress }: { view: CoverageView; inProgress: string | null }) {
+function Meter({ view, inProgress }: { view: CoverageView; inProgress: string | undefined }) {
   return (
     <span className="cache-meter" aria-hidden="true">
       {view.cells.map(({ month, filled }) => (

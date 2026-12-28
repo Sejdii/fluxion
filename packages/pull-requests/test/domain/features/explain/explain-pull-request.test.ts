@@ -148,7 +148,7 @@ test('unmergedPullRequestWithoutResponseHasNoFirstResponse', async () => {
 });
 
 test('unknownPullRequestNumberIsADataError', async () => {
-  await expect(explain(99, pullRequest())).rejects.toThrow(DataError);
+  await expect(explain(99, pullRequest())).rejects.toThrow(new DataError('Pull request #99 was not found in acme/app'));
 });
 
 test('repositoryWithoutDataIsADataError', async () => {
