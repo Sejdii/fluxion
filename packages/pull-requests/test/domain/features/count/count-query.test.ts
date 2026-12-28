@@ -15,7 +15,7 @@ const now = new Date('2026-03-20T10:00:00Z');
 function mergedOn(number: number, mergedAt: string | null): FetchedPullRequest {
   return {
     number,
-    author: null,
+    author: 'deleted',
     createdAt: '2026-01-01T00:00:00Z',
     mergedAt,
     additions: 1,

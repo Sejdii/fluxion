@@ -23,7 +23,7 @@ function scheduleIn(timeZone: string) {
 function mergedAt(timestamp: string, number: number): PullRequestActivity {
   return {
     number,
-    author: null,
+    author: 'deleted',
     createdAt: '2020-01-01T00:00:00Z',
     mergedAt: timestamp,
     additions: 1,

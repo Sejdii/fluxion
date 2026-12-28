@@ -1,9 +1,31 @@
 import type {
+  Account,
   Actor,
   CommitAuthor,
   PullRequestActivity,
   ReviewActivity,
+  ReviewSubmission,
 } from '#src/domain/source/pull-request-source.ts';
+
+type StoredActor = Account | null;
+
+type Stored<Activity extends ReviewActivity> = Omit<Activity, 'actor'> & { actor: StoredActor };
+
+interface StoredCommitAuthor {
+  login: string | null;
+  email: string;
+}
+
+export interface StoredPullRequest extends Omit<
+  PullRequestActivity,
+  'author' | 'comments' | 'reviewComments' | 'reviews' | 'commitAuthors'
+> {
+  author: StoredActor;
+  comments: Stored<ReviewActivity>[];
+  reviewComments: Stored<ReviewActivity>[];
+  reviews: Stored<ReviewSubmission>[];
+  commitAuthors?: StoredCommitAuthor[];
+}
 
 type Check = (value: unknown) => boolean;
 
@@ -29,7 +51,7 @@ const optional =
   (value) =>
     value === undefined || check(value);
 
-const FIELDS: Record<keyof PullRequestActivity, Check> = {
+const FIELDS: Record<keyof StoredPullRequest, Check> = {
   number: isCount,
   author: isActor,
   createdAt: isTime,
@@ -43,36 +65,60 @@ const FIELDS: Record<keyof PullRequestActivity, Check> = {
   commitAuthors: optional(listOf(isCommitAuthor)),
 };
 
-export const isPullRequest: Check = (value) =>
+export const isStoredPullRequest = (value: unknown): value is StoredPullRequest =>
   isObject(value) && Object.entries(FIELDS).every(([key, check]) => check(value[key]));
 
-function actorOf(actor: Actor): Actor {
-  return actor && { login: actor.login, isBot: actor.isBot };
+function actorOf(stored: StoredActor): Actor {
+  return stored ?? 'deleted';
 }
 
-function activityOf({ actor, at }: ReviewActivity): ReviewActivity {
-  return { actor: actorOf(actor), at };
+function commitAuthorOf({ login, email }: StoredCommitAuthor): CommitAuthor {
+  return login === null ? { email } : { login, email };
 }
 
-function commitAuthorsOf(authors: CommitAuthor[] | undefined): { commitAuthors?: CommitAuthor[] } {
-  return authors ? { commitAuthors: authors.map(({ login, email }) => ({ login, email })) } : {};
+export function pullRequestOf(stored: StoredPullRequest): PullRequestActivity {
+  const { author, comments, reviewComments, reviews, commitAuthors, ...rest } = stored;
+  const activityOf = <Activity extends { actor: StoredActor }>(activity: Activity) => ({
+    ...activity,
+    actor: actorOf(activity.actor),
+  });
+  return {
+    ...rest,
+    author: actorOf(author),
+    comments: comments.map(activityOf),
+    reviewComments: reviewComments.map(activityOf),
+    reviews: reviews.map(activityOf),
+    ...(commitAuthors ? { commitAuthors: commitAuthors.map(commitAuthorOf) } : {}),
+  };
 }
 
-export function recordOf(pullRequest: PullRequestActivity): PullRequestActivity {
+function storedActorOf(actor: Actor): StoredActor {
+  return actor === 'deleted' ? null : { login: actor.login, isBot: actor.isBot };
+}
+
+function storedActivityOf({ actor, at }: ReviewActivity): Stored<ReviewActivity> {
+  return { actor: storedActorOf(actor), at };
+}
+
+function storedCommitAuthorsOf(authors: CommitAuthor[] | undefined): { commitAuthors?: StoredCommitAuthor[] } {
+  return authors ? { commitAuthors: authors.map(({ login, email }) => ({ login: login ?? null, email })) } : {};
+}
+
+export function recordOf(pullRequest: PullRequestActivity): StoredPullRequest {
   const { number, author, createdAt, mergedAt, additions, deletions, draftEvents, comments, reviewComments, reviews } =
     pullRequest;
-  const commitAuthors = commitAuthorsOf(pullRequest.commitAuthors);
+  const commitAuthors = storedCommitAuthorsOf(pullRequest.commitAuthors);
   return {
     number,
-    author: actorOf(author),
+    author: storedActorOf(author),
     createdAt,
     mergedAt,
     additions,
     deletions,
     draftEvents: draftEvents.map(({ kind, at }) => ({ kind, at })),
-    comments: comments.map(activityOf),
-    reviewComments: reviewComments.map(activityOf),
-    reviews: reviews.map((review) => ({ ...activityOf(review), hasBody: review.hasBody })),
+    comments: comments.map(storedActivityOf),
+    reviewComments: reviewComments.map(storedActivityOf),
+    reviews: reviews.map((review) => ({ ...storedActivityOf(review), hasBody: review.hasBody })),
     ...commitAuthors,
   };
 }

@@ -1,14 +1,19 @@
 import { expect, test } from 'vitest';
-import { createPullRequestMetricUseCases, InMemoryExportStore, InMemoryPullRequestSource } from '#src/domain/index.ts';
+import {
+  createPullRequestMetricUseCases,
+  InMemoryExportStore,
+  InMemoryPullRequestSource,
+  type PullRequestActivity,
+} from '#src/domain/index.ts';
 import { InMemoryAgentListSetting } from '@fluxion/people';
 import { InMemorySprintSetting } from '@fluxion/insight';
 import { checkoutsAt } from '#test/domain/in-memory-folder.ts';
 
 const web = { host: 'github.com', owner: 'acme', name: 'web' };
 
-const merged = {
+const merged: PullRequestActivity = {
   number: 1,
-  author: null,
+  author: 'deleted',
   createdAt: '2026-05-01T00:00:00Z',
   mergedAt: '2026-05-05T00:00:00Z',
   additions: 1,

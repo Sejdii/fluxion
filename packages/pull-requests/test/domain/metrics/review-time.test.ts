@@ -103,7 +103,7 @@ test('authorActivityNeverCountsAsAResponse', async () => {
 });
 
 test('deletedAccountCountsAsAHumanReviewer', async () => {
-  const pr = pullRequest({ comments: [{ actor: null, at: '2026-01-05T09:00:00Z' }] });
+  const pr = pullRequest({ comments: [{ actor: 'deleted', at: '2026-01-05T09:00:00Z' }] });
 
   const row = await waiting('median', pr);
 
@@ -111,7 +111,7 @@ test('deletedAccountCountsAsAHumanReviewer', async () => {
 });
 
 test('pullRequestWithDeletedAuthorStillCountsOtherHumans', async () => {
-  const pr = pullRequest({ author: null, comments: [{ actor: reviewer, at: '2026-01-05T09:00:00Z' }] });
+  const pr = pullRequest({ author: 'deleted', comments: [{ actor: reviewer, at: '2026-01-05T09:00:00Z' }] });
 
   const row = await waiting('median', pr);
 

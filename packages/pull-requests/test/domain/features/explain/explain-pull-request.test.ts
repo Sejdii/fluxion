@@ -125,10 +125,7 @@ test('unmergedPullRequestStillShowsItsFacts', async () => {
 });
 
 test('showsWhichAgentsMakeAPullRequestAnAgentPr', async () => {
-  const commitAuthors = [
-    { login: 'ann', email: 'ann@acme.dev' },
-    { login: null, email: 'noreply@anthropic.com' },
-  ];
+  const commitAuthors = [{ login: 'ann', email: 'ann@acme.dev' }, { email: 'noreply@anthropic.com' }];
 
   const explanation = await explain(7, pullRequest({ commitAuthors }));
 
@@ -161,7 +158,7 @@ test('repositoryWithoutDataIsADataError', async () => {
 });
 
 test('showsADeletedAccountAsTheFirstResponder', async () => {
-  const pr = pullRequest({ comments: [{ actor: null, at: '2026-01-05T10:00:00Z' }] });
+  const pr = pullRequest({ comments: [{ actor: 'deleted', at: '2026-01-05T10:00:00Z' }] });
 
   const explanation = await explain(7, pr);
 
@@ -231,7 +228,7 @@ test('anAgentIsNamedByItsLoginWhenItHasOne', async () => {
 });
 
 test('aPullRequestOfADeletedAccountWasNotOpenedByAnAgent', async () => {
-  const explanation = await explain(7, pullRequest({ author: null }));
+  const explanation = await explain(7, pullRequest({ author: 'deleted' }));
 
   expect(explanation.facts.openedByAgent).toBe(false);
 });

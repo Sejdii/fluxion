@@ -233,7 +233,7 @@ test('aPullRequestWithMoreCommitsThanOnePageKeepsEveryAuthorOnce', async () => {
 
   expect(pullRequest?.commitAuthors).toEqual([
     { login: 'cy', email: 'cy@team.dev' },
-    { login: null, email: 'noreply@anthropic.com' },
+    { email: 'noreply@anthropic.com' },
   ]);
 });
 

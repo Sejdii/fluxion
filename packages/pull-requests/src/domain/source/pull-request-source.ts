@@ -7,7 +7,12 @@ export interface RepositoryRef {
   name: string;
 }
 
-export type Actor = { login: string; isBot: boolean } | null;
+export interface Account {
+  login: string;
+  isBot: boolean;
+}
+
+export type Actor = Account | 'deleted';
 
 export interface DraftEvent {
   kind: 'ready_for_review' | 'converted_to_draft';
@@ -24,7 +29,7 @@ export interface ReviewSubmission extends ReviewActivity {
 }
 
 export interface CommitAuthor {
-  login: string | null;
+  login?: string;
   email: string;
 }
 

@@ -97,7 +97,7 @@ test('commentsExcludeBots', async () => {
 });
 
 test('commentsFromDeletedAccountsCountAsHuman', async () => {
-  expect((await comments(pullRequest({ comments: [{ actor: null, at }] })))?.value).toBe(1);
+  expect((await comments(pullRequest({ comments: [{ actor: 'deleted', at }] })))?.value).toBe(1);
 });
 
 test('reviewersAreDistinctHumansWhoRespondedByAnyRoute', async () => {
@@ -155,8 +155,8 @@ test('reviewersHaveP90', async () => {
 test('deletedAccountsCountAsOneReviewer', async () => {
   const pr = pullRequest({
     comments: [
-      { actor: null, at },
-      { actor: null, at },
+      { actor: 'deleted', at },
+      { actor: 'deleted', at },
     ],
   });
 

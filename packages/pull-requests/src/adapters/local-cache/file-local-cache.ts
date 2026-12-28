@@ -14,7 +14,7 @@ import {
   type RepositoryUsage,
 } from '#src/domain/index.ts';
 import type { DateRange } from '@fluxion/insight';
-import { isObject, isPullRequest, recordOf } from '#src/adapters/activity-records.ts';
+import { isObject, isStoredPullRequest, pullRequestOf, recordOf } from '#src/adapters/activity-records.ts';
 import { writeAtomically } from '@fluxion/workspace/adapters';
 
 const FORMAT_VERSION = 2;
@@ -57,8 +57,8 @@ function entryOf(text: string): LocalEntry {
     if (isOlderVersion(entry['version'])) return OUTDATED_ENTRY;
     if (entry['version'] !== FORMAT_VERSION) return DAMAGED_ENTRY;
     const { pullRequests } = entry;
-    return Array.isArray(pullRequests) && pullRequests.every(isPullRequest)
-      ? { state: 'saved', pullRequests: pullRequests as PullRequestActivity[] }
+    return Array.isArray(pullRequests) && pullRequests.every(isStoredPullRequest)
+      ? { state: 'saved', pullRequests: pullRequests.map(pullRequestOf) }
       : DAMAGED_ENTRY;
   } catch {
     return DAMAGED_ENTRY;

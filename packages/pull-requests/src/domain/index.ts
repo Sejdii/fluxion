@@ -1,5 +1,6 @@
 export { displayName, repositoryKey } from '#src/domain/source/pull-request-source.ts';
 export type {
+  Account,
   Actor,
   CommitAuthor,
   DamagedEntryReport,

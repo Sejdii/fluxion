@@ -22,7 +22,7 @@ export const outside: RepositoryRef = { host: 'github.com', owner: 'acme', name:
 export function mergedOn(day: string, number = 1): FetchedPullRequest & { mergedAt: string } {
   return {
     number,
-    author: null,
+    author: 'deleted',
     createdAt: `${day}T00:00:00Z`,
     mergedAt: `${day}T12:00:00Z`,
     additions: 1,

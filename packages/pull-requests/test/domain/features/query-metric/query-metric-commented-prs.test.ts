@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  type Actor,
   InMemoryPullRequestSource,
   InMemoryRepositoryFinder,
   type MetricRequest,
@@ -49,7 +50,7 @@ const ann = { login: 'ann', isBot: false };
 const bob = { login: 'bob', isBot: false };
 const robot = { login: 'robot', isBot: true };
 
-function commentedBy(actor: { login: string; isBot: boolean } | null, number: number, merged: string) {
+function commentedBy(actor: Actor, number: number, merged: string) {
   return {
     ...mergedAt(merged, number),
     comments: [{ actor, at: new Date(Date.parse(merged) - 3600_000).toISOString() }],
@@ -87,7 +88,7 @@ test('authorOnlyAndBotOnlyPrsAreNotCommented', async () => {
 });
 
 test('aDeletedAccountReviewerCountsAsHuman', async () => {
-  const result = await commentedShare(commentedBy(null, 1, '2026-02-10T10:00:00Z'));
+  const result = await commentedShare(commentedBy('deleted', 1, '2026-02-10T10:00:00Z'));
 
   expect(result.rows[0]?.value).toBe(100);
 });

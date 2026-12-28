@@ -1,8 +1,7 @@
 import { DataError } from '@fluxion/insight';
 import { locationName } from '#src/domain/repositories/location.ts';
-import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import type { RepositoryExport } from '#src/domain/repositories/export-store.ts';
-import { isObject, isPullRequest, recordOf } from '#src/adapters/activity-records.ts';
+import { isObject, isStoredPullRequest, pullRequestOf, recordOf } from '#src/adapters/activity-records.ts';
 import { repositoryOf } from '#src/adapters/migration/fields.ts';
 
 const FORMAT_VERSION = 2;
@@ -33,14 +32,14 @@ export function exportOf(text: string, file: string): RepositoryExport {
     throw new DataError(
       `Export ${file} has format version ${String(version)}, but this Fluxion reads versions ${READ_VERSIONS.join(' and ')}`,
     );
-  if (!isDay(until) || !Array.isArray(pullRequests) || !pullRequests.every(isPullRequest)) {
+  if (!isDay(until) || !Array.isArray(pullRequests) || !pullRequests.every(isStoredPullRequest)) {
     throw new DataError(`Export ${file} is broken: it has missing or invalid fields`);
   }
   try {
     return {
       repository: repositoryOf(document, file),
       until: until as string,
-      pullRequests: pullRequests as PullRequestActivity[],
+      pullRequests: pullRequests.map(pullRequestOf),
     };
   } catch (error) {
     throw new DataError(`Export ${file} is broken: it names no repository`, { cause: error });

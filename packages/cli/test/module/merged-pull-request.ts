@@ -5,7 +5,7 @@ export const web: RepositoryRef = { host: 'github.com', owner: 'acme', name: 'we
 export function mergedOn(date: string, number = 1): PullRequestActivity {
   return {
     number,
-    author: null,
+    author: 'deleted',
     createdAt: `${date}T09:00:00Z`,
     mergedAt: `${date}T10:00:00Z`,
     additions: 1,

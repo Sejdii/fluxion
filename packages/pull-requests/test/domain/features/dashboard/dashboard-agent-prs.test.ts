@@ -106,7 +106,7 @@ test('theMetricSaysWhichModeItWasCountedIn', async () => {
 });
 
 test('aCommitEmailMatchesWithoutAnAccountAndIgnoringCase', async () => {
-  const commits = [{ login: null, email: 'NoReply@Anthropic.com' }];
+  const commits = [{ email: 'NoReply@Anthropic.com' }];
 
   const range = await rangeOf([pullRequest({ commits })]);
 
@@ -140,7 +140,7 @@ test('anAddedLoginCounts', async () => {
 });
 
 test('aDisabledBuiltInEntryNoLongerCounts', async () => {
-  const commits = [{ login: null, email: 'noreply@anthropic.com' }];
+  const commits = [{ email: 'noreply@anthropic.com' }];
 
   const range = await rangeOf([pullRequest({ commits })], {
     changes: { added: [], disabled: ['NOREPLY@anthropic.com'] },
