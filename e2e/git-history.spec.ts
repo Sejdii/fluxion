@@ -40,14 +40,14 @@ const test = base.extend<{ dashboard: InMemoryDashboard }>({
   },
 });
 
-test('gitHistoryHasFourChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', async ({ page }) => {
+test('gitHistoryHasFiveChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto('/');
   await page.getByRole('button', { name: /Git history/ }).click();
   await expect(page.getByRole('img', { name: 'Lines changed per period' })).toBeVisible();
   const rail = page.getByRole('listbox', { name: 'Metrics' });
-  await expect(rail.getByRole('option')).toHaveCount(4);
+  await expect(rail.getByRole('option')).toHaveCount(5);
   await expect(rail.getByRole('option', { selected: true })).toHaveText(/Lines changed/);
   expect(requests.some((path) => path.startsWith('/api/git/jobs'))).toBe(true);
   expect(requests.some((path) => path.startsWith('/api/pr'))).toBe(false);
@@ -132,4 +132,16 @@ test('draggingAcrossAGitHistoryChartZoomsTheRange', async ({ page }) => {
 
   await expect(range).not.toHaveText(before);
   await expect(page.getByRole('button', { name: 'Zoom out' })).toBeVisible();
+});
+
+test('totalLinesFollowsLinesChangedAndShowsItsNetChange', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  const rail = page.getByRole('listbox', { name: 'Metrics' });
+  await expect(rail.getByRole('option').nth(1)).toHaveAccessibleName(/^Total lines, 352/);
+
+  await rail.getByRole('option', { name: /^Total lines/ }).click();
+
+  await expect(page.getByRole('img', { name: 'Total lines per period' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Net change' })).toBeVisible();
 });

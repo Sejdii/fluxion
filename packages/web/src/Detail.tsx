@@ -167,11 +167,12 @@ interface DetailProps {
 
 export function Detail({ dashboard, metric, noun, product, onChoose = () => undefined, agents, onZoom }: DetailProps) {
   const day = workingDayOf(dashboard.workSchedule, product.unitDecimals);
+  const empty = dashboard.n === 0 && !metric.standsWithoutItems;
   return (
     <main className={`stage tone-${trendViewOf(metric, dashboard.period, day).tone}`}>
       <Hero metric={metric} dashboard={dashboard} day={day} onChoose={onChoose} agents={agents} />
       <PanelBodies panels={dashboard.panels} product={product} />
-      {dashboard.n === 0 ? (
+      {empty ? (
         <div className="empty">{emptyText(metric, dashboard, { noun, partialLabel: product.partialLabel })}</div>
       ) : (
         <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} onZoom={onZoom} product={product} />

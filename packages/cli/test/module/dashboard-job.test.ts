@@ -37,6 +37,22 @@ test('aDashboardJobAnswersTheLinesOfEveryPeriod', async () => {
   ]);
 });
 
+test('aDashboardJobAnswersTheTotalLinesOfARangeWithoutCommits', async () => {
+  const history = new InMemoryGitHistorySource();
+  history.set('/work/app', [commit('2026-03-10T10:00:00Z', 5, 2)]);
+  const api = await dashboardOver(history);
+
+  const response = await api.request('/api/git/jobs?period=monthly&since=2026-04-01&until=2026-04-30', {
+    method: 'POST',
+  });
+  const body = (await response.json()) as GitDashboard;
+
+  expect(body.n).toBe(0);
+  const total = body.metrics.find(({ id }) => id === 'totalLines');
+  expect(total?.singleValue.values).toEqual({ total: 3, change: 0 });
+  expect(total?.standsWithoutItems).toBe(true);
+});
+
 test('listingTheRepositoriesReadsNoCommits', async () => {
   const history = new InMemoryGitHistorySource();
   history.defaultBranchCommits = () => Promise.reject(new Error('commits were read'));

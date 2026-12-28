@@ -41,7 +41,7 @@ test('gitHistoryNeedsNeitherGhNorARemote', async () => {
     noun: 'commits',
     loadingMessages: ['Reading git history…', 'Adding up lines…', 'Building charts…'],
     options: ['part', 'onlyAuthor'],
-    chartCount: 4,
+    chartCount: 5,
     available: true,
   });
 });
@@ -99,13 +99,19 @@ test('oneUnavailableRepositoryMakesTheWholeGroupUnavailable', async () => {
 test('gitHistoryOwnsLinesChangedAndCommits', () => {
   const { listing } = gitGroup(new InMemoryGitHistorySource());
 
-  expect(listing.metrics().map(({ id }) => id)).toEqual(['linesChanged', 'commits', 'revertRate', 'agentCommits']);
+  expect(listing.metrics().map(({ id }) => id)).toEqual([
+    'linesChanged',
+    'commits',
+    'revertRate',
+    'agentCommits',
+    'totalLines',
+  ]);
 });
 
 test('gitHistoryDrawsAChartForEachOfItsMetrics', async () => {
   const groups = await groupAvailability([app], new InMemoryGitHistorySource());
 
-  expect(groups.map(({ id, chartCount }) => ({ id, chartCount }))).toEqual([{ id: 'git', chartCount: 4 }]);
+  expect(groups.map(({ id, chartCount }) => ({ id, chartCount }))).toEqual([{ id: 'git', chartCount: 5 }]);
 });
 
 test('aRefreshKeepsNoProblemOfARepository', async () => {

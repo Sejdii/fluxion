@@ -29,6 +29,7 @@ export interface GroupMetric {
   trend: Trend;
   panels?: Panel[];
   options?: MetricOptions;
+  standsWithoutItems?: true;
 }
 
 export interface GroupResult {

@@ -22,7 +22,7 @@ import type {
   GitMetricDefinition,
   SizeMetricDefinition,
 } from '#src/domain/metrics/definitions/types.ts';
-import { sizeRowOf } from '#src/domain/metrics/total-lines.ts';
+import { sizeRowOf, type DatedDelta } from '#src/domain/metrics/total-lines.ts';
 import { dailyRate } from '#src/domain/metrics/daily-rate.ts';
 import { checkOptions, type MetricInfo, type MetricOptions } from '@fluxion/insight';
 import { shallowNoteOf, type ShallowNote } from '#src/domain/metrics/shallow-note.ts';
@@ -158,6 +158,17 @@ export async function readCommits(
   return { commits, shallowNotes };
 }
 
+export async function readLineDeltas(
+  history: GitHistorySource,
+  repositories: GitRepository[],
+  timeZone: string,
+): Promise<{ deltas: DatedDelta[]; shallowNotes: ShallowNote[] }> {
+  const readOne = (path: string) => history.defaultBranchLineDeltas(path);
+  const { entries, shallowNotes } = await readPooled(history, repositories, readOne, timeZone);
+  const deltas = entries.map((delta) => ({ ...delta, date: calendarDateOf(delta.committedAt, timeZone) }));
+  return { deltas, shallowNotes };
+}
+
 interface RateBasis {
   today: string;
   workSchedule: WorkSchedule | undefined;
@@ -220,9 +231,7 @@ async function querySizeMetric(
   const periods = resolvePeriods(request, now, false);
   const { range, bucketing, timeZone } = periods;
   const repositories = await availableRepositories(ports);
-  const readOne = (path: string) => ports.history.defaultBranchLineDeltas(path);
-  const { entries, shallowNotes } = await readPooled(ports.history, repositories, readOne, timeZone);
-  const deltas = entries.map((delta) => ({ ...delta, date: calendarDateOf(delta.committedAt, timeZone) }));
+  const { deltas, shallowNotes } = await readLineDeltas(ports.history, repositories, timeZone);
   const inRange = deltas.filter(({ date }) => within(range, date));
   const buckets = bucketsOf(bucketing, inRange, now, ({ committedAt }) => committedAt);
   const rows = buckets.map((bucket) => sizeRowOf(deltas, bucket));
