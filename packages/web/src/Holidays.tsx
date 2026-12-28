@@ -14,7 +14,7 @@ function AddHoliday({ schedule, onChange }: HolidaysProps) {
     setDate('');
   };
   const addOnEnter = (event: KeyboardEvent) => {
-    if (event.key === 'Enter') add();
+    if (event.key === 'Enter' && isDate(date)) add();
   };
   return (
     <div className="holiday-add">

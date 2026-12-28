@@ -192,3 +192,21 @@ test('aHolidayAddedInSettingsIsSkippedAndShownInTheScheduleLine', async ({ page,
   await expect(hero(page).locator('.range-value')).toHaveText('2.0d');
   await expect(page.getByText(/working time:/)).toContainText(`holidays ${holiday}`);
 });
+
+test('aHolidayRemovedInSettingsIsCountedAgain', async ({ page, data }) => {
+  const readyAt = readyAtNineOnTheFirstOf(1);
+  const holiday = new Date(readyAt + DAY_MS).toISOString().slice(0, 10);
+  await data.setPullRequests(lastMonthWaiting([3 * WORKING_DAY_HOURS]));
+  await openWithEveryDayNineToFive(page);
+  await openSettings(page);
+  await page.getByLabel('Holiday date').fill(holiday);
+  await page.getByLabel('Holiday date').press('Enter');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(hero(page).locator('.range-value')).toHaveText('2.0d');
+  await openSettings(page);
+
+  await page.getByRole('button', { name: `Remove holiday ${holiday}` }).click();
+  await page.getByRole('button', { name: 'Apply' }).click();
+
+  await expect(hero(page).locator('.range-value')).toHaveText('3.0d');
+});
