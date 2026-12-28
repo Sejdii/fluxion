@@ -80,3 +80,14 @@ test('theSameSpanIsCountedTheSameASecondTime', () => {
 
   expect([hours(), hours()]).toEqual([2, 2]);
 });
+
+test('holidaysAreReadAsGiven', () => {
+  expect(parseWorkSchedule({ holidays: '2027-05-02, 2026-12-24', timeZone: 'UTC' }).holidays).toEqual([
+    '2027-05-02',
+    '2026-12-24',
+  ]);
+});
+
+test.each(['', '2026-12-24,', '24.12.2026', '2026-02-30'])('theHolidays"%s"AreAUsageError', (holidays) => {
+  expect(() => parseWorkSchedule({ holidays })).toThrow(UsageError);
+});

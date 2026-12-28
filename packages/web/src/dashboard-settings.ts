@@ -23,11 +23,28 @@ function isTime(value: unknown): value is string {
   return typeof value === 'string' && TIME.test(value);
 }
 
+function areHours(start: unknown, end: unknown): boolean {
+  return isTime(start) && isTime(end) && start < end;
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isDate(value: unknown): boolean {
+  if (typeof value !== 'string' || !DATE.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+}
+
+function areHolidays(value: unknown): value is string[] | undefined {
+  return value === undefined || (Array.isArray(value) && value.every(isDate));
+}
+
 function isSchedule(value: unknown): value is WorkSchedule {
   if (typeof value !== 'object' || value === null) return false;
-  const { days, start, end, timeZone } = value as Record<string, unknown>;
+  const { days, start, end, timeZone, holidays } = value as Record<string, unknown>;
   const validDays = Array.isArray(days) && days.length > 0 && days.every((day) => WEEKDAYS.includes(day as Weekday));
-  return validDays && isTime(start) && isTime(end) && start < end && typeof timeZone === 'string' && timeZone !== '';
+  const validZone = typeof timeZone === 'string' && timeZone !== '';
+  return validDays && areHours(start, end) && validZone && areHolidays(holidays);
 }
 
 const STORAGE_KEY = 'fluxion.workSchedule';
@@ -46,9 +63,9 @@ export function areSettingsValid(settings: DashboardSettings): boolean {
 
 export function settingsKey({ workSchedule }: DashboardSettings): string {
   if (workSchedule === undefined) return 'server';
-  return workSchedule === 'off'
-    ? 'off'
-    : [workSchedule.days.join(','), workSchedule.start, workSchedule.end, workSchedule.timeZone].join(' ');
+  if (workSchedule === 'off') return 'off';
+  const { days, start, end, timeZone, holidays = [] } = workSchedule;
+  return [days.join(','), start, end, timeZone, ...holidays].join(' ');
 }
 
 export function settingsParams({ workSchedule }: DashboardSettings): Record<string, string> {
@@ -59,6 +76,7 @@ export function settingsParams({ workSchedule }: DashboardSettings): Record<stri
         workDays: workSchedule.days.join(','),
         workHours: `${workSchedule.start}-${workSchedule.end}`,
         timezone: workSchedule.timeZone,
+        ...(workSchedule.holidays ? { holidays: workSchedule.holidays.join(',') } : {}),
       };
 }
 

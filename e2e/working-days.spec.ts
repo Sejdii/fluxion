@@ -160,3 +160,19 @@ test('withoutAWorkScheduleADayStaysTwentyFourHours', async ({ page, data }) => {
 
   await expect(stat(page, 'p90')).toHaveText('p904.2d');
 });
+
+test('aHolidayIsSkipped', async ({ page, data }) => {
+  const readyAt = readyAtNineOnTheFirstOf(1);
+  const holiday = new Date(readyAt + DAY_MS).toISOString().slice(0, 10);
+  await data.setPullRequests(lastMonthWaiting([3 * WORKING_DAY_HOURS]));
+  await page.addInitScript(
+    (schedule) => {
+      localStorage.setItem('fluxion.workSchedule', JSON.stringify(schedule));
+    },
+    { ...EVERY_DAY_NINE_TO_FIVE, holidays: [holiday] },
+  );
+
+  await openDashboard(page);
+
+  await expect(hero(page).locator('.range-value')).toHaveText('2.0d');
+});

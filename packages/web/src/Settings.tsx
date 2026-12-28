@@ -26,7 +26,8 @@ export function describeSchedule(schedule: WorkSchedule): string {
     contiguous && days.length > 2 && first && last
       ? `${DAY_LABELS[first]}–${DAY_LABELS[last]}`
       : days.map((day) => DAY_LABELS[day]).join(', ');
-  return `${label} ${schedule.start}–${schedule.end} (${schedule.timeZone})`;
+  const holidays = schedule.holidays ? `, holidays ${schedule.holidays.join(', ')}` : '';
+  return `${label} ${schedule.start}–${schedule.end} (${schedule.timeZone})${holidays}`;
 }
 
 function timeZonesWith(current: string): string[] {

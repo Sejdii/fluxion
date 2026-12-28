@@ -95,3 +95,9 @@ test('aBusyPortFailsWithHintsToUseAFreePort', async () => {
       'error: Cannot start the dashboard on port 4000: address in use. The port is busy. Use --port 0 for any free port this time, or run fluxion port default random\n',
   });
 });
+
+test('theHolidaysFlagSetsTheInitialDashboardSchedule', async () => {
+  const outcome = await run(['--holidays', '2026-12-24', '--timezone', 'UTC']);
+
+  expect(outcome.served).toMatchObject([{ workSchedule: { holidays: ['2026-12-24'] } }]);
+});

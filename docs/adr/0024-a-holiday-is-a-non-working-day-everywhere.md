@@ -1,0 +1,3 @@
+# A holiday counts as non-working everywhere a weekend day does
+
+The work schedule's holidays are not a separate rule for review durations. The working calendar treats a holiday as it treats a non-working weekday, so review durations, day periods, the daily rate and both heatmaps all agree. We rejected skipping holidays only in working time: a PR would not look slow, but the daily rate would still be divided by days nobody worked and the day chart would show a holiday as an ordinary quiet day. The price is that turning holidays on can move merged PRs between day periods and change the daily rate of past periods.

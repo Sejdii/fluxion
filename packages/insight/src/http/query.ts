@@ -21,9 +21,15 @@ function splitRepos(value: string | undefined): string[] | undefined {
 
 function workScheduleOf(params: URLSearchParams): RequestedWorkSchedule | undefined {
   if (params.get('workSchedule') === 'off') return 'off';
-  const [days, hours, timeZone] = ['workDays', 'workHours', 'timezone'].map((name) => params.get(name) || undefined);
-  if (days === undefined && hours === undefined && timeZone === undefined) return undefined;
-  return parseWorkSchedule({ days, hours, timeZone });
+  const given = (name: string) => params.get(name) || undefined;
+  const input = {
+    days: given('workDays'),
+    hours: given('workHours'),
+    timeZone: given('timezone'),
+    holidays: given('holidays'),
+  };
+  if (Object.values(input).every((value) => value === undefined)) return undefined;
+  return parseWorkSchedule(input);
 }
 
 function rangeQueryOf(params: URLSearchParams): RangeQuery {

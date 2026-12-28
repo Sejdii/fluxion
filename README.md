@@ -11,7 +11,7 @@ It reads merged pull requests from GitHub and shows how they move through review
 - **Open a dashboard** in your browser with every metric and its trend.
 - **Print metrics in the terminal** as a table or as JSON, per day, week, month or year.
 - **Combine many repositories** into one view.
-- **Count only working hours**, so nights and weekends do not make review times look slow.
+- **Count only working hours**, so nights, weekends and your own days off do not make review times look slow.
 - **Keep history after a migration**, when a repository moved to another host or name.
 - **Check one pull request by hand**, to see the facts behind each number.
 - **Let an AI agent analyze trends.** The CLI prints plain tables or `--json`, so an agent (for example Claude Code) can run it, read the numbers and explain what changed.
