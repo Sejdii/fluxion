@@ -33,8 +33,8 @@ class GatedSource implements PullRequestSource {
     return Promise.resolve(0);
   }
 
-  pullRequest(): Promise<FetchedPullRequest | null> {
-    return Promise.resolve(null);
+  pullRequest(): Promise<FetchedPullRequest | undefined> {
+    return Promise.resolve(undefined);
   }
 
   release(): void {

@@ -74,7 +74,7 @@ export class CachingPullRequestSource implements PullRequestSource {
     return this.source.countMergedPullRequests(repository, span);
   }
 
-  pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | null> {
+  pullRequest(repository: RepositoryRef, number: number): Promise<FetchedPullRequest | undefined> {
     return this.source.pullRequest(repository, number);
   }
 

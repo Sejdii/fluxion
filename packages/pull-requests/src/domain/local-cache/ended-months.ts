@@ -8,7 +8,7 @@ const MONTH_LENGTH = 7;
 
 export interface MonthsOfRange {
   ended: DateRange[];
-  inProgress: DateRange | null;
+  inProgress?: DateRange;
 }
 
 export interface LocalCacheSlot {
@@ -26,7 +26,7 @@ export function monthsOfRange(utcDates: DateRange, today: string): MonthsOfRange
   const months = monthChunks(utcDates);
   return {
     ended: months.filter((month) => monthHasEnded(month, today)),
-    inProgress: months.find((month) => !monthHasEnded(month, today)) ?? null,
+    inProgress: months.find((month) => !monthHasEnded(month, today)),
   };
 }
 
