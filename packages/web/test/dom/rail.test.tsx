@@ -1,12 +1,11 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
+import { aDashboardMetric } from '#test/builders/dashboard.ts';
 import { presented } from '#test/builders/presentation.ts';
 import { aSummary } from '#test/builders/summary.ts';
-import { mountApp } from '#test/dom/mount-app.tsx';
-import { heading, metricRow, selectedRow } from '#test/dom/rail.ts';
-import { byGroup } from '#test/fake-source.ts';
+import { mountDashboard } from '#test/dom/mount-app.tsx';
+import { headingText, metricRow, selectedRow } from '#test/dom/rail.ts';
 
 function metric(name: string, position: number): DashboardMetric {
   return aDashboardMetric(presented(name, { position }));
@@ -15,7 +14,7 @@ function metric(name: string, position: number): DashboardMetric {
 const metrics = [metric('Third', 2), metric('First', 0), metric('Second', 1)];
 
 async function mounted(shown = metrics) {
-  return mountApp({ dashboard: { result: byGroup({ pr: async () => aDashboard({ metrics: shown }) }) } });
+  return mountDashboard({ metrics: shown });
 }
 
 async function focusedRow(name: string) {
@@ -54,7 +53,7 @@ test('arrowUpMovesSelectionToThePreviousMetric', async () => {
   await user.keyboard('{ArrowUp}');
 
   expect(selectedRow()).toBe(metricRow('Second'));
-  expect(heading()).toBe('Second');
+  expect(headingText()).toBe('Second');
 });
 
 test('arrowUpDoesNotWrapAtTheFirstMetric', async () => {

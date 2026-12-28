@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
 import { mountApp, renderApp } from '#test/dom/mount-app.tsx';
+import { selectedRow } from '#test/dom/rail.ts';
 import { dateInput, openSettings, periodButton } from '#test/dom/settings-panel.ts';
 import { byGroup } from '#test/fake-source.ts';
 
@@ -59,5 +60,5 @@ test('defaultsAreMonthlyAndTheFirstMetric', async () => {
   await mountApp({ dashboard: { result: byGroup({ pr: async () => aDashboard({ metrics }) }) } });
 
   expect(periodButton('Month').getAttribute('aria-pressed')).toBe('true');
-  expect(screen.getByRole('option', { selected: true }).textContent).toContain('first');
+  expect(selectedRow().textContent).toContain('first');
 });

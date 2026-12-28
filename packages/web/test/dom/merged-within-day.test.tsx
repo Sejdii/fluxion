@@ -2,12 +2,11 @@ import type { SharePanel } from '@fluxion/insight';
 import type { PullRequestMetricPanel, ReviewTimeMap } from '@fluxion/pull-requests';
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
+import { aDashboardMetric } from '#test/builders/dashboard.ts';
 import { presented } from '#test/builders/presentation.ts';
 import { aTrend } from '#test/builders/trend.ts';
-import { mountApp } from '#test/dom/mount-app.tsx';
+import { mountDashboard } from '#test/dom/mount-app.tsx';
 import { metricRow } from '#test/dom/rail.ts';
-import { byGroup } from '#test/fake-source.ts';
 
 const share: SharePanel = {
   title: 'Merged within a day',
@@ -35,15 +34,25 @@ const metrics = [
   }),
 ];
 
-test('thePanelAppearsUnderTotalReviewTimeBeforeTheReviewTimeMap', async () => {
-  const user = await mountApp({
-    dashboard: { result: byGroup({ pr: async () => aDashboard({ metrics }) }) },
-  });
-
+async function onTotalReviewTime() {
+  const user = await mountDashboard({ metrics });
   await user.click(metricRow('Total review time'));
+}
+
+const panel = () => screen.getByRole('figure', { name: 'Merged within a day' });
+
+test('totalReviewTimeShowsTheShareMergedWithinADay', async () => {
+  await onTotalReviewTime();
+
+  expect(panel().textContent).toContain('50% over the range (1 of 2 PRs)');
+  expect(panel().textContent).toContain('within 24 hours');
+});
+
+test('thePanelComesBeforeTheReviewTimeMap', async () => {
+  await onTotalReviewTime();
 
   const [first, second] = screen.getAllByRole('figure');
-  expect(first).toBe(screen.getByRole('figure', { name: 'Merged within a day' }));
-  expect(first!.textContent).toContain('50% over the range (1 of 2 PRs)');
+
+  expect(first).toBe(panel());
   expect(second!.classList).toContain('review-time-map');
 });

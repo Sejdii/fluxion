@@ -1,28 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { aDashboard, aDashboardMetric, aDashboardRow } from '#test/builders/dashboard.ts';
-import { mountApp } from '#test/dom/mount-app.tsx';
-import { byGroup } from '#test/fake-source.ts';
-
-const current = { period: '2026-10', n: 5, inProgress: true as const };
-
-const size = aDashboardMetric({ rows: [aDashboardRow({ ...current, values: { median: 30, p90: 50 } })] });
-
-const merged = aDashboardMetric({
-  statistics: ['total'],
-  unit: 'PRs',
-  rows: [aDashboardRow({ ...current, values: { total: 5 } })],
-});
-
-const comments = aDashboardMetric({
-  statistics: ['median', 'p90', 'total'],
-  rows: [aDashboardRow({ ...current, values: { median: 3, p90: 5, total: 15 } })],
-});
+import { comments, merged, size } from '#test/dom/monthly-metrics.ts';
+import { mountDashboard } from '#test/dom/mount-app.tsx';
 
 async function viewingData(metric: typeof size) {
-  const user = await mountApp({
-    dashboard: { result: byGroup({ pr: async () => aDashboard({ metrics: [metric] }) }) },
-  });
+  const user = await mountDashboard({ metrics: [metric] });
   await user.click(screen.getByRole('button', { name: 'View data' }));
   return user;
 }

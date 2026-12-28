@@ -1,15 +1,11 @@
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
-import { mountApp } from '#test/dom/mount-app.tsx';
-import { byGroup } from '#test/fake-source.ts';
+import { aDashboardMetric } from '#test/builders/dashboard.ts';
+import { mountDashboard } from '#test/dom/mount-app.tsx';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
 
-async function mounted() {
-  const dashboard = aDashboard({ n: 5, metrics: [aDashboardMetric()] });
-  return mountApp({ dashboard: { result: byGroup({ pr: async () => dashboard }) } });
-}
+const mounted = () => mountDashboard({ n: 5, metrics: [aDashboardMetric()] });
 
 test('theTopBarShowsFluxionTheRepositoryAndTheCount', async () => {
   await mounted();

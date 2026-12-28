@@ -4,4 +4,4 @@ export const metricRow = (name: string) => screen.getByRole('option', { name: ne
 
 export const selectedRow = () => screen.getByRole('option', { selected: true });
 
-export const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
+export const headingText = () => screen.getByRole('heading', { level: 1 }).textContent;
