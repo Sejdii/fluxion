@@ -1,5 +1,5 @@
 import type { GroupMetric, GroupResult, GroupRow } from '@fluxion/insight';
-import { trendOf } from '@fluxion/insight';
+import { seriesOf } from '@fluxion/insight';
 import { selectedHistoryOf, type SelectedHistory } from '#src/domain/repositories/selected-history.ts';
 import { type ProgressListener } from '@fluxion/insight';
 import { trackMonths } from '#src/domain/features/dashboard/dashboard-progress.ts';
@@ -76,29 +76,28 @@ function withoutTally({ agents, ...summary }: PullRequestSummary) {
   return { summary, tally: agents };
 }
 
-interface CountedPeriod extends ReturnType<typeof withoutTally> {
-  bucket: PeriodBucket<PullRequestActivity>;
-}
-
-function rowOf({ bucket, summary }: CountedPeriod): DashboardRow {
-  const row: DashboardRow = { period: bucket.label, ...bucket.covers, ...summary };
-  return bucket.inProgress ? { ...row, inProgress: true as const } : row;
-}
+type CountedPeriod = PeriodBucket<PullRequestActivity> & ReturnType<typeof withoutTally>;
 
 function agentTallyPanelsOf(periods: CountedPeriod[], range: AgentTally | undefined): PullRequestMetricPanel[] {
   if (!range) return [];
-  const tallies = Object.fromEntries(periods.map(({ bucket, tally }) => [bucket.label, tally]));
+  const tallies = Object.fromEntries(periods.map(({ label, tally }) => [label, tally]));
   return [{ kind: 'agent-tally', periods: tallies as Record<string, AgentTally>, range }];
 }
 
 function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): DashboardMetric {
   const buckets = bucketsOf(pools, pools.selected.pullRequests, now, (pullRequest) => pullRequest.mergedAt);
-  const periods = buckets.map((bucket) => {
+  const periods: CountedPeriod[] = buckets.map((bucket) => {
     const sample = { pullRequests: bucket.items, coverage: pools.history.coverageOfPeriod(bucket) };
-    return { bucket, ...withoutTally(dashboardSummaryOf(definition, sample, pools)) };
+    return { ...bucket, ...withoutTally(dashboardSummaryOf(definition, sample, pools)) };
   });
-  const rows = periods.map(rowOf);
   const whole = withoutTally(dashboardSummaryOf(definition, pools.selected, pools));
+  const series = seriesOf({
+    buckets: periods,
+    whole,
+    summarize: ({ summary }) => summary,
+    statistic: definition.statistics[0],
+    period: pools.period,
+  });
   const panels = [...panelsOf(definition, buckets, pools, now), ...agentTallyPanelsOf(periods, whole.tally)];
   return {
     id: definition.id,
@@ -106,9 +105,7 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
     ...(definition.view ? { view: definition.view } : {}),
     statistics: definition.statistics,
     presentation: presentationOf(definition.presentation, pools.agents.onlyAuthor),
-    rows,
-    singleValue: whole.summary,
-    trend: trendOf(rows, definition.statistics[0], pools.period),
+    ...series,
     ...(panels.length > 0 ? { panels } : {}),
     ...appliedOptionsOf(definition, pools.agents),
   };

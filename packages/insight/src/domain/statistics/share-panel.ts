@@ -2,8 +2,9 @@ import type { QueryPeriod } from '#src/domain/calendar/range.ts';
 import type { Coverage } from '#src/domain/statistics/coverage.ts';
 import { percentShare } from '#src/domain/statistics/percent-share.ts';
 import type { Judgement } from '#src/domain/statistics/presentation.ts';
+import { seriesOf } from '#src/domain/statistics/series.ts';
 import { summaryOf, type SampleSummary } from '#src/domain/statistics/sample-summary.ts';
-import { trendOf, type Trend } from '#src/domain/statistics/trend.ts';
+import type { Trend } from '#src/domain/statistics/trend.ts';
 
 export interface SharePanelWording {
   title: string;
@@ -64,15 +65,12 @@ function summarized(count: ShareCount): SharePanelSummary {
 }
 
 export function sharePanelOf({ wording, judgement, periods, whole, period }: SharePanelInput): SharePanel {
-  const rows = periods.map((counted): SharePanelRow => {
-    const row = { period: counted.period, ...summarized(counted) };
-    return counted.inProgress ? { ...row, inProgress: true } : row;
+  const series = seriesOf({
+    buckets: periods.map((counted) => ({ ...counted, label: counted.period })),
+    whole,
+    summarize: summarized,
+    statistic: 'share',
+    period,
   });
-  return {
-    ...wording,
-    presentation: judgement,
-    rows,
-    singleValue: summarized(whole),
-    trend: trendOf(rows, 'share', period),
-  };
+  return { ...wording, presentation: judgement, ...series };
 }

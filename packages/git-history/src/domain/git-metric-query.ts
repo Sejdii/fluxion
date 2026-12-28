@@ -27,7 +27,7 @@ import type {
   SummedCommitMetric,
 } from '#src/domain/metrics/definitions/types.ts';
 import { sizeRowOf, type DatedDelta } from '#src/domain/metrics/total-lines.ts';
-import { dailyRate } from '#src/domain/metrics/daily-rate.ts';
+import { summarizeCommits } from '#src/domain/metrics/commit-summary.ts';
 import { checkStatistic } from '#src/domain/metrics/statistics.ts';
 import { weekdayRatesOf } from '#src/domain/metrics/weekday-rates.ts';
 import { checkOptions, type MetricOptions } from '@fluxion/insight';
@@ -64,8 +64,8 @@ interface Measure {
   rateUnit: string | undefined;
   columnsOf(commits: CommitActivity[]): Partial<LineTotals>;
   readsAgents: boolean;
-  totalOf(commits: CommitActivity[], measurement: CommitMeasurement): number | undefined;
-  detailOf(commits: CommitActivity[], measurement: CommitMeasurement): string | undefined;
+  totalOf: CommitValue;
+  detailOf(commits: readonly CommitActivity[], measurement: CommitMeasurement): string | undefined;
 }
 
 function definitionFor(metric: string): GitMetricDefinition {
@@ -179,20 +179,24 @@ function rowOf(
   measurement: CommitMeasurement,
   rate: RateBasis | undefined,
 ): GitMetricRow {
-  const total = measure.totalOf(bucket.items, measurement);
-  const perDay =
-    rate && total !== undefined ? dailyRate(total, countedDays(bucket.span, rate.today, rate.calendar)) : undefined;
-  const value = rate ? perDay : total;
-  const detail = measure.detailOf(bucket.items, measurement);
+  const days = rate ? countedDays(bucket.span, rate.today, rate.calendar) : undefined;
+  const { n, value, noCountedDays, detail } = summarizeCommits(
+    bucket.items,
+    { valueOf: measure.totalOf, detailOf: measure.detailOf, days },
+    measurement,
+  );
   const row = {
     period: bucket.label,
-    n: bucket.items.length,
+    n,
     value,
     ...(detail ? { detail } : {}),
     ...measure.columnsOf(bucket.items),
   };
-  const noValue = rate && perDay === undefined ? { noCountedDays: true as const } : {};
-  return { ...row, ...noValue, ...(bucket.inProgress ? { inProgress: true as const } : {}) };
+  return {
+    ...row,
+    ...(noCountedDays ? { noCountedDays } : {}),
+    ...(bucket.inProgress ? { inProgress: true as const } : {}),
+  };
 }
 
 interface Answered {
