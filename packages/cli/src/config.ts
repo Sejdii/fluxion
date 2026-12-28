@@ -12,7 +12,7 @@ import { githubAccess, GithubCliExecutor, loggedInHosts } from '@fluxion/github'
 import { gitHistorySource } from '@fluxion/git-history/adapters';
 import { bundledPublicHolidays } from '@fluxion/insight/adapters';
 import { fileAgentListSetting } from '@fluxion/people/adapters';
-import { fileDefaultPortSetting, fluxionHome, repositoryLocator } from '@fluxion/workspace/adapters';
+import { fileDefaultPortSetting, fluxionHome, repositoryLocator, settingsFile } from '@fluxion/workspace/adapters';
 import { composeCli } from '#src/composition.ts';
 import type { CliDependencies } from '#src/program.ts';
 
@@ -32,7 +32,7 @@ export function createCli(directory: string, now: () => Date): CliDependencies {
     sprint: fileSprintSetting(home),
     publicHolidays: holidays,
     holidayPlaces: holidays,
-    agentList: fileAgentListSetting(home),
+    agentList: fileAgentListSetting(settingsFile(home)),
     now,
   });
 }

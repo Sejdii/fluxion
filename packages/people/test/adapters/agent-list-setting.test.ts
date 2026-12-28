@@ -17,20 +17,20 @@ afterEach(async () => {
 });
 
 test('thereAreNoChangesWhenNoSettingsFileExists', async () => {
-  expect(await fileAgentListSetting(home).get()).toEqual({ added: [], disabled: [] });
+  expect(await fileAgentListSetting(settingsFile(home)).get()).toEqual({ added: [], disabled: [] });
 });
 
 test('theChangesAreReadBackByALaterRun', async () => {
-  await fileAgentListSetting(home).set(changes);
+  await fileAgentListSetting(settingsFile(home)).set(changes);
 
-  expect(await fileAgentListSetting(home).get()).toEqual(changes);
+  expect(await fileAgentListSetting(settingsFile(home)).get()).toEqual(changes);
 });
 
 test('resetDropsTheChangesAndKeepsTheOtherSettings', async () => {
   await settingsFile(home).change('sprint', { start: '2026-05-04', end: '2026-05-15' });
-  await fileAgentListSetting(home).set(changes);
+  await fileAgentListSetting(settingsFile(home)).set(changes);
 
-  await fileAgentListSetting(home).reset();
+  await fileAgentListSetting(settingsFile(home)).reset();
 
   expect(JSON.parse(await readFile(join(home, 'settings.json'), 'utf8'))).toEqual({
     sprint: { start: '2026-05-04', end: '2026-05-15' },
@@ -40,7 +40,7 @@ test('resetDropsTheChangesAndKeepsTheOtherSettings', async () => {
 test('anInvalidStoredListIsAUsageErrorNamingTheFile', async () => {
   await writeFile(join(home, 'settings.json'), JSON.stringify({ agents: { added: 'claude' } }));
 
-  await expect(fileAgentListSetting(home).get()).rejects.toMatchObject({
+  await expect(fileAgentListSetting(settingsFile(home)).get()).rejects.toMatchObject({
     name: 'UsageError',
     message: expect.stringMatching(/settings\.json.*fluxion agent reset/),
   });

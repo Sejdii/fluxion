@@ -12,7 +12,7 @@ test('thePeopleDomainImportingAnotherModuleFailsTheDependencyRules', async () =>
     otherImportedBy('packages/people/src/domain/index.ts', '../../../pull-requests/src/domain/index.ts'),
   );
 
-  expect(found.sort()).toEqual(['people-domain-imports-nothing-outward', 'people-imports-only-insight-and-workspace']);
+  expect(found.sort()).toEqual(['people-domain-imports-nothing-outward', 'people-imports-only-insight']);
 });
 
 test('thePeopleDomainImportingANodeBuiltInFailsTheDependencyRules', async () => {
@@ -38,7 +38,7 @@ test('thePeopleAdaptersImportingAnotherModuleFailsTheDependencyRules', async () 
     otherImportedBy('packages/people/src/adapters/index.ts', '../../../pull-requests/src/domain/index.ts'),
   );
 
-  expect(found).toEqual(['people-imports-only-insight-and-workspace']);
+  expect(found).toEqual(['people-imports-only-insight']);
 });
 
 test('theServerImportingThePeopleAdaptersFailsTheDependencyRules', async () => {
@@ -58,4 +58,34 @@ test('theWebImportingAValueFromPeopleFailsTheDependencyRules', async () => {
   });
 
   expect(found).toEqual(['web-imports-only-types-from-domain']);
+});
+
+test.each([
+  ['domain', 'domain', ['people-domain-imports-nothing-outward', 'people-imports-only-insight']],
+  ['adapters', 'adapters', ['people-imports-only-insight']],
+])('thePeople%sPartImportingWorkspaceFailsTheDependencyRules', async (part, target, rules) => {
+  const found = await violations({
+    [`packages/workspace/src/${target}/index.ts`]: 'export const other = 1;',
+    [`packages/people/src/${part}/index.ts`]: `import { other } from '../../../workspace/src/${target}/index.ts';\nexport const x = other;`,
+  });
+
+  expect(found.sort()).toEqual(rules);
+});
+
+test('thePeopleTestsMayImportWorkspace', async () => {
+  const found = await violations({
+    'packages/workspace/src/adapters/index.ts': 'export const other = 1;',
+    'packages/people/test/adapters/a.test.ts':
+      "import { other } from '../../../workspace/src/adapters/index.ts';\nexport const x = other;",
+  });
+
+  expect(found).toEqual([]);
+});
+
+test('thePeopleTestsImportingAnotherModuleFailsTheDependencyRules', async () => {
+  const found = await violations(
+    otherImportedBy('packages/people/test/adapters/a.test.ts', '../../../pull-requests/src/domain/index.ts'),
+  );
+
+  expect(found).toEqual(['people-tests-may-also-use-workspace']);
 });

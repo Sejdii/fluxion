@@ -1,5 +1,5 @@
 import { UsageError } from '@fluxion/insight';
-import { settingsFile } from '@fluxion/workspace/adapters';
+import type { SettingsFile } from '@fluxion/insight/adapters';
 import type { AgentListChanges, AgentListSetting } from '#src/domain/index.ts';
 
 const KEY = 'agents';
@@ -15,8 +15,7 @@ function isChanges(value: unknown): value is AgentListChanges {
   return isObject(value) && isEntries(value['added']) && isEntries(value['disabled']);
 }
 
-export function fileAgentListSetting(home: string): AgentListSetting {
-  const file = settingsFile(home);
+export function fileAgentListSetting(file: SettingsFile): AgentListSetting {
   return {
     get: async () => {
       const settings = await file.read();

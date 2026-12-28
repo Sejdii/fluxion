@@ -353,12 +353,13 @@ importers:
       '@fluxion/insight':
         specifier: workspace:*
         version: link:../insight
-      '@fluxion/workspace':
-        specifier: workspace:*
-        version: link:../workspace
       hono:
         specifier: ^5.0.4
         version: 5.0.4
+    devDependencies:
+      '@fluxion/workspace':
+        specifier: workspace:*
+        version: link:../workspace
 
   packages/pull-requests:
     dependencies:
