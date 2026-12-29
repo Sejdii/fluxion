@@ -36,7 +36,20 @@ It prints `Fluxion dashboard: <url>`. Save a screenshot of one metric, named by 
 node .claude/skills/verify/scripts/screenshot.mjs <url> "Pull requests" "PRs merged" <run>/prs-merged.png
 ```
 
-When the script fails it exits with 1 and still saves what the page showed, so an error state can be checked too; a wrong card title also lists the titles of that group. Open the PNG and look at it: layout, labels, numbers, empty or clipped areas. `--period Day|Week|Month|Year|Sprint` picks the period, and `--data` opens the data table and prints it. For a change that needs another click, a hover or a setting, copy the script to `.claude/skills/verify/scripts/steps.mjs`, add those steps, run the copy, and delete it.
+When the script fails it exits with 1 and still saves what the page showed, so an error state can be checked too; a wrong card title also lists the titles of that group. Open the PNG and look at it: layout, labels, numbers, empty or clipped areas. `--period Day|Week|Month|Year|Sprint` picks the period, and `--data` opens the data table and prints it.
+
+For a change that needs another click, a key press, a hover or a setting, write only those steps to `<run>/steps.mjs` and add `--steps <run>/steps.mjs`. They run after the metric has loaded and before the data and the screenshot. The default export gets `page`, `loaded()`, which waits until the dashboard has finished loading, and `expect`:
+
+```js
+export default async function ({ page, loaded, expect }) {
+  const band = (index) => page.locator('.chart .hover').nth(index);
+  await band(1).dragTo(band(3));
+  await loaded();
+  await expect(page.getByRole('button', { name: 'Zoom out' })).toBeVisible();
+}
+```
+
+To zoom, drag between `.chart .hover` bands, one band per period, as `e2e/chart-drag.ts` does, never between screen positions.
 
 ## 3. Verify the change
 

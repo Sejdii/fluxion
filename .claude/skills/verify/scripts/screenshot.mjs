@@ -1,18 +1,26 @@
+import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium, expect } from '@playwright/test';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { period: { type: 'string' }, data: { type: 'boolean' } },
+  options: { period: { type: 'string' }, data: { type: 'boolean' }, steps: { type: 'string' } },
 });
 const [url, group, metric, file] = positionals;
 if (!file) {
   console.error(
-    'usage: screenshot.mjs <url> <group> <metric> <file.png> [--period Day|Week|Month|Year|Sprint] [--data]',
+    'usage: screenshot.mjs <url> <group> <metric> <file.png> [--period Day|Week|Month|Year|Sprint] [--steps <file.mjs>] [--data]',
   );
   process.exit(1);
 }
+async function importSteps(stepsFile) {
+  const { default: steps } = await import(pathToFileURL(path.resolve(stepsFile)).href);
+  if (typeof steps !== 'function') throw new Error(`${stepsFile} must export a function as its default export`);
+  return steps;
+}
+const steps = values.steps && (await importSteps(values.steps));
 const LOAD_TIMEOUT = 300_000;
 const hiddenByScrolling = () =>
   Math.max(0, ...[...document.querySelectorAll('.stage')].map((stage) => stage.scrollHeight - stage.clientHeight));
@@ -58,6 +66,7 @@ try {
   }
   await row.click();
   await loaded();
+  if (steps) await steps({ page, loaded, expect });
   if (values.data) await printData();
   await save();
 } catch (error) {
