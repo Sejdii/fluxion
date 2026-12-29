@@ -22,6 +22,7 @@ export function weekdayGroupsOf({ days }: WeekdayRates, unit: string, day: Worki
   return days.map((rate) => groupOf(rate, unit, day));
 }
 
-export function leftOutLine({ nonWorking }: WeekdayRates): string | null {
-  return nonWorking ? `${counted(nonWorking, 'commit')} left out: committed on a non-working day` : null;
+export function leftOutLine({ nonWorking }: WeekdayRates, countUnit: string): string | null {
+  const noun = countUnit.replace(/s$/, '');
+  return nonWorking ? `${counted(nonWorking, noun)} left out: committed on a non-working day` : null;
 }

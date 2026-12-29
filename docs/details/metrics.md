@@ -194,7 +194,7 @@ values
 
 | Metric         | Unit    | Statistics                    | What it measures                                                    |
 | -------------- | ------- | ----------------------------- | ------------------------------------------------------------------- |
-| `linesChanged` | lines   | `total`, `perDay`             | Lines added plus lines deleted by the commits on the default branch |
+| `linesChanged` | lines   | `total`, `perDay`, `weekdays` | Lines added plus lines deleted by the commits on the default branch |
 | `commits`      | commits | `total`, `perDay`, `weekdays` | Commits that landed on the default branch, merge commits left out   |
 | `revertRate`   | share   | `share`                       | Percentage of those commits that are revert commits                 |
 | `agentCommits` | share   | `share`                       | Percentage of those commits that a coding agent worked on           |

@@ -28,10 +28,25 @@ test('commitsAndTheirDailyRateCarryTheDailyRatePerWeekday', async () => {
   expect(metricById(dashboard, 'commitsPerDay').panels).toMatchObject(panels);
 });
 
+test.each([
+  { id: 'linesChanged', title: 'Lines changed', total: 2 },
+  { id: 'linesAdded', title: 'Lines added', total: 2 },
+  { id: 'linesDeleted', title: 'Lines deleted', total: 0 },
+])('eachPartOfLinesChangedCarriesItsOwnLinesPerWeekday $id', async ({ id, title, total }) => {
+  const dashboard = await dashboardOf(['2026-03-02', '2026-03-09']);
+
+  const monday = { weekday: 'mon', dayCount: 2, total, dailyRate: total / 2 };
+  const rates = { days: expect.arrayContaining([monday]) };
+  const panels = [{ kind: 'weekday-rates', title, unit: 'lines/day', countUnit: 'lines', rates }];
+  expect(metricById(dashboard, id).panels).toMatchObject(panels);
+  expect(metricById(dashboard, `${id}PerDay`).panels).toMatchObject(panels);
+});
+
 test('noOtherMetricHasAPanel', async () => {
   const dashboard = await dashboardOf(['2026-03-02']);
 
-  expect(dashboard.metrics.filter(({ panels }) => panels).map(({ id }) => id)).toEqual(['commits', 'commitsPerDay']);
+  const withoutPanels = dashboard.metrics.filter(({ panels }) => !panels).map(({ id }) => id);
+  expect(withoutPanels).toEqual(['revertRate', 'agentCommits', 'totalLines']);
 });
 
 async function ratesOverAWeekendWith(workSchedule: typeof WEEKDAYS) {

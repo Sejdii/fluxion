@@ -1,5 +1,6 @@
 import { columns, NO_VALUE, scheduleLine, weekdayLabel, type Query } from '@fluxion/insight/cli';
 import type { GitMetricResult, WeekdayRate, WeekdayRates } from '#src/domain/index.ts';
+import { partLabel } from '#src/cli/part-label.ts';
 
 const TWO_DECIMALS = 2;
 
@@ -14,10 +15,15 @@ export function hasWeekdayRates(result: GitMetricResult): result is WeekdayRates
   return result.weekdayRates !== undefined;
 }
 
-export function formatWeekdaysTable(query: Query, { weekdayRates, unit, workSchedule }: WeekdayRatesResult): string {
+export function formatWeekdaysTable(
+  query: Query,
+  { weekdayRates, unit, workSchedule }: WeekdayRatesResult,
+  variant?: string,
+): string {
   const { days, nonWorking } = weekdayRates;
-  const note = nonWorking ? `left out, committed on a non-working day: ${nonWorking}\n` : '';
-  const heading = ['weekday', `${query.metric} (${unit})`, 'total', 'days'];
+  const [counted] = (unit ?? '').split('/');
+  const note = nonWorking ? `${counted} left out, committed on a non-working day: ${nonWorking}\n` : '';
+  const heading = ['weekday', `${partLabel(query, variant)} (${unit})`, 'total', 'days'];
   return `${scheduleLine(workSchedule)}${note}${columns([heading, ...days.map(cellsOf)])}`;
 }
 

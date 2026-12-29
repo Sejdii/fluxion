@@ -12,14 +12,15 @@ import { formatSizeTable } from '#src/cli/size-table.ts';
 import { formatWeekdaysJson, formatWeekdaysTable, hasWeekdayRates } from '#src/cli/weekdays-output.ts';
 
 function outputOf(result: GitMetricResult, { query, json }: Asked, options: DeclaredMetricOption[]): string {
+  const variant = chosenVariant(options, query);
+  const named = variant && !variant.isDefault ? variant.value : undefined;
   if (hasWeekdayRates(result)) {
-    return json ? formatWeekdaysJson(query, result) : formatWeekdaysTable(query, result);
+    return json ? formatWeekdaysJson(query, result) : formatWeekdaysTable(query, result, named);
   }
   if (json) return formatJson(query, result);
   if (isSizeMetric(query.metric)) return formatSizeTable(query, result);
-  const variant = chosenVariant(options, query);
   if (!variant && !hasLines(result)) return formatRowsTable(query, result);
-  return formatLinesTable(query, result, variant && !variant.isDefault ? variant.value : undefined);
+  return formatLinesTable(query, result, named);
 }
 
 function noRateNote({ rows }: GitMetricResult): string | null {

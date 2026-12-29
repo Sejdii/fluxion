@@ -2,7 +2,7 @@ import { OVERALL_LABEL, UsageError, WEEKDAYS_STATISTIC } from '@fluxion/insight'
 import type { GitMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
 
 export function statisticsOf(definition: GitMetricDefinition): readonly string[] {
-  const weekdays = 'weekdayBreakdown' in definition && definition.weekdayBreakdown;
+  const weekdays = 'dailyRate' in definition;
   return [...definition.statistics, ...(weekdays ? [WEEKDAYS_STATISTIC] : [])];
 }
 

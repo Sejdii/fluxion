@@ -1,5 +1,6 @@
 import { columns, periodCell, rateCell, scheduleLine, valueCell, type Query } from '@fluxion/insight/cli';
 import type { GitMetricResult } from '#src/domain/index.ts';
+import { partLabel } from '#src/cli/part-label.ts';
 
 const ONE_DECIMAL = 10;
 
@@ -8,8 +9,7 @@ export function hasLines({ rows }: GitMetricResult): boolean {
 }
 
 export function formatLinesTable(query: Query, result: GitMetricResult, variant?: string): string {
-  const name = variant ? `${query.metric}[${variant}]` : query.metric;
-  const heading = `${name} (${result.unit ?? 'lines'})`;
+  const heading = `${partLabel(query, variant)} (${result.unit ?? 'lines'})`;
   const cells = [
     ['period', heading, 'added', 'deleted', 'n'],
     ...result.rows.map((row) => [

@@ -67,3 +67,15 @@ test('theWeekdayBreakdownAppearsUnderTheCommitsChart', async ({ page }) => {
 
   await expect(page.getByRole('figure', { name: 'Commits by weekday' })).toBeVisible();
 });
+
+test('theWeekdayBreakdownFollowsTheLinesSwitch', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  await expect(page.getByRole('figure', { name: 'Lines changed by weekday' })).toBeVisible();
+  const lines = page.getByRole('group', { name: 'Lines' });
+
+  await lines.getByRole('button', { name: 'Added' }).click();
+  await expect(page.getByRole('figure', { name: 'Lines added by weekday' })).toBeVisible();
+  await lines.getByRole('button', { name: 'Deleted' }).click();
+  await expect(page.getByRole('figure', { name: 'Lines deleted by weekday' })).toBeVisible();
+});

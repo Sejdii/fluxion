@@ -107,8 +107,8 @@ function sizeView({ Stat }: WebKit): ViewDrawer {
 }
 
 const WEEKDAY_RATES: MetricPanelDrawer<GitMetricPanel> = {
-  body: ({ rates, unit }, { metric, day }) => (
-    <WeekdayRatesFigure title={metric.chart?.title ?? metric.presentation.name} rates={rates} unit={unit} day={day} />
+  body: ({ title, rates, unit, countUnit }, { day }) => (
+    <WeekdayRatesFigure title={title} rates={rates} unit={unit} countUnit={countUnit} day={day} />
   ),
 };
 

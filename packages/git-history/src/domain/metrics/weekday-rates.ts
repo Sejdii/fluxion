@@ -38,6 +38,7 @@ export function weekdayRatesOf(
   const timeZone = calendarZoneOf(calendar.schedule);
   const dated = commits.map((commit) => ({ commit, date: calendarDateOf(commit.committedAt, timeZone) }));
   const working = dated.filter(({ date }) => calendar.isWorkingDate(date));
+  const nonWorking = dated.filter(({ date }) => !calendar.isWorkingDate(date));
   const dates = countedDates(range, today, calendar);
   const days = weekdaysOf(calendar.schedule).map((weekday) => {
     const dayCount = dates.filter((date) => weekdayOfDate(date) === weekday).length;
@@ -45,5 +46,5 @@ export function weekdayRatesOf(
     const rate = dailyRate(total, dayCount);
     return { weekday, dayCount, total, ...(rate === undefined ? {} : { dailyRate: rate }) };
   });
-  return { days, ...(calendar.schedule ? { nonWorking: dated.length - working.length } : {}) };
+  return { days, ...(calendar.schedule ? { nonWorking: value(nonWorking.map(({ commit }) => commit)) } : {}) };
 }

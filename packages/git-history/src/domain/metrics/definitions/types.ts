@@ -45,7 +45,6 @@ export interface SummedCommitMetric extends CommitMetricBase {
   view?: never;
   chart: { title: string; variantSwitch?: { label: string; ownLabel: string } };
   variants?: readonly CommitVariant[];
-  weekdayBreakdown?: true;
 }
 
 export interface WholeRangeCommitMetric extends CommitMetricBase {
@@ -54,7 +53,6 @@ export interface WholeRangeCommitMetric extends CommitMetricBase {
   variants?: never;
   chart?: never;
   view?: CommitShareView;
-  weekdayBreakdown?: never;
 }
 
 export type CommitMetricDefinition = SummedCommitMetric | WholeRangeCommitMetric;
