@@ -10,13 +10,13 @@ export async function centreOf(page: Page, index: number): Promise<{ x: number; 
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-export async function pressOn(page: Page, index: number): Promise<void> {
+async function pressOn(page: Page, index: number): Promise<void> {
   const { x, y } = await centreOf(page, index);
   await page.mouse.move(x, y);
   await page.mouse.down();
 }
 
-export async function moveTo(page: Page, index: number): Promise<void> {
+async function moveTo(page: Page, index: number): Promise<void> {
   const { x, y } = await centreOf(page, index);
   await page.mouse.move(x, y, { steps: 5 });
 }

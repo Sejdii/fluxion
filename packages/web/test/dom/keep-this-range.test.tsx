@@ -8,7 +8,7 @@ import { aGroup } from '#test/builders/group.ts';
 import { renderApp } from '#test/dom/mount-app.tsx';
 import { pending } from '#test/dom/pending.ts';
 import { selectedRow } from '#test/dom/rail.ts';
-import { dragAcrossTheChart } from '#test/dom/zoom.ts';
+import { dragAcrossTheChart, zoomOutButton } from '#test/dom/zoom.ts';
 import { byGroup } from '#test/fake-source.ts';
 
 const firstZoom = '2026-03-01 to 2026-04-30';
@@ -62,7 +62,6 @@ async function zoomedIn(
 }
 
 const keepButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Keep this range' });
-const zoomOutButton = () => screen.queryByRole<HTMLButtonElement>('button', { name: 'Zoom out' });
 
 test('keepingTheRangeClosesTheZoomOutButton', async () => {
   const { user } = await zoomedIn();
