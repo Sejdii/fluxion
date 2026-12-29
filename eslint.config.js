@@ -101,6 +101,15 @@ const builtPortDoubles = `/^InMemory(${[
 ].join('|')})$/`;
 const portDoublesInTests = [{ selector: `NewExpression[callee.name=${builtPortDoubles}]`, message: NO_PORT_DOUBLE }];
 
+const NO_PAGE_SEARCH =
+  'Hold the element in a ref instead of searching the page for it. If React did not render it, disable this line with that reason.';
+const pageSearchInWeb = [
+  {
+    selector: 'CallExpression[callee.property.name=/^(querySelector|querySelectorAll|closest)$/]',
+    message: NO_PAGE_SEARCH,
+  },
+];
+
 const NO_BEHAVIOUR = 'The index offers behaviour only through use cases. Export only types from a feature.';
 const fromBehaviour = '[source.value=/features\\u002F/]';
 const behaviourInIndex = [
@@ -188,6 +197,10 @@ export default defineConfig(
   {
     files: ['packages/pull-requests/src/domain/index.ts'],
     rules: { 'no-restricted-syntax': ['error', ...bannedInDomain, ...behaviourInIndex] },
+  },
+  {
+    files: ['packages/web/src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', ...pageSearchInWeb] },
   },
   {
     files: [
