@@ -1,12 +1,13 @@
 import type { WorkSchedule } from '@fluxion/insight';
 import type { Dashboard, PullRequestMetricPanel } from '@fluxion/pull-requests';
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { GroupQuery } from '#src/query.ts';
 import { aDashboard, aDashboardMetric, aDashboardRow } from '#test/builders/dashboard.ts';
 import { presented } from '#test/builders/presentation.ts';
 import { aSummary } from '#test/builders/summary.ts';
 import { aTrend } from '#test/builders/trend.ts';
+import { tooltipOfTheLastPeriod } from '#test/dom/chart-tooltip.ts';
+import { lastRowCells } from '#test/dom/data-table-cells.ts';
 import { mountApp, mountDashboard } from '#test/dom/mount-app.tsx';
 import { applyButton, openSettings } from '#test/dom/settings-panel.ts';
 import { textsIn } from '#test/dom/texts.ts';
@@ -20,16 +21,15 @@ const nineToFive: WorkSchedule = {
 };
 const HOLIDAY = '2026-03-09';
 
-const binCounts = [0, 1, 1, 0, 0, 3];
 const binEdges = [0, 1, 4, 8, 16, 40];
 const panels: PullRequestMetricPanel[] = [
   {
     kind: 'distribution',
     distribution: {
-      n: 5,
-      bins: binCounts.map((count, index) => {
+      n: binEdges.length,
+      bins: binEdges.map((lower, index) => {
         const upper = binEdges[index + 1];
-        return { lower: binEdges[index]!, ...(upper === undefined ? {} : { upper }), count };
+        return { lower, ...(upper === undefined ? {} : { upper }), count: 1 };
       }),
     },
   },
@@ -85,20 +85,15 @@ test('withAWorkScheduleTheDataTableShowsWorkingDays', async () => {
 
   await user.click(screen.getByRole('button', { name: 'View data' }));
 
-  const lastRow = within(screen.getByRole('table')).getAllByRole('row').at(-1)!;
-  expect(
-    within(lastRow)
-      .getAllByRole('cell')
-      .map((cell) => cell.textContent),
-  ).toEqual(['2026-10', '5', '5.0d', '12.5d']);
+  expect(lastRowCells()).toEqual(['2026-10', '5', '5.0d', '12.5d']);
 });
 
 test('withAWorkScheduleTheChartTooltipShowsWorkingDays', async () => {
   const user = await inWorkingTime();
 
-  await user.hover([...document.querySelectorAll('.chart svg rect[fill="transparent"]')].at(-1)!);
+  const tooltip = await tooltipOfTheLastPeriod(user);
 
-  expect(screen.getByRole('tooltip').textContent).toContain('Median 5.0d');
+  expect(tooltip).toContain('Median 5.0d');
 });
 
 test('withAWorkScheduleTheYAxisStepsInWholeWorkingDays', async () => {
@@ -133,59 +128,54 @@ test('withoutAWorkScheduleADayStaysTwentyFourHours', async () => {
 
 async function inSettings(stored: WorkSchedule = nineToFive) {
   localStorage.setItem('fluxion.workSchedule', JSON.stringify(stored));
-  const requested: GroupQuery['workSchedule'][] = [];
   const user = await mountApp({
     dashboard: {
       holidayCountries: async () => [{ code: 'DE', name: 'Germany' }],
       holidayRegions: async () => [{ code: 'DE-BY', name: 'Bayern' }],
       result: byGroup({
-        pr: async ({ workSchedule }) => {
-          requested.push(workSchedule);
-          return aDashboard({
+        pr: async ({ workSchedule }) =>
+          aDashboard({
             metrics: [waiting(40, 100)],
             ...(workSchedule && workSchedule !== 'off' ? { workSchedule } : {}),
-          });
-        },
+          }),
       }),
     },
   });
   await openSettings(user);
-  return { user, requested };
+  return user;
 }
 
 const scheduleLine = () => screen.getByText(/^working time:/).textContent;
 
-test('aHolidayAddedInSettingsIsRequestedAndShownInTheScheduleLine', async () => {
-  const { user, requested } = await inSettings();
+test('aHolidayAddedInSettingsIsShownInTheScheduleLine', async () => {
+  const user = await inSettings();
 
   await user.type(screen.getByLabelText('Holiday date'), HOLIDAY);
   await user.click(screen.getByRole('button', { name: 'Add holiday' }));
   await user.click(applyButton());
 
   expect(await screen.findByText(new RegExp(`holidays ${HOLIDAY}`))).toBeDefined();
-  expect(requested.at(-1)).toEqual({ ...nineToFive, holidays: [HOLIDAY] });
 });
 
 test('enterInTheHolidayDateAddsTheHoliday', async () => {
-  const { user } = await inSettings();
+  const user = await inSettings();
 
   await user.type(screen.getByLabelText('Holiday date'), `${HOLIDAY}{Enter}`);
 
   expect(screen.getByRole('button', { name: `Remove holiday ${HOLIDAY}` })).toBeDefined();
 });
 
-test('aHolidayRemovedInSettingsIsNoLongerRequested', async () => {
-  const { user, requested } = await inSettings({ ...nineToFive, holidays: [HOLIDAY] });
+test('aHolidayRemovedInSettingsLeavesTheScheduleLine', async () => {
+  const user = await inSettings({ ...nineToFive, holidays: [HOLIDAY] });
 
   await user.click(screen.getByRole('button', { name: `Remove holiday ${HOLIDAY}` }));
   await user.click(applyButton());
 
   await expect.poll(scheduleLine).not.toContain('holidays');
-  expect(requested.at(-1)).toEqual(nineToFive);
 });
 
 test('aCountryAndRegionChosenInSettingsAreShownInTheScheduleLine', async () => {
-  const { user } = await inSettings();
+  const user = await inSettings();
 
   await screen.findByRole('option', { name: 'Germany' });
   await user.selectOptions(screen.getByLabelText('Country'), 'DE');

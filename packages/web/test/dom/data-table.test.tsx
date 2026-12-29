@@ -1,5 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { lastRowCells } from '#test/dom/data-table-cells.ts';
 import { comments, merged, size } from '#test/dom/monthly-metrics.ts';
 import { mountDashboard } from '#test/dom/mount-app.tsx';
 
@@ -7,13 +8,6 @@ async function viewingData(metric: typeof size) {
   const user = await mountDashboard({ metrics: [metric] });
   await user.click(screen.getByRole('button', { name: 'View data' }));
   return user;
-}
-
-function lastRowCells(): (string | null)[] {
-  const row = within(screen.getByRole('table')).getAllByRole('row').at(-1)!;
-  return within(row)
-    .getAllByRole('cell')
-    .map((cell) => cell.textContent);
 }
 
 test('viewDataShowsExactValuesPerPeriod', async () => {

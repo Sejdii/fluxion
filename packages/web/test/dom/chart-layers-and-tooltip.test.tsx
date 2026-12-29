@@ -1,15 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { tooltipOfTheLastPeriod } from '#test/dom/chart-tooltip.ts';
 import { comments, size } from '#test/dom/monthly-metrics.ts';
 import { mountDashboard } from '#test/dom/mount-app.tsx';
 
 const layer = (name: string) =>
   within(screen.getByRole('group', { name: 'Chart layers' })).getByRole('button', { name });
-
-async function tooltipOfTheLastPeriod(user: Awaited<ReturnType<typeof mountDashboard>>) {
-  await user.hover([...document.querySelectorAll('.chart svg rect[fill="transparent"]')].at(-1)!);
-  return screen.getByRole('tooltip').textContent;
-}
 
 test('theTooltipMarksThePeriodInProgress', async () => {
   const user = await mountDashboard({ metrics: [size] });
