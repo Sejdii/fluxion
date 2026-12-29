@@ -7,8 +7,12 @@ if (!file) {
   process.exit(1);
 }
 const LOAD_TIMEOUT = 300_000;
+const hiddenByScrolling = () =>
+  Math.max(0, ...[...document.querySelectorAll('.stage')].map((stage) => stage.scrollHeight - stage.clientHeight));
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const WIDTH = 1440;
+const HEIGHT = 900;
+const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: 'reduce' });
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
@@ -25,6 +29,7 @@ try {
   }
   await row.click();
   await page.waitForLoadState('networkidle');
+  await page.setViewportSize({ width: WIDTH, height: HEIGHT + (await page.evaluate(hiddenByScrolling)) });
   await page.screenshot({ path: file, fullPage: true });
   console.log(`Saved ${file}`);
 } catch (error) {
