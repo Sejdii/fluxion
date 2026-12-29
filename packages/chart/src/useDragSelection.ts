@@ -11,6 +11,7 @@ export interface Span {
 export interface DragSelection {
   selected: Span | null;
   isDragged(): boolean;
+  isPressed(): boolean;
   start(event: ReactPointerEvent<SVGElement>, indexAt: (x: number) => number): void;
 }
 
@@ -24,6 +25,7 @@ interface Drag {
   onDragged(): void;
   onChange(span: Span | null): void;
   onRelease(span: Span): void;
+  onFinish(): void;
 }
 
 function listen(listeners: Partial<{ [Name in keyof WindowEventMap]: (event: WindowEventMap[Name]) => void }>) {
@@ -32,11 +34,12 @@ function listen(listeners: Partial<{ [Name in keyof WindowEventMap]: (event: Win
   return () => entries.forEach(([name, listener]) => window.removeEventListener(name, listener));
 }
 
-function trackDrag({ startX, periodAt, onDragged, onChange, onRelease }: Drag): () => void {
+function trackDrag({ startX, periodAt, onDragged, onChange, onRelease, onFinish }: Drag): () => void {
   const from = periodAt(startX);
   let span: Span | null = null;
   const finish = () => {
     unlisten();
+    onFinish();
     onChange(null);
   };
   const unlisten = listen({
@@ -65,6 +68,7 @@ function trackDrag({ startX, periodAt, onDragged, onChange, onRelease }: Drag): 
 export function useDragSelection(selection: PeriodSelection | undefined): DragSelection {
   const [selected, setSelected] = useState<Span | null>(null);
   const dragged = useRef(false);
+  const pressed = useRef(false);
   const stop = useRef<() => void>(() => undefined);
   useEffect(() => () => stop.current(), []);
 
@@ -74,14 +78,16 @@ export function useDragSelection(selection: PeriodSelection | undefined): DragSe
     if (!selection || !svg || event.pointerType !== 'mouse' || event.button !== 0) return;
     event.preventDefault();
     stop.current();
+    pressed.current = true;
     stop.current = trackDrag({
       startX: event.clientX,
       periodAt: (clientX) => indexAt(clientX - svg.getBoundingClientRect().left),
       onDragged: () => (dragged.current = true),
       onChange: setSelected,
+      onFinish: () => (pressed.current = false),
       onRelease: ({ first, last }) => selection.onSelect(first, last, false),
     });
   };
 
-  return { selected, isDragged: () => dragged.current, start };
+  return { selected, isDragged: () => dragged.current, isPressed: () => pressed.current, start };
 }

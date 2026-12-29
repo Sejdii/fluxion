@@ -11,17 +11,23 @@ interface Place {
   anchor: number | null;
 }
 
+export interface Said {
+  text: string;
+  count: number;
+}
+
 export interface Cursor {
   index: number | null;
   span: Span | null;
-  message: string;
+  said: Said;
+  drop(): void;
   focus(): void;
   blur(): void;
   press(event: KeyboardEvent): void;
 }
 
 export interface CursorOptions {
-  dragging: boolean;
+  isDragging(): boolean;
   onMove(): void;
 }
 
@@ -72,13 +78,13 @@ interface Keyboard {
   props: ChartProps;
   place: Place;
   setPlace(place: Place): void;
-  setMessage(message: string): void;
+  say(text: string): void;
   onMove(): void;
 }
 
-function moveTo({ props, setPlace, setMessage, onMove }: Keyboard, selection: PeriodSelection, next: Place): void {
+function moveTo({ props, setPlace, say, onMove }: Keyboard, selection: PeriodSelection, next: Place): void {
   setPlace(next);
-  setMessage(placeMessage(props, selection, next));
+  say(placeMessage(props, selection, next));
   onMove();
 }
 
@@ -90,40 +96,48 @@ function movedBy(event: KeyboardEvent, place: Place, last: number): Place | null
 }
 
 function pressed(keyboard: Keyboard, selection: PeriodSelection, event: KeyboardEvent): void {
-  const { props, place, setPlace, setMessage } = keyboard;
+  const { props, place, setPlace, say } = keyboard;
   const next = movedBy(event, place, props.periods.length - 1);
   if (next) moveTo(keyboard, selection, next);
   else if (event.key === 'Enter') {
     setPlace({ ...place, anchor: null });
-    setMessage(enter(props, selection, place));
+    say(enter(props, selection, place));
   } else return;
   event.preventDefault();
 }
 
-export function useCursor(props: ChartProps, { dragging, onMove }: CursorOptions): Cursor {
+function useSaid(): [Said, (text: string) => void] {
+  const [said, setSaid] = useState<Said>({ text: '', count: 0 });
+  return [said, (text) => setSaid(({ count }) => ({ text, count: count + 1 }))];
+}
+
+export function useCursor(props: ChartProps, { isDragging, onMove }: CursorOptions): Cursor {
   const periods = props.periods.map((period) => period.period).join();
   const latest: Place = { periods, index: props.periods.length - 1, anchor: null };
   const [saved, setPlace] = useState(latest);
   const [focused, setFocused] = useState(false);
-  const [message, setMessage] = useState('');
+  const [said, say] = useSaid();
   const place = saved.periods === periods ? saved : latest;
-  const keyboard = { props, place, setPlace, setMessage, onMove };
+  const keyboard = { props, place, setPlace, say, onMove };
+  const drop = () => setPlace({ ...place, anchor: null });
 
   return {
     index: focused ? place.index : null,
     span: spanOf(place),
-    message,
+    said,
+    drop,
     focus() {
       setFocused(true);
-      setMessage(periodMessage(props, place.index));
+      say(periodMessage(props, place.index));
+      onMove();
     },
     blur() {
       setFocused(false);
-      setPlace({ ...place, anchor: null });
-      setMessage('');
+      drop();
+      say('');
     },
     press(event) {
-      if (props.selection && !dragging && !isShortcut(event)) pressed(keyboard, props.selection, event);
+      if (props.selection && !isDragging() && !isShortcut(event)) pressed(keyboard, props.selection, event);
     },
   };
 }

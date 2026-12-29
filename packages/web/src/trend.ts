@@ -21,7 +21,7 @@ export interface TrendView {
   note: string | null;
 }
 
-const PERIOD_UNITS: Record<QueryPeriod, string> = {
+export const PERIOD_UNITS: Record<QueryPeriod, string> = {
   daily: 'day',
   weekly: 'week',
   monthly: 'month',

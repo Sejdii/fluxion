@@ -30,7 +30,7 @@ export function CursorLayer({ label, cursor, layerRef }: CursorLayerProps) {
         {INSTRUCTIONS}
       </span>
       <span className="sr-only" aria-live="polite">
-        {cursor.message}
+        <span key={cursor.said.count}>{cursor.said.text}</span>
       </span>
     </>
   );

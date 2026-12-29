@@ -70,7 +70,12 @@ function plotScaleOf(props: ChartProps, layers: Layers): Scale {
 function Bands({ periods, frame, onHover, selectedPeriod, onSelectPeriod, drag, cursor }: ChartProps & BandsProps) {
   const select = onSelectPeriod && ((period: string) => (drag.isDragged() ? undefined : onSelectPeriod(period)));
   return (
-    <g onPointerDown={(event) => drag.start(event, (x) => indexAt(frame, periods.length, x))}>
+    <g
+      onPointerDown={(event) => {
+        cursor.drop();
+        drag.start(event, (x) => indexAt(frame, periods.length, x));
+      }}
+    >
       <HoverBands
         keys={periods.map((period) => period.period)}
         frame={frame}
@@ -210,7 +215,7 @@ export function Chart(props: ChartProps) {
   const [replays, setReplays] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
   const drag = useDragSelection(props.selection);
-  const cursor = useCursor(props, { dragging: drag.selected !== null, onMove: () => setHovered(null) });
+  const cursor = useCursor(props, { isDragging: drag.isPressed, onMove: () => setHovered(null) });
   return (
     <div className="chart">
       <Toolbar

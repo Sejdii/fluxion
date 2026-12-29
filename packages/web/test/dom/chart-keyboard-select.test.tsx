@@ -33,7 +33,6 @@ test('enterSelectsThePeriodUnderTheCursorAsAClickDoes', async () => {
   await user.keyboard('{Enter}');
 
   expect(bandOfMay().getAttribute('aria-pressed')).toBe('true');
-  expect(announced()).toContain('2026-05 selected');
 });
 
 test('enterAgainUnselectsThePeriod', async () => {
@@ -42,5 +41,20 @@ test('enterAgainUnselectsThePeriod', async () => {
   await user.keyboard('{Enter}{Enter}');
 
   expect(bandOfMay().getAttribute('aria-pressed')).toBe('false');
+});
+
+test('aPeriodSelectedWithEnterIsAnnounced', async () => {
+  const user = await opened();
+
+  await user.keyboard('{Enter}');
+
+  expect(announced()).toContain('2026-05 selected');
+});
+
+test('aPeriodUnselectedWithEnterIsAnnounced', async () => {
+  const user = await opened();
+
+  await user.keyboard('{Enter}{Enter}');
+
   expect(announced()).toContain('2026-05 no longer selected');
 });

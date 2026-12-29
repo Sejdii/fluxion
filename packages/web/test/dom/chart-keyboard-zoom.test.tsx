@@ -4,7 +4,7 @@ import type { GroupQuery } from '#src/query.ts';
 import { aDashboard, aDashboardMetric, aDashboardRow } from '#test/builders/dashboard.ts';
 import { announced, chartCursor, focusTheChart } from '#test/dom/chart-cursor.ts';
 import { mountApp } from '#test/dom/mount-app.tsx';
-import { drag, dragHighlight, moveTo, pressOn } from '#test/dom/zoom.ts';
+import { drag, dragHighlight, moveTo, pressOn, release } from '#test/dom/zoom.ts';
 import { byGroup } from '#test/fake-source.ts';
 
 const months = Array.from({ length: 12 }, (_, index) => `2026-${String(index + 1).padStart(2, '0')}`);
@@ -178,4 +178,42 @@ test('chartKeysAreIgnoredWhileADragIsInProgress', async () => {
   await user.keyboard('{Shift>}{ArrowLeft}{/Shift}');
 
   expect(dragHighlight()?.textContent).toBe('2026-03-01 → 2026-05-31');
+});
+
+test('chartKeysAreIgnoredFromTheMomentTheMouseIsPressed', async () => {
+  const user = await opened();
+  await pressOn(user, 2);
+
+  await user.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+
+  expect(dragHighlight()).toBeNull();
+});
+
+test('pressingTheMouseOnTheChartDropsTheKeyboardSelection', async () => {
+  const user = await opened();
+  await user.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+
+  await pressOn(user, 2);
+  await release(user);
+
+  expect(dragHighlight()).toBeNull();
+});
+
+test('repeatingAMessageAnnouncesItAgain', async () => {
+  const user = await opened();
+  await user.keyboard('{Enter}');
+  const first = screen.getByText('Select at least two periods to zoom');
+
+  await user.keyboard('{Enter}');
+
+  expect(screen.getByText('Select at least two periods to zoom')).not.toBe(first);
+});
+
+test('focusingTheChartShowsTheCursorTooltipOverARestingMouse', async () => {
+  const user = await mountApp({ dashboard: { result: byGroup({ pr: async (query) => answerTo(query) }) } });
+  await moveTo(user, 2);
+
+  focusTheChart();
+
+  expect(screen.getByRole('tooltip').textContent).toContain('2026-12');
 });

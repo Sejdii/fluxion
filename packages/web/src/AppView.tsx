@@ -244,7 +244,9 @@ function AppSprintPanel({ state }: { state: DashboardState & DashboardActions })
   );
 }
 
-function ZoomControls({ state, followUp, onKeepRange }: PaneProps & { onKeepRange(): void }) {
+type ZoomControlsProps = Pick<PaneProps, 'state' | 'followUp'> & { onKeepRange(): void };
+
+function ZoomControls({ state, followUp, onKeepRange }: ZoomControlsProps) {
   return (
     <>
       {state.zoomHistory.length > 0 ? (
@@ -280,7 +282,7 @@ export function AppView({ state }: { state: DashboardState & DashboardActions })
       <PanelStrips panels={showing?.panels} session={state.productSessions.get(state.activeGroup ?? '')} />
       <AppSprintPanel state={state} />
       <AppBody state={state} landing={landing} followUp={followUp} />
-      <ZoomControls {...{ state, landing, followUp }} onKeepRange={keepRange} />
+      <ZoomControls {...{ state, followUp }} onKeepRange={keepRange} />
       <ProductOverlays state={state} />
       <AppAgentListDrawer state={state} />
     </div>
