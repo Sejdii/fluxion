@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Grid, PeriodLabels } from '#src/Axes.tsx';
+import { CursorLayer, KeyHint } from '#src/CursorLayer.tsx';
 import { indexAt, maxOf, PLOT_MARGIN, xOf, type Frame } from '#src/geometry.ts';
 import { HoverBands } from '#src/HoverBands.tsx';
 import { Behind, captionsOf } from '#src/Layers.tsx';
@@ -11,7 +12,8 @@ import { Toolbar } from '#src/Toolbar.tsx';
 import { Tooltip } from '#src/Tooltip.tsx';
 import { TrendBehind, TrendInFront, trendCaptionsOf, trendPeakOf, trendTopOf } from '#src/Trend.tsx';
 import type { ChartPeriod, ChartProps, Layers } from '#src/types.ts';
-import { useDragSelection, type DragSelection } from '#src/useDragSelection.ts';
+import { useCursor, type Cursor } from '#src/useCursor.ts';
+import { useDragSelection, type DragSelection, type Span } from '#src/useDragSelection.ts';
 import { useSize, type Size } from '#src/useSize.ts';
 
 const DEFAULT_LAYERS: Layers = {
@@ -40,12 +42,14 @@ interface DrawingProps extends ChartProps {
   layers: Layers;
   onHover(index: number | null): void;
   drag: DragSelection;
+  cursor: Cursor;
 }
 
 interface BandsProps {
   frame: Frame;
   onHover(index: number | null): void;
   drag: DragSelection;
+  cursor: Cursor;
 }
 
 interface HoverProps {
@@ -63,7 +67,7 @@ function plotScaleOf(props: ChartProps, layers: Layers): Scale {
   return scaleOf(peak, props.unit, props.dayHours);
 }
 
-function Bands({ periods, frame, onHover, selectedPeriod, onSelectPeriod, drag }: ChartProps & BandsProps) {
+function Bands({ periods, frame, onHover, selectedPeriod, onSelectPeriod, drag, cursor }: ChartProps & BandsProps) {
   const select = onSelectPeriod && ((period: string) => (drag.isDragged() ? undefined : onSelectPeriod(period)));
   return (
     <g onPointerDown={(event) => drag.start(event, (x) => indexAt(frame, periods.length, x))}>
@@ -72,21 +76,21 @@ function Bands({ periods, frame, onHover, selectedPeriod, onSelectPeriod, drag }
         frame={frame}
         onHover={onHover}
         selected={selectedPeriod}
+        cursor={cursor.index}
         onSelect={select}
       />
     </g>
   );
 }
 
-function DragHighlight({ drag, frame, periods, selection }: ChartProps & { drag: DragSelection; frame: Frame }) {
-  if (!drag.selected || !selection) return null;
-  const { first, last } = drag.selected;
+function Highlight({ span, frame, periods, selection }: ChartProps & { span: Span | null; frame: Frame }) {
+  if (!span || !selection) return null;
   return (
     <SelectionHighlight
-      span={drag.selected}
+      span={span}
       count={periods.length}
       frame={frame}
-      label={selection.describe(first, last)}
+      label={selection.describe(span.first, span.last)}
     />
   );
 }
@@ -121,7 +125,7 @@ function Drawing({ size, layers, onHover, ...props }: DrawingProps) {
       {props.kind === 'line' ? <LineSeries {...series} /> : <BarSeries {...series} />}
       {trend ? <TrendInFront {...trend} /> : null}
       <Bands {...props} frame={frame} onHover={onHover} />
-      <DragHighlight {...props} frame={frame} />
+      <Highlight {...props} frame={frame} span={props.drag.selected ?? props.cursor.span} />
     </svg>
   );
 }
@@ -179,12 +183,34 @@ function HoverTooltip({ size, layers, hovered, ...props }: ChartProps & HoverPro
   );
 }
 
-export function Chart(props: ChartProps) {
+interface PlotProps extends ChartProps {
+  layers: Layers;
+  replays: number;
+  cursor: Cursor;
+  drag: DragSelection;
+  hovered: number | null;
+  onHover(index: number | null): void;
+}
+
+function Plot({ replays, hovered, ...props }: PlotProps) {
   const [ref, size] = useSize();
+  const { layers, cursor, drag } = props;
+  const selecting = drag.selected !== null || cursor.span !== null;
+  return (
+    <div className="plot" ref={ref}>
+      <Drawing key={replays} {...props} size={size} />
+      {props.selection ? <CursorLayer label={props.label} cursor={cursor} layerRef={props.cursorRef} /> : null}
+      <HoverTooltip {...props} size={size} layers={layers} hovered={selecting ? null : (hovered ?? cursor.index)} />
+    </div>
+  );
+}
+
+export function Chart(props: ChartProps) {
   const [layers, setLayers] = useState<Layers>(() => ({ ...DEFAULT_LAYERS, ...props.initialLayers }));
   const [replays, setReplays] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
   const drag = useDragSelection(props.selection);
+  const cursor = useCursor(props, { dragging: drag.selected !== null, onMove: () => setHovered(null) });
   return (
     <div className="chart">
       <Toolbar
@@ -195,10 +221,8 @@ export function Chart(props: ChartProps) {
         onChange={setLayers}
         onReplay={() => setReplays(replays + 1)}
       />
-      <div className="plot" ref={ref}>
-        <Drawing key={replays} {...props} size={size} layers={layers} onHover={setHovered} drag={drag} />
-        <HoverTooltip {...props} size={size} layers={layers} hovered={drag.selected ? null : hovered} />
-      </div>
+      <Plot {...props} {...{ layers, replays, drag, cursor, hovered }} onHover={setHovered} />
+      {cursor.index === null ? null : <KeyHint />}
       <Captions
         kind={props.kind}
         layers={layers}

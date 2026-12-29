@@ -1,13 +1,13 @@
 interface ZoomPillProps {
   disabled: boolean;
-  onZoomOut(): void;
+  onZoomOut(byKeyboard: boolean): void;
   onKeepRange(): void;
 }
 
 export function ZoomPill({ disabled, onZoomOut, onKeepRange }: ZoomPillProps) {
   return (
     <div className="zoom-pill">
-      <button type="button" className="zoom-out" disabled={disabled} onClick={onZoomOut}>
+      <button type="button" className="zoom-out" disabled={disabled} onClick={(event) => onZoomOut(event.detail === 0)}>
         <span aria-hidden="true">⤢</span>
         Zoom out
       </button>

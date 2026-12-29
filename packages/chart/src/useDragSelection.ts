@@ -79,7 +79,7 @@ export function useDragSelection(selection: PeriodSelection | undefined): DragSe
       periodAt: (clientX) => indexAt(clientX - svg.getBoundingClientRect().left),
       onDragged: () => (dragged.current = true),
       onChange: setSelected,
-      onRelease: ({ first, last }) => selection.onSelect(first, last),
+      onRelease: ({ first, last }) => selection.onSelect(first, last, false),
     });
   };
 
