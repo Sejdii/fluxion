@@ -86,7 +86,7 @@ interface Reading {
   value: CommitValue;
   detailOf?: PeriodMeasure['detailOf'];
   marksPartial: boolean;
-  weekdays?: { unit: string; count: CommitCount };
+  weekdayBreakdown?: { unit: string; count: CommitCount };
 }
 
 function summaryOfTotals(
@@ -128,8 +128,8 @@ function metricOf(
   return { id, unit, statistics, rows: rows.map(shown), singleValue: shown(singleValue), trend };
 }
 
-function weekdaysOfReading({ weekdayBreakdown, dailyRate: rate }: SummedCommitMetric, count: CommitCount) {
-  return weekdayBreakdown ? { weekdays: { unit: rate.unit, count } } : {};
+function weekdayBreakdownOfReading({ weekdayBreakdown, dailyRate: rate }: SummedCommitMetric, count: CommitCount) {
+  return weekdayBreakdown ? { weekdayBreakdown: { unit: rate.unit, count } } : {};
 }
 
 function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate: Reading }[] {
@@ -138,7 +138,7 @@ function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate:
   return readingsOf(definition).map((reading) => ({
     total: {
       ...shared,
-      ...weekdaysOfReading(definition, reading.value),
+      ...weekdayBreakdownOfReading(definition, reading.value),
       id: reading.id,
       unit,
       presentation: reading.presentation,
@@ -147,7 +147,7 @@ function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate:
     },
     rate: {
       ...shared,
-      ...weekdaysOfReading(definition, reading.value),
+      ...weekdayBreakdownOfReading(definition, reading.value),
       id: reading.dailyRateId,
       unit: rate.unit,
       presentation: reading.dailyRatePresentation,
@@ -172,10 +172,10 @@ function wholeRangeReadingOf(definition: CommitMetricDefinition): Reading {
   };
 }
 
-function weekdayPanelsOf({ weekdays }: Reading, commits: CommitActivity[], span: Span) {
-  if (!weekdays) return {};
-  const rates = weekdayRatesOf(weekdays.count, commits, span);
-  const panels: GitMetricPanel[] = [{ kind: 'weekday-rates', unit: weekdays.unit, rates }];
+function weekdayPanelsOf({ weekdayBreakdown: breakdown }: Reading, commits: CommitActivity[], span: Span) {
+  if (!breakdown) return {};
+  const rates = weekdayRatesOf(breakdown.count, commits, span);
+  const panels: GitMetricPanel[] = [{ kind: 'weekday-rates', unit: breakdown.unit, rates }];
   return { panels };
 }
 

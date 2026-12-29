@@ -34,11 +34,19 @@ test('noOtherMetricHasAPanel', async () => {
   expect(dashboard.metrics.filter(({ panels }) => panels).map(({ id }) => id)).toEqual(['commits', 'commitsPerDay']);
 });
 
+async function ratesOverAWeekendWith(workSchedule: typeof WEEKDAYS) {
+  const dashboard = await dashboardOf(['2026-03-06', '2026-03-07'], { workSchedule });
+  return metricById(dashboard, 'commits').panels?.[0]?.rates;
+}
+
+test('onlyTheWorkingWeekdaysAreListed', async () => {
+  const rates = await ratesOverAWeekendWith(WEEKDAYS);
+
+  expect(rates?.days.map(({ weekday }) => weekday)).toEqual(['mon', 'tue', 'wed', 'thu', 'fri']);
+});
+
 test('theCommitsOnNonWorkingDaysAreCountedApart', async () => {
-  const dashboard = await dashboardOf(['2026-03-06', '2026-03-07'], { workSchedule: WEEKDAYS });
+  const rates = await ratesOverAWeekendWith(WEEKDAYS);
 
-  const [panel] = metricById(dashboard, 'commits').panels ?? [];
-
-  expect(panel?.rates.days.map(({ weekday }) => weekday)).toEqual(['mon', 'tue', 'wed', 'thu', 'fri']);
-  expect(panel?.rates.nonWorking).toBe(1);
+  expect(rates?.nonWorking).toBe(1);
 });
