@@ -1,17 +1,13 @@
 import type { WeekdayRate, WeekdayRates } from '#src/domain/index.ts';
-import type { ChartGroup } from '@fluxion/chart';
+import { shortWeekdayName, type ChartGroup } from '@fluxion/chart';
 import type { WorkingDay } from '@fluxion/insight/web';
-
-function shortNameOf(weekday: WeekdayRate['weekday']): string {
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}`;
-}
 
 function counted(count: number, noun: string): string {
   return `${count.toLocaleString('en-US')} ${count === 1 ? noun : `${noun}s`}`;
 }
 
 function groupOf({ weekday, dayCount, total, dailyRate }: WeekdayRate, unit: string, day: WorkingDay): ChartGroup {
-  const label = shortNameOf(weekday);
+  const label = shortWeekdayName(weekday);
   const value = dailyRate ?? null;
   const text = day.format(unit, value);
   return {
