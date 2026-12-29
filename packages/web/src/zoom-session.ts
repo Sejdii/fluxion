@@ -19,6 +19,7 @@ export interface ZoomActions {
   apply(query: Query): void;
   zoom(range: Range): void;
   zoomOut(): void;
+  keepRange(): void;
 }
 
 function isSameView(step: ZoomStep, query: Query): boolean {
@@ -80,6 +81,9 @@ export function zoomActions({ store }: ZoomContext, load: (query: Query) => void
       if (!query || loading || !step) return;
       store.update({ zoomHistory: zoomHistory.slice(0, -1) });
       load({ ...withoutFit(query), ...step });
+    },
+    keepRange() {
+      if (!store.getState().loading) store.update({ zoomHistory: [] });
     },
   };
 }

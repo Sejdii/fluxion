@@ -8,6 +8,7 @@ import { aSummary } from '#test/builders/summary.ts';
 import { claude, drawer, manageAgentsFromSettings } from '#test/dom/agent-drawer.ts';
 import { mountApp, renderApp } from '#test/dom/mount-app.tsx';
 import { pending } from '#test/dom/pending.ts';
+import { dragAcrossTheChart } from '#test/dom/zoom.ts';
 import { metricRow } from '#test/dom/rail.ts';
 import { byGroup } from '#test/fake-source.ts';
 
@@ -40,17 +41,12 @@ function linesOf({ since, until }: GroupQuery) {
   });
 }
 
-function pointerAt(keys: string | undefined, clientX: number) {
-  const target = document.querySelector('.chart .hover') as Element;
-  return { ...(keys ? { keys } : {}), target, coords: { clientX } };
-}
-
 test('draggingAcrossAGitHistoryChartZoomsTheRange', async () => {
   const user = await mountApp({
     dashboard: { groups: async () => [gitGroup], result: byGroup({ git: async (query) => linesOf(query) }) },
   });
 
-  await user.pointer([pointerAt('[MouseLeft>]', 100), pointerAt(undefined, 600), { keys: '[/MouseLeft]' }]);
+  await dragAcrossTheChart(user);
 
   expect(await screen.findByRole('button', { name: 'Zoom out' })).toBeDefined();
   expect(await screen.findByText('2026-03-01 to 2026-04-30')).toBeDefined();

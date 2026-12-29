@@ -17,7 +17,7 @@ import { SprintPanel } from '#src/SprintPanel.tsx';
 import type { DashboardActions, DashboardState } from '#src/dashboard-state.ts';
 import { TopBar } from '#src/TopBar.tsx';
 import { workingDayOf, type WorkingDay } from '#src/working-day.ts';
-import { ZoomOutButton } from '#src/ZoomOutButton.tsx';
+import { ZoomPill } from '#src/ZoomPill.tsx';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
 
@@ -244,7 +244,9 @@ export function AppView({ state }: { state: DashboardState & DashboardActions })
       <PanelStrips panels={showing?.panels} session={state.productSessions.get(state.activeGroup ?? '')} />
       <AppSprintPanel state={state} />
       <AppBody state={state} />
-      {state.zoomHistory.length > 0 ? <ZoomOutButton disabled={state.loading} onZoomOut={state.zoomOut} /> : null}
+      {state.zoomHistory.length > 0 ? (
+        <ZoomPill disabled={state.loading} onZoomOut={state.zoomOut} onKeepRange={state.keepRange} />
+      ) : null}
       <ProductOverlays state={state} />
       <AppAgentListDrawer state={state} />
     </div>
