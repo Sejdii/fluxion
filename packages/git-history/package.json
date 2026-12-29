@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
+    "@fluxion/chart": "workspace:*",
     "@fluxion/insight": "workspace:*",
     "@fluxion/people": "workspace:*",
     "@fluxion/workspace": "workspace:*",

@@ -13,6 +13,7 @@ import {
 } from '@fluxion/insight';
 import { commitMetrics, sizeMetrics } from '#src/domain/metrics/definitions/git.ts';
 import type {
+  CommitCount,
   CommitMeasurement,
   CommitMetricDefinition,
   CommitValue,
@@ -29,6 +30,8 @@ import type { Trend } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
 import { sizeMetricOf, type Buckets } from '#src/domain/metrics/size-metric.ts';
 import type { DatedDelta } from '#src/domain/metrics/total-lines.ts';
+import type { GitMetricPanel } from '#src/domain/metrics/metric-panels.ts';
+import { weekdayRatesOf, type Span } from '#src/domain/metrics/weekday-rates.ts';
 import { checkAvailable, readCommits, readLineDeltas, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
 
 export type GitDashboardRequest = Omit<GroupQuery, 'repos'>;
@@ -49,6 +52,7 @@ export interface GitDashboardMetric {
   singleValue: CommitSummary;
   trend: Trend;
   options?: MetricOptions;
+  panels?: GitMetricPanel[];
 }
 
 export interface GitDashboard extends GroupResult {
@@ -82,6 +86,7 @@ interface Reading {
   value: CommitValue;
   detailOf?: PeriodMeasure['detailOf'];
   marksPartial: boolean;
+  weekdays?: { unit: string; count: CommitCount };
 }
 
 function summaryOfTotals(
@@ -123,12 +128,17 @@ function metricOf(
   return { id, unit, statistics, rows: rows.map(shown), singleValue: shown(singleValue), trend };
 }
 
+function weekdaysOfReading({ weekdayBreakdown, dailyRate: rate }: SummedCommitMetric, count: CommitCount) {
+  return weekdayBreakdown ? { weekdays: { unit: rate.unit, count } } : {};
+}
+
 function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate: Reading }[] {
   const { unit, dailyRate: rate, readsAgents = false } = definition;
   const shared = { chart: chartOf(definition), readsAgents, marksPartial: true };
   return readingsOf(definition).map((reading) => ({
     total: {
       ...shared,
+      ...weekdaysOfReading(definition, reading.value),
       id: reading.id,
       unit,
       presentation: reading.presentation,
@@ -137,6 +147,7 @@ function totalAndRateOf(definition: SummedCommitMetric): { total: Reading; rate:
     },
     rate: {
       ...shared,
+      ...weekdaysOfReading(definition, reading.value),
       id: reading.dailyRateId,
       unit: rate.unit,
       presentation: reading.dailyRatePresentation,
@@ -161,7 +172,14 @@ function wholeRangeReadingOf(definition: CommitMetricDefinition): Reading {
   };
 }
 
-function metricsOf(buckets: Buckets<PeriodTotals>, measurement: CommitMeasurement): GitDashboardMetric[] {
+function weekdayPanelsOf({ weekdays }: Reading, commits: CommitActivity[], span: Span) {
+  if (!weekdays) return {};
+  const rates = weekdayRatesOf(weekdays.count, commits, span);
+  const panels: GitMetricPanel[] = [{ kind: 'weekday-rates', unit: weekdays.unit, rates }];
+  return { panels };
+}
+
+function metricsOf(buckets: Buckets<PeriodTotals>, measurement: CommitMeasurement, span: Span): GitDashboardMetric[] {
   const summed = commitMetrics.flatMap((definition) => (definition.dailyRate ? totalAndRateOf(definition) : []));
   const others = commitMetrics.filter((definition) => !definition.dailyRate).map(wholeRangeReadingOf);
   const readings = [...summed.map(({ total }) => total), ...summed.map(({ rate }) => rate), ...others];
@@ -171,6 +189,7 @@ function metricsOf(buckets: Buckets<PeriodTotals>, measurement: CommitMeasuremen
     ...(reading.chart ? { chart: reading.chart } : {}),
     ...(reading.view ? { view: reading.view } : {}),
     ...(reading.readsAgents ? { options: { onlyAuthor: measurement.agents.onlyAuthor } } : {}),
+    ...weekdayPanelsOf(reading, buckets.whole.commits, span),
   }));
 }
 
@@ -178,9 +197,10 @@ function allMetricsOf(
   buckets: Buckets<PeriodTotals>,
   measurement: CommitMeasurement,
   deltas: DatedDelta[],
+  span: Span,
 ): GitDashboardMetric[] {
   return [
-    ...metricsOf(buckets, measurement),
+    ...metricsOf(buckets, measurement, span),
     ...sizeMetrics.map((definition) => sizeMetricOf(definition, buckets, deltas)),
   ];
 }
@@ -228,6 +248,7 @@ export async function queryGitDashboard(
   const { period } = bucketing;
   const measurement = { agents: await agentRuleOf(ports.agentList, request.options) };
   const whole = wholeOf(period, range, commits, countedDays(range, today, bucketing.calendar));
+  const span = { range, today, calendar: bucketing.calendar };
   return {
     period,
     range,
@@ -236,7 +257,7 @@ export async function queryGitDashboard(
     dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: repositories.map(({ name }) => name),
     ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
-    metrics: allMetricsOf({ periods, whole, period }, measurement, deltas),
+    metrics: allMetricsOf({ periods, whole, period }, measurement, deltas, span),
     panels: panelsOf(shallowNotes, periods, whole),
     emptyMessage: EMPTY_MESSAGE,
   };

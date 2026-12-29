@@ -300,6 +300,9 @@ importers:
       '@commander-js/extra-typings':
         specifier: ^15.1.0
         version: 15.1.0(commander@15.1.0)
+      '@fluxion/chart':
+        specifier: workspace:*
+        version: link:../chart
       '@fluxion/insight':
         specifier: workspace:*
         version: link:../insight
