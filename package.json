@@ -12,7 +12,7 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "gate": "tsx scripts/gate.ts",
+    "gate": "gate",
     "depcruise": "depcruise packages --config .dependency-cruiser.mjs",
     "depcruise:graph": "depcruise packages --config .dependency-cruiser.graph.mjs --output-type dot | dot -T svg -o dependency-graph.svg",
     "lint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
@@ -43,12 +43,12 @@
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "secretlint": "^15.1.0",
+    "stagegate": "^0.1.0",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2",
-    "yaml": "^2.9.1"
+    "vitest": "^5.1.2"
   },
   "devEngines": {
     "runtime": {
