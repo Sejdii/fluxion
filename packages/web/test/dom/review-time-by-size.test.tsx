@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
 import { presented } from '#test/builders/presentation.ts';
 import { mountApp } from '#test/dom/mount-app.tsx';
+import { textsIn } from '#test/dom/texts.ts';
 import { byGroup } from '#test/fake-source.ts';
 
 const times = (median: number, p90: number) => ({ median, p90 });
@@ -37,7 +38,7 @@ async function onPrSize() {
 
 const figure = () => screen.getByRole('figure', { name: 'Review time by size' });
 
-const textsOf = (selector: string) => [...figure().querySelectorAll(selector)].map((element) => element.textContent);
+const textsOf = (selector: string) => textsIn(figure(), selector);
 
 const barsMatching = (selector: string) => figure().querySelectorAll(selector);
 

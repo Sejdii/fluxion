@@ -5,6 +5,7 @@ import { aDashboardMetric } from '#test/builders/dashboard.ts';
 import { presented } from '#test/builders/presentation.ts';
 import { aSummary } from '#test/builders/summary.ts';
 import { mountDashboard } from '#test/dom/mount-app.tsx';
+import { textsIn } from '#test/dom/texts.ts';
 
 const EDGES = [0, 1, 4, 8, 24, 48, 120];
 
@@ -34,7 +35,7 @@ function waiting(distribution: Distribution) {
 
 const figure = () => screen.getByRole('figure', { name: 'Distribution of review waiting time' });
 
-const textsOf = (selector: string) => [...figure().querySelectorAll(selector)].map((element) => element.textContent);
+const textsOf = (selector: string) => textsIn(figure(), selector);
 
 const marker = (name: string | RegExp) => within(figure()).queryByRole('img', { name });
 

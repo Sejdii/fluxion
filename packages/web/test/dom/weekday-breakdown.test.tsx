@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { aDashboardMetric } from '#test/builders/dashboard.ts';
 import { presented } from '#test/builders/presentation.ts';
 import { mountDashboard } from '#test/dom/mount-app.tsx';
+import { textsIn } from '#test/dom/texts.ts';
 
 const none = { n: 0, lowSample: true as const };
 
@@ -32,7 +33,7 @@ async function showing(breakdown: WeekdayBreakdown) {
 
 const figure = () => screen.getByRole('figure', { name: 'Review waiting time by weekday' });
 
-const textsOf = (selector: string) => [...figure().querySelectorAll(selector)].map((element) => element.textContent);
+const textsOf = (selector: string) => textsIn(figure(), selector);
 
 const bar = (name: string | RegExp) => within(figure()).queryByRole('img', { name });
 
@@ -40,7 +41,7 @@ test('everyWeekdayShowsItsPullRequestCount', async () => {
   await showing(week);
 
   expect(textsOf('.axis.x')).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
-  expect(textsOf('.bin-count').slice(0, 3)).toEqual(['5 PRs', '2 PRs · low n', '0 PRs']);
+  expect(textsOf('.bin-count')).toEqual(['5 PRs', '2 PRs · low n', '0 PRs', '0 PRs', '0 PRs', '0 PRs', '0 PRs']);
 });
 
 test('aWeekdayShowsItsMedianAndP90', async () => {
@@ -48,6 +49,19 @@ test('aWeekdayShowsItsMedianAndP90', async () => {
 
   expect(bar('Mon · median 2.0h')).not.toBeNull();
   expect(bar('Mon · p90 2.0h')).not.toBeNull();
+});
+
+test('aLowSampleWeekdayShowsItsMedianAndNoP90', async () => {
+  await showing(week);
+
+  expect(bar('Tue · median 6.0h')).not.toBeNull();
+  expect(bar(/^Tue · p90/)).toBeNull();
+});
+
+test('onlyTheWorkingWeekdaysAreDrawn', async () => {
+  await showing({ n: 5, days: week.days.slice(0, 1), nonWorking: 2 });
+
+  expect(textsOf('.axis.x')).toEqual(['Mon']);
 });
 
 test('thePullRequestsReadyOnANonWorkingDayAreStated', async () => {
