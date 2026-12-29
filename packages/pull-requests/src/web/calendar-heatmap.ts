@@ -1,3 +1,4 @@
+import { shortWeekdayName } from '@fluxion/chart';
 import type { CalendarHeatmap } from '#src/domain/index.ts';
 import type { Weekday } from '@fluxion/insight';
 
@@ -7,15 +8,6 @@ const LIGHTEST_SHARE = 0.25;
 const MONTH_LENGTH = 3;
 
 const WEEKDAY_ORDER: readonly Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-export const SHORT_NAMES: Record<Weekday, string> = {
-  mon: 'Mon',
-  tue: 'Tue',
-  wed: 'Wed',
-  thu: 'Thu',
-  fri: 'Fri',
-  sat: 'Sat',
-  sun: 'Sun',
-};
 
 interface Placed {
   date: string;
@@ -168,7 +160,7 @@ export function calendarModelOf(heatmap: CalendarHeatmap): CalendarModel {
     return { ...week, month };
   });
   return {
-    days: heatmap.weekdays.map((weekday) => SHORT_NAMES[weekday]),
+    days: heatmap.weekdays.map(shortWeekdayName),
     weeks: labelled,
     shades: shadesOf(heatmap.thresholds),
     hasHolidays: labelled.some((week) => week.cells.some((cell) => cell.kind === 'holiday')),

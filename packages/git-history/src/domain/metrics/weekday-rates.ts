@@ -24,7 +24,7 @@ export interface WeekdayRates {
   nonWorking?: number;
 }
 
-interface Span {
+export interface Span {
   range: DateRange;
   today: string;
   calendar: WorkingCalendar;

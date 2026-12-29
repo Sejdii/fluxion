@@ -1,7 +1,6 @@
 import type { WeekdayBreakdown, WeekdayValues } from '#src/domain/index.ts';
-import type { ChartGroup, ChartGroupBar } from '@fluxion/chart';
+import { shortWeekdayName, type ChartGroup, type ChartGroupBar } from '@fluxion/chart';
 import type { WorkingDay } from '@fluxion/insight/web';
-import { SHORT_NAMES } from '#src/web/calendar-heatmap.ts';
 import { countNote, prCount } from '#src/web/format.ts';
 
 export const WEEKDAY_STATISTICS = ['median', 'p90'] as const;
@@ -10,13 +9,13 @@ function barsOf(values: WeekdayValues, unit: string | undefined, day: WorkingDay
   return WEEKDAY_STATISTICS.map((series) => {
     const value = values[series] ?? null;
     const text = day.format(unit, value);
-    return { series, value, text, title: SHORT_NAMES[values.weekday], detail: `${series} ${text}` };
+    return { series, value, text, title: shortWeekdayName(values.weekday), detail: `${series} ${text}` };
   });
 }
 
 export function weekdayGroupsOf({ days }: WeekdayBreakdown, unit: string | undefined, day: WorkingDay): ChartGroup[] {
   return days.map((values) => ({
-    label: SHORT_NAMES[values.weekday],
+    label: shortWeekdayName(values.weekday),
     note: countNote(values.n, values.lowSample),
     faded: values.lowSample === true,
     bars: barsOf(values, unit, day),

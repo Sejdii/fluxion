@@ -1,6 +1,8 @@
-import type { ProductWeb, ViewContext, ViewDrawer, WebKit } from '@fluxion/insight/web';
-import type { CommitShareView, SizeView } from '#src/domain/index.ts';
+import type { MetricPanelDrawer, ProductWeb, ViewContext, ViewDrawer, WebKit } from '@fluxion/insight/web';
+import type { CommitShareView, GitMetricPanel, SizeView } from '#src/domain/index.ts';
 import type { GroupMetric } from '@fluxion/insight';
+import { WeekdayRatesFigure } from '#src/web/WeekdayRates.tsx';
+import '#src/web/styles.css';
 
 const NO_VALUE = '—';
 
@@ -104,6 +106,12 @@ function sizeView({ Stat }: WebKit): ViewDrawer {
   };
 }
 
+const WEEKDAY_RATES: MetricPanelDrawer<GitMetricPanel> = {
+  body: ({ rates, unit }, { metric, day }) => (
+    <WeekdayRatesFigure title={metric.chart?.title ?? metric.presentation.name} rates={rates} unit={unit} day={day} />
+  ),
+};
+
 export function createGitHistoryWeb(kit: WebKit): ProductWeb {
   return {
     groupId: 'git',
@@ -112,6 +120,7 @@ export function createGitHistoryWeb(kit: WebKit): ProductWeb {
     partialLabel: 'partial period',
     unitsBesideCount: ['lines', 'lines/day', 'commits/day'],
     unitDecimals: { 'commits/day': 2 },
+    metricPanels: { 'weekday-rates': WEEKDAY_RATES as MetricPanelDrawer },
     views: { commitShare: commitShareView(kit), size: sizeView(kit) },
   };
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 export interface ChartPeriod {
   period: string;
   n: number;
@@ -115,4 +116,12 @@ export interface GroupedBarsProps {
   groups: ChartGroup[];
   unit?: string | undefined;
   dayHours?: number | undefined;
+}
+
+export interface GroupedBarsFigureProps extends GroupedBarsProps {
+  variant: string;
+  title: string;
+  notes: string[];
+  aside?: ReactNode;
+  legend?: ReactNode;
 }

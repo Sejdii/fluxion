@@ -56,3 +56,14 @@ test('gitHistoryHasFiveChartsWhoseSwitchesChangeWhatIsDrawnWithoutARequest', asy
   await expect(page.getByRole('img', { name: 'Daily rate of lines deleted per period' })).toBeVisible();
   expect(requests).toHaveLength(before);
 });
+
+test('theWeekdayBreakdownAppearsUnderTheCommitsChart', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Git history/ }).click();
+  await page
+    .getByRole('listbox', { name: 'Metrics' })
+    .getByRole('option', { name: /^Commits/ })
+    .click();
+
+  await expect(page.getByRole('figure', { name: 'Commits by weekday' })).toBeVisible();
+});
