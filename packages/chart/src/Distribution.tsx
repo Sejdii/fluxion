@@ -12,6 +12,7 @@ const X_LABEL_OFFSET = 22;
 const COUNT_LIFT = 8;
 const PERCENT = 100;
 const MARKER_LABEL_LIFT = 8;
+const MARKER_ROW_HEIGHT = 18;
 
 function frameOf(size: Size): Frame {
   return { ...size, ...PLOT_MARGIN };
@@ -46,12 +47,13 @@ function BinLabels({ bins, frame, max }: { bins: ChartBin[]; frame: Frame; max: 
 
 function Markers({ markers, count, frame }: { markers: ChartBinMarker[]; count: number; frame: Frame }) {
   const width = bandOf(frame, count) * BIN_FILL;
-  return markers.map((marker) => {
+  return markers.map((marker, index) => {
+    const top = frame.top - (markers.length - 1 - index) * MARKER_ROW_HEIGHT;
     const x = xOf(frame, count, marker.binIndex) - width / 2 + width * marker.offsetInBin;
     return (
       <g key={marker.label} role="img" aria-label={marker.label} className="bin-marker">
-        <line x1={x} x2={x} y1={frame.top} y2={frame.height - frame.bottom} />
-        <text x={x} y={frame.top - MARKER_LABEL_LIFT} textAnchor="middle">
+        <line x1={x} x2={x} y1={top} y2={frame.height - frame.bottom} />
+        <text x={x} y={top - MARKER_LABEL_LIFT} textAnchor="middle">
           {marker.label}
         </text>
       </g>
