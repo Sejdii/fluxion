@@ -15,8 +15,10 @@ const week: WeekdayRates = {
   ],
 };
 
-async function showing(rates: WeekdayRates) {
-  const panels: GitMetricPanel[] = [{ kind: 'weekday-rates', unit: 'commits/day', rates }];
+const COMMITS = { title: 'Commits', unit: 'commits/day', countUnit: 'commits' };
+
+async function showing(rates: WeekdayRates, described = COMMITS) {
+  const panels: GitMetricPanel[] = [{ kind: 'weekday-rates', ...described, rates }];
   const commits = aGitDashboardMetric({
     id: 'commits',
     chart: { title: 'Commits', ids: ['commits'], dimensions: [] },
@@ -52,4 +54,19 @@ test('theCommitsLeftOutOnNonWorkingDaysAreStated', async () => {
   await showing({ ...week, nonWorking: 2 });
 
   expect(figure().textContent).toContain('2 commits left out: committed on a non-working day');
+});
+
+const ADDED = { title: 'Lines added', unit: 'lines/day', countUnit: 'lines' };
+const addedFigure = () => screen.queryByRole('figure', { name: 'Lines added by weekday' });
+
+test('theFigureIsNamedAfterThePart', async () => {
+  await showing(week, ADDED);
+
+  expect(addedFigure()).not.toBeNull();
+});
+
+test('theLinesLeftOutOnNonWorkingDaysAreStated', async () => {
+  await showing({ ...week, nonWorking: 1200 }, ADDED);
+
+  expect(addedFigure()?.textContent).toContain('1,200 lines left out: committed on a non-working day');
 });

@@ -7,7 +7,7 @@ test('theListedMetricsDescribeGitHistoryWithTheirStatistics', () => {
       family: 'git',
       id: 'linesChanged',
       description: expect.stringContaining('not PR size'),
-      statistics: ['total', 'perDay'],
+      statistics: ['total', 'perDay', 'weekdays'],
     },
     {
       family: 'git',

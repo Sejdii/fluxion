@@ -32,7 +32,7 @@ test('printsTheDailyRateTotalAndNumberOfDaysOfEachWeekday', async () => {
 test('theNonWorkingCountAppearsAboveTheTable', async () => {
   const outcome = await runWithMetricResult({ ...result, weekdayRates: { ...weekdayRates, nonWorking: 3 } }, query);
 
-  expect(outcome.stdout).toContain('left out, committed on a non-working day: 3\nweekday');
+  expect(outcome.stdout).toContain('commits left out, committed on a non-working day: 3\nweekday');
 });
 
 test('jsonCarriesTheWeekdaysInPlaceOfRows', async () => {
@@ -52,4 +52,42 @@ test('helpListsWeekdaysForCommits', async () => {
   const outcome = await outcomeOf(fakeDependencies(), ['git', '--help']);
 
   expect(outcome.stdout).toMatch(/\n {2}commits\s+Commits .*statistics: total, perDay, weekdays\)/);
+});
+
+const lines: GitMetricResult = { ...result, unit: 'lines/day', weekdayRates: { days, nonWorking: 40 } };
+const linesQuery = ['git', 'linesChanged', 'weekdays', 'overall'];
+
+test.each([
+  { flags: [], name: 'linesChanged' },
+  { flags: ['--part', 'changed'], name: 'linesChanged' },
+  { flags: ['--part', 'added'], name: 'linesChanged[added]' },
+  { flags: ['--part', 'deleted'], name: 'linesChanged[deleted]' },
+])('theLinesTableNamesThePart $name $flags', async ({ flags, name }) => {
+  const outcome = await runWithMetricResult(lines, [...linesQuery, ...flags]);
+
+  expect(outcome.stdout).toContain(`weekday  ${name} (lines/day)  total  days\n`);
+});
+
+test('theLinesLeftOutAreStatedAboveTheTable', async () => {
+  const outcome = await runWithMetricResult(lines, linesQuery);
+
+  expect(outcome.stdout).toContain('lines left out, committed on a non-working day: 40\nweekday');
+});
+
+test('jsonCarriesThePartAndTheLinesOfEachWeekday', async () => {
+  const outcome = await runWithMetricResult(lines, [...linesQuery, '--part', 'added', '--json']);
+
+  expect(JSON.parse(outcome.stdout)).toMatchObject({
+    metric: 'linesChanged',
+    part: 'added',
+    unit: 'lines/day',
+    days,
+    nonWorking: 40,
+  });
+});
+
+test('helpListsWeekdaysForLinesChanged', async () => {
+  const outcome = await outcomeOf(fakeDependencies(), ['git', '--help']);
+
+  expect(outcome.stdout).toMatch(/\n {2}linesChanged\s+Lines added .*statistics: total, perDay, weekdays\)/);
 });

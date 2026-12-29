@@ -21,7 +21,9 @@ import { gitMetrics } from '#src/domain/metrics/definitions/git.ts';
 import type {
   CommitMeasurement,
   CommitMetricDefinition,
+  CommitCount,
   CommitValue,
+  CommitVariant,
   GitMetricDefinition,
   SizeMetricDefinition,
   SummedCommitMetric,
@@ -75,7 +77,12 @@ function definitionFor(metric: string): GitMetricDefinition {
   throw new UsageError(`Unknown metric "${metric}" for family "git". Available: ${available}`);
 }
 
-function chosenValue({ value, variants = [] }: CommitMetricDefinition, options: MetricOptions = {}): CommitValue {
+interface Selectable<Value> {
+  value: Value;
+  variants?: readonly (Pick<CommitVariant, 'selectedBy'> & { value: Value })[];
+}
+
+function chosenValue<Value>({ value, variants = [] }: Selectable<Value>, options: MetricOptions = {}): Value {
   const chosen = variants.find(({ selectedBy }) => options[selectedBy.option] === selectedBy.value);
   return chosen?.value ?? value;
 }
@@ -272,7 +279,7 @@ async function queryWeekdayRates(
   const repositories = await availableRepositories(ports);
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const span = { range, today, calendar: bucketing.calendar };
-  const weekdayRates = weekdayRatesOf(definition.value, commits, span);
+  const weekdayRates = weekdayRatesOf(chosenValue<CommitCount>(definition, request.options), commits, span);
   const result = resultOf(periods, request, { unit: definition.dailyRate.unit, shallowNotes, rows: [] });
   return { ...result, weekdayRates };
 }
@@ -284,7 +291,7 @@ export async function queryGitMetric(
 ): Promise<GitMetricResult> {
   const definition = askedDefinition(request);
   if (definition.reads) return querySizeMetric(ports, definition, request, now);
-  if (request.statistic === WEEKDAYS_STATISTIC && definition.weekdayBreakdown) {
+  if (request.statistic === WEEKDAYS_STATISTIC && definition.dailyRate) {
     return queryWeekdayRates(ports, definition, request, now);
   }
   return queryCommitMetric(ports, definition, request, now);

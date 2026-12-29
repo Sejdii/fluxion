@@ -98,6 +98,31 @@ test('weekdaysWorkOnlyWithTheOverallPeriod', async () => {
   await expect(ratesOf([], { period: 'monthly' })).rejects.toThrow('works only with the "overall" period');
 });
 
-test('onlyCommitsHasAWeekdayBreakdown', async () => {
-  await expect(ratesOf([], { metric: 'linesChanged' })).rejects.toThrow('does not support statistic');
+async function linesRatesOf(options: { part?: string } = {}, request: Record<string, unknown> = {}) {
+  const commits = [EARLIER, commit('2026-03-02T10:00:00Z', 6, 4), commit('2026-03-07T10:00:00Z', 30, 20)];
+  const history = historyOf({ [repository.path]: commits });
+  const query = { ...QUERY, metric: 'linesChanged', options, ...request };
+  return queryGitMetric(ports({ history }), query, NOW);
+}
+
+test.each([
+  { options: {}, total: 10 },
+  { options: { part: 'changed' }, total: 10 },
+  { options: { part: 'added' }, total: 6 },
+  { options: { part: 'deleted' }, total: 4 },
+])('thePartSelectsTheLinesOfEachWeekday $options', async ({ options, total }) => {
+  const { unit, weekdayRates } = await linesRatesOf(options);
+
+  expect(unit).toBe('lines/day');
+  expect(weekdayRates?.days[0]).toEqual({ weekday: 'mon', dayCount: 2, total, dailyRate: total / 2 });
+});
+
+test('theLinesOnNonWorkingDaysAreLeftOutAndCountedAsLines', async () => {
+  const { weekdayRates } = await linesRatesOf({ part: 'added' }, { workSchedule: WEEKDAYS });
+
+  expect(weekdayRates?.nonWorking).toBe(30);
+});
+
+test('aMetricWithoutADailyRateHasNoWeekdayBreakdown', async () => {
+  await expect(ratesOf([], { metric: 'revertRate' })).rejects.toThrow('does not support statistic');
 });
