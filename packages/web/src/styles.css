@@ -478,10 +478,6 @@ select {
   stroke-width: 2;
   stroke-dasharray: 5 4;
 }
-.plot .bin-marker text {
-  fill: var(--text);
-  font-weight: 700;
-}
 .plot-svg {
   position: absolute;
   inset: 0;
@@ -492,7 +488,8 @@ select {
   font-size: calc(var(--u) * 0.8);
   font-variant-numeric: tabular-nums;
 }
-.plot .value-label {
+.plot .value-label,
+.plot .bin-marker text {
   fill: var(--text);
   font-weight: 700;
   paint-order: stroke;
@@ -1310,6 +1307,7 @@ table.data th {
   height: 240px;
 }
 
-.distribution .plot .value-label {
+.distribution .plot .value-label,
+.distribution .plot .bin-marker text {
   stroke: var(--distribution-bg);
 }
