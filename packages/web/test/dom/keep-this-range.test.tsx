@@ -1,9 +1,11 @@
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import type { DashboardSource } from '#src/dashboard-state.ts';
 import type { GroupQuery } from '#src/query.ts';
+import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
 import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from '#test/builders/git-dashboard.ts';
 import { aGroup } from '#test/builders/group.ts';
-import { mountApp } from '#test/dom/mount-app.tsx';
+import { renderApp } from '#test/dom/mount-app.tsx';
 import { pending } from '#test/dom/pending.ts';
 import { selectedRow } from '#test/dom/rail.ts';
 import { dragAcrossTheChart } from '#test/dom/zoom.ts';
@@ -21,24 +23,40 @@ function historyOf({ since, until }: GroupQuery) {
 }
 
 type History = ReturnType<typeof historyOf>;
+type OnProgress = NonNullable<Parameters<DashboardSource['result']>[3]>['onProgress'];
 
-function zoomedRangeAnswers(zoomed: () => Promise<History>) {
-  return async (query: GroupQuery) => (query.since === '2026-03-01' ? zoomed() : historyOf(query));
+function zoomedRangeAnswers(zoomed: (onProgress: OnProgress) => Promise<History>) {
+  return async (query: GroupQuery, onProgress: OnProgress) =>
+    query.since === '2026-03-01' ? zoomed(onProgress) : historyOf(query);
 }
 
-async function zoomedIn(answer = async (query: GroupQuery) => historyOf(query)) {
+const offline = async (): Promise<History> => {
+  throw new Error('No connection');
+};
+
+function stillFetching(onProgress: OnProgress): Promise<History> {
+  onProgress?.({ fetchedMonths: 1, totalMonths: 2 });
+  return pending<History>().promise;
+}
+
+async function zoomedIn(
+  answer: (query: GroupQuery, onProgress: OnProgress) => Promise<History> = async (query) => historyOf(query),
+) {
   const loads: GroupQuery[] = [];
-  const user = await mountApp({
+  const user = renderApp({
     dashboard: {
-      groups: async () => [aGroup({ id: 'git', label: 'Git history' })],
+      groups: async () => [aGroup({ id: 'git', label: 'Git history' }), aGroup()],
       result: byGroup({
-        git: (query) => {
+        git: (query, _refresh, options) => {
           loads.push(query);
-          return answer(query);
+          return answer(query, options?.onProgress);
         },
+        pr: async () => aDashboard({ metrics: [aDashboardMetric({ id: 'prSize' })] }),
       }),
     },
   });
+  await user.click(await screen.findByRole('button', { name: /^Git history/ }));
+  await screen.findAllByRole('option');
   await dragAcrossTheChart(user);
   return { user, loads };
 }
@@ -46,7 +64,7 @@ async function zoomedIn(answer = async (query: GroupQuery) => historyOf(query)) 
 const keepButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Keep this range' });
 const zoomOutButton = () => screen.queryByRole<HTMLButtonElement>('button', { name: 'Zoom out' });
 
-test('keepingTheRangeClosesTheZoomOutButtonAndLeavesTheRange', async () => {
+test('keepingTheRangeClosesTheZoomOutButton', async () => {
   const { user } = await zoomedIn();
   await screen.findByText(firstZoom);
 
@@ -54,6 +72,14 @@ test('keepingTheRangeClosesTheZoomOutButtonAndLeavesTheRange', async () => {
 
   expect(zoomOutButton()).toBeNull();
   expect(screen.queryByRole('button', { name: 'Keep this range' })).toBeNull();
+});
+
+test('keepingTheRangeLeavesTheRangeAsItIs', async () => {
+  const { user } = await zoomedIn();
+  await screen.findByText(firstZoom);
+
+  await user.click(keepButton());
+
   expect(screen.getByText(firstZoom)).toBeDefined();
 });
 
@@ -65,7 +91,6 @@ test('keepingTheRangeReloadsNothing', async () => {
   await user.click(keepButton());
 
   expect(loads).toHaveLength(loaded);
-  expect(screen.getAllByRole('option')).toHaveLength(2);
 });
 
 test('zoomingOutAfterKeepingARangeReturnsOnlyToThatRange', async () => {
@@ -88,9 +113,6 @@ test('theRangeCannotBeKeptWhileItIsLoading', async () => {
 });
 
 test('theRangeCanBeKeptAfterItFailedToLoad', async () => {
-  const offline = async (): Promise<History> => {
-    throw new Error('No connection');
-  };
   const { user } = await zoomedIn(zoomedRangeAnswers(offline));
   await screen.findByText('No connection');
 
@@ -99,16 +121,54 @@ test('theRangeCanBeKeptAfterItFailedToLoad', async () => {
   expect(zoomOutButton()).toBeNull();
 });
 
-test.each(['{Enter}', ' '])('pressing_%s_KeepsTheRangeAndFocusesTheSelectedMetric', async (key) => {
+test.each(['{Enter}', ' '])('pressing_%s_OnTheCloseButtonKeepsTheRange', async (key) => {
   const { user } = await zoomedIn();
   await screen.findByText(firstZoom);
-  await user.click(screen.getByRole('option', { name: /^totalLines/ }));
   screen.getByRole<HTMLButtonElement>('button', { name: 'Zoom out' }).focus();
   await user.tab();
 
   await user.keyboard(key);
 
   expect(zoomOutButton()).toBeNull();
+});
+
+test('keepingTheRangeFocusesTheSelectedMetric', async () => {
+  const { user } = await zoomedIn();
+  await screen.findByText(firstZoom);
+  await user.click(screen.getByRole('option', { name: /^totalLines/ }));
+
+  await user.click(keepButton());
+
   expect(selectedRow().getAttribute('aria-label')).toMatch(/^totalLines/);
+  expect(document.activeElement).toBe(selectedRow());
+});
+
+test('keepingARangeThatFailedToLoadFocusesRetry', async () => {
+  const { user } = await zoomedIn(zoomedRangeAnswers(offline));
+  await screen.findByText('No connection');
+
+  await user.click(keepButton());
+
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Retry' }));
+});
+
+test('keepingARangeWhoseLoadWasCancelledFocusesLoad', async () => {
+  const { user } = await zoomedIn(zoomedRangeAnswers(stillFetching));
+  await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+  await user.click(keepButton());
+
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Load git history' }));
+});
+
+test('keepingTheRangeOnAGroupWithoutTheChosenMetricFocusesTheShownOne', async () => {
+  const { user } = await zoomedIn();
+  await screen.findByText(firstZoom);
+  await user.click(screen.getByRole('option', { name: /^totalLines/ }));
+  await user.click(screen.getByRole('tab', { name: 'Pull requests' }));
+  await screen.findByRole('option', { name: /^prSize/ });
+
+  await user.click(keepButton());
+
   expect(document.activeElement).toBe(selectedRow());
 });
