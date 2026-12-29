@@ -1,9 +1,9 @@
-import type { AgentEntry } from '@fluxion/people';
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { GroupQuery } from '#src/query.ts';
 import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
 import { aSummary } from '#test/builders/summary.ts';
+import { claude, drawer, manageAgentsFromSettings } from '#test/dom/agent-drawer.ts';
 import { fixToday } from '#test/dom/fixed-today.ts';
 import { mountApp } from '#test/dom/mount-app.tsx';
 import { metricRow } from '#test/dom/rail.ts';
@@ -11,8 +11,6 @@ import { applyButton, openSettings, settingsPanel } from '#test/dom/settings-pan
 import { byGroup } from '#test/fake-source.ts';
 
 fixToday('2026-05-20T15:00:00Z');
-
-const claude: AgentEntry = { entry: 'claude', builtIn: true, disabled: false };
 
 function dashboardFor({ period, workSchedule, onlyAuthor = false, includeAgents = false }: GroupQuery) {
   return aDashboard({
@@ -47,13 +45,7 @@ async function mounted() {
   });
 }
 
-const drawer = () => screen.getByRole('dialog', { name: 'Agent list' });
 const shownDrawer = () => screen.queryByRole('dialog', { name: 'Agent list' });
-
-async function manageAgentsFromSettings(user: Awaited<ReturnType<typeof mounted>>) {
-  await openSettings(user);
-  await user.click(within(settingsPanel()!).getByRole('button', { name: 'Manage agents' }));
-}
 
 test('theAgentPrShareSwitchesBetweenItsModes', async () => {
   const user = await mounted();
