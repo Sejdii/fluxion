@@ -199,7 +199,7 @@ export default defineConfig(
     rules: { 'no-restricted-syntax': ['error', ...bannedInDomain, ...behaviourInIndex] },
   },
   {
-    files: ['packages/web/src/**/*.{ts,tsx}'],
+    files: ['packages/web/src/**/*.{ts,tsx}', 'packages/*/src/web/**/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', ...pageSearchInWeb] },
   },
   {

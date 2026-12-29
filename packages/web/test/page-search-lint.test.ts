@@ -14,6 +14,15 @@ test.each([
   expect(found).toEqual(['no-restricted-syntax']);
 });
 
+test.each(['git-history', 'insight', 'pull-requests'])(
+  'searchingThePageInTheWebPartOfAModuleFailsLintIn %s',
+  async (module) => {
+    const found = await rejections("document.querySelector('.app');\n", `packages/${module}/src/web/sample.tsx`);
+
+    expect(found).toEqual(['no-restricted-syntax']);
+  },
+);
+
 test.each([
   ['a web test', 'packages/web/test/sample.ts'],
   ['an e2e test', 'e2e/sample.ts'],
