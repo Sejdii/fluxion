@@ -16,6 +16,11 @@ const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT },
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+async function save() {
+  await page.setViewportSize({ width: WIDTH, height: HEIGHT + (await page.evaluate(hiddenByScrolling)) });
+  await page.screenshot({ path: file, fullPage: true });
+  console.log(`Saved ${file}`);
+}
 try {
   await page.goto(url);
   const choice = page.getByRole('button', { name: group }).or(page.getByRole('tab', { name: group }));
@@ -28,14 +33,14 @@ try {
     throw new Error(`No metric "${metric}" in ${group}. Metrics: ${names.join(', ')}`);
   }
   await row.click();
-  await page.waitForLoadState('networkidle');
-  await page.setViewportSize({ width: WIDTH, height: HEIGHT + (await page.evaluate(hiddenByScrolling)) });
-  await page.screenshot({ path: file, fullPage: true });
-  console.log(`Saved ${file}`);
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: LOAD_TIMEOUT });
+  await save();
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
+  await save();
 } finally {
   errors.forEach((error) => console.error(`page error: ${error}`));
+  if (errors.length > 0) process.exitCode = 1;
   await browser.close();
 }

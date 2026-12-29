@@ -7,4 +7,5 @@ dependency-graph.svg
 .vitest
 .claude/*
 !.claude/skills/
+.claude/skills/verify/steps.mjs
 .gate-logs

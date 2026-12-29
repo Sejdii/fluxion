@@ -48,7 +48,7 @@ It prints `Fluxion dashboard: <url>`. Save a screenshot of one metric, named by 
 node .claude/skills/verify/screenshot.mjs <url> "Pull requests" "PRs merged" <run>/prs-merged.png
 ```
 
-A wrong title makes the script list the titles of that group. Open the PNG and look at it: layout, labels, numbers, empty or clipped areas. The script shows each metric as it first loads; for a change that needs a click, a hover or a setting, copy the script to `.claude/skills/verify/steps.mjs`, add those steps, run the copy, and delete it.
+When the script fails it exits with 1 and still saves what the page showed, so an error state can be checked too; a wrong card title also lists the titles of that group. Open the PNG and look at it: layout, labels, numbers, empty or clipped areas. The script shows each metric as it first loads; for a change that needs a click, a hover or a setting, copy the script to `.claude/skills/verify/steps.mjs`, add those steps, run the copy, and delete it.
 
 ## 4. Verify the change
 
@@ -58,4 +58,4 @@ Sections 2 and 3 show the commands. Choose yours from what changed:
 2. **Break it.** Try one input that should fail, such as an unknown metric, a `--since` that is not a date, or a setting with a bad value. Check the message and the exit code.
 3. **Show it.** In your reply, give each command with its output, and the path of each screenshot with what you saw in it.
 
-Done when every behaviour the change touches appears in that reply. Then stop the dashboard task you started.
+Stop the dashboard task you started. Done when the reply shows, for every behaviour the change touches, what you expected and what you got, and the failing input with its result.
