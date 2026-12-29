@@ -123,3 +123,9 @@ test('theTrendLeavesOutLowSamplePeriods', async () => {
 
   expect(panel?.trend).toMatchObject({ verdict: 'notEnoughPeriods', usable: 0 });
 });
+
+test('thePanelOfCommentsIsTitledCommentedPrs', async () => {
+  const panel = await panelOf(month('2026-02', 1, 1));
+
+  expect(panel?.title).toBe('Commented PRs');
+});
