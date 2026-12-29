@@ -18,6 +18,7 @@ import { SprintPanel } from '#src/SprintPanel.tsx';
 import type { DashboardActions, DashboardState } from '#src/dashboard-state.ts';
 import { TopBar } from '#src/TopBar.tsx';
 import { workingDayOf, type WorkingDay } from '#src/working-day.ts';
+import { useZoomFollowUp, type ZoomFollowUp } from '#src/useZoomFollowUp.ts';
 import { ZoomPill } from '#src/ZoomPill.tsx';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
@@ -83,10 +84,10 @@ interface MetricDetailProps {
   product: ProductWeb;
   selection: Selection;
   agents: AgentControls;
-  onZoom: DashboardActions['zoom'];
+  followUp: ZoomFollowUp;
 }
 
-function MetricDetail({ dashboard, noun, product, selection, agents, onZoom }: MetricDetailProps) {
+function MetricDetail({ dashboard, noun, product, selection, agents, followUp }: MetricDetailProps) {
   const metrics = dashboard ? railMetricsOf(dashboard.metrics, selection.chosen) : [];
   const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
   if (!dashboard || !selected) return <main className="stage" />;
@@ -99,7 +100,8 @@ function MetricDetail({ dashboard, noun, product, selection, agents, onZoom }: M
       product={product}
       onChoose={choose}
       agents={agents}
-      onZoom={onZoom}
+      onZoom={followUp.zoom}
+      chartLanding={followUp.chartLanding}
     />
   );
 }
@@ -107,9 +109,10 @@ function MetricDetail({ dashboard, noun, product, selection, agents, onZoom }: M
 interface PaneProps {
   state: DashboardState & DashboardActions;
   landing: Landing;
+  followUp: ZoomFollowUp;
 }
 
-function DetailPane({ state, selection, landing }: PaneProps & { selection: Selection }) {
+function DetailPane({ state, selection, landing, followUp }: PaneProps & { selection: Selection }) {
   const { loading, cancelled, error, activeGroup } = state;
   if (loading) {
     return (
@@ -133,7 +136,7 @@ function DetailPane({ state, selection, landing }: PaneProps & { selection: Sele
       product={activeProductOf(state)}
       selection={selection}
       agents={agentControlsOf(state)}
-      onZoom={state.zoom}
+      followUp={followUp}
     />
   );
 }
@@ -212,7 +215,7 @@ function railOf(
   };
 }
 
-function AppBody({ state, landing }: PaneProps) {
+function AppBody({ state, landing, followUp }: PaneProps) {
   const selection = useSelection();
   const { metrics, day, product } = railOf(state, selection.chosen);
   if (isChoosing(state)) return <GroupStart state={state} />;
@@ -229,7 +232,7 @@ function AppBody({ state, landing }: PaneProps) {
         product={product}
         landing={landing}
       />
-      <DetailPane state={state} selection={selection} landing={landing} />
+      <DetailPane {...{ state, selection, landing, followUp }} />
     </div>
   );
 }
@@ -241,6 +244,21 @@ function AppSprintPanel({ state }: { state: DashboardState & DashboardActions })
   );
 }
 
+type ZoomControlsProps = Pick<PaneProps, 'state' | 'followUp'> & { onKeepRange(): void };
+
+function ZoomControls({ state, followUp, onKeepRange }: ZoomControlsProps) {
+  return (
+    <>
+      {state.zoomHistory.length > 0 ? (
+        <ZoomPill disabled={state.loading} onZoomOut={followUp.zoomOut} onKeepRange={onKeepRange} />
+      ) : null}
+      <p className="sr-only" aria-live="polite">
+        {followUp.announcement}
+      </p>
+    </>
+  );
+}
+
 export function AppView({ state }: { state: DashboardState & DashboardActions }) {
   const settled = !(state.loading || state.error || state.cancelled);
   const showing = settled ? shownOf(state) : null;
@@ -249,6 +267,7 @@ export function AppView({ state }: { state: DashboardState & DashboardActions })
     landing.current?.focus();
     state.keepRange();
   };
+  const followUp = useZoomFollowUp(state, showing, landing);
   return (
     <div className="app">
       <TopBar
@@ -262,10 +281,8 @@ export function AppView({ state }: { state: DashboardState & DashboardActions })
       <GroupTabs groups={state.groups} activeGroup={state.activeGroup} onOpen={state.openGroup} />
       <PanelStrips panels={showing?.panels} session={state.productSessions.get(state.activeGroup ?? '')} />
       <AppSprintPanel state={state} />
-      <AppBody state={state} landing={landing} />
-      {state.zoomHistory.length > 0 ? (
-        <ZoomPill disabled={state.loading} onZoomOut={state.zoomOut} onKeepRange={keepRange} />
-      ) : null}
+      <AppBody state={state} landing={landing} followUp={followUp} />
+      <ZoomControls {...{ state, followUp }} onKeepRange={keepRange} />
       <ProductOverlays state={state} />
       <AppAgentListDrawer state={state} />
     </div>

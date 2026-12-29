@@ -67,5 +67,7 @@ test('tabOrderIsTopBarThenGroupTabsThenLocalCacheStripThenRailThenStage', async 
   await expect(page.getByRole('option', { selected: true })).toBeFocused();
   await page.getByRole('button', { name: '↻ Replay' }).focus();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('application', { name: /choose periods$/ })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'View data' })).toBeFocused();
 });

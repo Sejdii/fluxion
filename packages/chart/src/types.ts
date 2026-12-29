@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
+
 export interface ChartPeriod {
   period: string;
   n: number;
@@ -42,7 +43,8 @@ export interface ChartTrend {
 
 export interface PeriodSelection {
   describe(first: number, last: number): string;
-  onSelect(first: number, last: number): void;
+  speak(first: number, last: number): string;
+  onSelect(first: number, last: number, byKeyboard: boolean): void;
 }
 
 export interface ChartProps {
@@ -59,6 +61,7 @@ export interface ChartProps {
   selectedPeriod?: string | null | undefined;
   onSelectPeriod?: ((period: string) => void) | undefined;
   selection?: PeriodSelection | undefined;
+  cursorRef?: Ref<HTMLDivElement> | undefined;
 }
 
 export interface SparklineProps {

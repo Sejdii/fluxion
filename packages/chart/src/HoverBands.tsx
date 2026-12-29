@@ -5,15 +5,20 @@ interface HoverBandsProps {
   frame: Frame;
   onHover(index: number | null): void;
   selected?: string | null | undefined;
+  cursor?: number | null | undefined;
   onSelect?: ((key: string) => void) | undefined;
 }
 
-export function HoverBands({ keys, frame, onHover, selected, onSelect }: HoverBandsProps) {
+function classOf(selected: boolean, atCursor: boolean): string {
+  return ['hover', ...(selected ? ['selected'] : []), ...(atCursor ? ['cursor'] : [])].join(' ');
+}
+
+export function HoverBands({ keys, frame, onHover, selected, cursor, onSelect }: HoverBandsProps) {
   const band = bandOf(frame, keys.length);
   return keys.map((key, index) => (
     <rect
       key={key}
-      className={key === selected ? 'hover selected' : 'hover'}
+      className={classOf(key === selected, index === cursor)}
       x={xOf(frame, keys.length, index) - band / 2}
       y={frame.top}
       width={band}

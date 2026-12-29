@@ -2,7 +2,7 @@ import type { GroupMetric as DashboardMetric, GroupResult } from '@fluxion/insig
 
 export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'panels' | 'emptyMessage'>;
 import type { ProductWeb } from '@fluxion/insight/web';
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { Chart, type PeriodSelection } from '@fluxion/chart';
 import type { Range } from '#src/query.ts';
 import { switchesOf } from '#src/chart-variants.ts';
@@ -88,7 +88,9 @@ function Hero({ metric, dashboard, day, onChoose, agents, rangeLabel = 'over the
   );
 }
 
-function zoomSelectionOf(rows: DashboardMetric['rows'], onZoom: (range: Range) => void): PeriodSelection {
+type Zoom = (range: Range, byKeyboard: boolean) => void;
+
+function zoomSelectionOf(rows: DashboardMetric['rows'], onZoom: Zoom): PeriodSelection {
   const rangeOf = (first: number, last: number): Range => ({
     since: rows[first]?.since ?? '',
     until: rows[last]?.until ?? '',
@@ -98,7 +100,11 @@ function zoomSelectionOf(rows: DashboardMetric['rows'], onZoom: (range: Range) =
       const { since, until } = rangeOf(first, last);
       return `${since} → ${until}`;
     },
-    onSelect: (first, last) => onZoom(rangeOf(first, last)),
+    speak(first, last) {
+      const { since, until } = rangeOf(first, last);
+      return `${since} to ${until}`;
+    },
+    onSelect: (first, last, byKeyboard) => onZoom(rangeOf(first, last), byKeyboard),
   };
 }
 
@@ -111,9 +117,9 @@ function valuePropsOf(unit: DashboardMetric['unit'], day: WorkingDay, partialLab
   };
 }
 
-type BodyProps = MetricViewProps & Pick<DetailProps, 'onZoom' | 'product'>;
+type BodyProps = MetricViewProps & Pick<DetailProps, 'onZoom' | 'product' | 'chartLanding'>;
 
-function Body({ metric, dashboard, day, onZoom, product }: BodyProps) {
+function Body({ metric, dashboard, day, onZoom, product, chartLanding }: BodyProps) {
   const [showData, setShowData] = useState(false);
   const [chosenPeriod, setPeriod] = useState<string | null>(null);
   const period = metric.rows.some((row) => row.period === chosenPeriod) ? chosenPeriod : null;
@@ -127,6 +133,7 @@ function Body({ metric, dashboard, day, onZoom, product }: BodyProps) {
         {...valuePropsOf(metric.unit, day, product.partialLabel)}
         trend={chartTrendOf(metric, dashboard.period)}
         selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
+        cursorRef={chartLanding}
         {...(selectsPeriod(product, metric)
           ? { selectedPeriod: period, onSelectPeriod: (chosen: string) => setPeriod(chosen === period ? null : chosen) }
           : {})}
@@ -162,10 +169,12 @@ interface DetailProps {
   product: ProductWeb;
   onChoose?(id: string): void;
   agents?: AgentControls;
-  onZoom?: ((range: Range) => void) | undefined;
+  onZoom?: Zoom | undefined;
+  chartLanding?: Ref<HTMLDivElement> | undefined;
 }
 
-export function Detail({ dashboard, metric, noun, product, onChoose = () => undefined, agents, onZoom }: DetailProps) {
+export function Detail(props: DetailProps) {
+  const { dashboard, metric, noun, product, onChoose = () => undefined, agents, ...zooming } = props;
   const day = workingDayOf(dashboard.workSchedule, product.unitDecimals);
   const view = viewDrawerOf(product, metric);
   const empty = dashboard.n === 0 && !view?.standsWithoutItems?.(metric);
@@ -183,7 +192,7 @@ export function Detail({ dashboard, metric, noun, product, onChoose = () => unde
       {empty ? (
         <div className="empty">{emptyText(metric, dashboard, { noun, partialLabel: product.partialLabel })}</div>
       ) : (
-        <Body key={titleOf(metric)} metric={metric} dashboard={dashboard} day={day} onZoom={onZoom} product={product} />
+        <Body key={titleOf(metric)} {...{ metric, dashboard, day, product }} {...zooming} />
       )}
       {dashboard.n > 0 ? <Footers metric={metric} product={product} /> : null}
       <ManageAgents metric={metric} controls={agents} />

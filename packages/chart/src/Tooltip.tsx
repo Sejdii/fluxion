@@ -17,20 +17,27 @@ function tag(period: ChartPeriod, unit: string | undefined, partialLabel: string
   return period.partial ? `${state} · ${period.partialLabel ?? partialLabel}` : state;
 }
 
-export function Tooltip({ period, format, showP90, leftPercent, unit, partialLabel }: TooltipProps) {
+type Lines = Omit<TooltipProps, 'leftPercent'>;
+
+export function tooltipLines({ period, format, showP90, unit, partialLabel }: Lines): string[] {
   const hasP90 = showP90 && !period.lowSample;
+  return [
+    `${period.period}${tag(period, unit, partialLabel)}`,
+    `${period.valueLabel ?? (showP90 ? 'Median' : 'Total')} ${format(period.median)}`,
+    ...(hasP90 ? [`p90 ${format(period.p90)}`] : []),
+    period.detail ? period.detail : `n ${period.noCountedDays ? NO_VALUE : period.n}`,
+    ...(period.commentTotal === undefined ? [] : [`Comments ${period.commentTotal}`]),
+  ];
+}
+
+export function Tooltip({ leftPercent, ...props }: TooltipProps) {
+  const [label, ...values] = tooltipLines(props);
   return (
     <div role="tooltip" className="chart-tooltip" style={{ left: `${leftPercent}%` }}>
-      <div className="label">
-        {period.period}
-        {tag(period, unit, partialLabel)}
-      </div>
-      <div>
-        {period.valueLabel ?? (showP90 ? 'Median' : 'Total')} {format(period.median)}
-      </div>
-      {hasP90 ? <div>p90 {format(period.p90)}</div> : null}
-      {period.detail ? <div>{period.detail}</div> : <div>n {period.noCountedDays ? NO_VALUE : period.n}</div>}
-      {period.commentTotal === undefined ? null : <div>Comments {period.commentTotal}</div>}
+      <div className="label">{label}</div>
+      {values.map((line) => (
+        <div key={line}>{line}</div>
+      ))}
     </div>
   );
 }
