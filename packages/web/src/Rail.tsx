@@ -3,6 +3,7 @@ import type { ProductWeb } from '@fluxion/insight/web';
 import type { KeyboardEvent } from 'react';
 import { useRef } from 'react';
 import { RailSkeleton } from '#src/Loading.tsx';
+import type { Landing } from '#src/landing.ts';
 import { Sparkline } from '@fluxion/chart';
 import { formatValue } from '#src/format.ts';
 import { variantNoteOf } from '#src/chart-variants.ts';
@@ -18,6 +19,7 @@ interface RailProps {
   placeholders: number;
   day: WorkingDay;
   product: ProductWeb;
+  landing?: Landing;
 }
 
 interface RowProps {
@@ -126,6 +128,7 @@ export function Rail(props: RailProps) {
               onSelect={() => onSelect(metric)}
               setRef={(element) => {
                 rows.current[index] = element;
+                if (props.landing && metric.id === selectedId) props.landing.current = element;
               }}
             />
           ))}

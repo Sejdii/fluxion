@@ -7,6 +7,7 @@ import { Controls } from '#src/Controls.tsx';
 import { Alert, Detail } from '#src/Detail.tsx';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from '#src/GroupPicker.tsx';
 import { DetailSkeleton } from '#src/Loading.tsx';
+import type { Landing } from '#src/landing.ts';
 import { PanelStrips } from '#src/panels.tsx';
 import { productOf } from '#src/no-product.ts';
 import type { ChosenVariants } from '#src/chart-variants.ts';
@@ -17,7 +18,7 @@ import { SprintPanel } from '#src/SprintPanel.tsx';
 import type { DashboardActions, DashboardState } from '#src/dashboard-state.ts';
 import { TopBar } from '#src/TopBar.tsx';
 import { workingDayOf, type WorkingDay } from '#src/working-day.ts';
-import { ZoomOutButton } from '#src/ZoomOutButton.tsx';
+import { ZoomPill } from '#src/ZoomPill.tsx';
 
 const FALLBACK_DAY_PERIOD_MAX_MONTHS = 12;
 
@@ -29,12 +30,18 @@ function activeProductOf({ products, activeGroup }: DashboardState & DashboardAc
   return productOf(products, activeGroup);
 }
 
-function ErrorPane({ message, onRetry }: { message: string; onRetry(): void }) {
+function ErrorPane({ message, onRetry, landing }: { message: string; onRetry(): void; landing: Landing }) {
   return (
     <main className="stage">
       <div className="error-row">
         <Alert message={message} />
-        <button className="retry" onClick={onRetry}>
+        <button
+          ref={(element) => {
+            landing.current = element;
+          }}
+          className="retry"
+          onClick={onRetry}
+        >
           Retry
         </button>
       </div>
@@ -97,7 +104,12 @@ function MetricDetail({ dashboard, noun, product, selection, agents, onZoom }: M
   );
 }
 
-function DetailPane({ state, selection }: { state: DashboardState & DashboardActions; selection: Selection }) {
+interface PaneProps {
+  state: DashboardState & DashboardActions;
+  landing: Landing;
+}
+
+function DetailPane({ state, selection, landing }: PaneProps & { selection: Selection }) {
   const { loading, cancelled, error, activeGroup } = state;
   if (loading) {
     return (
@@ -111,9 +123,9 @@ function DetailPane({ state, selection }: { state: DashboardState & DashboardAct
   }
   if (cancelled && activeGroup) {
     const label = activeGroupOf(state)?.label ?? activeGroup;
-    return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} />;
+    return <NotLoaded group={label} onLoad={() => state.openGroup(activeGroup)} landing={landing} />;
   }
-  if (error) return <ErrorPane message={error} onRetry={state.retry} />;
+  if (error) return <ErrorPane message={error} onRetry={state.retry} landing={landing} />;
   return (
     <MetricDetail
       dashboard={shownOf(state)}
@@ -200,22 +212,24 @@ function railOf(
   };
 }
 
-function AppBody({ state }: { state: DashboardState & DashboardActions }) {
+function AppBody({ state, landing }: PaneProps) {
   const selection = useSelection();
   const { metrics, day, product } = railOf(state, selection.chosen);
   if (isChoosing(state)) return <GroupStart state={state} />;
+  const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
   return (
     <div className="layout">
       <Rail
         metrics={metrics}
-        selectedId={selection.selectedId ?? metrics[0]?.id ?? ''}
+        selectedId={selected?.id ?? ''}
         onSelect={selection.choose}
         loading={state.loading}
         placeholders={activeGroupOf(state)?.chartCount ?? 0}
         day={day}
         product={product}
+        landing={landing}
       />
-      <DetailPane state={state} selection={selection} />
+      <DetailPane state={state} selection={selection} landing={landing} />
     </div>
   );
 }
@@ -230,6 +244,11 @@ function AppSprintPanel({ state }: { state: DashboardState & DashboardActions })
 export function AppView({ state }: { state: DashboardState & DashboardActions }) {
   const settled = !(state.loading || state.error || state.cancelled);
   const showing = settled ? shownOf(state) : null;
+  const landing = useRef<HTMLElement>(null);
+  const keepRange = (): void => {
+    landing.current?.focus();
+    state.keepRange();
+  };
   return (
     <div className="app">
       <TopBar
@@ -243,8 +262,10 @@ export function AppView({ state }: { state: DashboardState & DashboardActions })
       <GroupTabs groups={state.groups} activeGroup={state.activeGroup} onOpen={state.openGroup} />
       <PanelStrips panels={showing?.panels} session={state.productSessions.get(state.activeGroup ?? '')} />
       <AppSprintPanel state={state} />
-      <AppBody state={state} />
-      {state.zoomHistory.length > 0 ? <ZoomOutButton disabled={state.loading} onZoomOut={state.zoomOut} /> : null}
+      <AppBody state={state} landing={landing} />
+      {state.zoomHistory.length > 0 ? (
+        <ZoomPill disabled={state.loading} onZoomOut={state.zoomOut} onKeepRange={keepRange} />
+      ) : null}
       <ProductOverlays state={state} />
       <AppAgentListDrawer state={state} />
     </div>

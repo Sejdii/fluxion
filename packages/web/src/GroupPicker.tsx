@@ -1,4 +1,5 @@
 import type { GroupAvailability } from '@fluxion/insight';
+import type { Landing } from '#src/landing.ts';
 
 const LOCK = '🔒';
 
@@ -113,12 +114,18 @@ export function NoGroupAvailable({ groups, onRetry }: { groups: GroupAvailabilit
   );
 }
 
-export function NotLoaded({ group, onLoad }: { group: string; onLoad(): void }) {
+export function NotLoaded({ group, onLoad, landing }: { group: string; onLoad(): void; landing: Landing }) {
   return (
     <main className="stage">
       <h2>{group} not loaded</h2>
       <p className="muted">Loading was cancelled.</p>
-      <button className="retry" onClick={onLoad}>
+      <button
+        ref={(element) => {
+          landing.current = element;
+        }}
+        className="retry"
+        onClick={onLoad}
+      >
         Load {group.toLowerCase()}
       </button>
     </main>
