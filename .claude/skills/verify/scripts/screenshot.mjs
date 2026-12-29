@@ -1,9 +1,16 @@
 import process from 'node:process';
+import { parseArgs } from 'node:util';
 import { chromium, expect } from '@playwright/test';
 
-const [url, group, metric, file] = process.argv.slice(2);
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { period: { type: 'string' }, data: { type: 'boolean' } },
+});
+const [url, group, metric, file] = positionals;
 if (!file) {
-  console.error('usage: screenshot.mjs <url> <group> <metric> <file.png>');
+  console.error(
+    'usage: screenshot.mjs <url> <group> <metric> <file.png> [--period Day|Week|Month|Year|Sprint] [--data]',
+  );
   process.exit(1);
 }
 const LOAD_TIMEOUT = 300_000;
@@ -21,19 +28,37 @@ async function save() {
   await page.screenshot({ path: file, fullPage: true });
   console.log(`Saved ${file}`);
 }
+const options = page.getByRole('option');
+async function loaded() {
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: LOAD_TIMEOUT });
+  await expect(options.first()).toBeVisible({ timeout: LOAD_TIMEOUT });
+}
+async function pickPeriod(name) {
+  const button = page.getByRole('group', { name: 'Period' }).getByRole('button', { name, exact: true });
+  if ((await button.count()) === 0) throw new Error(`No period "${name}". Periods: Day, Week, Month, Year, Sprint`);
+  if (await button.isDisabled()) throw new Error(`Period "${name}" is disabled for this range`);
+  await button.click();
+  await loaded();
+}
+async function printData() {
+  await page.getByRole('button', { name: 'View data' }).click();
+  const rows = await page.locator('table.data tr').allInnerTexts();
+  console.log(rows.join('\n'));
+}
 try {
   await page.goto(url);
   const choice = page.getByRole('button', { name: group }).or(page.getByRole('tab', { name: group }));
   await choice.first().click();
-  const options = page.getByRole('option');
-  await expect(options.first()).toBeVisible({ timeout: LOAD_TIMEOUT });
+  await loaded();
+  if (values.period) await pickPeriod(values.period);
   const row = options.filter({ has: page.locator('.card-name').getByText(metric, { exact: true }) });
   if ((await row.count()) === 0) {
     const names = await page.locator('.card-name').allTextContents();
     throw new Error(`No metric "${metric}" in ${group}. Metrics: ${names.join(', ')}`);
   }
   await row.click();
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: LOAD_TIMEOUT });
+  await loaded();
+  if (values.data) await printData();
   await save();
 } catch (error) {
   console.error(error.message);
