@@ -5,7 +5,6 @@ import {
   InMemoryAutoSaveSetting,
   InMemoryLocalCache,
   InMemoryPullRequestSource,
-  type Migration,
   type RepositoryRef,
 } from '@fluxion/pull-requests';
 import { InMemoryHolidayPlaces, InMemoryPublicHolidays, InMemorySprintSetting } from '@fluxion/insight';
@@ -59,7 +58,6 @@ function inMemoryStores() {
 
 export async function startInMemoryDashboard(
   repositories: RepositoryRef[],
-  migrations: Migration[] = [],
   gitHistory: InMemoryGitHistorySource = withoutGit(repositories),
 ): Promise<InMemoryDashboard> {
   const stores = inMemoryStores();
@@ -70,7 +68,6 @@ export async function startInMemoryDashboard(
       repositories: locatedIn(repositories),
       gitHistory,
       githubAccess: async () => ({ state: 'ready', hosts: repositories.map(({ host }) => host) }),
-      readMigrations: async () => migrations,
       localCache,
       autoSave,
       sprint,
