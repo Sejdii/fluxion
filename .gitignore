@@ -5,5 +5,7 @@ test-results
 playwright-report
 dependency-graph.svg
 .vitest
-.claude
+.claude/*
+!.claude/skills/
+.claude/skills/verify/scripts/steps.mjs
 .gate-logs

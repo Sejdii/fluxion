@@ -1,0 +1,47 @@
+---
+name: verify
+description: Use Fluxion as a user would, on the command line and the dashboard, and show what you saw. Use when a change affects what the command line or the dashboard shows, or to check how something behaves or looks in the running app.
+---
+
+# Verify
+
+Tests show that a change behaves. **Verify** shows what a user sees: run the app on this repository, look at the result, and show it.
+
+Run every command from the repository root. Read this repository, or a throwaway one you created in `<run>` (the run folder, below) and pass as `--repos <run>/<name>`.
+
+## 1. Command line
+
+Make a **run folder** with `mktemp -d` and write its literal path for `<run>` below, because shell variables do not survive between commands. Every `pnpm fluxion` command starts with `FLUXION_HOME=<run>/home`, which keeps the user's settings and local cache out of the run.
+
+```bash
+FLUXION_HOME=<run>/home pnpm --silent fluxion pr prsMerged total monthly
+FLUXION_HOME=<run>/home pnpm --silent fluxion git commits total monthly
+FLUXION_HOME=<run>/home pnpm --silent fluxion --help
+```
+
+`pr` commands fetch from GitHub and can take half a minute. `git` commands read local history.
+
+## 2. Dashboard
+
+The server serves a built dashboard, so build after every change under `packages/`, then start the server as a background task and stop it when you are done:
+
+```bash
+pnpm build
+FLUXION_HOME=<run>/home pnpm --silent fluxion --port 0 --no-open
+```
+
+It prints `Fluxion dashboard: <url>`. Save a screenshot of one metric, named by its group tab and its card title:
+
+```bash
+node .claude/skills/verify/scripts/screenshot.mjs <url> "Pull requests" "PRs merged" <run>/prs-merged.png
+```
+
+When the script fails it exits with 1 and still saves what the page showed, so an error state can be checked too; a wrong card title also lists the titles of that group. Open the PNG and look at it: layout, labels, numbers, empty or clipped areas. `--period Day|Week|Month|Year|Sprint` picks the period, and `--data` opens the data table and prints it. For a change that needs another click, a hover or a setting, copy the script to `.claude/skills/verify/scripts/steps.mjs`, add those steps, run the copy, and delete it.
+
+## 3. Verify the change
+
+1. **Exercise it.**
+2. **Break it.**
+3. **Show it.**
+
+Done when the reply shows, for each behaviour touched, the command, what you expected and what you got.
