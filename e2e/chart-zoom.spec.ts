@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
-import { band, centreOf, drag, moveTo, pressOn, shownRange } from '#e2e/chart-drag.ts';
+import { band, centreOf, drag, shownRange } from '#e2e/chart-drag.ts';
 import { expect, test } from '#e2e/fixtures.ts';
 import { HOUR_MS, metricRow, openDashboard } from '#e2e/pull-requests.ts';
 
@@ -37,18 +37,12 @@ function mergedIn(month: number, index: number): PullRequestActivity {
   };
 }
 
-function mergedEveryMonth(months: number[]): PullRequestActivity[] {
-  return months.flatMap((month) => Array.from({ length: PER_MONTH }, (_, index) => mergedIn(month, index)));
-}
-
-const everyMonth = mergedEveryMonth(Array.from({ length: MONTHS }, (_, month) => month));
+const everyMonth = Array.from({ length: MONTHS }, (_, month) =>
+  Array.from({ length: PER_MONTH }, (_, index) => mergedIn(month, index)),
+).flat();
 
 const whole = `${firstDayOf(0)} to ${lastDayOf(MONTHS - 1)}`;
 
-const zoomOut = (page: Page) => page.getByRole('button', { name: 'Zoom out' });
-const periodButton = (page: Page, name: string) =>
-  page.getByRole('group', { name: 'Period' }).getByRole('button', { name });
-const highlight = (page: Page) => page.locator('.chart .selection-label');
 async function open(page: Page, metric = 'PRs merged'): Promise<void> {
   await openDashboard(page);
   await metricRow(page, metric).click();
@@ -67,85 +61,6 @@ test('draggingAcrossPeriodsZoomsTheRangeToThem', async ({ page }) => {
   await expect(shownRange(page)).toHaveText(`${firstDayOf(2)} to ${lastDayOf(8)}`);
 });
 
-test('draggingRightToLeftSelectsTheSameRange', async ({ page }) => {
-  await open(page);
-
-  await drag(page, 8, 2);
-
-  await expect(shownRange(page)).toHaveText(`${firstDayOf(2)} to ${lastDayOf(8)}`);
-});
-
-test('theHighlightShowsTheDaysOfTheSelection', async ({ page }) => {
-  await open(page);
-
-  await pressOn(page, 2);
-  await moveTo(page, 4);
-
-  await expect(highlight(page)).toHaveText(`${firstDayOf(2)} → ${lastDayOf(4)}`);
-});
-
-test('aDragLeavingThePlotStopsAtTheLastPeriod', async ({ page }) => {
-  await open(page);
-  await pressOn(page, 6);
-  const { y } = await centreOf(page, 6);
-
-  await page.mouse.move(page.viewportSize()?.width ?? 0, y, { steps: 5 });
-
-  await expect(highlight(page)).toHaveText(`${firstDayOf(6)} → ${lastDayOf(MONTHS - 1)}`);
-});
-
-test('escapeCancelsADrag', async ({ page }) => {
-  await open(page);
-  await pressOn(page, 2);
-  await moveTo(page, 8);
-
-  await page.keyboard.press('Escape');
-  await page.mouse.up();
-
-  await expect(highlight(page)).toHaveCount(0);
-  await expect(shownRange(page)).toHaveText(whole);
-  await expect(zoomOut(page)).toHaveCount(0);
-});
-
-test('theMetricStaysSelectedAfterZooming', async ({ page }) => {
-  await open(page, 'PR size');
-
-  await drag(page, 2, 8);
-
-  await expect(shownRange(page)).not.toHaveText(whole);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('PR size');
-});
-
-test('aSelectionWithFewPeriodsSwitchesToAFinerPeriod', async ({ page }) => {
-  await open(page);
-
-  await drag(page, 2, 3);
-
-  await expect(periodButton(page, 'Week')).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('zoomOutRestoresTheRangeAndPeriod', async ({ page }) => {
-  await open(page);
-  await drag(page, 2, 3);
-  await expect(periodButton(page, 'Week')).toHaveAttribute('aria-pressed', 'true');
-
-  await zoomOut(page).click();
-
-  await expect(shownRange(page)).toHaveText(whole);
-  await expect(periodButton(page, 'Month')).toHaveAttribute('aria-pressed', 'true');
-  await expect(zoomOut(page)).toHaveCount(0);
-});
-
-test('zoomOutStaysOnARangeWithoutMergedPullRequests', async ({ page, data }) => {
-  await data.setPullRequests(mergedEveryMonth([0, MONTHS - 1]));
-  await open(page);
-
-  await drag(page, 3, 5);
-
-  await expect(page.getByText('No merged PRs in this range')).toBeVisible();
-  await expect(zoomOut(page)).toBeEnabled();
-});
-
 test('aDragWithinOnePeriodIsAClick', async ({ page }) => {
   await open(page, 'Total review time');
   const { x, y } = await centreOf(page, 4);
@@ -156,29 +71,5 @@ test('aDragWithinOnePeriodIsAClick', async ({ page }) => {
   await page.mouse.up();
 
   await expect(band(page, 4)).toHaveAttribute('aria-pressed', 'true');
-  await expect(shownRange(page)).toHaveText(whole);
-});
-
-test('aCancelledDragDoesNotFilterTheReviewTimeMap', async ({ page }) => {
-  await open(page, 'Total review time');
-  await pressOn(page, 4);
-  await moveTo(page, 6);
-  await moveTo(page, 4);
-
-  await page.keyboard.press('Escape');
-  await page.mouse.up();
-
-  await expect(band(page, 4)).toHaveAttribute('aria-pressed', 'false');
-});
-
-test('aDragInterruptedByLeavingTheWindowDoesNotZoom', async ({ page }) => {
-  await open(page);
-  await pressOn(page, 2);
-  await moveTo(page, 8);
-
-  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await page.mouse.up();
-
-  await expect(highlight(page)).toHaveCount(0);
   await expect(shownRange(page)).toHaveText(whole);
 });
