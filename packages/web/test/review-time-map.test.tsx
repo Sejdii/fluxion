@@ -1,6 +1,7 @@
 import type { ReviewTimeMap, ReviewTimeMapPoint } from '@fluxion/pull-requests';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { aMapPoint, anUnansweredMapPoint } from '#test/builders/review-time-map.ts';
 import { ReviewTimeMapFigure, Timeline } from '@fluxion/pull-requests/web';
 import { CLOCK_DAY, workingDayOf } from '#src/working-day.ts';
 
@@ -10,27 +11,6 @@ const WORKING_DAY = workingDayOf({
   end: '17:00',
   timeZone: 'UTC',
 });
-
-function point(overrides: Partial<ReviewTimeMapPoint> = {}): ReviewTimeMapPoint {
-  return {
-    repository: 'acme/app',
-    number: 1,
-    url: 'https://github.com/acme/app/pull/1',
-    period: '2026-10',
-    waitingHours: 2,
-    completionHours: 6,
-    totalHours: 8,
-    comments: 2,
-    commentOffsets: [2, 5],
-    ...overrides,
-  };
-}
-
-function unansweredPoint(): ReviewTimeMapPoint {
-  const unanswered = point({ totalHours: 2, commentOffsets: [] });
-  delete unanswered.completionHours;
-  return unanswered;
-}
 
 function mapOf(points: ReviewTimeMapPoint[]): ReviewTimeMap {
   return {
@@ -50,8 +30,8 @@ function labels(markup: string): string[] {
 
 test('everyPullRequestIsOneDotNamedByItsRepositoryNumberAndTimes', () => {
   const markup = figure([
-    point(),
-    point({ number: 2, waitingHours: 1, completionHours: 3, totalHours: 4, comments: 1 }),
+    aMapPoint(),
+    aMapPoint({ number: 2, waitingHours: 1, completionHours: 3, totalHours: 4, comments: 1 }),
   ]);
 
   expect(labels(markup)).toEqual([
@@ -61,42 +41,42 @@ test('everyPullRequestIsOneDotNamedByItsRepositoryNumberAndTimes', () => {
 });
 
 test('onlyThePullRequestsOfTheChosenPeriodAreShown', () => {
-  const markup = figure([point(), point({ number: 2, period: '2026-11' })], '2026-11');
+  const markup = figure([aMapPoint(), aMapPoint({ number: 2, period: '2026-11' })], '2026-11');
 
   expect(labels(markup)).toHaveLength(1);
   expect(markup).toContain('Showing 2026-11 · 1 merged PR');
 });
 
 test('aPeriodWithNoPullRequestsSaysSoAndDrawsNoDots', () => {
-  const markup = figure([point()], '2026-12');
+  const markup = figure([aMapPoint()], '2026-12');
 
   expect(markup).toContain('No merged PRs in 2026-12');
   expect(markup).not.toContain('<svg');
 });
 
 test('aPullRequestWithNoResponseIsHollowAndInTheLane', () => {
-  const markup = figure([unansweredPoint()]);
+  const markup = figure([anUnansweredMapPoint()]);
 
   expect(markup).toMatch(/class="map-dot unanswered"/);
   expect(markup).toContain('completion no response');
 });
 
 test('aWorkingDayScheduleLabelsTheAxisInWorkingDays', () => {
-  const markup = figure([point({ waitingHours: 16, completionHours: 40, totalHours: 56 })], null, WORKING_DAY);
+  const markup = figure([aMapPoint({ waitingHours: 16, completionHours: 40, totalHours: 56 })], null, WORKING_DAY);
 
   expect(markup).toMatch(/class="axis x"[^>]*>1d</);
   expect(markup).toMatch(/class="axis y"[^>]*>10d</);
 });
 
 test('theLegendNamesTheMediansOfThePullRequestsShown', () => {
-  const markup = figure([point(), point({ number: 2, period: '2026-11' })], '2026-11');
+  const markup = figure([aMapPoint(), aMapPoint({ number: 2, period: '2026-11' })], '2026-11');
 
   expect(markup).toContain('median waiting <b>1.0h</b>');
   expect(markup).toContain('median completion <b>3.0h</b>');
 });
 
 test('mediansThatCannotBeCalculatedDrawNoLineAndShowADash', () => {
-  const map: ReviewTimeMap = { points: [unansweredPoint()], median: {}, periodMedians: {} };
+  const map: ReviewTimeMap = { points: [anUnansweredMapPoint()], median: {}, periodMedians: {} };
 
   const markup = renderToStaticMarkup(<ReviewTimeMapFigure map={map} period={null} day={CLOCK_DAY} />);
 
@@ -105,14 +85,14 @@ test('mediansThatCannotBeCalculatedDrawNoLineAndShowADash', () => {
 });
 
 test('theTimelineLinksToThePullRequestAndTicksEachComment', () => {
-  const markup = renderToStaticMarkup(<Timeline point={point()} day={CLOCK_DAY} />);
+  const markup = renderToStaticMarkup(<Timeline point={aMapPoint()} day={CLOCK_DAY} />);
 
   expect(markup).toContain('href="https://github.com/acme/app/pull/1"');
   expect(markup.match(/class="timeline-tick"/g)).toHaveLength(2);
 });
 
 test('theTimelineOfAPullRequestWithNoResponseHasOnlyTheWaitingPart', () => {
-  const markup = renderToStaticMarkup(<Timeline point={unansweredPoint()} day={CLOCK_DAY} />);
+  const markup = renderToStaticMarkup(<Timeline point={anUnansweredMapPoint()} day={CLOCK_DAY} />);
 
   expect(markup).toContain('timeline-part waiting');
   expect(markup).not.toContain('timeline-part completion');
