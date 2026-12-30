@@ -1,3 +1,5 @@
+export const MINIMUM_GIT = '2.41';
+
 export interface LineDelta {
   committedAt: string;
   additions: number;
@@ -10,7 +12,7 @@ export interface CommitActivity extends LineDelta {
   coAuthorEmails: string[];
 }
 
-export type GitProblem = 'noGit' | 'noCommits' | 'noDefaultBranch';
+export type GitProblem = 'noGit' | 'oldGit' | 'noCommits' | 'noDefaultBranch';
 
 export interface GitRepository {
   path: string;

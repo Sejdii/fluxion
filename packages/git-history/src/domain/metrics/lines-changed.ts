@@ -1,4 +1,4 @@
-import type { CommitActivity, GitProblem } from '#src/domain/git-history-source.ts';
+import { MINIMUM_GIT, type CommitActivity, type GitProblem } from '#src/domain/git-history-source.ts';
 
 export const LINE_PARTS = ['changed', 'added', 'deleted'] as const;
 
@@ -16,6 +16,7 @@ export function linesOf(commits: readonly CommitActivity[]): LineTotals {
 
 const REASONS: Record<GitProblem, (name: string) => string> = {
   noGit: (name) => `${name} needs git, which was not found`,
+  oldGit: (name) => `${name} needs git ${MINIMUM_GIT} or newer, but an older git is installed`,
   noCommits: (name) => `${name} has no commits yet, so there is no history to read`,
   noDefaultBranch: (name) =>
     `${name} has no default branch: origin/HEAD, a local main and a local master were all not found`,

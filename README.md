@@ -37,7 +37,7 @@ You need:
 
 - [Node.js](https://nodejs.org) 26, the version in `.nvmrc`
 - [pnpm](https://pnpm.io) 12
-- [git](https://git-scm.com)
+- [git](https://git-scm.com) 2.41 or newer
 - [GitHub CLI](https://cli.github.com) (`gh`)
 
 ```bash
