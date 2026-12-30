@@ -1,6 +1,7 @@
 import type { CommitActivity, GitHistorySource, GitProblem } from '#src/domain/git-history-source.ts';
 import { isRevertSubject } from '#src/domain/metrics/revert-rate.ts';
 import { git, GitMissing } from '#src/adapters/git.ts';
+import { isSupportedGit } from '#src/adapters/git-version.ts';
 import { lineDeltas } from '#src/adapters/line-deltas.ts';
 
 const FIELD_MARK = '\u0000';
@@ -29,6 +30,7 @@ async function hasCommits(cwd: string): Promise<boolean> {
 }
 
 async function problemOf(cwd: string): Promise<GitProblem | undefined> {
+  if (!isSupportedGit(await git(cwd, ['--version']))) return 'oldGit';
   if (!(await hasCommits(cwd))) return 'noCommits';
   return (await defaultBranch(cwd)) ? undefined : 'noDefaultBranch';
 }
