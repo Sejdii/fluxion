@@ -141,3 +141,5 @@ pnpm gate        # the full quality gate
 ```
 
 Inside the clone you can also run `pnpm fluxion <args>`.
+
+On Linux or WSL, run `pnpm exec playwright install-deps chromium` once (needs sudo) to install the system libraries the browser needs.
