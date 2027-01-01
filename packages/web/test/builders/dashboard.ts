@@ -29,6 +29,7 @@ export function aDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
     fetchedAt: '2026-12-31T10:00:00Z',
     lowSampleThreshold: 5,
     dayPeriodMaxMonths: 12,
+    dayHours: 24,
     repositories: ['acme/app'],
     metrics: [],
     ...overrides,

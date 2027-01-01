@@ -41,6 +41,7 @@ export interface GroupResult {
   dayPeriodMaxMonths: number;
   repositories: string[];
   workSchedule?: WorkSchedule;
+  dayHours: number;
   metrics: GroupMetric[];
   panels?: Panel[];
   emptyMessage?: string;

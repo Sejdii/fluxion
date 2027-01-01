@@ -15,6 +15,7 @@ const migrated: Dashboard = {
   fetchedAt: '2026-05-01T00:00:00Z',
   lowSampleThreshold: 5,
   dayPeriodMaxMonths: 12,
+  dayHours: 24,
   repositories: ['team/web'],
   panels: [panel],
   metrics: [],

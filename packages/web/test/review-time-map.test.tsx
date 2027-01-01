@@ -6,10 +6,8 @@ import { ReviewTimeMapFigure, Timeline } from '@fluxion/pull-requests/web';
 import { CLOCK_DAY, workingDayOf } from '#src/working-day.ts';
 
 const WORKING_DAY = workingDayOf({
-  days: ['mon', 'tue', 'wed', 'thu', 'fri'],
-  start: '09:00',
-  end: '17:00',
-  timeZone: 'UTC',
+  workSchedule: { days: ['mon', 'tue', 'wed', 'thu', 'fri'], start: '09:00', end: '17:00', timeZone: 'UTC' },
+  dayHours: 8,
 });
 
 function mapOf(points: ReviewTimeMapPoint[]): ReviewTimeMap {

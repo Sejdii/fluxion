@@ -7,7 +7,6 @@ import {
   instantsCovering,
   parseWorkSchedule,
   utcDatesCovering,
-  workingDayHours,
   workingHoursBetween,
 } from '#src/domain/index.ts';
 
@@ -39,7 +38,7 @@ test.each([
 });
 
 test('aWorkingDayLastsTheWorkingHours', () => {
-  expect([workingDayHours(WARSAW), workingDayHours()]).toEqual([8, 24]);
+  expect([calendarOf(WARSAW).dayHours, calendarOf().dayHours]).toEqual([8, 24]);
 });
 
 test('onlyWorkingTimeIsCounted', () => {

@@ -54,7 +54,8 @@ async function showing(overrides: Partial<Dashboard> = {}, median = 40, p90 = 10
   return mountDashboard({ metrics: [waiting(median, p90)], ...overrides });
 }
 
-const inWorkingTime = (median?: number, p90?: number) => showing({ workSchedule: nineToFive }, median, p90);
+const inWorkingTime = (median?: number, p90?: number) =>
+  showing({ workSchedule: nineToFive, dayHours: 8 }, median, p90);
 
 const textOf = (selector: string) => document.querySelector(selector)!.textContent;
 

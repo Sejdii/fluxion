@@ -1,5 +1,5 @@
 import type { GroupMetric, GroupResult, GroupRow } from '@fluxion/insight';
-import { seriesOf } from '@fluxion/insight';
+import { scheduleFactsOf, seriesOf } from '@fluxion/insight';
 import { selectedHistoryOf, type SelectedHistory } from '#src/domain/repositories/selected-history.ts';
 import { type ProgressListener } from '@fluxion/insight';
 import { trackMonths } from '#src/domain/features/dashboard/dashboard-progress.ts';
@@ -182,7 +182,7 @@ export async function queryDashboard(
     lowSampleThreshold: LOW_SAMPLE_THRESHOLD,
     dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: history.repositories.map(displayName),
-    ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
+    ...scheduleFactsOf(bucketing.calendar),
     metrics,
     panels: pullRequestPanelsOf(pools, localCache),
   };

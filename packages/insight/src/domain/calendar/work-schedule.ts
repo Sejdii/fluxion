@@ -3,7 +3,6 @@ import { validDate } from '#src/domain/calendar/range.ts';
 import type { DateParts } from '#src/domain/calendar/time-zone.ts';
 import { UsageError } from '#src/domain/errors.ts';
 
-const HOURS_PER_CLOCK_DAY = 24;
 const MINUTES_PER_HOUR = 60;
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 type Weekday = (typeof WEEKDAYS)[number];
@@ -97,11 +96,6 @@ export function parseWorkSchedule(input: WorkScheduleInput): WorkSchedule {
 
 export function workingMinutesOf(schedule: WorkSchedule): { opens: number; closes: number } {
   return { opens: minutesOf(schedule.start), closes: minutesOf(schedule.end) };
-}
-
-export function workingDayHours(schedule?: WorkSchedule): number {
-  if (!schedule) return HOURS_PER_CLOCK_DAY;
-  return (minutesOf(schedule.end) - minutesOf(schedule.start)) / MINUTES_PER_HOUR;
 }
 
 export function utcWeekdayOf(day: Date): Weekday {
