@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { GroupQuery } from '#src/query.ts';
 import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
@@ -7,7 +7,7 @@ import { claude, drawer, manageAgentsFromSettings } from '#test/dom/agent-drawer
 import { fixToday } from '#test/dom/fixed-today.ts';
 import { mountApp } from '#test/dom/mount-app.tsx';
 import { metricRow } from '#test/dom/rail.ts';
-import { applyButton, openSettings, settingsPanel } from '#test/dom/settings-panel.ts';
+import { applyButton, dateInput, openSettings, settingsPanel } from '#test/dom/settings-panel.ts';
 import { byGroup } from '#test/fake-source.ts';
 
 fixToday('2026-05-20T15:00:00Z');
@@ -106,7 +106,7 @@ test('aClickOutsideClosesTheAgentList', async () => {
 async function countedAgentsWithUnappliedSettings() {
   const user = await mounted();
   await openSettings(user);
-  await user.click(screen.getByLabelText('Measure in working time'));
+  fireEvent.change(dateInput('From'), { target: { value: '2025-02-01' } });
   await manageAgentsFromSettings(user);
   await user.click(within(drawer()).getByLabelText('Count agents as human reviewers'));
   await screen.findByRole('option', { name: /^Comments, 1,/ });
@@ -118,7 +118,7 @@ async function countedAgentsWithUnappliedSettings() {
 test('unappliedSettingsSurviveAChangeInTheAgentList', async () => {
   await countedAgentsWithUnappliedSettings();
 
-  expect(screen.getByLabelText<HTMLInputElement>('Measure in working time').checked).toBe(true);
+  expect(dateInput('From').value).toBe('2025-02-01');
 });
 
 test('applyingSettingsKeepsTheChoiceToCountAgents', async () => {
@@ -126,6 +126,6 @@ test('applyingSettingsKeepsTheChoiceToCountAgents', async () => {
 
   await user.click(applyButton());
 
-  expect(await screen.findByText(/^working time:/)).toBeDefined();
+  expect(settingsPanel()).toBeNull();
   expect(metricRow('Comments').getAttribute('aria-label')).toMatch(/^Comments, 1,/);
 });

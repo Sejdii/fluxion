@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import {
-  areSettingsValid,
   loadSettings,
   rememberSettings,
   defaultSchedule,
@@ -66,21 +65,6 @@ test('storageThatRefusesAccessMeansNoChoiceAndNoFailure', () => {
   rememberSettings(storage, { workSchedule: 'off' });
 
   expect(loadSettings(storage)).toEqual({});
-});
-
-test.each<DashboardSettings>([{}, { workSchedule: 'off' }, { workSchedule: schedule }])(
-  'usableSettingsAreValid%#',
-  (settings) => {
-    expect(areSettingsValid(settings)).toBe(true);
-  },
-);
-
-test.each<DashboardSettings>([
-  { workSchedule: { ...schedule, days: [] } },
-  { workSchedule: { ...schedule, start: '' } },
-  { workSchedule: { ...schedule, end: '08:00' } },
-])('unusableSettingsAreInvalid%#', (settings) => {
-  expect(areSettingsValid(settings)).toBe(false);
 });
 
 test('queryStringCarriesTheSchedule', () => {

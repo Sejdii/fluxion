@@ -4,7 +4,7 @@ export type TopBarFacts = Pick<GroupResult, 'fetchedAt' | 'repositories' | 'rang
 import type { ProductWeb } from '@fluxion/insight/web';
 import type { ReactNode } from 'react';
 import { PanelChips } from '#src/panels.tsx';
-import { describeSchedule } from '#src/Settings.tsx';
+import { describeSchedule } from '#src/ScheduleSummary.tsx';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
 

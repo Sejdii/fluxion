@@ -17,14 +17,16 @@ test('workScheduleSettingsApplyAndSurviveAReload', async ({ page, data }) => {
   await expect(page.getByText(/working time:/)).toHaveCount(0);
   await openSettings(page);
 
-  await page.getByRole('checkbox', { name: 'Measure in working time' }).check();
-  await page.getByLabel('Start').fill('08:00');
-  await page.getByRole('checkbox', { name: 'Sat' }).check();
+  await page.getByRole('button', { name: 'Edit work schedule' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Work schedule' });
+  await dialog.getByRole('checkbox', { name: 'Use a work schedule' }).check();
+  await dialog.getByLabel('Start').fill('08:00');
+  await dialog.getByRole('button', { name: 'Saturday' }).click();
   await page.getByRole('button', { name: 'Apply' }).click();
 
   await expect(page.getByText(/working time: Mon–Sat 08:00–17:00/)).toBeVisible();
   await page.reload();
   await expect(page.getByText(/working time: Mon–Sat 08:00–17:00/)).toBeVisible();
   await openSettings(page);
-  await expect(page.getByRole('checkbox', { name: 'Measure in working time' })).toBeChecked();
+  await expect(page.getByRole('region', { name: 'Settings' })).toContainText('Mon–Sat 08:00–17:00');
 });

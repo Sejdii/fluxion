@@ -1,20 +1,15 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Controls } from '#src/Controls.tsx';
-import type { WorkSchedule } from '@fluxion/insight';
 import type { HolidayPlacesShown } from '#src/holiday-places-session.ts';
 import type { Query } from '#src/query.ts';
 import { aRepositoryOption } from '#test/builders/repository-option.ts';
 
 const today = new Date('2026-11-22T15:00:00Z');
 
-const holidayPlaces: HolidayPlacesShown = {
-  countries: [{ code: 'DE', name: 'Germany' }],
-  regions: { DE: [{ code: 'DE-BY', name: 'Bayern' }] },
-  error: null,
-};
+const holidayPlaces: HolidayPlacesShown = { countries: [], regions: {}, error: null };
 
-function controls(overrides: Partial<Query>, places = holidayPlaces): string {
+function controls(overrides: Partial<Query>): string {
   const applied: Query = { repos: ['app'], since: '2025-01-01', until: '2026-11-22', period: 'monthly', ...overrides };
   return renderToStaticMarkup(
     <Controls
@@ -25,7 +20,7 @@ function controls(overrides: Partial<Query>, places = holidayPlaces): string {
       onApply={() => undefined}
       disabled={false}
       onManageAgents={() => undefined}
-      holidays={{ places, onLoadPlaces: () => undefined }}
+      holidays={{ places: holidayPlaces, onLoadPlaces: () => undefined }}
       initiallyOpen
     />,
   );
@@ -49,59 +44,6 @@ test('otherPeriodsKeepTheDateInputs', () => {
   expect(markup).not.toContain('<select');
 });
 
-const schedule: WorkSchedule = {
-  days: ['mon', 'tue', 'wed', 'thu', 'fri'],
-  start: '09:00',
-  end: '17:00',
-  timeZone: 'Europe/Warsaw',
-};
-
-test('settingsWithoutAScheduleOnlyOfferTheToggle', () => {
-  const markup = controls({ workSchedule: 'off' });
-  expect(markup).toContain('Measure in working time');
-  expect(markup).not.toContain('type="time"');
-});
-
-test('settingsWithAScheduleShowDaysHoursAndTimeZone', () => {
-  const markup = controls({ workSchedule: schedule });
-  expect(markup.match(/type="time"/g)).toHaveLength(2);
-  expect(markup).toContain('<option value="Europe/Warsaw" selected="">Europe/Warsaw</option>');
-  expect(markup.match(/type="checkbox" checked=""/g)).toHaveLength(1 + 1 + 5);
-});
-
-test('settingsListTheHolidaysWithARemoveButtonForEach', () => {
-  const markup = controls({ workSchedule: { ...schedule, holidays: ['2026-12-24', '2027-05-02'] } });
-
-  expect(markup).toContain('aria-label="Remove holiday 2026-12-24"');
-  expect(markup).toContain('aria-label="Remove holiday 2027-05-02"');
-});
-
-test('settingsSelectTheCountryAndRegionOfTheSchedule', () => {
-  const markup = controls({ workSchedule: { ...schedule, holidayCountry: 'DE-BY' } });
-  expect(markup).toContain('<option value="DE" selected="">Germany</option>');
-  expect(markup).toContain('<option value="DE-BY" selected="">Bayern</option>');
-});
-
-test('settingsOfferNoRegionWithoutACountry', () => {
-  expect(controls({ workSchedule: schedule })).not.toContain('Region');
-});
-
-test('settingsKeepACountryTheListDoesNotHaveSelected', () => {
-  const places = { countries: [], regions: {}, error: null };
-  const markup = controls({ workSchedule: { ...schedule, holidayCountry: 'DE-BY' } }, places);
-  expect(markup).toContain('<option value="DE" selected="">DE</option>');
-  expect(markup).toContain('<option value="DE-BY" selected="">DE-BY</option>');
-});
-
-test('settingsSayWhyTheCountryListIsMissing', () => {
-  const places = { countries: [], regions: {}, error: 'offline' };
-  expect(controls({ workSchedule: schedule }, places)).toContain('offline');
-});
-
-test('settingsOfferNoHolidaysWithoutAWorkingTimeSchedule', () => {
-  expect(controls({ workSchedule: 'off' })).not.toContain('Holiday');
-});
-
 test('settingsOfferNoComparisonWithThePreviousRangeAndNoLargeLoadThreshold', () => {
   const markup = controls({ workSchedule: 'off' });
   expect(markup).not.toContain('Compare with previous range');
@@ -110,8 +52,8 @@ test('settingsOfferNoComparisonWithThePreviousRangeAndNoLargeLoadThreshold', () 
   expect(markup).not.toContain('type="number"');
 });
 
-test('applyIsDisabledUntilTheScheduleChanges', () => {
-  expect(controls({ workSchedule: schedule })).toContain('class="apply" disabled=""');
+test('applyIsDisabledUntilSomethingChanges', () => {
+  expect(controls({})).toContain('class="apply" disabled=""');
 });
 
 function repositories(...hosts: string[]): string {

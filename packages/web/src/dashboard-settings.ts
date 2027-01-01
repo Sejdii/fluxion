@@ -75,16 +75,13 @@ function isSchedule(value: unknown): value is WorkSchedule {
 
 const STORAGE_KEY = 'fluxion.workSchedule';
 
-function isValidChoice(value: unknown): value is RequestedWorkSchedule {
-  return value === 'off' || isSchedule(value);
-}
-
 export function shownSettings(settings: DashboardSettings): { workSchedule: RequestedWorkSchedule } {
   return { workSchedule: settings.workSchedule ?? 'off' };
 }
 
-export function areSettingsValid(settings: DashboardSettings): boolean {
-  return settings.workSchedule === undefined || isValidChoice(settings.workSchedule);
+export function scheduleProblem({ days, start, end }: WorkSchedule): string | null {
+  if (days.length === 0) return 'Choose at least one work day.';
+  return areHours(start, end) ? null : 'The start must be before the end.';
 }
 
 export function settingsKey({ workSchedule }: DashboardSettings): string {

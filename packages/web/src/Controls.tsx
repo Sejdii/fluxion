@@ -1,10 +1,11 @@
 import type { RepositoryOption } from '@fluxion/workspace';
-import { useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { calendarToday, calendarZone } from '#src/calendar-today.ts';
-import { Settings } from '#src/Settings.tsx';
 import type { HolidayPlacesProps } from '#src/Holidays.tsx';
+import type { RequestedWorkSchedule } from '@fluxion/insight';
+import { ScheduleSummary } from '#src/ScheduleSummary.tsx';
 import { groupByHost, toggledRepositories } from '#src/repositories.ts';
-import { areSettingsValid, settingsKey } from '#src/dashboard-settings.ts';
+import { WorkScheduleDialog } from '#src/WorkScheduleDialog.tsx';
 import {
   agentChoicesOf,
   applyChoice,
@@ -147,18 +148,8 @@ function Periods({ applied, dayAllowed, maxMonths, disabled, onPick }: PeriodsPr
 
 function isApplicable(draft: Query, applied: Query): boolean {
   const changed =
-    draft.repos.join() !== applied.repos.join() ||
-    draft.since !== applied.since ||
-    draft.until !== applied.until ||
-    settingsKey(draft) !== settingsKey(applied);
-  return (
-    changed &&
-    draft.repos.length > 0 &&
-    draft.since !== '' &&
-    draft.until !== '' &&
-    draft.since <= draft.until &&
-    areSettingsValid(draft)
-  );
+    draft.repos.join() !== applied.repos.join() || draft.since !== applied.since || draft.until !== applied.until;
+  return changed && draft.repos.length > 0 && draft.since !== '' && draft.until !== '' && draft.since <= draft.until;
 }
 
 interface PanelProps {
@@ -172,7 +163,7 @@ interface PanelProps {
   onApply(): void;
   onClose(): void;
   onManageAgents(): void;
-  holidays: HolidayPlacesProps;
+  onEditSchedule(): void;
 }
 
 function SettingsPanel(props: PanelProps) {
@@ -193,7 +184,7 @@ function SettingsPanel(props: PanelProps) {
         ) : (
           <Dates draft={draft} onChange={onChange} />
         )}
-        <Settings settings={draft} onChange={onChange} {...props.holidays} />
+        <ScheduleSummary settings={applied} onEdit={props.onEditSchedule} />
         <button className="apply" disabled={!isApplicable(draft, applied)} onClick={onApply}>
           Apply
         </button>
@@ -221,13 +212,22 @@ function SettingsButton({ open, panelId, onToggle }: { open: boolean; panelId: s
 
 function useSettingsPanel({ initiallyOpen = false, onManageAgents }: ControlsProps) {
   const [open, setOpen] = useState(initiallyOpen);
+  const [editingSchedule, setEditingSchedule] = useState(false);
   const id = useId();
-  const close = () => setOpen(false);
+  const close = () => {
+    setOpen(false);
+    setEditingSchedule(false);
+  };
   const manageAgents = () => {
     close();
     onManageAgents();
   };
-  return { id, open, toggle: () => setOpen(!open), close, manageAgents };
+  const editSchedule = () => {
+    close();
+    setEditingSchedule(true);
+  };
+  const closeSchedule = useCallback(() => setEditingSchedule(false), []);
+  return { id, open, toggle: () => setOpen(!open), close, manageAgents, editingSchedule, editSchedule, closeSchedule };
 }
 
 function useControls(
@@ -242,38 +242,46 @@ function useControls(
     const chosen = { ...draft, period: applied.period, ...agentChoicesOf(applied) };
     onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(draft)));
   };
+  const applySchedule = (workSchedule: RequestedWorkSchedule) => {
+    onApplied();
+    const chosen = { ...applied, workSchedule };
+    onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(chosen)));
+  };
   const pickPeriod = (period: Period) => {
     const snapped = period === 'yearly' ? snapToYears(applied, todayFor(applied)) : {};
     change(snapped);
     onApply({ ...applied, ...snapped, period });
   };
   const dayAllowed = isDayPeriodAllowed(draft, dayPeriodMaxMonths) && isDayPeriodAllowed(applied, dayPeriodMaxMonths);
-  return { draft, change, today: todayFor(draft), apply, pickPeriod, dayAllowed };
+  return { draft, change, today: todayFor(draft), apply, applySchedule, pickPeriod, dayAllowed };
 }
 
 export function Controls(props: ControlsProps) {
   const panel = useSettingsPanel(props);
-  const { draft, change, today, apply, pickPeriod, dayAllowed } = useControls(props, panel.close);
-  const { options, applied, disabled, holidays } = props;
+  const { draft, change, today, apply, applySchedule, pickPeriod, dayAllowed } = useControls(props, panel.close);
+  const { options, applied, disabled, holidays, dayPeriodMaxMonths: maxMonths } = props;
   return (
     <>
       <Periods
-        applied={props.applied}
+        applied={applied}
         dayAllowed={dayAllowed}
-        maxMonths={props.dayPeriodMaxMonths}
-        disabled={props.disabled}
+        maxMonths={maxMonths}
+        disabled={disabled}
         onPick={pickPeriod}
       />
       <SettingsButton open={panel.open} panelId={panel.id} onToggle={panel.toggle} />
       {panel.open ? (
         <SettingsPanel
-          {...{ options, draft, applied, today, disabled, holidays }}
+          {...{ options, draft, applied, today, disabled, onApply: apply }}
           id={panel.id}
           onChange={change}
-          onApply={apply}
           onClose={panel.close}
           onManageAgents={panel.manageAgents}
+          onEditSchedule={panel.editSchedule}
         />
+      ) : null}
+      {panel.editingSchedule ? (
+        <WorkScheduleDialog settings={applied} onApply={applySchedule} onClose={panel.closeSchedule} {...holidays} />
       ) : null}
     </>
   );
