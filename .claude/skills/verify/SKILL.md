@@ -30,7 +30,7 @@ pnpm build
 node .claude/skills/verify/scripts/screenshot.mjs "Pull requests" "PRs merged" <run>/prs-merged.png
 ```
 
-Without a URL the script starts its own dashboard on this repository, on a free port and with an empty `FLUXION_HOME` of its own, and stops it when it is done.
+Without a URL the script starts its own dashboard on this repository, on a free port and with a temporary `FLUXION_HOME` of its own, and stops it when it is done. That home starts with a copy of this repository's local cache from yours (`FLUXION_HOME`, otherwise `~/.fluxion`), if there is one, and none of your settings, so ended months it holds are not fetched again and a run never changes your cache.
 
 To use a server of your own, for `--repos`, for settings or data that must last between screenshots, or to keep it running, start it as a background task, pass the URL it prints as `Fluxion dashboard: <url>` first, and stop it when you are done. The script leaves that server running:
 
