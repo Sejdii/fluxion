@@ -1,6 +1,8 @@
 import type { Weekday, WorkSchedule } from '@fluxion/insight';
 import { areHours, WEEKDAYS } from '#src/dashboard-settings.ts';
 import { DAY_LABELS } from '#src/ScheduleSummary.tsx';
+import { HOURS_PER_CLOCK_DAY, MINUTES_PER_HOUR, minutesOf, percentOfDay } from '#src/work-time.ts';
+import { WorkHandle } from '#src/WorkHandle.tsx';
 
 const DAY_NAMES: Record<Weekday, string> = {
   mon: 'Monday',
@@ -11,8 +13,6 @@ const DAY_NAMES: Record<Weekday, string> = {
   sat: 'Saturday',
   sun: 'Sunday',
 };
-const HOURS_PER_CLOCK_DAY = 24;
-const MINUTES_PER_HOUR = 60;
 const TICKS = ['00', '06', '12', '18', '24'];
 
 interface Counted {
@@ -20,10 +20,7 @@ interface Counted {
   hours: number;
 }
 
-function hoursOf(time: string): number {
-  const [hours = 0, minutes = 0] = time.split(':').map(Number);
-  return hours + minutes / MINUTES_PER_HOUR;
-}
+const hoursOf = (time: string) => minutesOf(time) / MINUTES_PER_HOUR;
 
 export function countedHoursPerDay(schedule: WorkSchedule | undefined): number {
   if (!schedule) return HOURS_PER_CLOCK_DAY;
@@ -45,16 +42,42 @@ function countedOn(day: Weekday, schedule: WorkSchedule | undefined): Counted | 
   return { from: hoursOf(schedule.start), hours };
 }
 
-const percentOfDay = (hours: number) => `${(hours / HOURS_PER_CLOCK_DAY) * 100}%`;
-
 interface DayProps {
   day: Weekday;
   draft: WorkSchedule;
   on: boolean;
   onToggle(day: Weekday): void;
+  onChange(schedule: WorkSchedule): void;
 }
 
-function Day({ day, draft, on, onToggle }: DayProps) {
+const EDGES = ['start', 'end'] as const;
+
+function Handles({ day, draft, on, onChange }: Omit<DayProps, 'onToggle'>) {
+  if (!on || !draft.days.includes(day)) return null;
+  return EDGES.filter((edge) => draft[edge] !== '').map((edge) => (
+    <WorkHandle key={edge} dayName={DAY_NAMES[day]} edge={edge} schedule={draft} onChange={onChange} />
+  ));
+}
+
+function Bar({ counted, ...handlesProps }: Omit<DayProps, 'onToggle'> & { counted: Counted | null }) {
+  return (
+    <span className="week-bar">
+      {counted ? (
+        <span
+          aria-hidden="true"
+          className="week-counted"
+          style={{
+            left: percentOfDay(counted.from * MINUTES_PER_HOUR),
+            width: percentOfDay(counted.hours * MINUTES_PER_HOUR),
+          }}
+        />
+      ) : null}
+      <Handles {...handlesProps} />
+    </span>
+  );
+}
+
+function Day({ day, draft, on, onToggle, onChange }: DayProps) {
   const counted = countedOn(day, on ? draft : undefined);
   return (
     <div role="group" aria-label={DAY_NAMES[day]} className="week-day">
@@ -68,20 +91,13 @@ function Day({ day, draft, on, onToggle }: DayProps) {
       >
         {DAY_LABELS[day]}
       </button>
-      <span className="week-bar" aria-hidden="true">
-        {counted ? (
-          <span
-            className="week-counted"
-            style={{ left: percentOfDay(counted.from), width: percentOfDay(counted.hours) }}
-          />
-        ) : null}
-      </span>
+      <Bar counted={counted} day={day} draft={draft} on={on} onChange={onChange} />
       <span className="week-hours num">{formatCounted(counted?.hours ?? 0)}</span>
     </div>
   );
 }
 
-export function WorkWeek({ draft, on, onToggle }: Omit<DayProps, 'day'>) {
+export function WorkWeek({ draft, on, onToggle, onChange }: Omit<DayProps, 'day'>) {
   return (
     <div className="week">
       <div className="week-ticks muted" aria-hidden="true">
@@ -90,7 +106,7 @@ export function WorkWeek({ draft, on, onToggle }: Omit<DayProps, 'day'>) {
         ))}
       </div>
       {WEEKDAYS.map((day) => (
-        <Day key={day} day={day} draft={draft} on={on} onToggle={onToggle} />
+        <Day key={day} day={day} draft={draft} on={on} onToggle={onToggle} onChange={onChange} />
       ))}
     </div>
   );

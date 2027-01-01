@@ -113,7 +113,7 @@ function Body({ draft, ...placesProps }: BodyProps) {
         Use a work schedule
       </label>
       <div className="schedule-columns">
-        <WorkWeek draft={schedule} on={on} onToggle={toggleDay} />
+        <WorkWeek draft={schedule} on={on} onToggle={toggleDay} onChange={setSchedule} />
         <div className="schedule-side">
           <fieldset className="schedule-fields" disabled={!on}>
             <Hours schedule={schedule} onChange={setSchedule} />
