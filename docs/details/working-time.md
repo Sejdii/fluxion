@@ -10,6 +10,8 @@ Missing flags default to Monday–Friday, `09:00-17:00` and this machine's time 
 fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:00-18:00 --timezone Europe/Warsaw
 ```
 
+In the dashboard, the work schedule, holidays included, has a dialog of its own, opened from the Settings panel. It applies to the whole dashboard, and the browser remembers it.
+
 ## How it counts
 
 - Only working hours on working days count. Ready at 18:00 Monday and first comment at 08:00 Tuesday, with hours 07:00–18:00, is 1 hour.
@@ -25,8 +27,6 @@ fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:
 `--holidays 2026-12-24,2027-05-02` lists your own days off. Both settings can be used together. Your own dates are whole calendar dates in the schedule's time zone, written `YYYY-MM-DD`, and do not repeat yearly.
 
 A holiday counts as non-working everywhere a weekend day does: review durations (including merged within a day), the `daily` period, the daily rate and both heatmaps. The calendar heatmap draws a holiday on a working weekday as a marked cell labelled "Holiday".
-
-In the dashboard, the Settings panel has **Holidays** while **Measure in working time** is on. Choose a country, then a region if the country has any, and add or remove your own days off. Then press **Apply**. Changing the country clears the region. The browser remembers these with the rest of the schedule.
 
 The dashboard HTTP API takes the same settings as the `holidayCountry` and `holidays` parameters. `workSchedule=off` switches holidays off too.
 

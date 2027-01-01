@@ -150,7 +150,7 @@ function AppControls({ state }: { state: DashboardState & DashboardActions }) {
   const maxMonths = shown?.dayPeriodMaxMonths ?? FALLBACK_DAY_PERIOD_MAX_MONTHS;
   return (
     <Controls
-      key={selectionKey(state.query)}
+      key={selectionKey({ ...state.query, workSchedule: undefined })}
       options={state.options}
       applied={state.query}
       dayPeriodMaxMonths={maxMonths}

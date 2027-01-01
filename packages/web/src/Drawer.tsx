@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useEscape } from '#src/useEscape.ts';
 
 interface DrawerProps {
   label: string;
@@ -7,11 +8,7 @@ interface DrawerProps {
 }
 
 export function Drawer({ label, onClose, children }: DrawerProps) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useEscape(onClose);
   return (
     <>
       <div className="scrim" data-testid="scrim" onClick={onClose} />
