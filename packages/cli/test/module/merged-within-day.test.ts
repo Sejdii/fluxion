@@ -4,14 +4,14 @@ import { composeCli } from '#src/composition.ts';
 import { adaptersOver } from '#test/adapters-over.ts';
 import { locatorOf } from '#test/fake-locator.ts';
 import { outcomeOf } from '#test/run-cli.ts';
-import { mergedOn, web } from '#test/module/merged-pull-request.ts';
+import { mergedOnTimeline, web } from '#test/module/merged-pull-request.ts';
 
 const QUERY = ['pr', 'mergedWithinDay', 'share', 'monthly', '--since', '2026-03-01', '--until', '2026-03-31'];
 
 test('theShareFollowsTheWorkScheduleFlags', async () => {
   const source = new InMemoryPullRequestSource();
-  const fridayToMonday = { createdAt: '2026-03-06T14:00:00Z', mergedAt: '2026-03-09T14:00:00Z' };
-  source.set(web, [{ ...mergedOn('2026-03-09', 1), ...fridayToMonday }]);
+  const fridayToMonday = { ready: '2026-03-06T14:00:00Z', merged: '2026-03-09T14:00:00Z' };
+  source.set(web, [mergedOnTimeline(fridayToMonday)]);
   const repositories = locatorOf('/work', () => [{ path: 'web', repository: web }]);
   const dependencies = composeCli(adaptersOver({ pullRequests: source, repositories }));
 

@@ -1,34 +1,18 @@
 import { InMemoryPublicHolidays } from '@fluxion/insight';
-import { Account, InMemoryPullRequestSource, type PullRequestActivity } from '@fluxion/pull-requests';
+import { InMemoryPullRequestSource } from '@fluxion/pull-requests';
 import { expect, test } from 'vitest';
 import { composeCli } from '#src/composition.ts';
 import { adaptersOver } from '#test/adapters-over.ts';
 import { locatorOf } from '#test/fake-locator.ts';
 import { outcomeOf } from '#test/run-cli.ts';
-import { mergedOn, web } from '#test/module/merged-pull-request.ts';
+import { mergedOnTimeline, type Timeline, web } from '#test/module/merged-pull-request.ts';
 
 const JOB = ['--work-days', 'mon-fri', '--work-hours', '08:00-16:00', '--timezone', 'UTC'];
 const OUTSIDE = [...JOB, '--outside-work-hours'];
 
-interface Timeline {
-  ready: string;
-  reviewed?: string;
-  merged: string;
-}
-
-function pullRequestOf({ ready, reviewed, merged }: Timeline): PullRequestActivity {
-  const review = { actor: new Account('bob', false), at: reviewed ?? merged, hasBody: false };
-  return {
-    ...mergedOn('2026-03-09', 7),
-    createdAt: ready,
-    mergedAt: merged,
-    reviews: reviewed ? [review] : [],
-  };
-}
-
 async function run(timeline: Timeline, args: string[]) {
   const source = new InMemoryPullRequestSource();
-  source.set(web, [pullRequestOf(timeline)]);
+  source.set(web, [mergedOnTimeline(timeline, 7)]);
   const repositories = locatorOf('/work', () => [{ path: 'web', repository: web }]);
   const publicHolidays = new InMemoryPublicHolidays({ PL: ['2026-11-11'] });
   return outcomeOf(composeCli(adaptersOver({ pullRequests: source, repositories, publicHolidays })), args);

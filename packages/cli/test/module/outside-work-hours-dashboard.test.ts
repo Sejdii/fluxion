@@ -1,16 +1,15 @@
-import { Account, InMemoryPullRequestSource } from '@fluxion/pull-requests';
+import { InMemoryPullRequestSource } from '@fluxion/pull-requests';
 import type { GroupResult } from '@fluxion/insight';
 import { expect, test } from 'vitest';
 import { composeDashboard, dashboardServer } from '#src/composition.ts';
 import { adaptersOver } from '#test/adapters-over.ts';
 import { locatorOf } from '#test/fake-locator.ts';
-import { mergedOn, web } from '#test/module/merged-pull-request.ts';
+import { mergedOnTimeline, web } from '#test/module/merged-pull-request.ts';
 
 test('theReviewTimeMapCountsItsTimesOutsideHours', async () => {
   const source = new InMemoryPullRequestSource();
-  const review = { actor: new Account('bob', false), at: '2026-03-09T07:00:00Z', hasBody: false };
-  const timeline = { createdAt: '2026-03-09T06:00:00Z', mergedAt: '2026-03-09T20:00:00Z', reviews: [review] };
-  source.set(web, [{ ...mergedOn('2026-03-09'), ...timeline }]);
+  const timeline = { ready: '2026-03-09T06:00:00Z', reviewed: '2026-03-09T07:00:00Z', merged: '2026-03-09T20:00:00Z' };
+  source.set(web, [mergedOnTimeline(timeline)]);
   const repositories = locatorOf('/work', () => [{ path: 'web', repository: web }]);
   const adapters = adaptersOver({ pullRequests: source, repositories });
   const workSchedule = {
