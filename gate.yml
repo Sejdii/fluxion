@@ -2,6 +2,7 @@ stages:
   - name: static checks
     steps:
       - { name: dependency-cruiser, run: pnpm exec tsx scripts/depcruise-check.ts }
+      - { name: adr numbers, run: pnpm exec tsx scripts/adr-check.ts }
       - { name: secretlint, run: pnpm run secretlint }
       - { name: prettier, run: pnpm run format:check }
       - { name: eslint, run: pnpm run lint }
