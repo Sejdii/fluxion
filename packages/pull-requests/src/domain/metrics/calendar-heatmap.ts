@@ -3,8 +3,8 @@ import {
   calendarZoneOf,
   dayAfter,
   type DateRange,
-  MONDAY_FIRST,
   type Weekday,
+  weekdaysOf,
   type WorkingCalendar,
 } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
@@ -51,7 +51,7 @@ function thresholdsOf(counts: number[]): number[] {
 export function calendarHeatmapOf({ pullRequests, range, now, calendar }: CalendarHeatmapInput): CalendarHeatmap {
   const { schedule } = calendar;
   const timeZone = calendarZoneOf(schedule);
-  const weekdays = schedule ? [...schedule.days] : [...MONDAY_FIRST];
+  const weekdays = weekdaysOf(schedule);
   const today = calendarDateOf(now, timeZone);
   const last = range.until < today ? range.until : today;
   const merges = new Map<string, number>();

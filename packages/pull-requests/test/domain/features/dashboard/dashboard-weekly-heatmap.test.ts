@@ -195,3 +195,14 @@ test('aRangeWithNoMergedPullRequestsHasEmptyViews', async () => {
   expect(heatmap?.readyForReview).toMatchObject({ total: 0, outside: 0 });
   expect(cellsWithCounts(heatmap?.readyForReview)).toEqual([]);
 });
+
+test('withOutsideHoursAHalfHourStartShowsTheHourItCutsAsPartial', async () => {
+  const workSchedule = parseWorkSchedule({ hours: '08:30-16:00', timeZone: 'UTC', outsideHours: true });
+
+  const heatmap = await heatmapFor([mergedAt(1, '2026-02-02T08:10:00Z'), mergedAt(2, '2026-02-02T08:40:00Z')], {
+    workSchedule,
+  });
+
+  expect(heatmap?.merged).toMatchObject({ partialHours: [8], outside: 1 });
+  expect(cellsWithCounts(heatmap?.merged)).toEqual(['mon 8: 1']);
+});

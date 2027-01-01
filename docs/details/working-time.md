@@ -36,13 +36,21 @@ fluxion pr reviewWaitingTime median monthly --outside-work-hours --work-hours 08
 - One day of duration is 24 hours minus the working hours, such as 16 hours for `08:00-16:00`, including for merged within a day. A day off therefore holds more counted hours than one day.
 - `metric` commands and `explain` take the flag. The dashboard does not yet.
 
+Every calendar date then has counted time, so wherever Fluxion reads working days, all dates count, holidays and your own days off included:
+
+- The `daily` period has all seven days, so a Saturday merge counts on Saturday.
+- The daily rate of lines changed and commits divides by all calendar days.
+- The weekday breakdown shows all seven weekdays and leaves nothing out.
+- The weekly heatmap shows all seven days and 24 hours. The PRs left out, and counted apart, are those whose moment falls inside work hours on a working day.
+- The calendar heatmap shows every date and marks no holidays.
+
 ## Holidays
 
 `--holiday-country PL` skips a country's public holidays, and a region narrows it, as in `DE-BY`. Without a region only nationwide holidays count. Only public holidays count, including substitute days; bank, school, optional and observance days do not, and neither does a holiday that starts partway through a day. An unknown country or region is a usage error. The data is bundled with Fluxion, so nothing is fetched; see the [credit](../../README.md#holiday-data). Upgrading Fluxion can correct it, so past numbers can shift slightly.
 
 `--holidays 2026-12-24,2027-05-02` lists your own days off. Both settings can be used together. Your own dates are whole calendar dates in the schedule's time zone, written `YYYY-MM-DD`, and do not repeat yearly.
 
-A holiday counts as non-working everywhere a weekend day does: review durations (including merged within a day), the `daily` period, the daily rate and both heatmaps. The calendar heatmap draws a holiday on a working weekday as a marked cell labelled "Holiday".
+A holiday counts as non-working everywhere a weekend day does: review durations (including merged within a day), the `daily` period, the daily rate and both heatmaps. The calendar heatmap draws a holiday on a working weekday as a marked cell labelled "Holiday". With [outside hours](#outside-hours) a holiday is instead counted in full, like any other day off work.
 
 The dashboard HTTP API takes the same settings as the `holidayCountry` and `holidays` parameters. `workSchedule=off` switches holidays off too.
 
@@ -53,6 +61,8 @@ The dashboard HTTP API takes the same settings as the `holidayCountry` and `holi
 - Timestamps shown by `explain` and the dashboard's "fetched at" time stay in UTC.
 
 ## The `daily` period
+
+With [outside hours](#outside-hours) every date has a day, and none of this applies.
 
 - The `daily` period (on metrics and the dashboard) has no days for non-working days.
 - A PR merged on a non-working day counts on the closest working day before it, or on the first working day of the range when there is none before it. The weekday is that of the calendar date of the merge.

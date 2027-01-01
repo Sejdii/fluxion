@@ -2,13 +2,12 @@ import {
   clockAt,
   MINUTES_PER_HOUR,
   UTC,
-  type ClockReading,
-  MONDAY_FIRST,
   isoDateOf,
   weekdayOf,
   type WorkingCalendar,
   workingMinutesOf,
   type Weekday,
+  weekdaysOf,
 } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import { readyForReviewAt } from '#src/domain/metrics/review-time.ts';
@@ -32,41 +31,55 @@ export interface WeeklyHeatmap {
 
 type MomentOf = (pullRequest: PullRequestActivity) => string;
 
-interface WorkingWindow {
-  weekdays: readonly Weekday[];
-  calendar: WorkingCalendar;
+interface MinuteRange {
   opens: number;
   closes: number;
+}
+
+interface HeatmapWindow {
+  weekdays: readonly Weekday[];
+  calendar: WorkingCalendar;
+  shown: MinuteRange;
+  workingHours: MinuteRange;
   timeZone: string;
 }
 
-function windowOf(calendar: WorkingCalendar): WorkingWindow {
+const WHOLE_DAY = { opens: 0, closes: MINUTES_PER_DAY };
+
+function windowOf(calendar: WorkingCalendar): HeatmapWindow {
   const { schedule } = calendar;
-  if (!schedule) return { weekdays: MONDAY_FIRST, calendar, opens: 0, closes: MINUTES_PER_DAY, timeZone: UTC };
-  return { weekdays: schedule.days, calendar, ...workingMinutesOf(schedule), timeZone: schedule.timeZone };
+  const weekdays = weekdaysOf(schedule);
+  if (!schedule) return { weekdays, calendar, shown: WHOLE_DAY, workingHours: WHOLE_DAY, timeZone: UTC };
+  const workingHours = workingMinutesOf(schedule);
+  const shown = schedule.outsideHours ? WHOLE_DAY : workingHours;
+  return { weekdays, calendar, shown, workingHours, timeZone: schedule.timeZone };
 }
 
-function hoursOf({ opens, closes }: WorkingWindow): number[] {
+function hoursOf({ shown: { opens, closes } }: HeatmapWindow): number[] {
   const first = Math.floor(opens / MINUTES_PER_HOUR);
   const last = Math.ceil(closes / MINUTES_PER_HOUR) - 1;
   return Array.from({ length: last - first + 1 }, (_, offset) => first + offset);
 }
 
-function isPartial(hour: number, { opens, closes }: WorkingWindow): boolean {
-  return hour * MINUTES_PER_HOUR < opens || (hour + 1) * MINUTES_PER_HOUR > closes;
+function isPartial(hour: number, { workingHours: { opens, closes } }: HeatmapWindow): boolean {
+  const from = hour * MINUTES_PER_HOUR;
+  const to = from + MINUTES_PER_HOUR;
+  const overlapsWorkingHours = from < closes && to > opens;
+  return overlapsWorkingHours && (from < opens || to > closes);
 }
 
-function isInside({ date, minuteOfDay }: ClockReading, window: WorkingWindow): boolean {
-  return window.calendar.isWorkingDate(isoDateOf(date)) && minuteOfDay >= window.opens && minuteOfDay < window.closes;
+function isCounted(instant: number, date: string, { calendar }: HeatmapWindow): boolean {
+  return calendar.countedTimeOf(date).some(({ from, to }) => instant >= from && instant < to);
 }
 
-function viewOf(pullRequests: PullRequestActivity[], moment: MomentOf, window: WorkingWindow): WeeklyHeatmapView {
+function viewOf(pullRequests: PullRequestActivity[], moment: MomentOf, window: HeatmapWindow): WeeklyHeatmapView {
   const hours = hoursOf(window);
   const counts = window.weekdays.map(() => hours.map(() => 0));
   let outside = 0;
   for (const pullRequest of pullRequests) {
-    const reading = clockAt(Date.parse(moment(pullRequest)), window.timeZone);
-    if (!isInside(reading, window)) {
+    const instant = Date.parse(moment(pullRequest));
+    const reading = clockAt(instant, window.timeZone);
+    if (!isCounted(instant, isoDateOf(reading.date), window)) {
       outside += 1;
       continue;
     }
