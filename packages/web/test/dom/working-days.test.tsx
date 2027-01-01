@@ -132,9 +132,14 @@ test('withOutsideHoursDurationsUseTheOutsideDayLength', async () => {
   expect(textOf('.hero .range-value')).toBe('2.5d');
 });
 
-test('withOutsideHoursTheTopBarAndHeroSayWhatIsCounted', async () => {
+test('withOutsideHoursTheTopBarSaysWhatIsCounted', async () => {
   await outsideJob();
 
   expect(screen.getByRole('banner').textContent).toContain('counting outside Mon–Sun 09:00–17:00 (UTC)');
+});
+
+test('withOutsideHoursTheHeroSaysWhatIsCounted', async () => {
+  await outsideJob();
+
   expect(textOf('.hero .working-hours')).toBe(' · outside hours');
 });

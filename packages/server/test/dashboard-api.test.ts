@@ -134,6 +134,14 @@ test('apiPrWorkScheduleOffAsksForNoSchedule', async () => {
   expect(api.queries[0]?.workSchedule).toBe('off');
 });
 
+test('apiPrWorkScheduleOffSwitchesOutsideHoursOff', async () => {
+  const api = harness();
+
+  await api.start('/api/pr/jobs?period=monthly&outsideWorkHours=true&workSchedule=off');
+
+  expect(api.queries[0]?.workSchedule).toBe('off');
+});
+
 test('apiPrInvalidWorkScheduleIsABadRequestWithoutQuerying', async () => {
   const api = harness();
 

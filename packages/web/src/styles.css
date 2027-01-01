@@ -1100,7 +1100,7 @@ table.data th {
   gap: 1em;
   min-width: 0;
 }
-.sides {
+.counted-time-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15em, 1fr));
   gap: 0.6em;
@@ -1109,7 +1109,7 @@ table.data th {
   margin: 0;
   padding: 0;
 }
-.side-card {
+.counted-time-card {
   display: flex;
   align-items: flex-start;
   gap: 0.6em;
@@ -1119,14 +1119,14 @@ table.data th {
   background: var(--panel);
   cursor: pointer;
 }
-.side-card b,
-.side-card .muted {
+.counted-time-card b,
+.counted-time-card .muted {
   display: block;
 }
-.side-card:has(:checked) {
+.counted-time-card:has(:checked) {
   border-color: var(--accent);
 }
-.sides:disabled .side-card {
+.counted-time-cards:disabled .counted-time-card {
   opacity: 0.4;
   cursor: not-allowed;
 }

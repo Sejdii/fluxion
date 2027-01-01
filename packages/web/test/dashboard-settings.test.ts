@@ -83,7 +83,7 @@ test('queryStringCarriesOutsideHoursOnlyWhenChosen', () => {
   expect([sent(schedule), sent({ ...schedule, outsideHours: true })]).toEqual([null, 'true']);
 });
 
-test('theCountedSideIsPartOfTheQueryKey', () => {
+test('countingOutsideHoursChangesTheQueryKey', () => {
   const during = queryKey({ ...query, workSchedule: schedule });
 
   expect(queryKey({ ...query, workSchedule: { ...schedule, outsideHours: true } })).not.toBe(during);

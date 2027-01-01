@@ -70,7 +70,7 @@ function isHolidayCountry(value: unknown): value is string | undefined {
   return value === undefined || (typeof value === 'string' && value !== '');
 }
 
-function isCountedSide(value: unknown): value is true | undefined {
+function isOutsideHoursFlag(value: unknown): value is true | undefined {
   return value === undefined || value === true;
 }
 
@@ -83,7 +83,7 @@ function isSchedule(value: unknown): value is WorkSchedule {
   const { days, start, end, timeZone, holidays, holidayCountry, outsideHours } = value as Record<string, unknown>;
   const validZone = typeof timeZone === 'string' && timeZone !== '';
   const validHolidays = areHolidays(holidays) && isHolidayCountry(holidayCountry);
-  return areWorkDays(days) && areHours(start, end) && validZone && validHolidays && isCountedSide(outsideHours);
+  return areWorkDays(days) && areHours(start, end) && validZone && validHolidays && isOutsideHoursFlag(outsideHours);
 }
 
 const STORAGE_KEY = 'fluxion.workSchedule';
@@ -101,8 +101,8 @@ export function settingsKey({ workSchedule }: DashboardSettings): string {
   if (workSchedule === undefined) return 'server';
   if (workSchedule === 'off') return 'off';
   const { days, start, end, timeZone, holidays = [], holidayCountry = '' } = workSchedule;
-  const side = workSchedule.outsideHours ? 'outside' : 'during';
-  return [side, days.join(','), start, end, timeZone, holidayCountry, ...holidays].join(' ');
+  const countedTime = workSchedule.outsideHours ? 'outside' : 'during';
+  return [countedTime, days.join(','), start, end, timeZone, holidayCountry, ...holidays].join(' ');
 }
 
 export function settingsParams({ workSchedule }: DashboardSettings): Record<string, string> {

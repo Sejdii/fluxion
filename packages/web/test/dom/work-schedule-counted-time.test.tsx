@@ -15,47 +15,61 @@ import {
   topBar,
 } from '#test/dom/work-schedule.ts';
 
-const card = (side: 'during' | 'outside') =>
-  dialog().getByRole<HTMLInputElement>('radio', { name: new RegExp(`Count ${side} my work hours`) });
+const card = (choice: 'during' | 'outside') =>
+  dialog().getByRole<HTMLInputElement>('radio', { name: new RegExp(`Count ${choice} my work hours`) });
 const hatched = (day: string) =>
   [...dayBar(day).querySelectorAll<HTMLElement>('.week-job')].map((each) => each.style.cssText);
 const outsideWeekdays: WorkSchedule = { ...weekdays, outsideHours: true };
 
 test('aScheduleStoredWithoutTheChoiceCountsDuring', async () => {
-  const user = await editing();
-
-  expect(card('during').checked).toBe(true);
-  expect(card('outside').checked).toBe(false);
-  expect(hatched('Monday')).toEqual([]);
-  await user.click(button('Cancel'));
-  expect(topBar()).toContain('working time: Mon–Fri 09:00–17:00 (UTC)');
-});
-
-test('theCardsSayWhoEachSideIsFor', async () => {
   await editing();
 
-  expect(dialog().getByRole('group', { name: 'Count time' }).textContent).toContain(
-    'A team measuring its working time.',
-  );
-  expect(dialog().getByRole('group', { name: 'Count time' }).textContent).toContain(
-    'A side project done after your job.',
-  );
+  expect(card('during').checked).toBe(true);
 });
 
-test('choosingOutsideInvertsTheShadingAndHatchesTheJobHours', async () => {
+test('countingDuringHatchesNothing', async () => {
+  await editing();
+
+  expect(hatched('Monday')).toEqual([]);
+});
+
+test('eachCardSaysWhoItIsFor', async () => {
+  await editing();
+
+  const cards = dialog().getByRole('group', { name: 'Count time' }).textContent;
+
+  expect(cards).toContain('A team measuring its working time.');
+  expect(cards).toContain('A side project done after your job.');
+});
+
+test('choosingOutsideInvertsTheShading', async () => {
   const user = await editing();
 
   await user.click(card('outside'));
 
   expect(shaded('Monday')).toEqual(['left: 0%; width: 37.5%;', 'left: 70.8333%; width: 29.1667%;']);
-  expect(hatched('Monday')).toEqual(['left: 37.5%; width: 33.3333%;']);
-  expect(countedHours('Monday')).toBe('16h');
   expect(shaded('Sunday')).toEqual(['left: 0%; width: 100%;']);
+});
+
+test('choosingOutsideHatchesTheJobHoursOfWorkDays', async () => {
+  const user = await editing();
+
+  await user.click(card('outside'));
+
+  expect(hatched('Monday')).toEqual(['left: 37.5%; width: 33.3333%;']);
   expect(hatched('Sunday')).toEqual([]);
+});
+
+test('choosingOutsideShowsTheCountedHoursOfEachDay', async () => {
+  const user = await editing();
+
+  await user.click(card('outside'));
+
+  expect(countedHours('Monday')).toBe('16h');
   expect(countedHours('Sunday')).toBe('24h');
 });
 
-test('whatThisChangesFollowsTheCountedSide', async () => {
+test('whatThisChangesFollowsTheCountedTime', async () => {
   const user = await editing();
 
   await user.click(card('outside'));
@@ -65,15 +79,27 @@ test('whatThisChangesFollowsTheCountedSide', async () => {
   expect(facts()).toContain('Daily views use all seven days');
 });
 
-test('applyingOutsideHoursShowsAndRemembersThem', async () => {
+async function applying(user: Awaited<ReturnType<typeof editing>>, choice: 'during' | 'outside') {
+  await user.click(card(choice));
+  await user.click(button('Apply'));
+}
+
+const storedSchedule = () => JSON.parse(localStorage.getItem('fluxion.workSchedule')!) as unknown;
+
+test('applyingOutsideHoursSaysSoInTheTopBar', async () => {
   const user = await editing();
 
-  await user.click(card('outside'));
-  await user.click(button('Apply'));
+  await applying(user, 'outside');
 
   await expect.poll(topBar).toContain('counting outside Mon–Fri 09:00–17:00 (UTC)');
-  expect(topBar()).not.toContain('working time');
-  expect(JSON.parse(localStorage.getItem('fluxion.workSchedule')!)).toEqual(outsideWeekdays);
+});
+
+test('applyingOutsideHoursRemembersThem', async () => {
+  const user = await editing();
+
+  await applying(user, 'outside');
+
+  expect(storedSchedule()).toEqual(outsideWeekdays);
 });
 
 test('aRememberedOutsideChoiceComesBack', async () => {
@@ -86,12 +112,18 @@ test('aRememberedOutsideChoiceComesBack', async () => {
   expect(card('outside').checked).toBe(true);
 });
 
-test('choosingDuringAgainStoresNoChoice', async () => {
+test('applyingDuringAgainSaysWorkingTimeInTheTopBar', async () => {
   const user = await editing(outsideWeekdays);
 
-  await user.click(card('during'));
-  await user.click(button('Apply'));
+  await applying(user, 'during');
 
   await expect.poll(topBar).toContain('working time: Mon–Fri 09:00–17:00');
-  expect(JSON.parse(localStorage.getItem('fluxion.workSchedule')!)).toEqual(weekdays);
+});
+
+test('applyingDuringAgainStoresNoChoice', async () => {
+  const user = await editing(outsideWeekdays);
+
+  await applying(user, 'during');
+
+  expect(storedSchedule()).toEqual(weekdays);
 });

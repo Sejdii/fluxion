@@ -27,11 +27,29 @@ function hoursOf(time: string): number {
   return hours + minutes / MINUTES_PER_HOUR;
 }
 
+function jobHoursOf({ start, end }: WorkSchedule): Span | null {
+  return areHours(start, end) ? { from: hoursOf(start), to: hoursOf(end) } : null;
+}
+
+function countedSpans(schedule: WorkSchedule | undefined, isWorkDay: boolean): Span[] {
+  if (!schedule) return [CLOCK_DAY];
+  if (!isWorkDay) return schedule.outsideHours ? [CLOCK_DAY] : [];
+  const job = jobHoursOf(schedule);
+  if (!job) return [];
+  if (!schedule.outsideHours) return [job];
+  const around = [
+    { from: CLOCK_DAY.from, to: job.from },
+    { from: job.to, to: CLOCK_DAY.to },
+  ];
+  return around.filter(({ from, to }) => to > from);
+}
+
+function hoursIn(spans: Span[]): number {
+  return spans.reduce((sum, { from, to }) => sum + to - from, 0);
+}
+
 export function countedHoursPerDay(schedule: WorkSchedule | undefined): number {
-  if (!schedule) return HOURS_PER_CLOCK_DAY;
-  if (!areHours(schedule.start, schedule.end)) return 0;
-  const working = hoursOf(schedule.end) - hoursOf(schedule.start);
-  return schedule.outsideHours ? HOURS_PER_CLOCK_DAY - working : working;
+  return hoursIn(countedSpans(schedule, true));
 }
 
 export function formatCounted(hours: number): string {
@@ -40,24 +58,6 @@ export function formatCounted(hours: number): string {
   const minutes = total % MINUTES_PER_HOUR;
   if (minutes === 0) return `${whole}h`;
   return whole === 0 ? `${minutes}m` : `${whole}h ${minutes}m`;
-}
-
-function jobHoursOn(day: Weekday, schedule: WorkSchedule): Span | null {
-  if (!schedule.days.includes(day) || !areHours(schedule.start, schedule.end)) return null;
-  return { from: hoursOf(schedule.start), to: hoursOf(schedule.end) };
-}
-
-function countedOn(day: Weekday, schedule: WorkSchedule | undefined): Span[] {
-  if (!schedule) return [CLOCK_DAY];
-  const job = jobHoursOn(day, schedule);
-  if (!schedule.outsideHours) return job ? [job] : [];
-  if (!schedule.days.includes(day)) return [CLOCK_DAY];
-  if (!job) return [];
-  const around = [
-    { from: CLOCK_DAY.from, to: job.from },
-    { from: job.to, to: CLOCK_DAY.to },
-  ];
-  return around.filter(({ from, to }) => to > from);
 }
 
 const percentOfDay = (hours: number) => `${(hours / HOURS_PER_CLOCK_DAY) * 100}%`;
@@ -74,9 +74,9 @@ interface DayProps {
 }
 
 function Day({ day, draft, on, onToggle }: DayProps) {
-  const counted = countedOn(day, on ? draft : undefined);
-  const job = on && draft.outsideHours ? jobHoursOn(day, draft) : null;
-  const hours = counted.reduce((sum, { from, to }) => sum + to - from, 0);
+  const isWorkDay = draft.days.includes(day);
+  const counted = countedSpans(on ? draft : undefined, isWorkDay);
+  const job = on && draft.outsideHours && isWorkDay ? jobHoursOf(draft) : null;
   return (
     <div role="group" aria-label={DAY_NAMES[day]} className="week-day">
       <button
@@ -95,7 +95,7 @@ function Day({ day, draft, on, onToggle }: DayProps) {
         ))}
         {job ? <Band className="week-job" span={job} /> : null}
       </span>
-      <span className="week-hours num">{formatCounted(hours)}</span>
+      <span className="week-hours num">{formatCounted(hoursIn(counted))}</span>
     </div>
   );
 }

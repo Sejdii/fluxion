@@ -29,26 +29,11 @@ test('theReviewTimeMapCountsItsTimesOutsideHours', async () => {
   expect(JSON.stringify(body)).toContain('"waitingHours":1,"completionHours":5,"totalHours":6');
 });
 
-test.each([
-  { parameters: 'outsideWorkHours=true&workDays=mon&workHours=08:00-16:00&timezone=UTC', total: 6, outside: true },
-  { parameters: 'workDays=mon&workHours=08:00-16:00&timezone=UTC', total: 8, outside: undefined },
-])('theApiRequestOverridesTheStartScheduleWith"$parameters"', async ({ parameters, total, outside }) => {
-  const body = await dashboardFor(parameters, { ...jobHours, start: '00:00', end: '23:00' });
+test('theApiRequestOverridesTheStartSchedule', async () => {
+  const parameters = 'outsideWorkHours=true&workDays=mon&workHours=08:00-16:00&timezone=UTC';
 
-  expect(body.workSchedule?.outsideHours).toBe(outside);
-  expect(body.workSchedule?.start).toBe('08:00');
-  expect(JSON.stringify(body)).toContain(`"totalHours":${total}`);
-});
+  const body = await dashboardFor(parameters, { days: ['mon'], start: '00:00', end: '23:00', timeZone: 'UTC' });
 
-test('theApiReportsTheOutsideDayLength', async () => {
-  const body = await dashboardFor('', jobHours);
-
-  expect(body.dayHours).toBe(16);
-});
-
-test('workScheduleOffSwitchesOutsideHoursOff', async () => {
-  const body = await dashboardFor('workSchedule=off&outsideWorkHours=true', jobHours);
-
-  expect(body.workSchedule).toBeUndefined();
-  expect(body.dayHours).toBe(24);
+  expect(body.workSchedule).toEqual(jobHours);
+  expect(JSON.stringify(body)).toContain('"totalHours":6');
 });

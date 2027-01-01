@@ -9,6 +9,7 @@ import {
   type DashboardSettings,
 } from '#src/dashboard-settings.ts';
 import { Holidays, type HolidayPlacesProps } from '#src/Holidays.tsx';
+import { countedTimeWording } from '#src/ScheduleSummary.tsx';
 import { useEscape } from '#src/useEscape.ts';
 import { countedHoursPerDay, formatCounted, WorkWeek } from '#src/WorkWeek.tsx';
 
@@ -63,18 +64,18 @@ function TimeZone({ schedule, onChange }: FieldsProps) {
   );
 }
 
-const SIDES = [
+const COUNTED_TIME_CHOICES = [
   { outside: false, title: 'Count during my work hours', who: 'A team measuring its working time.' },
   { outside: true, title: 'Count outside my work hours', who: 'A side project done after your job.' },
 ];
 
-function Sides({ schedule, on, onChange }: FieldsProps & { on: boolean }) {
+function CountedTimeCards({ schedule, on, onChange }: FieldsProps & { on: boolean }) {
   const name = useId();
   return (
-    <fieldset className="sides" disabled={!on}>
+    <fieldset className="counted-time-cards" disabled={!on}>
       <legend className="label">Count time</legend>
-      {SIDES.map(({ outside, title, who }) => (
-        <label key={title} className="side-card">
+      {COUNTED_TIME_CHOICES.map(({ outside, title, who }) => (
+        <label key={title} className="counted-time-card">
           <input
             type="radio"
             name={name}
@@ -95,18 +96,7 @@ function effectsOf(schedule: WorkSchedule | undefined): string[] {
   const hours = countedHoursPerDay(schedule);
   const day = hours > 0 ? [`A review duration of “1 day” is ${formatCounted(hours)} of counted time.`] : [];
   if (!schedule) return ['Every hour of the clock counts.', ...day, 'Daily views use all seven days.'];
-  if (schedule.outsideHours)
-    return [
-      ...day,
-      'Non-work days and holidays count in full.',
-      'Daily views use all seven days, holidays included.',
-      'The weekly heatmap leaves out, and counts apart, PRs inside your job hours.',
-    ];
-  return [
-    ...day,
-    'Non-work days and holidays count no time.',
-    'Daily periods, the daily rate, the weekly and calendar heatmaps and the weekday breakdown use your work days only, without holidays.',
-  ];
+  return [...day, ...countedTimeWording(schedule).effects];
 }
 
 function Effects({ schedule }: { schedule: WorkSchedule | undefined }) {
@@ -150,7 +140,7 @@ function Body({ draft, ...placesProps }: BodyProps) {
       </label>
       <div className="schedule-columns">
         <div className="schedule-main">
-          <Sides schedule={schedule} on={on} onChange={setSchedule} />
+          <CountedTimeCards schedule={schedule} on={on} onChange={setSchedule} />
           <WorkWeek draft={schedule} on={on} onToggle={toggleDay} />
         </div>
         <div className="schedule-side">
