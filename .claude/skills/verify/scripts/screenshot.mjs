@@ -3,15 +3,17 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium, expect } from '@playwright/test';
+import { startDashboard } from './dashboard.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { period: { type: 'string' }, data: { type: 'boolean' }, steps: { type: 'string' } },
 });
-const [url, group, metric, file] = positionals;
+const givenUrl = /^https?:\/\//.test(positionals[0] ?? '') ? positionals.shift() : undefined;
+const [group, metric, file] = positionals;
 if (!file) {
   console.error(
-    'usage: screenshot.mjs <url> <group> <metric> <file.png> [--period Day|Week|Month|Year|Sprint] [--steps <file.mjs>] [--data]',
+    'usage: screenshot.mjs [url] <group> <metric> <file.png> [--period Day|Week|Month|Year|Sprint] [--steps <file.mjs>] [--data]',
   );
   process.exit(1);
 }
@@ -24,6 +26,7 @@ const steps = values.steps && (await importSteps(values.steps));
 const LOAD_TIMEOUT = 300_000;
 const hiddenByScrolling = () =>
   Math.max(0, ...[...document.querySelectorAll('.stage')].map((stage) => stage.scrollHeight - stage.clientHeight));
+await using dashboard = givenUrl ? undefined : await startDashboard();
 const browser = await chromium.launch();
 const WIDTH = 1440;
 const HEIGHT = 900;
@@ -54,7 +57,7 @@ async function printData() {
   console.log(rows.join('\n'));
 }
 try {
-  await page.goto(url);
+  await page.goto(givenUrl ?? dashboard.url);
   const choice = page.getByRole('button', { name: group }).or(page.getByRole('tab', { name: group }));
   await choice.first().click();
   await loaded();
