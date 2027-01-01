@@ -59,7 +59,7 @@ async function printData() {
 try {
   await page.goto(givenUrl ?? dashboard.url);
   const choice = page.getByRole('button', { name: group }).or(page.getByRole('tab', { name: group }));
-  await choice.first().click();
+  await choice.first().click({ timeout: LOAD_TIMEOUT });
   await loaded();
   if (values.period) await pickPeriod(values.period);
   const row = options.filter({ has: page.locator('.card-name').getByText(metric, { exact: true }) });

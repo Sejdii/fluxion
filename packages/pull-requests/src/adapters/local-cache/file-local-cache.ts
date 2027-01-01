@@ -22,12 +22,12 @@ const CACHE_FOLDER = 'cache';
 const ENTRY_EXTENSION = '.json';
 const MONTH_LENGTH = 7;
 
-function folderOf(home: string, { host, owner, name }: RepositoryRef): string {
+export function localCacheFolder(home: string, { host, owner, name }: RepositoryRef): string {
   return join(home, CACHE_FOLDER, host.toLowerCase(), owner.toLowerCase(), name.toLowerCase());
 }
 
 function fileOf(home: string, location: RepositoryRef, { since, until }: DateRange): string {
-  return join(folderOf(home, location), `${since}..${until}${ENTRY_EXTENSION}`);
+  return join(localCacheFolder(home, location), `${since}..${until}${ENTRY_EXTENSION}`);
 }
 
 function entryText(
@@ -114,7 +114,7 @@ export function fileLocalCache(home: string): LocalCache {
     write: (location, days, pullRequests, { former = false } = {}) =>
       writeAtomically(fileOf(home, location, days), entryText(location, days, pullRequests, former)),
     usage: () => usageIn(join(home, CACHE_FOLDER)),
-    deleteRepository: (location) => rm(folderOf(home, location), { recursive: true, force: true }),
+    deleteRepository: (location) => rm(localCacheFolder(home, location), { recursive: true, force: true }),
     deleteAll: () => rm(join(home, CACHE_FOLDER), { recursive: true, force: true }),
   };
 }

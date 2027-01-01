@@ -6,6 +6,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { copyLocalCache } from './local-cache.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const START_TIMEOUT = 60_000;
@@ -26,18 +27,20 @@ function printedUrl(server) {
 
 export async function startDashboard() {
   const home = await mkdtemp(path.join(tmpdir(), 'fluxion-verify-'));
-  const server = spawn(process.execPath, ['--import', 'tsx', 'packages/cli/src/bin.ts', '--port', '0', '--no-open'], {
+  let server;
+  const discard = () => {
+    server?.kill();
+    rmSync(home, { recursive: true, force: true });
+  };
+  process.once('exit', discard);
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => process.exit(1));
+  await copyLocalCache(ROOT, home);
+  server = spawn(process.execPath, ['--import', 'tsx', 'packages/cli/src/bin.ts', '--port', '0', '--no-open'], {
     cwd: ROOT,
     env: { ...process.env, FLUXION_HOME: home },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const closed = new Promise((resolve) => server.once('close', resolve));
-  const discard = () => {
-    server.kill();
-    rmSync(home, { recursive: true, force: true });
-  };
-  process.once('exit', discard);
-  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => process.exit(1));
   const stop = async () => {
     server.kill();
     await closed;
