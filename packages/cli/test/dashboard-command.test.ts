@@ -107,3 +107,9 @@ test('theHolidayCountryFlagSetsTheInitialDashboardSchedule', async () => {
 
   expect(outcome.served).toMatchObject([{ workSchedule: { holidayCountry: 'PL' } }]);
 });
+
+test('theDashboardDoesNotTakeTheOutsideWorkHoursFlagYet', async () => {
+  const outcome = await run(['--outside-work-hours']);
+
+  expect(outcome).toMatchObject({ code: 1, served: [] });
+});

@@ -46,6 +46,7 @@ period   prsMerged  n
 | `--timezone <zone>`        | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw`                                                 |
 | `--holiday-country <code>` | Skips the public holidays of a country or region, e.g. `PL` or `DE-BY`. See [working-time.md](working-time.md#holidays)                   |
 | `--holidays <dates>`       | Your own days off as comma-separated `YYYY-MM-DD` dates, counted as non-working days. See [working-time.md](working-time.md)              |
+| `--outside-work-hours`     | Counts review times outside the work schedule. Not on the dashboard yet. See [working-time.md](working-time.md#outside-hours)             |
 | `--migration <path>`       | File that declares [migrated repositories](migration.md) (default: `migration.yaml` in the current folder, if present)                    |
 
 ## Range and dates

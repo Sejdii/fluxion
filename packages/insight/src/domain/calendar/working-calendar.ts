@@ -6,6 +6,7 @@ import { UsageError } from '#src/domain/errors.ts';
 
 const HOURS_PER_CLOCK_DAY = 24;
 const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = HOURS_PER_CLOCK_DAY * MINUTES_PER_HOUR;
 
 export interface CountedInterval {
   from: number;
@@ -23,17 +24,25 @@ export interface WorkingCalendar {
 function dayHoursOf(schedule: WorkSchedule | undefined): number {
   if (!schedule) return HOURS_PER_CLOCK_DAY;
   const { opens, closes } = workingMinutesOf(schedule);
-  return (closes - opens) / MINUTES_PER_HOUR;
+  const workingHours = (closes - opens) / MINUTES_PER_HOUR;
+  return schedule.outsideHours ? HOURS_PER_CLOCK_DAY - workingHours : workingHours;
 }
 
-function countedIntervalOf(schedule: WorkSchedule | undefined, date: string): CountedInterval {
-  if (!schedule) {
-    const from = utcDay(date).getTime();
-    return { from, to: from + DAY_MS };
-  }
+function clockDayOf(date: string): CountedInterval {
+  const from = utcDay(date).getTime();
+  return { from, to: from + DAY_MS };
+}
+
+function countedIntervalsOf(schedule: WorkSchedule, date: string, isWorkingDate: boolean): CountedInterval[] {
   const { opens, closes } = workingMinutesOf(schedule);
   const parts = datePartsOf(date);
-  return { from: instantOf(parts, opens, schedule.timeZone), to: instantOf(parts, closes, schedule.timeZone) };
+  const between = (from: number, to: number) => ({
+    from: instantOf(parts, from, schedule.timeZone),
+    to: instantOf(parts, to, schedule.timeZone),
+  });
+  if (!schedule.outsideHours) return isWorkingDate ? [between(opens, closes)] : [];
+  if (!isWorkingDate) return [between(0, MINUTES_PER_DAY)];
+  return [between(0, opens), between(closes, MINUTES_PER_DAY)];
 }
 
 function publicHolidayCheckFor(code: string | undefined, publicHolidays: PublicHolidays): (date: string) => boolean {
@@ -53,7 +62,7 @@ export function workingCalendarOf(schedule: WorkSchedule | undefined, publicHoli
     schedule,
     isWorkingDate,
     isHoliday: (date) => isDayOff(date) && isWorkingWeekday(date),
-    countedTimeOf: (date) => (isWorkingDate(date) ? [countedIntervalOf(schedule, date)] : []),
+    countedTimeOf: (date) => (schedule ? countedIntervalsOf(schedule, date, isWorkingDate(date)) : [clockDayOf(date)]),
     dayHours: dayHoursOf(schedule),
   };
 }

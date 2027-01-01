@@ -34,3 +34,34 @@ test('theWholeDateIsCountedWithoutASchedule', () => {
     { from: Date.parse('2026-05-16T00:00:00Z'), to: Date.parse('2026-05-17T00:00:00Z') },
   ]);
 });
+
+const OUTSIDE = { hours: '08:00-16:00', timeZone: 'Europe/Warsaw', outsideHours: true };
+
+function interval(from: string, to: string) {
+  return { from: Date.parse(from), to: Date.parse(to) };
+}
+
+test('withOutsideHoursAWorkingDateIsCountedBeforeAndAfterTheWorkingHours', () => {
+  const calendar = calendarOf(parseWorkSchedule(OUTSIDE));
+
+  expect(calendar.countedTimeOf(FRIDAY)).toEqual([
+    interval('2026-05-14T22:00:00Z', '2026-05-15T06:00:00Z'),
+    interval('2026-05-15T14:00:00Z', '2026-05-15T22:00:00Z'),
+  ]);
+});
+
+test('withOutsideHoursTheWholeOfANonWorkingDateIsCounted', () => {
+  const calendar = calendarOf(parseWorkSchedule(OUTSIDE));
+
+  expect(calendar.countedTimeOf(SATURDAY)).toEqual([interval('2026-05-15T22:00:00Z', '2026-05-16T22:00:00Z')]);
+});
+
+test('withOutsideHoursADaylightSavingDateIsAnHourShorter', () => {
+  const calendar = calendarOf(parseWorkSchedule(OUTSIDE));
+
+  expect(calendar.countedTimeOf('2026-03-29')).toEqual([interval('2026-03-28T23:00:00Z', '2026-03-29T22:00:00Z')]);
+});
+
+test('oneDayWithOutsideHoursIsTheRestOfTwentyFourHours', () => {
+  expect(calendarOf(parseWorkSchedule(OUTSIDE)).dayHours).toBe(16);
+});

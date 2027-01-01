@@ -258,3 +258,15 @@ test('theScheduleLineShowsTheHolidayCountryCode', async () => {
     'working time: mon 09:00-17:00 UTC public holidays DE-BY holidays 2026-12-24,2027-05-02',
   );
 });
+
+test('theOutsideWorkHoursFlagAloneEnablesTheScheduleWithDefaults', async () => {
+  const outcome = await run(['pr', 'totalReviewTime', 'median', 'monthly', '--outside-work-hours']);
+
+  expect(outcome.requests[0]?.workSchedule).toEqual({
+    days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    start: '09:00',
+    end: '17:00',
+    timeZone: expect.any(String) as string,
+    outsideHours: true,
+  });
+});
