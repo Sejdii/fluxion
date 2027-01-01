@@ -113,7 +113,7 @@ function Peaks({ model }: { model: HeatmapModel }) {
   return (
     <aside className="heatmap-peaks">
       {model.peaks.length === 0 ? (
-        <p className="heatmap-peak-empty">No merged PRs in working hours.</p>
+        <p className="heatmap-peak-empty">{model.emptyNote}</p>
       ) : (
         model.peaks.map((peak) => (
           <p key={peak.caption} className="heatmap-peak-line">
@@ -157,7 +157,7 @@ export function WeeklyHeatmapFigure({ heatmap, moment, onMoment }: FigureProps) 
       ) : null}
       <p className="heatmap-outside muted">
         {model.outsideLine}
-        {model.hasPartialHours ? ' Dotted hours are only partly working time.' : ''}
+        {model.partialNote ? ` ${model.partialNote}` : ''}
       </p>
     </figure>
   );

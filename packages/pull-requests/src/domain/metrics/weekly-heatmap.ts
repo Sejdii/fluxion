@@ -22,6 +22,7 @@ export interface WeeklyHeatmapView {
   outside: number;
   total: number;
   timeZone: string;
+  outsideHours?: true;
 }
 
 export interface WeeklyHeatmap {
@@ -95,6 +96,7 @@ function viewOf(pullRequests: PullRequestActivity[], moment: MomentOf, window: H
     outside,
     total: pullRequests.length,
     timeZone: window.timeZone,
+    ...(window.calendar.schedule?.outsideHours ? { outsideHours: true as const } : {}),
   };
 }
 

@@ -15,16 +15,17 @@ import { memoryStorage } from '#test/memory-storage.ts';
 const schedule = { days: ['mon' as const, 'fri' as const], start: '08:00', end: '16:30', timeZone: 'UTC' };
 const query: GroupQuery = { repos: ['app'], since: '2026-01-01', until: '2026-02-01', period: 'monthly' };
 
-test.each<DashboardSettings>([{ workSchedule: schedule }, { workSchedule: 'off' }])(
-  'aRememberedSettingComesBack%#',
-  (settings) => {
-    const storage = memoryStorage();
+test.each<DashboardSettings>([
+  { workSchedule: schedule },
+  { workSchedule: { ...schedule, outsideHours: true } },
+  { workSchedule: 'off' },
+])('aRememberedSettingComesBack%#', (settings) => {
+  const storage = memoryStorage();
 
-    rememberSettings(storage, settings);
+  rememberSettings(storage, settings);
 
-    expect(loadSettings(storage)).toEqual(settings);
-  },
-);
+  expect(loadSettings(storage)).toEqual(settings);
+});
 
 test('workingTimeSwitchedOffIsStoredInTheFormerFormat', () => {
   const storage = memoryStorage();
@@ -73,6 +74,19 @@ test('queryStringCarriesTheSchedule', () => {
   expect([params.get('workDays'), params.get('workHours'), params.get('timezone'), params.get('workSchedule')]).toEqual(
     ['mon,fri', '08:00-16:30', 'UTC', null],
   );
+});
+
+test('queryStringCarriesOutsideHoursOnlyWhenChosen', () => {
+  const sent = (workSchedule: typeof schedule & { outsideHours?: true }) =>
+    new URLSearchParams(queryString({ ...query, workSchedule }, false)).get('outsideWorkHours');
+
+  expect([sent(schedule), sent({ ...schedule, outsideHours: true })]).toEqual([null, 'true']);
+});
+
+test('theCountedSideIsPartOfTheQueryKey', () => {
+  const during = queryKey({ ...query, workSchedule: schedule });
+
+  expect(queryKey({ ...query, workSchedule: { ...schedule, outsideHours: true } })).not.toBe(during);
 });
 
 test('queryStringAsksForNoScheduleWhenDisabled', () => {

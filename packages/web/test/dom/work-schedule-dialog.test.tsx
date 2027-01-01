@@ -1,56 +1,23 @@
-import type { WorkSchedule } from '@fluxion/insight';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { DashboardSource } from '#src/dashboard-state.ts';
-import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
-import { mountApp } from '#test/dom/mount-app.tsx';
 import { applyButton, dateInput, openSettings, settingsPanel } from '#test/dom/settings-panel.ts';
-import { editWorkSchedule, scheduleDialog } from '#test/dom/work-schedule.ts';
-import { byGroup } from '#test/fake-source.ts';
-
-const weekdays: WorkSchedule = {
-  days: ['mon', 'tue', 'wed', 'thu', 'fri'],
-  start: '09:00',
-  end: '17:00',
-  timeZone: 'UTC',
-};
-const HOLIDAY = '2026-03-09';
-
-async function mounted(stored?: WorkSchedule, places: Partial<DashboardSource> = {}) {
-  if (stored) localStorage.setItem('fluxion.workSchedule', JSON.stringify(stored));
-  return mountApp({
-    dashboard: {
-      holidayCountries: async () => [{ code: 'DE', name: 'Germany' }],
-      holidayRegions: async () => [{ code: 'DE-BY', name: 'Bayern' }],
-      ...places,
-      result: byGroup({
-        pr: async ({ workSchedule }) =>
-          aDashboard({
-            metrics: [aDashboardMetric()],
-            ...(workSchedule && workSchedule !== 'off' ? { workSchedule } : {}),
-          }),
-      }),
-    },
-  });
-}
-
-async function editing(stored: WorkSchedule | undefined = weekdays, places: Partial<DashboardSource> = {}) {
-  const user = await mounted(stored, places);
-  await editWorkSchedule(user);
-  return user;
-}
-
-const dialog = () => within(scheduleDialog()!);
-const button = (name: string) => dialog().getByRole<HTMLButtonElement>('button', { name });
-const input = (label: string) => dialog().getByLabelText<HTMLInputElement>(label);
-const useSchedule = () => dialog().getByRole<HTMLInputElement>('checkbox', { name: 'Use a work schedule' });
-const setTime = (label: string, value: string) => fireEvent.change(input(label), { target: { value } });
-const dayBar = (day: string) => dialog().getByRole('group', { name: day });
-const countedHours = (day: string) => dayBar(day).querySelector('.week-hours')!.textContent;
-const shaded = (day: string) =>
-  [...dayBar(day).querySelectorAll<HTMLElement>('.week-counted')].map((each) => each.style.cssText);
-const facts = () => dialog().getByRole('region', { name: 'What this changes' }).textContent;
-const topBar = () => screen.getByRole('banner').textContent;
+import {
+  weekdays,
+  HOLIDAY,
+  mounted,
+  editing,
+  dialog,
+  button,
+  input,
+  useSchedule,
+  setTime,
+  countedHours,
+  shaded,
+  facts,
+  topBar,
+  scheduleDialog,
+  editWorkSchedule,
+} from '#test/dom/work-schedule.ts';
 
 test('theSettingsPanelSummarisesTheSchedule', async () => {
   const user = await mounted(weekdays);
@@ -256,6 +223,8 @@ test('theControlsAreDisabledWhileTheScheduleIsOff', async () => {
     input('Time zone'),
     input('Country'),
     input('Holiday date'),
+    dialog().getByRole('radio', { name: /Count during/ }),
+    dialog().getByRole('radio', { name: /Count outside/ }),
     button(`Remove holiday ${HOLIDAY}`),
   ];
   expect(controls.filter((control) => !control.matches(':disabled'))).toEqual([]);

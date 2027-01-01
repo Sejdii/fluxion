@@ -28,6 +28,7 @@ function workScheduleOf(params: URLSearchParams): RequestedWorkSchedule | undefi
     timeZone: given('timezone'),
     holidays: given('holidays'),
     holidayCountry: given('holidayCountry'),
+    outsideHours: given('outsideWorkHours') === 'true' || undefined,
   };
   if (Object.values(input).every((value) => value === undefined)) return undefined;
   return parseWorkSchedule(input);

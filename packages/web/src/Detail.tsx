@@ -63,14 +63,16 @@ interface HeroProps extends MetricViewProps {
 }
 
 function Hero({ metric, dashboard, day, onChoose, agents, rangeLabel = 'over the range' }: HeroProps) {
-  const workingHours = metric.unit === 'hours' && dashboard.workSchedule;
+  const workingHours = metric.unit === 'hours' ? dashboard.workSchedule : undefined;
   return (
     <div className="hero">
       <div className="hero-title">
         <h1>{titleOf(metric)}</h1>
         <div className="muted">
           {helpOf(metric)}
-          {workingHours ? <span className="working-hours"> · working hours</span> : null}
+          {workingHours ? (
+            <span className="working-hours"> · {workingHours.outsideHours ? 'outside' : 'working'} hours</span>
+          ) : null}
         </div>
         <Switches metric={metric} onChoose={onChoose} />
         <AgentModeSwitch metric={metric} controls={agents} />

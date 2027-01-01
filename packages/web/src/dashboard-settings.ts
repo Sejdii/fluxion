@@ -46,6 +46,12 @@ export function withoutHoliday(schedule: WorkSchedule, date: string): WorkSchedu
   return kept.length === 0 ? rest : { ...rest, holidays: kept };
 }
 
+export function withOutsideHours(schedule: WorkSchedule, outside: boolean): WorkSchedule {
+  const changed: WorkSchedule = { ...schedule, outsideHours: true };
+  if (!outside) delete changed.outsideHours;
+  return changed;
+}
+
 export function countryOf(holidayCountry: string): string {
   return holidayCountry.split('-')[0] as string;
 }
@@ -64,13 +70,20 @@ function isHolidayCountry(value: unknown): value is string | undefined {
   return value === undefined || (typeof value === 'string' && value !== '');
 }
 
+function isCountedSide(value: unknown): value is true | undefined {
+  return value === undefined || value === true;
+}
+
+function areWorkDays(value: unknown): value is Weekday[] {
+  return Array.isArray(value) && value.length > 0 && value.every((day) => WEEKDAYS.includes(day as Weekday));
+}
+
 function isSchedule(value: unknown): value is WorkSchedule {
   if (typeof value !== 'object' || value === null) return false;
-  const { days, start, end, timeZone, holidays, holidayCountry } = value as Record<string, unknown>;
-  const validDays = Array.isArray(days) && days.length > 0 && days.every((day) => WEEKDAYS.includes(day as Weekday));
+  const { days, start, end, timeZone, holidays, holidayCountry, outsideHours } = value as Record<string, unknown>;
   const validZone = typeof timeZone === 'string' && timeZone !== '';
   const validHolidays = areHolidays(holidays) && isHolidayCountry(holidayCountry);
-  return validDays && areHours(start, end) && validZone && validHolidays;
+  return areWorkDays(days) && areHours(start, end) && validZone && validHolidays && isCountedSide(outsideHours);
 }
 
 const STORAGE_KEY = 'fluxion.workSchedule';
@@ -88,7 +101,8 @@ export function settingsKey({ workSchedule }: DashboardSettings): string {
   if (workSchedule === undefined) return 'server';
   if (workSchedule === 'off') return 'off';
   const { days, start, end, timeZone, holidays = [], holidayCountry = '' } = workSchedule;
-  return [days.join(','), start, end, timeZone, holidayCountry, ...holidays].join(' ');
+  const side = workSchedule.outsideHours ? 'outside' : 'during';
+  return [side, days.join(','), start, end, timeZone, holidayCountry, ...holidays].join(' ');
 }
 
 export function settingsParams({ workSchedule }: DashboardSettings): Record<string, string> {
@@ -99,6 +113,7 @@ export function settingsParams({ workSchedule }: DashboardSettings): Record<stri
         workDays: workSchedule.days.join(','),
         workHours: `${workSchedule.start}-${workSchedule.end}`,
         timezone: workSchedule.timeZone,
+        ...(workSchedule.outsideHours ? { outsideWorkHours: 'true' } : {}),
         ...(workSchedule.holidays ? { holidays: workSchedule.holidays.join(',') } : {}),
         ...(workSchedule.holidayCountry ? { holidayCountry: workSchedule.holidayCountry } : {}),
       };

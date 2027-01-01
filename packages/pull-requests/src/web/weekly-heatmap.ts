@@ -57,7 +57,8 @@ export interface HeatmapModel {
   highestColumn: number;
   peaks: HeatmapPeak[];
   outsideLine: string;
-  hasPartialHours: boolean;
+  partialNote: string | null;
+  emptyNote: string;
   timeZone: string;
 }
 
@@ -110,9 +111,17 @@ function peaksOf(rows: HeatmapRow[], columns: HeatmapColumn[], shown: number): H
   ];
 }
 
-function outsideLineOf({ outside, total }: WeeklyHeatmapView): string {
+function outsideLineOf({ outside, total, outsideHours }: WeeklyHeatmapView): string {
   if (outside === 0) return `All ${total.toLocaleString('en-US')} merged ${total === 1 ? 'PR is' : 'PRs are'} shown.`;
-  return `${outside.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} merged PRs were outside working hours and are not shown.`;
+  const where = outsideHours ? 'inside job hours' : 'outside working hours';
+  return `${outside.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} merged PRs were ${where} and are not shown.`;
+}
+
+function partialNoteOf({ partialHours, outsideHours }: WeeklyHeatmapView): string | null {
+  if (partialHours.length === 0) return null;
+  return outsideHours
+    ? 'Dotted hours are partly job hours on work days.'
+    : 'Dotted hours are only partly working time.';
 }
 
 function rowsOf(view: WeeklyHeatmapView, shown: number, highestCell: number): HeatmapRow[] {
@@ -155,7 +164,8 @@ export function heatmapModelOf(view: WeeklyHeatmapView): HeatmapModel {
     highestColumn: Math.max(0, ...columns.map((column) => column.total)),
     peaks: peaksOf(rows, columns, shown),
     outsideLine: outsideLineOf(view),
-    hasPartialHours: view.partialHours.length > 0,
+    partialNote: partialNoteOf(view),
+    emptyNote: view.outsideHours ? 'No merged PRs outside job hours.' : 'No merged PRs in working hours.',
     timeZone: view.timeZone,
   };
 }

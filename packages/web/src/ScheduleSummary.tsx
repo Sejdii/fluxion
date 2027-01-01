@@ -26,6 +26,15 @@ export function describeSchedule(schedule: WorkSchedule): string {
   return `${label} ${schedule.start}–${schedule.end} (${schedule.timeZone})${country}${holidays}`;
 }
 
+export function countedTimeLine(schedule: WorkSchedule): string {
+  const side = schedule.outsideHours ? 'counting outside' : 'working time:';
+  return `${side} ${describeSchedule(schedule)}`;
+}
+
+function summaryOf(schedule: WorkSchedule): string {
+  return schedule.outsideHours ? countedTimeLine(schedule) : describeSchedule(schedule);
+}
+
 interface ScheduleSummaryProps {
   settings: DashboardSettings;
   onEdit(): void;
@@ -36,7 +45,7 @@ export function ScheduleSummary({ settings, onEdit }: ScheduleSummaryProps) {
   return (
     <div className="field schedule-summary">
       <span className="label">Work schedule</span>
-      <span>{workSchedule === 'off' ? 'Off: every hour counts' : describeSchedule(workSchedule)}</span>
+      <span>{workSchedule === 'off' ? 'Off: every hour counts' : summaryOf(workSchedule)}</span>
       <button type="button" className="chip" onClick={onEdit}>
         Edit work schedule
       </button>

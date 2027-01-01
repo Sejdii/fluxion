@@ -95,6 +95,19 @@ test('apiPrParsesTheWorkScheduleParametersWithDefaults', async () => {
   });
 });
 
+test('apiPrOutsideWorkHoursAloneAsksForTheDefaultScheduleCountedOutside', async () => {
+  const api = harness();
+
+  await api.start('/api/pr/jobs?period=monthly&outsideWorkHours=true');
+
+  expect(api.queries[0]?.workSchedule).toMatchObject({
+    days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    start: '09:00',
+    end: '17:00',
+    outsideHours: true,
+  });
+});
+
 test('apiPrWorkScheduleOffAsksForNoSchedule', async () => {
   const api = harness();
 

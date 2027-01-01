@@ -4,7 +4,7 @@ export type TopBarFacts = Pick<GroupResult, 'fetchedAt' | 'repositories' | 'rang
 import type { ProductWeb } from '@fluxion/insight/web';
 import type { ReactNode } from 'react';
 import { PanelChips } from '#src/panels.tsx';
-import { describeSchedule } from '#src/ScheduleSummary.tsx';
+import { countedTimeLine } from '#src/ScheduleSummary.tsx';
 
 const GOODHARTS_LAW_URL = 'https://lawsofsoftwareengineering.com/laws/goodharts-law/';
 
@@ -30,9 +30,7 @@ function Chips({ dashboard, noun, product, onRefresh }: ChipsProps) {
       <span className="chip num">
         {dashboard.n.toLocaleString('en-US')} {noun}
       </span>
-      {dashboard.workSchedule ? (
-        <span className="chip">working time: {describeSchedule(dashboard.workSchedule)}</span>
-      ) : null}
+      {dashboard.workSchedule ? <span className="chip">{countedTimeLine(dashboard.workSchedule)}</span> : null}
       <PanelChips panels={dashboard.panels} product={product} />
       <span className="chip chip-quiet num">
         fetched {fetched} UTC

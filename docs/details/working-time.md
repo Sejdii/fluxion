@@ -10,7 +10,7 @@ Missing flags default to Monday–Friday, `09:00-17:00` and this machine's time 
 fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:00-18:00 --timezone Europe/Warsaw
 ```
 
-In the dashboard, the work schedule, holidays included, has a dialog of its own, opened from the Settings panel. It applies to the whole dashboard, and the browser remembers it.
+In the dashboard, the work schedule, holidays included, has a [dialog of its own](#dashboard-dialog). It applies to the whole dashboard, and the browser remembers it.
 
 ## How it counts
 
@@ -34,7 +34,7 @@ fluxion pr reviewWaitingTime median monthly --outside-work-hours --work-hours 08
 - The flag alone applies the default schedule.
 - An activity during work hours counts as happening at the end of the last counted time before it.
 - One day of duration is 24 hours minus the working hours, such as 16 hours for `08:00-16:00`, including for merged within a day. A day off therefore holds more counted hours than one day.
-- `metric` commands and `explain` take the flag. The dashboard does not yet.
+- `metric` commands, `explain` and the dashboard command take the flag. In the dashboard you can also choose it in the [dialog](#dashboard-dialog).
 
 Every calendar date then has counted time, so wherever Fluxion reads working days, all dates count, holidays and your own days off included:
 
@@ -44,6 +44,23 @@ Every calendar date then has counted time, so wherever Fluxion reads working day
 - The weekly heatmap shows all seven days and 24 hours. The PRs left out, and counted apart, are those whose moment falls inside work hours on a working day.
 - The calendar heatmap shows every date and marks no holidays.
 
+## Dashboard dialog
+
+The Settings panel shows the current schedule and opens the **Work schedule** dialog. The dialog switches the schedule on or off and sets the work days and hours, the time zone and the holidays. Nothing changes until you apply it.
+
+Two cards choose which time is counted:
+
+- **Count during my work hours**, for a team measuring its working time. This is the default.
+- **Count outside my work hours**, for a side project done after your job. This is [outside hours](#outside-hours).
+
+A week of 24-hour bars shades the counted time of each day and shows how many hours it is. With outside hours your job hours are hatched. The dialog also says how long one day is and what happens on days off.
+
+With outside hours the dashboard's top bar reads `counting outside` followed by the schedule.
+
+## HTTP API
+
+The dashboard API takes the schedule per request in `workDays`, `workHours`, `timezone`, `holidayCountry`, `holidays` and `outsideWorkHours=true`. They replace the schedule the dashboard started with, and any one of them alone switches it on with the defaults for the rest. So a request that sends some of them without `outsideWorkHours=true` counts during work hours. `workSchedule=off` switches the schedule off. A result reports the schedule it used in `workSchedule`, with `outsideHours: true` for outside hours.
+
 ## Holidays
 
 `--holiday-country PL` skips a country's public holidays, and a region narrows it, as in `DE-BY`. Without a region only nationwide holidays count. Only public holidays count, including substitute days; bank, school, optional and observance days do not, and neither does a holiday that starts partway through a day. An unknown country or region is a usage error. The data is bundled with Fluxion, so nothing is fetched; see the [credit](../../README.md#holiday-data). Upgrading Fluxion can correct it, so past numbers can shift slightly.
@@ -51,8 +68,6 @@ Every calendar date then has counted time, so wherever Fluxion reads working day
 `--holidays 2026-12-24,2027-05-02` lists your own days off. Both settings can be used together. Your own dates are whole calendar dates in the schedule's time zone, written `YYYY-MM-DD`, and do not repeat yearly.
 
 A holiday counts as non-working everywhere a weekend day does: review durations (including merged within a day), the `daily` period, the daily rate and both heatmaps. The calendar heatmap draws a holiday on a working weekday as a marked cell labelled "Holiday". With [outside hours](#outside-hours) a holiday is instead counted in full, like any other day off work.
-
-The dashboard HTTP API takes the same settings as the `holidayCountry` and `holidays` parameters. `workSchedule=off` switches holidays off too.
 
 ## Time zone and calendar dates
 
@@ -76,4 +91,4 @@ With [outside hours](#outside-hours) every date has a day, and none of this appl
 ## Other commands
 
 - `fluxion pr explain <number>` takes the same five flags and `--outside-work-hours` (same defaults and validation). It then labels the first-response wait and the review-time values `(working time)` or `(outside hours)`, adds the schedule line, and still shows the raw timestamps. `--json` includes `workSchedule` and `firstResponseWorkingHours` only when a schedule is set.
-- `fluxion` (the dashboard) takes the same five flags, checked at startup, as the schedule it starts with. See [dashboard.md](dashboard.md).
+- `fluxion` (the dashboard) takes the same five flags and `--outside-work-hours`, checked at startup, as the schedule it starts with. See [dashboard.md](dashboard.md).
