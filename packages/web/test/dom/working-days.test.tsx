@@ -123,3 +123,23 @@ test('withoutAWorkScheduleADayStaysTwentyFourHours', async () => {
 
   expect(stat('p90')).toBe('p904.2d');
 });
+
+const outsideJob = () => showing({ workSchedule: { ...nineToFive, outsideHours: true }, dayHours: 16 });
+
+test('withOutsideHoursDurationsUseTheOutsideDayLength', async () => {
+  await outsideJob();
+
+  expect(textOf('.hero .range-value')).toBe('2.5d');
+});
+
+test('withOutsideHoursTheTopBarSaysWhatIsCounted', async () => {
+  await outsideJob();
+
+  expect(screen.getByRole('banner').textContent).toContain('counting outside Mon–Sun 09:00–17:00 (UTC)');
+});
+
+test('withOutsideHoursTheHeroSaysWhatIsCounted', async () => {
+  await outsideJob();
+
+  expect(textOf('.hero .working-hours')).toBe(' · outside hours');
+});

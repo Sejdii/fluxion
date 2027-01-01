@@ -2,25 +2,22 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { applyButton, dateInput, openSettings, settingsPanel } from '#test/dom/settings-panel.ts';
 import {
-  button,
-  dayBar,
-  dialog,
-  editing,
-  editWorkSchedule,
-  input,
-  mounted,
-  scheduleDialog,
-  setTime,
-  useSchedule,
   weekdays,
+  HOLIDAY,
+  mounted,
+  editing,
+  dialog,
+  button,
+  input,
+  useSchedule,
+  setTime,
+  countedHours,
+  shaded,
+  facts,
+  topBar,
+  scheduleDialog,
+  editWorkSchedule,
 } from '#test/dom/work-schedule.ts';
-
-const HOLIDAY = '2026-03-09';
-const countedHours = (day: string) => dayBar(day).querySelector('.week-hours')!.textContent;
-const shaded = (day: string) =>
-  [...dayBar(day).querySelectorAll<HTMLElement>('.week-counted')].map((each) => each.style.cssText);
-const facts = () => dialog().getByRole('region', { name: 'What this changes' }).textContent;
-const topBar = () => screen.getByRole('banner').textContent;
 
 test('theSettingsPanelSummarisesTheSchedule', async () => {
   const user = await mounted(weekdays);
@@ -226,6 +223,8 @@ test('theControlsAreDisabledWhileTheScheduleIsOff', async () => {
     input('Time zone'),
     input('Country'),
     input('Holiday date'),
+    dialog().getByRole('radio', { name: /Count during/ }),
+    dialog().getByRole('radio', { name: /Count outside/ }),
     button(`Remove holiday ${HOLIDAY}`),
   ];
   expect(controls.filter((control) => !control.matches(':disabled'))).toEqual([]);

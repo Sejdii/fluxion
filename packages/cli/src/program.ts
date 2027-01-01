@@ -3,6 +3,7 @@ import { DataError, UsageError, type SprintUseCases } from '@fluxion/insight';
 import {
   addFlags,
   addMetricFamily,
+  addOutsideWorkHoursFlag,
   addWorkScheduleFlags,
   familiesHelp,
   givenFlags,
@@ -65,6 +66,7 @@ function addDashboard(program: Command, run: RunServe, io: CliIo, products: read
       'repositories to show, as comma-separated relative paths (default: this repository, or all found below)',
     );
   addWorkScheduleFlags(dashboard);
+  addOutsideWorkHoursFlag(dashboard);
   addFlags(dashboard, flags);
   dashboard.action(async (options) => {
     const workSchedule = workScheduleOf(options);

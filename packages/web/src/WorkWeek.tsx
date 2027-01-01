@@ -15,16 +15,38 @@ const DAY_NAMES: Record<Weekday, string> = {
 };
 const TICKS = ['00', '06', '12', '18', '24'];
 
-interface Counted {
+interface Span {
   from: number;
-  hours: number;
+  to: number;
 }
+
+const CLOCK_DAY: Span = { from: 0, to: HOURS_PER_CLOCK_DAY };
 
 const hoursOf = (time: string) => minutesOf(time) / MINUTES_PER_HOUR;
 
+function jobHoursOf({ start, end }: WorkSchedule): Span | null {
+  return areHours(start, end) ? { from: hoursOf(start), to: hoursOf(end) } : null;
+}
+
+function countedSpans(schedule: WorkSchedule | undefined, isWorkDay: boolean): Span[] {
+  if (!schedule) return [CLOCK_DAY];
+  if (!isWorkDay) return schedule.outsideHours ? [CLOCK_DAY] : [];
+  const job = jobHoursOf(schedule);
+  if (!job) return [];
+  if (!schedule.outsideHours) return [job];
+  const around = [
+    { from: CLOCK_DAY.from, to: job.from },
+    { from: job.to, to: CLOCK_DAY.to },
+  ];
+  return around.filter(({ from, to }) => to > from);
+}
+
+function hoursIn(spans: Span[]): number {
+  return spans.reduce((sum, { from, to }) => sum + to - from, 0);
+}
+
 export function countedHoursPerDay(schedule: WorkSchedule | undefined): number {
-  if (!schedule) return HOURS_PER_CLOCK_DAY;
-  return areHours(schedule.start, schedule.end) ? hoursOf(schedule.end) - hoursOf(schedule.start) : 0;
+  return hoursIn(countedSpans(schedule, true));
 }
 
 export function formatCounted(hours: number): string {
@@ -35,11 +57,10 @@ export function formatCounted(hours: number): string {
   return whole === 0 ? `${minutes}m` : `${whole}h ${minutes}m`;
 }
 
-function countedOn(day: Weekday, schedule: WorkSchedule | undefined): Counted | null {
-  if (!schedule) return { from: 0, hours: HOURS_PER_CLOCK_DAY };
-  const hours = countedHoursPerDay(schedule);
-  if (!schedule.days.includes(day) || hours === 0) return null;
-  return { from: hoursOf(schedule.start), hours };
+function Band({ className, span: { from, to } }: { className: string; span: Span }) {
+  const left = percentOfDay(from * MINUTES_PER_HOUR);
+  const width = percentOfDay((to - from) * MINUTES_PER_HOUR);
+  return <span aria-hidden="true" className={className} style={{ left, width }} />;
 }
 
 interface DayProps {
@@ -59,26 +80,22 @@ function Handles({ day, draft, on, onChange }: Omit<DayProps, 'onToggle'>) {
   ));
 }
 
-function Bar({ counted, ...handlesProps }: Omit<DayProps, 'onToggle'> & { counted: Counted | null }) {
+function Bar({ counted, ...handlesProps }: Omit<DayProps, 'onToggle'> & { counted: Span[] }) {
+  const { day, draft, on } = handlesProps;
+  const job = on && draft.outsideHours && draft.days.includes(day) ? jobHoursOf(draft) : null;
   return (
     <span className="week-bar">
-      {counted ? (
-        <span
-          aria-hidden="true"
-          className="week-counted"
-          style={{
-            left: percentOfDay(counted.from * MINUTES_PER_HOUR),
-            width: percentOfDay(counted.hours * MINUTES_PER_HOUR),
-          }}
-        />
-      ) : null}
+      {counted.map((span) => (
+        <Band key={span.from} className="week-counted" span={span} />
+      ))}
+      {job ? <Band className="week-job" span={job} /> : null}
       <Handles {...handlesProps} />
     </span>
   );
 }
 
 function Day({ day, draft, on, onToggle, onChange }: DayProps) {
-  const counted = countedOn(day, on ? draft : undefined);
+  const counted = countedSpans(on ? draft : undefined, draft.days.includes(day));
   return (
     <div role="group" aria-label={DAY_NAMES[day]} className="week-day">
       <button
@@ -92,7 +109,7 @@ function Day({ day, draft, on, onToggle, onChange }: DayProps) {
         {DAY_LABELS[day]}
       </button>
       <Bar counted={counted} day={day} draft={draft} on={on} onChange={onChange} />
-      <span className="week-hours num">{formatCounted(counted?.hours ?? 0)}</span>
+      <span className="week-hours num">{formatCounted(hoursIn(counted))}</span>
     </div>
   );
 }
@@ -108,6 +125,7 @@ export function WorkWeek({ draft, on, onToggle, onChange }: Omit<DayProps, 'day'
       {WEEKDAYS.map((day) => (
         <Day key={day} day={day} draft={draft} on={on} onToggle={onToggle} onChange={onChange} />
       ))}
+      {on && draft.outsideHours ? <p className="week-key muted">Hatched: your job hours, not counted.</p> : null}
     </div>
   );
 }

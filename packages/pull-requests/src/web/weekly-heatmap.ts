@@ -57,7 +57,8 @@ export interface HeatmapModel {
   highestColumn: number;
   peaks: HeatmapPeak[];
   outsideLine: string;
-  hasPartialHours: boolean;
+  partialNote: string | null;
+  emptyNote: string;
   timeZone: string;
 }
 
@@ -110,9 +111,27 @@ function peaksOf(rows: HeatmapRow[], columns: HeatmapColumn[], shown: number): H
   ];
 }
 
-function outsideLineOf({ outside, total }: WeeklyHeatmapView): string {
+interface HeatmapWording {
+  leftOut: string;
+  partialNote: string;
+  emptyNote: string;
+}
+
+const DURING_WORK_HOURS: HeatmapWording = {
+  leftOut: 'outside working hours',
+  partialNote: 'Dotted hours are only partly working time.',
+  emptyNote: 'No merged PRs in working hours.',
+};
+
+const OUTSIDE_WORK_HOURS: HeatmapWording = {
+  leftOut: 'inside job hours',
+  partialNote: 'Dotted hours are partly job hours on work days.',
+  emptyNote: 'No merged PRs outside job hours.',
+};
+
+function outsideLineOf({ outside, total }: WeeklyHeatmapView, { leftOut }: HeatmapWording): string {
   if (outside === 0) return `All ${total.toLocaleString('en-US')} merged ${total === 1 ? 'PR is' : 'PRs are'} shown.`;
-  return `${outside.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} merged PRs were outside working hours and are not shown.`;
+  return `${outside.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} merged PRs were ${leftOut} and are not shown.`;
 }
 
 function rowsOf(view: WeeklyHeatmapView, shown: number, highestCell: number): HeatmapRow[] {
@@ -147,6 +166,7 @@ export function heatmapModelOf(view: WeeklyHeatmapView): HeatmapModel {
   const highestCell = Math.max(0, ...view.counts.flat());
   const rows = rowsOf(view, shown, highestCell);
   const columns = columnsOf(view);
+  const wording = view.outsideHours ? OUTSIDE_WORK_HOURS : DURING_WORK_HOURS;
   return {
     rows,
     columns,
@@ -154,8 +174,9 @@ export function heatmapModelOf(view: WeeklyHeatmapView): HeatmapModel {
     highestRow: Math.max(0, ...rows.map((row) => row.total)),
     highestColumn: Math.max(0, ...columns.map((column) => column.total)),
     peaks: peaksOf(rows, columns, shown),
-    outsideLine: outsideLineOf(view),
-    hasPartialHours: view.partialHours.length > 0,
+    outsideLine: outsideLineOf(view, wording),
+    partialNote: view.partialHours.length > 0 ? wording.partialNote : null,
+    emptyNote: wording.emptyNote,
     timeZone: view.timeZone,
   };
 }

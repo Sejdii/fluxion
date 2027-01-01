@@ -1,6 +1,7 @@
 import type { GroupMetric as DashboardMetric, GroupResult } from '@fluxion/insight';
 
 export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'dayHours' | 'panels' | 'emptyMessage'>;
+import { countedTimeWording } from '#src/ScheduleSummary.tsx';
 import type { ProductWeb } from '@fluxion/insight/web';
 import { useState, type Ref } from 'react';
 import { Chart, type PeriodSelection } from '@fluxion/chart';
@@ -63,14 +64,14 @@ interface HeroProps extends MetricViewProps {
 }
 
 function Hero({ metric, dashboard, day, onChoose, agents, rangeLabel = 'over the range' }: HeroProps) {
-  const workingHours = metric.unit === 'hours' && dashboard.workSchedule;
+  const workingHours = metric.unit === 'hours' ? dashboard.workSchedule : undefined;
   return (
     <div className="hero">
       <div className="hero-title">
         <h1>{titleOf(metric)}</h1>
         <div className="muted">
           {helpOf(metric)}
-          {workingHours ? <span className="working-hours"> · working hours</span> : null}
+          {workingHours ? <span className="working-hours"> · {countedTimeWording(workingHours).hoursNote}</span> : null}
         </div>
         <Switches metric={metric} onChoose={onChoose} />
         <AgentModeSwitch metric={metric} controls={agents} />

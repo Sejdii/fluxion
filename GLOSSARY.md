@@ -109,7 +109,7 @@ The working weekdays, the daily working hours, the **holidays** and the time zon
 _Avoid_: Business hours, office hours, calendar
 
 **Outside hours**:
-The choice of a **work schedule** that counts exactly the time the schedule leaves out: the hours of a working weekday before and after the working hours, and all of every other day and every **holiday**. It is for work done after a job, such as a side project. Every **calendar date** then has counted time, so wherever Fluxion reads working days, all dates count.
+The choice of a **work schedule** that counts exactly the time the schedule leaves out: the hours of a working weekday before and after the working hours, and all of every other day and every **holiday**. It is for work done after a job, such as a side project, so with outside hours the working hours are also called job hours. Every **calendar date** then has counted time, so wherever Fluxion reads working days, all dates count.
 _Avoid_: Reversed schedule, inverted schedule, free time, after hours (weekends and holidays count too)
 
 **Holiday**:

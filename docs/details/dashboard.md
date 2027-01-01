@@ -15,6 +15,7 @@ fluxion --port 4000 --no-open
 | `--no-open`                                                                    | Do not open the browser                                                   |
 | `--repos <paths...>`                                                           | Repositories to show (see [cli.md](cli.md#repository-selection))          |
 | `--work-days`, `--work-hours`, `--timezone`, `--holiday-country`, `--holidays` | The [work schedule](working-time.md) it starts with                       |
+| `--outside-work-hours`                                                         | Counts [outside](working-time.md#outside-hours) the work schedule         |
 | `--migration <path>`                                                           | File that declares [migrated repositories](migration.md). Read at startup |
 
 ## Port

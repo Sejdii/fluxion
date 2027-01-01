@@ -136,6 +136,37 @@ test('theLineUnderTheGridCountsThePrsOutsideWorkingHours', () => {
   ]);
 });
 
+test('withOutsideHoursTheLineCountsThePrsInsideJobHours', () => {
+  const markup = figure('merged', { merged: view({ outside: 4, total: 10, outsideHours: true }) });
+
+  expect(texts(markup, 'heatmap-outside muted')).toEqual([
+    '4 of 10 merged PRs were inside job hours and are not shown.',
+  ]);
+});
+
+test('withOutsideHoursThePeakBoxSaysNoMergedPrFellOutsideJobHours', () => {
+  const markup = figure('merged', {
+    merged: view({
+      counts: [
+        [0, 0, 0],
+        [0, 0, 0],
+      ],
+      outside: 6,
+      outsideHours: true,
+    }),
+  });
+
+  expect(texts(markup, 'heatmap-peak-empty')).toEqual(['No merged PRs outside job hours.']);
+});
+
+test('withOutsideHoursThePartialHoursAreExplainedAsPartlyJobHours', () => {
+  const markup = figure('merged', { merged: view({ partialHours: [9], outsideHours: true }) });
+
+  expect(texts(markup, 'heatmap-outside muted')).toEqual([
+    'All 6 merged PRs are shown. Dotted hours are partly job hours on work days.',
+  ]);
+});
+
 test('theLineUnderTheGridSaysAllPrsAreShownWhenNoneWereOutside', () => {
   expect(texts(figure('merged'), 'heatmap-outside muted')).toEqual(['All 6 merged PRs are shown.']);
 });

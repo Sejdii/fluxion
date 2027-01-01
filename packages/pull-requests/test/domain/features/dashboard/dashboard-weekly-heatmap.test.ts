@@ -203,6 +203,6 @@ test('withOutsideHoursAHalfHourStartShowsTheHourItCutsAsPartial', async () => {
     workSchedule,
   });
 
-  expect(heatmap?.merged).toMatchObject({ partialHours: [8], outside: 1 });
+  expect(heatmap?.merged).toMatchObject({ partialHours: [8], outside: 1, outsideHours: true });
   expect(cellsWithCounts(heatmap?.merged)).toEqual(['mon 8: 1']);
 });

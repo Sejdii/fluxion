@@ -20,6 +20,7 @@ export const weekdays: WorkSchedule = {
   end: '17:00',
   timeZone: 'UTC',
 };
+export const HOLIDAY = '2026-03-09';
 
 export async function mounted(stored?: WorkSchedule, places: Partial<DashboardSource> = {}) {
   if (stored) localStorage.setItem('fluxion.workSchedule', JSON.stringify(stored));
@@ -51,3 +52,8 @@ export const input = (label: string) => dialog().getByLabelText<HTMLInputElement
 export const useSchedule = () => dialog().getByRole<HTMLInputElement>('checkbox', { name: 'Use a work schedule' });
 export const setTime = (label: string, value: string) => fireEvent.change(input(label), { target: { value } });
 export const dayBar = (day: string) => dialog().getByRole('group', { name: day });
+export const countedHours = (day: string) => dayBar(day).querySelector('.week-hours')!.textContent;
+export const shaded = (day: string) =>
+  [...dayBar(day).querySelectorAll<HTMLElement>('.week-counted')].map((each) => each.style.cssText);
+export const facts = () => dialog().getByRole('region', { name: 'What this changes' }).textContent;
+export const topBar = () => screen.getByRole('banner').textContent;

@@ -95,10 +95,49 @@ test('apiPrParsesTheWorkScheduleParametersWithDefaults', async () => {
   });
 });
 
+test('apiPrOutsideWorkHoursAloneAsksForTheDefaultScheduleCountedOutside', async () => {
+  const api = harness();
+
+  await api.start('/api/pr/jobs?period=monthly&outsideWorkHours=true');
+
+  expect(api.queries[0]?.workSchedule).toMatchObject({
+    days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    start: '09:00',
+    end: '17:00',
+    outsideHours: true,
+  });
+});
+
+test('apiPrOutsideWorkHoursFalseAloneAsksForTheDefaultScheduleCountedDuring', async () => {
+  const api = harness();
+
+  await api.start('/api/pr/jobs?period=monthly&outsideWorkHours=false');
+
+  expect(api.queries[0]?.workSchedule).toMatchObject({ start: '09:00', end: '17:00' });
+  expect(api.queries[0]?.workSchedule).not.toHaveProperty('outsideHours');
+});
+
+test('apiPrAnUnknownOutsideWorkHoursValueIsABadRequest', async () => {
+  const api = harness();
+
+  const response = await api.start('/api/pr/jobs?period=monthly&outsideWorkHours=yes');
+
+  expect(response.status).toBe(400);
+  expect(api.queries).toEqual([]);
+});
+
 test('apiPrWorkScheduleOffAsksForNoSchedule', async () => {
   const api = harness();
 
   await api.start('/api/pr/jobs?period=monthly&workSchedule=off');
+
+  expect(api.queries[0]?.workSchedule).toBe('off');
+});
+
+test('apiPrWorkScheduleOffSwitchesOutsideHoursOff', async () => {
+  const api = harness();
+
+  await api.start('/api/pr/jobs?period=monthly&outsideWorkHours=true&workSchedule=off');
 
   expect(api.queries[0]?.workSchedule).toBe('off');
 });
