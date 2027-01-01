@@ -210,7 +210,7 @@ function railOf(
   const showing = state.loading || state.error || state.cancelled ? null : shownOf(state);
   return {
     metrics: showing ? railMetricsOf(showing.metrics, chosen) : [],
-    day: workingDayOf(showing?.workSchedule, product.unitDecimals),
+    day: workingDayOf(showing, product.unitDecimals),
     product,
   };
 }

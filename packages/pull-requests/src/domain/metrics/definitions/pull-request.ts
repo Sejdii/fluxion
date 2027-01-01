@@ -50,7 +50,7 @@ const mergedWithinDay = sharePanelMetric({
     judgement: { preference: 'higher', words: ['faster', 'slower'] },
     wording: ({ calendar }) => ({
       title: 'Merged within a day',
-      description: `Share of merged PRs merged within ${dayLimitText(calendar.schedule)} of being ready for review`,
+      description: `Share of merged PRs merged within ${dayLimitText(calendar)} of being ready for review`,
       partLabel: 'within a day',
       restLabel: 'longer',
     }),

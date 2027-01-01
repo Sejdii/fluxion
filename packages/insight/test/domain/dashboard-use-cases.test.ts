@@ -24,6 +24,7 @@ const result: GroupResult = {
   n: 3,
   fetchedAt: '2026-05-20T10:00:00Z',
   dayPeriodMaxMonths: 3,
+  dayHours: 24,
   repositories: ['acme/web'],
   metrics: [],
 };

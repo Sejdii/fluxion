@@ -1,4 +1,10 @@
-import { presentationOf, type GroupResult, type MetricOptions, type Presentation } from '@fluxion/insight';
+import {
+  presentationOf,
+  type GroupResult,
+  type MetricOptions,
+  type Presentation,
+  scheduleFactsOf,
+} from '@fluxion/insight';
 import { agentRuleOf } from '#src/domain/metrics/agent-commits.ts';
 import type { CommitActivity } from '#src/domain/git-history-source.ts';
 import {
@@ -260,7 +266,7 @@ export async function queryGitDashboard(
     fetchedAt: now.toISOString(),
     dayPeriodMaxMonths: DAY_PERIOD_MAX_MONTHS,
     repositories: repositories.map(({ name }) => name),
-    ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
+    ...scheduleFactsOf(bucketing.calendar),
     metrics: allMetricsOf({ periods, whole, period }, measurement, deltas, span),
     panels: panelsOf(shallowNotes, periods, whole),
     emptyMessage: EMPTY_MESSAGE,

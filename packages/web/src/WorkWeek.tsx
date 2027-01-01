@@ -1,7 +1,6 @@
 import type { Weekday, WorkSchedule } from '@fluxion/insight';
 import { areHours, WEEKDAYS } from '#src/dashboard-settings.ts';
 import { DAY_LABELS } from '#src/ScheduleSummary.tsx';
-import { hoursOf, workingDayOf } from '#src/working-day.ts';
 
 const DAY_NAMES: Record<Weekday, string> = {
   mon: 'Monday',
@@ -21,9 +20,14 @@ interface Counted {
   hours: number;
 }
 
+function hoursOf(time: string): number {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number);
+  return hours + minutes / MINUTES_PER_HOUR;
+}
+
 export function countedHoursPerDay(schedule: WorkSchedule | undefined): number {
-  if (schedule && !areHours(schedule.start, schedule.end)) return 0;
-  return workingDayOf(schedule).hours;
+  if (!schedule) return HOURS_PER_CLOCK_DAY;
+  return areHours(schedule.start, schedule.end) ? hoursOf(schedule.end) - hoursOf(schedule.start) : 0;
 }
 
 export function formatCounted(hours: number): string {

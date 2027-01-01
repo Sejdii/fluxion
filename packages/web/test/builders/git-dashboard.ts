@@ -28,6 +28,7 @@ export function aGitDashboard(overrides: Partial<GitDashboard> = {}): GitDashboa
     n: 3,
     fetchedAt: '2026-12-31T10:00:00Z',
     dayPeriodMaxMonths: 12,
+    dayHours: 24,
     repositories: ['acme/app'],
     metrics: [],
     panels: [],

@@ -1,7 +1,6 @@
 import type { Coverage } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import { isLowSample } from '@fluxion/insight';
-import { workingDayHours } from '@fluxion/insight';
 import type { Measurement, PullRequestMeasure } from '#src/domain/metrics/measurement.ts';
 
 const HOUR_EDGES = [1, 4, 8] as const;
@@ -32,7 +31,7 @@ export function sampleDistributionOf(
   return distributionOf(
     pullRequests.map((pullRequest) => measure(pullRequest, measurement)),
     coverage,
-    workingDayHours(measurement.calendar.schedule),
+    measurement.calendar.dayHours,
   );
 }
 
