@@ -23,16 +23,19 @@ FLUXION_HOME=<run>/home pnpm --silent fluxion --help
 
 ## 2. Dashboard
 
-The server serves a built dashboard, so build after every change under `packages/`, then start the server as a background task and stop it when you are done:
+The server serves a built dashboard, so build after every change under `packages/`. Then save a screenshot of one metric, named by its group tab and its card title:
 
 ```bash
 pnpm build
-FLUXION_HOME=<run>/home pnpm --silent fluxion --port 0 --no-open
+node .claude/skills/verify/scripts/screenshot.mjs "Pull requests" "PRs merged" <run>/prs-merged.png
 ```
 
-It prints `Fluxion dashboard: <url>`. Save a screenshot of one metric, named by its group tab and its card title:
+Without a URL the script starts its own dashboard on this repository, on a free port and with an empty `FLUXION_HOME` of its own, and stops it when it is done.
+
+To use a server of your own, for `--repos`, for settings or data that must last between screenshots, or to keep it running, start it as a background task, pass the URL it prints as `Fluxion dashboard: <url>` first, and stop it when you are done. The script leaves that server running:
 
 ```bash
+FLUXION_HOME=<run>/home pnpm --silent fluxion --port 0 --no-open
 node .claude/skills/verify/scripts/screenshot.mjs <url> "Pull requests" "PRs merged" <run>/prs-merged.png
 ```
 
