@@ -214,20 +214,29 @@ function useSettingsPanel({ initiallyOpen = false, onManageAgents }: ControlsPro
   const [open, setOpen] = useState(initiallyOpen);
   const [editingSchedule, setEditingSchedule] = useState(false);
   const id = useId();
-  const close = () => {
+  const closeAll = () => {
     setOpen(false);
     setEditingSchedule(false);
   };
   const manageAgents = () => {
-    close();
+    closeAll();
     onManageAgents();
   };
   const editSchedule = () => {
-    close();
+    closeAll();
     setEditingSchedule(true);
   };
   const closeSchedule = useCallback(() => setEditingSchedule(false), []);
-  return { id, open, toggle: () => setOpen(!open), close, manageAgents, editingSchedule, editSchedule, closeSchedule };
+  return {
+    id,
+    open,
+    toggle: () => setOpen(!open),
+    closeAll,
+    manageAgents,
+    editingSchedule,
+    editSchedule,
+    closeSchedule,
+  };
 }
 
 function useControls(
@@ -239,8 +248,8 @@ function useControls(
   const todayFor = ({ workSchedule }: Query) => calendarToday(today, calendarZone(workSchedule, serverTimeZone));
   const apply = () => {
     onApplied();
-    const chosen = { ...draft, period: applied.period, ...agentChoicesOf(applied) };
-    onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(draft)));
+    const chosen = { ...draft, period: applied.period, workSchedule: applied.workSchedule, ...agentChoicesOf(applied) };
+    onApply(applyChoice(chosen, dayPeriodMaxMonths, todayFor(chosen)));
   };
   const applySchedule = (workSchedule: RequestedWorkSchedule) => {
     onApplied();
@@ -253,12 +262,12 @@ function useControls(
     onApply({ ...applied, ...snapped, period });
   };
   const dayAllowed = isDayPeriodAllowed(draft, dayPeriodMaxMonths) && isDayPeriodAllowed(applied, dayPeriodMaxMonths);
-  return { draft, change, today: todayFor(draft), apply, applySchedule, pickPeriod, dayAllowed };
+  return { draft, change, today: todayFor(applied), apply, applySchedule, pickPeriod, dayAllowed };
 }
 
 export function Controls(props: ControlsProps) {
   const panel = useSettingsPanel(props);
-  const { draft, change, today, apply, applySchedule, pickPeriod, dayAllowed } = useControls(props, panel.close);
+  const { draft, change, today, apply, applySchedule, pickPeriod, dayAllowed } = useControls(props, panel.closeAll);
   const { options, applied, disabled, holidays, dayPeriodMaxMonths: maxMonths } = props;
   return (
     <>
@@ -275,7 +284,7 @@ export function Controls(props: ControlsProps) {
           {...{ options, draft, applied, today, disabled, onApply: apply }}
           id={panel.id}
           onChange={change}
-          onClose={panel.close}
+          onClose={panel.closeAll}
           onManageAgents={panel.manageAgents}
           onEditSchedule={panel.editSchedule}
         />

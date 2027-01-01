@@ -13,7 +13,7 @@ function dayOf(scale: Scale, scheduled: boolean): WorkingDay {
 
 export const CLOCK_DAY: WorkingDay = dayOf({ hours: HOURS_PER_CLOCK_DAY }, false);
 
-function hoursOf(time: string): number {
+export function hoursOf(time: string): number {
   const [hours = 0, minutes = 0] = time.split(':').map(Number);
   return hours + minutes / MINUTES_PER_HOUR;
 }

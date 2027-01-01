@@ -23,7 +23,7 @@ function isTime(value: unknown): value is string {
   return typeof value === 'string' && TIME.test(value);
 }
 
-function areHours(start: unknown, end: unknown): boolean {
+export function areHours(start: unknown, end: unknown): boolean {
   return isTime(start) && isTime(end) && start < end;
 }
 

@@ -1084,6 +1084,7 @@ table.data th {
   align-items: start;
   gap: 1.4em;
 }
+.schedule-side,
 .schedule-fields {
   display: flex;
   flex-direction: column;
@@ -1101,14 +1102,14 @@ table.data th {
 .week-day,
 .week-ticks {
   display: grid;
-  grid-template-columns: 3.4em minmax(0, 1fr) 3.2em;
+  grid-template-columns: 3.4em minmax(0, 1fr) 4.6em;
   align-items: center;
   gap: 0.6em;
 }
 .week-ticks {
   grid-template-columns: repeat(5, auto);
   justify-content: space-between;
-  margin: 0 3.8em 0 4em;
+  margin: 0 5.2em 0 4em;
   font-size: 0.75em;
 }
 .day-toggle {

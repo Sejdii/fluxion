@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import type { DashboardSource } from '#src/dashboard-state.ts';
 import { aDashboard, aDashboardMetric } from '#test/builders/dashboard.ts';
 import { mountApp } from '#test/dom/mount-app.tsx';
-import { openSettings, settingsPanel } from '#test/dom/settings-panel.ts';
+import { applyButton, dateInput, openSettings, settingsPanel } from '#test/dom/settings-panel.ts';
 import { editWorkSchedule, scheduleDialog } from '#test/dom/work-schedule.ts';
 import { byGroup } from '#test/fake-source.ts';
 
@@ -156,7 +156,7 @@ test('theWeekFollowsEveryEdit', async () => {
   await user.click(button('Sunday'));
   setTime('End', '16:30');
 
-  expect(countedHours('Sunday')).toBe('7.5h');
+  expect(countedHours('Sunday')).toBe('7h 30m');
 });
 
 test('withTheScheduleOffTheWeekCountsEveryHour', async () => {
@@ -172,7 +172,9 @@ test('whatThisChangesDescribesTheSchedule', async () => {
 
   expect(facts()).toContain('“1 day” is 8h of counted time');
   expect(facts()).toContain('Non-work days and holidays count no time');
-  expect(facts()).toContain('use your work days only, without holidays');
+  expect(facts()).toContain(
+    'the weekly and calendar heatmaps and the weekday breakdown use your work days only, without holidays',
+  );
 });
 
 test('whatThisChangesFollowsTheHours', async () => {
@@ -181,6 +183,39 @@ test('whatThisChangesFollowsTheHours', async () => {
   setTime('Start', '11:00');
 
   expect(facts()).toContain('“1 day” is 6h of counted time');
+});
+
+test('countedHoursAreExactToTheMinute', async () => {
+  await editing();
+
+  setTime('End', '09:02');
+
+  expect(countedHours('Monday')).toBe('2m');
+  expect(facts()).toContain('“1 day” is 2m of counted time');
+});
+
+test('whatThisChangesSaysNothingAboutADayWhileTheHoursAreInvalid', async () => {
+  await editing();
+
+  setTime('Start', '18:00');
+
+  expect(facts()).not.toContain('“1 day”');
+});
+
+test('applyingTheDialogKeepsUnappliedSettings', async () => {
+  const user = await mounted(weekdays);
+  await openSettings(user);
+  fireEvent.change(dateInput('From'), { target: { value: '2025-02-01' } });
+  await user.click(within(settingsPanel()!).getByRole('button', { name: 'Edit work schedule' }));
+
+  await user.click(button('Saturday'));
+  await user.click(button('Apply'));
+  await expect.poll(topBar).toContain('Mon–Sat');
+  await openSettings(user);
+
+  expect(dateInput('From').value).toBe('2025-02-01');
+  await user.click(applyButton());
+  await expect.poll(topBar).toContain('Mon–Sat');
 });
 
 test('withTheScheduleOffOneDayIsTwentyFourHours', async () => {

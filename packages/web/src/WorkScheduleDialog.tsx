@@ -9,7 +9,7 @@ import {
 } from '#src/dashboard-settings.ts';
 import { Holidays, type HolidayPlacesProps } from '#src/Holidays.tsx';
 import { useEscape } from '#src/useEscape.ts';
-import { countedHoursPerDay, WorkWeek } from '#src/WorkWeek.tsx';
+import { countedHoursPerDay, formatCounted, WorkWeek } from '#src/WorkWeek.tsx';
 
 interface FieldsProps {
   schedule: WorkSchedule;
@@ -23,24 +23,27 @@ function timeZonesWith(current: string): string[] {
 
 function Hours({ schedule, onChange }: FieldsProps) {
   return (
-    <div className="field dates">
-      <label>
-        <span className="label">Start</span>
-        <input
-          type="time"
-          value={schedule.start}
-          onChange={(event) => onChange({ ...schedule, start: event.target.value })}
-        />
-      </label>
-      <label>
-        <span className="label">End</span>
-        <input
-          type="time"
-          value={schedule.end}
-          onChange={(event) => onChange({ ...schedule, end: event.target.value })}
-        />
-      </label>
-    </div>
+    <fieldset className="field">
+      <legend className="label">Work hours</legend>
+      <div className="field dates">
+        <label>
+          <span className="label">Start</span>
+          <input
+            type="time"
+            value={schedule.start}
+            onChange={(event) => onChange({ ...schedule, start: event.target.value })}
+          />
+        </label>
+        <label>
+          <span className="label">End</span>
+          <input
+            type="time"
+            value={schedule.end}
+            onChange={(event) => onChange({ ...schedule, end: event.target.value })}
+          />
+        </label>
+      </div>
+    </fieldset>
   );
 }
 
@@ -61,12 +64,12 @@ function TimeZone({ schedule, onChange }: FieldsProps) {
 
 function effectsOf(schedule: WorkSchedule | undefined): string[] {
   const hours = countedHoursPerDay(schedule);
-  const day = `A review duration of “1 day” is ${hours}h of counted time.`;
-  if (!schedule) return ['Every hour of the clock counts.', day, 'Daily views use all seven days.'];
+  const day = hours > 0 ? [`A review duration of “1 day” is ${formatCounted(hours)} of counted time.`] : [];
+  if (!schedule) return ['Every hour of the clock counts.', ...day, 'Daily views use all seven days.'];
   return [
-    day,
+    ...day,
     'Non-work days and holidays count no time.',
-    'Daily periods, the daily rate, the weekly heatmap and the weekday breakdown use your work days only, without holidays.',
+    'Daily periods, the daily rate, the weekly and calendar heatmaps and the weekday breakdown use your work days only, without holidays.',
   ];
 }
 
@@ -111,7 +114,7 @@ function Body({ draft, ...placesProps }: BodyProps) {
       </label>
       <div className="schedule-columns">
         <WorkWeek draft={schedule} on={on} onToggle={toggleDay} />
-        <div className="schedule-fields">
+        <div className="schedule-side">
           <fieldset className="schedule-fields" disabled={!on}>
             <Hours schedule={schedule} onChange={setSchedule} />
             <TimeZone schedule={schedule} onChange={setSchedule} />
