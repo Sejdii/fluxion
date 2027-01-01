@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { Account, type PullRequestActivity } from '@fluxion/pull-requests';
 import { expect } from '#e2e/fixtures.ts';
 
@@ -64,6 +64,14 @@ export async function openSettings(page: Page): Promise<void> {
   const button = page.getByRole('button', { name: 'Settings', exact: true });
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await expect(page.getByRole('region', { name: 'Settings' })).toBeVisible();
+}
+
+export async function enableWorkSchedule(page: Page): Promise<Locator> {
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Edit work schedule' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Work schedule' });
+  await dialog.getByRole('checkbox', { name: 'Use a work schedule' }).check();
+  return dialog;
 }
 
 export async function holdRequests(page: Page, url: string): Promise<() => void> {

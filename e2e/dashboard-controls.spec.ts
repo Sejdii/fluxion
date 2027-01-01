@@ -1,5 +1,5 @@
 import { expect, test } from '#e2e/fixtures.ts';
-import { openDashboard, openSettings, recentPullRequests } from '#e2e/pull-requests.ts';
+import { enableWorkSchedule, openDashboard, openSettings, recentPullRequests } from '#e2e/pull-requests.ts';
 
 test('refreshFetchesFreshDataFromTheSource', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
@@ -15,11 +15,8 @@ test('workScheduleSettingsApplyAndSurviveAReload', async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10, 20, 30, 40, 50]));
   await openDashboard(page);
   await expect(page.getByText(/working time:/)).toHaveCount(0);
-  await openSettings(page);
 
-  await page.getByRole('button', { name: 'Edit work schedule' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Work schedule' });
-  await dialog.getByRole('checkbox', { name: 'Use a work schedule' }).check();
+  const dialog = await enableWorkSchedule(page);
   await dialog.getByLabel('Start', { exact: true }).fill('08:00');
   await dialog.getByRole('button', { name: 'Saturday' }).click();
   await page.getByRole('button', { name: 'Apply' }).click();
