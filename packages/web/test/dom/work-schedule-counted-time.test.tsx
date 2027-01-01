@@ -127,3 +127,13 @@ test('applyingDuringAgainStoresNoChoice', async () => {
 
   expect(storedSchedule()).toEqual(weekdays);
 });
+
+test('withOutsideHoursTheHandlesStillMoveTheJobHours', async () => {
+  const user = await editing(outsideWeekdays);
+
+  dialog().getByRole('slider', { name: 'Monday work end' }).focus();
+  await user.keyboard('{ArrowRight}');
+
+  expect(hatched('Monday')).toEqual(['left: 37.5%; width: 35.4167%;']);
+  expect(countedHours('Monday')).toBe('15h 30m');
+});

@@ -141,7 +141,7 @@ function Body({ draft, ...placesProps }: BodyProps) {
       <div className="schedule-columns">
         <div className="schedule-main">
           <CountedTimeCards schedule={schedule} on={on} onChange={setSchedule} />
-          <WorkWeek draft={schedule} on={on} onToggle={toggleDay} />
+          <WorkWeek draft={schedule} on={on} onToggle={toggleDay} onChange={setSchedule} />
         </div>
         <div className="schedule-side">
           <fieldset className="schedule-fields" disabled={!on}>
