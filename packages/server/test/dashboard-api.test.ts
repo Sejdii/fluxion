@@ -108,6 +108,24 @@ test('apiPrOutsideWorkHoursAloneAsksForTheDefaultScheduleCountedOutside', async 
   });
 });
 
+test('apiPrOutsideWorkHoursFalseAloneAsksForTheDefaultScheduleCountedDuring', async () => {
+  const api = harness();
+
+  await api.start('/api/pr/jobs?period=monthly&outsideWorkHours=false');
+
+  expect(api.queries[0]?.workSchedule).toMatchObject({ start: '09:00', end: '17:00' });
+  expect(api.queries[0]?.workSchedule).not.toHaveProperty('outsideHours');
+});
+
+test('apiPrAnUnknownOutsideWorkHoursValueIsABadRequest', async () => {
+  const api = harness();
+
+  const response = await api.start('/api/pr/jobs?period=monthly&outsideWorkHours=yes');
+
+  expect(response.status).toBe(400);
+  expect(api.queries).toEqual([]);
+});
+
 test('apiPrWorkScheduleOffAsksForNoSchedule', async () => {
   const api = harness();
 

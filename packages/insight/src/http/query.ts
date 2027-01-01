@@ -19,6 +19,13 @@ function splitRepos(value: string | undefined): string[] | undefined {
   return paths.length === 0 ? undefined : paths;
 }
 
+function outsideHoursOf(value: string | undefined): boolean | undefined {
+  if (value === undefined) return undefined;
+  if (value !== 'true' && value !== 'false')
+    throw new UsageError(`Invalid outsideWorkHours "${value}". Use true or false`);
+  return value === 'true';
+}
+
 function workScheduleOf(params: URLSearchParams): RequestedWorkSchedule | undefined {
   if (params.get('workSchedule') === 'off') return 'off';
   const given = (name: string) => params.get(name) || undefined;
@@ -28,7 +35,7 @@ function workScheduleOf(params: URLSearchParams): RequestedWorkSchedule | undefi
     timeZone: given('timezone'),
     holidays: given('holidays'),
     holidayCountry: given('holidayCountry'),
-    outsideHours: given('outsideWorkHours') === 'true' || undefined,
+    outsideHours: outsideHoursOf(given('outsideWorkHours')),
   };
   if (Object.values(input).every((value) => value === undefined)) return undefined;
   return parseWorkSchedule(input);

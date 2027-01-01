@@ -10,7 +10,7 @@ Missing flags default to Monday–Friday, `09:00-17:00` and this machine's time 
 fluxion pr reviewWaitingTime median monthly --work-days mon-fri --work-hours 07:00-18:00 --timezone Europe/Warsaw
 ```
 
-In the dashboard, the work schedule, holidays included, has a [dialog of its own](#dashboard-dialog). It applies to the whole dashboard, and the browser remembers it.
+In the dashboard, the work schedule, holidays included, has a dialog of its own. It offers two choices, each shown with the time it counts over a week: **Count during my work hours**, for a team measuring its working time, and **Count outside my work hours**, for a side project done after your job (see [outside hours](#outside-hours)). The schedule applies to the whole dashboard, and the browser remembers it.
 
 ## How it counts
 
@@ -34,7 +34,7 @@ fluxion pr reviewWaitingTime median monthly --outside-work-hours --work-hours 08
 - The flag alone applies the default schedule.
 - An activity during work hours counts as happening at the end of the last counted time before it.
 - One day of duration is 24 hours minus the working hours, such as 16 hours for `08:00-16:00`, including for merged within a day. A day off therefore holds more counted hours than one day.
-- `metric` commands, `explain` and the dashboard command take the flag. In the dashboard you can also choose it in the [dialog](#dashboard-dialog).
+- `metric` commands, `explain` and the dashboard command take the flag. The dashboard also offers the choice in its work schedule dialog.
 
 Every calendar date then has counted time, so wherever Fluxion reads working days, all dates count, holidays and your own days off included:
 
@@ -44,22 +44,9 @@ Every calendar date then has counted time, so wherever Fluxion reads working day
 - The weekly heatmap shows all seven days and 24 hours. The PRs left out, and counted apart, are those whose moment falls inside work hours on a working day.
 - The calendar heatmap shows every date and marks no holidays.
 
-## Dashboard dialog
-
-The Settings panel shows the current schedule and opens the **Work schedule** dialog. The dialog switches the schedule on or off and sets the work days and hours, the time zone and the holidays. Nothing changes until you apply it.
-
-Two cards choose which time is counted:
-
-- **Count during my work hours**, for a team measuring its working time. This is the default.
-- **Count outside my work hours**, for a side project done after your job. This is [outside hours](#outside-hours).
-
-A week of 24-hour bars shades the counted time of each day and shows how many hours it is. With outside hours your job hours are hatched. The dialog also says how long one day is and what happens on days off.
-
-With outside hours the dashboard's top bar reads `counting outside` followed by the schedule.
-
 ## HTTP API
 
-The dashboard API takes the schedule per request in `workDays`, `workHours`, `timezone`, `holidayCountry`, `holidays` and `outsideWorkHours=true`. They replace the schedule the dashboard started with, and any one of them alone switches it on with the defaults for the rest. So a request that sends some of them without `outsideWorkHours=true` counts during work hours. `workSchedule=off` switches the schedule off. A result reports the schedule it used in `workSchedule`, with `outsideHours: true` for outside hours.
+The dashboard API takes the schedule per request in `workDays`, `workHours`, `timezone`, `holidayCountry`, `holidays` and `outsideWorkHours=true`. They replace the schedule the dashboard started with, and any one of them alone switches it on with the defaults for the rest. So a request that sends some of them without `outsideWorkHours=true` counts during work hours. `outsideWorkHours=false` counts during work hours, and any other value than `true` or `false` is an error. `workSchedule=off` switches the schedule off. A result reports the schedule it used in `workSchedule`, with `outsideHours: true` for outside hours.
 
 ## Holidays
 
