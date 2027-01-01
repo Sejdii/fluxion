@@ -13,6 +13,11 @@ async function dragToHour(page: Page, slider: Locator, hour: number): Promise<vo
   await page.mouse.up();
 }
 
+async function expectHours(dialog: Locator, start: string, end: string): Promise<void> {
+  await expect(dialog.getByLabel('Start', { exact: true })).toHaveValue(start);
+  await expect(dialog.getByLabel('End', { exact: true })).toHaveValue(end);
+}
+
 test.beforeEach(async ({ page, data }) => {
   await data.setPullRequests(recentPullRequests([10]));
   await openDashboard(page);
@@ -24,8 +29,7 @@ test('draggingTheWorkHoursHandlesSnapsTheTimesToHalfHours', async ({ page }) => 
   await dragToHour(page, handle(dialog, 'start'), 7.13);
   await dragToHour(page, handle(dialog, 'end'), 19.37);
 
-  await expect(dialog.getByLabel('Start', { exact: true })).toHaveValue('07:00');
-  await expect(dialog.getByLabel('End', { exact: true })).toHaveValue('19:30');
+  await expectHours(dialog, '07:00', '19:30');
 });
 
 test('draggingOneWorkHoursHandlePastTheOtherKeepsTheStartBeforeTheEnd', async ({ page }) => {
@@ -33,6 +37,5 @@ test('draggingOneWorkHoursHandlePastTheOtherKeepsTheStartBeforeTheEnd', async ({
 
   await dragToHour(page, handle(dialog, 'start'), 21);
 
-  await expect(dialog.getByLabel('Start', { exact: true })).toHaveValue('16:30');
-  await expect(dialog.getByLabel('End', { exact: true })).toHaveValue('17:00');
+  await expectHours(dialog, '16:30', '17:00');
 });
