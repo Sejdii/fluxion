@@ -11,7 +11,7 @@ const { values, positionals } = parseArgs({
 });
 const givenUrl = /^https?:\/\//.test(positionals[0] ?? '') ? positionals.shift() : undefined;
 const [group, metric, file] = positionals;
-if (!file) {
+if (positionals.length !== 3) {
   console.error(
     'usage: screenshot.mjs [url] <group> <metric> <file.png> [--period Day|Week|Month|Year|Sprint] [--steps <file.mjs>] [--data]',
   );
