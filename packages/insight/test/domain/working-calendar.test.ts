@@ -65,3 +65,13 @@ test('withOutsideHoursADaylightSavingDateIsAnHourShorter', () => {
 test('oneDayWithOutsideHoursIsTheRestOfTwentyFourHours', () => {
   expect(calendarOf(parseWorkSchedule(OUTSIDE)).dayHours).toBe(16);
 });
+
+test('withOutsideHoursEveryDateIsWorking', () => {
+  const calendar = calendarOf(parseWorkSchedule({ ...OUTSIDE, holidays: FRIDAY }));
+
+  expect([calendar.isWorkingDate(FRIDAY), calendar.isWorkingDate(SATURDAY)]).toEqual([true, true]);
+});
+
+test('withOutsideHoursADayOffIsNotMarkedAsAHoliday', () => {
+  expect(calendarOf(parseWorkSchedule({ ...OUTSIDE, holidays: FRIDAY })).isHoliday(FRIDAY)).toBe(false);
+});

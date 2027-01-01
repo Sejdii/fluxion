@@ -25,29 +25,29 @@ period   prsMerged  n
 
 ## Periods
 
-| Period    | Meaning                                                                                 |
-| --------- | --------------------------------------------------------------------------------------- |
-| `daily`   | One row per day. With a [work schedule](working-time.md), non-working days have no row. |
-| `weekly`  | ISO weeks: they start on Monday and are labelled by that Monday.                        |
-| `monthly` | One row per month.                                                                      |
-| `yearly`  | One row per year.                                                                       |
-| `overall` | A single value over the whole range.                                                    |
+| Period    | Meaning                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| `daily`   | One row per day. With a [work schedule](working-time.md), non-working days have no row (except with outside hours). |
+| `weekly`  | ISO weeks: they start on Monday and are labelled by that Monday.                                                    |
+| `monthly` | One row per month.                                                                                                  |
+| `yearly`  | One row per year.                                                                                                   |
+| `overall` | A single value over the whole range.                                                                                |
 
 ## Options
 
-| Option                     | Meaning                                                                                                                                   |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `--since <date>`           | First merge date, `YYYY-MM-DD` (default depends on the period, see below)                                                                 |
-| `--until <date>`           | Last merge date, `YYYY-MM-DD` (default: today)                                                                                            |
-| `--json`                   | Print JSON with the same rows as the table (never selected automatically, even when piped)                                                |
-| `--repos <paths...>`       | Repositories to use, as relative paths (see [Repository selection](#repository-selection))                                                |
-| `--work-days <days>`       | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`). See [working-time.md](working-time.md) |
-| `--work-hours <hours>`     | Working hours as `HH:MM-HH:MM`                                                                                                            |
-| `--timezone <zone>`        | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw`                                                 |
-| `--holiday-country <code>` | Skips the public holidays of a country or region, e.g. `PL` or `DE-BY`. See [working-time.md](working-time.md#holidays)                   |
-| `--holidays <dates>`       | Your own days off as comma-separated `YYYY-MM-DD` dates, counted as non-working days. See [working-time.md](working-time.md)              |
-| `--outside-work-hours`     | Counts review times outside the work schedule. Not on the dashboard yet. See [working-time.md](working-time.md#outside-hours)             |
-| `--migration <path>`       | File that declares [migrated repositories](migration.md) (default: `migration.yaml` in the current folder, if present)                    |
+| Option                     | Meaning                                                                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--since <date>`           | First merge date, `YYYY-MM-DD` (default depends on the period, see below)                                                                                 |
+| `--until <date>`           | Last merge date, `YYYY-MM-DD` (default: today)                                                                                                            |
+| `--json`                   | Print JSON with the same rows as the table (never selected automatically, even when piped)                                                                |
+| `--repos <paths...>`       | Repositories to use, as relative paths (see [Repository selection](#repository-selection))                                                                |
+| `--work-days <days>`       | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`). See [working-time.md](working-time.md)                 |
+| `--work-hours <hours>`     | Working hours as `HH:MM-HH:MM`                                                                                                                            |
+| `--timezone <zone>`        | IANA time zone the working hours and the calendar dates are read in, e.g. `Europe/Warsaw`                                                                 |
+| `--holiday-country <code>` | Skips the public holidays of a country or region, e.g. `PL` or `DE-BY`. See [working-time.md](working-time.md#holidays)                                   |
+| `--holidays <dates>`       | Your own days off as comma-separated `YYYY-MM-DD` dates, counted as non-working days. See [working-time.md](working-time.md)                              |
+| `--outside-work-hours`     | Counts review times outside the work schedule, and every date then counts. Not on the dashboard yet. See [working-time.md](working-time.md#outside-hours) |
+| `--migration <path>`       | File that declares [migrated repositories](migration.md) (default: `migration.yaml` in the current folder, if present)                                    |
 
 ## Range and dates
 
@@ -93,7 +93,7 @@ Only your changes are kept, in `settings.json` in `~/.fluxion` (or `FLUXION_HOME
 
 `fluxion git linesChanged|commits total|perDay <period>` and `fluxion git revertRate|agentCommits share <period>` read local git history instead of pull requests. `revertRate` is the share of commits that are revert commits. `commits` counts the commits that landed on the default branch, and merge commits are left out of it and of the `n` of `linesChanged`. `--since` and `--until` are commit dates, `--migration` is not accepted, `--part` works only with `linesChanged` and `--only-author` only with `agentCommits`. See [Git history](metrics.md#git-history-git-family).
 
-`fluxion git commits weekdays overall` and `fluxion git linesChanged weekdays overall` give each weekday's daily rate, total and number of days over the whole range, and work only with `overall`. For lines, `--part` picks changed (the default), added or deleted. With a work schedule only working weekdays are listed, holidays are not counted as days, and the commits, or their lines, on non-working days are left out and counted. Without one, all seven days are read in UTC.
+`fluxion git commits weekdays overall` and `fluxion git linesChanged weekdays overall` give each weekday's daily rate, total and number of days over the whole range, and work only with `overall`. For lines, `--part` picks changed (the default), added or deleted. With a work schedule only working weekdays are listed, holidays are not counted as days, and the commits, or their lines, on non-working days are left out and counted. Without one, all seven days are read in UTC. With [outside hours](working-time.md#outside-hours), all seven are listed and nothing is left out.
 
 ## Shallow clones
 

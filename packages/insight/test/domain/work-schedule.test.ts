@@ -8,6 +8,8 @@ import {
   parseWorkSchedule,
   utcDatesCovering,
   workingHoursBetween,
+  MONDAY_FIRST,
+  weekdaysOf,
 } from '#src/domain/index.ts';
 
 const WARSAW = parseWorkSchedule({ timeZone: 'Europe/Warsaw' });
@@ -90,4 +92,8 @@ test('holidaysAreReadAsGiven', () => {
 
 test.each(['', '2026-12-24,', '24.12.2026', '2026-02-30'])('theHolidays"%s"AreAUsageError', (holidays) => {
   expect(() => parseWorkSchedule({ holidays })).toThrow(UsageError);
+});
+
+test('withOutsideHoursEveryWeekdayIsListed', () => {
+  expect(weekdaysOf(parseWorkSchedule({ outsideHours: true }))).toEqual(MONDAY_FIRST);
 });
