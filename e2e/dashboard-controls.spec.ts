@@ -20,7 +20,7 @@ test('workScheduleSettingsApplyAndSurviveAReload', async ({ page, data }) => {
   await page.getByRole('button', { name: 'Edit work schedule' }).click();
   const dialog = page.getByRole('dialog', { name: 'Work schedule' });
   await dialog.getByRole('checkbox', { name: 'Use a work schedule' }).check();
-  await dialog.getByLabel('Start').fill('08:00');
+  await dialog.getByLabel('Start', { exact: true }).fill('08:00');
   await dialog.getByRole('button', { name: 'Saturday' }).click();
   await page.getByRole('button', { name: 'Apply' }).click();
 
