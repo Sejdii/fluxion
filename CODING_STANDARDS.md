@@ -127,3 +127,7 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - A test shouldn't contain a mock, stub, or field that it does not use.
 - A test shouldn't have a "no other interactions" check added by default.
 - Fix: remove the unused mock, stub, or field. In frameworks where mocks are lenient by default, check that each stub is necessary.
+
+# Documentation
+
+- Docs in `docs/details/` describe concepts and behaviour. For the dashboard, say that a feature exists and what it covers, not which controls to use.
