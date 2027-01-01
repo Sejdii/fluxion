@@ -60,4 +60,10 @@ To zoom, drag between `.chart .hover` bands, one band per period, as `e2e/chart-
 2. **Break it.**
 3. **Show it.**
 
+   When the change is visual and goes into a PR, attach the screenshots to it.
+   Reference each in the body as `![what it shows](./after.png)`, keep the PNGs
+   beside the body file in `<run>`, and pass each with `--attach <run>/after.png`
+   to `gh pr create` or `gh pr edit`. The repository is public, so look at each
+   image before attaching it.
+
 Done when the reply shows, for each behaviour touched, the command, what you expected and what you got.
