@@ -1,6 +1,13 @@
 import type { Command } from '@commander-js/extra-typings';
 import { UsageError } from '@fluxion/insight';
-import { addWorkScheduleFlags, repositoryPaths, withRepos, workScheduleOf, type CliIo } from '@fluxion/insight/cli';
+import {
+  addOutsideWorkHoursFlag,
+  addWorkScheduleFlags,
+  repositoryPaths,
+  withRepos,
+  workScheduleOf,
+  type CliIo,
+} from '@fluxion/insight/cli';
 import type { PullRequestMetricUseCases } from '#src/domain/index.ts';
 import { formatExplanation, formatExplanationJson } from '#src/cli/format-explanation.ts';
 
@@ -24,6 +31,7 @@ export function addExplain(family: Command, metrics: Pick<PullRequestMetricUseCa
     .option('--json', 'print JSON instead of text')
     .option('--repos <paths...>', 'the one repository to use, as a relative path');
   addWorkScheduleFlags(explain);
+  addOutsideWorkHoursFlag(explain);
   explain.action(async (number, options) => {
     const paths = singleRepository(options.repos);
     const workSchedule = workScheduleOf(options);

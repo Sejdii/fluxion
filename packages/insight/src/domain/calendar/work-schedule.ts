@@ -21,6 +21,7 @@ export interface WorkSchedule {
   timeZone: string;
   holidays?: string[];
   holidayCountry?: string;
+  outsideHours?: true;
 }
 
 export interface WorkScheduleInput {
@@ -29,6 +30,7 @@ export interface WorkScheduleInput {
   timeZone?: string | undefined;
   holidays?: string | undefined;
   holidayCountry?: string | undefined;
+  outsideHours?: boolean | undefined;
 }
 
 function weekdayIndex(text: string): number {
@@ -91,6 +93,7 @@ export function parseWorkSchedule(input: WorkScheduleInput): WorkSchedule {
     timeZone: checkedTimeZone(input.timeZone ?? machineTimeZone()),
     ...(input.holidays === undefined ? {} : { holidays: parseHolidays(input.holidays) }),
     ...(input.holidayCountry === undefined ? {} : { holidayCountry: input.holidayCountry.trim().toUpperCase() }),
+    ...(input.outsideHours ? { outsideHours: true as const } : {}),
   };
 }
 

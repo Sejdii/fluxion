@@ -5,7 +5,7 @@ import { addFlags, givenFlags, type CommandFlag } from '#src/cli/command-flags.t
 import { flagSyntaxOf, usageHint } from '#src/cli/metric-options.ts';
 import type { Query } from '#src/cli/query.ts';
 import { withRepos } from '#src/cli/repository-paths.ts';
-import { addWorkScheduleFlags, workScheduleOf } from '#src/cli/work-schedule-flags.ts';
+import { addOutsideWorkHoursFlag, addWorkScheduleFlags, workScheduleOf } from '#src/cli/work-schedule-flags.ts';
 
 export interface FamilyRequest {
   family: string;
@@ -63,6 +63,7 @@ function queryCommand(command: Command, family: MetricFamily) {
       'repositories to pool, as comma-separated relative paths (default: this repository, or all found below)',
     );
   addWorkScheduleFlags(query);
+  addOutsideWorkHoursFlag(query);
   addFlags(query, family.flags);
   family.options.forEach((option) => query.option(flagSyntaxOf(option), option.help));
   return query;

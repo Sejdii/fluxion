@@ -12,4 +12,9 @@ export { repositoryPaths, withRepos } from '#src/cli/repository-paths.ts';
 export { NO_VALUE, formatRowsTable, periodCell, rateCell, valueCell } from '#src/cli/rows-table.ts';
 export type { TableAdditions } from '#src/cli/rows-table.ts';
 export { weekdayLabel } from '#src/cli/weekday-label.ts';
-export { addWorkScheduleFlags, scheduleLine, workScheduleOf } from '#src/cli/work-schedule-flags.ts';
+export {
+  addOutsideWorkHoursFlag,
+  addWorkScheduleFlags,
+  scheduleLine,
+  workScheduleOf,
+} from '#src/cli/work-schedule-flags.ts';

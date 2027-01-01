@@ -2,7 +2,7 @@
 
 [← Back to README](../../README.md)
 
-By default, review times count every hour of the clock. Pass any of `--work-days`, `--work-hours`, `--timezone`, `--holiday-country` or `--holidays` to measure `reviewWaitingTime` and `totalReviewTime` in working time instead.
+By default, review times count every hour of the clock. Pass any of `--work-days`, `--work-hours`, `--timezone`, `--holiday-country` or `--holidays` to measure `reviewWaitingTime` and `totalReviewTime` in working time instead. To count the time outside work, see [outside hours](#outside-hours).
 
 Missing flags default to Monday–Friday, `09:00-17:00` and this machine's time zone.
 
@@ -19,6 +19,22 @@ In the dashboard, the work schedule, holidays included, has a dialog of its own,
 - A duration with no working time is `0` and stays in the statistics.
 - Hours are read in local wall-clock time, so a daylight-saving day can be an hour shorter or longer.
 - Size, comments, reviewers and PRs merged are not measured differently.
+
+## Outside hours
+
+For work done after a job, such as a side project, `--outside-work-hours` turns the schedule around. The other flags still say when you are **at work**, and review times count exactly what that leaves out:
+
+- on a working day, midnight to the start of work and the end of work to midnight,
+- on every other day, including holidays and your own days off, the whole day.
+
+```bash
+fluxion pr reviewWaitingTime median monthly --outside-work-hours --work-hours 08:00-16:00
+```
+
+- The flag alone applies the default schedule.
+- An activity during work hours counts as happening at the end of the last counted time before it.
+- One day of duration is 24 hours minus the working hours, such as 16 hours for `08:00-16:00`, including for merged within a day. A day off therefore holds more counted hours than one day.
+- `metric` commands and `explain` take the flag. The dashboard does not yet.
 
 ## Holidays
 
@@ -44,10 +60,10 @@ The dashboard HTTP API takes the same settings as the `holidayCountry` and `holi
 
 ## Output
 
-- The table starts with a `working time:` line, and `--json` includes `workSchedule`, only when a schedule is set.
+- The table starts with a `working time:` line, or `counting outside` with outside hours, and `--json` includes `workSchedule`, only when a schedule is set. With outside hours `workSchedule` has `outsideHours: true`.
 - Invalid input (hours that do not start before they end, an unknown time zone, an empty day list, a malformed time or holiday date) is a usage error (exit `1`).
 
 ## Other commands
 
-- `fluxion pr explain <number>` takes the same five flags (same defaults and validation). It then labels the first-response wait and the review-time values `(working time)`, adds a `working time:` line, and still shows the raw timestamps. `--json` includes `workSchedule` and `firstResponseWorkingHours` only when a schedule is set.
+- `fluxion pr explain <number>` takes the same five flags and `--outside-work-hours` (same defaults and validation). It then labels the first-response wait and the review-time values `(working time)` or `(outside hours)`, adds the schedule line, and still shows the raw timestamps. `--json` includes `workSchedule` and `firstResponseWorkingHours` only when a schedule is set.
 - `fluxion` (the dashboard) takes the same five flags, checked at startup, as the schedule it starts with. See [dashboard.md](dashboard.md).

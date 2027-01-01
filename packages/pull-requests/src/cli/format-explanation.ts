@@ -37,13 +37,16 @@ function aligned(rows: [string, string][]): string[] {
   return rows.map(([label, value]) => `  ${label.padEnd(width)}  ${value}`);
 }
 
-const WORKING_TIME_LABEL = '(working time)';
+function timeLabel(schedule: WorkSchedule | undefined): string {
+  return schedule?.outsideHours ? '(outside hours)' : '(working time)';
+}
+
 const UNCALCULATED_VALUE = 'null';
 
 function valueText(entry: MetricValue, schedule: WorkSchedule | undefined): string {
   const value = entry.value ?? UNCALCULATED_VALUE;
   if (!entry.unit) return String(value);
-  const label = schedule && isInWorkingTime('pr', entry.metric) ? ` ${WORKING_TIME_LABEL}` : '';
+  const label = schedule && isInWorkingTime('pr', entry.metric) ? ` ${timeLabel(schedule)}` : '';
   return `${value} ${entry.unit}${label}`;
 }
 
@@ -65,7 +68,12 @@ export function formatExplanation(explanation: Explanation): string {
     ['first response', firstResponseText(facts.firstResponse)],
     ...(facts.firstResponseWorkingHours === undefined
       ? []
-      : [['first response after', `${facts.firstResponseWorkingHours} h ${WORKING_TIME_LABEL}`] as [string, string]]),
+      : [
+          ['first response after', `${facts.firstResponseWorkingHours} h ${timeLabel(explanation.workSchedule)}`] as [
+            string,
+            string,
+          ],
+        ]),
     ['merged', merge.at],
     ['comments counted', String(facts.comments)],
     ['reviewers counted', reviewersText(facts.reviewers)],
