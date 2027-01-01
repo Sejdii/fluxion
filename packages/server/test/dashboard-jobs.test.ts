@@ -11,6 +11,7 @@ const dashboard: Dashboard = {
   fetchedAt: '2026-03-20T10:00:00.000Z',
   lowSampleThreshold: 5,
   dayPeriodMaxMonths: 12,
+  dayHours: 24,
   repositories: [],
   metrics: [],
 };

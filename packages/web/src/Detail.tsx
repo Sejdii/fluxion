@@ -1,6 +1,6 @@
 import type { GroupMetric as DashboardMetric, GroupResult } from '@fluxion/insight';
 
-export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'panels' | 'emptyMessage'>;
+export type DetailFacts = Pick<GroupResult, 'period' | 'n' | 'workSchedule' | 'dayHours' | 'panels' | 'emptyMessage'>;
 import type { ProductWeb } from '@fluxion/insight/web';
 import { useState, type Ref } from 'react';
 import { Chart, type PeriodSelection } from '@fluxion/chart';
@@ -175,7 +175,7 @@ interface DetailProps {
 
 export function Detail(props: DetailProps) {
   const { dashboard, metric, noun, product, onChoose = () => undefined, agents, ...zooming } = props;
-  const day = workingDayOf(dashboard.workSchedule, product.unitDecimals);
+  const day = workingDayOf(dashboard, product.unitDecimals);
   const view = viewDrawerOf(product, metric);
   const empty = dashboard.n === 0 && !view?.standsWithoutItems?.(metric);
   return (

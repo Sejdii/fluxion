@@ -34,12 +34,11 @@ export {
   weekdayOfDate,
   WEEKDAYS_STATISTIC,
   weekdaysOf,
-  workingDayHours,
   workingMinutesOf,
 } from '#src/domain/calendar/work-schedule.ts';
 export type { Weekday, WorkSchedule, WorkScheduleInput } from '#src/domain/calendar/work-schedule.ts';
-export { checkHolidayCountry, workingCalendarOf } from '#src/domain/calendar/working-calendar.ts';
-export type { WorkingCalendar } from '#src/domain/calendar/working-calendar.ts';
+export { checkHolidayCountry, scheduleFactsOf, workingCalendarOf } from '#src/domain/calendar/working-calendar.ts';
+export type { CountedInterval, WorkingCalendar } from '#src/domain/calendar/working-calendar.ts';
 export { workingHoursBetween } from '#src/domain/calendar/working-time.ts';
 export { DataError, UsageError } from '#src/domain/errors.ts';
 export { overrideWorkSchedule } from '#src/domain/override-work-schedule.ts';
