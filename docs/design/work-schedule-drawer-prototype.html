@@ -1,0 +1,618 @@
+<!doctype html>
+<!-- PROTOTYPE (#463), throwaway. Question: how should the Work schedule window look so that
+     "during / outside these hours" is obvious? Three variants, switch with ?variant=A|B|C.
+     Stub data, nothing is saved.
+     Verdict: C, the wide dialog where the week is the editor, with its own Apply and Cancel. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Work schedule drawer prototype</title>
+    <style>
+      :root {
+        --bg: #060910;
+        --panel: #0e1420;
+        --raised: #162032;
+        --line: #212c40;
+        --text: #f2f6fc;
+        --muted: #98a6bc;
+        --accent: #8fc4ff;
+        --holiday: #ffcf6b;
+        --u: clamp(14px, 0.55vw + 8px, 22px);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          var(--u)/1.4 ui-sans-serif,
+          system-ui,
+          'Segoe UI',
+          sans-serif;
+        min-height: 100vh;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.25em;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 0.8em;
+      }
+      .label {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        padding: 0.3em 0.95em;
+        font-size: 0.85em;
+        background: var(--panel);
+      }
+      .primary {
+        background: var(--text);
+        color: var(--bg);
+        font-weight: 700;
+        border: 0;
+        border-radius: 99px;
+        padding: 0.4em 1.4em;
+      }
+      .link {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--muted);
+        text-decoration: underline dotted;
+      }
+      input[type='time'],
+      input[type='date'],
+      select {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.5em;
+        padding: 0.25em 0.5em;
+      }
+      .topbar {
+        display: flex;
+        gap: 0.6em;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 0.8em 1em;
+        position: relative;
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 1.5em;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .fake {
+        margin: 0 1em;
+        display: grid;
+        grid-template-columns: 21vw 1fr;
+        gap: 1em;
+        height: 75vh;
+        opacity: 0.5;
+      }
+      .fake div {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 1em;
+      }
+      .settings {
+        position: absolute;
+        right: 1em;
+        top: 100%;
+        width: min(30em, 94vw);
+        background: var(--raised);
+        border: 1px solid var(--line);
+        border-radius: 1em;
+        padding: 1em 1.2em;
+        font-size: 0.85em;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9em;
+        align-items: flex-start;
+        box-shadow: 0 20px 60px #000c;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: #0008;
+        z-index: 40;
+      }
+      .drawer,
+      .modal {
+        position: fixed;
+        z-index: 41;
+        background: var(--raised);
+        display: flex;
+        flex-direction: column;
+      }
+      .drawer {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(34em, 100%);
+        border-left: 1px solid var(--line);
+      }
+      .modal {
+        top: 4vh;
+        bottom: 9vh;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(68em, 96vw);
+        border: 1px solid var(--line);
+        border-radius: 1.2em;
+      }
+      .head,
+      .foot {
+        display: flex;
+        align-items: center;
+        gap: 0.8em;
+        padding: 1em 1.3em;
+      }
+      .head {
+        justify-content: space-between;
+      }
+      .foot {
+        border-top: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .body {
+        flex: 1;
+        overflow: auto;
+        padding: 0 1.3em 1.2em;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1em;
+      }
+      .off {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      .row {
+        display: flex;
+        gap: 0.6em;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4em;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        overflow: hidden;
+        align-self: flex-start;
+      }
+      .seg button {
+        background: none;
+        border: 0;
+        padding: 0.35em 1.1em;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--text);
+        color: var(--bg);
+        font-weight: 700;
+      }
+      .day {
+        border: 1px solid var(--line);
+        border-radius: 0.6em;
+        background: var(--panel);
+        padding: 0.25em 0.6em;
+        color: var(--muted);
+      }
+      .day[aria-pressed='true'] {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      /* week preview */
+      .week {
+        display: grid;
+        grid-template-columns: 3.4em 1fr 3.2em;
+        gap: 0.3em 0.6em;
+        align-items: center;
+        font-size: 0.85em;
+      }
+      .bar {
+        position: relative;
+        height: 1.5em;
+        border-radius: 0.4em;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .seg-on {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: var(--accent);
+      }
+      .holiday .seg-on {
+        background: var(--holiday);
+      }
+      .job {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(45deg, transparent 0 5px, #ffffff1f 5px 8px);
+      }
+      .ticks {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 0.75em;
+      }
+      .hours {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      .week button.name {
+        background: none;
+        border: 0;
+        text-align: left;
+        padding: 0;
+      }
+      .holiday-name {
+        color: var(--holiday);
+      }
+      .facts {
+        border: 1px solid var(--line);
+        border-radius: 0.8em;
+        padding: 0.7em 0.9em;
+        background: var(--panel);
+        font-size: 0.85em;
+      }
+      .facts ul {
+        margin: 0.3em 0 0;
+        padding-left: 1.1em;
+      }
+      code {
+        font-size: 0.85em;
+        color: var(--muted);
+        word-break: break-all;
+      }
+      /* B */
+      .sentence {
+        font-size: 1.35em;
+        line-height: 2.4;
+      }
+      .sentence .day {
+        line-height: 1.4;
+      }
+      .sentence select,
+      .sentence input,
+      .sentence button.pick {
+        border: 0;
+        border-bottom: 2px solid var(--accent);
+        background: var(--panel);
+        border-radius: 0.3em;
+        padding: 0.1em 0.4em;
+        font-weight: 700;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6em;
+      }
+      details {
+        border: 1px solid var(--line);
+        border-radius: 0.8em;
+        padding: 0.6em 0.9em;
+      }
+      summary {
+        cursor: pointer;
+      }
+      details > * + * {
+        margin-top: 0.7em;
+      }
+      /* C */
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 18em;
+        gap: 1.4em;
+      }
+      .grid .bar {
+        height: 2.6em;
+        overflow: visible;
+        touch-action: none;
+      }
+      .handle {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        width: 12px;
+        margin-left: -6px;
+        background: var(--text);
+        border-radius: 6px;
+        cursor: ew-resize;
+        z-index: 2;
+      }
+      @media (max-width: 800px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* switcher */
+      .switcher {
+        position: fixed;
+        z-index: 60;
+        bottom: 1em;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #ffe45c;
+        color: #000;
+        border-radius: 99px;
+        padding: 0.3em 0.6em;
+        display: flex;
+        gap: 0.8em;
+        align-items: center;
+        font-weight: 700;
+        box-shadow: 0 8px 30px #000a;
+        white-space: nowrap;
+      }
+      .switcher button {
+        background: #000;
+        color: #ffe45c;
+        border: 0;
+        border-radius: 99px;
+        width: 2em;
+        height: 2em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const NAMES = { A: 'Form + week preview', B: 'Sentence', C: 'Week is the editor' };
+      const ZONES = ['Europe/Warsaw', 'Europe/London', 'America/New_York', 'Asia/Tokyo', 'UTC'];
+      const saved = {
+        on: true,
+        mode: 'during',
+        days: [0, 1, 2, 3, 4],
+        start: '08:00',
+        end: '16:00',
+        zone: 'Europe/Warsaw',
+        country: 'PL',
+        own: ['2026-12-24'],
+      };
+      let applied = structuredClone(saved),
+        s = structuredClone(saved);
+      let open = true,
+        panel = false,
+        sample = null; // sample = weekday shown as a holiday in the preview only
+      let variant = new URLSearchParams(location.search).get('variant');
+      if (!NAMES[variant]) variant = 'A';
+
+      const mins = (t) => {
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+      };
+      const time = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+      const dayList = (d) => {
+        if (!d.length) return 'no days';
+        const run = d.length > 2 && d[d.length - 1] - d[0] === d.length - 1;
+        return run ? DAYS[d[0]] + '–' + DAYS[d[d.length - 1]] : d.map((i) => DAYS[i]).join(', ');
+      };
+      const summary = (c) =>
+        c.on
+          ? `${c.mode === 'outside' ? 'Outside' : 'During'} ${dayList(c.days)} ${c.start}–${c.end}`
+          : 'All hours, every day';
+      const jobDay = (c, i) => c.days.includes(i) && sample !== i;
+      function counted(c, i) {
+        if (!c.on) return [[0, 1440]];
+        const a = mins(c.start),
+          b = mins(c.end);
+        if (c.mode === 'during') return jobDay(c, i) ? [[a, b]] : [];
+        return jobDay(c, i)
+          ? [
+              [0, a],
+              [b, 1440],
+            ].filter(([x, y]) => y > x)
+          : [[0, 1440]];
+      }
+      const pct = (m) => m / 14.4 + '%';
+      const span = ([a, b], cls) => `<i class="${cls}" style="left:${pct(a)};width:${pct(b - a)}"></i>`;
+
+      function week(editor) {
+        const rows = DAYS.map((d, i) => {
+          const c = counted(s, i),
+            h = c.reduce((n, [a, b]) => n + b - a, 0) / 60;
+          const job = s.on && jobDay(s, i) ? [mins(s.start), mins(s.end)] : null;
+          const handles =
+            editor && job
+              ? `<span class="handle" data-drag="start" style="left:${pct(job[0])}" title="${s.start}"></span><span class="handle" data-drag="end" style="left:${pct(job[1])}" title="${s.end}"></span>`
+              : '';
+          const name = editor
+            ? `<button class="day" aria-pressed="${s.days.includes(i)}" data-day="${i}">${d}</button>`
+            : `<button class="name ${sample === i ? 'holiday-name' : ''}" data-sample="${i}" title="Preview ${d} as a holiday">${d}</button>`;
+          return `${name}<div class="bar ${sample === i ? 'holiday' : ''}">${c.map((x) => span(x, 'seg-on')).join('')}${job && s.mode === 'outside' ? span(job, 'job') : ''}${handles}</div><span class="hours">${+h.toFixed(1)}h</span>`;
+        }).join('');
+        return `<div class="col"><div class="week ${editor ? 'grid' : ''}"><span></span><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><span></span>${rows}</div>
+  <div class="row small muted"><span style="color:var(--accent)">■ counted</span><span>□ not counted</span>${s.on && s.mode === 'outside' ? '<span>▨ your job hours</span>' : ''}<span style="color:var(--holiday)">■ holiday sample</span></div>
+  <button class="link small" data-sample="${sample === null ? 2 : -1}" style="align-self:flex-start">${sample === null ? 'Show what a holiday on Wednesday does' : 'Remove the holiday sample'}</button></div>`;
+      }
+      function facts() {
+        if (!s.on) return '<div class="facts">Every hour of the clock counts. One day is 24h.</div>';
+        const len = (mins(s.end) - mins(s.start)) / 60,
+          out = s.mode === 'outside';
+        return `<div class="facts"><b>What this changes</b><ul>
+  <li>A review duration of “1 day” is <b>${+(out ? 24 - len : len).toFixed(1)}h</b> of counted time.</li>
+  <li>${out ? 'Weekends and holidays count for all 24 hours.' : 'Days off and holidays count for nothing.'}</li>
+  <li>${out ? 'Daily periods, daily rate and heatmaps use all seven days.' : 'Daily periods, daily rate and heatmaps use your work days only.'}</li></ul></div>`;
+      }
+      const toggle = () =>
+        `<label class="row"><input type="checkbox" data-on ${s.on ? 'checked' : ''}> <b>Use a work schedule</b></label>`;
+      const modeSeg =
+        () => `<div class="col"><span class="label">Count time</span><div class="seg"><button data-mode="during" aria-pressed="${s.mode === 'during'}">During these hours</button><button data-mode="outside" aria-pressed="${s.mode === 'outside'}">Outside these hours</button></div>
+ <span class="small muted">${s.mode === 'during' ? 'For a team: only time at work counts.' : 'For side projects: your job is skipped, your free time counts.'}</span></div>`;
+      const dayButtons = () =>
+        `<div class="col"><span class="label">Job days</span><div class="row">${DAYS.map((d, i) => `<button class="day" aria-pressed="${s.days.includes(i)}" data-day="${i}">${d}</button>`).join('')}</div></div>`;
+      const timeInput = (k) => `<input type="time" data-field="${k}" value="${s[k]}" aria-label="${k}">`;
+      const hours = () =>
+        `<div class="col"><span class="label">Job hours</span><div class="row">${timeInput('start')}<span>to</span>${timeInput('end')}</div></div>`;
+      const select = (k, opts) =>
+        `<select data-field="${k}" aria-label="${k}">${opts.map(([v, n]) => `<option value="${v}" ${s[k] === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+      const zone = () =>
+        select(
+          'zone',
+          ZONES.map((z) => [z, z]),
+        );
+      const country = () =>
+        select('country', [
+          ['', 'No public holidays'],
+          ['PL', 'Poland'],
+          ['DE', 'Germany'],
+          ['US', 'United States'],
+        ]);
+      const ownDays = () =>
+        `<div class="row"><input type="date" id="new-holiday" aria-label="Holiday date"><button class="chip" data-add>Add</button>${s.own.map((d) => `<span class="chip">${d} <button class="link" data-remove="${d}" aria-label="Remove ${d}">×</button></span>`).join('')}</div>`;
+      const holidays = () =>
+        `<div class="col"><span class="label">Holidays</span><div class="row">${country()}</div>${ownDays()}</div>`;
+      const tz = () => `<div class="col"><span class="label">Time zone</span><div class="row">${zone()}</div></div>`;
+      const cli = () =>
+        `<code>${s.on ? `fluxion --work-days ${s.days.map((i) => DAYS[i].toLowerCase()).join(',')} --work-hours ${s.start}-${s.end} --timezone ${s.zone}${s.country ? ' --holiday-country ' + s.country : ''}${s.own.length ? ' --holidays ' + s.own.join(',') : ''}${s.mode === 'outside' ? ' --outside-work-hours' : ''}` : 'fluxion'}</code>`;
+      const valid = () => !s.on || (s.days.length > 0 && s.start < s.end);
+      const head = () =>
+        `<div class="head"><h2>Work schedule</h2><button class="link" data-close aria-label="Close">✕</button></div>`;
+      const foot = () =>
+        `<div class="foot"><button class="primary" data-apply ${valid() ? '' : 'disabled'}>Apply</button><button class="link" data-close>Cancel</button>${valid() ? '' : '<span class="small">Pick a day, and a start before the end.</span>'}${cli()}</div>`;
+      const off = () => (s.on ? '' : 'off');
+
+      const VARIANTS = {
+        A: () =>
+          `<aside class="drawer" role="dialog" aria-label="Work schedule">${head()}<div class="body">${toggle()}<div class="col ${off()}" style="gap:1.1em">${dayButtons()}${hours()}${modeSeg()}</div>${week()}<div class="col ${off()}" style="gap:1.1em">${tz()}${holidays()}</div>${facts()}</div>${foot()}</aside>`,
+        B: () => `<aside class="drawer" role="dialog" aria-label="Work schedule">${head()}<div class="body">${toggle()}<div class="col ${off()}" style="gap:1.1em">
+   <div class="sentence">I’m at work
+   <span class="row" style="display:inline-flex;gap:.25em">${DAYS.map((d, i) => `<button class="day" aria-pressed="${s.days.includes(i)}" data-day="${i}">${d[0] + d[1]}</button>`).join('')}</span>
+   from ${timeInput('start')} to ${timeInput('end')} in ${zone()}.<br>Fluxion counts review time
+   <select data-field="mode" aria-label="mode"><option value="during" ${s.mode === 'during' ? 'selected' : ''}>during</option><option value="outside" ${s.mode === 'outside' ? 'selected' : ''}>outside</option></select> those hours.</div>
+   ${week()}${facts()}
+   <details ${detailsOpen ? 'open' : ''}><summary>Holidays: ${s.country || 'no public holidays'}, ${s.own.length} own</summary>${holidays()}</details></div></div>${foot()}</aside>`,
+        C: () => `<section class="modal" role="dialog" aria-label="Work schedule">${head()}<div class="body">${toggle()}<div class="split ${off()}">
+   <div class="col" style="gap:1em"><div class="cards">${['during', 'outside'].map((m) => `<button class="day" style="text-align:left;padding:.7em 1em;${s.mode === m ? 'border-width:2px' : ''}" aria-pressed="${s.mode === m}" data-mode="${m}"><b>Count ${m} my work hours</b><br><span class="small">${m === 'during' ? 'A team measuring its working time.' : 'A side project done after your job.'}</span></button>`).join('')}</div>
+   <div class="small muted">Click a day to switch it. Drag the white handles to move your hours: <b>${s.start}–${s.end}</b>.</div>${week(true)}</div>
+   <div class="col" style="gap:1em">${hours()}${tz()}${holidays()}${facts()}</div></div></div>${foot()}</section>`,
+      };
+      let detailsOpen = false;
+      function render() {
+        const y = document.querySelector('.body')?.scrollTop || 0;
+        document.getElementById('app').innerHTML = `
+  <header class="topbar"><span class="brand">Fluxion</span><span class="chip muted">fluxion</span>${applied.on ? `<span class="chip">working time: ${summary(applied).toLowerCase()} (${applied.zone})</span>` : ''}<span class="spacer"></span><button class="chip" data-panel aria-expanded="${panel}">⚙ Settings</button>
+  ${panel ? `<section class="settings" aria-label="Settings"><span class="muted">Repositories · dates …</span><div class="col"><span class="label">Work schedule</span><span>${summary(applied)}</span><button class="chip" data-open>Edit work schedule</button></div><button class="chip">Manage agents</button></section>` : ''}</header>
+  <main class="fake"><div></div><div></div></main>
+  ${open ? `<div class="scrim" data-close></div>${VARIANTS[variant]()}` : ''}
+  <div class="switcher"><button data-step="-1" aria-label="Previous variant">←</button><span>${variant} (${NAMES[variant]})</span><button data-step="1" aria-label="Next variant">→</button></div>`;
+        const body = document.querySelector('.body');
+        if (body) body.scrollTop = y;
+      }
+      function step(n) {
+        const k = Object.keys(NAMES);
+        variant = k[(k.indexOf(variant) + n + k.length) % k.length];
+        history.replaceState(null, '', '?variant=' + variant);
+        render();
+      }
+      const close = () => {
+        s = structuredClone(applied);
+        open = false;
+        panel = true;
+        render();
+      };
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('summary')) {
+          detailsOpen = !detailsOpen;
+          return;
+        }
+        const t = e.target.closest('button,.scrim');
+        if (!t) return;
+        const d = t.dataset;
+        if (d.step) return step(+d.step);
+        if ('close' in d) return close();
+        if ('apply' in d) {
+          applied = structuredClone(s);
+          open = false;
+          panel = false;
+        } else if ('panel' in d) panel = !panel;
+        else if ('open' in d) {
+          open = true;
+          panel = false;
+        } else if (d.day !== undefined) {
+          const i = +d.day;
+          s.days = s.days.includes(i) ? s.days.filter((x) => x !== i) : [...s.days, i].sort();
+        } else if (d.mode) s.mode = d.mode;
+        else if (d.sample !== undefined) sample = +d.sample < 0 || sample === +d.sample ? null : +d.sample;
+        else if ('add' in d) {
+          const v = document.getElementById('new-holiday').value;
+          if (v) s.own = [...new Set([...s.own, v])].sort();
+        } else if (d.remove) s.own = s.own.filter((x) => x !== d.remove);
+        else return;
+        render();
+      });
+      document.addEventListener('change', (e) => {
+        const t = e.target;
+        if ('on' in t.dataset) s.on = t.checked;
+        else if (t.dataset.field && t.value !== undefined) s[t.dataset.field] = t.value;
+        else return;
+        render();
+      });
+      document.addEventListener('pointerdown', (e) => {
+        const edge = e.target.dataset.drag;
+        if (!edge) return;
+        e.preventDefault();
+        const r = e.target.parentElement.getBoundingClientRect();
+        const move = (ev) => {
+          let m = Math.round(((ev.clientX - r.left) / r.width) * 48) * 30;
+          m =
+            edge === 'start'
+              ? Math.max(0, Math.min(m, mins(s.end) - 30))
+              : Math.min(1410, Math.max(m, mins(s.start) + 30));
+          s[edge] = time(m);
+          render();
+        };
+        const up = () => {
+          removeEventListener('pointermove', move);
+          removeEventListener('pointerup', up);
+        };
+        addEventListener('pointermove', move);
+        addEventListener('pointerup', up);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && open) return close();
+        if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowLeft') step(-1);
+        if (e.key === 'ArrowRight') step(1);
+      });
+      render();
+    </script>
+  </body>
+</html>
