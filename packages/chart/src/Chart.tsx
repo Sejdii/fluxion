@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Grid, PeriodLabels } from '#src/Axes.tsx';
 import { CursorLayer, KeyHint } from '#src/CursorLayer.tsx';
 import { indexAt, maxOf, PLOT_MARGIN, xOf, type Frame } from '#src/geometry.ts';
@@ -193,21 +193,34 @@ interface PlotProps extends ChartProps {
   replays: number;
   cursor: Cursor;
   drag: DragSelection;
-  hovered: number | null;
+  readIndex: number | null;
   onHover(index: number | null): void;
 }
 
-function Plot({ replays, hovered, ...props }: PlotProps) {
+function Plot({ replays, readIndex, ...props }: PlotProps) {
   const [ref, size] = useSize();
-  const { layers, cursor, drag } = props;
-  const selecting = drag.selected !== null || cursor.span !== null;
+  const { layers, cursor } = props;
   return (
     <div className="plot" ref={ref}>
       <Drawing key={replays} {...props} size={size} />
       {props.selection ? <CursorLayer label={props.label} cursor={cursor} layerRef={props.cursorRef} /> : null}
-      <HoverTooltip {...props} size={size} layers={layers} hovered={selecting ? null : (hovered ?? cursor.index)} />
+      <HoverTooltip {...props} size={size} layers={layers} hovered={readIndex} />
     </div>
   );
+}
+
+interface Reading {
+  cursor: Cursor;
+  drag: DragSelection;
+  hovered: number | null;
+}
+
+function useReadIndex({ periods, onReadPeriod }: ChartProps, { cursor, drag, hovered }: Reading): number | null {
+  const selecting = drag.selected !== null || cursor.span !== null;
+  const index = selecting ? null : (hovered ?? cursor.index);
+  const period = index === null ? null : (periods[index]?.period ?? null);
+  useEffect(() => onReadPeriod?.(period), [period, onReadPeriod]);
+  return index;
 }
 
 export function Chart(props: ChartProps) {
@@ -216,6 +229,7 @@ export function Chart(props: ChartProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const drag = useDragSelection(props.selection);
   const cursor = useCursor(props, { isDragging: drag.isPressed, onMove: () => setHovered(null) });
+  const readIndex = useReadIndex(props, { cursor, drag, hovered });
   return (
     <div className="chart">
       <Toolbar
@@ -226,7 +240,7 @@ export function Chart(props: ChartProps) {
         onChange={setLayers}
         onReplay={() => setReplays(replays + 1)}
       />
-      <Plot {...props} {...{ layers, replays, drag, cursor, hovered }} onHover={setHovered} />
+      <Plot {...props} {...{ layers, replays, drag, cursor, readIndex }} onHover={setHovered} />
       {cursor.index === null ? null : <KeyHint />}
       <Captions
         kind={props.kind}

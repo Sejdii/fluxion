@@ -484,6 +484,27 @@ table.breakdown td:first-child {
   text-align: left;
   overflow-wrap: anywhere;
 }
+table.breakdown caption {
+  caption-side: bottom;
+  margin-top: 0.8em;
+  padding: 0 0.5em;
+  text-align: left;
+  color: var(--muted);
+}
+table.breakdown tbody tr {
+  cursor: pointer;
+}
+table.breakdown tr.isolated {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+table.breakdown button {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
 .repo-key {
   display: inline-block;
   width: 0.7em;

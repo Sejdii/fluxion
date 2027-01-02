@@ -4,6 +4,7 @@ export interface ChartSegment {
   name: string;
   value: number;
   color: string;
+  dimmed?: boolean;
 }
 
 export interface ChartPeriod {
@@ -68,6 +69,7 @@ export interface ChartProps {
   initialLayers?: Partial<Layers> | undefined;
   selectedPeriod?: string | null | undefined;
   onSelectPeriod?: ((period: string) => void) | undefined;
+  onReadPeriod?: ((period: string | null) => void) | undefined;
   selection?: PeriodSelection | undefined;
   cursorRef?: Ref<HTMLDivElement> | undefined;
 }

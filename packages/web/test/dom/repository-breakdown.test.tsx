@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { aGitDashboard, aGitDashboardMetric, aGitDashboardRow } from '#test/builders/git-dashboard.ts';
 import { aGroup } from '#test/builders/group.ts';
 import { aSummary } from '#test/builders/summary.ts';
+import { focusTheChart } from '#test/dom/chart-cursor.ts';
 import { mountApp } from '#test/dom/mount-app.tsx';
 import { byGroup } from '#test/fake-source.ts';
 
@@ -14,12 +15,17 @@ const names = (count: number) => Array.from({ length: count }, (_, index) => `ac
 function commitsSplitInto(repositories: string[] | undefined) {
   const parts = repositories?.map((_, index) => (index === 0 ? 3 : index === 1 ? 1 : 0));
   const split = parts ? { parts } : {};
+  const earlier = repositories?.map((_, index) => (index === 0 ? 2 : index === 1 ? 6 : 0));
+  const whole = parts?.map((part, index) => part + earlier![index]!);
   return aGitDashboard({
     metrics: [
       aGitDashboardMetric({
         ...(repositories ? { breakdown: { repositories } } : {}),
-        rows: [aGitDashboardRow({ period: '2026-03', values: { total: 4 }, ...split })],
-        singleValue: aSummary({ n: 4, values: { total: 4 }, ...split }),
+        rows: [
+          aGitDashboardRow({ period: '2026-02', values: { total: 8 }, ...(repositories ? { parts: earlier } : {}) }),
+          aGitDashboardRow({ period: '2026-03', values: { total: 4 }, ...split }),
+        ],
+        singleValue: aSummary({ n: 12, values: { total: 12 }, ...(repositories ? { parts: whole } : {}) }),
       }),
     ],
   });
@@ -58,10 +64,10 @@ test('theSideTableListsEveryRepositoryWithItsValueAndShareInStackOrder', async (
   await turnOn(user);
 
   expect(cellsOf(sideTable()!)).toEqual([
-    ['Whole range', '4', ''],
+    ['Whole range', '12', ''],
     ['acme/web', '0', '0%'],
-    ['acme/docs', '1', '25%'],
-    ['acme/api', '3', '75%'],
+    ['acme/docs', '7', '58%'],
+    ['acme/api', '5', '42%'],
   ]);
 });
 
@@ -82,6 +88,7 @@ test('theDataTableListsEveryRepositoryWhileTheBreakdownIsOn', async () => {
 
   expect(cellsOf(screen.getAllByRole('table').at(-1)!)).toEqual([
     ['Period', 'Commits', 'acme/api', 'acme/web'],
+    ['2026-02', '3', '2', '6'],
     ['2026-03', '3', '3', '1'],
   ]);
 });
@@ -132,4 +139,84 @@ test('aMetricWithoutABreakdownHasNoSwitch', async () => {
   await mountCommits(undefined);
 
   expect(byRepository()).toBeNull();
+});
+
+const hoverBandOf = (period: number) => document.querySelectorAll('.chart svg rect.hover')[period]!;
+
+const february = [
+  ['2026-02', '8', ''],
+  ['acme/web', '6', '75%'],
+  ['acme/api', '2', '25%'],
+];
+const wholeRange = [
+  ['Whole range', '12', ''],
+  ['acme/web', '7', '58%'],
+  ['acme/api', '5', '42%'],
+];
+
+async function mountSplitCommits() {
+  const user = await mountCommits(['acme/api', 'acme/web']);
+  await turnOn(user);
+  return user;
+}
+
+test('theSideTableShowsTheHoveredPeriod', async () => {
+  const user = await mountSplitCommits();
+
+  await user.hover(hoverBandOf(0));
+
+  expect(cellsOf(sideTable()!)).toEqual(february);
+});
+
+test('theSideTableReturnsToTheWholeRangeWhenThePointerLeaves', async () => {
+  const user = await mountSplitCommits();
+  await user.hover(hoverBandOf(0));
+
+  await user.unhover(hoverBandOf(0));
+
+  expect(cellsOf(sideTable()!)).toEqual(wholeRange);
+});
+
+test('theSideTableFollowsThePeriodMovedToWithTheKeyboard', async () => {
+  const user = await mountSplitCommits();
+  await focusTheChart();
+
+  await user.keyboard('{ArrowLeft}');
+
+  expect(cellsOf(sideTable()!)).toEqual(february);
+});
+
+const dimmedSegments = () =>
+  [...document.querySelectorAll('.chart .stack-segment[opacity]')].map((segment) =>
+    segment.getAttribute('data-segment'),
+  );
+
+const repositoryRow = (name: string) => within(sideTable()!).getByRole('row', { name: new RegExp(name) });
+
+test('clickingARepositoryRowDimsTheOtherSegmentsInEveryPeriod', async () => {
+  const user = await mountSplitCommits();
+
+  await user.click(repositoryRow('acme/api'));
+
+  expect(dimmedSegments()).toEqual(['acme/web', 'acme/web']);
+});
+
+test('clickingTheIsolatedRepositoryAgainClearsIt', async () => {
+  const user = await mountSplitCommits();
+  await user.click(repositoryRow('acme/api'));
+
+  await user.click(repositoryRow('acme/api'));
+
+  expect(dimmedSegments()).toEqual([]);
+});
+
+test('aRepositoryCanBeIsolatedFromTheKeyboard', async () => {
+  const user = await mountSplitCommits();
+  const button = within(sideTable()!).getByRole('button', { name: 'acme/web' });
+  button.focus();
+
+  await user.keyboard('{Enter}');
+
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  expect(dimmedSegments()).toEqual(['acme/api', 'acme/api']);
 });

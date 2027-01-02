@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { InMemoryGitHistorySource } from '@fluxion/git-history';
 import type { RepositoryRef } from '@fluxion/pull-requests';
 import { drag, shownRange } from '#e2e/chart-drag.ts';
@@ -81,4 +81,28 @@ test('theBreakdownStaysOnAcrossChartsAndZooms', async ({ page }) => {
 
   await expect(shownRange(page)).not.toHaveText(before!);
   await expect(breakdownTable(page)).toBeVisible();
+});
+
+const fillOf = (band: Locator) => band.evaluate((element) => getComputedStyle(element).fill);
+
+test('hoveringAPeriodShowsItInTheSideTableAndHighlightsItsColumn', async ({ page }) => {
+  await splitCommits(page);
+  const heading = breakdownTable(page).locator('thead th').first();
+  const band = page.locator('.chart .hover').last();
+  const unhovered = await fillOf(band);
+
+  await band.hover();
+
+  await expect(heading).not.toHaveText('Whole range');
+  expect(await fillOf(band)).not.toBe(unhovered);
+});
+
+test('clickingARepositoryRowIsolatesItInEveryPeriod', async ({ page }) => {
+  await splitCommits(page);
+  const dimmed = page.locator('.chart .stack-segment[opacity]');
+  const row = breakdownTable(page).getByRole('row', { name: new RegExp(lib.name) });
+  await row.getByRole('cell').last().click();
+
+  await expect(dimmed.first()).toBeVisible();
+  await expect(page.locator(`.chart .stack-segment[opacity][data-segment$="${lib.name}"]`)).toHaveCount(0);
 });

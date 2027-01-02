@@ -22,6 +22,7 @@ import {
   BreakdownSwitch,
   BreakdownTable,
   stackedPeriodsOf,
+  useBreakdownSelection,
   type Breakdown,
 } from '#src/repository-breakdown.tsx';
 
@@ -143,12 +144,14 @@ interface PeriodChartProps extends BodyProps {
 function PeriodChart(props: PeriodChartProps) {
   const { metric, dashboard, day, onZoom, product, chartLanding, breakdown, selectedPeriod, onSelectPeriod } = props;
   const periods = chartPeriodsOf(metric, viewDrawerOf(product, metric));
+  const picked = useBreakdownSelection(breakdown);
   return (
     <div className={breakdown ? 'ledger' : 'unsplit'}>
       <Chart
         kind={isTotal(metric) ? 'bars' : 'line'}
-        periods={breakdown ? stackedPeriodsOf(periods, metric, breakdown) : periods}
+        periods={breakdown ? stackedPeriodsOf(periods, metric, breakdown, picked.isolated) : periods}
         tooltip={!breakdown}
+        onReadPeriod={picked.setReadPeriod}
         label={`${nameOf(metric)} per period`}
         commentTotals={hasTotalAlongside(metric)}
         {...valuePropsOf(metric.unit, day, product.partialLabel)}
@@ -157,7 +160,7 @@ function PeriodChart(props: PeriodChartProps) {
         cursorRef={chartLanding}
         {...(selectsPeriod(product, metric) ? { selectedPeriod, onSelectPeriod } : {})}
       />
-      {breakdown ? <BreakdownTable {...{ metric, breakdown, day }} /> : null}
+      {breakdown ? <BreakdownTable {...{ metric, breakdown, day }} selection={picked} /> : null}
     </div>
   );
 }
