@@ -88,3 +88,5 @@ They exist only on disk, so verify with `git` metrics: GitHub has no pull reques
    image before attaching it.
 
 Done when the reply shows, for each behaviour touched, the command, what you expected and what you got.
+
+Then delete `<run>`, after any screenshots in it are attached to the pull request.
