@@ -36,11 +36,3 @@ fluxion port default reset      # back to 7437
 ```
 
 The change applies from the next start. It is saved in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`). If the saved port cannot be used, `fluxion port default reset` repairs it.
-
-## Repository breakdown
-
-With several repositories selected, the PRs merged, Lines changed, Total lines and Commits charts can show their repository breakdown: each period split into the part that each repository contributes, with each repository's value and share beside it, for the whole range or for the period being read. One repository can be isolated to follow it across periods. The parts add up to the pooled value, for the total and for a daily rate, and the trend, the heatmaps and the weekday figures stay pooled. For Total lines, each part is the size of that repository at the end of the period. Pull requests of migrated history count under the current repository. With more than 7 repositories, the chart names the 7 with the most PRs merged, or Commits for git history, over the range and puts the rest together as Other. Isolating Other shows the values of the repositories in it. The data table lists every repository. It is one choice for all charts, offered for 2 or more repositories, and is off when the dashboard starts.
-
-## Metric rail
-
-The column of metric cards beside the large chart can be hidden, so that the chart gets the full width, and shown again. It is one choice for the whole dashboard and the browser remembers it. On a narrow screen the cards are always shown, under the chart.
