@@ -7,6 +7,7 @@ const SEGMENT_GAP = 2;
 const CORNER = 4;
 const LABEL_BAND_PX = 30;
 const LABEL_LIFT = 6;
+const DIMMED_OPACITY = 0.18;
 
 interface StackedBarsProps {
   periods: ChartPeriod[];
@@ -69,6 +70,7 @@ function Column({ period, index, count, frame, max }: StackedBarsProps & ColumnP
           data-segment={segment.name}
           d={segmentPath(box, at === boxes.length - 1 ? Math.min(CORNER, width / 4) : 0)}
           {...paintOf(segment.color, period.inProgress)}
+          opacity={segment.dimmed ? DIMMED_OPACITY : undefined}
         />
       ))}
     </g>

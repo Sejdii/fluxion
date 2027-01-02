@@ -1,5 +1,6 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { ChartPeriod } from '@fluxion/chart';
+import { useState } from 'react';
 import { formatValue } from '#src/format.ts';
 import type { WorkingDay } from '#src/working-day.ts';
 
@@ -15,15 +16,31 @@ export function breakdownOf({ breakdown }: DashboardMetric): Breakdown | undefin
   return { repositories: names.map((name, index) => ({ name, color: `var(--repo-${index + 1})` })) };
 }
 
+export function useExploring(breakdown: Breakdown | undefined) {
+  const [readPeriod, read] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const isolated = breakdown?.repositories.some(({ name }) => name === chosen) ? chosen : null;
+  const isolate = (name: string) => setChosen(name === isolated ? null : name);
+  return { readPeriod, read, isolated, isolate };
+}
+
+export type Exploring = ReturnType<typeof useExploring>;
+
 export function stackedPeriodsOf(
   periods: ChartPeriod[],
   metric: DashboardMetric,
   { repositories }: Breakdown,
+  isolated: string | null,
 ): ChartPeriod[] {
   return periods.map((period, index) => {
     const parts = metric.rows[index]?.parts;
     if (!parts) return period;
-    return { ...period, segments: repositories.map((repository, at) => ({ ...repository, value: parts[at] ?? 0 })) };
+    const segments = repositories.map((repository, at) => ({
+      ...repository,
+      value: parts[at] ?? 0,
+      dimmed: isolated !== null && repository.name !== isolated,
+    }));
+    return { ...period, segments };
   });
 }
 
@@ -53,34 +70,68 @@ function shareOf(part: number | undefined, parts: number[]): number | undefined 
   return Math.round((part / total) * 100);
 }
 
+interface RowProps {
+  name: string;
+  color: string;
+  value: string;
+  share: string;
+  isolated: boolean;
+  onIsolate(): void;
+}
+
+function RepositoryRow({ name, color, value, share, isolated, onIsolate }: RowProps) {
+  return (
+    <tr className={isolated ? 'isolated' : undefined} onClick={onIsolate}>
+      <td>
+        <button type="button" aria-pressed={isolated}>
+          <span className="repo-key" style={{ background: color }} />
+          {name}
+        </button>
+      </td>
+      <td>{value}</td>
+      <td>{share}</td>
+    </tr>
+  );
+}
+
 interface TableProps {
   metric: DashboardMetric;
   breakdown: Breakdown;
   day: WorkingDay;
+  exploring: Exploring;
 }
 
-export function BreakdownTable({ metric, breakdown, day }: TableProps) {
-  const { values, parts = [] } = metric.singleValue;
+function readingOf({ rows, singleValue }: DashboardMetric, readPeriod: string | null) {
+  const row = rows.find(({ period }) => period === readPeriod);
+  const { values, parts = [] } = row ?? singleValue;
+  return { heading: row?.period ?? 'Whole range', total: values['total'], parts };
+}
+
+export function BreakdownTable({ metric, breakdown, day, exploring }: TableProps) {
+  const { readPeriod, isolated, isolate } = exploring;
+  const { heading, total, parts } = readingOf(metric, readPeriod);
   const fromTop = breakdown.repositories.map((repository, at) => ({ ...repository, part: parts[at] })).reverse();
   return (
     <table className="breakdown num" aria-label="Repository breakdown">
+      <caption>Hover a period to read it here. Click a repository to isolate it.</caption>
       <thead>
         <tr>
-          <th>Whole range</th>
-          <th>{formatValue(metric.unit, values['total'], day)}</th>
+          <th>{heading}</th>
+          <th>{formatValue(metric.unit, total, day)}</th>
           <th />
         </tr>
       </thead>
       <tbody>
         {fromTop.map(({ name, color, part }) => (
-          <tr key={name}>
-            <td>
-              <span className="repo-key" style={{ background: color }} />
-              {name}
-            </td>
-            <td>{formatValue(metric.unit, part, day)}</td>
-            <td>{formatValue('share', shareOf(part, parts), day)}</td>
-          </tr>
+          <RepositoryRow
+            key={name}
+            name={name}
+            color={color}
+            value={formatValue(metric.unit, part, day)}
+            share={formatValue('share', shareOf(part, parts), day)}
+            isolated={name === isolated}
+            onIsolate={() => isolate(name)}
+          />
         ))}
       </tbody>
     </table>

@@ -153,3 +153,10 @@ test('hasNoPartsForAPeriodBeforeTheFirstCommitOfEveryRepository', async () => {
 
   expect(metricById(dashboard, 'totalLines').rows[0]?.parts).toBeUndefined();
 });
+
+test('splitsTheWholeRangeDailyRateByRepository', async () => {
+  const { singleValue } = await commitsOf('commitsPerDay', [web, api], { workSchedule: WEEKDAYS });
+
+  expect(singleValue.parts?.[0]).toBeCloseTo(2 / 43);
+  expect(singleValue.parts?.[1]).toBeCloseTo(3 / 43);
+});
