@@ -4,6 +4,7 @@ import { finding, portsOver, sourceOf } from '#test/domain/repository-ports.ts';
 
 const repository = { host: 'github.com', owner: 'acme', name: 'app' };
 const SHARED = [
+  'breakdown',
   'chart',
   'id',
   'options',

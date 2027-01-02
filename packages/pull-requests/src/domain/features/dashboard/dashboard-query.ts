@@ -1,5 +1,5 @@
 import type { GroupMetric, GroupResult, GroupRow } from '@fluxion/insight';
-import { scheduleFactsOf, seriesOf } from '@fluxion/insight';
+import { brokenDownRepositoriesOf, scheduleFactsOf, seriesOf, type BrokenDownRepository } from '@fluxion/insight';
 import { selectedHistoryOf, type SelectedHistory } from '#src/domain/repositories/selected-history.ts';
 import { type ProgressListener } from '@fluxion/insight';
 import { trackMonths } from '#src/domain/features/dashboard/dashboard-progress.ts';
@@ -21,7 +21,8 @@ import {
   type Sprint,
   type WorkingCalendar,
 } from '@fluxion/insight';
-import { displayName, type PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
+import { displayName, repositoryKey, type PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
+import { repositoryPartsOf } from '#src/domain/metrics/repository-parts.ts';
 import { agentRuleOf } from '#src/domain/agent-rule.ts';
 import type { AgentRule } from '#src/domain/metrics/agent-prs.ts';
 import { declares } from '@fluxion/insight';
@@ -30,7 +31,7 @@ import type { PullRequestMetricPanel } from '#src/domain/metrics/metric-panels.t
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
 import type { MetricOptions } from '#src/domain/metrics/metric-option.ts';
 import { definitionsOf } from '#src/domain/metrics/registry.ts';
-import type { PullRequestMetricDefinition, ShownPullRequestMetric } from '#src/domain/metrics/definitions/types.ts';
+import type { ShownPullRequestMetric } from '#src/domain/metrics/definitions/types.ts';
 import { presentationOf } from '@fluxion/insight';
 import type { LocalCacheReader } from '#src/domain/local-cache/local-cache.ts';
 import {
@@ -68,8 +69,26 @@ export interface Dashboard extends GroupResult {
   metrics: DashboardMetric[];
 }
 
-function dashboardSummaryOf(definition: PullRequestMetricDefinition, sample: Sample, pools: Pools): PullRequestSummary {
-  return pullRequestSummaryOf(definition, sample, definition.statistics, measurementOf(pools));
+function brokenDownOf(history: SelectedHistory): BrokenDownRepository[] {
+  return brokenDownRepositoriesOf(
+    history.repositories.map((repository) => ({
+      path: repositoryKey(repository),
+      name: displayName(repository),
+      host: repository.host,
+    })),
+  );
+}
+
+function dashboardSummaryOf(definition: ShownPullRequestMetric, sample: Sample, pools: Pools) {
+  const measurement = measurementOf(pools);
+  const summary = pullRequestSummaryOf(definition, sample, definition.statistics, measurement);
+  if (!definition.repositoryBreakdown || sample.coverage.noCountedDays) return summary;
+  const parts = repositoryPartsOf(definition, sample.pullRequests, {
+    repositories: pools.brokenDown,
+    currentRepositories: pools.currentRepositories,
+    measurement,
+  });
+  return { ...summary, parts };
 }
 
 function withoutTally({ agents, ...summary }: PullRequestSummary) {
@@ -103,6 +122,9 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
     id: definition.id,
     ...(definition.unit ? { unit: definition.unit } : {}),
     ...(definition.view ? { view: definition.view } : {}),
+    ...(definition.repositoryBreakdown
+      ? { breakdown: { repositories: pools.brokenDown.map(({ label }) => label) } }
+      : {}),
     statistics: definition.statistics,
     presentation: presentationOf(definition.presentation, pools.agents.onlyAuthor),
     ...series,
@@ -143,8 +165,10 @@ async function loadPools(
     period,
     range,
     history,
+    brokenDown: brokenDownOf(history),
     selected,
     locations: new Map(located.map(({ pullRequest, location }) => [pullRequest, location])),
+    currentRepositories: new Map(located.map(({ pullRequest, current }) => [pullRequest, current])),
     calendar,
     sprint: request.sprint,
     damaged: damagedLog.take(),

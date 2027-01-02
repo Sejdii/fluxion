@@ -68,6 +68,7 @@ export const pullRequestMetrics: readonly PullRequestMetricDefinition[] = [
     perPullRequest: false,
     weeklyHeatmap: true,
     calendarHeatmap: true,
+    repositoryBreakdown: true,
     calculate: (pullRequests) => pullRequests.length,
   },
   {

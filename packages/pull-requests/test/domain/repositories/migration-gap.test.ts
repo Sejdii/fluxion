@@ -89,7 +89,7 @@ test('aFromOnlyEntryLeavesOutEverythingBeforeItEvenWithoutAFormerRepository', as
 test('theSingleValueOverARangeIsMarkedPartial', async () => {
   const merged = await metricOf(dashboard([marchGap], '2026-02-01', '2026-04-30'), 'prsMerged');
 
-  expect(merged?.singleValue).toEqual({ n: 2, values: { total: 2 }, partial: true, migrationGap: true });
+  expect(merged?.singleValue).toEqual({ n: 2, values: { total: 2 }, parts: [2], partial: true, migrationGap: true });
 });
 
 test('theSingleValueOverARangeInsideAGapHasNoValue', async () => {
