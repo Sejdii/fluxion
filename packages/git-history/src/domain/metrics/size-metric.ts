@@ -1,6 +1,13 @@
-import { presentationOf, seriesOf, type DateRange, type QueryPeriod } from '@fluxion/insight';
+import {
+  presentationOf,
+  seriesOf,
+  type BrokenDownRepository,
+  type DateRange,
+  type QueryPeriod,
+} from '@fluxion/insight';
 import type { SizeMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
-import { sizeOver, type DatedDelta } from '#src/domain/metrics/total-lines.ts';
+import { breakdownFieldOf, brokenDownBy, repositorySizesOf } from '#src/domain/metrics/repository-parts.ts';
+import { sizeOver, type PooledDelta } from '#src/domain/metrics/total-lines.ts';
 
 interface Bucket {
   label: string;
@@ -16,20 +23,28 @@ export interface Buckets<Totals extends Bucket = Bucket> {
   period: QueryPeriod;
 }
 
-function valuesOver(deltas: DatedDelta[], covers: DateRange) {
+function summaryOver(
+  deltas: PooledDelta[],
+  repositories: readonly BrokenDownRepository[] | undefined,
+  { n, covers }: Bucket,
+) {
   const { value, change } = sizeOver(deltas, covers);
-  return { total: value, change };
+  const parts = value === undefined ? undefined : repositorySizesOf(repositories, deltas, covers);
+  return { n, values: { total: value, change }, ...(parts ? { parts } : {}) };
 }
 
 export function sizeMetricOf(
-  { id, unit, statistics, presentation, view }: SizeMetricDefinition,
+  definition: SizeMetricDefinition,
   { periods, whole, period }: Buckets,
-  deltas: DatedDelta[],
+  deltas: PooledDelta[],
+  repositories: readonly BrokenDownRepository[],
 ) {
+  const { id, unit, statistics, presentation, view } = definition;
+  const brokenDown = brokenDownBy(definition, repositories);
   const { rows, singleValue, trend } = seriesOf({
     buckets: periods,
     whole,
-    summarize: ({ n, covers }: Bucket) => ({ n, values: valuesOver(deltas, covers) }),
+    summarize: (bucket: Bucket) => summaryOver(deltas, brokenDown, bucket),
     statistic: 'total',
     period,
   });
@@ -39,6 +54,7 @@ export function sizeMetricOf(
     statistics,
     presentation: presentationOf(presentation, false),
     view,
+    ...breakdownFieldOf(brokenDown),
     rows: rows.map((row, index) => (periods[index]?.partial ? { ...row, partial: true as const } : row)),
     singleValue,
     trend,

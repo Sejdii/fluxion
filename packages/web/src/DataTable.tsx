@@ -63,7 +63,10 @@ interface TableProps {
 
 export function DataTable({ metric, day, product, breakdown }: TableProps) {
   const view = viewDrawerOf(product, metric);
-  if (view) return view.table({ metric, day, periodOf: (row) => periodOf(row, product.partialLabel) });
+  if (view) {
+    const repositoryColumns = breakdown?.repositories.map(({ name }) => name);
+    return view.table({ metric, day, periodOf: (row) => periodOf(row, product.partialLabel), repositoryColumns });
+  }
   return <PeriodTable {...{ metric, day, product, breakdown }} />;
 }
 

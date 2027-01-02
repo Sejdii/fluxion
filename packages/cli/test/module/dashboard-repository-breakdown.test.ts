@@ -14,7 +14,7 @@ function commit(committedAt: string): CommitActivity {
   return { committedAt, additions: 1, deletions: 0, isRevert: false, authorEmail: 'ann@acme.dev', coAuthorEmails: [] };
 }
 
-test('theDashboardApiSplitsCommitsByRepository', async () => {
+async function gitMetricsOfTwoRepositories() {
   const gitHistory = new InMemoryGitHistorySource();
   gitHistory.set('/work/web', [commit('2026-04-02T10:00:00Z'), commit('2026-04-03T10:00:00Z')]);
   gitHistory.set('/work/api', [commit('2026-04-04T10:00:00Z')]);
@@ -22,6 +22,11 @@ test('theDashboardApiSplitsCommitsByRepository', async () => {
   const query = 'period=monthly&since=2026-04-01&until=2026-04-30';
 
   const { metrics } = await dashboardGroupResult({ repositories, gitHistory }, 'git', query);
+  return metrics;
+}
+
+test('theDashboardApiSplitsCommitsByRepository', async () => {
+  const metrics = await gitMetricsOfTwoRepositories();
 
   expect(metrics.find(({ id }) => id === 'commits')).toMatchObject({
     breakdown: { repositories: ['acme/api', 'acme/web'] },
@@ -76,5 +81,15 @@ test('theDashboardApiCountsMigratedHistoryUnderTheCurrentRepository', async () =
     breakdown: { repositories: ['acme/api', 'acme/web'] },
     rows: [{ values: { total: 2 }, parts: [0, 2] }],
     singleValue: { values: { total: 2 }, parts: [0, 2] },
+  });
+});
+
+test.each(['linesChanged', 'totalLines'])('theDashboardApiSplits%sByRepository', async (metricId) => {
+  const metrics = await gitMetricsOfTwoRepositories();
+
+  expect(metrics.find(({ id }) => id === metricId)).toMatchObject({
+    breakdown: { repositories: ['acme/api', 'acme/web'] },
+    rows: [{ values: { total: 3 }, parts: [1, 2] }],
+    singleValue: { values: { total: 3 }, parts: [1, 2] },
   });
 });

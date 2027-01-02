@@ -71,7 +71,7 @@ test('theSideTableSitsBesideTheStackedBarsAndBelowThemOnANarrowScreen', async ({
 test('theBreakdownStaysOnAcrossChartsAndZooms', async ({ page }) => {
   await splitCommits(page);
 
-  await metric(page, 'Lines changed').click();
+  await metric(page, 'Revert rate').click();
   await expect(breakdownTable(page)).toHaveCount(0);
   await metric(page, 'Commits').click();
   await expect(breakdownTable(page)).toBeVisible();

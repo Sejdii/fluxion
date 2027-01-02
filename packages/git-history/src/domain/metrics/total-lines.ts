@@ -6,6 +6,8 @@ export interface DatedDelta extends LineDelta {
   date: string;
 }
 
+export type PooledDelta = DatedDelta & { repositoryPath: string };
+
 function sizeAtEndOf(deltas: readonly DatedDelta[], day: string): number | undefined {
   const landed = deltas.filter(({ date }) => date <= day);
   if (landed.length === 0) return undefined;
