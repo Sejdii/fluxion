@@ -56,6 +56,25 @@ export default async function ({ page, loaded, expect }) {
 
 To zoom, drag between `.chart .hover` bands, one band per period, as `e2e/chart-drag.ts` does, never between screen positions.
 
+### Several repositories
+
+This checkout is one repository. To verify anything across repositories, such as the repository picker or a breakdown by repository, create throwaway ones in the run folder. This makes 8, named `fluxion-verify/repo-01` and so on, with commits over the past year, and prints their paths:
+
+```bash
+node .claude/skills/verify/scripts/repositories.mjs <run> 8
+```
+
+Run it once per run folder: a second run fails on the repositories already there. Pass the printed paths to `--repos`, which takes every word after it, so put it after the metric on the command line:
+
+```bash
+FLUXION_HOME=<run>/home pnpm --silent fluxion git commits total monthly --repos <run>/repo-01 <run>/repo-02
+FLUXION_HOME=<run>/home pnpm --silent fluxion --port 0 --no-open --repos <run>/repo-01 <run>/repo-02
+```
+
+The second starts a server of your own, for screenshots.
+
+They exist only on disk, so verify with `git` metrics: GitHub has no pull requests for them. The dashboard selects repositories of one host at a time, and these are all on `github.com`. To verify several hosts, give one of them another remote with `git -C <run>/repo-08 remote set-url origin git@ghe.example.com:fluxion-verify/repo-08.git`.
+
 ## 3. Verify the change
 
 1. **Exercise it.**
@@ -69,3 +88,5 @@ To zoom, drag between `.chart .hover` bands, one band per period, as `e2e/chart-
    image before attaching it.
 
 Done when the reply shows, for each behaviour touched, the command, what you expected and what you got.
+
+Then delete `<run>`, after any screenshots in it are attached to the pull request.
