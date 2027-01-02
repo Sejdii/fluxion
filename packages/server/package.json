@@ -13,8 +13,8 @@
   "dependencies": {
     "@fluxion/insight": "workspace:*",
     "@fluxion/workspace": "workspace:*",
-    "@hono/node-server": "^2.2.0",
-    "hono": "^5.0.6"
+    "@hono/node-server": "catalog:",
+    "hono": "catalog:"
   },
   "devDependencies": {
     "@fluxion/pull-requests": "workspace:*"
