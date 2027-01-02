@@ -1,5 +1,6 @@
 import {
   sharePanelOf,
+  type BrokenDownRepository,
   type Coverage,
   type DateRange,
   type PeriodBucket,
@@ -30,6 +31,8 @@ export interface Pools {
   history: SelectedHistory;
   selected: Sample;
   locations: ReadonlyMap<PullRequestActivity, RepositoryRef>;
+  currentRepositories: ReadonlyMap<PullRequestActivity, RepositoryRef>;
+  brokenDown: readonly BrokenDownRepository[];
   calendar: WorkingCalendar;
   sprint: Sprint | undefined;
   damaged: DamagedEntries[];

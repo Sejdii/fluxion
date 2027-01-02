@@ -34,11 +34,11 @@ function readableReads(histories: RepositoryHistory[], range: DateRange): Readab
 function fromEachReadableRead<T>(
   histories: RepositoryHistory[],
   range: DateRange,
-  task: (read: LocationRead, readable: DateRange) => Promise<T>,
+  task: (read: LocationRead, readable: DateRange, current: RepositoryRef) => Promise<T>,
 ): Promise<T[]> {
   return Promise.all(
     readableReads(histories, range).map(async ({ history, read, readable }) =>
-      namingFailures(history, read, () => task(read, readable)),
+      namingFailures(history, read, () => task(read, readable, history.current)),
     ),
   );
 }
@@ -55,6 +55,7 @@ function fromExport(
 export interface LocatedPullRequest {
   pullRequest: PullRequestActivity;
   location: RepositoryRef;
+  current: RepositoryRef;
 }
 
 export async function pooledPullRequests(
@@ -63,12 +64,12 @@ export async function pooledPullRequests(
   range: DateRange,
   { onMonthFetched, damaged }: PooledReadListeners = {},
 ): Promise<LocatedPullRequest[]> {
-  const perRead = await fromEachReadableRead(histories, range, async (read, readable) => {
+  const perRead = await fromEachReadableRead(histories, range, async (read, readable, current) => {
     const onMonthRead = (month: DateRange) => onMonthFetched?.(read, month);
     const pullRequests = await (read.exported
       ? fromExport(read.exported, readable, onMonthRead)
       : source.mergedPullRequests(read.location, readable, onMonthRead, { window: read.window, damaged }));
-    return pullRequests.map((pullRequest) => ({ pullRequest, location: read.location }));
+    return pullRequests.map((pullRequest) => ({ pullRequest, location: read.location, current }));
   });
   return perRead.flat();
 }

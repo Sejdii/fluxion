@@ -25,7 +25,11 @@ interface PullRequestMetricBase extends MetricInfo {
   calculate(pullRequests: PullRequestActivity[], statistic: Statistic, measurement: Measurement): number | undefined;
 }
 
-export type ShownPullRequestMetric = PullRequestMetricBase & { panelOnly?: never; presentation: Presentation };
+export type ShownPullRequestMetric = PullRequestMetricBase & {
+  panelOnly?: never;
+  presentation: Presentation;
+  repositoryBreakdown?: true;
+};
 
 export interface SharePanelDeclaration {
   judgement: Judgement;

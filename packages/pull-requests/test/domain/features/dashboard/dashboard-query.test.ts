@@ -76,6 +76,7 @@ test('prsMergedRowsCarryTheTotalWithN', async () => {
     until: '2026-02-28',
     n: 2,
     values: { total: 2 },
+    parts: [2],
   });
 });
 
