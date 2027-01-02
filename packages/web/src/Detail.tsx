@@ -17,6 +17,13 @@ import { chartTrendOf, trendViewOf } from '#src/trend.ts';
 import { workingDayOf, type WorkingDay } from '#src/working-day.ts';
 import { AgentModeSwitch, ManageAgents, type AgentControls } from '#src/AgentPrs.tsx';
 import { viewDrawerOf } from '#src/view-drawer.ts';
+import {
+  breakdownOf,
+  BreakdownSwitch,
+  BreakdownTable,
+  stackedPeriodsOf,
+  type Breakdown,
+} from '#src/repository-breakdown.tsx';
 
 interface MetricViewProps {
   metric: DashboardMetric;
@@ -61,9 +68,15 @@ interface HeroProps extends MetricViewProps {
   onChoose(id: string): void;
   agents: AgentControls | undefined;
   rangeLabel: string | undefined;
+  breakdownChoice: BreakdownChoice;
 }
 
-function Hero({ metric, dashboard, day, onChoose, agents, rangeLabel = 'over the range' }: HeroProps) {
+export interface BreakdownChoice {
+  byRepository: boolean;
+  onChange(byRepository: boolean): void;
+}
+
+function Hero({ metric, dashboard, day, onChoose, agents, rangeLabel = 'over the range', breakdownChoice }: HeroProps) {
   const workingHours = metric.unit === 'hours' ? dashboard.workSchedule : undefined;
   return (
     <div className="hero">
@@ -73,6 +86,7 @@ function Hero({ metric, dashboard, day, onChoose, agents, rangeLabel = 'over the
           {helpOf(metric)}
           {workingHours ? <span className="working-hours"> · {countedTimeWording(workingHours).hoursNote}</span> : null}
         </div>
+        {breakdownOf(metric) ? <BreakdownSwitch {...breakdownChoice} /> : null}
         <Switches metric={metric} onChoose={onChoose} />
         <AgentModeSwitch metric={metric} controls={agents} />
       </div>
@@ -118,33 +132,53 @@ function valuePropsOf(unit: DashboardMetric['unit'], day: WorkingDay, partialLab
   };
 }
 
-type BodyProps = MetricViewProps & Pick<DetailProps, 'onZoom' | 'product' | 'chartLanding'>;
+type BodyProps = MetricViewProps &
+  Pick<DetailProps, 'onZoom' | 'product' | 'chartLanding'> & { breakdown: Breakdown | undefined };
 
-function Body({ metric, dashboard, day, onZoom, product, chartLanding }: BodyProps) {
-  const [showData, setShowData] = useState(false);
-  const [chosenPeriod, setPeriod] = useState<string | null>(null);
-  const period = metric.rows.some((row) => row.period === chosenPeriod) ? chosenPeriod : null;
+interface PeriodChartProps extends BodyProps {
+  selectedPeriod: string | null;
+  onSelectPeriod(period: string): void;
+}
+
+function PeriodChart(props: PeriodChartProps) {
+  const { metric, dashboard, day, onZoom, product, chartLanding, breakdown, selectedPeriod, onSelectPeriod } = props;
+  const periods = chartPeriodsOf(metric, viewDrawerOf(product, metric));
   return (
-    <>
+    <div className={breakdown ? 'ledger' : 'unsplit'}>
       <Chart
         kind={isTotal(metric) ? 'bars' : 'line'}
-        periods={chartPeriodsOf(metric, viewDrawerOf(product, metric))}
+        periods={breakdown ? stackedPeriodsOf(periods, metric, breakdown) : periods}
+        tooltip={!breakdown}
         label={`${nameOf(metric)} per period`}
         commentTotals={hasTotalAlongside(metric)}
         {...valuePropsOf(metric.unit, day, product.partialLabel)}
         trend={chartTrendOf(metric, dashboard.period)}
         selection={onZoom ? zoomSelectionOf(metric.rows, onZoom) : undefined}
         cursorRef={chartLanding}
-        {...(selectsPeriod(product, metric)
-          ? { selectedPeriod: period, onSelectPeriod: (chosen: string) => setPeriod(chosen === period ? null : chosen) }
-          : {})}
+        {...(selectsPeriod(product, metric) ? { selectedPeriod, onSelectPeriod } : {})}
+      />
+      {breakdown ? <BreakdownTable {...{ metric, breakdown, day }} /> : null}
+    </div>
+  );
+}
+
+function Body({ metric, dashboard, day, onZoom, product, chartLanding, breakdown }: BodyProps) {
+  const [showData, setShowData] = useState(false);
+  const [chosenPeriod, setPeriod] = useState<string | null>(null);
+  const period = metric.rows.some((row) => row.period === chosenPeriod) ? chosenPeriod : null;
+  return (
+    <>
+      <PeriodChart
+        {...{ metric, dashboard, day, onZoom, product, chartLanding, breakdown }}
+        selectedPeriod={period}
+        onSelectPeriod={(chosen) => setPeriod(chosen === period ? null : chosen)}
       />
       <Strip metric={metric} day={day} product={product} />
       <MetricPanelBodies {...{ metric, day, product }} period={dashboard.period} selectedPeriod={period} />
       <button className="link-button" onClick={() => setShowData(!showData)}>
         {showData ? 'Hide data' : 'View data'}
       </button>
-      {showData ? <DataTable metric={metric} day={day} product={product} /> : null}
+      {showData ? <DataTable {...{ metric, day, product, breakdown }} /> : null}
     </>
   );
 }
@@ -172,10 +206,15 @@ interface DetailProps {
   agents?: AgentControls;
   onZoom?: Zoom | undefined;
   chartLanding?: Ref<HTMLDivElement> | undefined;
+  breakdownChoice?: BreakdownChoice;
 }
 
+const ALWAYS_POOLED: BreakdownChoice = { byRepository: false, onChange: () => undefined };
+
 export function Detail(props: DetailProps) {
-  const { dashboard, metric, noun, product, onChoose = () => undefined, agents, ...zooming } = props;
+  const { dashboard, metric, noun, product, onChoose = () => undefined, agents, ...rest } = props;
+  const { breakdownChoice = ALWAYS_POOLED, ...zooming } = rest;
+  const breakdown = breakdownChoice.byRepository ? breakdownOf(metric) : undefined;
   const day = workingDayOf(dashboard, product.unitDecimals);
   const view = viewDrawerOf(product, metric);
   const empty = dashboard.n === 0 && !view?.standsWithoutItems?.(metric);
@@ -188,12 +227,13 @@ export function Detail(props: DetailProps) {
         onChoose={onChoose}
         agents={agents}
         rangeLabel={view?.rangeLabel}
+        breakdownChoice={breakdownChoice}
       />
       <PanelBodies panels={dashboard.panels} product={product} />
       {empty ? (
         <div className="empty">{emptyText(metric, dashboard, { noun, partialLabel: product.partialLabel })}</div>
       ) : (
-        <Body key={titleOf(metric)} {...{ metric, dashboard, day, product }} {...zooming} />
+        <Body key={titleOf(metric)} {...{ metric, dashboard, day, product, breakdown }} {...zooming} />
       )}
       {dashboard.n > 0 ? <Footers metric={metric} product={product} /> : null}
       <ManageAgents metric={metric} controls={agents} />

@@ -44,6 +44,7 @@ export interface SummedCommitMetric extends CommitMetricBase {
   dailyRate: DailyRateVariant;
   view?: never;
   chart: { title: string; variantSwitch?: { label: string; ownLabel: string } };
+  repositoryBreakdown?: true;
   variants?: readonly CommitVariant[];
 }
 
@@ -52,6 +53,7 @@ export interface WholeRangeCommitMetric extends CommitMetricBase {
   dailyRate?: never;
   variants?: never;
   chart?: never;
+  repositoryBreakdown?: never;
   view?: CommitShareView;
 }
 

@@ -175,7 +175,7 @@ function Captions({
 
 function HoverTooltip({ size, layers, hovered, ...props }: ChartProps & HoverProps) {
   const active = hovered === null ? undefined : props.periods[hovered];
-  if (!active || hovered === null) return null;
+  if (!active || hovered === null || props.tooltip === false) return null;
   return (
     <Tooltip
       period={active}

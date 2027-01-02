@@ -5,6 +5,7 @@ import type { CommitMeasurement, CommitValue } from '#src/domain/metrics/definit
 
 export interface CommitSummary extends SampleSummary {
   detail?: string;
+  parts?: number[];
 }
 
 export interface PeriodMeasure {

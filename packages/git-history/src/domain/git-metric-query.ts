@@ -117,8 +117,10 @@ export async function checkAvailable(history: GitHistorySource, repositories: Gi
   if (reasons.length > 0) throw new DataError(`Git history is unavailable: ${reasons.join('; ')}`);
 }
 
+export type PooledCommit = CommitActivity & { repositoryPath: string };
+
 export interface ReadCommits {
-  commits: CommitActivity[];
+  commits: PooledCommit[];
   shallowNotes: ShallowNote[];
 }
 
@@ -135,11 +137,11 @@ async function readPooled<Entry extends LineDelta>(
   repositories: GitRepository[],
   readOne: (path: string) => Promise<Entry[]>,
   timeZone: string,
-): Promise<{ entries: Entry[]; shallowNotes: ShallowNote[] }> {
+): Promise<{ entries: (Entry & { repositoryPath: string })[]; shallowNotes: ShallowNote[] }> {
   const read = await Promise.all(
     repositories.map(async ({ path, name }) => {
       const [entries, shallow] = await Promise.all([readOne(path), history.isShallow(path)]);
-      return { name, entries, shallow };
+      return { name, entries: entries.map((entry) => ({ ...entry, repositoryPath: path })), shallow };
     }),
   );
   const shallowNotes = read
