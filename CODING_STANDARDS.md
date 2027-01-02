@@ -95,6 +95,7 @@ A mapper that needs mocks for its own dependencies is a design problem. Mappers 
 - The test should use the same type of database and message broker as production, or a close substitute.
 - Test data (for example, the database state) should be prepared explicitly in each test or test class, not inherited from other tests.
 - Code that sends requests and checks results should be in small helper methods, so the test stays readable.
+- Dashboard API tests, which check what a real metric group returns, live in `packages/cli/test/module`. A test that requests a quick group result over HTTP uses `dashboardGroupResult` from `packages/cli/test/module/dashboard-group-result.ts`. A test in `packages/server/test` replaces the use case, so it is not a dashboard API test.
 
 ## Browser Tests
 
