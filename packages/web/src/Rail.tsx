@@ -1,6 +1,6 @@
 import type { GroupMetric as DashboardMetric } from '@fluxion/insight';
 import type { ProductWeb } from '@fluxion/insight/web';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, Ref } from 'react';
 import { useRef } from 'react';
 import { RailSkeleton } from '#src/Loading.tsx';
 import type { Landing } from '#src/landing.ts';
@@ -20,6 +20,7 @@ interface RailProps {
   day: WorkingDay;
   product: ProductWeb;
   landing?: Landing;
+  ref?: Ref<HTMLElement>;
 }
 
 interface RowProps {
@@ -114,7 +115,7 @@ export function Rail(props: RailProps) {
   const rows = useRef<(HTMLDivElement | null)[]>([]);
   const onKeyDown = keyHandler(props, rows);
   return (
-    <aside className="rail">
+    <aside ref={props.ref} className="rail">
       {loading ? <RailSkeleton count={placeholders} /> : null}
       {loading || metrics.length === 0 ? null : (
         <div role="listbox" aria-label="Metrics" className="metric-list" onKeyDown={onKeyDown}>

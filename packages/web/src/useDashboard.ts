@@ -14,6 +14,7 @@ import {
   fetchSprint,
   saveSprint,
 } from '#src/api.ts';
+import { browserStorage } from '#src/browser-storage.ts';
 import type { DashboardActions, DashboardSource, DashboardState } from '#src/dashboard-state.ts';
 import { createLoadSession } from '#src/load-session.ts';
 
@@ -31,10 +32,6 @@ const HTTP_SOURCE: DashboardSource = {
   holidayCountries: fetchHolidayCountries,
   holidayRegions: fetchHolidayRegions,
 };
-
-function browserStorage(): Storage | undefined {
-  return typeof localStorage === 'undefined' ? undefined : localStorage;
-}
 
 export function useDashboard(products: readonly ProductWeb[], source = HTTP_SOURCE): DashboardState & DashboardActions {
   const [session] = useState(() =>
