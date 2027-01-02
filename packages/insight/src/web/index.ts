@@ -64,6 +64,7 @@ export interface ViewContext {
   metric: GroupMetric;
   day: WorkingDay;
   periodOf(row: GroupRow): string;
+  repositoryColumns?: readonly string[] | undefined;
 }
 
 export interface PeriodFacts {

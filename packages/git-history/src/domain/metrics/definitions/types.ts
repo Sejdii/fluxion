@@ -64,6 +64,7 @@ export interface SizeMetricDefinition extends MetricInfo<CommitOptionName> {
   unit: string;
   presentation: Presentation;
   view: SizeView;
+  repositoryBreakdown?: true;
 }
 
 export type GitMetricDefinition = CommitMetricDefinition | SizeMetricDefinition;

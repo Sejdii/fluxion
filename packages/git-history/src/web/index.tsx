@@ -55,7 +55,7 @@ function changeLabelOf({ view }: GroupMetric): string {
   return (view as SizeView).changeLabel;
 }
 
-function SizeTable({ metric, day, periodOf }: ViewContext) {
+function SizeTable({ metric, day, periodOf, repositoryColumns = [] }: ViewContext) {
   return (
     <table className="data">
       <thead>
@@ -64,6 +64,9 @@ function SizeTable({ metric, day, periodOf }: ViewContext) {
           <th>Commits</th>
           <th>{metric.presentation.name}</th>
           <th>{changeLabelOf(metric)}</th>
+          {repositoryColumns.map((name) => (
+            <th key={name}>{name}</th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -73,6 +76,9 @@ function SizeTable({ metric, day, periodOf }: ViewContext) {
             <td>{row.n}</td>
             <td>{day.format(metric.unit, row.values['total'])}</td>
             <td>{signed(row.values['change'], day.format(metric.unit, row.values['change']))}</td>
+            {repositoryColumns.map((name, at) => (
+              <td key={name}>{day.format(metric.unit, row.parts?.[at])}</td>
+            ))}
           </tr>
         ))}
       </tbody>

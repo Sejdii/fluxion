@@ -77,3 +77,79 @@ test('hasNoBreakdownForAShare', async () => {
 
   expect([metric.breakdown, metric.rows[0]?.parts]).toEqual([undefined, undefined]);
 });
+
+test.each([
+  [
+    'linesChanged',
+    [9, 6],
+    [
+      [2, 7],
+      [6, 0],
+    ],
+  ],
+  [
+    'linesAdded',
+    [6, 5],
+    [
+      [1, 5],
+      [5, 0],
+    ],
+  ],
+  [
+    'linesDeleted',
+    [3, 1],
+    [
+      [1, 2],
+      [1, 0],
+    ],
+  ],
+])('splitsEachPeriodOf%sByRepository', async (id, pooled, parts) => {
+  const lines = historyOf({
+    '/work/api': [commit('2026-03-02T10:00:00Z', 1, 1), commit('2026-04-02T10:00:00Z', 5, 1)],
+    '/work/web': [commit('2026-03-03T10:00:00Z', 5, 2)],
+  });
+
+  const dashboard = await queryGitDashboard(ports({ history: lines, repositories: finding(web, api) }), request, NOW);
+  const { rows } = metricById(dashboard, id);
+
+  expect(rows.map(({ values }) => values['total'])).toEqual(pooled);
+  expect(rows.map((row) => row.parts)).toEqual(parts);
+});
+
+test('dividesEveryRepositorysLinesByTheSameDaysForTheDailyRate', async () => {
+  const { rows } = await commitsOf('linesChangedPerDay', [web, api], { workSchedule: WEEKDAYS });
+
+  expect(rows[0]?.parts?.[0]).toBeCloseTo(1 / 22);
+  expect(rows[0]?.parts?.[1]).toBeCloseTo(3 / 22);
+});
+
+test('splitsTotalLinesIntoTheSizeOfEachRepositoryAtTheEndOfEachPeriod', async () => {
+  const sizes = historyOf({
+    '/work/api': [commit('2025-12-01T10:00:00Z', 10, 0), commit('2026-04-02T10:00:00Z', 1, 4)],
+    '/work/web': [commit('2026-04-03T10:00:00Z', 5, 0)],
+  });
+
+  const dashboard = await queryGitDashboard(
+    ports({ history: sizes, repositories: finding(web, idle, api) }),
+    request,
+    NOW,
+  );
+  const { breakdown, rows, singleValue } = metricById(dashboard, 'totalLines');
+
+  expect(breakdown).toEqual({ repositories: ['acme/api', 'acme/docs', 'acme/web'] });
+  expect(rows.map(({ values, parts }) => [values['total'], parts])).toEqual([
+    [10, [10, 0, 0]],
+    [12, [7, 0, 5]],
+  ]);
+  expect(singleValue.parts).toEqual([7, 0, 5]);
+});
+
+test('hasNoPartsForAPeriodBeforeTheFirstCommitOfEveryRepository', async () => {
+  const dashboard = await queryGitDashboard(
+    ports({ history, repositories: finding(web, api) }),
+    { ...request, since: '2026-02-01' },
+    NOW,
+  );
+
+  expect(metricById(dashboard, 'totalLines').rows[0]?.parts).toBeUndefined();
+});

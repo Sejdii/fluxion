@@ -28,7 +28,7 @@ import type {
   SizeMetricDefinition,
   SummedCommitMetric,
 } from '#src/domain/metrics/definitions/types.ts';
-import { sizeRowOf, type DatedDelta } from '#src/domain/metrics/total-lines.ts';
+import { sizeRowOf, type PooledDelta } from '#src/domain/metrics/total-lines.ts';
 import { summarizeCommits } from '#src/domain/metrics/commit-summary.ts';
 import { checkStatistic } from '#src/domain/metrics/statistics.ts';
 import { weekdayRatesOf } from '#src/domain/metrics/weekday-rates.ts';
@@ -170,7 +170,7 @@ export async function readLineDeltas(
   history: GitHistorySource,
   repositories: GitRepository[],
   timeZone: string,
-): Promise<{ deltas: DatedDelta[]; shallowNotes: ShallowNote[] }> {
+): Promise<{ deltas: PooledDelta[]; shallowNotes: ShallowNote[] }> {
   const readOne = (path: string) => history.defaultBranchLineDeltas(path);
   const { entries, shallowNotes } = await readPooled(history, repositories, readOne, timeZone);
   const deltas = entries.map((delta) => ({ ...delta, date: calendarDateOf(delta.committedAt, timeZone) }));

@@ -36,6 +36,7 @@ export const commitMetrics: readonly CommitMetricDefinition[] = [
       },
     },
     chart: { title: 'Lines changed', variantSwitch: { label: 'Lines', ownLabel: 'Changed' } },
+    repositoryBreakdown: true,
     value: (commits: readonly CommitActivity[]) => linesOf(commits).changed,
     columns: linesOf,
     options: [PART],
@@ -140,6 +141,7 @@ export const sizeMetrics: readonly SizeMetricDefinition[] = [
     reads: 'lineDeltas',
     presentation: { name: 'Total lines', help: 'in the tracked text files, at the end of each period', position: 1 },
     view: { kind: 'size', changeLabel: 'Net change' },
+    repositoryBreakdown: true,
     description:
       'Lines in the tracked text files of the default branch at the end of each period, with the net change from the previous one',
     statistics: ['total'],

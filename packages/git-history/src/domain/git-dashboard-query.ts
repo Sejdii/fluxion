@@ -29,11 +29,11 @@ import { summarizeCommits, type CommitSummary, type PeriodMeasure } from '#src/d
 import type { Trend } from '@fluxion/insight';
 import type { Statistic } from '@fluxion/insight';
 import { sizeMetricOf, type Buckets } from '#src/domain/metrics/size-metric.ts';
-import type { DatedDelta } from '#src/domain/metrics/total-lines.ts';
+import type { PooledDelta } from '#src/domain/metrics/total-lines.ts';
 import type { GitMetricPanel } from '#src/domain/metrics/metric-panels.ts';
 import { weekdayRatesOf, type Span } from '#src/domain/metrics/weekday-rates.ts';
 import { bucketsFor, type PeriodTotals } from '#src/domain/metrics/period-totals.ts';
-import { repositoryPartsOf } from '#src/domain/metrics/repository-parts.ts';
+import { breakdownFieldOf, brokenDownBy, repositoryPartsOf } from '#src/domain/metrics/repository-parts.ts';
 import { checkAvailable, readCommits, readLineDeltas, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
 
 export type GitDashboardRequest = Omit<GroupQuery, 'repos'>;
@@ -90,7 +90,7 @@ function summaryOfTotals(
 ): CommitSummary {
   const measure = { valueOf: value, detailOf, days: key === 'perDay' ? days : undefined };
   const { n, value: measured, noCountedDays, detail } = summarizeCommits(commits, measure, measurement);
-  const parts = brokenDown && repositoryPartsOf(brokenDown, commits, measure, measurement);
+  const parts = repositoryPartsOf(brokenDown, commits, measure, measurement);
   return {
     n,
     values: { [key]: measured },
@@ -131,13 +131,18 @@ function weekdayBreakdownOfReading(
   return { title, unit: rate.unit, countUnit, count };
 }
 
+function sharedOf(definition: SummedCommitMetric, repositories: readonly BrokenDownRepository[]) {
+  const { readsAgents = false } = definition;
+  const brokenDown = brokenDownBy(definition, repositories);
+  return { chart: chartOf(definition), readsAgents, marksPartial: true, brokenDown };
+}
+
 function totalAndRateOf(
   definition: SummedCommitMetric,
   repositories: readonly BrokenDownRepository[],
 ): { total: Reading; rate: Reading }[] {
-  const { unit, dailyRate: rate, readsAgents = false, repositoryBreakdown } = definition;
-  const brokenDown = repositoryBreakdown ? repositories : undefined;
-  const shared = { chart: chartOf(definition), readsAgents, marksPartial: true, brokenDown };
+  const { unit, dailyRate: rate } = definition;
+  const shared = sharedOf(definition, repositories);
   return readingsOf(definition).map((reading) => ({
     total: {
       ...shared,
@@ -160,7 +165,10 @@ function totalAndRateOf(
   }));
 }
 
-function wholeRangeReadingOf(definition: CommitMetricDefinition): Reading {
+function wholeRangeReadingOf(
+  definition: CommitMetricDefinition,
+  repositories: readonly BrokenDownRepository[],
+): Reading {
   const { id, unit, presentation, statistics, view, value, detail, readsAgents = false } = definition;
   return {
     id,
@@ -172,6 +180,7 @@ function wholeRangeReadingOf(definition: CommitMetricDefinition): Reading {
     value,
     detailOf: detail,
     marksPartial: false,
+    brokenDown: brokenDownBy(definition, repositories),
   };
 }
 
@@ -196,23 +205,25 @@ function metricsOf(
   const summed = commitMetrics.flatMap((definition) =>
     definition.dailyRate ? totalAndRateOf(definition, repositories) : [],
   );
-  const others = commitMetrics.filter((definition) => !definition.dailyRate).map(wholeRangeReadingOf);
+  const others = commitMetrics
+    .filter((definition) => !definition.dailyRate)
+    .map((definition) => wholeRangeReadingOf(definition, repositories));
   const readings = [...summed.map(({ total }) => total), ...summed.map(({ rate }) => rate), ...others];
   return readings.map((reading) => ({
     ...metricOf(reading, buckets, measurement),
     presentation: presentationOf(reading.presentation, measurement.agents.onlyAuthor),
     ...(reading.chart ? { chart: reading.chart } : {}),
-    ...(reading.brokenDown ? { breakdown: { repositories: reading.brokenDown.map(({ label }) => label) } } : {}),
+    ...breakdownFieldOf(reading.brokenDown),
     ...(reading.view ? { view: reading.view } : {}),
     ...(reading.readsAgents ? { options: { onlyAuthor: measurement.agents.onlyAuthor } } : {}),
     ...weekdayPanelsOf(reading, buckets.whole.commits, span),
   }));
 }
 
-function allMetricsOf(buckets: Buckets<PeriodTotals>, reported: Reported, deltas: DatedDelta[]): GitDashboardMetric[] {
+function allMetricsOf(buckets: Buckets<PeriodTotals>, reported: Reported, deltas: PooledDelta[]): GitDashboardMetric[] {
   return [
     ...metricsOf(buckets, reported),
-    ...sizeMetrics.map((definition) => sizeMetricOf(definition, buckets, deltas)),
+    ...sizeMetrics.map((definition) => sizeMetricOf(definition, buckets, deltas, reported.repositories)),
   ];
 }
 

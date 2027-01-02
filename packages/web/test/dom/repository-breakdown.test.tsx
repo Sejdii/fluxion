@@ -86,6 +86,30 @@ test('theDataTableListsEveryRepositoryWhileTheBreakdownIsOn', async () => {
   ]);
 });
 
+test('theDataTableOfASizeListsEveryRepositoryWhileTheBreakdownIsOn', async () => {
+  const view = { kind: 'size' as const, changeLabel: 'Net change' };
+  const size = aGitDashboardMetric({
+    view,
+    breakdown: { repositories: ['acme/api', 'acme/web'] },
+    rows: [aGitDashboardRow({ period: '2026-03', values: { total: 4, change: 1 }, parts: [3, 1] })],
+    singleValue: aSummary({ n: 4, values: { total: 4, change: 1 }, parts: [3, 1] }),
+  });
+  const user = await mountApp({
+    dashboard: {
+      groups: async () => [gitGroup],
+      result: byGroup({ git: async () => aGitDashboard({ metrics: [size] }) }),
+    },
+  });
+  await turnOn(user);
+
+  await user.click(screen.getByRole('button', { name: 'View data' }));
+
+  expect(cellsOf(screen.getAllByRole('table').at(-1)!)).toEqual([
+    ['Period', 'Commits', 'commits', 'Net change', 'acme/api', 'acme/web'],
+    ['2026-03', '3', '4', '+1', '3', '1'],
+  ]);
+});
+
 test('oneRepositoryHasNoSwitch', async () => {
   await mountCommits(['acme/api']);
 
