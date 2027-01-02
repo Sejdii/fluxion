@@ -35,5 +35,6 @@ export function repositorySizesOf(
   deltas: readonly PooledDelta[],
   covers: DateRange,
 ): number[] | undefined {
+  if (sizeOver(deltas, covers).value === undefined) return undefined;
   return entriesByRepository(repositories, deltas)?.map((own) => sizeOver(own, covers).value ?? 0);
 }

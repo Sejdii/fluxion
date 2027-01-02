@@ -30,7 +30,7 @@ function summaryOver(
   { n, covers }: Bucket,
 ) {
   const { value, change } = sizeOver(deltas, covers);
-  const parts = value === undefined ? undefined : repositorySizesOf(repositories, deltas, covers);
+  const parts = repositorySizesOf(repositories, deltas, covers);
   return { n, values: { total: value, change }, ...(parts ? { parts } : {}) };
 }
 

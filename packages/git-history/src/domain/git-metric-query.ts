@@ -210,7 +210,7 @@ async function querySizeMetric(
   const brokenDown = brokenDownFor(request, repositories);
   const rows = buckets.map((bucket) => {
     const row = sizeRowOf(deltas, bucket);
-    const parts = row.value === undefined ? undefined : repositorySizesOf(brokenDown, deltas, bucket.covers);
+    const parts = repositorySizesOf(brokenDown, deltas, bucket.covers);
     return parts ? { ...row, parts } : row;
   });
   return resultOf(periods, request, { unit: definition.unit, shallowNotes, rows, brokenDown });

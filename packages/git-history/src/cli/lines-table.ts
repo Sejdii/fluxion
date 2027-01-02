@@ -20,14 +20,13 @@ export function formatLinesTable(query: Query, result: GitMetricResult, variant?
   const heading = `${partLabel(query, variant)} (${result.unit ?? 'lines'})`;
   const isRate = query.statistic === 'perDay';
   const cell = (row: GitMetricRow) => (isRate ? rateCell(row, ONE_DECIMAL) : valueCell(row));
-  const partCell = (value: number) => cell({ period: '', n: 0, value });
   const repositories = result.breakdown?.repositories;
   const cells = [
     ['period', heading, ...(repositories ?? ['added', 'deleted']), 'n'],
     ...result.rows.map((row) => [
       periodCell(row),
       cell(row),
-      ...(repositories ? repositoryColumns(result, row, partCell) : [String(row.added ?? 0), String(row.deleted ?? 0)]),
+      ...(repositories ? repositoryColumns(result, row, cell) : [String(row.added ?? 0), String(row.deleted ?? 0)]),
       String(row.n),
     ]),
   ];

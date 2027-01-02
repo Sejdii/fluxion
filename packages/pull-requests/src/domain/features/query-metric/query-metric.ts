@@ -1,5 +1,5 @@
 import type { PullRequestMetricResult, PullRequestMetricRow } from '#src/domain/metrics/pull-request-result.ts';
-import { brokenDownOf, partsFieldOf, type Attribution } from '#src/domain/metrics/repository-parts.ts';
+import { attributionOf, brokenDownOf, partsFieldOf, type Attribution } from '#src/domain/metrics/repository-parts.ts';
 import { selectedHistoryOf, type SelectedHistory } from '#src/domain/repositories/selected-history.ts';
 import { DamagedEntryLog, type DamagedEntries } from '#src/domain/local-cache/damaged-entries.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
@@ -18,7 +18,6 @@ import {
   type WorkSchedule,
 } from '@fluxion/insight';
 import type { PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
-import type { LocatedPullRequest } from '#src/domain/repositories/pooled-reads.ts';
 import { checkOptions } from '@fluxion/insight';
 import { type MetricOptions } from '#src/domain/metrics/metric-option.ts';
 import { findMetric, infosOf, listMetricsOf, statisticsOf } from '#src/domain/metrics/registry.ts';
@@ -94,19 +93,9 @@ function rowOf(
 ): PullRequestMetricRow {
   const sample = { pullRequests: bucket.items, coverage: history.coverageOfPeriod(bucket) };
   const { n, values, ...flags } = pullRequestSummaryOf(definition, sample, [statistic], measurement);
-  const hasNoParts = definition.panelOnly || sample.coverage.noCountedDays;
-  const parts = hasNoParts ? {} : partsFieldOf(definition, bucket.items, attribution);
+  const parts = definition.panelOnly ? {} : partsFieldOf(definition, sample, attribution);
   const row: PullRequestMetricRow = { period: bucket.label, n, value: values[statistic], ...flags, ...parts };
   return bucket.inProgress ? { ...row, inProgress: true as const } : row;
-}
-
-function attributionOf(
-  repositories: Attribution['repositories'],
-  located: LocatedPullRequest[],
-  measurement: Measurement,
-): Attribution {
-  const currentRepositories = new Map(located.map(({ pullRequest, current }) => [pullRequest, current]));
-  return { repositories, currentRepositories, measurement };
 }
 
 const mergedAt = ({ mergedAt }: PullRequestActivity): string => mergedAt;

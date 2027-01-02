@@ -30,11 +30,11 @@ function countCell(row: MetricRow): string {
 export function repositoryColumns(
   { breakdown }: Pick<MetricResult, 'breakdown'>,
   { parts }: MetricRow,
-  format: (value: number) => string = String,
+  cell: (row: MetricRow) => string = valueCell,
 ): string[] {
   return (breakdown?.repositories ?? []).map((_, index) => {
     const part = parts?.[index];
-    return part === undefined ? NO_VALUE : format(part);
+    return part === undefined ? NO_VALUE : cell({ period: '', n: 0, value: part });
   });
 }
 
@@ -55,13 +55,12 @@ export function formatRowsTable<R extends MetricRow>(
     if (query.statistic === 'perDay') return rateCell(row, TWO_DECIMALS);
     return query.statistic === 'share' ? valueCell(row, percentOf) : valueCell(row);
   };
-  const partCell = (value: number) => cell({ period: '', n: 0, value });
   const cells = [
     ['period', title, ...(result.breakdown?.repositories ?? []), 'n', ...heading],
     ...result.rows.map((row) => [
       `${periodCell(row)}${periodNote(row)}`,
       cell(row),
-      ...repositoryColumns(result, row, partCell),
+      ...repositoryColumns(result, row, cell),
       countCell(row),
       ...cellsOf(row),
     ]),
