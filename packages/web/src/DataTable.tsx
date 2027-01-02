@@ -35,7 +35,7 @@ function TotalRow({ row, unit, day, product, breakdown }: Columns & { row: Dashb
       <td>{periodOf(row, product.partialLabel)}</td>
       <td>{countOf(row)}</td>
       {hasValueBesideCount(unit, product) ? <td>{formatValue(unit, row.values['total'], day)}</td> : null}
-      {breakdown?.repositories.map(({ name }, at) => (
+      {breakdown?.names.map((name, at) => (
         <td key={name}>{formatValue(unit, row.parts?.[at], day)}</td>
       ))}
     </tr>
@@ -64,8 +64,12 @@ interface TableProps {
 export function DataTable({ metric, day, product, breakdown }: TableProps) {
   const view = viewDrawerOf(product, metric);
   if (view) {
-    const repositoryColumns = breakdown?.repositories.map(({ name }) => name);
-    return view.table({ metric, day, periodOf: (row) => periodOf(row, product.partialLabel), repositoryColumns });
+    return view.table({
+      metric,
+      day,
+      periodOf: (row) => periodOf(row, product.partialLabel),
+      repositoryColumns: breakdown?.names,
+    });
   }
   return <PeriodTable {...{ metric, day, product, breakdown }} />;
 }
@@ -81,7 +85,7 @@ function PeriodHead({ metric, product, breakdown }: Omit<TableProps, 'day'>) {
         {total ? null : <th>Median</th>}
         {total ? null : <th>p90</th>}
         {!total && hasTotalAlongside(metric) ? <th>{nameOf(metric)}</th> : null}
-        {breakdown?.repositories.map(({ name }) => (
+        {breakdown?.names.map((name) => (
           <th key={name}>{name}</th>
         ))}
       </tr>

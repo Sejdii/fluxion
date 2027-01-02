@@ -129,10 +129,78 @@ test('sevenRepositoriesHaveTheSwitch', async () => {
   expect(byRepository()).not.toBeNull();
 });
 
-test('moreThanSevenRepositoriesHaveNoSwitch', async () => {
-  await mountCommits(names(8));
+const nine = names(9);
+const nineParts = [9, 2, 8, 1, 7, 6, 5, 4, 3];
 
-  expect(byRepository()).toBeNull();
+async function mountGroupedCommits() {
+  const metric = aGitDashboardMetric({
+    breakdown: { repositories: nine, other: ['acme/repo2', 'acme/repo4'] },
+    rows: [aGitDashboardRow({ period: '2026-03', values: { total: 45 }, parts: nineParts })],
+    singleValue: aSummary({ n: 45, values: { total: 45 }, parts: nineParts }),
+  });
+  const user = await mountApp({
+    dashboard: {
+      groups: async () => [gitGroup],
+      result: byGroup({ git: async () => aGitDashboard({ metrics: [metric] }) }),
+    },
+  });
+  await turnOn(user);
+  return user;
+}
+
+const segments = () => [...document.querySelectorAll('.chart .stack-segment')];
+const segmentNames = () => segments().map((segment) => segment.getAttribute('data-segment'));
+
+const namedFromTheTop = [
+  ['acme/repo9', '3', '7%'],
+  ['acme/repo8', '4', '9%'],
+  ['acme/repo7', '5', '11%'],
+  ['acme/repo6', '6', '13%'],
+  ['acme/repo5', '7', '16%'],
+  ['acme/repo3', '8', '18%'],
+  ['acme/repo1', '9', '20%'],
+];
+
+test('otherIsLastInTheStackAndInGrey', async () => {
+  await mountGroupedCommits();
+
+  expect(segmentNames()).toEqual([...namedFromTheTop.map(([name]) => name).reverse(), 'Other']);
+  expect(segments().map((segment) => segment.getAttribute('fill'))).toEqual([
+    ...[1, 2, 3, 4, 5, 6, 7].map((color) => `var(--repo-${color})`),
+    'var(--repo-other)',
+  ]);
+});
+
+test('otherIsOnTopInTheSideTable', async () => {
+  await mountGroupedCommits();
+
+  expect(cellsOf(sideTable()!)).toEqual([['Whole range', '45', ''], ['Other', '3', '7%'], ...namedFromTheTop]);
+});
+
+test('isolatingOtherListsItsRepositoriesWithTheirValues', async () => {
+  const user = await mountGroupedCommits();
+
+  await user.click(repositoryRow('Other'));
+
+  expect(cellsOf(sideTable()!).slice(1, 5)).toEqual([
+    ['Other', '3', '7%'],
+    ['acme/repo2', '2', ''],
+    ['acme/repo4', '1', ''],
+    ['acme/repo9', '3', '7%'],
+  ]);
+  expect(dimmedSegments()).not.toContain('Other');
+  expect(dimmedSegments()).toHaveLength(7);
+});
+
+test('theDataTableStillListsEveryRepositoryWhenSomeAreInOther', async () => {
+  const user = await mountGroupedCommits();
+
+  await user.click(screen.getByRole('button', { name: 'View data' }));
+
+  expect(cellsOf(screen.getAllByRole('table').at(-1)!)).toEqual([
+    ['Period', 'Commits', ...nine],
+    ['2026-03', '3', ...nineParts.map(String)],
+  ]);
 });
 
 test('aMetricWithoutABreakdownHasNoSwitch', async () => {

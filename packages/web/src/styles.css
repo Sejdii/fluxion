@@ -17,6 +17,7 @@
   --repo-5: #e24d8b;
   --repo-6: #0aac23;
   --repo-7: #9887ef;
+  --repo-other: #6b768a;
   --accent-dim: color-mix(in srgb, var(--accent) 50%, transparent);
   --band: color-mix(in srgb, var(--accent) 12%, transparent);
   --bar: color-mix(in srgb, var(--muted) 30%, transparent);
@@ -517,6 +518,13 @@ table.breakdown caption {
 }
 table.breakdown tbody tr {
   cursor: pointer;
+}
+table.breakdown tr.member {
+  cursor: default;
+  color: var(--muted);
+}
+table.breakdown tr.member td:first-child {
+  padding-left: 1.8em;
 }
 table.breakdown tr.isolated {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
