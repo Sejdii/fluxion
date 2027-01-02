@@ -15,7 +15,7 @@
     "#test/*": "./test/*"
   },
   "dependencies": {
-    "@commander-js/extra-typings": "^15.1.0",
+    "@commander-js/extra-typings": "catalog:",
     "@fluxion/git-history": "workspace:*",
     "@fluxion/github": "workspace:*",
     "@fluxion/insight": "workspace:*",
@@ -23,7 +23,7 @@
     "@fluxion/pull-requests": "workspace:*",
     "@fluxion/server": "workspace:*",
     "@fluxion/workspace": "workspace:*",
-    "commander": "^15.1.0"
+    "commander": "catalog:"
   },
   "devDependencies": {
     "@fluxion/test-git": "workspace:*"
