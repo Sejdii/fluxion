@@ -1,4 +1,5 @@
 import {
+  breakdownFieldOf,
   presentationOf,
   seriesOf,
   type BrokenDownRepository,
@@ -6,7 +7,7 @@ import {
   type QueryPeriod,
 } from '@fluxion/insight';
 import type { SizeMetricDefinition } from '#src/domain/metrics/definitions/types.ts';
-import { breakdownFieldOf, brokenDownBy, repositorySizesOf } from '#src/domain/metrics/repository-parts.ts';
+import { brokenDownBy, repositorySizesOf } from '#src/domain/metrics/repository-parts.ts';
 import { sizeOver, type PooledDelta } from '#src/domain/metrics/total-lines.ts';
 
 interface Bucket {
@@ -29,7 +30,7 @@ function summaryOver(
   { n, covers }: Bucket,
 ) {
   const { value, change } = sizeOver(deltas, covers);
-  const parts = value === undefined ? undefined : repositorySizesOf(repositories, deltas, covers);
+  const parts = repositorySizesOf(repositories, deltas, covers);
   return { n, values: { total: value, change }, ...(parts ? { parts } : {}) };
 }
 

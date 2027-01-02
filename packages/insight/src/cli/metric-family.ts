@@ -16,6 +16,7 @@ export interface FamilyRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule;
   options?: MetricOptions;
+  byRepository?: boolean;
   repos?: string[];
 }
 
@@ -57,6 +58,10 @@ function queryCommand(command: Command, family: MetricFamily) {
     .command('query <metric> <statistic> <period>', { isDefault: true, hidden: true })
     .option('--since <date>', `first ${family.dateNoun} date, YYYY-MM-DD (default depends on the period)`)
     .option('--json', 'print JSON instead of a table')
+    .option(
+      '--by-repository',
+      'split each value into the part of every repository (counts, totals, sizes and daily rates only)',
+    )
     .option('--until <date>', `last ${family.dateNoun} date, YYYY-MM-DD (default: today)`)
     .option(
       '--repos <paths...>',
@@ -87,6 +92,7 @@ export function addMetricFamily(program: Command, family: MetricFamily, io: CliI
       ...(workSchedule ? { workSchedule } : {}),
       ...givenFlags(family.flags, parsed),
       ...(Object.keys(options).length > 0 ? { options } : {}),
+      ...(parsed.byRepository ? { byRepository: true } : {}),
     };
     const asked = { query: { metric, statistic, period, ...options }, json: parsed.json === true };
     const { notes, output } = await family.answer(withRepos(request, parsed.repos), asked);

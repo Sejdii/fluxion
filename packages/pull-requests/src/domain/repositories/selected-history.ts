@@ -2,12 +2,7 @@ import { type DateRange, instantsCovering, type PeriodBucket, utcDatesCovering }
 import { mergedWithin } from '#src/domain/calendar/merged-within.ts';
 import type { Migration } from '#src/domain/repositories/migration.ts';
 import { NO_EXPORT_READER, type ExportReader } from '#src/domain/repositories/export-store.ts';
-import type {
-  PullRequestActivity,
-  PullRequestSource,
-  RepositoryFinder,
-  RepositoryRef,
-} from '#src/domain/source/pull-request-source.ts';
+import type { PullRequestSource, RepositoryFinder, RepositoryRef } from '#src/domain/source/pull-request-source.ts';
 import { findOnOneHost } from '#src/domain/repositories/hosts.ts';
 import type { Coverage } from '@fluxion/insight';
 import { coverageOf } from '#src/domain/repositories/migration-coverage.ts';
@@ -32,7 +27,6 @@ export interface SelectedHistory {
   utcDatesOf(range: DateRange): DateRange;
   migration?: MigrationFacts;
   locatedPullRequestsIn(range: DateRange, listeners?: PooledReadListeners): Promise<LocatedPullRequest[]>;
-  pullRequestsIn(range: DateRange, listeners?: PooledReadListeners): Promise<PullRequestActivity[]>;
   countIn(range: DateRange): Promise<number>;
   coverageOf(span: DateRange): Coverage;
   coverageOfPeriod(period: Pick<PeriodBucket<unknown>, 'span' | 'whole'>): Coverage;
@@ -54,8 +48,6 @@ export async function selectedHistoryOf(ports: HistoryPorts, timeZone: string): 
     reads: histories.flatMap((history) => history.reads),
     migration: facts,
     locatedPullRequestsIn,
-    pullRequestsIn: async (range, listeners) =>
-      (await locatedPullRequestsIn(range, listeners)).map(({ pullRequest }) => pullRequest),
     countIn: (range) => countMergedAcross(source, histories, instantsCovering(range, timeZone)),
     coverageOf: (span) => coverageOf(histories, span),
     coverageOfPeriod: ({ span, whole }) => ({ ...coverageOf(histories, span), ...(whole ? {} : { partial: true }) }),

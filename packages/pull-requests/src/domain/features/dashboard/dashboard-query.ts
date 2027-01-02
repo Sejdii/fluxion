@@ -1,5 +1,5 @@
 import type { GroupMetric, GroupResult, GroupRow } from '@fluxion/insight';
-import { brokenDownRepositoriesOf, scheduleFactsOf, seriesOf, type BrokenDownRepository } from '@fluxion/insight';
+import { breakdownFieldOf, scheduleFactsOf, seriesOf } from '@fluxion/insight';
 import { selectedHistoryOf, type SelectedHistory } from '#src/domain/repositories/selected-history.ts';
 import { type ProgressListener } from '@fluxion/insight';
 import { trackMonths } from '#src/domain/features/dashboard/dashboard-progress.ts';
@@ -21,8 +21,8 @@ import {
   type Sprint,
   type WorkingCalendar,
 } from '@fluxion/insight';
-import { displayName, repositoryKey, type PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
-import { repositoryPartsOf } from '#src/domain/metrics/repository-parts.ts';
+import { displayName, type PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
+import { brokenDownOf, currentRepositoriesOf, partsFieldOf } from '#src/domain/metrics/repository-parts.ts';
 import { agentRuleOf } from '#src/domain/agent-rule.ts';
 import type { AgentRule } from '#src/domain/metrics/agent-prs.ts';
 import { declares } from '@fluxion/insight';
@@ -69,26 +69,12 @@ export interface Dashboard extends GroupResult {
   metrics: DashboardMetric[];
 }
 
-function brokenDownOf(history: SelectedHistory): BrokenDownRepository[] {
-  return brokenDownRepositoriesOf(
-    history.repositories.map((repository) => ({
-      path: repositoryKey(repository),
-      name: displayName(repository),
-      host: repository.host,
-    })),
-  );
-}
-
 function dashboardSummaryOf(definition: ShownPullRequestMetric, sample: Sample, pools: Pools) {
   const measurement = measurementOf(pools);
   const summary = pullRequestSummaryOf(definition, sample, definition.statistics, measurement);
-  if (!definition.repositoryBreakdown || sample.coverage.noCountedDays) return summary;
-  const parts = repositoryPartsOf(definition, sample.pullRequests, {
-    repositories: pools.brokenDown,
-    currentRepositories: pools.currentRepositories,
-    measurement,
-  });
-  return { ...summary, parts };
+  if (!definition.repositoryBreakdown) return summary;
+  const { brokenDown: repositories, currentRepositories } = pools;
+  return { ...summary, ...partsFieldOf(definition, sample, { repositories, currentRepositories, measurement }) };
 }
 
 function withoutTally({ agents, ...summary }: PullRequestSummary) {
@@ -122,9 +108,7 @@ function metricOf(definition: ShownPullRequestMetric, pools: Pools, now: Date): 
     id: definition.id,
     ...(definition.unit ? { unit: definition.unit } : {}),
     ...(definition.view ? { view: definition.view } : {}),
-    ...(definition.repositoryBreakdown
-      ? { breakdown: { repositories: pools.brokenDown.map(({ label }) => label) } }
-      : {}),
+    ...breakdownFieldOf(definition.repositoryBreakdown ? pools.brokenDown : undefined),
     statistics: definition.statistics,
     presentation: presentationOf(definition.presentation, pools.agents.onlyAuthor),
     ...series,
@@ -168,7 +152,7 @@ async function loadPools(
     brokenDown: brokenDownOf(history),
     selected,
     locations: new Map(located.map(({ pullRequest, location }) => [pullRequest, location])),
-    currentRepositories: new Map(located.map(({ pullRequest, current }) => [pullRequest, current])),
+    currentRepositories: currentRepositoriesOf(located),
     calendar,
     sprint: request.sprint,
     damaged: damagedLog.take(),

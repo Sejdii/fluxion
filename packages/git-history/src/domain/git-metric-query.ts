@@ -4,13 +4,15 @@ import {
   DataError,
   UsageError,
   WEEKDAYS_STATISTIC,
-  type DateRange,
   bucketsOf,
+  breakdownFieldOf,
+  brokenDownRepositoriesOf,
+  checkBreakdown,
+  type BrokenDownRepository,
   type PeriodBucket,
   resolvePeriods,
   type ResolvedPeriods,
   type Sprint,
-  calendarDateOf,
   countedDays,
   type PublicHolidays,
   type WorkingCalendar,
@@ -28,20 +30,21 @@ import type {
   SizeMetricDefinition,
   SummedCommitMetric,
 } from '#src/domain/metrics/definitions/types.ts';
-import { sizeRowOf, type PooledDelta } from '#src/domain/metrics/total-lines.ts';
+import { repositoryPartsOf, repositorySizesOf } from '#src/domain/metrics/repository-parts.ts';
+import { sizeRowOf } from '#src/domain/metrics/total-lines.ts';
 import { summarizeCommits } from '#src/domain/metrics/commit-summary.ts';
 import { checkStatistic } from '#src/domain/metrics/statistics.ts';
 import { weekdayRatesOf } from '#src/domain/metrics/weekday-rates.ts';
 import { checkOptions, type MetricOptions } from '@fluxion/insight';
-import { shallowNoteOf, type ShallowNote } from '#src/domain/metrics/shallow-note.ts';
+import type { ShallowNote } from '#src/domain/metrics/shallow-note.ts';
 import type {
   CommitActivity,
   GitHistorySource,
   GitRepository,
   GitRepositoryFinder,
-  LineDelta,
 } from '#src/domain/git-history-source.ts';
 import type { GitMetricResult, GitMetricRow } from '#src/domain/metrics/git-result.ts';
+import { readCommits, readLineDeltas, within, type PooledCommit } from '#src/domain/pooled-git-reads.ts';
 
 export interface GitHistoryPorts {
   history: GitHistorySource;
@@ -59,6 +62,7 @@ export interface GitMetricRequest {
   until?: string | undefined;
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
+  byRepository?: boolean | undefined;
 }
 
 interface Measure {
@@ -92,6 +96,7 @@ function askedDefinition(request: GitMetricRequest): GitMetricDefinition {
   const definition = definitionFor(metric);
   checkStatistic(definition, request);
   checkOptions({ family: gitMetrics, metric: definition, options });
+  checkBreakdown(definition, request);
   return definition;
 }
 
@@ -117,76 +122,28 @@ export async function checkAvailable(history: GitHistorySource, repositories: Gi
   if (reasons.length > 0) throw new DataError(`Git history is unavailable: ${reasons.join('; ')}`);
 }
 
-export type PooledCommit = CommitActivity & { repositoryPath: string };
-
-export interface ReadCommits {
-  commits: PooledCommit[];
-  shallowNotes: ShallowNote[];
-}
-
-const AFTER_ANY_COMMIT = '9999-12-31';
-
-function oldestDate(entries: LineDelta[], timeZone: string): string {
-  return entries
-    .map(({ committedAt }) => calendarDateOf(committedAt, timeZone))
-    .reduce((oldest, date) => (date < oldest ? date : oldest), AFTER_ANY_COMMIT);
-}
-
-async function readPooled<Entry extends LineDelta>(
-  history: GitHistorySource,
-  repositories: GitRepository[],
-  readOne: (path: string) => Promise<Entry[]>,
-  timeZone: string,
-): Promise<{ entries: (Entry & { repositoryPath: string })[]; shallowNotes: ShallowNote[] }> {
-  const read = await Promise.all(
-    repositories.map(async ({ path, name }) => {
-      const [entries, shallow] = await Promise.all([readOne(path), history.isShallow(path)]);
-      return { name, entries: entries.map((entry) => ({ ...entry, repositoryPath: path })), shallow };
-    }),
-  );
-  const shallowNotes = read
-    .filter(({ shallow }) => shallow)
-    .map(({ name, entries }) => shallowNoteOf(name, oldestDate(entries, timeZone)));
-  return { entries: read.flatMap((one) => one.entries), shallowNotes };
-}
-
-function within({ since, until }: DateRange, date: string): boolean {
-  return since <= date && date <= until;
-}
-
-export async function readCommits(
-  history: GitHistorySource,
-  repositories: GitRepository[],
-  range: DateRange,
-  timeZone: string,
-): Promise<ReadCommits> {
-  const readOne = (path: string) => history.defaultBranchCommits(path);
-  const { entries, shallowNotes } = await readPooled(history, repositories, readOne, timeZone);
-  const commits = entries.filter(({ committedAt }) => within(range, calendarDateOf(committedAt, timeZone)));
-  return { commits, shallowNotes };
-}
-
-export async function readLineDeltas(
-  history: GitHistorySource,
-  repositories: GitRepository[],
-  timeZone: string,
-): Promise<{ deltas: PooledDelta[]; shallowNotes: ShallowNote[] }> {
-  const readOne = (path: string) => history.defaultBranchLineDeltas(path);
-  const { entries, shallowNotes } = await readPooled(history, repositories, readOne, timeZone);
-  const deltas = entries.map((delta) => ({ ...delta, date: calendarDateOf(delta.committedAt, timeZone) }));
-  return { deltas, shallowNotes };
-}
-
 interface RateBasis {
   today: string;
   calendar: WorkingCalendar;
 }
 
+function brokenDownFor(
+  { byRepository }: GitMetricRequest,
+  repositories: GitRepository[],
+): BrokenDownRepository[] | undefined {
+  return byRepository ? brokenDownRepositoriesOf(repositories) : undefined;
+}
+
+interface RowContext {
+  measurement: CommitMeasurement;
+  rate: RateBasis | undefined;
+  brokenDown: readonly BrokenDownRepository[] | undefined;
+}
+
 function rowOf(
-  bucket: PeriodBucket<CommitActivity>,
+  bucket: PeriodBucket<PooledCommit>,
   measure: Measure,
-  measurement: CommitMeasurement,
-  rate: RateBasis | undefined,
+  { measurement, rate, brokenDown }: RowContext,
 ): GitMetricRow {
   const days = rate ? countedDays(bucket.span, rate.today, rate.calendar) : undefined;
   const { n, value, noCountedDays, detail } = summarizeCommits(
@@ -194,11 +151,13 @@ function rowOf(
     { valueOf: measure.totalOf, detailOf: measure.detailOf, days },
     measurement,
   );
+  const parts = repositoryPartsOf(brokenDown, bucket.items, { valueOf: measure.totalOf, days }, measurement);
   const row = {
     period: bucket.label,
     n,
     value,
     ...(detail ? { detail } : {}),
+    ...(parts ? { parts } : {}),
     ...measure.columnsOf(bucket.items),
   };
   return {
@@ -210,6 +169,7 @@ function rowOf(
 
 interface Answered {
   unit: string | undefined;
+  brokenDown: readonly BrokenDownRepository[] | undefined;
   shallowNotes: ShallowNote[];
   rows: GitMetricRow[];
 }
@@ -217,13 +177,14 @@ interface Answered {
 function resultOf(
   { range }: ResolvedPeriods,
   { workSchedule }: GitMetricRequest,
-  { unit, shallowNotes, rows }: Answered,
+  { unit, shallowNotes, rows, brokenDown }: Answered,
 ): GitMetricResult {
   return {
     range,
     ...(unit ? { unit } : {}),
     ...(workSchedule ? { workSchedule } : {}),
     ...(shallowNotes.length > 0 ? { shallowNotes } : {}),
+    ...breakdownFieldOf(brokenDown),
     rows,
   };
 }
@@ -246,8 +207,13 @@ async function querySizeMetric(
   const { deltas, shallowNotes } = await readLineDeltas(ports.history, repositories, timeZone);
   const inRange = deltas.filter(({ date }) => within(range, date));
   const buckets = bucketsOf(bucketing, inRange, now, ({ committedAt }) => committedAt);
-  const rows = buckets.map((bucket) => sizeRowOf(deltas, bucket));
-  return resultOf(periods, request, { unit: definition.unit, shallowNotes, rows });
+  const brokenDown = brokenDownFor(request, repositories);
+  const rows = buckets.map((bucket) => {
+    const row = sizeRowOf(deltas, bucket);
+    const parts = repositorySizesOf(brokenDown, deltas, bucket.covers);
+    return parts ? { ...row, parts } : row;
+  });
+  return resultOf(periods, request, { unit: definition.unit, shallowNotes, rows, brokenDown });
 }
 
 async function queryCommitMetric(
@@ -263,11 +229,14 @@ async function queryCommitMetric(
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const perDay = request.statistic === 'perDay';
   const agents = await agentRuleOf(measure.readsAgents ? ports.agentList : undefined, request.options);
+  const brokenDown = brokenDownFor(request, repositories);
+  const rate = perDay ? { today, calendar: bucketing.calendar } : undefined;
+  const context = { measurement: { agents }, rate, brokenDown };
   const rows = bucketsOf(bucketing, commits, now, ({ committedAt }) => committedAt).map((bucket) =>
-    rowOf(bucket, measure, { agents }, perDay ? { today, calendar: bucketing.calendar } : undefined),
+    rowOf(bucket, measure, context),
   );
   const unit = perDay ? measure.rateUnit : measure.unit;
-  return resultOf(periods, request, { unit, shallowNotes, rows });
+  return resultOf(periods, request, { unit, shallowNotes, rows, brokenDown });
 }
 
 async function queryWeekdayRates(
@@ -282,7 +251,12 @@ async function queryWeekdayRates(
   const { commits, shallowNotes } = await readCommits(ports.history, repositories, range, timeZone);
   const span = { range, today, calendar: bucketing.calendar };
   const weekdayRates = weekdayRatesOf(chosenValue<CommitCount>(definition, request.options), commits, span);
-  const result = resultOf(periods, request, { unit: definition.dailyRate.unit, shallowNotes, rows: [] });
+  const result = resultOf(periods, request, {
+    unit: definition.dailyRate.unit,
+    shallowNotes,
+    rows: [],
+    brokenDown: undefined,
+  });
   return { ...result, weekdayRates };
 }
 

@@ -1,5 +1,5 @@
 import type { BrokenDownRepository, DateRange } from '@fluxion/insight';
-import type { PooledCommit } from '#src/domain/git-metric-query.ts';
+import type { PooledCommit } from '#src/domain/pooled-git-reads.ts';
 import { summarizeCommits, type PeriodMeasure } from '#src/domain/metrics/commit-summary.ts';
 import type { CommitMeasurement } from '#src/domain/metrics/definitions/types.ts';
 import { sizeOver, type PooledDelta } from '#src/domain/metrics/total-lines.ts';
@@ -9,10 +9,6 @@ export function brokenDownBy(
   repositories: readonly BrokenDownRepository[],
 ): readonly BrokenDownRepository[] | undefined {
   return repositoryBreakdown ? repositories : undefined;
-}
-
-export function breakdownFieldOf(repositories: readonly BrokenDownRepository[] | undefined) {
-  return repositories ? { breakdown: { repositories: repositories.map(({ label }) => label) } } : {};
 }
 
 function entriesByRepository<Entry extends { repositoryPath: string }>(
@@ -39,5 +35,6 @@ export function repositorySizesOf(
   deltas: readonly PooledDelta[],
   covers: DateRange,
 ): number[] | undefined {
+  if (sizeOver(deltas, covers).value === undefined) return undefined;
   return entriesByRepository(repositories, deltas)?.map((own) => sizeOver(own, covers).value ?? 0);
 }

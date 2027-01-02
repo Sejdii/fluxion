@@ -77,7 +77,7 @@ export {
 } from '#src/domain/metric-option.ts';
 export type { DeclaredMetricOption, MetricOption, MetricOptions, OptionSpec } from '#src/domain/metric-option.ts';
 export type { GroupMetric, GroupResult, GroupRow, GroupSummary } from '#src/domain/result/group-result.ts';
-export { brokenDownRepositoriesOf } from '#src/domain/broken-down-repositories.ts';
+export { breakdownFieldOf, brokenDownRepositoriesOf, checkBreakdown } from '#src/domain/broken-down-repositories.ts';
 export type { BrokenDownRepository } from '#src/domain/broken-down-repositories.ts';
 export type { RepositoryBreakdown } from '#src/domain/result/repository-breakdown.ts';
 export type { MetricResult, MetricRow } from '#src/domain/result/metric-result.ts';

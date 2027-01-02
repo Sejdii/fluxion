@@ -40,6 +40,7 @@ period   prsMerged  n
 | `--since <date>`           | First merge date, `YYYY-MM-DD` (default depends on the period, see below)                                                                 |
 | `--until <date>`           | Last merge date, `YYYY-MM-DD` (default: today)                                                                                            |
 | `--json`                   | Print JSON with the same rows as the table (never selected automatically, even when piped)                                                |
+| `--by-repository`          | Splits each value into the part of every repository. See [Repository breakdown](#repository-breakdown)                                    |
 | `--repos <paths...>`       | Repositories to use, as relative paths (see [Repository selection](#repository-selection))                                                |
 | `--work-days <days>`       | Measure review times in working time on these days: a range (`mon-fri`) or a list (`mon,wed,fri`). See [working-time.md](working-time.md) |
 | `--work-hours <hours>`     | Working hours as `HH:MM-HH:MM`                                                                                                            |
@@ -63,6 +64,27 @@ period   prsMerged  n
 - In a plain folder, Fluxion scans downward for repositories. It stops at the first `.git` and skips hidden folders and `node_modules`.
 - `--repos a,b` (or a repeated flag) takes paths relative to the current folder instead.
 - Several repositories are pooled: their merged PRs are combined before statistics. So a median is over all PRs, not an average of per-repository medians. If one repository fails, the command fails (exit `2`) and names it on stderr.
+
+## Repository breakdown
+
+`--by-repository` shows how much of each period's value comes from each repository:
+
+```bash
+fluxion pr prsMerged total monthly --by-repository
+```
+
+```text
+period   prsMerged  acme/api  acme/web  n
+2026-03  1          0         1         1
+2026-04  3          1         2         3
+```
+
+- It works for `pr prsMerged` and for `git commits`, `git linesChanged` (with every `--part`) and `git totalLines`, with every period and `overall`, and with `perDay` for `commits` and `linesChanged`. Other metrics, and the `weekdays` statistic, have no breakdown, so asking for one is a usage error.
+- Each row has the period, the pooled total, one column per repository in alphabetical order, then `n`. Every repository is listed, including one with nothing in the range. The table leaves out the `added`, `deleted` and `change` columns.
+- Two repositories with the same name are told apart by their host, or by their path when they have no host.
+- A [migrated](migration.md) repository's history counts under its current repository.
+- With `--json` the rows keep their fields and add `parts`, one value per repository in the order of `breakdown.repositories`.
+- A daily rate's part is the repository's total over the same days, so the parts add up to the pooled rate, apart from rounding in the table.
 
 ## Commented PRs
 

@@ -9,7 +9,7 @@ export { chosenVariant, refusalText } from '#src/cli/metric-options.ts';
 export type { ProductCli } from '#src/cli/product-cli.ts';
 export type { Query } from '#src/cli/query.ts';
 export { repositoryPaths, withRepos } from '#src/cli/repository-paths.ts';
-export { NO_VALUE, formatRowsTable, periodCell, rateCell, valueCell } from '#src/cli/rows-table.ts';
+export { NO_VALUE, formatRowsTable, repositoryColumns, periodCell, rateCell, valueCell } from '#src/cli/rows-table.ts';
 export type { TableAdditions } from '#src/cli/rows-table.ts';
 export { weekdayLabel } from '#src/cli/weekday-label.ts';
 export {

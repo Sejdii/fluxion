@@ -1,6 +1,7 @@
 import type { PullRequestMetricResult, PullRequestMetricRow } from '#src/domain/metrics/pull-request-result.ts';
+import { attributionOf, brokenDownOf, partsFieldOf, type Attribution } from '#src/domain/metrics/repository-parts.ts';
 import { selectedHistoryOf, type SelectedHistory } from '#src/domain/repositories/selected-history.ts';
-import { DamagedEntryLog } from '#src/domain/local-cache/damaged-entries.ts';
+import { DamagedEntryLog, type DamagedEntries } from '#src/domain/local-cache/damaged-entries.ts';
 import type { MetricPorts } from '#src/domain/metric-ports.ts';
 import { agentRuleOf } from '#src/domain/agent-rule.ts';
 import { pullRequestSummaryOf } from '#src/domain/metrics/pull-request-summary.ts';
@@ -8,8 +9,11 @@ import {
   UsageError,
   OVERALL_LABEL,
   bucketsOf,
+  breakdownFieldOf,
+  checkBreakdown,
   type PeriodBucket,
   resolvePeriods,
+  type DateRange,
   type Sprint,
   type WorkSchedule,
 } from '@fluxion/insight';
@@ -32,6 +36,7 @@ export interface MetricRequest {
   workSchedule?: WorkSchedule | undefined;
   sprint?: Sprint | undefined;
   options?: MetricOptions | undefined;
+  byRepository?: boolean | undefined;
 }
 
 type Selection =
@@ -54,6 +59,7 @@ function definitionFor(request: MetricRequest): PullRequestMetricDefinition {
   }
   const family = infosOf(request.family);
   checkOptions({ family, metric: definition, options: request.options });
+  checkBreakdown(definition, request);
   return definition;
 }
 
@@ -78,19 +84,41 @@ interface Calculation {
   statistic: Statistic;
   measurement: Measurement;
   history: SelectedHistory;
+  attribution: Attribution | undefined;
 }
 
 function rowOf(
-  { definition, statistic, measurement, history }: Calculation,
+  { definition, statistic, measurement, history, attribution }: Calculation,
   bucket: PeriodBucket<PullRequestActivity>,
 ): PullRequestMetricRow {
   const sample = { pullRequests: bucket.items, coverage: history.coverageOfPeriod(bucket) };
   const { n, values, ...flags } = pullRequestSummaryOf(definition, sample, [statistic], measurement);
-  const row: PullRequestMetricRow = { period: bucket.label, n, value: values[statistic], ...flags };
+  const parts = definition.panelOnly ? {} : partsFieldOf(definition, sample, attribution);
+  const row: PullRequestMetricRow = { period: bucket.label, n, value: values[statistic], ...flags, ...parts };
   return bucket.inProgress ? { ...row, inProgress: true as const } : row;
 }
 
 const mergedAt = ({ mergedAt }: PullRequestActivity): string => mergedAt;
+
+interface Facts {
+  definition: PullRequestMetricDefinition;
+  request: MetricRequest;
+  range: DateRange;
+  history: SelectedHistory;
+  damaged: DamagedEntries[];
+  repositories: Attribution['repositories'] | undefined;
+}
+
+function contextOf({ definition, request, range, history, damaged, repositories }: Facts) {
+  return {
+    range,
+    ...(definition.unit ? { unit: definition.unit } : {}),
+    ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
+    ...(history.migration ? { migration: history.migration } : {}),
+    ...(damaged.length > 0 ? { damaged } : {}),
+    ...breakdownFieldOf(repositories),
+  };
+}
 
 export async function queryMetric(
   ports: MetricPorts,
@@ -102,22 +130,20 @@ export async function queryMetric(
   const { range, bucketing, timeZone } = resolvePeriods(request, ports.publicHolidays, now, false);
   const history = await selectedHistoryOf(ports, timeZone);
   const damagedLog = new DamagedEntryLog();
-  const pullRequests = await history.pullRequestsIn(range, { damaged: damagedLog });
+  const located = await history.locatedPullRequestsIn(range, { damaged: damagedLog });
+  const pullRequests = located.map(({ pullRequest }) => pullRequest);
+  const repositories = request.byRepository ? brokenDownOf(history) : undefined;
   const damaged = damagedLog.take();
   const readsAgents = definition.readsAgents || ('reading' in selection && selection.reading.readsAgents);
   const agents = await agentRuleOf(readsAgents ? ports.agentList : undefined, request.options);
   const measurement = { calendar: bucketing.calendar, agents };
-  const context = {
-    range,
-    ...(definition.unit ? { unit: definition.unit } : {}),
-    ...(request.workSchedule ? { workSchedule: request.workSchedule } : {}),
-    ...(history.migration ? { migration: history.migration } : {}),
-    ...(damaged.length > 0 ? { damaged } : {}),
-  };
+  const facts = { definition, request, range, history, damaged, repositories };
+  const context = contextOf(facts);
   if ('reading' in selection) {
     const sample = { pullRequests, coverage: history.coverageOf(range) };
     return { ...context, rows: [], ...selection.reading.read(sample, measurement) };
   }
-  const calculation = { definition, statistic: selection.statistic, measurement, history };
+  const attribution = repositories && attributionOf(repositories, located, measurement);
+  const calculation = { definition, statistic: selection.statistic, measurement, history, attribution };
   return { ...context, rows: bucketsOf(bucketing, pullRequests, now, mergedAt).map((b) => rowOf(calculation, b)) };
 }

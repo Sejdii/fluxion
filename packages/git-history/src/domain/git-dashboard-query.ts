@@ -5,6 +5,7 @@ import {
   type Presentation,
   scheduleFactsOf,
   brokenDownRepositoriesOf,
+  breakdownFieldOf,
   type BrokenDownRepository,
   type RepositoryBreakdown,
 } from '@fluxion/insight';
@@ -33,8 +34,9 @@ import type { PooledDelta } from '#src/domain/metrics/total-lines.ts';
 import type { GitMetricPanel } from '#src/domain/metrics/metric-panels.ts';
 import { weekdayRatesOf, type Span } from '#src/domain/metrics/weekday-rates.ts';
 import { bucketsFor, type PeriodTotals } from '#src/domain/metrics/period-totals.ts';
-import { breakdownFieldOf, brokenDownBy, repositoryPartsOf } from '#src/domain/metrics/repository-parts.ts';
-import { checkAvailable, readCommits, readLineDeltas, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
+import { brokenDownBy, repositoryPartsOf } from '#src/domain/metrics/repository-parts.ts';
+import { checkAvailable, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
+import { readCommits, readLineDeltas } from '#src/domain/pooled-git-reads.ts';
 
 export type GitDashboardRequest = Omit<GroupQuery, 'repos'>;
 

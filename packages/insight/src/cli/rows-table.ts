@@ -27,6 +27,17 @@ function countCell(row: MetricRow): string {
   return row.noCountedDays ? NO_VALUE : String(row.n);
 }
 
+export function repositoryColumns(
+  { breakdown }: Pick<MetricResult, 'breakdown'>,
+  { parts }: MetricRow,
+  cell: (row: MetricRow) => string = valueCell,
+): string[] {
+  return (breakdown?.repositories ?? []).map((_, index) => {
+    const part = parts?.[index];
+    return part === undefined ? NO_VALUE : cell({ period: '', n: 0, value: part });
+  });
+}
+
 export interface TableAdditions<R extends MetricRow> {
   header?: string;
   periodNote?(row: R): string;
@@ -40,13 +51,19 @@ export function formatRowsTable<R extends MetricRow>(
   { header = '', periodNote = () => '', heading = [], cellsOf = () => [] }: TableAdditions<R> = {},
 ): string {
   const title = result.unit ? `${query.metric} (${result.unit})` : query.metric;
-  const cell = (row: R) => {
+  const cell = (row: MetricRow) => {
     if (query.statistic === 'perDay') return rateCell(row, TWO_DECIMALS);
     return query.statistic === 'share' ? valueCell(row, percentOf) : valueCell(row);
   };
   const cells = [
-    ['period', title, 'n', ...heading],
-    ...result.rows.map((row) => [`${periodCell(row)}${periodNote(row)}`, cell(row), countCell(row), ...cellsOf(row)]),
+    ['period', title, ...(result.breakdown?.repositories ?? []), 'n', ...heading],
+    ...result.rows.map((row) => [
+      `${periodCell(row)}${periodNote(row)}`,
+      cell(row),
+      ...repositoryColumns(result, row, cell),
+      countCell(row),
+      ...cellsOf(row),
+    ]),
   ];
   return `${scheduleLine(result.workSchedule)}${header}${columns(cells)}`;
 }
