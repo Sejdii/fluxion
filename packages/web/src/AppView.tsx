@@ -14,6 +14,8 @@ import type { ChosenVariants } from '#src/chart-variants.ts';
 import { railMetricsOf } from '#src/metrics.ts';
 import { agentChoicesOf, selectionKey } from '#src/query.ts';
 import { Rail } from '#src/Rail.tsx';
+import { RailToggle } from '#src/RailToggle.tsx';
+import { useRail } from '#src/useRail.ts';
 import { SprintPanel } from '#src/SprintPanel.tsx';
 import type { DashboardActions, DashboardState } from '#src/dashboard-state.ts';
 import { TopBar } from '#src/TopBar.tsx';
@@ -220,21 +222,26 @@ function railOf(
 
 function AppBody({ state, landing, followUp }: PaneProps) {
   const selection = useSelection();
+  const rail = useRail(landing);
   const { metrics, day, product } = railOf(state, selection.chosen);
   if (isChoosing(state)) return <GroupStart state={state} />;
   const selected = metrics.find((metric) => metric.id === selection.selectedId) ?? metrics[0];
   return (
-    <div className="layout">
-      <Rail
-        metrics={metrics}
-        selectedId={selected?.id ?? ''}
-        onSelect={selection.choose}
-        loading={state.loading}
-        placeholders={activeGroupOf(state)?.chartCount ?? 0}
-        day={day}
-        product={product}
-        landing={landing}
-      />
+    <div className={rail.hidden ? 'layout rail-hidden' : 'layout'}>
+      {rail.hidden ? null : (
+        <Rail
+          ref={rail.element}
+          metrics={metrics}
+          selectedId={selected?.id ?? ''}
+          onSelect={selection.choose}
+          loading={state.loading}
+          placeholders={activeGroupOf(state)?.chartCount ?? 0}
+          day={day}
+          product={product}
+          landing={landing}
+        />
+      )}
+      {rail.narrow ? null : <RailToggle ref={rail.buttonRef} hidden={rail.hidden} onToggle={rail.toggle} />}
       <DetailPane {...{ state, selection, landing, followUp }} />
     </div>
   );
