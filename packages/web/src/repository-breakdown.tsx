@@ -16,15 +16,15 @@ export function breakdownOf({ breakdown }: DashboardMetric): Breakdown | undefin
   return { repositories: names.map((name, index) => ({ name, color: `var(--repo-${index + 1})` })) };
 }
 
-export function useExploring(breakdown: Breakdown | undefined) {
-  const [readPeriod, read] = useState<string | null>(null);
+export function useBreakdownSelection(breakdown: Breakdown | undefined) {
+  const [readPeriod, setReadPeriod] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const isolated = breakdown?.repositories.some(({ name }) => name === chosen) ? chosen : null;
   const isolate = (name: string) => setChosen(name === isolated ? null : name);
-  return { readPeriod, read, isolated, isolate };
+  return { readPeriod, setReadPeriod, isolated, isolate };
 }
 
-export type Exploring = ReturnType<typeof useExploring>;
+export type BreakdownSelection = ReturnType<typeof useBreakdownSelection>;
 
 export function stackedPeriodsOf(
   periods: ChartPeriod[],
@@ -98,7 +98,7 @@ interface TableProps {
   metric: DashboardMetric;
   breakdown: Breakdown;
   day: WorkingDay;
-  exploring: Exploring;
+  selection: BreakdownSelection;
 }
 
 function readingOf({ rows, singleValue }: DashboardMetric, readPeriod: string | null) {
@@ -107,8 +107,8 @@ function readingOf({ rows, singleValue }: DashboardMetric, readPeriod: string | 
   return { heading: row?.period ?? 'Whole range', total: values['total'], parts };
 }
 
-export function BreakdownTable({ metric, breakdown, day, exploring }: TableProps) {
-  const { readPeriod, isolated, isolate } = exploring;
+export function BreakdownTable({ metric, breakdown, day, selection }: TableProps) {
+  const { readPeriod, isolated, isolate } = selection;
   const { heading, total, parts } = readingOf(metric, readPeriod);
   const fromTop = breakdown.repositories.map((repository, at) => ({ ...repository, part: parts[at] })).reverse();
   return (

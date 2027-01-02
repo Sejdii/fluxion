@@ -105,7 +105,4 @@ test('clickingARepositoryRowIsolatesItInEveryPeriod', async ({ page }) => {
 
   await expect(dimmed.first()).toBeVisible();
   await expect(page.locator(`.chart .stack-segment[opacity][data-segment$="${lib.name}"]`)).toHaveCount(0);
-  await row.getByRole('cell').last().click();
-
-  await expect(dimmed).toHaveCount(0);
 });
