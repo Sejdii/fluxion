@@ -36,3 +36,7 @@ fluxion port default reset      # back to 7437
 ```
 
 The change applies from the next start. It is saved in `settings.json` in `~/.fluxion` (or `FLUXION_HOME`). If the saved port cannot be used, `fluxion port default reset` repairs it.
+
+## Repository breakdown
+
+With several repositories selected, the Commits chart can show its repository breakdown: each period split into the part that each repository contributes, with each repository's value and share of the whole range beside it. The parts add up to the pooled value, for the total and for the daily rate, and the trend stays pooled. It is offered for 2 to 7 repositories and is off when the dashboard starts.

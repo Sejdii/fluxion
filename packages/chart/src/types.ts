@@ -1,6 +1,13 @@
 import type { ReactNode, Ref } from 'react';
 
+export interface ChartSegment {
+  name: string;
+  value: number;
+  color: string;
+}
+
 export interface ChartPeriod {
+  segments?: ChartSegment[];
   period: string;
   n: number;
   commentTotal?: number;
@@ -56,6 +63,7 @@ export interface ChartProps {
   unit?: string | undefined;
   dayHours?: number | undefined;
   commentTotals?: boolean;
+  tooltip?: boolean;
   trend?: ChartTrend | undefined;
   initialLayers?: Partial<Layers> | undefined;
   selectedPeriod?: string | null | undefined;

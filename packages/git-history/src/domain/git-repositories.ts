@@ -1,11 +1,11 @@
-import type { RepositoryLocator } from '@fluxion/workspace';
+import type { RepositoryLocator, RepositoryOption } from '@fluxion/workspace';
 import type { GitRepositoryFinder } from '#src/domain/git-history-source.ts';
 
 export function gitRepositoriesOf(
   locator: Pick<RepositoryLocator, 'resolve'>,
-  repositories: () => Promise<{ path: string; name: string }[]>,
+  repositories: () => Promise<RepositoryOption[]>,
 ): GitRepositoryFinder {
   return {
-    find: async () => (await repositories()).map(({ path, name }) => ({ path: locator.resolve(path), name })),
+    find: async () => (await repositories()).map(({ path, ...named }) => ({ path: locator.resolve(path), ...named })),
   };
 }

@@ -90,6 +90,7 @@ export const commitMetrics: readonly CommitMetricDefinition[] = [
       },
     },
     chart: { title: 'Commits' },
+    repositoryBreakdown: true,
     value: (commits: readonly CommitActivity[]) => commits.length,
   },
   {

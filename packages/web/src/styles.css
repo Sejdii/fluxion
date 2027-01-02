@@ -10,6 +10,13 @@
   --accent: #8fc4ff;
   --waiting: #8fc4ff;
   --completion: #ffcf6b;
+  --repo-1: #338ced;
+  --repo-2: #e76624;
+  --repo-3: #00a888;
+  --repo-4: #d28e05;
+  --repo-5: #e24d8b;
+  --repo-6: #0aac23;
+  --repo-7: #9887ef;
   --accent-dim: color-mix(in srgb, var(--accent) 50%, transparent);
   --band: color-mix(in srgb, var(--accent) 12%, transparent);
   --bar: color-mix(in srgb, var(--muted) 30%, transparent);
@@ -446,6 +453,43 @@ select {
   display: flex;
   flex-direction: column;
   gap: 0.4em;
+}
+.unsplit {
+  display: contents;
+}
+.ledger {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19em;
+  gap: 1.2em;
+}
+table.breakdown {
+  align-self: start;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-left: 1px solid var(--line);
+  font-size: 0.85em;
+}
+table.breakdown th,
+table.breakdown td {
+  width: 20%;
+  padding: 0.3em 0.5em;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+table.breakdown th:first-child,
+table.breakdown td:first-child {
+  width: 60%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.repo-key {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.5em;
+  border-radius: 0.15em;
 }
 .tools {
   display: flex;
@@ -944,6 +988,13 @@ table.data th {
   .plot {
     flex: none;
     height: 360px;
+  }
+  .ledger {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  table.breakdown {
+    border-left: 0;
   }
   .hero-figure {
     align-items: flex-start;

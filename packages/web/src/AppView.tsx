@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { AgentListDrawer } from '#src/AgentListDrawer.tsx';
 import type { AgentControls } from '#src/AgentPrs.tsx';
 import { Controls } from '#src/Controls.tsx';
-import { Alert, Detail } from '#src/Detail.tsx';
+import { Alert, Detail, type BreakdownChoice } from '#src/Detail.tsx';
 import { Chooser, GroupTabs, NoGroupAvailable, NotLoaded } from '#src/GroupPicker.tsx';
 import { DetailSkeleton } from '#src/Loading.tsx';
 import type { Landing } from '#src/landing.ts';
@@ -57,17 +57,19 @@ function shownOf({ results, activeGroup }: DashboardState): GroupResult | null {
 interface Selection {
   selectedId: string | undefined;
   chosen: ChosenVariants;
+  breakdownChoice: BreakdownChoice;
   choose(metric: Pick<DashboardMetric, 'id' | 'chart'>): void;
 }
 
 function useSelection(): Selection {
   const [selectedId, setSelectedId] = useState<string>();
   const [chosen, setChosen] = useState<ChosenVariants>({});
+  const [byRepository, setByRepository] = useState(false);
   const choose = ({ id, chart }: Pick<DashboardMetric, 'id' | 'chart'>): void => {
     setSelectedId(id);
     if (chart) setChosen((previous) => ({ ...previous, [chart.title]: id }));
   };
-  return { selectedId, chosen, choose };
+  return { selectedId, chosen, choose, breakdownChoice: { byRepository, onChange: setByRepository } };
 }
 
 function agentControlsOf(state: DashboardState & DashboardActions): AgentControls {
@@ -102,6 +104,7 @@ function MetricDetail({ dashboard, noun, product, selection, agents, followUp }:
       agents={agents}
       onZoom={followUp.zoom}
       chartLanding={followUp.chartLanding}
+      breakdownChoice={selection.breakdownChoice}
     />
   );
 }

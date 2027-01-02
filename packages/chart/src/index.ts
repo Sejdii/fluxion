@@ -12,6 +12,7 @@ export type {
   ChartKind,
   ChartPeriod,
   ChartProps,
+  ChartSegment,
   ChartTrend,
   DistributionProps,
   GroupedBarsFigureProps,

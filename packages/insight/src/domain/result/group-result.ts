@@ -8,10 +8,12 @@ import type { Statistic } from '#src/domain/statistics/statistics.ts';
 import type { Trend } from '#src/domain/statistics/trend.ts';
 import type { MetricChart } from '#src/domain/result/metric-chart.ts';
 import type { Panel } from '#src/domain/result/panel.ts';
+import type { RepositoryBreakdown } from '#src/domain/result/repository-breakdown.ts';
 import type { ViewKind } from '#src/domain/result/view-kind.ts';
 
 export interface GroupSummary extends SampleSummary {
   detail?: string;
+  parts?: number[];
 }
 
 export interface GroupRow extends GroupSummary, DateRange {
@@ -25,6 +27,7 @@ export interface GroupMetric {
   statistics: readonly Statistic[];
   presentation: MetricPresentation;
   chart?: MetricChart;
+  breakdown?: RepositoryBreakdown;
   view?: ViewKind;
   rows: GroupRow[];
   singleValue: GroupSummary;

@@ -5,6 +5,7 @@ import { hasTotalAlongside, isTotal, nameOf } from '#src/metrics.ts';
 import { wordingOf } from '#src/no-product.ts';
 import { rowPartialLabel } from '#src/partial-label.ts';
 import { viewDrawerOf } from '#src/view-drawer.ts';
+import type { Breakdown } from '#src/repository-breakdown.tsx';
 import type { WorkingDay } from '#src/working-day.ts';
 
 function periodOf(row: DashboardRow, gapLabel: string): string {
@@ -21,18 +22,22 @@ interface Columns {
   unit: string | undefined;
   day: WorkingDay;
   product: ProductWeb;
+  breakdown?: Breakdown | undefined;
 }
 
 function hasValueBesideCount(unit: string | undefined, { unitsBesideCount = [] }: ProductWeb): boolean {
   return unitsBesideCount.includes(unit ?? '');
 }
 
-function TotalRow({ row, unit, day, product }: Columns & { row: DashboardRow }) {
+function TotalRow({ row, unit, day, product, breakdown }: Columns & { row: DashboardRow }) {
   return (
     <tr>
       <td>{periodOf(row, product.partialLabel)}</td>
       <td>{countOf(row)}</td>
       {hasValueBesideCount(unit, product) ? <td>{formatValue(unit, row.values['total'], day)}</td> : null}
+      {breakdown?.repositories.map(({ name }, at) => (
+        <td key={name}>{formatValue(unit, row.parts?.[at], day)}</td>
+      ))}
     </tr>
   );
 }
@@ -53,30 +58,41 @@ interface TableProps {
   metric: DashboardMetric;
   day: WorkingDay;
   product: ProductWeb;
+  breakdown?: Breakdown | undefined;
 }
 
-export function DataTable({ metric, day, product }: TableProps) {
+export function DataTable({ metric, day, product, breakdown }: TableProps) {
   const view = viewDrawerOf(product, metric);
   if (view) return view.table({ metric, day, periodOf: (row) => periodOf(row, product.partialLabel) });
-  return <PeriodTable metric={metric} day={day} product={product} />;
+  return <PeriodTable {...{ metric, day, product, breakdown }} />;
 }
 
-function PeriodTable({ metric, day, product }: TableProps) {
+function PeriodHead({ metric, product, breakdown }: Omit<TableProps, 'day'>) {
+  const total = isTotal(metric);
+  return (
+    <thead>
+      <tr>
+        <th>Period</th>
+        <th>{wordingOf(product, metric.unit).countHeader}</th>
+        {total && hasValueBesideCount(metric.unit, product) ? <th>{nameOf(metric)}</th> : null}
+        {total ? null : <th>Median</th>}
+        {total ? null : <th>p90</th>}
+        {!total && hasTotalAlongside(metric) ? <th>{nameOf(metric)}</th> : null}
+        {breakdown?.repositories.map(({ name }) => (
+          <th key={name}>{name}</th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+function PeriodTable({ metric, day, product, breakdown }: TableProps) {
   const total = isTotal(metric);
   const withTotal = !total && hasTotalAlongside(metric);
-  const columns = { unit: metric.unit, day, product };
+  const columns = { unit: metric.unit, day, product, breakdown };
   return (
     <table className="data">
-      <thead>
-        <tr>
-          <th>Period</th>
-          <th>{wordingOf(product, metric.unit).countHeader}</th>
-          {total && hasValueBesideCount(metric.unit, product) ? <th>{nameOf(metric)}</th> : null}
-          {total ? null : <th>Median</th>}
-          {total ? null : <th>p90</th>}
-          {withTotal ? <th>{nameOf(metric)}</th> : null}
-        </tr>
-      </thead>
+      <PeriodHead {...{ metric, product, breakdown }} />
       <tbody>
         {metric.rows.map((row) =>
           total ? (

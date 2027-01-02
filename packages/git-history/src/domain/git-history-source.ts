@@ -17,6 +17,7 @@ export type GitProblem = 'noGit' | 'oldGit' | 'noCommits' | 'noDefaultBranch';
 export interface GitRepository {
   path: string;
   name: string;
+  host?: string;
 }
 
 export interface GitRepositoryFinder {

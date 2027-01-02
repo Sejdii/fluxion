@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Bars } from '#src/Bars.tsx';
 import { hasMedian, linePath, runs, settled, xOf, yOf, type Frame, type Point } from '#src/geometry.ts';
 import { hasValueLabels } from '#src/labels.ts';
+import { StackedBars } from '#src/StackedBars.tsx';
 import type { ChartPeriod } from '#src/types.ts';
 
 const WIDE_PX = 600;
@@ -164,6 +165,7 @@ export function LineSeries(props: SeriesProps) {
 }
 
 export function BarSeries(props: SeriesProps) {
+  if (props.periods.some((period) => period.segments)) return <StackedBars {...props} />;
   return (
     <>
       <Bars
