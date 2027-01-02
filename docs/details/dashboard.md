@@ -43,4 +43,4 @@ With several repositories selected, the PRs merged, Lines changed, Total lines a
 
 ## Metric rail
 
-The column of metric cards beside the large chart can be hidden, so that the chart gets the full width, and shown again, also with the `[` key. It is one choice for the whole dashboard and the browser remembers it. On a narrow screen the cards are always shown, under the chart.
+The column of metric cards beside the large chart can be hidden, so that the chart gets the full width, and shown again. It is one choice for the whole dashboard and the browser remembers it. On a narrow screen the cards are always shown, under the chart.

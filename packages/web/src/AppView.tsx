@@ -230,7 +230,7 @@ function AppBody({ state, landing, followUp }: PaneProps) {
     <div className={rail.hidden ? 'layout rail-hidden' : 'layout'}>
       {rail.hidden ? null : (
         <Rail
-          ref={rail.element}
+          ref={rail.railElement}
           metrics={metrics}
           selectedId={selected?.id ?? ''}
           onSelect={selection.choose}
