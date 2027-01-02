@@ -1,6 +1,6 @@
 import { bucketsOf, countedDays, type Bucketing, type DateRange } from '@fluxion/insight';
 import type { Buckets } from '#src/domain/metrics/size-metric.ts';
-import type { PooledCommit } from '#src/domain/git-metric-query.ts';
+import type { PooledCommit } from '#src/domain/pooled-git-reads.ts';
 
 export interface PeriodTotals {
   label: string;
