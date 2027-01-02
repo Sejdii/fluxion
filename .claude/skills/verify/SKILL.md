@@ -41,6 +41,8 @@ node .claude/skills/verify/scripts/screenshot.mjs <url> "Pull requests" "PRs mer
 
 When the script fails it exits with 1 and still saves what the page showed, so an error state can be checked too; a wrong card title also lists the titles of that group. Open the PNG and look at it: layout, labels, numbers, empty or clipped areas. `--period Day|Week|Month|Year|Sprint` picks the period, and `--data` opens the data table and prints it.
 
+`--width <px>` loads the page and saves the screenshot at that width, 1440 without it. Use it to check a narrow layout: a viewport set in `--steps` does not keep its width in the screenshot.
+
 For a change that needs another click, a key press, a hover or a setting, write only those steps to `<run>/steps.mjs` and add `--steps <run>/steps.mjs`. They run after the metric has loaded and before the data and the screenshot. The default export gets `page`, `loaded()`, which waits until the dashboard has finished loading, and `expect`:
 
 ```js

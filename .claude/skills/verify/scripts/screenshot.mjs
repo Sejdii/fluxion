@@ -7,13 +7,19 @@ import { startDashboard } from './dashboard.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { period: { type: 'string' }, data: { type: 'boolean' }, steps: { type: 'string' } },
+  options: {
+    period: { type: 'string' },
+    data: { type: 'boolean' },
+    steps: { type: 'string' },
+    width: { type: 'string', default: '1440' },
+  },
 });
 const givenUrl = /^https?:\/\//.test(positionals[0] ?? '') ? positionals.shift() : undefined;
 const [group, metric, file] = positionals;
-if (positionals.length !== 3) {
+const width = Number(values.width);
+if (positionals.length !== 3 || !Number.isInteger(width) || width <= 0) {
   console.error(
-    'usage: screenshot.mjs [url] <group> <metric> <file.png> [--period Day|Week|Month|Year|Sprint] [--steps <file.mjs>] [--data]',
+    'usage: screenshot.mjs [url] <group> <metric> <file.png> [--period Day|Week|Month|Year|Sprint] [--width <px>] [--steps <file.mjs>] [--data]',
   );
   process.exit(1);
 }
@@ -28,14 +34,13 @@ const hiddenByScrolling = () =>
   Math.max(0, ...[...document.querySelectorAll('.stage')].map((stage) => stage.scrollHeight - stage.clientHeight));
 await using dashboard = givenUrl ? undefined : await startDashboard();
 const browser = await chromium.launch();
-const WIDTH = 1440;
 const HEIGHT = 900;
-const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: 'reduce' });
+const page = await browser.newPage({ viewport: { width, height: HEIGHT }, reducedMotion: 'reduce' });
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
 async function save() {
-  await page.setViewportSize({ width: WIDTH, height: HEIGHT + (await page.evaluate(hiddenByScrolling)) });
+  await page.setViewportSize({ width, height: HEIGHT + (await page.evaluate(hiddenByScrolling)) });
   await page.screenshot({ path: file, fullPage: true });
   console.log(`Saved ${file}`);
 }
