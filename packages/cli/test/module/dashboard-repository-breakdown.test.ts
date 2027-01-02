@@ -16,7 +16,6 @@ test('theDashboardApiSplitsCommitsByRepository', async () => {
   const gitHistory = new InMemoryGitHistorySource();
   gitHistory.set('/work/web', [commit('2026-04-02T10:00:00Z'), commit('2026-04-03T10:00:00Z')]);
   gitHistory.set('/work/api', [commit('2026-04-04T10:00:00Z')]);
-
   const repositories = locatorOf('/work', () => checkouts);
   const query = 'period=monthly&since=2026-04-01&until=2026-04-30';
 
