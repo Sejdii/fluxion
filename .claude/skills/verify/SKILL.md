@@ -64,11 +64,14 @@ This checkout is one repository. To verify anything across repositories, such as
 node .claude/skills/verify/scripts/repositories.mjs <run> 8
 ```
 
-Pass the printed paths to `--repos`, on the command line or to a server of your own:
+Run it once per run folder: a second run fails on the repositories already there. Pass the printed paths to `--repos`, which takes every word after it, so put it after the metric on the command line:
 
 ```bash
+FLUXION_HOME=<run>/home pnpm --silent fluxion git commits total monthly --repos <run>/repo-01 <run>/repo-02
 FLUXION_HOME=<run>/home pnpm --silent fluxion --port 0 --no-open --repos <run>/repo-01 <run>/repo-02
 ```
+
+The second starts a server of your own, for screenshots.
 
 They exist only on disk, so verify with `git` metrics: GitHub has no pull requests for them. The dashboard selects repositories of one host at a time, and these are all on `github.com`. To verify several hosts, give one of them another remote with `git -C <run>/repo-08 remote set-url origin git@ghe.example.com:fluxion-verify/repo-08.git`.
 
