@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PROTOTYPE: repository breakdown (#491)</title>
+    <!--
+  PROTOTYPE, throwaway. Question: how should the repository breakdown look?
+  Three variants, switched with ?variant=A|B|C or the arrow keys:
+    A  Chips     switch among the chart tools, legend chips above, floating tooltip
+    B  Ledger    switch next to the title, legend as a side table that doubles as the tooltip
+    C  Table     switch in the top bar, direct labels, periods x repositories table always open
+  All data is made up.
+-->
+    <style>
+      :root {
+        --bg: #060910;
+        --panel: #0e1420;
+        --raised: #162032;
+        --line: #212c40;
+        --text: #f2f6fc;
+        --muted: #98a6bc;
+        --better: #3fe0a4;
+        --worse: #ff8d5c;
+        --accent: #8fc4ff;
+        --u: clamp(14px, 0.55vw + 8px, 18px);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          var(--u)/1.4 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        padding: 1em 1.2em 6em;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+      }
+      button:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .top {
+        display: flex;
+        gap: 0.7em;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 1em;
+      }
+      .top b.logo {
+        font-size: 1.7em;
+        margin-right: 0.4em;
+      }
+      .pill {
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        padding: 0.25em 0.9em;
+        background: var(--panel);
+        font-size: 0.9em;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .seg button {
+        padding: 0.25em 1em;
+        color: var(--muted);
+        font-size: 0.9em;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--text);
+        color: var(--bg);
+        font-weight: 700;
+      }
+      .body {
+        display: grid;
+        grid-template-columns: 15em 1fr;
+        gap: 1em;
+      }
+      .rail {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6em;
+      }
+      .card {
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 0.6em 1em;
+      }
+      .card[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: var(--raised);
+      }
+      .card span {
+        display: block;
+        font-size: 0.9em;
+        font-weight: 700;
+      }
+      .card strong {
+        font-size: 1.6em;
+      }
+      .card small {
+        display: block;
+        color: var(--muted);
+      }
+      main {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--panel);
+        padding: 1.4em;
+        min-width: 0;
+      }
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        gap: 1em;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      h1 {
+        margin: 0;
+        font-size: 2em;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .big {
+        font-size: clamp(34px, 4vw, 72px);
+        font-weight: 850;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--accent);
+        text-align: right;
+      }
+      .sub {
+        text-align: right;
+        color: var(--muted);
+      }
+      .sub b {
+        color: var(--text);
+      }
+      .good {
+        --accent: var(--better);
+      }
+      .bad {
+        --accent: var(--worse);
+      }
+      .tools {
+        display: flex;
+        gap: 0.5em;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 1em 0 0.6em;
+        font-size: 0.85em;
+      }
+      .tools button {
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        padding: 0.2em 0.9em;
+        color: var(--muted);
+      }
+      .tools button[aria-pressed='true'] {
+        border-color: var(--accent);
+        color: var(--text);
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+      }
+      .tools .sep {
+        width: 1px;
+        height: 1.4em;
+        background: var(--line);
+        margin: 0 0.4em;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3em 1.2em;
+        margin-bottom: 0.4em;
+        font-size: 0.88em;
+      }
+      .key {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45em;
+      }
+      .sw {
+        width: 0.75em;
+        height: 0.75em;
+        border-radius: 3px;
+        display: inline-block;
+        flex: none;
+      }
+      .chip {
+        padding: 0;
+        cursor: default;
+      }
+      .chip b {
+        font-variant-numeric: tabular-nums;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+      }
+      svg text {
+        fill: var(--muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      svg .val {
+        fill: var(--text);
+        font-weight: 700;
+      }
+      svg .zone-val {
+        fill: var(--text);
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .wrap {
+        position: relative;
+      }
+      .tip {
+        position: absolute;
+        pointer-events: none;
+        background: var(--raised);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.6em 0.8em;
+        font-size: 0.85em;
+        min-width: 15em;
+        z-index: 5;
+        display: none;
+        box-shadow: 0 8px 30px #0009;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 0.2em 0.6em;
+        white-space: nowrap;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tbody tr {
+        border-top: 1px solid var(--line);
+      }
+      .scroll {
+        overflow: auto;
+        max-height: 22em;
+        margin-top: 0.8em;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-size: 0.85em;
+      }
+      .scroll th {
+        position: sticky;
+        top: 0;
+        background: var(--panel);
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--muted);
+        margin-top: 0.8em;
+        text-decoration: underline dotted;
+      }
+      .ledger {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 19em;
+        gap: 1.2em;
+      }
+      .side {
+        border-left: 1px solid var(--line);
+        padding-left: 1em;
+        font-size: 0.88em;
+      }
+      .side tr[data-repo] {
+        cursor: pointer;
+      }
+      .side tr.on {
+        background: var(--raised);
+      }
+      .side td:first-child {
+        max-width: 10em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .switcher {
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #fff;
+        color: #111;
+        border-radius: 16px;
+        padding: 0.4em 0.9em;
+        box-shadow: 0 6px 30px #000c;
+        z-index: 9;
+        font-size: 13px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .switcher button {
+        color: #111;
+        padding: 0 0.5em;
+      }
+      .switcher select {
+        font: inherit;
+      }
+      .switcher .state {
+        color: #555;
+        font-size: 11px;
+      }
+      @media (max-width: 1000px) {
+        .body,
+        .ledger {
+          grid-template-columns: 1fr;
+        }
+        .side {
+          border: 0;
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="switcher" id="switcher"></div>
+    <script>
+      const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef'];
+      const OTHER = '#6b768a';
+      const ALL = [
+        'acme/api',
+        'acme/web',
+        'acme/mobile',
+        'acme/billing',
+        'acme/docs',
+        'acme/infra',
+        'acme/auth',
+        'acme/search',
+        'acme/design-system',
+        'acme/etl',
+        'acme/cli',
+        'acme/sandbox',
+      ];
+      const VARIANTS = { A: 'Chips + tooltip', B: 'Ledger', C: 'Labels + table' };
+      const METRICS = {
+        prs: { name: 'PRs merged', group: 'pr', base: 14, split: true, good: 1 },
+        commits: { name: 'Commits', group: 'git', base: 60, split: true, good: 1, daily: true },
+        lines: { name: 'Lines changed', group: 'git', base: 2600, split: true, good: 0, daily: true, parts: true },
+        total: { name: 'Total lines', group: 'git', base: 21000, split: true, good: 0, size: true },
+        review: { name: 'Total review time', group: 'pr', split: false },
+      };
+      const q = new URLSearchParams(location.search);
+      const S = {
+        variant: VARIANTS[q.get('variant')] ? q.get('variant') : 'A',
+        metric: 'prs',
+        repos: +(q.get('repos') || 3),
+        months: 12,
+        unit: 'month',
+        split: q.get('split') !== '0',
+        part: 'changed',
+        daily: false,
+        zones: true,
+        focus: null,
+        hover: null,
+      };
+
+      function rnd(seed) {
+        let h = 2166136261;
+        for (const c of seed) {
+          h ^= c.charCodeAt(0);
+          h = Math.imul(h, 16777619);
+        }
+        return ((h >>> 0) % 10000) / 10000;
+      }
+      function periods() {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const all =
+          S.unit === 'month'
+            ? months.map((m, i) => ({ key: m, label: m, t: i / 11, days: 30 }))
+            : Array.from({ length: 52 }, (_, i) => ({ key: 'W' + (i + 1), label: 'W' + (i + 1), t: i / 51, days: 7 }));
+        const list = all.slice(S.unit === 'month' ? -S.months : -Math.round((S.months * 52) / 12));
+        list[list.length - 1].inProgress = true;
+        return list;
+      }
+      const selected = () => ALL.slice(0, S.repos).sort();
+      function value(metric, repo, p) {
+        const m = METRICS[metric],
+          i = ALL.indexOf(repo);
+        const weight = [1, 0.8, 0.55, 0.35, 0.12, 0.28, 0.2, 0.16, 0.1, 0.08, 0.06, 0.04][i];
+        // api winds down and web grows, so a zoom can re-pick Other
+        const drift =
+          i === 0
+            ? 1.5 - p.t
+            : i === 1
+              ? 0.5 + p.t
+              : i === 9
+                ? 2.6 * (1 - p.t)
+                : i === 11
+                  ? 9 * Math.max(0, p.t - 0.65)
+                  : 1;
+        const scale = S.unit === 'month' ? 1 : 0.23;
+        if (m.size) return Math.round(m.base * weight * (1 + 0.9 * p.t * (i % 3 ? 1 : 0.4)));
+        let v =
+          m.base * weight * Math.max(0, drift) * (0.65 + 0.7 * rnd(metric + repo + p.key)) * scale * (1 + 0.5 * p.t);
+        if (i === 2 && p.t < 0.2) v = 0;
+        if (p.inProgress) v *= 0.3;
+        if (metric === 'lines') {
+          if (S.part === 'added') v *= 0.68;
+          if (S.part === 'deleted') v *= 0.32;
+        }
+        v = Math.round(v);
+        if (S.daily && m.daily) v = v / (p.inProgress ? 2 : p.days);
+        return v;
+      }
+      const sum = (a) => a.reduce((x, y) => x + y, 0);
+      function fmt(v) {
+        if (v >= 10000) return (v / 1000).toFixed(1) + 'k';
+        if (v > 0 && v < 10 && v % 1) return v.toFixed(1);
+        return Math.round(v).toLocaleString('en-US');
+      }
+
+      function model() {
+        const m = METRICS[S.metric],
+          ps = periods(),
+          repos = selected();
+        const rows = repos.map((r) => {
+          const v = ps.map((p) => value(S.metric, r, p));
+          return { name: r, values: v, total: m.size ? v[v.length - 1] : sum(v) };
+        });
+        // Other is picked by the group's own count over the shown range
+        const rankBy = m.group === 'pr' ? 'prs' : 'commits';
+        const rank = (r) => sum(ps.map((p) => value(rankBy, r, p)));
+        const named =
+          repos.length > 7
+            ? [...repos]
+                .sort((a, b) => rank(b) - rank(a))
+                .slice(0, 7)
+                .sort()
+            : repos;
+        const split = S.split && m.split && repos.length > 1;
+        let series;
+        if (split) {
+          series = named.map((n, i) => ({ ...rows.find((r) => r.name === n), color: COLORS[i] }));
+          const rest = rows.filter((r) => !named.includes(r.name));
+          if (rest.length)
+            series.push({
+              name: 'Other',
+              color: OTHER,
+              members: rest,
+              values: ps.map((_, i) => sum(rest.map((r) => r.values[i]))),
+              total: sum(rest.map((r) => r.total)),
+            });
+        } else
+          series = [
+            {
+              name: m.name,
+              color: null,
+              values: ps.map((_, i) => sum(rows.map((r) => r.values[i]))),
+              total: sum(rows.map((r) => r.total)),
+            },
+          ];
+        const totals = ps.map((_, i) => sum(series.map((s) => s.values[i])));
+        const done = totals.slice(0, -1),
+          k = Math.max(1, Math.min(S.unit === 'month' ? 3 : 8, Math.floor(done.length / 3)));
+        const med = (a) => {
+          const s = [...a].sort((x, y) => x - y),
+            h = s.length >> 1;
+          return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+        };
+        const first = med(done.slice(0, k)),
+          last = med(done.slice(-k));
+        const pct = first ? Math.round(((last - first) / first) * 100) : 0;
+        const tone = m.good && Math.abs(pct) >= 10 ? (pct > 0 ? 'good' : 'bad') : '';
+        const rangeTotal = m.size ? totals[totals.length - 1] : sum(totals);
+        return { m, ps, repos, rows, series, totals, split, k, first, last, pct, tone, rangeTotal };
+      }
+
+      function chart(d, width, opts) {
+        const H = 360,
+          L = 46,
+          R = opts.endLabels ? 150 : 8,
+          T = 46,
+          B = 26,
+          w = width - L - R,
+          h = H - T - B,
+          n = d.ps.length;
+        const max = Math.max(1, ...d.totals) * 1.08,
+          y = (v) => T + h - (v / max) * h,
+          slot = w / n,
+          bw = Math.min(slot * 0.66, 64),
+          x = (i) => L + slot * i + (slot - bw) / 2;
+        let o = `<svg viewBox="0 0 ${width} ${H}" height="${H}" role="img" aria-label="${d.m.name} per ${S.unit}">`;
+        for (const f of [0, 0.5, 1]) {
+          const v = (max / 1.08) * f;
+          o += `<line x1="${L}" x2="${width - R}" y1="${y(v)}" y2="${y(v)}" stroke="#212c40"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+        }
+        if (S.zones)
+          [
+            [0, d.k, d.first, 'first'],
+            [n - 1 - d.k, d.k, d.last, 'last'],
+          ].forEach(([from, k, v, l]) => {
+            o += `<rect x="${L + slot * from}" y="0" width="${slot * k}" height="${T + h}" rx="6" fill="${l === 'last' && d.tone ? 'var(--accent)' : '#8b9ab5'}" opacity=".09"/>
+    <text x="${L + slot * (from + k / 2)}" y="13" text-anchor="middle">${l.toUpperCase()} ${k}</text><text class="zone-val" x="${L + slot * (from + k / 2)}" y="30" text-anchor="middle">${fmt(v)}</text>
+    <line x1="${L + slot * from}" x2="${L + slot * (from + k)}" y1="${y(v)}" y2="${y(v)}" stroke="${l === 'last' ? 'var(--accent)' : '#f2f6fc'}" stroke-width="2" stroke-dasharray="6 4"/>`;
+          });
+        d.ps.forEach((p, i) => {
+          let base = 0;
+          const live = d.series.filter((s) => s.values[i] > 0);
+          live.forEach((s, j) => {
+            const top = y(base + s.values[i]),
+              bottom = y(base) - (j ? 2 : 0),
+              ht = Math.max(1, bottom - top);
+            base += s.values[i];
+            const isTop = j === live.length - 1,
+              r = isTop ? Math.min(4, bw / 4) : 0;
+            const path = `M${x(i)},${top + ht}V${top + r}Q${x(i)},${top} ${x(i) + r},${top}H${x(i) + bw - r}Q${x(i) + bw},${top} ${x(i) + bw},${top + r}V${top + ht}Z`;
+            const c = s.color || 'var(--accent)',
+              dim = S.focus && S.focus !== s.name ? 0.18 : 1;
+            const style = p.inProgress
+              ? `fill="${c}" fill-opacity=".15" stroke="${c}" stroke-dasharray="4 3"`
+              : `fill="${c}" fill-opacity="${d.split ? 1 : 0.4}"`;
+            o += `<path d="${path}" ${style} opacity="${dim}"/>`;
+          });
+          const total = d.totals[i],
+            cx = x(i) + bw / 2;
+          if (opts.cap && total > 0)
+            o += `<line x1="${x(i)}" x2="${x(i) + bw}" y1="${y(total) - 5}" y2="${y(total) - 5}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>`;
+          if (total > 0 && slot > 30)
+            o += `<text class="val" x="${cx}" y="${y(total) - (opts.cap ? 11 : 6)}" text-anchor="middle">${fmt(total)}</text>`;
+          if (n <= 16 || i % 4 === 0) o += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${p.label}</text>`;
+          o += `<rect class="hit" data-i="${i}" x="${L + slot * i}" y="${T}" width="${slot}" height="${h}" fill="#fff" fill-opacity="${S.hover === i && opts.band ? 0.06 : 0}"/>`;
+        });
+        if (opts.endLabels && d.split) {
+          let base = 0,
+            prev = T + h + 20;
+          const i = n - 2;
+          d.series.forEach((s) => {
+            const mid = y(base + s.values[i] / 2);
+            base += s.values[i];
+            const ly = Math.min(mid, prev - 15);
+            prev = ly;
+            const from = x(i + 1) + bw + 4,
+              tx = width - R + 14;
+            o += `<polyline points="${x(i) + bw},${mid} ${from},${mid} ${tx - 6},${ly}" fill="none" stroke="${s.color}" opacity=".5"/><rect x="${tx - 4}" y="${ly - 5}" width="9" height="9" rx="2" fill="${s.color}"/><text x="${tx + 9}" y="${ly + 4}" fill="#f2f6fc">${s.name.replace('acme/', '')}</text>`;
+          });
+        }
+        return o + '</svg>';
+      }
+
+      const pick = (label, attr, options, current) =>
+        `<span class="seg" role="group" aria-label="${label}">${options.map(([v, t]) => `<button data-${attr}="${v}" aria-pressed="${String(v) === String(current)}">${t}</button>`).join('')}</span>`;
+      const splitSwitch = (d) =>
+        d.m.split && d.repos.length > 1
+          ? pick(
+              'Breakdown',
+              'split',
+              [
+                [0, 'Pooled'],
+                [1, 'By repository'],
+              ],
+              S.split ? 1 : 0,
+            )
+          : '';
+      const splitPill = (d) =>
+        d.m.split && d.repos.length > 1
+          ? `<button data-toggle="split" aria-pressed="${S.split}">By repository</button><span class="sep"></span>`
+          : '';
+      function variantTools(d) {
+        let o = '';
+        if (d.m.parts)
+          o += pick(
+            'Lines',
+            'part',
+            [
+              ['changed', 'Changed'],
+              ['added', 'Added'],
+              ['deleted', 'Deleted'],
+            ],
+            S.part,
+          );
+        if (d.m.daily)
+          o += pick(
+            'Statistic',
+            'daily',
+            [
+              [0, 'Total'],
+              [1, 'Daily rate'],
+            ],
+            S.daily ? 1 : 0,
+          );
+        return o;
+      }
+      function hero(d, beside = '') {
+        const arrow =
+          Math.abs(d.pct) < 10
+            ? '→ steady'
+            : `${d.pct > 0 ? '↗' : '↘'} ${Math.abs(d.pct)}% ${d.pct > 0 ? 'more' : 'less'}`;
+        return `<div class="hero"><div><h1>${d.m.name}</h1><div class="muted">${d.m.size ? 'at the end of each' : 'per'} ${S.unit}, ${d.repos.length} ${d.repos.length > 1 ? 'repositories pooled' : 'repository'}</div>${beside}</div>
+  <div><div class="big">${arrow}</div><div class="sub">first ${d.k} <b>${fmt(d.first)}</b> → last ${d.k} <b>${fmt(d.last)}</b></div><div class="sub">${S.daily && d.m.daily ? '' : `<b>${fmt(d.rangeTotal)}</b> ${d.m.size ? 'now' : 'over the range'}`}</div></div></div>`;
+      }
+      const key = (s) => `<span class="sw" style="background:${s.color}"></span>${s.name}`;
+      const shownTotal = (s, d) => (S.daily && d.m.daily ? '' : fmt(s.total));
+      const zonesButton = () => `<button data-toggle="zones" aria-pressed="${S.zones}">Start → end</button>`;
+      const otherNote = (d) => {
+        const o = d.series.find((s) => s.members);
+        return o
+          ? `<div class="muted" style="font-size:.8em">Other: ${o.members.map((r) => r.name).join(', ')}</div>`
+          : '';
+      };
+
+      function dataTable(d, expand) {
+        const cols = !d.split
+          ? []
+          : expand
+            ? d.rows.map((r) => ({ ...r, color: (d.series.find((s) => s.name === r.name) || {}).color || OTHER }))
+            : d.series;
+        return `<div class="scroll"><table><thead><tr><th>${S.unit}</th><th>${d.split ? 'all' : d.m.name}</th>${cols.map((c) => `<th><span class="key">${key(c)}</span></th>`).join('')}</tr></thead><tbody>${d.ps.map((p, i) => `<tr><td>${p.label}${p.inProgress ? ' (in progress)' : ''}</td><td><b>${fmt(d.totals[i])}</b></td>${cols.map((c) => `<td>${fmt(c.values[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      }
+
+      const LAYOUT = {
+        A: (d) => `${hero(d)}
+    <div class="tools">${splitPill(d)}${variantTools(d)}<span class="muted">Show</span>${zonesButton()}</div>
+    ${d.split ? `<div class="chips">${d.series.map((s) => `<button class="chip key" data-focus="${s.name}">${key(s)} <b>${shownTotal(s, d)}</b></button>`).join('')}</div>` : ''}
+    <div class="wrap"><div id="plot"></div><div class="tip" id="tip"></div></div>
+    <details ${S.open ? 'open' : ''}><summary>View data</summary>${dataTable(d, true)}</details>`,
+        B: (d) => `${hero(d, `<div style="margin-top:.7em">${splitSwitch(d)}</div>`)}
+    <div class="tools">${variantTools(d)}${zonesButton()}</div>
+    <div class="${d.split ? 'ledger' : ''}"><div id="plot"></div>${d.split ? '<div class="side" id="side"></div>' : ''}</div>
+    <details><summary>View data</summary>${dataTable(d, true)}</details>`,
+        C: (d) => `${hero(d)}
+    <div class="tools">${variantTools(d)}${zonesButton()}</div>
+    <div id="plot"></div>${d.split ? otherNote(d) : ''}
+    ${dataTable(d, false)}`,
+      };
+      const OPTS = { A: {}, B: { band: true }, C: { cap: true, endLabels: true } };
+
+      function side(d) {
+        const el = document.getElementById('side');
+        if (!el) return;
+        const i = S.hover,
+          total = i === null ? d.rangeTotal : d.totals[i];
+        const line = (s) => {
+          const v = i === null ? s.total : s.values[i];
+          return `<td>${S.daily && d.m.daily && i === null ? '–' : fmt(v)}</td><td class="muted">${total && !(S.daily && d.m.daily && i === null) ? Math.round((v / total) * 100) + '%' : ''}</td>`;
+        };
+        el.innerHTML = `<table><thead><tr><th>${i === null ? 'Whole range' : d.ps[i].label}</th><th>${S.daily && d.m.daily && i === null ? '' : fmt(total)}</th><th></th></tr></thead><tbody>${[
+          ...d.series,
+        ]
+          .reverse()
+          .map(
+            (s) =>
+              `<tr data-repo="${s.name}" class="${S.focus === s.name ? 'on' : ''}"><td><span class="key">${key(s)}</span></td>${line(s)}</tr>${s.members && S.focus === 'Other' ? s.members.map((r) => `<tr class="muted"><td style="padding-left:1.8em">${r.name}</td><td>${fmt(i === null ? r.total : r.values[i])}</td><td></td></tr>`).join('') : ''}`,
+          )
+          .join(
+            '',
+          )}</tbody></table><div class="muted" style="margin-top:.5em">Hover a period to read it here. Click a repository to isolate it.</div>`;
+      }
+      function draw(d) {
+        const plot = document.getElementById('plot');
+        if (!plot) return;
+        plot.innerHTML = chart(d, Math.max(360, plot.clientWidth), OPTS[S.variant]);
+        side(d);
+      }
+      function render() {
+        const d = model();
+        const cards = Object.entries(METRICS)
+          .map(([id, m]) => {
+            const keep = S.metric;
+            S.metric = id;
+            const c = m.split ? model() : null;
+            S.metric = keep;
+            return `<button class="card" data-metric="${id}" aria-pressed="${id === S.metric}"><span>${m.name}</span><strong>${c ? fmt(c.rangeTotal) : '2.8d'}</strong><small>${c ? (m.group === 'pr' ? 'pull requests' : 'git history') : 'median, not split'}</small></button>`;
+          })
+          .join('');
+        const repoPill = d.repos.length > 1 ? `${d.repos.length} repositories` : d.repos[0];
+        const main = d.m.split
+          ? LAYOUT[S.variant](d)
+          : `<h1>Total review time</h1><p class="muted">A median has no repository breakdown, so this chart is unchanged and shows no switch.</p>`;
+        document.getElementById('app').innerHTML =
+          `<div class="top"><b class="logo">fluxion</b><span class="pill">${repoPill}</span>
+    ${S.variant === 'C' ? splitSwitch(d) : ''}<span class="spacer"></span>
+    ${pick(
+      'Range',
+      'months',
+      [
+        [12, '12 months'],
+        [6, 'Zoom: last 6'],
+      ],
+      S.months,
+    )}${pick(
+      'Period',
+      'unit',
+      [
+        ['week', 'Week'],
+        ['month', 'Month'],
+      ],
+      S.unit,
+    )}</div>
+    <div class="body"><nav class="rail">${cards}</nav><main class="${d.tone}">${main}</main></div>`;
+        if (d.m.split) draw(d);
+        document.getElementById('switcher').innerHTML =
+          `<button data-step="-1" aria-label="Previous variant">←</button><b>${S.variant} · ${VARIANTS[S.variant]}</b><button data-step="1" aria-label="Next variant">→</button> | repositories <select id="repos">${[1, 3, 7, 12].map((n) => `<option ${n === S.repos ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <div class="state">metric=${S.metric} · breakdown=${d.split ? 'on' : 'off'} · range=${d.ps[0].label}–${d.ps.at(-1).label} · named: ${d.split ? d.series.map((s) => s.name.replace('acme/', '')).join(', ') : '–'}</div>`;
+      }
+      function url() {
+        const u = new URL(location);
+        u.searchParams.set('variant', S.variant);
+        u.searchParams.set('repos', S.repos);
+        try {
+          history.replaceState(null, '', u);
+        } catch {}
+      }
+      function step(n) {
+        const k = Object.keys(VARIANTS);
+        S.variant = k[(k.indexOf(S.variant) + n + k.length) % k.length];
+        S.focus = S.hover = null;
+        url();
+        render();
+      }
+
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button,tr[data-repo]');
+        if (!b) return;
+        const a = b.dataset;
+        if (a.step) return step(+a.step);
+        if (a.metric) S.metric = a.metric;
+        if (a.split !== undefined) S.split = a.split === '1';
+        if (a.toggle) S[a.toggle] = !S[a.toggle];
+        if (a.months) S.months = +a.months;
+        if (a.unit) S.unit = a.unit;
+        if (a.part) S.part = a.part;
+        if (a.daily !== undefined) S.daily = a.daily === '1';
+        if (a.focus || a.repo) {
+          const n = a.focus || a.repo;
+          S.focus = S.focus === n ? null : n;
+        } else S.focus = null;
+        S.hover = null;
+        render();
+      });
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'repos') {
+          S.repos = +e.target.value;
+          S.focus = null;
+          url();
+          render();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.target.matches('input,select,textarea')) return;
+        if (e.key === 'ArrowLeft') step(-1);
+        if (e.key === 'ArrowRight') step(1);
+      });
+      document.addEventListener('mousemove', (e) => {
+        const hit = e.target.closest('.hit'),
+          tip = document.getElementById('tip'),
+          i = hit ? +hit.dataset.i : null;
+        if (S.variant === 'B') {
+          if (!hit && !e.target.closest('#plot') && S.hover === null) return;
+          if (i !== S.hover) {
+            S.hover = i;
+            draw(model());
+          }
+          return;
+        }
+        if (!tip) return;
+        if (!hit) {
+          tip.style.display = 'none';
+          return;
+        }
+        const d = model(),
+          p = d.ps[i],
+          box = tip.parentElement.getBoundingClientRect();
+        tip.innerHTML = `<b>${p.label}</b>${p.inProgress ? ' · in progress' : ''}<table>${
+          d.split
+            ? [...d.series]
+                .reverse()
+                .map(
+                  (s) =>
+                    `<tr><td><span class="key">${key(s)}</span></td><td>${fmt(s.values[i])}</td></tr>${s.members ? s.members.map((r) => `<tr class="muted"><td style="padding-left:1.8em">${r.name}</td><td>${fmt(r.values[i])}</td></tr>`).join('') : ''}`,
+                )
+                .join('')
+            : ''
+        }<tr><td><b>${d.split ? 'All' : d.m.name}</b></td><td><b>${fmt(d.totals[i])}</b></td></tr></table>`;
+        tip.style.display = 'block';
+        const left = e.clientX - box.left + 16;
+        tip.style.left = (left + tip.offsetWidth > box.width ? left - tip.offsetWidth - 32 : left) + 'px';
+        tip.style.top = Math.max(0, Math.min(e.clientY - box.top, box.height - tip.offsetHeight)) + 'px';
+      });
+      addEventListener('resize', render);
+      render();
+    </script>
+  </body>
+</html>
