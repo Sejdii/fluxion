@@ -1,5 +1,5 @@
 import type { GroupMetric, GroupResult, GroupRow } from '@fluxion/insight';
-import { breakdownFieldOf, scheduleFactsOf, seriesOf } from '@fluxion/insight';
+import { breakdownFieldOf, groupedIntoOther, scheduleFactsOf, seriesOf } from '@fluxion/insight';
 import { selectedHistoryOf, type SelectedHistory } from '#src/domain/repositories/selected-history.ts';
 import { type ProgressListener } from '@fluxion/insight';
 import { trackMonths } from '#src/domain/features/dashboard/dashboard-progress.ts';
@@ -21,7 +21,7 @@ import {
   type Sprint,
   type WorkingCalendar,
 } from '@fluxion/insight';
-import { displayName, type PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
+import { displayName, repositoryKey, type PullRequestActivity } from '#src/domain/source/pull-request-source.ts';
 import { brokenDownOf, currentRepositoriesOf, partsFieldOf } from '#src/domain/metrics/repository-parts.ts';
 import { agentRuleOf } from '#src/domain/agent-rule.ts';
 import type { AgentRule } from '#src/domain/metrics/agent-prs.ts';
@@ -149,7 +149,10 @@ async function loadPools(
     period,
     range,
     history,
-    brokenDown: brokenDownOf(history),
+    brokenDown: groupedIntoOther(
+      brokenDownOf(history),
+      located.map(({ current }) => repositoryKey(current)),
+    ),
     selected,
     locations: new Map(located.map(({ pullRequest, location }) => [pullRequest, location])),
     currentRepositories: currentRepositoriesOf(located),

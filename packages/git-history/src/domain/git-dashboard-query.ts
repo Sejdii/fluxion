@@ -5,8 +5,10 @@ import {
   type Presentation,
   scheduleFactsOf,
   brokenDownRepositoriesOf,
+  groupedIntoOther,
   breakdownFieldOf,
   type BrokenDownRepository,
+  type Repository,
   type RepositoryBreakdown,
 } from '@fluxion/insight';
 import { agentRuleOf } from '#src/domain/metrics/agent-commits.ts';
@@ -35,6 +37,7 @@ import type { GitMetricPanel } from '#src/domain/metrics/metric-panels.ts';
 import { weekdayRatesOf, type Span } from '#src/domain/metrics/weekday-rates.ts';
 import { bucketsFor, type PeriodTotals } from '#src/domain/metrics/period-totals.ts';
 import { brokenDownBy, repositoryPartsOf } from '#src/domain/metrics/repository-parts.ts';
+import type { PooledCommit } from '#src/domain/pooled-git-reads.ts';
 import { checkAvailable, type GitHistoryPorts } from '#src/domain/git-metric-query.ts';
 import { readCommits, readLineDeltas } from '#src/domain/pooled-git-reads.ts';
 
@@ -240,6 +243,11 @@ function panelsOf(shallowNotes: ShallowNote[], { periods, whole }: Buckets<Perio
   return [...shallow, ...noRateNoticeOf(periods, whole)];
 }
 
+function rankedByCommits(repositories: readonly Repository[], commits: readonly PooledCommit[]) {
+  const committedIn = commits.map(({ repositoryPath }) => repositoryPath);
+  return groupedIntoOther(brokenDownRepositoriesOf(repositories), committedIn);
+}
+
 export async function queryGitDashboard(
   ports: GitHistoryPorts,
   request: GitDashboardRequest,
@@ -255,7 +263,7 @@ export async function queryGitDashboard(
   const buckets = bucketsFor({ bucketing, range, today }, commits, now);
   const span = { range, today, calendar: bucketing.calendar };
   const measurement = { agents: await agentRuleOf(ports.agentList, request.options) };
-  const reported = { measurement, repositories: brokenDownRepositoriesOf(repositories), span };
+  const reported = { measurement, repositories: rankedByCommits(repositories, commits), span };
   return {
     period: bucketing.period,
     range,

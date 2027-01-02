@@ -93,3 +93,83 @@ test.each(['linesChanged', 'totalLines'])('theDashboardApiSplits%sByRepository',
     singleValue: { values: { total: 3 }, parts: [1, 2] },
   });
 });
+
+const names = Array.from({ length: 9 }, (_, index) => `repo${index + 1}`);
+const manyCheckouts = names.map((name) => ({ path: name, repository: { host: 'github.com', owner: 'acme', name } }));
+
+const ITEMS_IN_APRIL = [1, 3, 3, 3, 3, 3, 3, 3, 3];
+const ITEMS_IN_MAY = [9, 9, 2, 2, 2, 2, 2, 1, 1];
+
+const daysOf = (month: string, count: number) =>
+  Array.from({ length: count }, (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`);
+
+const daysWith = (index: number) => [
+  ...daysOf('2026-04', ITEMS_IN_APRIL[index]!),
+  ...daysOf('2026-05', ITEMS_IN_MAY[index]!),
+];
+
+function manyRepositories(group: 'pr' | 'git') {
+  const repositories = locatorOf('/work', () => [...manyCheckouts].reverse());
+  if (group === 'git') {
+    const gitHistory = new InMemoryGitHistorySource();
+    names.forEach((name, index) => {
+      gitHistory.set(
+        `/work/${name}`,
+        daysWith(index).map((day) => commit(`${day}T10:00:00Z`)),
+      );
+    });
+    return { repositories, gitHistory };
+  }
+  const pullRequests = new InMemoryPullRequestSource();
+  manyCheckouts.forEach(({ repository }, index) => {
+    pullRequests.set(
+      repository,
+      daysWith(index).map((day, number) => mergedOn(day, number + 1)),
+    );
+  });
+  return { repositories, pullRequests };
+}
+
+async function breakdownsOf(group: 'pr' | 'git', since: string, until: string) {
+  const query = `period=monthly&since=${since}&until=${until}`;
+  const { metrics } = await dashboardGroupResult(manyRepositories(group), group, query);
+  return metrics.flatMap(({ breakdown }) => (breakdown ? [breakdown] : []));
+}
+
+const allNine = names.map((name) => `acme/${name}`);
+
+test.each(['pr', 'git'] as const)(
+  'theDashboardApiPutsTheRepositoriesRankedBelowTheFirstSevenInOtherInThe%sGroup',
+  async (group) => {
+    const breakdowns = await breakdownsOf(group, '2026-04-01', '2026-04-30');
+
+    expect(breakdowns.length).toBeGreaterThan(0);
+    const grouped = { repositories: allNine, other: ['acme/repo1', 'acme/repo9'] };
+    expect(breakdowns).toEqual(breakdowns.map(() => grouped));
+  },
+);
+
+test.each(['pr', 'git'] as const)(
+  'theDashboardApiRanksTheRepositoriesAgainForAnotherRangeInThe%sGroup',
+  async (group) => {
+    const breakdowns = await breakdownsOf(group, '2026-05-01', '2026-05-31');
+
+    expect(breakdowns[0]?.other).toEqual(['acme/repo8', 'acme/repo9']);
+  },
+);
+
+test('theDashboardApiBreaksTiesInTheRankingAlphabetically', async () => {
+  const breakdowns = await breakdownsOf('git', '2026-03-01', '2026-03-31');
+
+  expect(breakdowns[0]?.other).toEqual(['acme/repo8', 'acme/repo9']);
+});
+
+test('theDashboardApiStillReturnsTheValuesOfTheRepositoriesInOther', async () => {
+  const { metrics } = await dashboardGroupResult(
+    manyRepositories('git'),
+    'git',
+    'period=monthly&since=2026-04-01&until=2026-04-30',
+  );
+
+  expect(metrics.find(({ id }) => id === 'commits')?.singleValue.parts).toEqual(ITEMS_IN_APRIL);
+});

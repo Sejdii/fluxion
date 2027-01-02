@@ -72,6 +72,14 @@ test('tellsSameNamedFoldersWithoutARemoteApartByPath', async () => {
   expect(breakdown?.repositories).toEqual(['app (/work/one/app)', 'app (/work/two/app)']);
 });
 
+test('tellsARepositoryNamedOtherApartFromTheGroup', async () => {
+  const named = { path: '/work/Other', name: 'Other' };
+
+  const { breakdown } = await commitsOf('commits', [api, named]);
+
+  expect(breakdown?.repositories).toEqual(['acme/api', 'Other (/work/Other)']);
+});
+
 test('hasNoBreakdownForAShare', async () => {
   const metric = await commitsOf('revertRate');
 
